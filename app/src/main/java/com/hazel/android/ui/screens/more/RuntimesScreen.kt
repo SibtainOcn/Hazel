@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ fun RuntimesScreen(onBack: () -> Unit) {
         value = withContext(Dispatchers.IO) { RuntimeInfo.read(context) }
     }
     var check by remember { mutableStateOf<RuntimeInfo.Check?>(null) }
+    LaunchedEffect(Unit) { check = withContext(Dispatchers.IO) { RuntimeInfo.lastCheck(context) } }
     var checking by remember { mutableStateOf(false) }
     val list = runtimes.orEmpty()
 
@@ -92,10 +94,12 @@ fun RuntimesScreen(onBack: () -> Unit) {
                         }
                     }
                 )
-                SettingsSection(
-                    title = stringResource(R.string.runtimes_javascript),
-                    rows = listOf(@Composable { JsRuntimeRow() })
-                )
+                if (JsRuntimes.hasDeno(context)) {
+                    SettingsSection(
+                        title = stringResource(R.string.runtimes_javascript),
+                        rows = listOf(@Composable { JsRuntimeRow() })
+                    )
+                }
                 SettingsSection(
                     title = stringResource(R.string.runtimes_files),
                     rows = listOf(
@@ -110,6 +114,7 @@ fun RuntimesScreen(onBack: () -> Unit) {
                                     scope.launch {
                                         check = withContext(Dispatchers.IO) {
                                             RuntimeInfo.check(File(context.applicationInfo.nativeLibraryDir), list)
+                                                .also { RuntimeInfo.saveCheck(context, it) }
                                         }
                                         checking = false
                                     }
@@ -124,22 +129,20 @@ fun RuntimesScreen(onBack: () -> Unit) {
 }
 
 /**
- * The JavaScript runtime row, the same on the Runtimes screen and in Search options. Only a
- * build that carries Deno can change it; every other build shows QuickJS, its only runtime.
+ * The JavaScript runtime choice, the same on the Runtimes screen and in Search options. Shown
+ * only in builds that carry Deno; every other build has QuickJS alone.
  */
 @Composable
 internal fun JsRuntimeRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val hasDeno = JsRuntimes.hasDeno(context)
     val quickJsOnly = rememberQuickJsOnly()
     var open by remember { mutableStateOf(false) }
     ValueSettingRow(
         icon = Icons.Filled.Javascript,
         title = stringResource(R.string.js_runtime_title),
-        value = if (!hasDeno) RuntimeInfo.Kind.QUICKJS.title
-        else stringResource(if (quickJsOnly) R.string.js_runtime_quickjs else R.string.js_runtime_auto),
-        onClick = if (hasDeno) ({ open = true }) else null
+        value = stringResource(if (quickJsOnly) R.string.js_runtime_quickjs else R.string.js_runtime_auto),
+        onClick = { open = true }
     )
     if (open) {
         SingleChoiceDialog(

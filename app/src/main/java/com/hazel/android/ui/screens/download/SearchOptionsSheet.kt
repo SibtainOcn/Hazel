@@ -248,7 +248,7 @@ fun SearchOptionsSheet(
 
             SettingsSection(
                 title = stringResource(R.string.fetch_settings_search),
-                rows = listOf(
+                rows = listOf<@Composable () -> Unit>(
                     {
                         ValueSettingRow(
                             icon = Icons.Filled.TravelExplore,
@@ -300,9 +300,12 @@ fun SearchOptionsSheet(
                             value = stringResource(current.playEngine.labelRes),
                             onClick = { open = SearchChoice.PLAY_ENGINE }
                         )
-                    },
-                    { com.hazel.android.ui.screens.more.JsRuntimeRow() }
-                )
+                    }
+                ) + if (com.hazel.android.runtime.JsRuntimes.hasDeno(context)) {
+                    listOf({ com.hazel.android.ui.screens.more.JsRuntimeRow() })
+                } else {
+                    emptyList()
+                }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
