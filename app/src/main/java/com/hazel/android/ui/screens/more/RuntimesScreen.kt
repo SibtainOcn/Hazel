@@ -50,11 +50,9 @@ fun RuntimesScreen(onBack: () -> Unit) {
     val runtimes by produceState<List<RuntimeInfo.Runtime>?>(null) {
         value = withContext(Dispatchers.IO) { RuntimeInfo.read(context) }
     }
-    val quickJsOnly = rememberQuickJsOnly()
     var check by remember { mutableStateOf<RuntimeInfo.Check?>(null) }
     var checking by remember { mutableStateOf(false) }
     val list = runtimes.orEmpty()
-    val js = RuntimeInfo.jsInUse(JsRuntimes.hasDeno(context), quickJsOnly)
 
     Scaffold(
         topBar = { UpdateTopBar(title = stringResource(R.string.runtimes_title), onBack = onBack) },
@@ -72,8 +70,7 @@ fun RuntimesScreen(onBack: () -> Unit) {
             val total = list.sumOf { it.size }
             JoinedTiles(
                 listOf(
-                    (if (total > 0) Formatter.formatShortFileSize(context, total) else "–") to stringResource(R.string.runtimes_on_phone),
-                    js.title to stringResource(R.string.runtimes_javascript),
+                    (if (total > 0) Formatter.formatShortFileSize(context, total) else "–") to stringResource(R.string.runtimes_built_in),
                     stringResource(checkLabel(check, checking)) to stringResource(R.string.runtimes_files)
                 )
             )

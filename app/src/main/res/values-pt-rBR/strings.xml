@@ -1168,7 +1168,6 @@
     <string name="upd_action_copy">Copiar</string>
     <string name="upd_section_components">Componentes</string>
     <string name="runtimes_title">Runtimes</string>
-    <string name="runtimes_on_phone">No celular</string>
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Arquivos</string>
     <string name="runtimes_built_in">Integrados</string>

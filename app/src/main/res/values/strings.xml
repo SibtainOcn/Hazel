@@ -1207,7 +1207,6 @@
     <string name="upd_action_copy">Copy</string>
     <string name="upd_section_components">Components</string>
     <string name="runtimes_title">Runtimes</string>
-    <string name="runtimes_on_phone">On phone</string>
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Files</string>
     <string name="runtimes_built_in">Built in</string>

@@ -1132,7 +1132,6 @@
     <string name="upd_action_copy">コピー</string>
     <string name="upd_section_components">コンポーネント</string>
     <string name="runtimes_title">ランタイム</string>
-    <string name="runtimes_on_phone">端末上</string>
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">ファイル</string>
     <string name="runtimes_built_in">内蔵</string>
