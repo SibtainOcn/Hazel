@@ -5,6 +5,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.Log
 import com.hazel.android.HazelApp
+import com.hazel.android.R
 import com.hazel.android.download.AdvancedSettingsStore
 import java.io.File
 import java.io.IOException
@@ -15,16 +16,16 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
- * Hazel's runner for the bundled Python, ffmpeg, QuickJS and yt-dlp.
+ * Hazel's runner for the bundled Python, ffmpeg, QuickJS, Deno and yt-dlp.
  *
- * Folders, saved unpack sizes and the flags added to every run are the ones the
- * youtubedl-android library used, so an install it set up keeps working without unpacking
- * again. Each run starts in a process group of its own, so stopping it also ends the ffmpeg
- * and QuickJS it started.
+ * Every runtime file ships as a `lib*.so` in the app's native library folder and is used from
+ * there: nothing is unpacked. Python reads its standard library and packages from the two
+ * stored zips there. Each run starts in a process group of its own, so stopping it also ends
+ * the ffmpeg and JavaScript runtime it started.
  */
 object EngineRuntime {
 
-    /** Folder (under `noBackupFilesDir`) and prefs name kept from the library for existing installs. */
+    /** Folder (under `noBackupFilesDir`) and prefs name kept for the live yt-dlp of existing installs. */
     const val BASE_NAME = "youtubedl-android"
     const val YTDLP_DIR = "yt-dlp"
     const val YTDLP_BIN = "yt-dlp"
@@ -34,8 +35,6 @@ object EngineRuntime {
     class Paths internal constructor(context: Context) {
         val nativeDir = File(context.applicationInfo.nativeLibraryDir)
         val base = File(context.noBackupFilesDir, BASE_NAME)
-        val packages = File(base, "packages")
-        val pythonHome = File(packages, "python/usr")
         val python = File(nativeDir, "libpython.so")
         val ffmpeg = File(nativeDir, "libffmpeg.so")
         val quickJs = File(nativeDir, "libqjs.so")
@@ -43,13 +42,12 @@ object EngineRuntime {
         val deno: File? = File(nativeDir, JsRuntimes.DENO_LIB).takeIf { it.isFile }
         val ytDlpDir = File(base, YTDLP_DIR)
         val ytDlp = File(ytDlpDir, YTDLP_BIN)
-        val certificates = File(pythonHome, "etc/tls/cert.pem")
+        val certificates = File(nativeDir, "libpython_cacert.so")
+        /** Python's standard library and packages, read in place by zipimport. */
+        val pythonPath: List<File> = listOf(File(nativeDir, "libpython_stdlib.so"), File(nativeDir, "libpython_site.so"))
         val cacheDir: File = context.cacheDir
         /** Temp files of engine runs; yt-dlp runs get a folder each, removed when they end. */
         val tempDir = File(cacheDir, TEMP_DIR)
-
-        /** Library folders of the unpacked runtimes, for `LD_LIBRARY_PATH`. */
-        val libraryDirs: List<File> = listOf("python", "ffmpeg").map { File(packages, "$it/usr/lib") }
     }
 
     @Volatile
@@ -58,8 +56,8 @@ object EngineRuntime {
     private val runCounter = AtomicInteger()
 
     /**
-     * Unpacks Python and ffmpeg when the bundled copies changed and puts the bundled yt-dlp in
-     * place when none is there. Returns at once after the first success.
+     * Puts the bundled yt-dlp in place when none is there and removes what older builds
+     * unpacked. Returns at once after the first success.
      */
     @Synchronized
     @Throws(YtDlpException::class)
@@ -68,9 +66,9 @@ object EngineRuntime {
         val app = context.applicationContext
         val p = Paths(app)
         try {
+            if (!p.python.isFile) throw YtDlpException("bundled Python missing")
             p.base.mkdirs()
-            unpackIfChanged(app, File(p.nativeDir, "libpython.zip.so"), File(p.packages, "python"), PYTHON_KEY)
-            unpackIfChanged(app, File(p.nativeDir, "libffmpeg.zip.so"), File(p.packages, "ffmpeg"), FFMPEG_KEY)
+            removeOldUnpack(app, p)
             if (!p.ytDlp.exists()) restoreBundledYtDlp(app)
             clearStaleTemp(p)
         } catch (e: YtDlpException) {
@@ -89,7 +87,7 @@ object EngineRuntime {
         p.ytDlpDir.mkdirs()
         val partial = File(p.ytDlpDir, "$YTDLP_BIN.tmp")
         try {
-            context.resources.openRawResource(com.yausername.youtubedl_android.R.raw.ytdlp).use { input ->
+            context.resources.openRawResource(R.raw.ytdlp).use { input ->
                 partial.outputStream().use { input.copyTo(it) }
             }
             if (!partial.renameTo(p.ytDlp)) throw IOException("cannot move the bundled yt-dlp in place")
@@ -98,26 +96,29 @@ object EngineRuntime {
         }
     }
 
-    /**
-     * The size of the bundled zip stands for its version, as the library recorded it, so an
-     * existing unpack is reused. A missing folder is always unpacked.
-     */
-    private fun unpackIfChanged(context: Context, zip: File, target: File, key: String) {
-        val size = zip.length().toString()
+    /** Python and ffmpeg as older builds unpacked them (about 120 MB), and the sizes they kept. */
+    private fun removeOldUnpack(context: Context, p: Paths) {
+        val old = File(p.base, "packages")
+        if (old.exists()) old.deleteRecursively()
         val prefs = context.getSharedPreferences(BASE_NAME, Context.MODE_PRIVATE)
-        if (target.isDirectory && prefs.getString(key, null) == size) return
-        PayloadZip.unpack(zip, target)
-        prefs.edit().putString(key, size).apply()
+        if (prefs.contains(OLD_PYTHON_KEY) || prefs.contains(OLD_FFMPEG_KEY)) {
+            prefs.edit().remove(OLD_PYTHON_KEY).remove(OLD_FFMPEG_KEY).apply()
+        }
     }
 
-    /** Applies the variables every Python run needs to [env]. */
-    fun applyEnvironment(p: Paths, env: MutableMap<String, String>, tempDir: File = p.tempDir) {
+    /**
+     * Applies the variables every Python run needs to [env]; [importPath] is searched for
+     * modules before the bundled packages.
+     */
+    fun applyEnvironment(p: Paths, env: MutableMap<String, String>, tempDir: File = p.tempDir, importPath: List<File> = emptyList()) {
         tempDir.mkdirs()
-        env["LD_LIBRARY_PATH"] = p.libraryDirs.joinToString(":") { it.absolutePath }
+        val native = p.nativeDir.absolutePath
+        env["LD_LIBRARY_PATH"] = native
         env["SSL_CERT_FILE"] = p.certificates.absolutePath
-        env["PATH"] = listOfNotNull(System.getenv("PATH"), p.nativeDir.absolutePath).joinToString(":")
-        env["PYTHONHOME"] = p.pythonHome.absolutePath
-        env["HOME"] = p.pythonHome.absolutePath
+        env["PATH"] = listOfNotNull(System.getenv("PATH"), native).joinToString(":")
+        env["PYTHONHOME"] = native
+        env["PYTHONPATH"] = (importPath + p.pythonPath).joinToString(":") { it.absolutePath }
+        env["HOME"] = p.base.absolutePath
         env["TMPDIR"] = tempDir.absolutePath
     }
 
@@ -367,8 +368,8 @@ object EngineRuntime {
         "sys.argv = [zip_path] + args\n" +
         "yt_dlp.main()\n"
 
-    private const val PYTHON_KEY = "pythonLibVersion"
-    private const val FFMPEG_KEY = "ffmpegLibVersion"
+    private const val OLD_PYTHON_KEY = "pythonLibVersion"
+    private const val OLD_FFMPEG_KEY = "ffmpegLibVersion"
     private const val TAG = "EngineRuntime"
     private val PID_TEXT = Regex("""pid=(\d+)""")
     private val DOWNLOAD = Regex("""\[download\]\s+(\d+\.\d)% .* ETA (\d+):(\d+)""")

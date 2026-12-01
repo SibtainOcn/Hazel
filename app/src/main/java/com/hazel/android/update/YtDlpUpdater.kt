@@ -311,7 +311,7 @@ object YtDlpUpdater {
     fun restoreBundledBinary(context: Context): Boolean {
         val partial = File(engineDir(context), "yt-dlp.bundled")
         return try {
-            context.resources.openRawResource(com.yausername.youtubedl_android.R.raw.ytdlp).use { input ->
+            context.resources.openRawResource(com.hazel.android.R.raw.ytdlp).use { input ->
                 partial.outputStream().use { input.copyTo(it) }
             }
             if (!isValidBinary(partial) || !partial.renameTo(liveBinary(context))) return false
