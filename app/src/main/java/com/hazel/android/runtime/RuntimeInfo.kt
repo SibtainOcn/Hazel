@@ -76,6 +76,17 @@ object RuntimeInfo {
             .joinToString(" · ") { listOfNotNull(it.kind.title, it.version).joinToString(" ") }
     }
 
+    /**
+     * Every runtime this build carries with its version, then the JavaScript runtime in use:
+     * "Python 3.14.10 · ffmpeg 9.1 · QuickJS 2026.06.04 · Deno 2.9.8 · JavaScript: Deno".
+     */
+    fun reportLine(runtimes: List<Runtime>, quickJsOnly: Boolean): String {
+        if (runtimes.isEmpty()) return ""
+        val js = jsInUse(runtimes.any { it.kind == Kind.DENO }, quickJsOnly)
+        return (runtimes.map { listOfNotNull(it.kind.title, it.version).joinToString(" ") } + "JavaScript: ${js.title}")
+            .joinToString(" · ")
+    }
+
     /** Compares every runtime file with its manifest entry. Reads every file: call off the main thread. */
     fun check(nativeDir: File, runtimes: List<Runtime>): Check {
         if (runtimes.any { it.files.isEmpty() }) return Check.Unavailable

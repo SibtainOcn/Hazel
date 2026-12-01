@@ -70,7 +70,7 @@ fun SoftwareUpdateScreen(
     val advanced by remember(context) { SettingsRepository.getAdvancedSettings(context) }
         .collectAsState(initial = com.hazel.android.download.AdvancedSettingsStore.current)
     val runtimesLine = RuntimeInfo.summary(runtimes, advanced.quickJsOnly)
-    val pythonVersion = runtimes.firstOrNull { it.kind == RuntimeInfo.Kind.PYTHON }?.version
+    val report = { DebugInfo.report(context, ytdlpVersion, galleryDlVersion, RuntimeInfo.reportLine(runtimes, advanced.quickJsOnly)) }
 
     Scaffold(
         topBar = { UpdateTopBar(title = stringResource(R.string.upd_software_title), onBack = onBack) },
@@ -85,22 +85,15 @@ fun SoftwareUpdateScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            JoinedTiles(
-                listOf(
-                    hazelVersion to stringResource(R.string.upd_tile_hazel),
-                    ytdlpVersion to "yt-dlp"
-                ) + listOfNotNull(pythonVersion?.let { it to RuntimeInfo.Kind.PYTHON.title })
-            )
-
             UpdateActionRow(
                 listOf(
                     UpdateAction(Icons.AutoMirrored.Filled.List, R.string.upd_action_changelog) { onOpenWhatsNew(hazelVersion) },
-                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy_info) {
-                        copyAndTell(context, DebugInfo.report(context, ytdlpVersion, runtimesLine))
+                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy_all) {
+                        copyAndTell(context, report())
                     },
                     UpdateAction(Icons.Filled.BugReport, R.string.upd_action_report) {
                         // The facts go on the clipboard, never into the link, and the user pastes them.
-                        copyAndTell(context, DebugInfo.report(context, ytdlpVersion, runtimesLine), R.string.upd_report_copied)
+                        copyAndTell(context, report(), R.string.upd_report_copied)
                         openInAppBrowser(context, DebugInfo.NEW_ISSUE_URL)
                     },
                     UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {

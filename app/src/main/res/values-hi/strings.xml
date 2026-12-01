@@ -1136,7 +1136,6 @@
     <string name="upd_software_title">सॉफ़्टवेयर अपडेट</string>
     <string name="upd_hazel_title">Hazel अपडेट</string>
     <string name="upd_ytdlp_bundled">साथ में आया</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">चैनल</string>
     <string name="upd_tile_code">कोड</string>
@@ -1144,7 +1143,7 @@
     <string name="upd_tile_source">स्रोत</string>
     <string name="upd_tile_version">वर्शन</string>
     <string name="upd_action_changelog">बदलाव</string>
-    <string name="upd_action_copy_info">जानकारी कॉपी करें</string>
+    <string name="upd_action_copy_all">सब कॉपी करें</string>
     <string name="upd_action_report">रिपोर्ट</string>
     <string name="upd_action_releases">रिलीज़</string>
     <string name="upd_action_check">जाँचें</string>

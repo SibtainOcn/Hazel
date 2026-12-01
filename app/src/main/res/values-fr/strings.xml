@@ -1154,7 +1154,6 @@
     <string name="upd_software_title">Mise à jour logicielle</string>
     <string name="upd_hazel_title">Mises à jour de Hazel</string>
     <string name="upd_ytdlp_bundled">Intégré</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">Canal</string>
     <string name="upd_tile_code">Code</string>
@@ -1162,7 +1161,7 @@
     <string name="upd_tile_source">Source</string>
     <string name="upd_tile_version">Version</string>
     <string name="upd_action_changelog">Nouveautés</string>
-    <string name="upd_action_copy_info">Copier les infos</string>
+    <string name="upd_action_copy_all">Tout copier</string>
     <string name="upd_action_report">Signaler</string>
     <string name="upd_action_releases">Versions</string>
     <string name="upd_action_check">Vérifier</string>

@@ -1171,7 +1171,6 @@
     <string name="upd_software_title">Обновление ПО</string>
     <string name="upd_hazel_title">Обновления Hazel</string>
     <string name="upd_ytdlp_bundled">Встроенная</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">Канал</string>
     <string name="upd_tile_code">Код</string>
@@ -1179,7 +1178,7 @@
     <string name="upd_tile_source">Источник</string>
     <string name="upd_tile_version">Версия</string>
     <string name="upd_action_changelog">Изменения</string>
-    <string name="upd_action_copy_info">Копировать данные</string>
+    <string name="upd_action_copy_all">Копировать всё</string>
     <string name="upd_action_report">Сообщить</string>
     <string name="upd_action_releases">Релизы</string>
     <string name="upd_action_check">Проверить</string>

@@ -76,6 +76,22 @@ class EngineRuntimeTest {
     }
 
     @Test
+    fun `copied runtimes list every runtime with its version and the JavaScript one in use`() {
+        fun rt(kind: RuntimeInfo.Kind, v: String) = RuntimeInfo.Runtime(kind, v, emptyMap())
+        val base = listOf(rt(RuntimeInfo.Kind.PYTHON, "3.14.10"), rt(RuntimeInfo.Kind.FFMPEG, "9.1"), rt(RuntimeInfo.Kind.QUICKJS, "2026.06.04"))
+        val withDeno = base + rt(RuntimeInfo.Kind.DENO, "2.9.8")
+        assertEquals(
+            "Python 3.14.10 · ffmpeg 9.1 · QuickJS 2026.06.04 · Deno 2.9.8 · JavaScript: Deno",
+            RuntimeInfo.reportLine(withDeno, quickJsOnly = false)
+        )
+        assertEquals("JavaScript: QuickJS", RuntimeInfo.reportLine(withDeno, quickJsOnly = true).substringAfterLast(" · "))
+        assertEquals(
+            "Python 3.14.10 · ffmpeg 9.1 · QuickJS 2026.06.04 · JavaScript: QuickJS",
+            RuntimeInfo.reportLine(base, quickJsOnly = false)
+        )
+    }
+
+    @Test
     fun `progress reads percent and eta, keeps the last values, ffmpeg counts as 99`() {
         val parser = EngineRuntime.ProgressParser()
         val line = "[download]  42.5% of ~ 10.00MiB at 1.00MiB/s ETA 01:05"
