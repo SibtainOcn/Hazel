@@ -64,7 +64,8 @@ internal class GalleryLinkOutput(private val urls: List<String>, private val max
          * Python run before gallery-dl's main: each top-level `-j` read prints [MARK] and its
          * link first. Reads started for a post a listing leads to have a parent and stay unmarked.
          */
-        const val RUN_PREFIX = "import sys, gallery_dl, gallery_dl.extractor, gallery_dl.job\n" +
+        const val RUN_PREFIX = "import os\ntry:\n    os.setsid()\nexcept OSError:\n    pass\n" +
+            "import sys, gallery_dl, gallery_dl.extractor, gallery_dl.job\n" +
             "try:\n" +
             "    _hazel_init = gallery_dl.job.DataJob.__init__\n" +
             "    def _hazel_mark(self, url, parent=None, *a, **k):\n" +

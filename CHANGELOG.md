@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
 - Paused or cancelled downloads no longer leave temporary files in the cache.
+- yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
 - More is now called Preferences, with its title centred.
 - Failed log sheet offers Sign in and Cookies when the site asked for an account.
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.

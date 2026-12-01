@@ -17,8 +17,8 @@ internal class PythonRuntime private constructor(private val paths: EngineRuntim
     val ytDlp: File get() = paths.ytDlp
 
     /** Applies the runtime's variables to [env], with [importPath] searched for modules. */
-    fun applyTo(env: MutableMap<String, String>, importPath: List<File>) {
-        EngineRuntime.applyEnvironment(paths, env)
+    fun applyTo(env: MutableMap<String, String>, importPath: List<File>, tempDir: File = paths.tempDir) {
+        EngineRuntime.applyEnvironment(paths, env, tempDir)
         env["REQUESTS_CA_BUNDLE"] = paths.certificates.absolutePath
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
