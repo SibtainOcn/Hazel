@@ -42,9 +42,10 @@ object DebugInfo {
         installedAt(context)?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) }
 
     /** Every fact as plain lines, for pasting into an issue. */
-    fun report(context: Context, ytDlpVersion: String): String = buildString {
+    fun report(context: Context, ytDlpVersion: String, runtimes: String? = null): String = buildString {
         appendLine("Hazel ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${build()}")
         appendLine("yt-dlp $ytDlpVersion")
+        if (!runtimes.isNullOrBlank()) appendLine("Runtimes $runtimes")
         appendLine("${model()} · ${android()}")
         appendLine("ABI ${abis()}")
         append("Locale ${Locale.getDefault().toLanguageTag()}")

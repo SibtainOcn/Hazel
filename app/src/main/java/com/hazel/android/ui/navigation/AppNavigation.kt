@@ -131,7 +131,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
-    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update",
+    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings"
 )
 
@@ -624,6 +624,7 @@ fun AppNavigation(
                     onNavigateToHazelUpdate = { navController.navigate("hazel_update") },
                     onNavigateToYtDlpUpdate = { navController.navigate("ytdlp_update") },
                     onNavigateToGalleryDlUpdate = { navController.navigate("gallery_dl_update") },
+                    onNavigateToRuntimes = { navController.navigate("runtimes") },
                     onOpenWhatsNew = { version ->
                         navController.navigate(
                             "docs/${com.hazel.android.ui.screens.more.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
@@ -647,12 +648,16 @@ fun AppNavigation(
             screen("gallery_dl_update") {
                 GalleryDlUpdateScreen(onBack = { navController.popBackStack() })
             }
+            screen("runtimes") {
+                com.hazel.android.ui.screens.more.RuntimesScreen(onBack = { navController.popBackStack() })
+            }
             screen("update") {
                 SoftwareUpdateScreen(
                     onBack = { navController.popBackStack() },
                     onNavigateToHazelUpdate = { navController.navigate("hazel_update") },
                     onNavigateToYtDlpUpdate = { navController.navigate("ytdlp_update") },
                     onNavigateToGalleryDlUpdate = { navController.navigate("gallery_dl_update") },
+                    onNavigateToRuntimes = { navController.navigate("runtimes") },
                     onOpenWhatsNew = { version ->
                         navController.navigate(
                             "docs/${com.hazel.android.ui.screens.more.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"

@@ -5,6 +5,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.Log
 import com.hazel.android.HazelApp
+import com.hazel.android.download.AdvancedSettingsStore
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -38,6 +39,8 @@ object EngineRuntime {
         val python = File(nativeDir, "libpython.so")
         val ffmpeg = File(nativeDir, "libffmpeg.so")
         val quickJs = File(nativeDir, "libqjs.so")
+        /** Deno, only in builds that carry it (see [JsRuntimes]). */
+        val deno: File? = File(nativeDir, JsRuntimes.DENO_LIB).takeIf { it.isFile }
         val ytDlpDir = File(base, YTDLP_DIR)
         val ytDlp = File(ytDlpDir, YTDLP_BIN)
         val certificates = File(pythonHome, "etc/tls/cert.pem")
@@ -128,10 +131,16 @@ object EngineRuntime {
             ?.forEach { it.delete() }
     }
 
-    /** Adds the options every run gets: no cache unless one is named, QuickJS and ffmpeg. */
-    internal fun addEngineOptions(request: YtDlpRequest, quickJs: File, ffmpeg: File) {
+    /** Adds the options every run gets: no cache unless one is named, the JavaScript runtimes and ffmpeg. */
+    internal fun addEngineOptions(
+        request: YtDlpRequest,
+        quickJs: File,
+        ffmpeg: File,
+        deno: File? = null,
+        quickJsOnly: Boolean = false
+    ) {
         if (request.getOption("--cache-dir") == null) request.addOption("--no-cache-dir")
-        request.addOption("--js-runtimes", "quickjs:${quickJs.absolutePath}")
+        JsRuntimes.runtimes(deno, quickJs, quickJsOnly).forEach { request.addOption("--js-runtimes", it) }
         request.addOption("--ffmpeg-location", ffmpeg.absolutePath)
     }
 
@@ -148,7 +157,7 @@ object EngineRuntime {
     ): YtDlpResponse {
         val p = checkNotNull(paths) { "engine not initialized" }
         if (processId != null && running.containsKey(processId)) throw YtDlpException("Process ID already exists")
-        addEngineOptions(request, p.quickJs, p.ffmpeg)
+        addEngineOptions(request, p.quickJs, p.ffmpeg, p.deno, AdvancedSettingsStore.current.quickJsOnly)
         val args = request.buildCommand()
         val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + args
         return EngineSpares.tracked {
