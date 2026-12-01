@@ -2,7 +2,6 @@ package com.hazel.android.runtime
 
 import android.app.ActivityManager
 import android.content.Context
-import android.os.PowerManager
 import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -149,13 +148,19 @@ internal object EngineSpares {
         s.stderr?.delete()
     }
 
-    /** Off on low-RAM phones and in battery saver; in the background only right after a run. */
+    /** Off on phones under 2 GB of RAM; in the background only right after a run. */
     private fun allowed(context: Context, afterRun: Boolean): Boolean {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        if (am?.isLowRamDevice == true) return false
-        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        if (pm?.isPowerSaveMode == true) return false
+        if (!enoughMemory(context)) return false
         return afterRun || inForeground()
+    }
+
+    @Volatile
+    private var memoryOk: Boolean? = null
+
+    private fun enoughMemory(context: Context): Boolean = memoryOk ?: run {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val info = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+        (am != null && !am.isLowRamDevice && info.totalMem >= MIN_TOTAL_RAM).also { memoryOk = it }
     }
 
     private fun inForeground(): Boolean =
@@ -163,6 +168,8 @@ internal object EngineSpares {
 
     /** How long a spare waits unused before it is ended, so an idle app holds no extra process. */
     private const val IDLE_MS = 60_000L
+
+    private const val MIN_TOTAL_RAM = 2L * 1024 * 1024 * 1024
 
     private const val TAG = "EngineSpares"
 }
