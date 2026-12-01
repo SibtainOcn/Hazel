@@ -1,7 +1,7 @@
 package com.hazel.android.download
 
 import com.hazel.android.util.UrlExtractor
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.YtDlpRequest
 import java.util.Locale
 
 /**
@@ -333,7 +333,7 @@ data class AdvancedSettings(
  * Applies the advanced settings to a request. Called beside [applySiteAccess] on every read
  * and every download, so the two always ask the site the same way.
  */
-fun YoutubeDLRequest.applyAdvanced(
+fun YtDlpRequest.applyAdvanced(
     url: String,
     signedIn: Boolean = false,
     settings: AdvancedSettings = AdvancedSettingsStore.ready()
@@ -359,7 +359,7 @@ fun YoutubeDLRequest.applyAdvanced(
  * Adds the extra download arguments. Kept apart from [applyAdvanced] because they belong to
  * downloads only, and go last, so that one of them can change what the app set before it.
  */
-fun YoutubeDLRequest.applyExtraDownloadArguments(settings: AdvancedSettings = AdvancedSettingsStore.ready()) {
+fun YtDlpRequest.applyExtraDownloadArguments(settings: AdvancedSettings = AdvancedSettingsStore.ready()) {
     val args = settings.downloadArguments()
     var i = 0
     while (i < args.size) {

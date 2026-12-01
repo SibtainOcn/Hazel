@@ -2,12 +2,13 @@ package com.hazel.android.download
 
 import android.util.Log
 import com.hazel.android.HazelApp
+import com.hazel.android.runtime.RunCanceledException
 import com.hazel.android.update.YtDlpUpdater
 import com.hazel.android.util.SdCards
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLException
-import com.yausername.youtubedl_android.YoutubeDLRequest
-import com.yausername.youtubedl_android.YoutubeDLResponse
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.YtDlpException
+import com.hazel.android.runtime.YtDlpRequest
+import com.hazel.android.runtime.YtDlpResponse
 import android.system.Os
 import android.system.OsConstants
 import java.io.File
@@ -38,25 +39,25 @@ object YtDlpEngine {
      * library always passes, which would otherwise refuse every run until an update landed.
      */
     fun execute(
-        request: YoutubeDLRequest,
+        request: YtDlpRequest,
         processId: String? = null,
         callback: ((Float, Long, String) -> Unit)? = null
-    ): YoutubeDLResponse = try {
+    ): YtDlpResponse = try {
         executeOnce(request, processId, callback)
-    } catch (e: YoutubeDLException) {
+    } catch (e: YtDlpException) {
         // A proxy that is down, or one ffmpeg cannot use, is said in the user's words as the
         // last error line, which is the one a failed download's card shows.
         val hint = NetworkProxy.hintFor(e.message) ?: throw e
-        throw YoutubeDLException("${e.message}\nERROR: ${HazelApp.instance.getString(hint)}", e)
+        throw YtDlpException("${e.message}\nERROR: ${HazelApp.instance.getString(hint)}", e)
     }
 
     private fun executeOnce(
-        request: YoutubeDLRequest,
+        request: YtDlpRequest,
         processId: String?,
         callback: ((Float, Long, String) -> Unit)?
-    ): YoutubeDLResponse = try {
-        shared { YoutubeDL.getInstance().execute(request, processId, callback) }
-    } catch (e: YoutubeDL.CanceledException) {
+    ): YtDlpResponse = try {
+        shared { EngineRuntime.execute(request, processId, callback) }
+    } catch (e: RunCanceledException) {
         throw e
     } catch (e: Exception) {
         when {
@@ -70,17 +71,17 @@ object YtDlpEngine {
             }
             else -> throw e
         }
-        shared { YoutubeDL.getInstance().execute(request, processId, callback) }
+        shared { EngineRuntime.execute(request, processId, callback) }
     }
 
     /**
-     * Stops the run under [processId] and its ffmpeg. The library never finds Python's
-     * children, so a cut's ffmpeg kept the output pipe open and the stopped run never returned.
+     * Stops the run under [processId] with every process it started. The ffmpeg sweep stays as
+     * a safety net for a run whose process group could not be reached.
      */
     fun stop(processId: String): Boolean {
         LocalTrim.stop()
         val stopped = try {
-            YoutubeDL.getInstance().destroyProcessById(processId)
+            EngineRuntime.stop(processId)
         } catch (_: Exception) {
             false
         }

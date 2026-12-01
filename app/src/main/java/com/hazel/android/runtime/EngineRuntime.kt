@@ -1,0 +1,315 @@
+package com.hazel.android.runtime
+
+import android.content.Context
+import android.system.Os
+import android.system.OsConstants
+import android.util.Log
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+
+/**
+ * Hazel's runner for the bundled Python, ffmpeg, QuickJS and yt-dlp.
+ *
+ * Folders, saved unpack sizes and the flags added to every run are the ones the
+ * youtubedl-android library used, so an install it set up keeps working without unpacking
+ * again. Each run starts in a process group of its own, so stopping it also ends the ffmpeg
+ * and QuickJS it started.
+ */
+object EngineRuntime {
+
+    /** Folder (under `noBackupFilesDir`) and prefs name kept from the library for existing installs. */
+    const val BASE_NAME = "youtubedl-android"
+    const val YTDLP_DIR = "yt-dlp"
+    const val YTDLP_BIN = "yt-dlp"
+    const val TEMP_DIR = "engine-tmp"
+
+    /** Where everything lives once [init] has run. */
+    class Paths internal constructor(context: Context) {
+        val nativeDir = File(context.applicationInfo.nativeLibraryDir)
+        val base = File(context.noBackupFilesDir, BASE_NAME)
+        val packages = File(base, "packages")
+        val pythonHome = File(packages, "python/usr")
+        val python = File(nativeDir, "libpython.so")
+        val ffmpeg = File(nativeDir, "libffmpeg.so")
+        val quickJs = File(nativeDir, "libqjs.so")
+        val ytDlpDir = File(base, YTDLP_DIR)
+        val ytDlp = File(ytDlpDir, YTDLP_BIN)
+        val certificates = File(pythonHome, "etc/tls/cert.pem")
+        val cacheDir: File = context.cacheDir
+        /** Temp files of engine runs; yt-dlp runs get a folder each, removed when they end. */
+        val tempDir = File(cacheDir, TEMP_DIR)
+
+        /** Library folders of the unpacked runtimes, for `LD_LIBRARY_PATH`. */
+        val libraryDirs: List<File> = listOf("python", "ffmpeg").map { File(packages, "$it/usr/lib") }
+    }
+
+    @Volatile
+    private var paths: Paths? = null
+    private val running = ConcurrentHashMap<String, Process>()
+    private val runCounter = AtomicInteger()
+
+    /**
+     * Unpacks Python and ffmpeg when the bundled copies changed and puts the bundled yt-dlp in
+     * place when none is there. Returns at once after the first success.
+     */
+    @Synchronized
+    @Throws(YtDlpException::class)
+    fun init(context: Context): Paths {
+        paths?.let { return it }
+        val app = context.applicationContext
+        val p = Paths(app)
+        try {
+            p.base.mkdirs()
+            unpackIfChanged(app, File(p.nativeDir, "libpython.zip.so"), File(p.packages, "python"), PYTHON_KEY)
+            unpackIfChanged(app, File(p.nativeDir, "libffmpeg.zip.so"), File(p.packages, "ffmpeg"), FFMPEG_KEY)
+            if (!p.ytDlp.exists()) restoreBundledYtDlp(app)
+            clearStaleTemp(p)
+        } catch (e: YtDlpException) {
+            throw e
+        } catch (e: Exception) {
+            throw YtDlpException("failed to initialize", e)
+        }
+        paths = p
+        return p
+    }
+
+    /** Writes the yt-dlp bundled with the app over the live one. */
+    @Throws(IOException::class)
+    fun restoreBundledYtDlp(context: Context) {
+        val p = Paths(context.applicationContext)
+        p.ytDlpDir.mkdirs()
+        val partial = File(p.ytDlpDir, "$YTDLP_BIN.tmp")
+        try {
+            context.resources.openRawResource(com.yausername.youtubedl_android.R.raw.ytdlp).use { input ->
+                partial.outputStream().use { input.copyTo(it) }
+            }
+            if (!partial.renameTo(p.ytDlp)) throw IOException("cannot move the bundled yt-dlp in place")
+        } finally {
+            partial.delete()
+        }
+    }
+
+    /**
+     * The size of the bundled zip stands for its version, as the library recorded it, so an
+     * existing unpack is reused. A missing folder is always unpacked.
+     */
+    private fun unpackIfChanged(context: Context, zip: File, target: File, key: String) {
+        val size = zip.length().toString()
+        val prefs = context.getSharedPreferences(BASE_NAME, Context.MODE_PRIVATE)
+        if (target.isDirectory && prefs.getString(key, null) == size) return
+        PayloadZip.unpack(zip, target)
+        prefs.edit().putString(key, size).apply()
+    }
+
+    /** Applies the variables every Python run needs to [env]. */
+    fun applyEnvironment(p: Paths, env: MutableMap<String, String>, tempDir: File = p.tempDir) {
+        tempDir.mkdirs()
+        env["LD_LIBRARY_PATH"] = p.libraryDirs.joinToString(":") { it.absolutePath }
+        env["SSL_CERT_FILE"] = p.certificates.absolutePath
+        env["PATH"] = listOfNotNull(System.getenv("PATH"), p.nativeDir.absolutePath).joinToString(":")
+        env["PYTHONHOME"] = p.pythonHome.absolutePath
+        env["HOME"] = p.pythonHome.absolutePath
+        env["TMPDIR"] = tempDir.absolutePath
+    }
+
+    /**
+     * Removes temp files left by runs that were killed (a stopped run never deletes its own),
+     * including QuickJS scripts older builds wrote straight into the cache folder.
+     */
+    private fun clearStaleTemp(p: Paths) {
+        p.tempDir.deleteRecursively()
+        p.cacheDir.listFiles { f -> f.isFile && f.name.startsWith("tmp") && f.name.endsWith(".js") }
+            ?.forEach { it.delete() }
+    }
+
+    /** Adds the options every run gets: no cache unless one is named, QuickJS and ffmpeg. */
+    internal fun addEngineOptions(request: YtDlpRequest, quickJs: File, ffmpeg: File) {
+        if (request.getOption("--cache-dir") == null) request.addOption("--no-cache-dir")
+        request.addOption("--js-runtimes", "quickjs:${quickJs.absolutePath}")
+        request.addOption("--ffmpeg-location", ffmpeg.absolutePath)
+    }
+
+    /**
+     * Runs yt-dlp with [request]. [callback] gets each output line with the download percent
+     * and seconds left, or the last known values. A run stopped with [stop] throws
+     * [RunCanceledException]; any other failure throws [YtDlpException] with yt-dlp's stderr.
+     */
+    @Throws(YtDlpException::class, InterruptedException::class, RunCanceledException::class)
+    fun execute(
+        request: YtDlpRequest,
+        processId: String? = null,
+        callback: ((Float, Long, String) -> Unit)? = null
+    ): YtDlpResponse {
+        val p = checkNotNull(paths) { "engine not initialized" }
+        if (processId != null && running.containsKey(processId)) throw YtDlpException("Process ID already exists")
+        addEngineOptions(request, p.quickJs, p.ffmpeg)
+        val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + request.buildCommand()
+        val builder = ProcessBuilder(listOf(p.python.absolutePath, "-c", SESSION_BOOT) + command)
+        val runTemp = File(p.tempDir, "run-${runCounter.incrementAndGet()}")
+        applyEnvironment(p, builder.environment(), runTemp)
+        try {
+            return run(request, processId, builder, command, callback)
+        } finally {
+            runTemp.deleteRecursively()
+        }
+    }
+
+    private fun run(
+        request: YtDlpRequest,
+        processId: String?,
+        builder: ProcessBuilder,
+        command: List<String>,
+        callback: ((Float, Long, String) -> Unit)?
+    ): YtDlpResponse {
+        val started = System.currentTimeMillis()
+        val process = try {
+            builder.start()
+        } catch (e: IOException) {
+            throw YtDlpException(e)
+        }
+        if (processId != null) running[processId] = process
+        val out = StringBuffer()
+        val err = StringBuffer()
+        val outReader = thread(name = "ytdlp-out") { readOutput(process.inputStream, out, callback) }
+        val errReader = thread(name = "ytdlp-err") { readAll(process.errorStream, err) }
+        val exitCode = try {
+            outReader.join()
+            errReader.join()
+            process.waitFor()
+        } catch (e: InterruptedException) {
+            killGroup(process)
+            if (processId != null) running.remove(processId, process)
+            throw e
+        }
+        val stdout = out.toString()
+        val stderr = err.toString()
+        if (exitCode > 0) {
+            if (processId != null && running[processId] !== process) throw RunCanceledException()
+            if (!(request.hasOption("--dump-json") && request.hasOption("--ignore-errors") && stdout.isNotEmpty())) {
+                if (processId != null) running.remove(processId, process)
+                throw YtDlpException(stderr)
+            }
+        }
+        if (processId != null) running.remove(processId, process)
+        return YtDlpResponse(command, exitCode, System.currentTimeMillis() - started, stdout, stderr)
+    }
+
+    /**
+     * Stops the run under [processId] together with every process it started. Returns
+     * whether a live run was found. Never waits, so it is safe on the main thread.
+     */
+    fun stop(processId: String): Boolean {
+        val process = running[processId] ?: return false
+        // A run that already ended reports its own result, not a stop.
+        if (!com.hazel.android.util.Processes.isAlive(process)) return false
+        if (!running.remove(processId, process)) return false
+        killGroup(process)
+        return true
+    }
+
+    /**
+     * Ends the run's whole process group, then Python itself. Before the run has started its
+     * session there is no group yet and nothing of its own running, so ending Python is enough.
+     */
+    private fun killGroup(process: Process) {
+        pidOf(process)?.takeIf { it > 0 }?.let { pid ->
+            try {
+                Os.kill(-pid, OsConstants.SIGKILL)
+            } catch (e: Exception) {
+                Log.d(TAG, "no process group to stop: ${e.message}")
+            }
+        }
+        com.hazel.android.util.Processes.kill(process)
+    }
+
+    private fun pidOf(process: Process): Int? = try {
+        process.javaClass.getDeclaredField("pid").run {
+            isAccessible = true
+            getInt(process)
+        }
+    } catch (_: Exception) {
+        PID_TEXT.find(process.toString())?.groupValues?.get(1)?.toIntOrNull()
+    }
+
+    private fun readOutput(stream: InputStream, buffer: StringBuffer, callback: ((Float, Long, String) -> Unit)?) {
+        val progress = ProgressParser()
+        val line = StringBuilder()
+        val chunk = CharArray(8 * 1024)
+        try {
+            InputStreamReader(stream, Charsets.UTF_8).use { reader ->
+                while (true) {
+                    val read = reader.read(chunk)
+                    if (read < 0) break
+                    buffer.append(chunk, 0, read)
+                    if (callback == null) continue
+                    for (i in 0 until read) {
+                        val c = chunk[i]
+                        if (c == '\r' || c == '\n') {
+                            val text = line.toString()
+                            line.setLength(0)
+                            callback(progress.percent(text), progress.eta(text), text)
+                        } else {
+                            line.append(c)
+                        }
+                    }
+                }
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "output stopped: ${e.message}")
+        }
+    }
+
+    private fun readAll(stream: InputStream, buffer: StringBuffer) {
+        val chunk = CharArray(8 * 1024)
+        try {
+            InputStreamReader(stream, Charsets.UTF_8).use { reader ->
+                while (true) {
+                    val read = reader.read(chunk)
+                    if (read < 0) break
+                    buffer.append(chunk, 0, read)
+                }
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "error output stopped: ${e.message}")
+        }
+    }
+
+    /** Percent and seconds left from yt-dlp's download lines; ffmpeg's `size=` lines count as 99 %. */
+    internal class ProgressParser {
+        private var percent = -1f
+        private var eta = -1L
+
+        fun percent(line: String): Float {
+            DOWNLOAD.find(line)?.let { return it.groupValues[1].toFloat().also { v -> percent = v } }
+            if (FFMPEG.containsMatchIn(line)) return 99f.also { percent = it }
+            return percent
+        }
+
+        fun eta(line: String): Long {
+            DOWNLOAD.find(line)?.let {
+                return (it.groupValues[2].toLong() * 60 + it.groupValues[3].toLong()).also { v -> eta = v }
+            }
+            return eta
+        }
+    }
+
+    /**
+     * Starts a new session (so the run and everything it starts share one process group),
+     * then becomes `python yt-dlp ...` in the same process.
+     */
+    private const val SESSION_BOOT = "import os, sys\n" +
+        "try:\n    os.setsid()\nexcept OSError:\n    pass\n" +
+        "os.execv(sys.argv[1], sys.argv[1:])\n"
+
+    private const val PYTHON_KEY = "pythonLibVersion"
+    private const val FFMPEG_KEY = "ffmpegLibVersion"
+    private const val TAG = "EngineRuntime"
+    private val PID_TEXT = Regex("""pid=(\d+)""")
+    private val DOWNLOAD = Regex("""\[download\]\s+(\d+\.\d)% .* ETA (\d+):(\d+)""")
+    private val FFMPEG = Regex("size=")
+}

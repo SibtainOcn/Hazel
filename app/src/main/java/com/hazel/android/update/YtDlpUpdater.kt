@@ -6,8 +6,9 @@ import android.os.storage.StorageManager
 import android.util.Log
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.YtDlpEngine
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.RunCanceledException
+import com.hazel.android.runtime.YtDlpRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -48,14 +49,14 @@ object YtDlpUpdater {
     /** Release channels published by the yt-dlp project. */
     enum class Channel(
         val label: String,
-        val ytdlChannel: YoutubeDL.UpdateChannel,
         val repo: String
     ) {
-        STABLE("Stable", YoutubeDL.UpdateChannel.STABLE, "yt-dlp/yt-dlp"),
-        NIGHTLY("Nightly", YoutubeDL.UpdateChannel.NIGHTLY, "yt-dlp/yt-dlp-nightly-builds"),
-        MASTER("Master", YoutubeDL.UpdateChannel.MASTER, "yt-dlp/yt-dlp-master-builds");
+        STABLE("Stable", "yt-dlp/yt-dlp"),
+        NIGHTLY("Nightly", "yt-dlp/yt-dlp-nightly-builds"),
+        MASTER("Master", "yt-dlp/yt-dlp-master-builds");
 
         val releasesUrl: String get() = "https://github.com/$repo/releases"
+        val apiUrl: String get() = "https://api.github.com/repos/$repo/releases/latest"
 
         companion object {
             fun fromLabel(label: String?): Channel =
@@ -103,9 +104,9 @@ object YtDlpUpdater {
         .retryOnConnectionFailure(true)
         .build()
 
-    private fun engineDir(context: Context) = File(context.noBackupFilesDir, YoutubeDL.baseName)
-    private fun liveDir(context: Context) = File(engineDir(context), YoutubeDL.ytdlpDirName)
-    private fun liveBinary(context: Context) = File(liveDir(context), YoutubeDL.ytdlpBin)
+    private fun engineDir(context: Context) = File(context.noBackupFilesDir, EngineRuntime.BASE_NAME)
+    private fun liveDir(context: Context) = File(engineDir(context), EngineRuntime.YTDLP_DIR)
+    private fun liveBinary(context: Context) = File(liveDir(context), EngineRuntime.YTDLP_BIN)
 
     /** A downloaded build waiting to go live, and the release tag it came from. */
     private fun stagedBinary(context: Context) = File(engineDir(context), "yt-dlp.staged")
@@ -130,7 +131,7 @@ object YtDlpUpdater {
      */
     private fun runsOnDevice(context: Context, onFailure: (String?) -> Unit = {}): Boolean? {
         try {
-            YoutubeDL.getInstance().init(context)
+            EngineRuntime.init(context)
         } catch (e: Exception) {
             Log.w("Hazel", "yt-dlp health check skipped, the engine did not start: ${e.message}")
             return null
@@ -138,18 +139,18 @@ object YtDlpUpdater {
         for (attempt in 1..START_ATTEMPTS) {
             val processId = "ytdlp-health-${System.nanoTime()}"
             val run = healthExecutor.submit<Boolean> {
-                val request = YoutubeDLRequest(emptyList<String>()).addOption("--version")
-                YoutubeDL.getInstance().execute(request, processId).out.isNotBlank()
+                val request = YtDlpRequest(emptyList<String>()).addOption("--version")
+                EngineRuntime.execute(request, processId).out.isNotBlank()
             }
             try {
                 return run.get(HEALTH_CHECK_TIMEOUT_S, TimeUnit.SECONDS)
             } catch (e: TimeoutException) {
                 // Undecided rather than broken: a slow device must not lose a good build.
                 Log.w("Hazel", "yt-dlp health check timed out")
-                runCatching { YoutubeDL.getInstance().destroyProcessById(processId) }
+                runCatching { EngineRuntime.stop(processId) }
                 return null
             } catch (e: ExecutionException) {
-                if (e.cause is YoutubeDL.CanceledException) return null
+                if (e.cause is RunCanceledException) return null
                 val message = e.cause?.message
                 Log.w("Hazel", "yt-dlp health check failed (attempt $attempt): $message")
                 if (attempt < START_ATTEMPTS && UpdateFailure.isTransientStartFailure(message)) {
@@ -286,7 +287,7 @@ object YtDlpUpdater {
         Log.w("Hazel", "yt-dlp binary is missing or damaged, restoring the bundled copy")
         return try {
             binary.delete()
-            YoutubeDL.getInstance().init_ytdlp(context, liveDir(context))
+            EngineRuntime.restoreBundledYtDlp(context)
             // The recorded release no longer describes the file on disk.
             context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE).edit()
                 .remove(VERSION_KEY)
@@ -348,7 +349,7 @@ object YtDlpUpdater {
                 rejection = null
                 val tag = runCatching { stagedTag(context).readText().trim() }.getOrDefault("")
                 // Before the swap, so the library never finds the slot empty and unpacks its own copy.
-                runCatching { YoutubeDL.getInstance().init(context) }
+                runCatching { EngineRuntime.init(context) }
                 liveDir(context).mkdirs()
                 val live = liveBinary(context)
                 val previous = previousBinary(context)
@@ -473,7 +474,7 @@ object YtDlpUpdater {
      * Version of the yt-dlp binary currently installed on the device.
      *
      * Queries the binary directly (`yt-dlp --version`) so the bundled binary also
-     * reports a version; [YoutubeDL.version] is only populated after the first
+     * reports a version; [cachedVersion] is only populated after the first
      * successful in-app update. Returns null when yt-dlp is not initialized.
      */
     suspend fun installedVersion(context: Context): String? = withContext(Dispatchers.IO) {
@@ -481,7 +482,7 @@ object YtDlpUpdater {
         val stamp = "${binary.length()}:${binary.lastModified()}"
         knownVersion?.let { (forStamp, version) -> if (forStamp == stamp) return@withContext version }
         try {
-            val request = YoutubeDLRequest(emptyList<String>()).addOption("--version")
+            val request = YtDlpRequest(emptyList<String>()).addOption("--version")
             YtDlpEngine.execute(request).out.trim().ifBlank { null }
                 ?.also { knownVersion = stamp to it }
         } catch (_: Exception) {
@@ -496,7 +497,7 @@ object YtDlpUpdater {
      * Synchronous and allocation-free; null when yt-dlp was never updated in-app.
      */
     fun cachedVersion(context: Context): String? = try {
-        YoutubeDL.getInstance().version(context)
+        context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE).getString(VERSION_KEY, null)
     } catch (_: Exception) {
         null
     }
@@ -580,7 +581,7 @@ object YtDlpUpdater {
         // 3. Fallback to API if available (when not rate limited)
         try {
             val request = Request.Builder()
-                .url(channel.ytdlChannel.apiUrl)
+                .url(channel.apiUrl)
                 .header("Accept", "application/vnd.github.v3+json")
                 .header("User-Agent", "Hazel-App-Updater")
                 .build()
@@ -777,7 +778,7 @@ object YtDlpUpdater {
         channel: Channel,
         release: ReleaseInfo? = null,
         onProgress: (Long, Long) -> Unit = { _, _ -> }
-    ): YoutubeDL.UpdateStatus = withContext(Dispatchers.IO) {
+    ) = withContext(Dispatchers.IO) {
         // Auto-update shares the download file; wait for it rather than write over it.
         while (!isUpdating.compareAndSet(false, true)) delay(APPLY_RETRY_MS)
         try {
@@ -786,7 +787,7 @@ object YtDlpUpdater {
             val target = release ?: latestRelease(channel)
                 ?: throw UpdateFailureException(UpdateFailure.Kind.UNREACHABLE, "release lookup failed")
             if (cachedVersion(context) == target.version && isValidBinary(liveBinary(context))) {
-                return@withContext YoutubeDL.UpdateStatus.DONE
+                return@withContext
             }
             stage(context, target, onProgress)
             while (!applyStagedUpdate(context)) {
@@ -801,7 +802,6 @@ object YtDlpUpdater {
                 }
                 delay(APPLY_RETRY_MS)
             }
-            YoutubeDL.UpdateStatus.DONE
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

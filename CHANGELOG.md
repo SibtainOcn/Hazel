@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
 ### Changed
+- Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
+- Paused or cancelled downloads no longer leave temporary files in the cache.
 - More is now called Preferences, with its title centred.
 - Failed log sheet offers Sign in and Cookies when the site asked for an account.
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.

@@ -1,6 +1,6 @@
 package com.hazel.android.download
 
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.YtDlpRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -17,7 +17,7 @@ object ImpersonateTargets {
     /** Runs `--list-impersonate-targets`. Null when the engine could not be asked. */
     suspend fun check(): List<String>? = withContext(Dispatchers.IO) {
         try {
-            val request = YoutubeDLRequest(emptyList<String>())
+            val request = YtDlpRequest(emptyList<String>())
                 .addOption("--list-impersonate-targets")
             parse(YtDlpEngine.execute(request).out)
         } catch (_: Exception) {

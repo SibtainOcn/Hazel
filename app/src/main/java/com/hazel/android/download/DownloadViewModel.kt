@@ -24,8 +24,8 @@ import com.hazel.android.download.extractor.MediaSearch
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.newpipe.NewPipeEngine
 import com.hazel.android.util.StoragePaths
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.YtDlpRequest
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -2154,7 +2154,7 @@ class DownloadViewModel : ViewModel() {
         instantJobs[url]?.let { job ->
             job.cancel()
             runCatching {
-                YoutubeDL.getInstance().destroyProcessById("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}")
+                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}")
             }
             return
         }
@@ -2593,12 +2593,12 @@ class DownloadViewModel : ViewModel() {
      * is recent, and [startBatch] treats a refusal as a signal to discard it and read the
      * link again rather than as a failed download.
      */
-    private fun buildDownloadRequest(url: String): YoutubeDLRequest {
-        val cached = InfoCache.infoJsonFor(url) ?: return YoutubeDLRequest(PostItem.address(url)).apply {
+    private fun buildDownloadRequest(url: String): YtDlpRequest {
+        val cached = InfoCache.infoJsonFor(url) ?: return YtDlpRequest(PostItem.address(url)).apply {
             // One item of a post, which --no-playlist alone would not narrow to.
             PostItem.indexOf(url)?.let { addOption("--playlist-items", it.toString()) }
         }
-        return YoutubeDLRequest(emptyList()).apply {
+        return YtDlpRequest(emptyList()).apply {
             addOption("--load-info-json", cached.absolutePath)
         }
     }
@@ -2623,7 +2623,7 @@ class DownloadViewModel : ViewModel() {
          * it was resolved to is not in the list the engine ends up with.
          */
         audioLanguage: String?
-    ): YoutubeDLRequest = buildDownloadRequest(url).apply {
+    ): YtDlpRequest = buildDownloadRequest(url).apply {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
 
@@ -2827,7 +2827,7 @@ class DownloadViewModel : ViewModel() {
      * Chapter handling. Marking with SponsorBlock is paired with embedding, since the marks
      * are written as chapters and are invisible without it.
      */
-    private fun YoutubeDLRequest.applyChapters(
+    private fun YtDlpRequest.applyChapters(
         options: DownloadOptions,
         isVideo: Boolean,
         folderPrefix: String = ""
@@ -2861,7 +2861,7 @@ class DownloadViewModel : ViewModel() {
      * The endpoint is passed explicitly so a change of default in yt-dlp cannot silently
      * redirect the lookups.
      */
-    private fun YoutubeDLRequest.applySponsorBlock(options: DownloadOptions, isVideo: Boolean) {
+    private fun YtDlpRequest.applySponsorBlock(options: DownloadOptions, isVideo: Boolean) {
         if (!options.useSponsorBlock) return
         val filters = options.sponsorBlockFilters.filter { it.isNotBlank() }
         if (filters.isNotEmpty()) {
@@ -2881,7 +2881,7 @@ class DownloadViewModel : ViewModel() {
      * second out, checked: a 4.5 s cut came out 4.72 s); with it the cut is exact (4.52 s)
      * and the parts around the cut points are encoded again, which takes longer.
      */
-    private fun YoutubeDLRequest.applyOneOff(options: DownloadOptions) {
+    private fun YtDlpRequest.applyOneOff(options: DownloadOptions) {
         if (options.cutsWhileDownloading) {
             addOption(
                 "--download-sections",
@@ -2897,7 +2897,7 @@ class DownloadViewModel : ViewModel() {
     }
 
     /** Subtitle downloading and embedding, both driven by the same language selector. */
-    private fun YoutubeDLRequest.applySubtitles(options: DownloadOptions) {
+    private fun YtDlpRequest.applySubtitles(options: DownloadOptions) {
         // yt-dlp keeps the subtitle files it embedded only when they were also asked for as
         // files, so keeping them after embedding is asking for them as files as well.
         val keepFiles = options.writeSubs || (options.embedSubs && !options.deleteSubsAfterEmbed)
@@ -2918,7 +2918,7 @@ class DownloadViewModel : ViewModel() {
     }
 
     /** Writes an edited title or author into the file's tags: see [metadataParseArgs]. */
-    private fun YoutubeDLRequest.applyMetadata(title: String, author: String) {
+    private fun YtDlpRequest.applyMetadata(title: String, author: String) {
         if (title.isBlank() && author.isBlank()) return
 
         addOption("--embed-metadata")
@@ -3008,7 +3008,7 @@ class DownloadViewModel : ViewModel() {
         return out.toString().trim().ifBlank { "download" }
     }
 
-    private fun executeYtDlp(request: YoutubeDLRequest) {
+    private fun executeYtDlp(request: YtDlpRequest) {
         // An ffmpeg left by an earlier stop would compete with this run.
         if (!YtDlpEngine.isBusy) YtDlpEngine.killStrayFfmpeg()
         val watcher = if (liveRun) startCutWatcher() else null
@@ -3019,7 +3019,7 @@ class DownloadViewModel : ViewModel() {
         }
     }
 
-    private fun runYtDlp(request: YoutubeDLRequest) {
+    private fun runYtDlp(request: YtDlpRequest) {
         lastNotifiedAt = 0L
         val steps = plannedSteps
         // Whether this run has moved on from transferring to working on the file. Held here

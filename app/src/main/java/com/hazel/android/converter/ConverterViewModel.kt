@@ -10,7 +10,7 @@ import com.hazel.android.util.MediaStoreHelper
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.StoragePaths
 import com.hazel.android.download.YtDlpEngine
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.YtDlpRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -156,7 +156,7 @@ class ConverterViewModel : ViewModel() {
                     .ifBlank { safeBaseName(sourceName) }
                 val baseName = safeBaseName(title)
 
-                val request = YoutubeDLRequest("file://${tempInput.absolutePath}").apply {
+                val request = YtDlpRequest("file://${tempInput.absolutePath}").apply {
                     addOption("--enable-file-urls")
                     addOption("-x")
                     addOption("--audio-format", format.id)

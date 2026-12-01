@@ -3,6 +3,7 @@ package com.hazel.android.download.playback
 import com.hazel.android.HazelApp
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.runtime.EngineRuntime
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.MediaProbe
 import com.hazel.android.download.extractor.ListingSource
@@ -302,6 +303,6 @@ object StreamResolver {
 
     /** Kills the yt-dlp read under [processId], if it is still running. */
     fun stopRead(processId: String) {
-        runCatching { com.yausername.youtubedl_android.YoutubeDL.getInstance().destroyProcessById(processId) }
+        runCatching { EngineRuntime.stop(processId) }
     }
 }
