@@ -9,6 +9,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
@@ -25,6 +26,7 @@ object EngineRuntime {
     const val BASE_NAME = "youtubedl-android"
     const val YTDLP_DIR = "yt-dlp"
     const val YTDLP_BIN = "yt-dlp"
+    const val TEMP_DIR = "engine-tmp"
 
     /** Where everything lives once [init] has run. */
     class Paths internal constructor(context: Context) {
@@ -38,7 +40,9 @@ object EngineRuntime {
         val ytDlpDir = File(base, YTDLP_DIR)
         val ytDlp = File(ytDlpDir, YTDLP_BIN)
         val certificates = File(pythonHome, "etc/tls/cert.pem")
-        val tempDir: File = context.cacheDir
+        val cacheDir: File = context.cacheDir
+        /** Temp files of engine runs; yt-dlp runs get a folder each, removed when they end. */
+        val tempDir = File(cacheDir, TEMP_DIR)
 
         /** Library folders of the unpacked runtimes, for `LD_LIBRARY_PATH`. */
         val libraryDirs: List<File> = listOf("python", "ffmpeg").map { File(packages, "$it/usr/lib") }
@@ -47,6 +51,7 @@ object EngineRuntime {
     @Volatile
     private var paths: Paths? = null
     private val running = ConcurrentHashMap<String, Process>()
+    private val runCounter = AtomicInteger()
 
     /**
      * Unpacks Python and ffmpeg when the bundled copies changed and puts the bundled yt-dlp in
@@ -63,6 +68,7 @@ object EngineRuntime {
             unpackIfChanged(app, File(p.nativeDir, "libpython.zip.so"), File(p.packages, "python"), PYTHON_KEY)
             unpackIfChanged(app, File(p.nativeDir, "libffmpeg.zip.so"), File(p.packages, "ffmpeg"), FFMPEG_KEY)
             if (!p.ytDlp.exists()) restoreBundledYtDlp(app)
+            clearStaleTemp(p)
         } catch (e: YtDlpException) {
             throw e
         } catch (e: Exception) {
@@ -101,13 +107,24 @@ object EngineRuntime {
     }
 
     /** Applies the variables every Python run needs to [env]. */
-    fun applyEnvironment(p: Paths, env: MutableMap<String, String>) {
+    fun applyEnvironment(p: Paths, env: MutableMap<String, String>, tempDir: File = p.tempDir) {
+        tempDir.mkdirs()
         env["LD_LIBRARY_PATH"] = p.libraryDirs.joinToString(":") { it.absolutePath }
         env["SSL_CERT_FILE"] = p.certificates.absolutePath
         env["PATH"] = listOfNotNull(System.getenv("PATH"), p.nativeDir.absolutePath).joinToString(":")
         env["PYTHONHOME"] = p.pythonHome.absolutePath
         env["HOME"] = p.pythonHome.absolutePath
-        env["TMPDIR"] = p.tempDir.absolutePath
+        env["TMPDIR"] = tempDir.absolutePath
+    }
+
+    /**
+     * Removes temp files left by runs that were killed (a stopped run never deletes its own),
+     * including QuickJS scripts older builds wrote straight into the cache folder.
+     */
+    private fun clearStaleTemp(p: Paths) {
+        p.tempDir.deleteRecursively()
+        p.cacheDir.listFiles { f -> f.isFile && f.name.startsWith("tmp") && f.name.endsWith(".js") }
+            ?.forEach { it.delete() }
     }
 
     /** Adds the options every run gets: no cache unless one is named, QuickJS and ffmpeg. */
@@ -133,7 +150,22 @@ object EngineRuntime {
         addEngineOptions(request, p.quickJs, p.ffmpeg)
         val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + request.buildCommand()
         val builder = ProcessBuilder(listOf(p.python.absolutePath, "-c", SESSION_BOOT) + command)
-        applyEnvironment(p, builder.environment())
+        val runTemp = File(p.tempDir, "run-${runCounter.incrementAndGet()}")
+        applyEnvironment(p, builder.environment(), runTemp)
+        try {
+            return run(request, processId, builder, command, callback)
+        } finally {
+            runTemp.deleteRecursively()
+        }
+    }
+
+    private fun run(
+        request: YtDlpRequest,
+        processId: String?,
+        builder: ProcessBuilder,
+        command: List<String>,
+        callback: ((Float, Long, String) -> Unit)?
+    ): YtDlpResponse {
         val started = System.currentTimeMillis()
         val process = try {
             builder.start()
