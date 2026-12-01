@@ -1189,7 +1189,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Файлы</string>
     <string name="runtimes_built_in">Встроенные</string>
-    <string name="runtimes_check_files">Проверить файлы</string>
+    <string name="runtimes_check_files">Проверить целостность</string>
     <string name="runtimes_check_hint">Сравнить каждый файл с записью сборки</string>
     <string name="runtimes_checking">Проверка…</string>
     <string name="runtimes_files_ok">Проверены</string>

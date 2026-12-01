@@ -1136,7 +1136,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">文件</string>
     <string name="runtimes_built_in">内置</string>
-    <string name="runtimes_check_files">检查文件</string>
+    <string name="runtimes_check_files">检查完整性</string>
     <string name="runtimes_check_hint">将每个文件与构建记录比对</string>
     <string name="runtimes_checking">正在检查…</string>
     <string name="runtimes_files_ok">已验证</string>

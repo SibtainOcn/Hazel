@@ -1172,7 +1172,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Fichiers</string>
     <string name="runtimes_built_in">Intégrés</string>
-    <string name="runtimes_check_files">Vérifier les fichiers</string>
+    <string name="runtimes_check_files">Vérifier l’intégrité</string>
     <string name="runtimes_check_hint">Compare chaque fichier à l’empreinte de la version</string>
     <string name="runtimes_checking">Vérification…</string>
     <string name="runtimes_files_ok">Vérifiés</string>

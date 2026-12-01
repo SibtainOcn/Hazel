@@ -1211,7 +1211,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Files</string>
     <string name="runtimes_built_in">Built in</string>
-    <string name="runtimes_check_files">Check files</string>
+    <string name="runtimes_check_files">Check integrity</string>
     <string name="runtimes_check_hint">Compare every file with its build record</string>
     <string name="runtimes_checking">Checking…</string>
     <string name="runtimes_files_ok">Verified</string>

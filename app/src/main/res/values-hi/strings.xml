@@ -1154,7 +1154,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">फ़ाइलें</string>
     <string name="runtimes_built_in">बिल्ट-इन</string>
-    <string name="runtimes_check_files">फ़ाइलें जाँचें</string>
+    <string name="runtimes_check_files">अखंडता जाँचें</string>
     <string name="runtimes_check_hint">हर फ़ाइल को बिल्ड के रिकॉर्ड से मिलाएँ</string>
     <string name="runtimes_checking">जाँच हो रही है…</string>
     <string name="runtimes_files_ok">सत्यापित</string>

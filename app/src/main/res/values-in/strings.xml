@@ -1136,7 +1136,7 @@
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">File</string>
     <string name="runtimes_built_in">Bawaan</string>
-    <string name="runtimes_check_files">Periksa file</string>
+    <string name="runtimes_check_files">Periksa integritas</string>
     <string name="runtimes_check_hint">Bandingkan setiap file dengan catatan build</string>
     <string name="runtimes_checking">Memeriksa…</string>
     <string name="runtimes_files_ok">Terverifikasi</string>
