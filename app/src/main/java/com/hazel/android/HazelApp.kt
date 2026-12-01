@@ -14,8 +14,7 @@ import com.hazel.android.gallery.queue.GalleryQueue
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.update.YtDlpUpdater
 import com.hazel.android.utils.CrashLogger
-import com.yausername.ffmpeg.FFmpeg
-import com.yausername.youtubedl_android.YoutubeDL
+import com.hazel.android.runtime.EngineRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -116,8 +115,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
 
         applicationScope.launch {
             try {
-                YoutubeDL.getInstance().init(this@HazelApp)
-                FFmpeg.getInstance().init(this@HazelApp)
+                EngineRuntime.init(this@HazelApp)
                 // A binary cut short by an older build's in-place update fails every run,
                 // so it is replaced with the bundled copy before anything uses it.
                 YtDlpUpdater.ensureValidBinary(this@HazelApp)

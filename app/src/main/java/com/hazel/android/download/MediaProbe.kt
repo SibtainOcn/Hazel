@@ -4,8 +4,8 @@ import com.hazel.android.download.extractor.LinkContents
 import com.hazel.android.download.extractor.LinkEntry
 import com.hazel.android.util.PostItem
 import com.hazel.android.util.UrlExtractor
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.YtDlpRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -82,7 +82,7 @@ object MediaProbe {
         processId: String,
         signedIn: Boolean
     ): MediaInfo {
-        val request = YoutubeDLRequest(PostItem.address(url)).apply {
+        val request = YtDlpRequest(PostItem.address(url)).apply {
             applySharedOptions(url, cacheDir, access, fetchMode, forceIpv4)
             addOption("--dump-single-json")
         }
@@ -197,7 +197,7 @@ object MediaProbe {
         signedIn: Boolean,
         maxItems: Int
     ): LinkContents {
-        val request = YoutubeDLRequest(url).apply {
+        val request = YtDlpRequest(url).apply {
             applySharedOptions(url, cacheDir, access, fetchMode, forceIpv4, singleItem = false)
             addOption("--flat-playlist")
             if (maxItems > 0) addOption("--playlist-items", "1:$maxItems")
@@ -346,14 +346,14 @@ object MediaProbe {
     fun cancel() {
         activeProcessIds.toList().forEach { id ->
             try {
-                YoutubeDL.getInstance().destroyProcessById(id)
+                EngineRuntime.stop(id)
             } catch (_: Exception) { /* nothing running under that id */ }
         }
         activeProcessIds.clear()
     }
 
     /** Options every metadata read uses, whether it covers one link or many. */
-    private fun YoutubeDLRequest.applySharedOptions(
+    private fun YtDlpRequest.applySharedOptions(
         url: String,
         cacheDir: File,
         access: SiteAccess,
