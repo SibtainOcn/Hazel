@@ -454,7 +454,7 @@ fun GalleryScreen(
     }
 
     LaunchedEffect(Unit) {
-        com.hazel.android.gallery.GallerySpare.warm(context)
+        com.hazel.android.runtime.EngineSpares.warm(context, com.hazel.android.gallery.GalleryDlEngine.SPARE)
         GalleryRequests.next.collect { if (it != null) GalleryRequests.take()?.let(viewModel::handle) }
     }
 

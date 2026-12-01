@@ -4,6 +4,7 @@ import android.content.Context
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
+import com.hazel.android.HazelApp
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -148,30 +149,66 @@ object EngineRuntime {
         val p = checkNotNull(paths) { "engine not initialized" }
         if (processId != null && running.containsKey(processId)) throw YtDlpException("Process ID already exists")
         addEngineOptions(request, p.quickJs, p.ffmpeg)
-        val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + request.buildCommand()
-        val builder = ProcessBuilder(listOf(p.python.absolutePath, "-c", SESSION_BOOT) + command)
-        val runTemp = File(p.tempDir, "run-${runCounter.incrementAndGet()}")
-        applyEnvironment(p, builder.environment(), runTemp)
-        try {
-            return run(request, processId, builder, command, callback)
-        } finally {
-            runTemp.deleteRecursively()
+        val args = request.buildCommand()
+        val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + args
+        return EngineSpares.tracked {
+            val started = System.currentTimeMillis()
+            // A warmed-up yt-dlp takes the run when it fits; anything else starts one cold.
+            val spare = EngineSpares.take(EngineSpares.Engine.YTDLP, spareKey(p), args)
+            val runTemp = spare?.temp ?: newRunTemp(p)
+            try {
+                val process = spare?.process ?: startCold(p, command, runTemp)
+                run(request, processId, process, command, started, callback)
+            } finally {
+                runTemp.deleteRecursively()
+                // Started once the run is over, so it never competes with the run for the CPU;
+                // a queue's next item then finds it loaded.
+                EngineSpares.warm(HazelApp.instance, YTDLP_SPARE, afterRun = true)
+            }
         }
     }
 
-    private fun run(
-        request: YtDlpRequest,
-        processId: String?,
-        builder: ProcessBuilder,
-        command: List<String>,
-        callback: ((Float, Long, String) -> Unit)?
-    ): YtDlpResponse {
-        val started = System.currentTimeMillis()
-        val process = try {
+    private fun startCold(p: Paths, command: List<String>, runTemp: File): Process {
+        val builder = ProcessBuilder(listOf(p.python.absolutePath, "-c", SESSION_BOOT) + command)
+        applyEnvironment(p, builder.environment(), runTemp)
+        return try {
             builder.start()
         } catch (e: IOException) {
             throw YtDlpException(e)
         }
+    }
+
+    /** What a spare yt-dlp must have been started with to serve a run now. */
+    private fun spareKey(p: Paths): String = "${p.ytDlp.absolutePath}@${p.ytDlp.lastModified()}:${p.nativeDir.absolutePath}"
+
+    /** Starts a yt-dlp spare: Python with yt-dlp loaded, waiting for its arguments. */
+    internal val YTDLP_SPARE = EngineSpares.Starter(
+        EngineSpares.Engine.YTDLP,
+        key = { spareKey(init(it)) },
+        start = { context, temp ->
+            val p = init(context)
+            val builder = ProcessBuilder(p.python.absolutePath, "-c", SPARE_BOOT, p.ytDlp.absolutePath)
+            applyEnvironment(p, builder.environment(), temp)
+            builder.start() to null
+        }
+    )
+
+    /** Warms a yt-dlp spare when one is likely needed soon (Home shown, a link shared). */
+    fun warm(context: Context) = EngineSpares.warm(context, YTDLP_SPARE)
+
+    /** A fresh temp folder for one engine process; its owner deletes it when the process ends. */
+    internal fun newRunTemp(context: Context): File = newRunTemp(init(context))
+
+    private fun newRunTemp(p: Paths): File = File(p.tempDir, "run-${runCounter.incrementAndGet()}")
+
+    private fun run(
+        request: YtDlpRequest,
+        processId: String?,
+        process: Process,
+        command: List<String>,
+        started: Long,
+        callback: ((Float, Long, String) -> Unit)?
+    ): YtDlpResponse {
         if (processId != null) running[processId] = process
         val out = StringBuffer()
         val err = StringBuffer()
@@ -216,7 +253,7 @@ object EngineRuntime {
      * Ends the run's whole process group, then Python itself. Before the run has started its
      * session there is no group yet and nothing of its own running, so ending Python is enough.
      */
-    private fun killGroup(process: Process) {
+    internal fun killGroup(process: Process) {
         pidOf(process)?.takeIf { it > 0 }?.let { pid ->
             try {
                 Os.kill(-pid, OsConstants.SIGKILL)
@@ -305,6 +342,21 @@ object EngineRuntime {
     private const val SESSION_BOOT = "import os, sys\n" +
         "try:\n    os.setsid()\nexcept OSError:\n    pass\n" +
         "os.execv(sys.argv[1], sys.argv[1:])\n"
+
+    /**
+     * Starts a new session, loads yt-dlp and its YouTube extractor, then waits for one line of
+     * JSON arguments and runs as `python yt-dlp ...` would. argv[1] is the yt-dlp zip.
+     */
+    private const val SPARE_BOOT = "import os, sys, json\n" +
+        "try:\n    os.setsid()\nexcept OSError:\n    pass\n" +
+        "zip_path = sys.argv[1]\n" +
+        "sys.path.insert(0, zip_path)\n" +
+        "import yt_dlp\n" +
+        "try:\n    import yt_dlp.extractor.youtube\nexcept Exception:\n    pass\n" +
+        "args = json.loads(sys.stdin.buffer.readline() or b'null')\n" +
+        "if args is None:\n    sys.exit(0)\n" +
+        "sys.argv = [zip_path] + args\n" +
+        "yt_dlp.main()\n"
 
     private const val PYTHON_KEY = "pythonLibVersion"
     private const val FFMPEG_KEY = "ffmpegLibVersion"

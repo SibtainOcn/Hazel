@@ -523,6 +523,8 @@ class DownloadViewModel : ViewModel() {
     // ── URL input ──
 
     fun onUrlChange(url: String) {
+        // A link being typed or pasted: have yt-dlp loaded for the read that follows.
+        if (url.isNotBlank() && _state.value.url.isBlank()) EngineRuntime.warm(HazelApp.instance)
         _state.update { s -> s.copy(url = url, error = null) }
     }
 

@@ -170,6 +170,12 @@ class ShareOverlayActivity : ComponentActivity() {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
+    /** A shared link is read next: have its engine loaded for it. */
+    private fun warmEngine() {
+        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO) com.hazel.android.runtime.EngineRuntime.warm(this)
+        else com.hazel.android.runtime.EngineSpares.warm(this, com.hazel.android.gallery.GalleryDlEngine.SPARE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -196,6 +202,7 @@ class ShareOverlayActivity : ComponentActivity() {
         sharedUrl = firstUrl
         mode = intent.shareMode()
         retryOf = intent.retryOfFor(firstUrl)
+        warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
         if (savedInstanceState == null) startShare(firstUrl, intent)
@@ -481,6 +488,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
         mode = intent.shareMode()
         retryOf = intent.retryOfFor(url)
+        warmEngine()
         startShare(url, intent)
         sharedUrl = url
     }
