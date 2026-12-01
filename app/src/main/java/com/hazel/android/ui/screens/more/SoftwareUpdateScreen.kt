@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.gallery.GalleryDlPayload
+import com.hazel.android.runtime.RuntimeInfo
 import com.hazel.android.update.DebugInfo
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.update.HazelUpdater
@@ -48,6 +50,7 @@ fun SoftwareUpdateScreen(
     onNavigateToHazelUpdate: () -> Unit,
     onNavigateToYtDlpUpdate: () -> Unit,
     onNavigateToGalleryDlUpdate: () -> Unit,
+    onNavigateToRuntimes: () -> Unit,
     onOpenWhatsNew: (version: String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -61,6 +64,13 @@ fun SoftwareUpdateScreen(
     val galleryDlVersion by produceState(GalleryDlPayload.BUNDLED_VERSION) {
         value = withContext(Dispatchers.IO) { GalleryDlUpdater.installedVersion(context) }
     }
+    val runtimes by produceState<List<RuntimeInfo.Runtime>>(emptyList()) {
+        value = withContext(Dispatchers.IO) { RuntimeInfo.read(context) }
+    }
+    val advanced by remember(context) { SettingsRepository.getAdvancedSettings(context) }
+        .collectAsState(initial = com.hazel.android.download.AdvancedSettingsStore.current)
+    val runtimesLine = RuntimeInfo.summary(runtimes, advanced.quickJsOnly)
+    val report = { DebugInfo.report(context, ytdlpVersion, galleryDlVersion, RuntimeInfo.reportLine(runtimes, advanced.quickJsOnly)) }
 
     Scaffold(
         topBar = { UpdateTopBar(title = stringResource(R.string.upd_software_title), onBack = onBack) },
@@ -75,22 +85,15 @@ fun SoftwareUpdateScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            JoinedTiles(
-                listOf(
-                    hazelVersion to stringResource(R.string.upd_tile_hazel),
-                    ytdlpVersion to "yt-dlp"
-                )
-            )
-
             UpdateActionRow(
                 listOf(
                     UpdateAction(Icons.AutoMirrored.Filled.List, R.string.upd_action_changelog) { onOpenWhatsNew(hazelVersion) },
-                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy_info) {
-                        copyAndTell(context, DebugInfo.report(context, ytdlpVersion))
+                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy_all) {
+                        copyAndTell(context, report())
                     },
                     UpdateAction(Icons.Filled.BugReport, R.string.upd_action_report) {
                         // The facts go on the clipboard, never into the link, and the user pastes them.
-                        copyAndTell(context, DebugInfo.report(context, ytdlpVersion), R.string.upd_report_copied)
+                        copyAndTell(context, report(), R.string.upd_report_copied)
                         openInAppBrowser(context, DebugInfo.NEW_ISSUE_URL)
                     },
                     UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
@@ -126,6 +129,12 @@ fun SoftwareUpdateScreen(
                         stringResource(if (galleryDlFresh) R.string.upd_status_ready else R.string.upd_status_current, galleryDlVersion),
                         fresh = galleryDlFresh,
                         onClick = onNavigateToGalleryDlUpdate
+                    ),
+                    ComponentLink(
+                        Icons.Filled.Memory, stringResource(R.string.runtimes_title),
+                        runtimesLine,
+                        fresh = false,
+                        onClick = onNavigateToRuntimes
                     )
                 )
             )

@@ -52,7 +52,12 @@ data class AdvancedSettings(
      */
     val proxy: String = "",
     /** Whether connections go through [proxy]. */
-    val proxyEnabled: Boolean = false
+    val proxyEnabled: Boolean = false,
+    /**
+     * YouTube's challenges solved with QuickJS only, even where the build carries Deno (see
+     * [com.hazel.android.runtime.JsRuntimes]). Off: Deno first, QuickJS as its fallback.
+     */
+    val quickJsOnly: Boolean = false
 ) {
     /** The proxy in force: the saved one while it is switched on, otherwise blank. */
     val activeProxy: String get() = if (proxyEnabled) proxy else ""

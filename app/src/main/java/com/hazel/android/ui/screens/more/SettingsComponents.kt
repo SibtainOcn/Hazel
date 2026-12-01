@@ -190,7 +190,8 @@ internal fun ValueSettingRow(
     icon: ImageVector,
     title: String,
     value: String,
-    onClick: () -> Unit,
+    /** Null: the value is shown only, the row does nothing when tapped. */
+    onClick: (() -> Unit)?,
     enabled: Boolean = true
 ) {
     SettingRow(icon = icon, title = title, summary = value, enabled = enabled, onClick = onClick, valueStyle = true)
@@ -244,7 +245,7 @@ private fun SettingRow(
     title: String,
     summary: String?,
     enabled: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -252,7 +253,7 @@ private fun SettingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

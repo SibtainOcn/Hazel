@@ -218,6 +218,7 @@ object SettingsRepository {
     private val ADV_IMPERSONATE_AVAILABLE = stringPreferencesKey("adv_impersonate_available")
     private val ADV_PROXY = stringPreferencesKey("adv_proxy")
     private val ADV_PROXY_ENABLED = booleanPreferencesKey("adv_proxy_enabled")
+    private val ADV_QUICKJS_ONLY = booleanPreferencesKey("adv_quickjs_only")
 
     fun getAdvancedSettings(context: Context): Flow<com.hazel.android.download.AdvancedSettings> =
         context.dataStore.data.map { prefs ->
@@ -235,7 +236,8 @@ object SettingsRepository {
                 impersonateAvailable = prefs[ADV_IMPERSONATE_AVAILABLE].orEmpty().split(',')
                     .map { it.trim() }.filter { it.isNotBlank() },
                 proxy = prefs[ADV_PROXY].orEmpty(),
-                proxyEnabled = prefs[ADV_PROXY_ENABLED] ?: false
+                proxyEnabled = prefs[ADV_PROXY_ENABLED] ?: false,
+                quickJsOnly = prefs[ADV_QUICKJS_ONLY] ?: false
             )
         }
 
@@ -254,9 +256,17 @@ object SettingsRepository {
             prefs[ADV_IMPERSONATE_AVAILABLE] = settings.impersonateAvailable.joinToString(",")
             prefs[ADV_PROXY] = settings.proxy
             prefs[ADV_PROXY_ENABLED] = settings.proxyEnabled
+            prefs[ADV_QUICKJS_ONLY] = settings.quickJsOnly
         }
         // In force at once, rather than when the stored value next comes round.
         com.hazel.android.download.AdvancedSettingsStore.current = settings
+    }
+
+    /** See [com.hazel.android.download.AdvancedSettings.quickJsOnly]; in force for the next run. */
+    suspend fun setQuickJsOnly(context: Context, on: Boolean) {
+        context.dataStore.edit { it[ADV_QUICKJS_ONLY] = on }
+        val store = com.hazel.android.download.AdvancedSettingsStore
+        store.current = store.current.copy(quickJsOnly = on)
     }
 
     /** Every download option and preference back to how the app ships. */

@@ -300,7 +300,8 @@ fun SearchOptionsSheet(
                             value = stringResource(current.playEngine.labelRes),
                             onClick = { open = SearchChoice.PLAY_ENGINE }
                         )
-                    }
+                    },
+                    { com.hazel.android.ui.screens.more.JsRuntimeRow() }
                 )
             )
 
