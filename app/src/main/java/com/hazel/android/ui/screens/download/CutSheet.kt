@@ -28,6 +28,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -97,6 +100,7 @@ fun CutSheet(
     mode: CutMode,
     onModeChange: (CutMode) -> Unit,
     canTrimAfterDownload: Boolean = true,
+    export: CutExport? = null,
     onApply: (start: Double, end: Double) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit
@@ -172,7 +176,7 @@ fun CutSheet(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        stringResource(R.string.options_cut_title),
+                        stringResource(if (export != null) R.string.trimmer_title else R.string.options_cut_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -268,18 +272,22 @@ fun CutSheet(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     // The saved mode; while trim after download can't run here the download cuts quickly instead.
-                    CutModePicker(
+                    if (export == null) CutModePicker(
                         selected = if (mode == CutMode.AFTER && !canTrimAfterDownload) CutMode.QUICK else mode,
                         afterAvailable = canTrimAfterDownload,
                         onSelect = onModeChange
                     )
                 }
+                val exporting = export?.progress
+                if (export != null && exporting != null) {
+                    ExportProgress(exporting, export.onStop)
+                } else
                 // Clear at the start, Cancel and Apply at the end; they move under Clear, and Apply
                 // under Cancel, only when they do not fit one line.
                 ActionsRow(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     spacing = 8.dp,
-                    start = if (current.hasSection) {
+                    start = if (export == null && current.hasSection) {
                         { TextButton(onClick = onClear) { Text(stringResource(R.string.options_cut_clear)) } }
                     } else null
                 ) {
@@ -287,7 +295,7 @@ fun CutSheet(
                     Surface(
                         onClick = {
                             if (start != null && end != null) {
-                                val whole = duration > 0 && start <= 0.05 && end >= duration - 0.05
+                                val whole = export == null && duration > 0 && start <= 0.05 && end >= duration - 0.05
                                 if (whole) onClear() else onApply(start, end)
                             }
                         },
@@ -300,14 +308,45 @@ fun CutSheet(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(
+                                if (export != null) Icons.Filled.SaveAlt else Icons.Filled.ContentCut,
+                                contentDescription = null, modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.options_cut_apply), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(if (export != null) R.string.trimmer_export else R.string.options_cut_apply),
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Export mode for a file already on the phone: [progress] is 0..1 while exporting, null before. */
+class CutExport(val progress: Float?, val onStop: () -> Unit)
+
+/** The export's real percentage, with Stop. */
+@Composable
+private fun ExportProgress(progress: Float, onStop: () -> Unit) {
+    val animated by animateFloatAsState(targetValue = progress, label = "exportProgress")
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.trimmer_exporting, (progress * 100).toInt().coerceIn(0, 100)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(progress = { animated }, modifier = Modifier.fillMaxWidth())
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        TextButton(onClick = onStop) { Text(stringResource(R.string.trimmer_stop)) }
     }
 }
 

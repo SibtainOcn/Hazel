@@ -43,6 +43,12 @@ object StoragePaths {
             File(appContext.getExternalFilesDir(null), "Music")
         )
 
+    /** Trimmer work: Android/data/com.hazel.android/files/Trim/, outside the download roots. */
+    val tempTrims: File
+        get() = ensureDir(
+            File(appContext.getExternalFilesDir(null), "Trim")
+        )
+
     // ── FINAL paths (public shared storage, where files end up after MediaStore move) ──
 
     /** Final download dir: /storage/emulated/0/Download/Hazel/ */

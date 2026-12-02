@@ -121,7 +121,7 @@ object LocalTrim {
         }
     }
 
-    private fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
+    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", source.absolutePath)
             .redirectErrorStream(true)
             .apply { environment()["LD_LIBRARY_PATH"] = env }
