@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Holding a search history link opens a cleaner dialog: Copy on the left, Cancel and Remove on the right.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
+- A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
 ### Changed
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
