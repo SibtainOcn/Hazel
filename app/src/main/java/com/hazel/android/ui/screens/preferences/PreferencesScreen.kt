@@ -227,12 +227,11 @@ fun PreferencesScreen(
                 { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, onClick = onNavigateToCookies) },
                 { PreferenceRow(stringResource(R.string.tools_title), Icons.Filled.Handyman, onClick = onNavigateToTools) },
                 {
-                    // The running total under the name, visible without opening the screen.
+                    // The running total beside the arrow, visible without opening the screen.
                     PreferenceRow(
                         stringResource(R.string.preferences_temporary_files),
                         Icons.Filled.DeleteSweep,
-                        supporting = formatFileSize(tempBytes).ifBlank { "0 KB" },
-                        supportingColor = MaterialTheme.colorScheme.primary,
+                        trailingText = formatFileSize(tempBytes).ifBlank { "0 KB" },
                         onClick = onNavigateToStorageCleanup
                     )
                 },
@@ -271,28 +270,26 @@ fun PreferencesScreen(
     }
 }
 
-/** A row that opens a screen: icon, name, an optional line under it, and the arrow. */
+/** A Preferences category: icon, name, an optional value beside the arrow, and the arrow. */
 @Composable
 internal fun PreferenceRow(
     title: String,
     icon: ImageVector,
-    supporting: String? = null,
-    supportingColor: Color = Color.Unspecified,
-    chevron: Boolean = true,
+    trailingText: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = supporting?.let {
-            {
-                Text(
-                    it,
-                    color = if (supportingColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f) else supportingColor
-                )
+        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (trailingText != null) {
+                    Text(trailingText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                PreferencesChevron()
             }
         },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
-        trailingContent = if (chevron) ({ PreferencesChevron() }) else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )

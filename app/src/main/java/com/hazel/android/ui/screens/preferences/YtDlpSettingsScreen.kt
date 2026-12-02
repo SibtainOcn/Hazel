@@ -18,9 +18,9 @@ fun YtDlpSettingsScreen(
 ) {
     SettingsScreen(title = stringResource(R.string.preferences_ytdlp_settings), onBack = onBack) {
         ConnectedRows(listOf(
-            { PreferenceRow(stringResource(R.string.preferences_link_reading), Icons.Filled.Speed, onClick = onNavigateToFetchSettings) },
-            { PreferenceRow(stringResource(R.string.preferences_advanced), Icons.Filled.Build, onClick = onNavigateToAdvanced) },
-            { PreferenceRow(stringResource(R.string.preferences_processing), Icons.Filled.Tune, onClick = onNavigateToProcessing) }
+            { ActionSettingRow(Icons.Filled.Speed, stringResource(R.string.preferences_link_reading), onNavigateToFetchSettings, trailing = { PreferencesChevron() }) },
+            { ActionSettingRow(Icons.Filled.Build, stringResource(R.string.preferences_advanced), onNavigateToAdvanced, trailing = { PreferencesChevron() }) },
+            { ActionSettingRow(Icons.Filled.Tune, stringResource(R.string.preferences_processing), onNavigateToProcessing, trailing = { PreferencesChevron() }) }
         ))
     }
 }
