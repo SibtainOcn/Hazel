@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
-- Home-screen widget: Converter and Trimmer buttons.
+- Home-screen widgets split in two: Paste and Downloads; Trimmer and Converter. New black and white look with full labels.
 - GitHub button with the star count in the Preferences and Support headers.
 - Cut and Trimmer: a playhead on the range slider shows where playback is; drag or tap it to play from any point between start and end.
 - Trimmer and Converter can take a file from other apps (gallery, file managers, archive apps) in the system picker.

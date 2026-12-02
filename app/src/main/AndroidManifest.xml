@@ -380,7 +380,7 @@
             android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widget: Paste, Audio, Queue and Downloads. -->
+        <!-- Home-screen widgets: Paste and Downloads; Trimmer and Converter. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
             android:exported="true"
@@ -393,7 +393,19 @@
                 android:resource="@xml/quick_actions_widget_info" />
         </receiver>
 
-        <!-- Reads the copied link for the widget's Paste and Audio, then gets out of the way. -->
+                <receiver
+            android:name=".widget.ToolsWidget"
+            android:exported="true"
+            android:label="@string/widget_tools_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tools_widget_info" />
+        </receiver>
+
+        <!-- Reads the copied link for the widget's Paste, then gets out of the way. -->
         <activity
             android:name=".widget.WidgetClipActivity"
             android:exported="false"
