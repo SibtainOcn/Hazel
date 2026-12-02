@@ -57,6 +57,9 @@ class PlaybackController(
         private set
     var isPlaying by mutableStateOf(false)
         private set
+    /** Play was asked for and the media has not ended: steady through seeks and buffering. */
+    var wantsToPlay by mutableStateOf(false)
+        private set
     var isBuffering by mutableStateOf(false)
         private set
     var positionMs by mutableLongStateOf(0L)
@@ -105,8 +108,13 @@ class PlaybackController(
             isPlaying = playing
         }
 
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            wantsToPlay = playWhenReady && player.playbackState != Player.STATE_ENDED
+        }
+
         override fun onPlaybackStateChanged(state: Int) {
             isBuffering = state == Player.STATE_BUFFERING
+            wantsToPlay = player.playWhenReady && state != Player.STATE_ENDED
             if (state == Player.STATE_READY) {
                 phase = Phase.READY
                 durationMs = player.duration.coerceAtLeast(0L)
@@ -267,7 +275,7 @@ class PlaybackController(
 
     fun pause() = player.pause()
 
-    fun toggle() = if (player.isPlaying) pause() else play()
+    fun toggle() = if (wantsToPlay) pause() else play()
 
     fun seekTo(ms: Long) {
         player.seekTo(ms.coerceAtLeast(0L))

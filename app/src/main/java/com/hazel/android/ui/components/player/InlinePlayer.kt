@@ -423,14 +423,14 @@ private fun PlayerArea(
                             modifier = Modifier.size(44.dp)
                         )
                         else -> MorphingPlayButton(
-                            playing = controller.isPlaying,
+                            playing = controller.wantsToPlay,
                             onClick = controller::toggle,
                             color = Color.White
                         ) {
                             Icon(
-                                if (controller.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(
-                                    if (controller.isPlaying) R.string.player_pause else R.string.player_play
+                                    if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
                                 ),
                                 tint = Color.Black,
                                 modifier = Modifier.size(30.dp)

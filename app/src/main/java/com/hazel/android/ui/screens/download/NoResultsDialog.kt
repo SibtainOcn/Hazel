@@ -313,11 +313,8 @@ private val REFUSED_MARKERS = listOf(
  * yt-dlp says so in different ways depending on the site, so the check covers the phrasings
  * that all mean the same thing: the request needs an authenticated session.
  */
-fun isCookieRelated(message: String): Boolean {
-    if (hasStaleSignIn(message)) return true
-    val lower = reasonPart(message).lowercase()
-    return COOKIE_MARKERS.any { it in lower }
-}
+fun isCookieRelated(message: String): Boolean =
+    failureKind(message).let { it == FailureKind.SIGN_IN || it == FailureKind.SIGN_IN_AGAIN }
 
 /**
  * yt-dlp's report from its first ERROR line on. Warnings above it mention cookies or an

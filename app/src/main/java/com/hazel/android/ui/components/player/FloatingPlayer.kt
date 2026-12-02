@@ -356,15 +356,15 @@ private fun MiniCard(
                         )
                     } else {
                         MorphingPlayButton(
-                            playing = controller.isPlaying,
+                            playing = controller.wantsToPlay,
                             onClick = controller::toggle,
                             color = accent,
                             size = 44.dp
                         ) {
                             Icon(
-                                if (controller.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(
-                                    if (controller.isPlaying) R.string.player_pause else R.string.player_play
+                                    if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
                                 ),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(22.dp)
