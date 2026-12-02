@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.
 - Update notice switches stay in step between the update screens and Notifications.
+- The play button stays steady while skipping or seeking instead of flipping and spinning back.
 - Sign-in offers follow the error itself, not warnings above it; a rate limit no longer asks to sign in.
 - A video that fails to play shows a dark fade, the reason, and Sign in or Add cookies when that can help.
 - Processing Reset also resets Instant save as, and keeps the file name template and chapter split saved from the download sheet.

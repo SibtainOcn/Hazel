@@ -278,7 +278,7 @@ private fun MusicSheet(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     val rest by animateFloatAsState(
-                        if (controller.isPlaying) 1f else 0.92f,
+                        if (controller.wantsToPlay) 1f else 0.92f,
                         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
                         label = "artRest"
                     )
@@ -381,15 +381,15 @@ private fun MusicSheet(
                             modifier = Modifier.width(PLAY_SIZE)
                         )
                         else -> MorphingPlayButton(
-                            playing = controller.isPlaying,
+                            playing = controller.wantsToPlay,
                             onClick = controller::toggle,
                             color = scheme.primary,
                             size = PLAY_SIZE
                         ) {
                             Icon(
-                                if (controller.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(
-                                    if (controller.isPlaying) R.string.player_pause else R.string.player_play
+                                    if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
                                 ),
                                 tint = scheme.onPrimary,
                                 modifier = Modifier.size(34.dp)
