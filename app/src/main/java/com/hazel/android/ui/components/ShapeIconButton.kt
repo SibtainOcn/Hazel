@@ -58,3 +58,8 @@ fun ShapeIconButton(
         CompositionLocalProvider(LocalContentColor provides ink) { content() }
     }
 }
+
+/** The WebView back button's cookie, as every header back button's tap shape. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun backButtonShape(): Shape = MaterialShapes.Cookie9Sided.toShape()

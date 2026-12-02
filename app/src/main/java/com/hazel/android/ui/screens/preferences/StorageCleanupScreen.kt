@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.material.icons.outlined.Collections
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
@@ -128,7 +129,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cleanup_back))
             }
             Spacer(modifier = Modifier.width(8.dp))

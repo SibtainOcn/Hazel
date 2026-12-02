@@ -1009,6 +1009,10 @@
     <string name="backup_delete_title">¿Eliminar esta copia?</string>
     <string name="backup_delete_body">El archivo se quita de la carpeta. No se puede deshacer.</string>
     <string name="backup_delete_failed">No se pudo eliminar la copia</string>
+    <string name="backup_delete_all">Eliminar todo</string>
+    <string name="backup_delete_all_title">¿Eliminar todas las copias?</string>
+    <string name="backup_delete_all_body">Las copias de esta lista se eliminan de %1$s. Los demás archivos se conservan. No se puede deshacer.</string>
+    <string name="backup_delete_all_failed">Algunas copias no se pudieron eliminar</string>
     <string name="backup_restore_failed">No se pudo restaurar la copia</string>
     <string name="backup_newer">Esta copia es de Hazel %1$s. Actualiza la app para restaurarla.</string>
     <string name="backup_preview_title">¿Restaurar esta copia?</string>

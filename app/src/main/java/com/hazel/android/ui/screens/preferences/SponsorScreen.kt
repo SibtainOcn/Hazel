@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.backButtonShape
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
                 .padding(top = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBackIos,
                     contentDescription = stringResource(R.string.sponsor_back),

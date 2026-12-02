@@ -1024,6 +1024,10 @@
     <string name="backup_delete_title">Удалить эту копию?</string>
     <string name="backup_delete_body">Файл будет удалён из папки. Это нельзя отменить.</string>
     <string name="backup_delete_failed">Не удалось удалить копию</string>
+    <string name="backup_delete_all">Удалить все</string>
+    <string name="backup_delete_all_title">Удалить все копии?</string>
+    <string name="backup_delete_all_body">Копии из этого списка будут удалены из %1$s. Другие файлы там останутся. Это нельзя отменить.</string>
+    <string name="backup_delete_all_failed">Некоторые копии не удалось удалить</string>
     <string name="backup_restore_failed">Не удалось восстановить копию</string>
     <string name="backup_newer">Эта копия из Hazel %1$s. Обновите приложение, чтобы восстановить её.</string>
     <string name="backup_preview_title">Восстановить эту копию?</string>

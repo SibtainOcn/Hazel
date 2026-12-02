@@ -977,6 +977,10 @@
     <string name="backup_delete_title">删除此备份？</string>
     <string name="backup_delete_body">文件将从文件夹中移除，且无法撤销。</string>
     <string name="backup_delete_failed">无法删除备份</string>
+    <string name="backup_delete_all">全部删除</string>
+    <string name="backup_delete_all_title">删除所有备份？</string>
+    <string name="backup_delete_all_body">此处列出的备份会从 %1$s 中删除。其他文件会保留。此操作无法撤消。</string>
+    <string name="backup_delete_all_failed">部分备份无法删除</string>
     <string name="backup_restore_failed">无法恢复备份</string>
     <string name="backup_newer">此备份来自 Hazel %1$s。请更新应用后再恢复。</string>
     <string name="backup_preview_title">恢复此备份？</string>
