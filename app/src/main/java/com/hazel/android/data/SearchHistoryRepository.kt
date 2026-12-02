@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 
@@ -28,7 +29,8 @@ object SearchHistoryRepository {
     private val SearchHistoryKind.prefKey get() = stringPreferencesKey(key)
 
     fun getHistory(context: Context, kind: SearchHistoryKind): Flow<List<String>> =
-        context.dataStore.data.map { prefs -> decode(prefs[kind.prefKey]) }
+        // Decoded only when this list's own value changes, not on every settings write.
+        context.dataStore.data.map { prefs -> prefs[kind.prefKey] }.distinctUntilChanged().map(::decode)
 
     suspend fun record(context: Context, query: String, kind: SearchHistoryKind) {
         val trimmed = query.trim()

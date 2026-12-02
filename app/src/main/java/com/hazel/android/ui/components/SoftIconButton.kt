@@ -12,7 +12,10 @@ import androidx.compose.material3.ripple
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,25 +26,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * An icon on a soft tonal tile, so it reads as a button without an outline. Pressed, it
- * squeezes and its corners tighten, then springs back.
+ * An icon on a soft tonal M3 cookie shape (the header back button), so it reads as a button
+ * without an outline. Pressed, it squeezes, then springs back.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SoftIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    corner: Dp = 14.dp,
     size: Dp = 44.dp,
     content: @Composable () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val radius by pressCorner(interaction, resting = corner, pressed = corner * 0.5f)
     Surface(
         onClick = onClick,
         modifier = modifier
             .pressScale(interaction, pressed = 0.9f)
             .size(size),
-        shape = RoundedCornerShape(radius),
+        shape = MaterialShapes.Cookie9Sided.toShape(),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
         contentColor = MaterialTheme.colorScheme.onSurface,
         interactionSource = interaction

@@ -413,13 +413,12 @@ fun SearchScreen(
             ) {
                 com.hazel.android.ui.components.SoftIconButton(
                     onClick = onDismiss,
-                    corner = 22.dp,
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBackIos,
                         contentDescription = stringResource(R.string.search_back),
-                        // The glyph sits left in its box; nudged so it reads centred in the circle.
+                        // The glyph sits left in its box; nudged so it reads centred in the shape.
                         modifier = Modifier.size(20.dp).padding(start = 4.dp)
                     )
                 }

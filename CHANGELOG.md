@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
 - Fetch again on a gallery download reads it on the Gallery tab instead of Home.
 - Search options no longer repeat the Info button of the search screen.
+- Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
