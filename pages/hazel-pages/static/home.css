@@ -35,6 +35,7 @@
   background: var(--surface); border: 1px solid var(--line-2);
 }
 .device img { width: 100%; height: auto; aspect-ratio: 1080 / 2173; object-fit: cover; border-radius: clamp(24px, 2.1vw, 34px); }
+.device.fit img { aspect-ratio: auto; }
 
 .sites { margin-top: 112px; }
 .sites-card {
