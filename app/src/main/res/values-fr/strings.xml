@@ -1036,6 +1036,10 @@
     <string name="backup_delete_title">Supprimer cette sauvegarde ?</string>
     <string name="backup_delete_body">Le fichier est retiré du dossier. Action irréversible.</string>
     <string name="backup_delete_failed">Impossible de supprimer la sauvegarde</string>
+    <string name="backup_delete_all">Tout supprimer</string>
+    <string name="backup_delete_all_title">Supprimer toutes les sauvegardes ?</string>
+    <string name="backup_delete_all_body">Les sauvegardes listées ici sont supprimées de %1$s. Les autres fichiers restent. Action irréversible.</string>
+    <string name="backup_delete_all_failed">Certaines sauvegardes n\'ont pas pu être supprimées</string>
     <string name="backup_restore_failed">Impossible de restaurer la sauvegarde</string>
     <string name="backup_newer">Cette sauvegarde vient de Hazel %1$s. Mettez l\'app à jour pour la restaurer.</string>
     <string name="backup_preview_title">Restaurer cette sauvegarde ?</string>

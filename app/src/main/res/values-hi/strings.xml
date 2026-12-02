@@ -1020,6 +1020,10 @@
     <string name="backup_delete_title">यह बैकअप हटाएँ?</string>
     <string name="backup_delete_body">फ़ाइल फ़ोल्डर से हटा दी जाएगी। इसे वापस नहीं लाया जा सकता।</string>
     <string name="backup_delete_failed">बैकअप हटाया नहीं जा सका</string>
+    <string name="backup_delete_all">सभी हटाएं</string>
+    <string name="backup_delete_all_title">सभी बैकअप हटाएं?</string>
+    <string name="backup_delete_all_body">यहां दिखाए गए बैकअप %1$s से हटा दिए जाएंगे। वहां की दूसरी फ़ाइलें रहेंगी। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="backup_delete_all_failed">कुछ बैकअप हटाए नहीं जा सके</string>
     <string name="backup_restore_failed">बैकअप रीस्टोर नहीं हो सका</string>
     <string name="backup_newer">यह बैकअप Hazel %1$s का है। रीस्टोर करने के लिए ऐप अपडेट करें।</string>
     <string name="backup_preview_title">यह बैकअप रीस्टोर करें?</string>

@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sheet opened from a failed item has an error button that shows its log.
 - Download queue and All Downloads headers have a shortcut to Temporary files.
 - Properties show the file's average bitrate when its own tag is far off.
+- Backup: delete sits in the backup sheet's header; the screen's header deletes all listed backups after asking.
+- Back buttons show a cookie-shaped press in every header.
 
 ## [1.2.19] - 2026-11-27
 ### Added

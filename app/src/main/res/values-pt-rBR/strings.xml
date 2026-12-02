@@ -1036,6 +1036,10 @@
     <string name="backup_delete_title">Excluir este backup?</string>
     <string name="backup_delete_body">O arquivo é removido da pasta. Não é possível desfazer.</string>
     <string name="backup_delete_failed">Não foi possível excluir o backup</string>
+    <string name="backup_delete_all">Excluir tudo</string>
+    <string name="backup_delete_all_title">Excluir todos os backups?</string>
+    <string name="backup_delete_all_body">Os backups listados aqui são removidos de %1$s. Os outros arquivos ficam. Não é possível desfazer.</string>
+    <string name="backup_delete_all_failed">Alguns backups não puderam ser excluídos</string>
     <string name="backup_restore_failed">Não foi possível restaurar o backup</string>
     <string name="backup_newer">Este backup é do Hazel %1$s. Atualize o app para restaurá-lo.</string>
     <string name="backup_preview_title">Restaurar este backup?</string>

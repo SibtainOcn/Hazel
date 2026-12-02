@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.backButtonShape
 import android.app.Activity
 import android.os.Build
 import androidx.annotation.StringRes
@@ -336,7 +337,7 @@ fun SettingsSearchScreen(
                 .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBackIos,
                     contentDescription = stringResource(R.string.settings_back)

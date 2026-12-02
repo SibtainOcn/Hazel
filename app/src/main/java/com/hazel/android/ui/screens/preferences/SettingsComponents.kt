@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.background
@@ -76,10 +77,11 @@ internal fun SettingsScreen(
     title: String,
     onBack: () -> Unit,
     description: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        SettingsHeader(title = title, onBack = onBack)
+        SettingsHeader(title = title, onBack = onBack, actions = actions)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -103,14 +105,14 @@ internal fun SettingsScreen(
 
 /** The back button and title of a settings screen, kept in place above what scrolls. */
 @Composable
-internal fun SettingsHeader(title: String, onBack: () -> Unit) {
+internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, shape = backButtonShape()) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBackIos,
                 contentDescription = stringResource(R.string.settings_back)
@@ -121,8 +123,10 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit) {
             title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
         )
+        actions()
     }
 }
 

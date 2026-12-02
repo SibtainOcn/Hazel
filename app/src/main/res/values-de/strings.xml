@@ -1020,6 +1020,10 @@
     <string name="backup_delete_title">Diese Sicherung löschen?</string>
     <string name="backup_delete_body">Die Datei wird aus dem Ordner entfernt. Das lässt sich nicht rückgängig machen.</string>
     <string name="backup_delete_failed">Die Sicherung konnte nicht gelöscht werden</string>
+    <string name="backup_delete_all">Alle löschen</string>
+    <string name="backup_delete_all_title">Alle Sicherungen löschen?</string>
+    <string name="backup_delete_all_body">Die hier aufgeführten Sicherungen werden aus %1$s entfernt. Andere Dateien dort bleiben erhalten. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="backup_delete_all_failed">Einige Sicherungen konnten nicht gelöscht werden</string>
     <string name="backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
     <string name="backup_newer">Diese Sicherung stammt aus Hazel %1$s. Aktualisiere die App, um sie wiederherzustellen.</string>
     <string name="backup_preview_title">Diese Sicherung wiederherstellen?</string>
