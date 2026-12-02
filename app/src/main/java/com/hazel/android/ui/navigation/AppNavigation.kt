@@ -198,7 +198,11 @@ fun AppNavigation(
                     restoreState = true
                 }
             } else {
-                navController.navigate(route)
+                // The route comes from an intent extra any app can send: an unknown one is ignored.
+                try {
+                    navController.navigate(route)
+                } catch (_: IllegalArgumentException) {
+                }
             }
             onPendingRouteConsumed()
         }
