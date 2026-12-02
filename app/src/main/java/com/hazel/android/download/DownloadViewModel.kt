@@ -3032,6 +3032,7 @@ class DownloadViewModel : ViewModel() {
         var postProcessing = false
         var shownProcessing = false
         var lastShownAt = 0L
+        var notifiedStage = -1
         _state.update { s -> s.copy(
             processingSteps = steps,
             processingStep = 0,
@@ -3083,17 +3084,22 @@ class DownloadViewModel : ViewModel() {
             // the same percentage for seconds at a time on a large transfer while the speed
             // and ETA behind it keep moving, so pacing on the percentage left the
             // notification showing figures that were already out of date.
-            if (now - lastNotifiedAt >= NOTIFICATION_INTERVAL_MS) {
+            // A new stage is shown at once: it is rare, and the one change worth seeing.
+            val shownStage = _state.value.let { if (it.isProcessing) it.processingStep else -1 }
+            if (shownStage != notifiedStage || now - lastNotifiedAt >= NOTIFICATION_INTERVAL_MS) {
                 lastNotifiedAt = now
+                notifiedStage = shownStage
                 downloadContext?.let {
-                    val total = _state.value.totalBytes
+                    val current = _state.value
+                    val total = current.totalBytes
                     DownloadNotificationHelper.showProgress(
                         context = it,
                         progress = if (unmeasured) -1 else percent.toInt(),
                         statusLine = status,
-                        mediaTitle = (_state.value.active ?: _state.value.info)?.title.orEmpty(),
-                        doneBytes = if (unmeasured) _state.value.liveBytes else (total * percent / 100f).toLong(),
-                        totalBytes = total
+                        mediaTitle = (current.active ?: current.info)?.title.orEmpty(),
+                        doneBytes = if (unmeasured) current.liveBytes else (total * percent / 100f).toLong(),
+                        totalBytes = total,
+                        stage = notificationStage(it, current)
                     )
                 }
             }
@@ -3109,7 +3115,14 @@ class DownloadViewModel : ViewModel() {
             eta = "",
             processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep
         ) }
-        DownloadNotificationHelper.showProgress(app, -1, status, title)
+        DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
+    }
+
+    /** The stage the card shows once the file is being worked on; null while bytes still arrive. */
+    private fun notificationStage(context: Context, s: DownloadState): DownloadNotificationHelper.Stage? {
+        if (!s.isProcessing) return null
+        val step = s.processingSteps.getOrNull(s.processingStep) ?: return null
+        return DownloadNotificationHelper.Stage(context.getString(step.label), s.processingStep + 1, s.processingSteps.size)
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
@@ -3166,6 +3179,9 @@ class DownloadViewModel : ViewModel() {
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
                 .takeIf { it >= 0 } ?: s.processingStep
         ) }
+        DownloadNotificationHelper.showProgress(
+            context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
+        )
 
         val tree = downloadTreeUri.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse)
 

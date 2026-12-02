@@ -210,11 +210,12 @@ object DownloadNotificationHelper {
         mediaTitle: String = "",
         doneBytes: Long = 0L,
         totalBytes: Long = 0L,
-        canPause: Boolean = true
+        canPause: Boolean = true,
+        stage: Stage? = null
     ) {
         createChannels(context)
 
-        val builder = progressBuilder(context, progress, statusLine, mediaTitle, doneBytes, totalBytes, canPause)
+        val builder = progressBuilder(context, progress, statusLine, mediaTitle, doneBytes, totalBytes, canPause, stage)
 
         val mgr = context.getSystemService(NotificationManager::class.java)
         mgr.notify(PROGRESS_NOTIFICATION_ID, builder.build())
@@ -227,9 +228,12 @@ object DownloadNotificationHelper {
         mediaTitle: String,
         doneBytes: Long,
         totalBytes: Long,
-        canPause: Boolean = true
+        canPause: Boolean = true,
+        stage: Stage? = null
     ): NotificationCompat.Builder {
-        val detail = progressLine(progress, statusLine, doneBytes, totalBytes)
+        // Past the transfer the figures stay at 100 %, so the stage the card shows takes their place.
+        val detail = stage?.let { "${it.label}  ·  ${it.number}/${it.count}" }
+            ?: progressLine(progress, statusLine, doneBytes, totalBytes)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
@@ -239,8 +243,11 @@ object DownloadNotificationHelper {
             // notification carrying a progress bar down to its title alone, and the figures
             // under the bar are the whole reason to look at it.
             .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
-            .setSubText(if (progress in 0..100) "$progress%" else null)
-            .setProgress(100, progress.coerceIn(0, 100), progress < 0)
+            .setSubText(if (stage == null && progress in 0..100) "$progress%" else null)
+            .apply {
+                if (stage != null) setProgress(stage.count, stage.number, false)
+                else setProgress(100, progress.coerceIn(0, 100), progress < 0)
+            }
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -266,6 +273,9 @@ object DownloadNotificationHelper {
             actionIntent(context, DownloadActionReceiver.ACTION_CANCEL, REQUEST_CANCEL)
         )
     }
+
+    /** A processing stage after the transfer: its name and its place among the planned ones. */
+    data class Stage(val label: String, val number: Int, val count: Int)
 
     /**
      * The same notification [showProgress] posts, handed back rather than shown.

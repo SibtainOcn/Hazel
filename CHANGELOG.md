@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - Queue tabs use the same badge shape for their counts.
+- The download notification shows each processing stage after the transfer instead of staying at 100 %.
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
 ### Changed
