@@ -2,6 +2,7 @@ package com.hazel.android.ui.screens.gallery
 
 import android.app.Application
 import kotlinx.coroutines.Dispatchers
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.HazelApp
 import android.widget.Toast
@@ -325,7 +326,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             is GalleryRequest.Search -> listOf(request.query)
         }
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) entries.forEach { SearchHistoryRepository.record(app, it) }
+            if (!SettingsRepository.getIncognito(app).first()) entries.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.GALLERY) }
         }
     }
 

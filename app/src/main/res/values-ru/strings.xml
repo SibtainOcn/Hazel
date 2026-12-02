@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Профиль пока недоступен</string>
     <string name="profile_turned_away_body">Так бывает из-за слишком частых запросов. Подождите несколько минут и попробуйте снова или войдите заново, если это повторяется.</string>
     <string name="format_sheet_not_for_file">Недоступно для этого файла</string>
-    <string name="search_options_info">Справка</string>
     <string name="search_guide_title">Что может найти Hazel</string>
     <string name="search_guide_media_title">Медиа · результаты на главной</string>
     <string name="search_guide_media_body">Видео и музыка. Ищите на YouTube, YouTube Music, SoundCloud или Bandcamp или вставьте ссылку с более чем 1500 сайтов. Сохраняйте как видео или аудио: одну ссылку, несколько ссылок или целый плейлист или канал.</string>

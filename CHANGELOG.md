@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - Queue tabs use the same badge shape for their counts.
 - Opening Hazel with an unknown screen link no longer crashes it.
+- Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
+- Fetch again on a gallery download reads it on the Gallery tab instead of Home.
+- Download again on a gallery download saves it again with gallery-dl, as Instant Gallery does.
+- Search options no longer repeat the Info button of the search screen.
+- Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
+- Holding a search history link opens a cleaner dialog: Copy on the left, Cancel and Remove on the right.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.

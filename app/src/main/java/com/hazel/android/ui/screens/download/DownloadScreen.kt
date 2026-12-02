@@ -115,6 +115,7 @@ import com.hazel.android.ui.components.ProcessingTracker
 import com.hazel.android.download.ProcessingStep
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
@@ -431,7 +432,7 @@ fun DownloadScreen(
         // entry screen offering back only what was typed there made the history look like it
         // had forgotten half of what the app had downloaded. Incognito is the one case that
         // is not recorded, which is its whole point.
-        if (!incognito) shares.forEach { SearchHistoryRepository.record(context, it.url) }
+        if (!incognito) shares.forEach { SearchHistoryRepository.record(context, it.url, SearchHistoryKind.MEDIA) }
     }
 
     if (guideSeen == false) {

@@ -149,7 +149,7 @@ internal fun SearchGuideScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SoftIconButton(onClick = onBack, corner = 22.dp, modifier = Modifier.padding(start = 8.dp)) {
+                    SoftIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBackIos,
                             contentDescription = stringResource(R.string.search_back),

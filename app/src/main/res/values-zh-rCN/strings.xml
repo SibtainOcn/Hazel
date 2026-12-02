@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">该主页暂时被拒绝</string>
     <string name="profile_turned_away_body">短时间内请求过多可能导致此问题。请等几分钟后重试；若一直如此，请重新登录。</string>
     <string name="format_sheet_not_for_file">此文件不可用</string>
-    <string name="search_options_info">说明</string>
     <string name="search_guide_title">Hazel 能找到什么</string>
     <string name="search_guide_media_title">媒体 · 结果在首页</string>
     <string name="search_guide_media_body">视频和音乐。在 YouTube、YouTube Music、SoundCloud 或 Bandcamp 上搜索，或粘贴来自 1,500 多个网站的链接。可存为视频或音频：一个链接、多个链接，或整个播放列表或频道。</string>
