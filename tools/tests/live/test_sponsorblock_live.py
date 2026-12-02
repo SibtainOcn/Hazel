@@ -179,8 +179,8 @@ def static_check() -> bool:
     if m:
         accepted = set(re.findall(r"[a-z_]+", m.group(1).split("Available categories are")[-1]))
     cats = app_categories()
-    apply_block = kotlin.split("private fun YoutubeDLRequest.applySponsorBlock")[1].split("\n    }\n")[0]
-    chapter_block = kotlin.split("private fun YoutubeDLRequest.applyChapters")[1].split("\n    }\n")[0]
+    apply_block = kotlin.split("private fun YtDlpRequest.applySponsorBlock")[1].split("\n    }\n")[0]
+    chapter_block = kotlin.split("private fun YtDlpRequest.applyChapters")[1].split("\n    }\n")[0]
     checks = {
         f"app offers {len(cats)} categories": len(cats) >= 9,
         "every category is one yt-dlp accepts": bool(accepted) and all(c in accepted for c in cats),

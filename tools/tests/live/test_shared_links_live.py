@@ -254,10 +254,10 @@ def run_static():
         ("the item mark matches", f'MARK = "{MARK}"' in post),
         ("the playlist params match", 'listOf("list", "index", "start_radio", "pp")' in urls),
         ("reads narrow to the item", 'PostItem.indexOf(url)?.let { addOption("--playlist-items", it.toString()) }' in probe),
-        ("reads ask the engine for the post's address", "YoutubeDLRequest(PostItem.address(url))" in probe),
+        ("reads ask the engine for the post's address", "YtDlpRequest(PostItem.address(url))" in probe),
         ("items are numbered by playlist_index", 'json.optInt("playlist_index")' in probe),
         ("a one-item wrapper keeps its address", "if (read.size < 2 || ownAddress) return@map entry" in probe),
-        ("downloads narrow to the item", "YoutubeDLRequest(PostItem.address(url)).apply" in vm
+        ("downloads narrow to the item", "YtDlpRequest(PostItem.address(url)).apply" in vm
          and 'addOption("--playlist-items", it.toString())' in vm),
         ("downloads keep --no-playlist", 'addOption("--no-playlist")' in vm),
         ("listed formats are kept", "InfoCache.metadataFor(entry.url) ?: MediaProbe.pendingFor(entry)" in vm),
