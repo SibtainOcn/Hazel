@@ -1202,10 +1202,10 @@
     <string name="runtimes_check_damaged">Некоторые файлы повреждены. Переустановите Hazel</string>
     <string name="runtimes_check_unavailable">Недоступно в этой сборке</string>
     <string name="js_runtime_title">Среда JavaScript</string>
-    <string name="js_runtime_auto">Авто (Deno)</string>
+    <string name="js_runtime_auto">Deno - Авто адаптивный</string>
     <string name="js_runtime_quickjs">Только QuickJS</string>
-    <string name="js_runtime_auto_hint">Быстрее всего для YouTube; QuickJS, если Deno не сработает</string>
-    <string name="js_runtime_quickjs_hint">Меньше памяти; проверки YouTube медленнее</string>
+    <string name="js_runtime_auto_hint">Самый быстрый</string>
+    <string name="js_runtime_quickjs_hint">Медленнее. Использует меньше памяти</string>
     <string name="upd_section_device">Устройство</string>
     <string name="upd_section_channel">Канал</string>
     <string name="upd_section_source">Источник</string>

@@ -1149,10 +1149,10 @@
     <string name="runtimes_check_damaged">部分文件已损坏。请重新安装 Hazel 修复</string>
     <string name="runtimes_check_unavailable">此版本不可用</string>
     <string name="js_runtime_title">JavaScript 运行时</string>
-    <string name="js_runtime_auto">自动 (Deno)</string>
+    <string name="js_runtime_auto">Deno - 自动自适应</string>
     <string name="js_runtime_quickjs">仅 QuickJS</string>
-    <string name="js_runtime_auto_hint">YouTube 最快；Deno 失败时用 QuickJS</string>
-    <string name="js_runtime_quickjs_hint">占用内存更少；YouTube 校验较慢</string>
+    <string name="js_runtime_auto_hint">最快</string>
+    <string name="js_runtime_quickjs_hint">较慢。占用内存更少</string>
     <string name="upd_section_device">设备</string>
     <string name="upd_section_channel">渠道</string>
     <string name="upd_section_source">来源</string>

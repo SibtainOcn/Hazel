@@ -1149,10 +1149,10 @@
     <string name="runtimes_check_damaged">Beberapa file rusak. Instal ulang Hazel untuk memperbaiki</string>
     <string name="runtimes_check_unavailable">Tidak tersedia di build ini</string>
     <string name="js_runtime_title">Runtime JavaScript</string>
-    <string name="js_runtime_auto">Otomatis (Deno)</string>
+    <string name="js_runtime_auto">Deno - Otomatis adaptif</string>
     <string name="js_runtime_quickjs">Hanya QuickJS</string>
-    <string name="js_runtime_auto_hint">Tercepat untuk YouTube; QuickJS jika Deno gagal</string>
-    <string name="js_runtime_quickjs_hint">Memori lebih sedikit; pemeriksaan YouTube lebih lambat</string>
+    <string name="js_runtime_auto_hint">Tercepat</string>
+    <string name="js_runtime_quickjs_hint">Lebih lambat. Memakai lebih sedikit memori</string>
     <string name="upd_section_device">Perangkat</string>
     <string name="upd_section_channel">Saluran</string>
     <string name="upd_section_source">Sumber</string>

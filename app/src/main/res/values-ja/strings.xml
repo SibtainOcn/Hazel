@@ -1149,10 +1149,10 @@
     <string name="runtimes_check_damaged">破損したファイルがあります。Hazel を再インストールしてください</string>
     <string name="runtimes_check_unavailable">このビルドでは利用できません</string>
     <string name="js_runtime_title">JavaScript ランタイム</string>
-    <string name="js_runtime_auto">自動 (Deno)</string>
+    <string name="js_runtime_auto">Deno - 自動アダプティブ</string>
     <string name="js_runtime_quickjs">QuickJS のみ</string>
-    <string name="js_runtime_auto_hint">YouTube で最速。Deno が失敗したら QuickJS</string>
-    <string name="js_runtime_quickjs_hint">メモリ使用量が少なく、YouTube の確認は遅め</string>
+    <string name="js_runtime_auto_hint">最速</string>
+    <string name="js_runtime_quickjs_hint">遅め。メモリ使用量が少ない</string>
     <string name="upd_section_device">デバイス</string>
     <string name="upd_section_channel">チャンネル</string>
     <string name="upd_section_source">配布元</string>

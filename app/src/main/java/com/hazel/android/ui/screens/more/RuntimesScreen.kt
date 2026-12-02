@@ -126,24 +126,19 @@ fun RuntimesScreen(onBack: () -> Unit) {
 }
 
 /**
- * Deno's row, which opens the JavaScript runtime choice; the same on the Runtimes screen and in
- * Search options. Shown only in builds that carry Deno; every other build has QuickJS alone.
+ * Deno's row, which opens the JavaScript runtime choice. Shown only in builds that carry Deno;
+ * every other build has QuickJS alone.
  */
 @Composable
-internal fun DenoRuntimeRow(known: RuntimeInfo.Runtime? = null) {
+internal fun DenoRuntimeRow(deno: RuntimeInfo.Runtime) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val quickJsOnly = rememberQuickJsOnly()
     var open by remember { mutableStateOf(false) }
-    val deno by produceState(known) {
-        if (value == null) {
-            value = withContext(Dispatchers.IO) { RuntimeInfo.read(context).firstOrNull { it.kind == RuntimeInfo.Kind.DENO } }
-        }
-    }
     ValueSettingRow(
         icon = RuntimeInfo.Kind.DENO.icon(),
         title = stringResource(R.string.runtimes_deno_row),
-        value = deno?.details(context) ?: "",
+        value = deno.details(context),
         onClick = { open = true },
         trailing = {
             Icon(

@@ -1167,10 +1167,10 @@
     <string name="runtimes_check_damaged">कुछ फ़ाइलें खराब हैं। ठीक करने के लिए Hazel फिर से इंस्टॉल करें</string>
     <string name="runtimes_check_unavailable">इस बिल्ड में उपलब्ध नहीं</string>
     <string name="js_runtime_title">JavaScript रनटाइम</string>
-    <string name="js_runtime_auto">ऑटो (Deno)</string>
+    <string name="js_runtime_auto">Deno - ऑटो अनुकूली</string>
     <string name="js_runtime_quickjs">सिर्फ़ QuickJS</string>
-    <string name="js_runtime_auto_hint">YouTube के लिए सबसे तेज़; Deno विफल हो तो QuickJS</string>
-    <string name="js_runtime_quickjs_hint">कम मेमोरी; YouTube जाँच धीमी</string>
+    <string name="js_runtime_auto_hint">सबसे तेज़</string>
+    <string name="js_runtime_quickjs_hint">धीमा। कम मेमोरी लेता है</string>
     <string name="upd_section_device">डिवाइस</string>
     <string name="upd_section_channel">चैनल</string>
     <string name="upd_section_source">स्रोत</string>

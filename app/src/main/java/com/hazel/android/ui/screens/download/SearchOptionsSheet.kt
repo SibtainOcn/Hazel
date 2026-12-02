@@ -292,11 +292,7 @@ fun SearchOptionsSheet(
                             onClick = { open = SearchChoice.PLAY_ENGINE }
                         )
                     }
-                ) + if (com.hazel.android.runtime.JsRuntimes.hasDeno(context)) {
-                    listOf({ com.hazel.android.ui.screens.more.DenoRuntimeRow() })
-                } else {
-                    emptyList()
-                }
+                )
             )
 
             Spacer(modifier = Modifier.height(8.dp))

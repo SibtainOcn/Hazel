@@ -1167,10 +1167,10 @@
     <string name="runtimes_check_damaged">Einige Dateien sind beschädigt. Hazel neu installieren</string>
     <string name="runtimes_check_unavailable">In diesem Build nicht verfügbar</string>
     <string name="js_runtime_title">JavaScript-Laufzeit</string>
-    <string name="js_runtime_auto">Automatisch (Deno)</string>
+    <string name="js_runtime_auto">Deno - Automatisch adaptiv</string>
     <string name="js_runtime_quickjs">Nur QuickJS</string>
-    <string name="js_runtime_auto_hint">Am schnellsten für YouTube; QuickJS, falls Deno fehlschlägt</string>
-    <string name="js_runtime_quickjs_hint">Weniger Speicher; langsamere YouTube-Prüfungen</string>
+    <string name="js_runtime_auto_hint">Am schnellsten</string>
+    <string name="js_runtime_quickjs_hint">Langsamer. Braucht weniger Speicher</string>
     <string name="upd_section_device">Gerät</string>
     <string name="upd_section_channel">Kanal</string>
     <string name="upd_section_source">Quelle</string>
