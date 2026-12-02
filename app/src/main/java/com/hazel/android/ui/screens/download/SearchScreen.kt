@@ -35,6 +35,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.CallMade
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
@@ -775,29 +777,54 @@ internal fun RemoveEntryDialog(
     val resources = LocalResources.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                entry,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+        icon = { Icon(Icons.Filled.Link, contentDescription = null) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        entry,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
+                Text(body, style = MaterialTheme.typography.bodyMedium)
+            }
         },
-        text = { Text(body) },
-        // Copy, Cancel and Remove as one group, which wraps rather than squeezing a label
-        // where the three do not fit one line.
+        // Copy at the start, Cancel and Remove at the end; wraps rather than squeezing a label.
         confirmButton = {
-            ActionsRow(spacing = 0.dp) {
-                TextButton(onClick = {
-                    copySheetLink(context, entry)
-                    // Android 13 and later show their own notice of a copy.
-                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
+            ActionsRow(
+                modifier = Modifier.fillMaxWidth(),
+                spacing = 4.dp,
+                start = {
+                    TextButton(onClick = {
+                        copySheetLink(context, entry)
+                        // Android 13 and later show their own notice of a copy.
+                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                            Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
+                        }
+                        onDismiss()
+                    }) {
+                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.sheet_link_copy))
                     }
-                    onDismiss()
-                }) { Text(stringResource(R.string.sheet_link_copy)) }
+                }
+            ) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.search_cancel)) }
-                TextButton(onClick = onConfirm) { Text(stringResource(R.string.search_remove)) }
+                androidx.compose.material3.Button(
+                    onClick = onConfirm,
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                ) { Text(stringResource(R.string.search_remove)) }
             }
         }
     )
