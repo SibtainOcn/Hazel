@@ -1053,7 +1053,6 @@
     <string name="fetch_settings_play_quality">Qualité de lecture</string>
     <string name="fetch_settings_play_audio">Langue audio</string>
     <string name="fetch_settings_play_background">Continuer la lecture en arrière-plan</string>
-    <string name="fetch_settings_play_background_summary">Continue avec une notification quand vous quittez l\'appli</string>
     <string name="play_background_channel">Lecture</string>
     <string name="player_audio_original">Originale</string>
     <string name="player_audio_app_language">Langue de l’application</string>
@@ -1324,6 +1323,7 @@
     <string name="gallery_saved_before_failure">%1$d enregistrés avant l\'arrêt</string>
     <string name="properties_kind_image">Image</string>
     <string name="gallery_search_files">Rechercher dans ces fichiers</string>
+    <string name="gallery_search_pick_site">Choisissez un site pour la recherche</string>
     <string name="gallery_type_sheet_subtitle">Quels fichiers de cette publication télécharger</string>
     <string name="gallery_remove_title">Retirer ce fichier ?</string>
     <string name="incognito_off">Navigation privée désactivée</string>

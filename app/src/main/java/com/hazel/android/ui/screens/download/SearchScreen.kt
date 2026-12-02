@@ -60,7 +60,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -100,13 +99,11 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.SearchSuggestions
 import com.hazel.android.gallery.GalleryRequest
-import com.hazel.android.gallery.GallerySearchSite
 import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.PickChip
 import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
-import com.hazel.android.ui.components.rememberChipWave
 import com.hazel.android.ui.screens.gallery.GallerySiteRow
 import com.hazel.android.ui.screens.more.groupShape
 import com.hazel.android.ui.theme.accentInk
@@ -178,8 +175,6 @@ fun SearchScreen(
     var images by remember { mutableStateOf(imagesFirst) }
     val gallerySite by remember(context) { SettingsRepository.getGallerySearchSitePicked(context) }
         .collectAsState(initial = null)
-    // Bumped when words are searched in Gallery with no site picked: the site chips wave at once.
-    var nudge by remember { mutableIntStateOf(0) }
     var guideOpen by remember { mutableStateOf(false) }
     if (guideOpen) SearchGuideScreen(onBack = { guideOpen = false })
 
@@ -249,7 +244,7 @@ fun SearchScreen(
         if (queued.isEmpty() && text.isNotBlank() && !isLinks(text)) {
             val site = gallerySite
             if (site == null) {
-                nudge++
+                Toast.makeText(context, context.getString(R.string.gallery_search_pick_site), Toast.LENGTH_SHORT).show()
             } else {
                 keyboard?.hide()
                 onSearchImages(GalleryRequest.Search(text.trim(), site))
@@ -442,18 +437,11 @@ fun SearchScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 Spacer(modifier = Modifier.width(2.dp))
-                GuideButton(onClick = { guideOpen = true })
-                Spacer(modifier = Modifier.width(6.dp))
-                CookieButton(
-                    onClick = { menuOpen = true },
+                GuideMenuPill(
+                    onGuide = { guideOpen = true },
+                    onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.search_more),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                )
             }
 
             // ── The field, with clear inside it and add just after it ──
@@ -545,8 +533,7 @@ fun SearchScreen(
             }
 
             // ── Media or Gallery, then where to search ──
-            // Sources and sites only apply to words, so with a link they step back; while
-            // they apply, a wave runs across them now and then.
+            // Sources and sites only apply to words, so with a link they step back.
             MediaGallerySwitch(
                 gallery = images,
                 onGallery = { images = it },
@@ -554,17 +541,11 @@ fun SearchScreen(
             )
             val forLinks = queued.isNotEmpty() || isLinks(text)
             val chipsAlpha by androidx.compose.animation.core.animateFloatAsState(if (forLinks) 0.38f else 1f, label = "chipsDim")
-            val wave = rememberChipWave(
-                active = !forLinks,
-                chips = if (images) GallerySearchSite.entries.size else SearchSource.entries.size,
-                nudge = nudge
-            )
             if (images) {
                 GallerySiteRow(
                     selected = gallerySite,
                     onSelect = { site -> scope.launch { SettingsRepository.setGallerySearchSitePicked(context, site) } },
-                    modifier = Modifier.padding(bottom = 10.dp).graphicsLayer { alpha = chipsAlpha },
-                    wave = wave
+                    modifier = Modifier.padding(bottom = 10.dp).graphicsLayer { alpha = chipsAlpha }
                 )
             } else {
                 Row(
@@ -576,12 +557,11 @@ fun SearchScreen(
                         .padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SearchSource.entries.forEachIndexed { index, option ->
+                    SearchSource.entries.forEach { option ->
                         PickChip(
                             label = stringResource(option.labelRes),
                             selected = option == source,
-                            onClick = { scope.launch { SettingsRepository.setSearchSource(context, option) } },
-                            wave = { wave.at(index) }
+                            onClick = { scope.launch { SettingsRepository.setSearchSource(context, option) } }
                         )
                     }
                 }

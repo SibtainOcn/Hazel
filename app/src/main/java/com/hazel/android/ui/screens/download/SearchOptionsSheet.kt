@@ -288,7 +288,6 @@ fun SearchOptionsSheet(
                         SwitchSettingRow(
                             icon = Icons.Filled.Headphones,
                             title = stringResource(R.string.fetch_settings_play_background),
-                            summary = stringResource(R.string.fetch_settings_play_background_summary),
                             checked = current.playInBackground,
                             onCheckedChange = { on -> com.hazel.android.ui.screens.more.setPlayInBackground(context, scope, on) }
                         )

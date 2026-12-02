@@ -1,6 +1,10 @@
 package com.hazel.android.ui.screens.download
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ripple
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,12 +109,41 @@ internal fun CookieButton(onClick: () -> Unit, modifier: Modifier = Modifier, co
     }
 }
 
-/** The search screen's "i", which opens the guide to what each side finds. */
+/** The search screen's "i" (the guide to what each side finds) and its menu, on one shared pill. */
 @Composable
-internal fun GuideButton(onClick: () -> Unit) {
-    CookieButton(onClick = onClick) {
-        Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+internal fun GuideMenuPill(onGuide: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.height(44.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PillButton(onClick = onGuide) {
+                Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            }
+            PillButton(onClick = onMenu) {
+                Icon(
+                    painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.search_more),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun PillButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .pressScale(interaction, pressed = 0.9f)
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 /**

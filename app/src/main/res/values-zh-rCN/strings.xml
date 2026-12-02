@@ -1021,7 +1021,6 @@
     <string name="fetch_settings_play_quality">播放画质</string>
     <string name="fetch_settings_play_audio">音频语言</string>
     <string name="fetch_settings_play_background">在后台继续播放</string>
-    <string name="fetch_settings_play_background_summary">离开应用后继续播放并显示通知</string>
     <string name="play_background_channel">播放</string>
     <string name="player_audio_original">原声</string>
     <string name="player_audio_app_language">应用语言</string>
@@ -1288,6 +1287,7 @@
     <string name="gallery_saved_before_failure">停止前已保存 %1$d 个</string>
     <string name="properties_kind_image">图片</string>
     <string name="gallery_search_files">搜索这些文件</string>
+    <string name="gallery_search_pick_site">请选择要搜索的网站</string>
     <string name="gallery_type_sheet_subtitle">下载此帖子的哪些文件</string>
     <string name="gallery_remove_title">移除此文件？</string>
     <string name="incognito_off">无痕模式已关闭</string>

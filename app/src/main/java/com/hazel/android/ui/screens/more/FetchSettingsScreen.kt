@@ -173,7 +173,6 @@ fun FetchSettingsScreen(onBack: () -> Unit) {
                     SwitchSettingRow(
                         icon = Icons.Filled.Headphones,
                         title = stringResource(R.string.fetch_settings_play_background),
-                        summary = stringResource(R.string.fetch_settings_play_background_summary),
                         checked = playInBackground,
                         onCheckedChange = { setPlayInBackground(context, scope, it) }
                     )
