@@ -563,7 +563,7 @@ internal fun AppearanceStep(
 internal fun UpdatesStep() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val notify by remember(context) { SettingsRepository.getHazelUpdateNotify(context) }.collectAsState(initial = false)
+    val notify by remember(context) { com.hazel.android.update.UpdateNotice.HAZEL_NEW.flow(context) }.collectAsState(initial = false)
     val autoHazel by remember(context) { SettingsRepository.getHazelUpdateAutoDownload(context) }.collectAsState(initial = false)
     val autoYtDlp by remember(context) { SettingsRepository.getUpdateAutoDownload(context) }.collectAsState(initial = true)
     val wifiYtDlp by remember(context) { SettingsRepository.getUpdateWifiOnly(context) }.collectAsState(initial = false)
@@ -588,7 +588,7 @@ internal fun UpdatesStep() {
                 MaterialShapes.Cookie9Sided.toShape(), notify
             ) { on ->
                 if (on) PermissionHelper.ensureNotificationPermission(context)
-                save { SettingsRepository.setHazelUpdateNotify(context, on) }
+                save { com.hazel.android.update.UpdateNotice.HAZEL_NEW.set(context, on) }
             }
             RowDivider()
             ToggleRow(

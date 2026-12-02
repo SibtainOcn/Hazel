@@ -17,6 +17,7 @@ import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.util.NotificationSwitches
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.preferencesDataStore
 import com.hazel.android.data.RecentFolders.with
 import kotlinx.coroutines.flow.map
@@ -272,7 +273,11 @@ object SettingsRepository {
     }
 
     /** Every download option and preference back to how the app ships. */
-    suspend fun resetDownloadOptions(context: Context) = setDownloadOptions(context, DownloadOptions())
+    /** Reset on the Processing screen: its options and Instant save as, nothing the download sheet saved. */
+    suspend fun resetProcessing(context: Context) {
+        setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
+        setInstantAudioOnly(context, false)
+    }
 
     /** Applies [change] to the saved options in one step, so two quick changes cannot race. */
     suspend fun updateDownloadOptions(context: Context, change: (DownloadOptions) -> DownloadOptions) {
