@@ -1,7 +1,6 @@
 * Trimmer: cut any video or audio on your phone, offline
-* Own runtimes: Python, ffmpeg and QuickJS, plus Deno on 64-bit
+* Latest runtimes: Python, ffmpeg and QuickJS, plus Deno on 64-bit (github only)
 * Preferences grouped into categories, with default player and notifications
 * Two home-screen widgets: Paste and Downloads; Trimmer and Converter
 * Playback errors say why, and ask to sign in only when needed
-* Trims keep the real length, cover and original names
 * Many fixes and a cleaner look
