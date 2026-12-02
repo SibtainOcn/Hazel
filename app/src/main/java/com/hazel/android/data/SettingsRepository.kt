@@ -14,7 +14,9 @@ import com.hazel.android.download.FetchMode
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.SearchSource
+import com.hazel.android.util.NotificationSwitches
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.datastore.preferences.preferencesDataStore
 import com.hazel.android.data.RecentFolders.with
 import kotlinx.coroutines.flow.map
@@ -541,6 +543,16 @@ object SettingsRepository {
 
     suspend fun setDefaultPlayer(context: Context, video: Boolean, packageName: String) {
         context.dataStore.edit { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY] = packageName }
+    }
+
+    /** Download notification kinds the user turned off; each is on until turned off. */
+    fun getNotificationsOff(context: Context): Flow<Set<NotificationSwitches.Kind>> =
+        context.dataStore.data.map { prefs ->
+            NotificationSwitches.Kind.entries.filterTo(mutableSetOf()) { prefs[booleanPreferencesKey(it.key)] == false }
+        }.distinctUntilChanged()
+
+    suspend fun setNotification(context: Context, kind: NotificationSwitches.Kind, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
     }
 
     /** Completions from Google while typing a search. Off unless turned on. */

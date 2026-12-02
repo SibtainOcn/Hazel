@@ -297,6 +297,17 @@
     <string name="default_player_audio">Reproductor de audio</string>
     <string name="default_player_video">Reproductor de vídeo</string>
     <string name="default_player_builtin">Hazel (integrado)</string>
+    <string name="preferences_notifications">Notificaciones</string>
+    <string name="notifications_section_downloads">Descargas</string>
+    <string name="notifications_progress">Progreso de descarga</string>
+    <string name="notifications_progress_summary">Desactivado: Android muestra un aviso discreto al descargar</string>
+    <string name="notifications_finished">Descargas terminadas</string>
+    <string name="notifications_failed">Descargas fallidas</string>
+    <string name="notifications_stopped">Descargas detenidas</string>
+    <string name="notifications_waiting_wifi">Esperando Wi-Fi</string>
+    <string name="notifications_section_updates">Actualizaciones</string>
+    <string name="notifications_engine_installed">Actualización del motor instalada</string>
+    <string name="notifications_engine_failed">Falló la actualización del motor</string>
     <string name="preferences_media_settings">Ajustes de medios</string>
     <string name="preferences_tag_videos">Vídeos</string>
     <string name="preferences_tag_audio">Audio</string>

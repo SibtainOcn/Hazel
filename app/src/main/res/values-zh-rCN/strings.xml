@@ -287,6 +287,17 @@
     <string name="default_player_audio">音频播放器</string>
     <string name="default_player_video">视频播放器</string>
     <string name="default_player_builtin">Hazel（内置）</string>
+    <string name="preferences_notifications">通知</string>
+    <string name="notifications_section_downloads">下载</string>
+    <string name="notifications_progress">下载进度</string>
+    <string name="notifications_progress_summary">关闭：下载时 Android 仍会保留一条静默通知</string>
+    <string name="notifications_finished">已完成的下载</string>
+    <string name="notifications_failed">失败的下载</string>
+    <string name="notifications_stopped">已停止的下载</string>
+    <string name="notifications_waiting_wifi">等待 Wi-Fi</string>
+    <string name="notifications_section_updates">更新</string>
+    <string name="notifications_engine_installed">引擎更新已安装</string>
+    <string name="notifications_engine_failed">引擎更新失败</string>
     <string name="preferences_media_settings">媒体设置</string>
     <string name="preferences_tag_videos">视频</string>
     <string name="preferences_tag_audio">音频</string>

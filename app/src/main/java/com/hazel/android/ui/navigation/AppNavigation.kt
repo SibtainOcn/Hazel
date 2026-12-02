@@ -131,6 +131,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
+    "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings"
 )
@@ -557,8 +558,12 @@ fun AppNavigation(
             screen("app_settings") {
                 com.hazel.android.ui.screens.preferences.AppSettingsScreen(
                     onBack = { navController.popBackStack() },
-                    onNavigateToAppearance = { navController.navigate("appearance") }
+                    onNavigateToAppearance = { navController.navigate("appearance") },
+                    onNavigateToNotifications = { navController.navigate("notifications") }
                 )
+            }
+            screen("notifications") {
+                com.hazel.android.ui.screens.preferences.NotificationsScreen(onBack = { navController.popBackStack() })
             }
             screen("media_settings") {
                 com.hazel.android.ui.screens.preferences.MediaSettingsScreen(
