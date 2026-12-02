@@ -47,4 +47,24 @@
         </FrameLayout>
         <TextView android:id="@+id/label_history" style="@style/Widget.Hazel.QuickAction.Label" android:text="@string/nav_history" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_converter"
+        style="@style/Widget.Hazel.QuickAction">
+        <FrameLayout style="@style/Widget.Hazel.QuickAction.Frame">
+            <ImageView android:id="@+id/shape_converter" style="@style/Widget.Hazel.QuickAction.Shape" />
+            <ImageView android:id="@+id/icon_converter" style="@style/Widget.Hazel.QuickAction.Icon" android:src="@drawable/ic_widget_converter" />
+        </FrameLayout>
+        <TextView android:id="@+id/label_converter" style="@style/Widget.Hazel.QuickAction.Label" android:text="@string/shortcut_converter" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_trimmer"
+        style="@style/Widget.Hazel.QuickAction">
+        <FrameLayout style="@style/Widget.Hazel.QuickAction.Frame">
+            <ImageView android:id="@+id/shape_trimmer" style="@style/Widget.Hazel.QuickAction.Shape" />
+            <ImageView android:id="@+id/icon_trimmer" style="@style/Widget.Hazel.QuickAction.Icon" android:src="@drawable/ic_widget_trimmer" />
+        </FrameLayout>
+        <TextView android:id="@+id/label_trimmer" style="@style/Widget.Hazel.QuickAction.Label" android:text="@string/trimmer_title" />
+    </LinearLayout>
 </LinearLayout>
