@@ -6,6 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
+        > [!TIP]
+        > **Not a bug?** Most questions are answered in the [FAQ](https://sibtainocn.github.io/Hazel/hazel/faq.html).
+
         ### Before you report
         Hazel has two places for links. Most "not working" reports come from using the wrong one.
 
