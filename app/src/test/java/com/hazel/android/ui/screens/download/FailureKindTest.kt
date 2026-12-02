@@ -54,10 +54,9 @@ class FailureKindTest {
         assertKind(FailureKind.OTHER, notFormat)
         assertEquals(false, isCookieRelated(notFormat))
         assertKind(FailureKind.SIGN_IN, cookieWarnings + "ERROR: [youtube] abc: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.")
-        assertKind(
-            FailureKind.REFUSED,
-            "ERROR: [youtube] abc: This content isn't available, try again later. Your account has been rate-limited by YouTube for up to an hour."
-        )
+        val rateLimited = "ERROR: [youtube] abc: This content isn't available, try again later. Your account has been rate-limited by YouTube for up to an hour."
+        assertKind(FailureKind.REFUSED, rateLimited)
+        assertEquals(false, isCookieRelated(rateLimited))
         assertKind(
             FailureKind.SIGN_IN,
             "ERROR: [patreon] 1: This video is only available for registered users. Use --cookies-from-browser or --cookies for the authentication."
