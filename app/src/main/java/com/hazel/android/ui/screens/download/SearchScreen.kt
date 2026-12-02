@@ -794,8 +794,6 @@ internal fun RemoveEntryDialog(
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
         },
-        // Remove, Copy and Dismiss as one connected M3 group: side by side while every label
-        // fits on one line, stacked (still connected) on narrow screens or large fonts.
         confirmButton = {
             val removeColors = androidx.compose.material3.ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,

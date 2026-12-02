@@ -242,7 +242,6 @@ internal fun SplitSwitchSettingRow(
     }
 }
 
-/** The M3 shapes a setting row's icon sits on, as on the Sponsor and Appearance screens; picked by icon so a row keeps its shape. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val rowIconShapes = listOf(
     MaterialShapes.Cookie9Sided,
@@ -254,7 +253,6 @@ private val rowIconShapes = listOf(
     MaterialShapes.Clover4Leaf
 )
 
-/** A setting row's icon on its tonal M3 shape. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
