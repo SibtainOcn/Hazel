@@ -52,6 +52,9 @@ class PlaybackController(
 
     var phase by mutableStateOf(Phase.LOADING)
         private set
+    /** What the last read printed when playing failed, kept in memory only; null otherwise. */
+    var failureLog by mutableStateOf<String?>(null)
+        private set
     var isPlaying by mutableStateOf(false)
         private set
     var isBuffering by mutableStateOf(false)
@@ -165,6 +168,7 @@ class PlaybackController(
     /** Finds the stream and starts playing, from [startAtMs] when given. */
     fun start(startAtMs: Long = 0L, playWhenReady: Boolean = true) {
         attempt = 0
+        failureLog = null
         player.playWhenReady = playWhenReady
         load(startAtMs)
     }
@@ -196,11 +200,12 @@ class PlaybackController(
                 player.prepare()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 if (attempt < StreamResolver.LAST_ATTEMPT) {
                     attempt++
                     load(resumeAt)
                 } else {
+                    failureLog = e.message
                     phase = Phase.FAILED
                 }
             }
