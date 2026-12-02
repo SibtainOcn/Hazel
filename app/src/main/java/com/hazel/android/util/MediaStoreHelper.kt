@@ -210,7 +210,8 @@ object MediaStoreHelper {
         val destDir = File(Environment.getExternalStorageDirectory(), relativePath)
         if (!destDir.exists()) destDir.mkdirs()
 
-        val destFile = File(destDir, sourceFile.name)
+        // A rename would replace a file of the same name: a repeat gets "Name (1).ext" instead.
+        val destFile = File(destDir, freeName(sourceFile.name) { File(destDir, it).exists() })
 
         // Try rename first (instant if same partition)
         if (sourceFile.renameTo(destFile)) {
@@ -479,6 +480,17 @@ object MediaStoreHelper {
      * so "a.opus" saved as audio/opus (Android says audio/ogg) became "a.opus (1)".
      */
     private fun getMimeType(file: File): String = mimeTypeOf(file.name)
+
+    /** [name], or "base (n).ext" with the first n that [taken] does not report. */
+    internal fun freeName(name: String, taken: (String) -> Boolean): String {
+        if (!taken(name)) return name
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        val base = name.substring(0, dot)
+        val ext = name.substring(dot)
+        var n = 1
+        while (taken("$base ($n)$ext")) n++
+        return "$base ($n)$ext"
+    }
 
     internal fun mimeTypeOf(name: String): String {
         val extension = name.substringAfterLast('.', "").lowercase()

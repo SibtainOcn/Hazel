@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Queue tabs use the same badge shape for their counts.
 - Opening Hazel with an unknown screen link no longer crashes it.
 - A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
+- On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
