@@ -134,6 +134,8 @@ data class DownloadState(
      */
     val processingSteps: List<ProcessingStep> = emptyList(),
     val processingStep: Int = 0,
+    /** When the stage after the transfer that is running now began; 0 while bytes still arrive. */
+    val stageStartedAt: Long = 0L,
     val fileName: String = "",
     val savedPath: String = "",
     val error: String? = null,
@@ -1708,7 +1710,8 @@ class DownloadViewModel : ViewModel() {
                     isProcessing = false,
                     // The last item's stages would otherwise show on this one until its first line.
                     processingSteps = emptyList(),
-                    processingStep = 0
+                    processingStep = 0,
+                    stageStartedAt = 0L
                 ) }
                 DownloadNotificationHelper.showProgress(
                     app,
@@ -3036,6 +3039,7 @@ class DownloadViewModel : ViewModel() {
         _state.update { s -> s.copy(
             processingSteps = steps,
             processingStep = 0,
+            stageStartedAt = 0L,
             isProcessing = false,
             eta = ""
         ) }
@@ -3067,7 +3071,10 @@ class DownloadViewModel : ViewModel() {
             if (stageMoved || now - lastShownAt >= UI_INTERVAL_MS) {
                 lastShownAt = now
                 shownProcessing = postProcessing
-                _state.update { current -> current.copy(
+                _state.update { current ->
+                    val step = maxOf(current.processingStep, announced, fetched)
+                    val processing = postProcessing && !unmeasured
+                    current.copy(
                     progress = if (unmeasured) 0f else percent / 100f,
                     unmeasured = unmeasured,
                     totalBytes = if (unmeasured) 0L
@@ -3075,8 +3082,9 @@ class DownloadViewModel : ViewModel() {
                     else parseTotalBytes(line) ?: current.totalBytes,
                     eta = if (postProcessing) "" else ProgressText.eta(line) ?: current.eta,
                     status = status,
-                    isProcessing = postProcessing && !unmeasured,
-                    processingStep = maxOf(current.processingStep, announced, fetched)
+                    isProcessing = processing,
+                    processingStep = step,
+                    stageStartedAt = stageStart(current, processing, step, now)
                 ) }
             }
 
@@ -3114,7 +3122,7 @@ class DownloadViewModel : ViewModel() {
             unmeasured = false,
             eta = "",
             processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep
-        ) }
+        ).let { it.copy(stageStartedAt = stageStart(s, true, it.processingStep, System.currentTimeMillis())) } }
         DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
     }
 
@@ -3122,7 +3130,16 @@ class DownloadViewModel : ViewModel() {
     private fun notificationStage(context: Context, s: DownloadState): DownloadNotificationHelper.Stage? {
         if (!s.isProcessing) return null
         val step = s.processingSteps.getOrNull(s.processingStep) ?: return null
-        return DownloadNotificationHelper.Stage(context.getString(step.label), s.processingStep + 1, s.processingSteps.size)
+        return DownloadNotificationHelper.Stage(
+            context.getString(step.label), s.processingStep + 1, s.processingSteps.size, s.stageStartedAt
+        )
+    }
+
+    /** A stage's clock starts when it begins and is kept while it runs; outside one it is 0. */
+    private fun stageStart(before: DownloadState, processing: Boolean, step: Int, now: Long): Long = when {
+        !processing -> 0L
+        !before.isProcessing || step != before.processingStep || before.stageStartedAt == 0L -> now
+        else -> before.stageStartedAt
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
@@ -3178,7 +3195,7 @@ class DownloadViewModel : ViewModel() {
             eta = "",
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
                 .takeIf { it >= 0 } ?: s.processingStep
-        ) }
+        ).let { it.copy(stageStartedAt = stageStart(s, true, it.processingStep, System.currentTimeMillis())) } }
         DownloadNotificationHelper.showProgress(
             context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
         )
@@ -3847,6 +3864,7 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
         isProcessing = isProcessing,
         processingSteps = processingSteps,
         processingStep = processingStep,
+        stageStartedAt = stageStartedAt,
         waitingForWifi = waitingForWifi,
         saveFallback = saveFallback,
         batch = batch,

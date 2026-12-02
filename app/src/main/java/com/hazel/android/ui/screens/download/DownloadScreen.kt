@@ -578,6 +578,7 @@ fun DownloadScreen(
                                     isProcessing = isActive && state.isProcessing,
                                     processingSteps = if (isActive) state.processingSteps else emptyList(),
                                     processingStep = state.processingStep,
+                                    stageStartedAt = state.stageStartedAt,
                                     progress = state.progress,
                                     unmeasured = isActive && state.unmeasured,
                                     isComplete = batchItem?.state == BatchState.DONE ||
@@ -1258,6 +1259,7 @@ private fun MediaCard(
     isProcessing: Boolean = false,
     processingSteps: List<ProcessingStep> = emptyList(),
     processingStep: Int = 0,
+    stageStartedAt: Long = 0L,
     progress: Float,
     unmeasured: Boolean = false,
     isComplete: Boolean,
@@ -1352,6 +1354,7 @@ private fun MediaCard(
                 ProcessingTracker(
                     steps = processingSteps,
                     current = processingStep,
+                    stageStartedAt = stageStartedAt,
                     modifier = Modifier.fillMaxSize()
                 )
             }

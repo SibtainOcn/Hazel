@@ -247,6 +247,11 @@ object DownloadNotificationHelper {
             .apply {
                 if (stage != null) setProgress(stage.count, stage.number, false)
                 else setProgress(100, progress.coerceIn(0, 100), progress < 0)
+                // The system counts the stage's time itself, so no extra updates are posted for it.
+                val clock = stage?.startedAt?.takeIf { it > 0L }
+                setShowWhen(clock != null)
+                setUsesChronometer(clock != null)
+                if (clock != null) setWhen(clock)
             }
             .setOngoing(true)
             .setSilent(true)
@@ -275,7 +280,7 @@ object DownloadNotificationHelper {
     }
 
     /** A processing stage after the transfer: its name and its place among the planned ones. */
-    data class Stage(val label: String, val number: Int, val count: Int)
+    data class Stage(val label: String, val number: Int, val count: Int, val startedAt: Long = 0L)
 
     /**
      * The same notification [showProgress] posts, handed back rather than shown.
