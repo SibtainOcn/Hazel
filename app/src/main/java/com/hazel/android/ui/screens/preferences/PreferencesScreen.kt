@@ -300,11 +300,15 @@ internal fun PreferenceRow(
 ) {
     ListItem(
         headlineContent = {
-            // Tags sit on the name's own line, so every row keeps one line of heading.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            // Tags sit on the name's own line; when a long name, a translation or a large font
+            // leaves no room, they wrap under it instead of cutting the name short.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(title)
                 tags.forEach { tag ->
-                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         tag,
                         style = MaterialTheme.typography.labelSmall,
