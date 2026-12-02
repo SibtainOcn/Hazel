@@ -62,6 +62,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.vectorResource
 import com.hazel.android.ui.screens.download.isIgnoringBatteryOptimizations
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.LifecycleEventObserver
@@ -76,7 +78,7 @@ import com.hazel.android.util.TempStorage
 @Composable
 fun PreferencesScreen(
     onNavigateToAppSettings: () -> Unit = {},
-    onNavigateToYtDlpSettings: () -> Unit = {},
+    onNavigateToMediaSettings: () -> Unit = {},
     onNavigateToGallerySettings: () -> Unit = {},
     onNavigateToStorageLocations: () -> Unit = {},
     onNavigateToCookies: () -> Unit = {},
@@ -220,9 +222,23 @@ fun PreferencesScreen(
               )
           ) {
             ConnectedRows(listOf(
-                { PreferenceRow(stringResource(R.string.preferences_app_settings), Icons.Filled.Settings, onClick = onNavigateToAppSettings) },
-                { PreferenceRow(stringResource(R.string.preferences_ytdlp_settings), Icons.Filled.VideoLibrary, onClick = onNavigateToYtDlpSettings) },
-                { PreferenceRow(stringResource(R.string.preferences_image_settings), Icons.Filled.PhotoLibrary, onClick = onNavigateToGallerySettings) },
+                { PreferenceRow(stringResource(R.string.preferences_app_settings), ImageVector.vectorResource(R.drawable.ic_app_settings), onClick = onNavigateToAppSettings) },
+                {
+                    PreferenceRow(
+                        stringResource(R.string.preferences_media_settings),
+                        ImageVector.vectorResource(R.drawable.ic_media_settings),
+                        tags = listOf(stringResource(R.string.preferences_tag_videos), stringResource(R.string.preferences_tag_audio)),
+                        onClick = onNavigateToMediaSettings
+                    )
+                },
+                {
+                    PreferenceRow(
+                        stringResource(R.string.preferences_gallery_settings),
+                        ImageVector.vectorResource(R.drawable.ic_gallery_settings),
+                        tags = listOf(stringResource(R.string.preferences_tag_images), stringResource(R.string.preferences_tag_posts)),
+                        onClick = onNavigateToGallerySettings
+                    )
+                },
                 { PreferenceRow(stringResource(R.string.preferences_downloads), Icons.Filled.Folder, onClick = onNavigateToStorageLocations) },
                 { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, onClick = onNavigateToCookies) },
                 { PreferenceRow(stringResource(R.string.tools_title), Icons.Filled.Handyman, onClick = onNavigateToTools) },
@@ -270,16 +286,36 @@ fun PreferencesScreen(
     }
 }
 
-/** A Preferences category: icon, name, an optional value beside the arrow, and the arrow. */
+/**
+ * A Preferences category: icon, name, small tags under the name saying what it covers, an
+ * optional value beside the arrow, and the arrow.
+ */
 @Composable
 internal fun PreferenceRow(
     title: String,
     icon: ImageVector,
+    tags: List<String> = emptyList(),
     trailingText: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(title) },
+        supportingContent = if (tags.isEmpty()) null else ({
+            Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                tags.forEach { tag ->
+                    Text(
+                        tag,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }),
         leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,10 +1,10 @@
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
@@ -396,7 +396,7 @@ fun HistoryScreen(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.history_menu_remove_duplicates)) },
-                        icon = Icons.Filled.ContentCopy,
+                        icon = ImageVector.vectorResource(R.drawable.ic_copy),
                         tone = MenuTone.Info,
                         enabled = history.size > 1,
                         onClick = {

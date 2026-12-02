@@ -289,7 +289,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">प्राथमिकताएँ</string>
     <string name="preferences_app_settings">ऐप सेटिंग्स</string>
-    <string name="preferences_ytdlp_settings">yt-dlp सेटिंग्स</string>
+    <string name="preferences_media_settings">मीडिया सेटिंग्स</string>
+    <string name="preferences_tag_videos">वीडियो</string>
+    <string name="preferences_tag_audio">ऑडियो</string>
     <string name="settings_search">सेटिंग खोजें</string>
     <string name="settings_search_hint">किसी सेटिंग को उसके नाम या उसके काम से खोजें</string>
     <string name="settings_search_none">%1$s के लिए कोई सेटिंग नहीं मिली</string>
@@ -1319,7 +1321,9 @@
     <string name="upd_gallerydl_auto_summary">कोई डाउनलोड न चलने पर नया वर्शन इंस्टॉल करें</string>
     <string name="gallery_group_by_author">लेखक के हिसाब से समूह</string>
     <string name="gallery_group_by_author_summary">एक लेखक की अकेली तस्वीरें एक कैरोसेल में</string>
-    <string name="preferences_image_settings">gallery-dl सेटिंग्स</string>
+    <string name="preferences_gallery_settings">गैलरी सेटिंग्स</string>
+    <string name="preferences_tag_images">तस्वीरें</string>
+    <string name="preferences_tag_posts">पोस्ट</string>
     <string name="guide_share_from_apps">किसी भी ऐप से लिंक शेयर करें</string>
     <string name="guide_share_video">कोई भी वीडियो, रील या ऑडियो। क्वालिटी, कट, SponsorBlock और बहुत कुछ चुनें, फिर डाउनलोड करें</string>
     <string name="guide_share_gallery">इमेज, पोस्ट, स्टोरी, हाइलाइट और प्रोफ़ाइल। क्या सहेजना है चुनें, फिर डाउनलोड करें</string>

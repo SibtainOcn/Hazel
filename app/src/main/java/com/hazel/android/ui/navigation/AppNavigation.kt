@@ -132,7 +132,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "ytdlp_settings"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings"
 )
 
 /**
@@ -539,7 +539,7 @@ fun AppNavigation(
             screen(Screen.Preferences.route) {
                 PreferencesScreen(
                     onNavigateToAppSettings = { navController.navigate("app_settings") },
-                    onNavigateToYtDlpSettings = { navController.navigate("ytdlp_settings") },
+                    onNavigateToMediaSettings = { navController.navigate("media_settings") },
                     onNavigateToGallerySettings = { navController.navigate("gallery_settings") },
                     onNavigateToStorageLocations = { navController.navigate("storage_locations") },
                     onNavigateToCookies = { navController.navigate("cookies") },
@@ -557,12 +557,11 @@ fun AppNavigation(
             screen("app_settings") {
                 com.hazel.android.ui.screens.preferences.AppSettingsScreen(
                     onBack = { navController.popBackStack() },
-                    onNavigateToAppearance = { navController.navigate("appearance") },
-                    onOpenBatterySettings = { openBatterySettings(context) }
+                    onNavigateToAppearance = { navController.navigate("appearance") }
                 )
             }
-            screen("ytdlp_settings") {
-                com.hazel.android.ui.screens.preferences.YtDlpSettingsScreen(
+            screen("media_settings") {
+                com.hazel.android.ui.screens.preferences.MediaSettingsScreen(
                     onBack = { navController.popBackStack() },
                     onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
                     onNavigateToAdvanced = { navController.navigate("advanced") },
@@ -579,7 +578,8 @@ fun AppNavigation(
             screen("docs") {
                 com.hazel.android.ui.screens.preferences.DocumentationScreen(
                     onBack = { navController.popBackStack() },
-                    onOpen = { page -> navController.navigate("docs/${page.name}") }
+                    onOpen = { page -> navController.navigate("docs/${page.name}") },
+                    onOpenBatterySettings = { openBatterySettings(context) }
                 )
             }
             screen(

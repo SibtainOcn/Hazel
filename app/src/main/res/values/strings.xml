@@ -301,7 +301,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferences</string>
     <string name="preferences_app_settings">App settings</string>
-    <string name="preferences_ytdlp_settings">yt-dlp settings</string>
+    <string name="preferences_media_settings">Media settings</string>
+    <string name="preferences_tag_videos">Videos</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Search settings</string>
     <string name="settings_search_hint">Find a setting by its name or by what it does</string>
     <string name="settings_search_none">No settings found for %1$s</string>
@@ -1376,7 +1378,9 @@
     <string name="upd_gallerydl_auto_summary">Install new versions when no download is running</string>
     <string name="gallery_group_by_author">Group by author</string>
     <string name="gallery_group_by_author_summary">Single images from one author in one carousel</string>
-    <string name="preferences_image_settings">gallery-dl settings</string>
+    <string name="preferences_gallery_settings">Gallery settings</string>
+    <string name="preferences_tag_images">Images</string>
+    <string name="preferences_tag_posts">Posts</string>
     <string name="guide_share_from_apps">Share a link from any app</string>
     <string name="guide_share_video">Any video, reel or audio. Pick quality, cut, SponsorBlock and more, then download</string>
     <string name="guide_share_gallery">Images, posts, stories, highlights and profiles. Pick what to save, then download</string>

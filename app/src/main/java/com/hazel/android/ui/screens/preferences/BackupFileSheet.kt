@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -21,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Schedule
@@ -166,7 +167,7 @@ internal fun BackupFileSheet(
                 R.string.properties_file,
                 listOf(
                     {
-                        StackedRow(stringResource(R.string.properties_name), file.name, Icons.Filled.ContentCopy, R.string.sheet_link_copy) {
+                        StackedRow(stringResource(R.string.properties_name), file.name, ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy) {
                             copy(context, file.name)
                         }
                     },

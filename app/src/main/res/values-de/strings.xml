@@ -289,7 +289,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Einstellungen</string>
     <string name="preferences_app_settings">App-Einstellungen</string>
-    <string name="preferences_ytdlp_settings">yt-dlp-Einstellungen</string>
+    <string name="preferences_media_settings">Medien-Einstellungen</string>
+    <string name="preferences_tag_videos">Videos</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_search_hint">Finde eine Einstellung über ihren Namen oder das, was sie tut</string>
     <string name="settings_search_none">Keine Einstellungen für %1$s gefunden</string>
@@ -1319,7 +1321,9 @@
     <string name="upd_gallerydl_auto_summary">Neue Versionen installieren, wenn kein Download läuft</string>
     <string name="gallery_group_by_author">Nach Autor gruppieren</string>
     <string name="gallery_group_by_author_summary">Einzelbilder eines Autors in einem Karussell</string>
-    <string name="preferences_image_settings">gallery-dl-Einstellungen</string>
+    <string name="preferences_gallery_settings">Galerie-Einstellungen</string>
+    <string name="preferences_tag_images">Bilder</string>
+    <string name="preferences_tag_posts">Beiträge</string>
     <string name="guide_share_from_apps">Teile einen Link aus jeder App</string>
     <string name="guide_share_video">Jedes Video, Reel oder Audio. Qualität, Schnitt, SponsorBlock und mehr wählen, dann laden</string>
     <string name="guide_share_gallery">Bilder, Beiträge, Storys, Highlights und Profile. Auswahl treffen, dann laden</string>

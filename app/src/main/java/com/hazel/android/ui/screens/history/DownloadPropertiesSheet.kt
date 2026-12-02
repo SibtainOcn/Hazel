@@ -30,7 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MusicNote
@@ -404,7 +403,7 @@ private fun Details(
     }
     val file = buildList<@Composable () -> Unit> {
         entry.fileName.ifBlank { null }?.let { name ->
-            add { StackedRow(stringResource(R.string.properties_name), name, Icons.Filled.ContentCopy, R.string.sheet_link_copy) { onCopy(name) } }
+            add { StackedRow(stringResource(R.string.properties_name), name, ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy) { onCopy(name) } }
         }
         entry.savedPath.ifBlank { null }?.let { path ->
             add {
@@ -477,7 +476,7 @@ private fun LinkRow(url: String, onCopy: () -> Unit, onOpen: () -> Unit) {
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        SquareIcon(Icons.Filled.ContentCopy, R.string.sheet_link_copy, onCopy)
+        SquareIcon(ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy, onCopy)
         Spacer(modifier = Modifier.width(6.dp))
         SquareIcon(Icons.Filled.Public, R.string.docs_open_in_browser, onOpen)
     }

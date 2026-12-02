@@ -299,7 +299,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Настройки</string>
     <string name="preferences_app_settings">Настройки приложения</string>
-    <string name="preferences_ytdlp_settings">Настройки yt-dlp</string>
+    <string name="preferences_media_settings">Настройки медиа</string>
+    <string name="preferences_tag_videos">Видео</string>
+    <string name="preferences_tag_audio">Аудио</string>
     <string name="settings_search">Поиск настроек</string>
     <string name="settings_search_hint">Найдите настройку по названию или по тому, что она делает</string>
     <string name="settings_search_none">Нет настроек по запросу %1$s</string>
@@ -1354,7 +1356,9 @@
     <string name="upd_gallerydl_auto_summary">Ставить новые версии, когда нет загрузок</string>
     <string name="gallery_group_by_author">Группировать по автору</string>
     <string name="gallery_group_by_author_summary">Одиночные фото автора в одной карусели</string>
-    <string name="preferences_image_settings">Настройки gallery-dl</string>
+    <string name="preferences_gallery_settings">Настройки галереи</string>
+    <string name="preferences_tag_images">Изображения</string>
+    <string name="preferences_tag_posts">Посты</string>
     <string name="guide_share_from_apps">Поделитесь ссылкой из любого приложения</string>
     <string name="guide_share_video">Любое видео, рилс или аудио. Выберите качество, обрезку, SponsorBlock и другое, затем скачайте</string>
     <string name="guide_share_gallery">Изображения, публикации, истории, актуальное и профили. Выберите, что сохранить, затем скачайте</string>

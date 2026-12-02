@@ -294,7 +294,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Préférences</string>
     <string name="preferences_app_settings">Paramètres de l\'app</string>
-    <string name="preferences_ytdlp_settings">Paramètres de yt-dlp</string>
+    <string name="preferences_media_settings">Paramètres des médias</string>
+    <string name="preferences_tag_videos">Vidéos</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Rechercher dans les réglages</string>
     <string name="settings_search_hint">Trouvez un réglage par son nom ou par ce qu\'il fait</string>
     <string name="settings_search_none">Aucun réglage trouvé pour %1$s</string>
@@ -1337,7 +1339,9 @@
     <string name="upd_gallerydl_auto_summary">Installer les nouvelles versions hors téléchargement</string>
     <string name="gallery_group_by_author">Grouper par auteur</string>
     <string name="gallery_group_by_author_summary">Images seules d\'un auteur dans un carrousel</string>
-    <string name="preferences_image_settings">Réglages de gallery-dl</string>
+    <string name="preferences_gallery_settings">Paramètres de la galerie</string>
+    <string name="preferences_tag_images">Images</string>
+    <string name="preferences_tag_posts">Publications</string>
     <string name="guide_share_from_apps">Partagez un lien depuis n\'importe quelle app</string>
     <string name="guide_share_video">N’importe quelle vidéo, reel ou audio. Choisis la qualité, la coupe, SponsorBlock et plus, puis télécharge</string>
     <string name="guide_share_gallery">Images, publications, stories, à la une et profils. Choisis quoi garder, puis télécharge</string>

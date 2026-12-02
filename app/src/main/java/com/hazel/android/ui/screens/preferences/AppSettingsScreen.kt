@@ -3,7 +3,6 @@ package com.hazel.android.ui.screens.preferences
 import android.app.Activity
 import android.os.Build
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.runtime.Composable
@@ -15,15 +14,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
-import com.hazel.android.ui.screens.download.GettingStartedDialog
 import com.hazel.android.util.AppLocale
 
-/** How the app looks and speaks: appearance, language and the first-launch guide. */
+/** How the app looks and speaks: appearance and language. */
 @Composable
 fun AppSettingsScreen(
     onBack: () -> Unit,
-    onNavigateToAppearance: () -> Unit,
-    onOpenBatterySettings: () -> Unit
+    onNavigateToAppearance: () -> Unit
 ) {
     val context = LocalContext.current
     var languageOpen by remember { mutableStateOf(false) }
@@ -32,13 +29,11 @@ fun AppSettingsScreen(
     var languageChanged by rememberSaveable { mutableStateOf(false) }
     var languageTag by rememberSaveable { mutableStateOf(AppLocale.tag(context)) }
     val languageLabel = remember(languageTag) { AppLocale.label(context) }
-    var guideOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
         ConnectedRows(listOf(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
-            { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
-            { ActionSettingRow(Icons.Filled.Bolt, stringResource(R.string.preferences_getting_started), { guideOpen = true }, trailing = { PreferencesChevron() }) }
+            { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) }
         ))
     }
 
@@ -64,8 +59,5 @@ fun AppSettingsScreen(
                 if (Build.VERSION.SDK_INT < 33) (context as? Activity)?.recreate()
             }
         )
-    }
-    if (guideOpen) {
-        GettingStartedDialog(onOpenBatterySettings = onOpenBatterySettings, onDismiss = { guideOpen = false })
     }
 }
