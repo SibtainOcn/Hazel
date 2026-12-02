@@ -29,7 +29,6 @@
     <string name="profile_turned_away_title">Profile turned away for now</string>
     <string name="profile_turned_away_body">Too many requests in a short time can cause this. Wait a few minutes and try again, or sign in again if it keeps happening.</string>
     <string name="format_sheet_not_for_file">Not available for this file</string>
-    <string name="search_options_info">Info</string>
     <string name="search_mode_media">Media</string>
     <string name="search_guide_title">What Hazel can find</string>
     <string name="search_guide_media_title">Media · results on Home</string>

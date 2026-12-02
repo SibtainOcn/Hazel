@@ -14,6 +14,7 @@ import com.hazel.android.data.toPlan
 import com.hazel.android.data.toQueued
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.HomeResultsRepository
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.LinkContents
@@ -684,7 +685,7 @@ class DownloadViewModel : ViewModel() {
             val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
             try {
                 if (!SettingsRepository.getIncognito(app).first()) {
-                    withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url) }
+                    withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
                 }
                 val options = SettingsRepository.getDownloadOptions(app).first()
                 val dirs = SettingsRepository.getSaveDirs(app).first()
@@ -922,7 +923,7 @@ class DownloadViewModel : ViewModel() {
         val app = HazelApp.instance
         viewModelScope.launch(Dispatchers.IO) {
             if (!SettingsRepository.getIncognito(app).first()) {
-                valid.forEach { SearchHistoryRepository.record(app, it) }
+                valid.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.MEDIA) }
             }
         }
 
@@ -1050,7 +1051,7 @@ class DownloadViewModel : ViewModel() {
         val app = HazelApp.instance
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, text)
+            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, text, SearchHistoryKind.MEDIA)
         }
         clearAutoOpened()
 

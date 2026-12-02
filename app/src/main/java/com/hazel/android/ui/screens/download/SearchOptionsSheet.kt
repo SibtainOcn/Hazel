@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.ListingSource
@@ -105,8 +105,6 @@ fun SearchOptionsSheet(
     val historyCleared = stringResource(R.string.search_history_cleared)
     val historyFailed = stringResource(R.string.search_history_clear_failed)
     var finishing by remember { mutableStateOf(false) }
-    var guideOpen by remember { mutableStateOf(false) }
-    if (guideOpen) SearchGuideScreen(onBack = { guideOpen = false })
     fun finish(message: String, ok: Boolean) {
         scope.launch {
             try {
@@ -159,13 +157,6 @@ fun SearchOptionsSheet(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
-                )
-                ClearShape(
-                    icon = Icons.Filled.Info,
-                    label = stringResource(R.string.search_options_info),
-                    description = stringResource(R.string.search_guide_title),
-                    filled = false,
-                    onClick = { guideOpen = true }
                 )
                 ClearShape(
                     icon = Icons.Filled.History,
@@ -380,7 +371,7 @@ fun SearchOptionsSheet(
                     val appContext = context.applicationContext
                     scope.launch {
                         val ok = withContext(NonCancellable + Dispatchers.IO) {
-                            runCatching { SearchHistoryRepository.clear(appContext) }.isSuccess
+                            runCatching { SearchHistoryKind.entries.forEach { SearchHistoryRepository.clear(appContext, it) } }.isSuccess
                         }
                         finish(if (ok) historyCleared else historyFailed, ok)
                     }

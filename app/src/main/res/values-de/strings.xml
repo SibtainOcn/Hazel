@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil gerade abgewiesen</string>
     <string name="profile_turned_away_body">Zu viele Anfragen in kurzer Zeit können das auslösen. Warte ein paar Minuten und versuche es erneut, oder melde dich neu an, wenn es bleibt.</string>
     <string name="format_sheet_not_for_file">Für diese Datei nicht verfügbar</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Was Hazel finden kann</string>
     <string name="search_guide_media_title">Medien · Ergebnisse auf Start</string>
     <string name="search_guide_media_body">Videos und Musik. Suche auf YouTube, YouTube Music, SoundCloud oder Bandcamp oder füge einen Link von über 1.500 Seiten ein. Als Video oder Audio speichern: ein Link, viele Links oder eine ganze Playlist oder ein Kanal.</string>

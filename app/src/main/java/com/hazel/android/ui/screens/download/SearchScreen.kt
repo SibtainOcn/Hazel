@@ -94,6 +94,7 @@ import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.SaveDirs
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.SearchSource
@@ -145,7 +146,10 @@ fun SearchScreen(
     val clipboard = LocalClipboard.current
     val focusRequester = remember { FocusRequester() }
 
-    val history by remember(context) { SearchHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val mediaHistory by remember(context) { SearchHistoryRepository.getHistory(context, SearchHistoryKind.MEDIA) }
+        .collectAsState(initial = emptyList())
+    val galleryHistory by remember(context) { SearchHistoryRepository.getHistory(context, SearchHistoryKind.GALLERY) }
+        .collectAsState(initial = emptyList())
 
     var text by remember { mutableStateOf(initialQuery) }
     var queued by remember { mutableStateOf(listOf<String>()) }
@@ -173,6 +177,8 @@ fun SearchScreen(
     val suggestionsOn by remember(context) { SettingsRepository.getSearchSuggestions(context) }.collectAsState(initial = false)
     // Opens on the side of the tab it came from: Home searches media, the Gallery tab images.
     var images by remember { mutableStateOf(imagesFirst) }
+    val historyKind = if (images) SearchHistoryKind.GALLERY else SearchHistoryKind.MEDIA
+    val history = if (images) galleryHistory else mediaHistory
     val gallerySite by remember(context) { SettingsRepository.getGallerySearchSitePicked(context) }
         .collectAsState(initial = null)
     var guideOpen by remember { mutableStateOf(false) }
@@ -229,7 +235,7 @@ fun SearchScreen(
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
             val app = context.applicationContext
             if (!SettingsRepository.getIncognito(app).first()) {
-                links.forEach { SearchHistoryRepository.record(app, it) }
+                links.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.MEDIA) }
             }
         }
         onSearch(links)
@@ -348,12 +354,13 @@ fun SearchScreen(
         }
 
         removing?.let { entry ->
+            val kind = historyKind
             RemoveEntryDialog(
                 entry = entry,
                 onConfirm = {
                     removing = null
                     HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-                        SearchHistoryRepository.remove(context.applicationContext, entry)
+                        SearchHistoryRepository.remove(context.applicationContext, entry, kind)
                     }
                 },
                 onDismiss = { removing = null }

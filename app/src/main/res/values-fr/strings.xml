@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil refusé pour l\'instant</string>
     <string name="profile_turned_away_body">Trop de requêtes en peu de temps peuvent en être la cause. Attendez quelques minutes et réessayez, ou reconnectez-vous si cela continue.</string>
     <string name="format_sheet_not_for_file">Indisponible pour ce fichier</string>
-    <string name="search_options_info">Infos</string>
     <string name="search_guide_title">Ce que Hazel peut trouver</string>
     <string name="search_guide_media_title">Médias · résultats sur Accueil</string>
     <string name="search_guide_media_body">Vidéos et musique. Recherchez sur YouTube, YouTube Music, SoundCloud ou Bandcamp, ou collez un lien de plus de 1 500 sites. Enregistrez en vidéo ou en audio : un lien, plusieurs liens, ou toute une playlist ou une chaîne.</string>

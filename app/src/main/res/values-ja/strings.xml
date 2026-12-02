@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">プロフィールが一時的に拒否されました</string>
     <string name="profile_turned_away_body">短時間にリクエストが多すぎると起こります。数分待ってからもう一度試すか、続く場合はもう一度ログインしてください。</string>
     <string name="format_sheet_not_for_file">このファイルでは使用できません</string>
-    <string name="search_options_info">情報</string>
     <string name="search_guide_title">Hazel で見つけられるもの</string>
     <string name="search_guide_media_title">メディア · 結果はホームに</string>
     <string name="search_guide_media_body">動画と音楽。YouTube、YouTube Music、SoundCloud、Bandcamp で検索するか、1,500 以上のサイトのリンクを貼り付けます。動画または音声で保存：1 つのリンク、複数のリンク、プレイリストやチャンネル全体も。</string>

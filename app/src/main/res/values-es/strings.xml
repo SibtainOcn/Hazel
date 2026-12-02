@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Perfil rechazado por ahora</string>
     <string name="profile_turned_away_body">Puede deberse a demasiadas solicitudes en poco tiempo. Espera unos minutos y vuelve a intentarlo, o inicia sesión de nuevo si sigue pasando.</string>
     <string name="format_sheet_not_for_file">No disponible para este archivo</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Qué puede encontrar Hazel</string>
     <string name="search_guide_media_title">Multimedia · resultados en Inicio</string>
     <string name="search_guide_media_body">Vídeos y música. Busca en YouTube, YouTube Music, SoundCloud o Bandcamp, o pega un enlace de más de 1500 sitios. Guarda como vídeo o audio: un enlace, varios enlaces o toda una lista o un canal.</string>
