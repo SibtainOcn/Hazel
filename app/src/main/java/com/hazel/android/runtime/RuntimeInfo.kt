@@ -97,6 +97,36 @@ object RuntimeInfo {
         return if (damaged.isEmpty()) Check.Ok else Check.Damaged(damaged.sorted())
     }
 
+    /** The result of the last [check] of this install, or null when none was made since it was installed or updated. */
+    fun lastCheck(context: Context): Check? {
+        val saved = prefs(context).getString(LAST_CHECK, null) ?: return null
+        val (stamp, result) = saved.split(':', limit = 2).takeIf { it.size == 2 } ?: return null
+        if (stamp != installStamp(context)) return null
+        return when (result) {
+            "ok" -> Check.Ok
+            "unavailable" -> Check.Unavailable
+            else -> Check.Damaged(result.removePrefix("damaged=").split(',').filter { it.isNotEmpty() })
+        }
+    }
+
+    /** Keeps [result] for this install, so the screen shows it on the next visit. */
+    fun saveCheck(context: Context, result: Check) {
+        val text = when (result) {
+            Check.Ok -> "ok"
+            Check.Unavailable -> "unavailable"
+            is Check.Damaged -> "damaged=" + result.files.joinToString(",")
+        }
+        prefs(context).edit().putString(LAST_CHECK, "${installStamp(context)}:$text").apply()
+    }
+
+    private fun prefs(context: Context) = context.getSharedPreferences("runtimes", Context.MODE_PRIVATE)
+
+    /** Changes with every install or update of the app, which replaces the runtime files. */
+    private fun installStamp(context: Context): String =
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+
+    private const val LAST_CHECK = "last_check"
+
     private fun sha256(file: File): String? = try {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->

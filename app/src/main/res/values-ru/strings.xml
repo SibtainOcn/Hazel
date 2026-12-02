@@ -1189,11 +1189,10 @@
     <string name="upd_action_copy">Копировать</string>
     <string name="upd_section_components">Компоненты</string>
     <string name="runtimes_title">Среды выполнения</string>
-    <string name="runtimes_on_phone">На телефоне</string>
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Файлы</string>
     <string name="runtimes_built_in">Встроенные</string>
-    <string name="runtimes_check_files">Проверить файлы</string>
+    <string name="runtimes_check_files">Проверить целостность</string>
     <string name="runtimes_check_hint">Сравнить каждый файл с записью сборки</string>
     <string name="runtimes_checking">Проверка…</string>
     <string name="runtimes_files_ok">Проверены</string>

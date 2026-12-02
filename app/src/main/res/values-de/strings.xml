@@ -1154,11 +1154,10 @@
     <string name="upd_action_copy">Kopieren</string>
     <string name="upd_section_components">Komponenten</string>
     <string name="runtimes_title">Laufzeiten</string>
-    <string name="runtimes_on_phone">Auf dem Gerät</string>
     <string name="runtimes_javascript">JavaScript</string>
     <string name="runtimes_files">Dateien</string>
     <string name="runtimes_built_in">Integriert</string>
-    <string name="runtimes_check_files">Dateien prüfen</string>
+    <string name="runtimes_check_files">Integrität prüfen</string>
     <string name="runtimes_check_hint">Jede Datei mit dem Build-Eintrag vergleichen</string>
     <string name="runtimes_checking">Wird geprüft…</string>
     <string name="runtimes_files_ok">Geprüft</string>

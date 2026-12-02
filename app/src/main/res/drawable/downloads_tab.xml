@@ -11,7 +11,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
+    android:tint="?android:attr/colorControlNormal">
 
     <path
         android:pathData="M4,12C4,16.4183 7.5817,20 12,20C16.4183,20 20,16.4183 20,12"

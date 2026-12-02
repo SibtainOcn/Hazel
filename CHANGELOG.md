@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
 - GitHub button with the star count in the Preferences and Support headers.
-- Runtimes screen in Software update: built-in runtimes, file check, and the JavaScript runtime choice (also in Search options).
+- Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice (also in Search options).
 - Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
 - Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
 
@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
 - Paused or cancelled downloads no longer leave temporary files in the cache.
+- Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
 - yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
 - More is now called Preferences, with its title centred.
 - Search: the guide and menu buttons share one pill; the source and site chips no longer animate.

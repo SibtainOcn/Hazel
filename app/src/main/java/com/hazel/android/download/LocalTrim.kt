@@ -3,7 +3,6 @@ package com.hazel.android.download
 import android.content.Context
 import android.os.Build
 import android.util.Log
-import com.hazel.android.runtime.EngineRuntime
 import com.hazel.android.util.StagedFiles
 import java.io.File
 import java.io.IOException
@@ -312,12 +311,5 @@ object LocalTrim {
         }
     }
 
-    private fun libraryPath(context: Context): String {
-        val packages = File(context.noBackupFilesDir, "${EngineRuntime.BASE_NAME}/packages")
-        return (listOf("python", "ffmpeg", "aria2c")
-            .map { File(packages, "$it/usr/lib") }
-            .filter { it.isDirectory }
-            .map { it.absolutePath } + context.applicationInfo.nativeLibraryDir)
-            .joinToString(":")
-    }
+    private fun libraryPath(context: Context): String = context.applicationInfo.nativeLibraryDir
 }
