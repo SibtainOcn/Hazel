@@ -481,13 +481,17 @@ fun AppNavigation(
                         downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
                     },
                     onFetchAgain = { entry ->
-                        // Read the way a shared link is, then shown on Home, where its sheet opens.
-                        downloadViewModel.onUrlChange(entry.url)
-                        downloadViewModel.fetchAll(listOf(entry.url))
-                        navController.navigate(Screen.Download.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                        // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
+                        if (entry.isGallery) {
+                            com.hazel.android.gallery.GalleryRequests.send(
+                                com.hazel.android.gallery.GalleryRequest.Links(listOf(entry.url))
+                            )
+                            openTab(Screen.Gallery.route)
+                        } else {
+                            // Read the way a shared link is, then shown on Home, where its sheet opens.
+                            downloadViewModel.onUrlChange(entry.url)
+                            downloadViewModel.fetchAll(listOf(entry.url))
+                            openTab(Screen.Download.route)
                         }
                     }
                 )
