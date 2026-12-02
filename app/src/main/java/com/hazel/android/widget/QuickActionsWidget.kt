@@ -145,6 +145,12 @@ class QuickActionsWidget : AppWidgetProvider() {
             },
             Action(R.id.action_history, R.id.shape_history, R.id.icon_history, R.id.label_history, MaterialShapes.Clover4Leaf) {
                 openApp(it, "history", 5004)
+            },
+            Action(R.id.action_converter, R.id.shape_converter, R.id.icon_converter, R.id.label_converter, MaterialShapes.Cookie4Sided) {
+                openApp(it, "converter", 5005)
+            },
+            Action(R.id.action_trimmer, R.id.shape_trimmer, R.id.icon_trimmer, R.id.label_trimmer, MaterialShapes.Sunny) {
+                openApp(it, "trimmer", 5006)
             }
         )
 
