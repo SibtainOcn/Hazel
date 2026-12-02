@@ -21,6 +21,7 @@ feat/xyz  --(PR, squash)-->  nightly  --(PR, merge commit)-->  main  --(tag vX.Y
 |---|---|---|
 | [ci.yml](ci.yml) | Pull requests into `main`, `nightly`, `feat/**`; pushes to `main`; manual | String checks, Kotlin unit tests, APK build |
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
+| [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 
 A push to `nightly` does not run CI by itself. Every change reaches it through a pull request,

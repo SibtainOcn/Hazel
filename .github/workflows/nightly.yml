@@ -16,6 +16,11 @@ on:
   schedule:
     - cron: "30 2 * * *"
   workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number (1-79); empty = previous nightly + 1"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -80,6 +85,18 @@ jobs:
             BUILD=$(( ${PREVIOUS##*.} + 1 ))
           else
             BUILD=1
+          fi
+
+          # The previous release can be missing (deleted by hand) while its build is installed;
+          # a manual run can then set the number so the versionCode still goes up.
+          FORCED="${{ inputs.build }}"
+          if [ -n "$FORCED" ]; then
+            if [[ "$FORCED" =~ ^[0-9]+$ ]] && [ "$FORCED" -ge 1 ] && [ "$FORCED" -le 79 ]; then
+              BUILD=$((10#$FORCED))
+            else
+              echo "::error::Build number '$FORCED' must be a whole number from 1 to 79."
+              exit 1
+            fi
           fi
 
           echo "Nightly $NEXT-nightly.$BUILD from $SHA (previous: ${PREVIOUS:-none})."
