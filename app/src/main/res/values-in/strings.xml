@@ -159,7 +159,7 @@
     <string name="search_paste_and_fetch">Tempel dan ambil</string>
     <string name="search_paste">Tempel</string>
     <string name="search_nothing_to_paste">Tidak ada yang bisa ditempel</string>
-    <string name="search_cancel">Batal</string>
+    <string name="search_dismiss">Tutup</string>
     <string name="search_clear_history_confirm_title">Hapus riwayat pencarian?</string>
     <string name="search_clear_history_confirm_body">Semua tautan pencarian yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="search_results_cleared">Hasil pencarian dihapus</string>
@@ -337,6 +337,7 @@
     <string name="sponsor_source_subtitle">Setiap baris kode bersifat terbuka, dan kontribusi sangat disambut.</string>
     <string name="sponsor_section_developer">Pengembang</string>
     <string name="sponsor_developer_subtitle">Profil GitHub saya dan proyek lainnya.</string>
+    <string name="sponsor_share_message">Saya pakai Hazel untuk menyimpan video, musik, dan foto dari hampir semua situs. Gratis, sumber terbuka, dan tanpa iklan. Coba sekarang:</string>
 
 
     <!-- DownloadOptionDialogs -->

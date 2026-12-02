@@ -35,7 +35,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -52,7 +51,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ripple
@@ -102,7 +100,6 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.SearchSuggestions
 import com.hazel.android.gallery.GalleryRequest
-import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.PickChip
 import com.hazel.android.ui.components.pressCorner
@@ -413,14 +410,14 @@ fun SearchScreen(
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                com.hazel.android.ui.components.SoftIconButton(
+                IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 4.dp)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBackIos,
                         contentDescription = stringResource(R.string.search_back),
-                        // The glyph sits left in its box; nudged so it reads centred in the shape.
+                        // The glyph sits left in its box; nudged so it reads centred.
                         modifier = Modifier.size(20.dp).padding(start = 4.dp)
                     )
                 }
@@ -797,37 +794,90 @@ internal fun RemoveEntryDialog(
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
         },
-        // Copy at the start, Cancel and Remove at the end; wraps rather than squeezing a label.
         confirmButton = {
-            ActionsRow(
-                modifier = Modifier.fillMaxWidth(),
-                spacing = 4.dp,
-                start = {
-                    TextButton(onClick = {
-                        copySheetLink(context, entry)
-                        // Android 13 and later show their own notice of a copy.
-                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                            Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
-                        }
-                        onDismiss()
-                    }) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.sheet_link_copy))
+            val removeColors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            )
+            val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = com.hazel.android.ui.theme.accentTint(),
+                contentColor = com.hazel.android.ui.theme.accentInk()
+            )
+            val buttons = listOf(
+                DialogAction(stringResource(R.string.search_remove), removeColors, onConfirm),
+                DialogAction(stringResource(R.string.sheet_link_copy), tonal) {
+                    copySheetLink(context, entry)
+                    // Android 13 and later show their own notice of a copy.
+                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
                     }
-                }
-            ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.search_cancel)) }
-                androidx.compose.material3.Button(
-                    onClick = onConfirm,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                ) { Text(stringResource(R.string.search_remove)) }
-            }
+                    onDismiss()
+                },
+                DialogAction(stringResource(R.string.search_dismiss), tonal, onDismiss)
+            )
+            ConnectedDialogButtons(buttons)
         }
     )
+}
+
+private class DialogAction(val label: String, val colors: androidx.compose.material3.ButtonColors, val onClick: () -> Unit)
+
+private val DialogButtonPadding = 12.dp
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ConnectedDialogButtons(actions: List<DialogAction>) {
+    val gap = androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val slot = (maxWidth - gap * (actions.size - 1)) / actions.size - DialogButtonPadding * 2
+        val sideBySide = with(density) {
+            val limit = slot.toPx()
+            actions.all { measurer.measure(it.label, style, maxLines = 1).size.width <= limit }
+        }
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val shapes = when (i) {
+                        0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        actions.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    }
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shapes.shape, shapes.pressedShape), Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val outer = 24.dp
+                    val inner = 8.dp
+                    val shape = RoundedCornerShape(
+                        topStart = if (i == 0) outer else inner,
+                        topEnd = if (i == 0) outer else inner,
+                        bottomStart = if (i == actions.lastIndex) outer else inner,
+                        bottomEnd = if (i == actions.lastIndex) outer else inner
+                    )
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shape, RoundedCornerShape(inner)), Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DialogButton(action: DialogAction, shapes: androidx.compose.material3.ButtonShapes, modifier: Modifier) {
+    androidx.compose.material3.Button(
+        onClick = action.onClick,
+        shapes = shapes,
+        colors = action.colors,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = DialogButtonPadding),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /**

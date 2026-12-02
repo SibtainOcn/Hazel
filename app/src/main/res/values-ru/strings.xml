@@ -162,7 +162,7 @@
     <string name="search_paste_and_fetch">Вставить и загрузить</string>
     <string name="search_paste">Вставить</string>
     <string name="search_nothing_to_paste">Буфер обмена пуст</string>
-    <string name="search_cancel">Отмена</string>
+    <string name="search_dismiss">Закрыть</string>
     <string name="search_clear_history_confirm_title">Очистить историю поиска?</string>
     <string name="search_clear_history_confirm_body">Все сохраненные ссылки поиска будут удалены. Это действие нельзя отменить.</string>
     <string name="search_results_cleared">Результаты очищены</string>
@@ -355,6 +355,7 @@
     <string name="sponsor_source_subtitle">Каждая строка кода открыта, а предложения изменений приветствуются.</string>
     <string name="sponsor_section_developer">Разработчик</string>
     <string name="sponsor_developer_subtitle">Мой профиль на GitHub и другие проекты.</string>
+    <string name="sponsor_share_message">Я сохраняю видео, музыку и фото почти с любого сайта с помощью Hazel. Бесплатно, с открытым кодом и без рекламы. Попробуй:</string>
 
 
     <!-- DownloadOptionDialogs -->

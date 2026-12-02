@@ -24,7 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download again on a gallery download saves it again with gallery-dl, as Instant Gallery does.
 - Search options no longer repeat the Info button of the search screen.
 - Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
-- Holding a search history link opens a cleaner dialog: Copy on the left, Cancel and Remove on the right.
+- Holding a search history link opens a dialog with Remove, Copy and Dismiss as one connected button group.
+- The search screen's back button is a plain arrow; setting rows show their icons on M3 shapes.
+- Download cards draw their kind mark and options button with the same dark fill as their tags.
+- Sharing Hazel sends a new, translated message with the GitHub and website links.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.

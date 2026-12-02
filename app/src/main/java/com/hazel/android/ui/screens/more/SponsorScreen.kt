@@ -354,7 +354,7 @@ private fun SupportRow(
 private fun shareApp(context: Context) {
     val share = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "$SHARE_MESSAGE\n$SOURCE_URL")
+        putExtra(Intent.EXTRA_TEXT, "${context.getString(R.string.sponsor_share_message)}\n$SOURCE_URL\n$SITE_URL")
     }
     runCatching {
         context.startActivity(
@@ -376,9 +376,8 @@ private fun openLink(context: Context, url: String) {
     openInAppBrowser(context, url)
 }
 
-private const val SHARE_MESSAGE = "Hazel, a downloader with no ads and nothing held back:"
-
 private const val SOURCE_URL = "https://github.com/SibtainOcn/Hazel"
+private const val SITE_URL = "https://sibtainocn.github.io/Hazel/hazel/"
 private const val DEVELOPER_URL = "https://github.com/sibtainocn"
 private const val ISSUES_URL = "https://github.com/SibtainOcn/Hazel/issues"
 private const val SPONSORS_URL = "https://github.com/sponsors/SibtainOcn"

@@ -270,9 +270,7 @@ private fun StorageLocationItem(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
             )
         },
-        leadingContent = {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-        },
+        leadingContent = { SettingIcon(icon) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )
@@ -305,12 +303,7 @@ private fun <T> LimitDropdownRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
+        SettingIcon(icon)
         Spacer(modifier = Modifier.width(16.dp))
         TextBesideOrAboveChip(modifier = Modifier.weight(1f)) {
             Column {

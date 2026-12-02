@@ -159,7 +159,7 @@
     <string name="search_paste_and_fetch">貼り付けて取得</string>
     <string name="search_paste">貼り付け</string>
     <string name="search_nothing_to_paste">クリップボードは空です</string>
-    <string name="search_cancel">キャンセル</string>
+    <string name="search_dismiss">閉じる</string>
     <string name="search_clear_history_confirm_title">検索履歴を削除しますか？</string>
     <string name="search_clear_history_confirm_body">保存された検索リンクがすべて削除されます。この操作は元に戻せません。</string>
     <string name="search_results_cleared">検索結果を消去しました</string>
@@ -337,6 +337,7 @@
     <string name="sponsor_source_subtitle">すべてのコードが公開されており、プルリクエストを歓迎しています。</string>
     <string name="sponsor_section_developer">開発者</string>
     <string name="sponsor_developer_subtitle">GitHubのプロフィールとほかのプロジェクト。</string>
+    <string name="sponsor_share_message">Hazel でほぼどのサイトからも動画・音楽・写真を保存しています。無料、オープンソース、広告なし。試してみて:</string>
 
 
     <!-- DownloadOptionDialogs -->

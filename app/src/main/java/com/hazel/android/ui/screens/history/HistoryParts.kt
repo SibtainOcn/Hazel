@@ -37,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.download.DownloadViewModelHolder
 import com.hazel.android.gallery.queue.GalleryQueue
+import androidx.compose.ui.graphics.Color
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
-import com.hazel.android.ui.theme.accentTintSolid
 
 /** What is downloading now, from either engine: its title and share done, null while unknown. */
 internal data class ActiveDownload(val title: String, val progress: Float?)
@@ -123,16 +123,15 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
-/** An entry's options button: three dots on a tonal seven-sided cookie. */
+/** An entry's options button. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CookieMenuButton(onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .size(36.dp)
-            .clip(MaterialShapes.Cookie7Sided.toShape())
-            .background(accentTintSolid())
+            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .background(CardOverlayFill)
             .clickable(onClick = onClick, onClickLabel = stringResource(R.string.history_card_options)),
         contentAlignment = Alignment.Center
     ) {
@@ -140,22 +139,23 @@ internal fun CookieMenuButton(onClick: () -> Unit) {
             painterResource(R.drawable.ic_more_vert),
             contentDescription = stringResource(R.string.history_card_options),
             modifier = Modifier.size(20.dp),
-            tint = accentInk()
+            tint = Color.White
         )
     }
 }
 
-/** The card's audio, video or picture mark on the same cookie as its options button. */
+private val CardOverlayFill = Color.Black.copy(alpha = 0.6f)
+
+/** The card's audio, video or picture mark. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CardKindMark(icon: ImageVector) {
-    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .size(28.dp)
-            .background(accentTintSolid(), MaterialShapes.Cookie7Sided.toShape()),
+            .background(CardOverlayFill, MaterialShapes.Cookie9Sided.toShape()),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = accentInk())
+        Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
     }
 }

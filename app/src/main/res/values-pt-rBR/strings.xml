@@ -161,7 +161,7 @@
     <string name="search_paste_and_fetch">Colar e buscar</string>
     <string name="search_paste">Colar</string>
     <string name="search_nothing_to_paste">Não há nada para colar</string>
-    <string name="search_cancel">Cancelar</string>
+    <string name="search_dismiss">Dispensar</string>
     <string name="search_clear_history_confirm_title">Apagar o histórico de pesquisa?</string>
     <string name="search_clear_history_confirm_body">Todos os links de pesquisa salvos serão removidos. Essa ação não pode ser desfeita.</string>
     <string name="search_results_cleared">Resultados limpos</string>
@@ -349,6 +349,7 @@
     <string name="sponsor_source_subtitle">Cada linha dele é pública, e pull requests são bem-vindas.</string>
     <string name="sponsor_section_developer">Desenvolvedor</string>
     <string name="sponsor_developer_subtitle">Meu perfil do GitHub e outros projetos.</string>
+    <string name="sponsor_share_message">Eu uso o Hazel para salvar vídeos, músicas e fotos de quase qualquer site. Grátis, código aberto e sem anúncios. Experimente:</string>
 
 
     <!-- DownloadOptionDialogs -->

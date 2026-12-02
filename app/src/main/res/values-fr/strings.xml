@@ -161,7 +161,7 @@
     <string name="search_paste_and_fetch">Coller et chercher</string>
     <string name="search_paste">Coller</string>
     <string name="search_nothing_to_paste">Rien à coller</string>
-    <string name="search_cancel">Annuler</string>
+    <string name="search_dismiss">Ignorer</string>
     <string name="search_clear_history_confirm_title">Effacer l\'historique de recherche ?</string>
     <string name="search_clear_history_confirm_body">Tous les liens de recherche enregistrés seront supprimés. Cette action est irréversible.</string>
     <string name="search_results_cleared">Résultats effacés</string>
@@ -349,6 +349,7 @@
     <string name="sponsor_source_subtitle">Chaque ligne est publique, et les pull requests sont les bienvenues.</string>
     <string name="sponsor_section_developer">Développeur</string>
     <string name="sponsor_developer_subtitle">Mon profil GitHub et mes autres projets.</string>
+    <string name="sponsor_share_message">J\'utilise Hazel pour enregistrer des vidéos, de la musique et des photos depuis presque n\'importe quel site. Gratuit, open source et sans publicité. Essaie-le :</string>
 
 
     <!-- DownloadOptionDialogs -->
