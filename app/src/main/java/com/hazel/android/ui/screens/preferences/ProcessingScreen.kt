@@ -478,7 +478,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
             body = stringResource(R.string.processing_reset_body),
             confirm = stringResource(R.string.format_sheet_reset),
             onConfirm = {
-                scope.launch { SettingsRepository.resetDownloadOptions(context) }
+                scope.launch { SettingsRepository.resetProcessing(context) }
                 close()
             },
             onDismiss = close
