@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
 - Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
 - App settings: choose the audio and video player downloads open in; Hazel's own player when the chosen app is gone.
-- Tools: Trimmer keeps part of any video or audio file on the phone, with export progress; results are saved with downloads and listed in All Downloads.
+- Tools: Trimmer keeps part of any video or audio file, edits its title, artist and other details, and shows export progress; results are saved with downloads and listed in All Downloads.
+- All Downloads: Trim on any audio or video, and Convert to audio on videos, in the item menu.
+- Launcher shortcuts for Converter and Trimmer.
 - Preferences grouped into App settings, Media settings, Gallery settings, Downloads, Cookies, Tools and more; Getting started is in Documentation.
 
 ### Fixed
@@ -51,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
 - A sheet opened from a failed item has an error button that shows its log.
 - Download queue and All Downloads headers have a shortcut to Temporary files.
+- Properties show the file's average bitrate when its own tag is far off.
 
 ## [1.2.19] - 2026-11-27
 ### Added

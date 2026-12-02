@@ -1,7 +1,6 @@
 package com.hazel.android.trimmer
 
 import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -16,13 +15,63 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Trims any video or audio file the user picks: a working copy, an ffmpeg stream copy of the
- * range, then the result is saved where downloads of its kind go. Its ffmpeg works outside
- * the download roots, so stopping or cleaning up a download never touches it.
+ * Trims any video or audio file the user picks: a working copy read once by ffmpeg, then a
+ * stream copy of the range with the details the user edited, saved where downloads of its
+ * kind go. Its ffmpeg and files sit outside the download roots, so stopping or cleaning up a
+ * download never touches them.
  */
 object FileTrimmer {
 
-    class Picked(val name: String, val extension: String, val sizeBytes: Long, val durationSeconds: Double, val hasVideo: Boolean)
+    /** A picked file, copied into its own work folder and read. */
+    class Prepared internal constructor(
+        val work: File,
+        val input: File,
+        val name: String,
+        val extension: String,
+        val durationSeconds: Double,
+        internal val streams: List<LocalTrim.Stream>,
+        val tags: Map<String, String>
+    ) {
+        val hasVideo: Boolean get() = streams.any { it.type == "Video" && !it.cover }
+        val vorbis: Boolean get() = extension in VORBIS
+        val details: Details get() = Details.of(tags, vorbis)
+        /** The details this container can keep; empty for one that holds no tags. */
+        val fields: Set<Field> get() = fieldsFor(extension)
+    }
+
+    enum class Field { TITLE, ARTIST, ALBUM, DATE, GENRE, DESCRIPTION, LINK }
+
+    /** The tags the user can edit; empty when the file has none. */
+    data class Details(
+        val title: String = "",
+        val artist: String = "",
+        val album: String = "",
+        val date: String = "",
+        val genre: String = "",
+        val description: String = "",
+        val link: String = ""
+    ) {
+        companion object {
+            /** In Vorbis comments (FLAC, Ogg, Opus) ffmpeg reads DESCRIPTION as comment, so the link is purl alone. */
+            fun of(tags: Map<String, String>, vorbis: Boolean = false) = if (vorbis) Details(
+                title = tags["title"].orEmpty(),
+                artist = tags["artist"] ?: tags["album_artist"] ?: "",
+                album = tags["album"].orEmpty(),
+                date = tags["date"] ?: tags["year"] ?: "",
+                genre = tags["genre"].orEmpty(),
+                description = tags["comment"] ?: tags["description"] ?: "",
+                link = tags["purl"].orEmpty()
+            ) else Details(
+                title = tags["title"].orEmpty(),
+                artist = tags["artist"] ?: tags["album_artist"] ?: tags["author"] ?: "",
+                album = tags["album"].orEmpty(),
+                date = tags["date"] ?: tags["year"] ?: "",
+                genre = tags["genre"].orEmpty(),
+                description = tags["description"] ?: tags["synopsis"] ?: "",
+                link = tags["purl"] ?: tags["comment"] ?: ""
+            )
+        }
+    }
 
     sealed interface Result {
         class Saved(val fileName: String, val savedPath: String, val uri: Uri?, val isVideo: Boolean, val sizeBytes: Long) : Result
@@ -30,91 +79,113 @@ object FileTrimmer {
         data object Stopped : Result
     }
 
+    private val VORBIS = setOf("flac", "ogg", "oga", "opus", "spx")
+    /** Ogg keeps its tags on the stream, not on the file. */
+    private val STREAM_TAGS = setOf("ogg", "oga", "opus", "spx")
+    private val NO_TAGS = setOf("ts", "m2ts", "mts", "aac", "adts", "amr", "ac3", "eac3", "3gp", "3g2", "mpg", "mpeg", "vob")
+
+    internal fun fieldsFor(extension: String): Set<Field> = when (extension.lowercase()) {
+        in NO_TAGS -> emptySet()
+        "avi" -> setOf(Field.TITLE, Field.ARTIST, Field.DATE, Field.GENRE, Field.LINK)
+        "wav", "wma", "asf", "wmv", "mov" -> Field.entries.toSet() - Field.DESCRIPTION
+        else -> Field.entries.toSet()
+    }
+
     private const val TAIL_LINES = 20
+    private const val LISTING_CHARS = 64 * 1024
     private val OUT_TIME = Regex("""^out_time_(?:us|ms)=(\d+)$""")
+    private val DURATION = Regex("""Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
 
     @Volatile private var stopped = false
     @Volatile private var process: Process? = null
+    @Volatile private var open: File? = null
+    @Volatile private var exporting = false
 
-    /** True while an export is running, so its working files are not cleared under it. */
-    @Volatile var running = false
-        private set
+    /** True while a file is open in the trimmer or exporting, so its work files are not cleared under it. */
+    val inUse: Boolean get() = open != null || exporting
 
     fun stop() {
         stopped = true
         process?.destroy()
     }
 
-    /** Name, size, length and kind of [uri]; null when it cannot be read as media. */
-    suspend fun inspect(context: Context, uri: Uri): Picked? = withContext(Dispatchers.IO) {
-        runCatching {
+    /**
+     * Copies [uri] into a fresh work folder and reads it. Null when it is not media ffmpeg can
+     * read, or when [stop] came first. Work left by an earlier session goes first.
+     */
+    suspend fun prepare(context: Context, uri: Uri, onProgress: (Float) -> Unit): Prepared? = withContext(Dispatchers.IO) {
+        stopped = false
+        if (!exporting) StoragePaths.tempTrims.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
+        val work = File(StoragePaths.tempTrims, "run-${System.currentTimeMillis()}").apply { mkdirs() }
+        open = work
+        var ready: Prepared? = null
+        try {
             var name = ""
             var size = -1L
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-                if (c.moveToFirst()) {
-                    name = c.getString(0).orEmpty()
-                    if (!c.isNull(1)) size = c.getLong(1)
+            runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) {
+                        name = c.getString(0).orEmpty()
+                        if (!c.isNull(1)) size = c.getLong(1)
+                    }
                 }
             }
             val extension = name.substringAfterLast('.', "").lowercase().takeIf { it.isNotBlank() && it.length <= 5 }
                 ?: context.contentResolver.getType(uri)?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
-                ?: return@runCatching null
-            val retriever = MediaMetadataRetriever()
-            try {
-                retriever.setDataSource(context, uri)
-                val ms = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-                val video = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) == "yes"
-                val audio = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes"
-                if (ms <= 0L || (!video && !audio)) return@runCatching null
-                Picked(name.ifBlank { "media.$extension" }, extension, size, ms / 1000.0, video)
-            } finally {
-                runCatching { retriever.release() }
-            }
-        }.getOrNull()
+                ?: return@withContext null
+            val input = File(work, "source.$extension")
+            if (!copy(context, uri, input, size) { onProgress(it.toFloat()) }) return@withContext null
+            val ffmpeg = File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
+            if (!ffmpeg.exists()) return@withContext null
+            val listing = listing(ffmpeg, context.applicationInfo.nativeLibraryDir, input) ?: return@withContext null
+            val streams = LocalTrim.parseStreams(listing)
+            if (streams.none { !it.cover && (it.type == "Video" || it.type == "Audio") }) return@withContext null
+            ready = Prepared(work, input, name.ifBlank { "media.$extension" }, extension, parseDuration(listing), streams, parseTags(listing))
+            ready
+        } finally {
+            if (ready == null) discard(work)
+        }
+    }
+
+    /** Removes an open file's work folder. */
+    fun discard(work: File) {
+        if (open == work) open = null
+        if (!exporting) runCatching { work.deleteRecursively() }
     }
 
     /**
-     * Copies [uri], cuts [start]..[end] seconds by stream copy and saves the result.
-     * [onProgress] gets 0..1 over the copy and the cut, weighted by the bytes each moves.
+     * Cuts [start]..[end] seconds of [prepared] by stream copy, writes the [edited] details
+     * that differ from the file's own, and saves the result. [onProgress] gets 0..1.
      */
     suspend fun export(
         context: Context,
-        uri: Uri,
-        picked: Picked,
+        prepared: Prepared,
         start: Double,
         end: Double,
+        edited: Details,
         onProgress: (Float) -> Unit
     ): Result = withContext(Dispatchers.IO) {
         stopped = false
-        running = true
-        val work = File(StoragePaths.tempTrims, "run-${System.currentTimeMillis()}")
+        exporting = true
+        val out = File(prepared.work, "out")
         try {
-            val out = File(work, "out").apply { mkdirs() }
-            val input = File(work, "source.${picked.extension}")
-            val kept = (end - start).coerceAtLeast(0.1)
-            val cutShare = (kept / picked.durationSeconds).coerceIn(0.05, 1.0)
-            val copyWeight = 1.0 / (1.0 + cutShare)
-
-            if (!copy(context, uri, input, picked.sizeBytes) { onProgress((it * copyWeight).toFloat()) }) {
-                return@withContext if (stopped) Result.Stopped else Result.Failed("read")
-            }
-            if (stopped) return@withContext Result.Stopped
-
+            runCatching { out.deleteRecursively() }
+            out.mkdirs()
+            if (!prepared.input.isFile) return@withContext Result.Failed("read")
             val ffmpeg = File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
             if (!ffmpeg.exists()) return@withContext Result.Failed("ffmpeg is missing")
             val env = context.applicationInfo.nativeLibraryDir
-            val streams = LocalTrim.streamsOf(ffmpeg, env, input)
-            if (streams.none { !it.cover && (it.type == "Video" || it.type == "Audio") }) return@withContext Result.Failed("read")
-            val hasVideo = streams.any { it.type == "Video" && !it.cover }
-
-            val output = File(out, outputName(picked.name, picked.extension))
+            val kept = (end - start).coerceAtLeast(0.1)
+            val base = edited.title.trim().takeIf { it.isNotBlank() && it != prepared.details.title } ?: prepared.name
+            val output = File(out, outputName(base, prepared.extension))
             val command = exportCommand(
-                LocalTrim.trimCommand(ffmpeg.absolutePath, input.absolutePath, output.absolutePath, streams, start, end)
+                LocalTrim.trimCommand(ffmpeg.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams, start, end),
+                audioOnly = !prepared.hasVideo,
+                metadata = metadataArgs(prepared.tags, edited, prepared.extension)
             )
-            val failure = run(command, env) { done ->
-                onProgress((copyWeight + (done / kept).coerceIn(0.0, 1.0) * (1 - copyWeight)).toFloat())
-            }
-            input.delete()
+            // Copied audio cut after reading reports time from the source's start.
+            val shift = if (!prepared.hasVideo && !prepared.extension.equals("flac", true)) start else 0.0
+            val failure = run(command, env) { done -> onProgress(((done - shift) / kept).coerceIn(0.0, 1.0).toFloat()) }
             when {
                 stopped -> return@withContext Result.Stopped
                 failure != null -> return@withContext Result.Failed(failure)
@@ -123,28 +194,136 @@ object FileTrimmer {
             onProgress(1f)
             val size = output.length()
             val name = output.name
-            publish(context, out, hasVideo)?.let { (path, saved) -> Result.Saved(name, path, saved, hasVideo, size) }
+            publish(context, out, prepared.hasVideo)?.let { (path, saved) -> Result.Saved(name, path, saved, prepared.hasVideo, size) }
                 ?: Result.Failed("save")
         } finally {
             process = null
-            running = false
-            runCatching { work.deleteRecursively() }
+            exporting = false
+            runCatching { out.deleteRecursively() }
+            if (open != prepared.work) runCatching { prepared.work.deleteRecursively() }
         }
     }
 
-    /** `ffmpeg -progress` on stdout for a real percentage; stats off so only it and errors come out. */
-    internal fun exportCommand(trim: List<String>): List<String> =
-        trim.take(5) + listOf("-progress", "pipe:1", "-nostats") + trim.drop(5)
+    /**
+     * `ffmpeg -progress` on stdout for a real percentage; stats off so only it and errors come
+     * out. Audio alone is cut after reading, not by seeking the input: FLAC and WMA ignore an
+     * input seek under stream copy, and every audio frame can start a file, so the cut is exact.
+     * [metadata] goes last, over the tags copied from the source.
+     */
+    internal fun exportCommand(trim: List<String>, audioOnly: Boolean = false, metadata: List<String> = emptyList()): List<String> {
+        val head = trim.take(5) + listOf("-progress", "pipe:1", "-nostats")
+        // FLAC frames carry their sample position, so a copied range keeps the old start and
+        // length; FLAC is lossless, so its audio is encoded again instead, losing nothing.
+        val rest = trim.drop(5).let { args ->
+            val extra = metadata + if (args.last().endsWith(".flac", ignoreCase = true)) listOf("-c:a", "flac") else emptyList()
+            args.dropLast(1) + extra + args.last()
+        }
+        if (!audioOnly) return head + rest
+        val seek = rest.indexOf("-ss")
+        val input = rest.indexOf("-i")
+        if (seek < 0 || input < seek) return head + rest
+        val range = rest.subList(seek, input)
+        val afterInput = rest.subList(input, input + 2)
+        return head + rest.subList(0, seek) + afterInput + range + rest.subList(input + 2, rest.size)
+    }
+
+    /**
+     * `-metadata` for each detail the user changed. A field the file keeps under more than one
+     * key (description and synopsis, purl and comment) is written to each key it has; an
+     * emptied field removes the tag.
+     */
+    internal fun metadataArgs(tags: Map<String, String>, edited: Details, extension: String = ""): List<String> {
+        val ext = extension.lowercase()
+        val vorbis = ext in VORBIS
+        val fields = fieldsFor(ext)
+        val option = if (ext in STREAM_TAGS) "-metadata:s:a:0" else "-metadata"
+        val original = Details.of(tags, vorbis)
+        fun keys(vararg names: String) = names.filter { it in tags }.ifEmpty { listOf(names.first()) }
+        return buildList {
+            fun put(changed: Boolean, value: String, keys: List<String>) {
+                if (changed) keys.forEach { addAll(listOf(option, "$it=${value.trim()}")) }
+            }
+            if (fields.isEmpty()) return@buildList
+            put(edited.title.trim() != original.title, edited.title, listOf("title"))
+            put(edited.artist.trim() != original.artist, edited.artist, keys("artist", "album_artist"))
+            put(edited.album.trim() != original.album, edited.album, listOf("album"))
+            put(edited.date.trim() != original.date, edited.date, listOf("date"))
+            put(edited.genre.trim() != original.genre, edited.genre, listOf("genre"))
+            put(edited.description.trim() != original.description && Field.DESCRIPTION in fields, edited.description,
+                if (vorbis) listOf("comment") else keys("description", "synopsis"))
+            put(edited.link.trim() != original.link && Field.LINK in fields, edited.link,
+                if (vorbis) listOf("purl") else keys("purl", "comment"))
+        }
+    }
 
     /** Seconds written so far, from one `-progress` line; null for any other line. */
     internal fun progressSeconds(line: String): Double? =
         OUT_TIME.find(line.trim())?.groupValues?.get(1)?.toLongOrNull()?.let { it / 1_000_000.0 }
 
+    /** The input's length from `ffmpeg -i`; 0 when it has none. */
+    internal fun parseDuration(listing: String): Double =
+        DURATION.find(listing)?.destructured?.let { (h, m, s) -> h.toLong() * 3600 + m.toLong() * 60 + s.toDouble() } ?: 0.0
+
+    /**
+     * The file's tags from `ffmpeg -i`, keys in lower case; values may span lines. Ogg keeps
+     * them on its audio stream, read when the file itself has none.
+     */
+    internal fun parseTags(listing: String): Map<String, String> {
+        val lines = listing.lines()
+        val from = lines.indexOfFirst { it.startsWith("Input #0") }
+        if (from < 0) return emptyMap()
+        if (lines.getOrNull(from + 1) == "  Metadata:") block(lines, from + 2, 4).takeIf { it.isNotEmpty() }?.let { return it }
+        val audio = lines.indexOfFirst { "Stream #0:" in it && ": Audio:" in it }
+        return if (audio >= 0 && lines.getOrNull(audio + 1) == "    Metadata:") block(lines, audio + 2, 6) - "encoder" else emptyMap()
+    }
+
+    private fun block(lines: List<String>, from: Int, indent: Int): Map<String, String> {
+        val tagLine = Regex("^ {$indent}(\\S[^:]*?)\\s*: ?(.*)$")
+        val moreLine = Regex("^ {${indent + 1},}: ?(.*)$")
+        val tags = LinkedHashMap<String, String>()
+        var last: String? = null
+        for (line in lines.drop(from)) {
+            val more = moreLine.find(line)
+            if (more != null && last != null) {
+                tags[last] = tags[last] + "\n" + more.groupValues[1]
+                continue
+            }
+            val tag = tagLine.find(line) ?: break
+            last = tag.groupValues[1].trim().lowercase()
+            tags[last] = tag.groupValues[2]
+        }
+        return tags
+    }
+
     /** "clip.mp4" becomes "clip (trim).mp4"; the save numbers a name that is taken. */
     internal fun outputName(sourceName: String, extension: String): String {
-        val base = sourceName.substringBeforeLast('.').ifBlank { "media" }
-            .replace(Regex("""[\\/:*?"<>|]"""), "_").take(120)
+        val bare = if (sourceName.endsWith(".$extension", ignoreCase = true)) sourceName.dropLast(extension.length + 1) else sourceName
+        val base = bare.ifBlank { "media" }
+            .replace(Regex("""[\\/:*?"<>|\n\r\t]"""), "_").take(120)
         return "$base (trim).$extension"
+    }
+
+    private fun listing(ffmpeg: File, env: String, input: File): String? = try {
+        val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", input.absolutePath)
+            .redirectErrorStream(true)
+            .apply { environment()["LD_LIBRARY_PATH"] = env }
+            .start()
+        process = p
+        val text = p.inputStream.bufferedReader().use { reader ->
+            val buffer = CharArray(LISTING_CHARS)
+            var length = 0
+            while (length < buffer.size) {
+                val read = reader.read(buffer, length, buffer.size - length)
+                if (read < 0) break
+                length += read
+            }
+            String(buffer, 0, length)
+        }
+        if (!LocalTrim.waitFor(p, 30_000L)) p.destroy()
+        process = null
+        text.takeUnless { stopped }
+    } catch (_: IOException) {
+        null
     }
 
     private fun copy(context: Context, uri: Uri, target: File, total: Long, onProgress: (Double) -> Unit): Boolean =

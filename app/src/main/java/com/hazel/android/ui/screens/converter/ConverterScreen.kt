@@ -102,6 +102,14 @@ fun ConverterScreen(
     val state by converterViewModel.state.collectAsState()
     val context = LocalContext.current
 
+    // A video handed over from All Downloads is picked as if chosen here.
+    LaunchedEffect(Unit) {
+        com.hazel.android.ui.screens.preferences.ToolLaunch.convert?.let { uri ->
+            com.hazel.android.ui.screens.preferences.ToolLaunch.convert = null
+            converterViewModel.selectFile(context, uri)
+        }
+    }
+
     var formatSheetOpen by remember { mutableStateOf(false) }
     var detailsSheetOpen by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))

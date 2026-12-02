@@ -28,6 +28,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.filled.SaveAlt
@@ -190,7 +192,7 @@ fun CutSheet(
                 ) {
                     Spacer(modifier = Modifier.height(4.dp))
                     CutPreview(controller = controller, thumbnail = thumbnail)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    if (export != null) ExportDetails(export) else Spacer(modifier = Modifier.height(6.dp))
                     PreviewControls(
                         controller = controller,
                         onJumpStart = { start?.let { controller.seekTo((it * 1000).toLong()) } },
@@ -326,7 +328,52 @@ fun CutSheet(
 }
 
 /** Export mode for a file already on the phone: [progress] is 0..1 while exporting, null before. */
-class CutExport(val progress: Float?, val onStop: () -> Unit)
+class CutExport(
+    val progress: Float?,
+    val onStop: () -> Unit,
+    val title: String,
+    val subtitle: String,
+    /** Null when the file's format keeps no details. */
+    val onDetails: (() -> Unit)?
+)
+
+/** The file's title and artist under the picture; a tap opens its details to edit. */
+@Composable
+private fun ExportDetails(export: CutExport) {
+    val label = stringResource(R.string.trimmer_details)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = export.onDetails != null, onClickLabel = label) { export.onDetails?.invoke() }
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                export.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (export.subtitle.isNotBlank()) {
+                Text(
+                    export.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        if (export.onDetails != null) Icon(
+            Icons.Filled.Edit, contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 12.dp).size(20.dp)
+        )
+    }
+}
 
 /** The export's real percentage, with Stop. */
 @Composable

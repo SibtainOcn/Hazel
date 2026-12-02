@@ -152,7 +152,7 @@ object TempStorage {
                 root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
             }
             "converted" -> wipe(StoragePaths.tempConverted)
-            TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.running) return@withContext false else wipe(StoragePaths.tempTrims)
+            TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {
                 cache.listFiles()?.forEach { entry ->
                     // Saved sign-ins live here too, one file per site, and clearing the

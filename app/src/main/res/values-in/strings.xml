@@ -303,11 +303,11 @@
     <string name="preferences_temporary_files">File Sementara</string>
     <string name="preferences_converter">Konversi offline video ke audio</string>
     <string name="trimmer_title">Pemangkas</string>
-    <string name="trimmer_row_summary">Simpan sebagian video atau audio apa pun</string>
+    <string name="trimmer_row_title">Pemangkas - Video / Audio</string>
     <string name="trimmer_description">Pilih file video atau audio di ponsel, simpan bagian yang diinginkan lalu ekspor. Hasilnya disimpan bersama unduhan dan tercantum di Semua Unduhan.</string>
     <string name="trimmer_pick">Pilih file</string>
     <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
-    <string name="trimmer_reading">Membaca file…</string>
+    <string name="trimmer_reading">Membaca file %1$d%%</string>
     <string name="trimmer_export">Ekspor</string>
     <string name="trimmer_exporting">Mengekspor %1$d%%</string>
     <string name="trimmer_stop">Berhenti</string>
@@ -317,6 +317,14 @@
     <string name="trimmer_failed_body">File tidak bisa dipangkas. Coba rentang atau file lain.</string>
     <string name="trimmer_unreadable_title">File tidak bisa dibaca</string>
     <string name="trimmer_unreadable_body">File itu bukan video atau audio yang bisa dibaca Hazel. Pilih yang lain.</string>
+    <string name="trimmer_details">Detail</string>
+    <string name="trimmer_field_title">Judul</string>
+    <string name="trimmer_field_artist">Artis</string>
+    <string name="trimmer_field_album">Album</string>
+    <string name="trimmer_field_date">Tanggal</string>
+    <string name="trimmer_field_genre">Genre</string>
+    <string name="trimmer_field_description">Deskripsi</string>
+    <string name="trimmer_field_link">Tautan</string>
     <string name="preferences_software_update">Pembaruan perangkat lunak</string>
     <string name="preferences_support">Dukung Hazel</string>
     <string name="preferences_documentation">Dokumentasi</string>
@@ -444,6 +452,8 @@
     <string name="history_card_properties">Properti</string>
     <string name="history_card_remove">Hapus dari daftar</string>
     <string name="history_card_delete">Hapus file</string>
+    <string name="history_card_trim">Pangkas</string>
+    <string name="history_card_convert">Ubah ke audio</string>
     <string name="history_menu_select">Pilih</string>
     <string name="history_menu_select_all">Pilih semua</string>
     <string name="history_select_none">Batalkan semua pilihan</string>
@@ -1096,6 +1106,7 @@
     <string name="share_label_gallery">Hazel Galeri</string>
     <string name="gallery_instant_settings">Setelan Galeri</string>
     <string name="shortcut_search">Cari</string>
+    <string name="shortcut_converter">Konverter</string>
     <string name="instant_started">Unduhan dimulai</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">Pengaturan sintesis</string>

@@ -14,6 +14,8 @@ class FileTrimmerTest {
         assertEquals(listOf("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats"), command.take(8))
         assertEquals(listOf("-ss", "5.000", "-t", "7.500", "-i", "in.mp4"), command.subList(8, 14))
         assertEquals("out.mp4", command.last())
+        val audio = FileTrimmer.exportCommand(LocalTrim.trimCommand("ffmpeg", "in.flac", "out.flac", streams.drop(1), 5.0, 12.5), audioOnly = true)
+        assertEquals(listOf("-i", "in.flac", "-ss", "5.000", "-t", "7.500", "-map", "0:1"), audio.subList(8, 16))
     }
 
     @Test
@@ -24,5 +26,40 @@ class FileTrimmerTest {
         assertNull(FileTrimmer.progressSeconds("progress=continue"))
         assertEquals("my clip (trim).mp4", FileTrimmer.outputName("my clip.mp4", "mp4"))
         assertEquals("a_b (trim).m4a", FileTrimmer.outputName("a/b.m4a", "m4a"))
+    }
+
+    @Test
+    fun `tags are read from the file and only edited ones are written`() {
+        val listing = """
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'source.mp4':
+  Metadata:
+    major_brand     : isom
+    title           : Old
+    synopsis        : line one
+                    : line two
+    description     : line one
+                    : line two
+    comment         : https://example.com/v
+  Duration: 00:01:02.50, start: 0.000000, bitrate: 900 kb/s
+  Stream #0:0(und): Video: h264
+    Metadata:
+      handler_name    : VideoHandler
+""".trimIndent()
+        val tags = FileTrimmer.parseTags(listing)
+        assertEquals("line one\nline two", tags["description"])
+        assertNull(tags["handler_name"])
+        assertEquals(62.5, FileTrimmer.parseDuration(listing), 1e-9)
+        val edited = FileTrimmer.Details.of(tags).copy(title = "New", description = "Short")
+        assertEquals(
+            listOf("-metadata", "title=New", "-metadata", "description=Short", "-metadata", "synopsis=Short"),
+            FileTrimmer.metadataArgs(tags, edited)
+        )
+        assertEquals(emptyList<String>(), FileTrimmer.metadataArgs(tags, FileTrimmer.Details.of(tags)))
+        val opus = mapOf("title" to "a", "comment" to "desc")
+        assertEquals(
+            listOf("-metadata:s:a:0", "title=b", "-metadata:s:a:0", "comment=new", "-metadata:s:a:0", "purl=https://x"),
+            FileTrimmer.metadataArgs(opus, FileTrimmer.Details(title = "b", description = "new", link = "https://x"), "opus")
+        )
+        assertEquals(emptyList<String>(), FileTrimmer.metadataArgs(tags, edited, "ts"))
     }
 }

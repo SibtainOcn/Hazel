@@ -308,11 +308,11 @@
     <string name="preferences_temporary_files">अस्थायी फ़ाइलें</string>
     <string name="preferences_converter">ऑफ़लाइन वीडियो को ऑडियो में बदलें</string>
     <string name="trimmer_title">ट्रिमर</string>
-    <string name="trimmer_row_summary">किसी भी वीडियो या ऑडियो फ़ाइल का हिस्सा रखें</string>
+    <string name="trimmer_row_title">ट्रिमर - वीडियो / ऑडियो</string>
     <string name="trimmer_description">फ़ोन पर कोई वीडियो या ऑडियो फ़ाइल चुनें, जो हिस्सा चाहिए वह रखें और एक्सपोर्ट करें। नतीजा आपके डाउनलोड के साथ सेव होता है और सभी डाउनलोड में दिखता है।</string>
     <string name="trimmer_pick">फ़ाइल चुनें</string>
     <string name="trimmer_pick_summary">फ़ोन से वीडियो या ऑडियो</string>
-    <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है…</string>
+    <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है %1$d%%</string>
     <string name="trimmer_export">एक्सपोर्ट</string>
     <string name="trimmer_exporting">एक्सपोर्ट %1$d%%</string>
     <string name="trimmer_stop">रोकें</string>
@@ -322,6 +322,14 @@
     <string name="trimmer_failed_body">फ़ाइल ट्रिम नहीं हो सकी। कोई दूसरी रेंज या फ़ाइल आज़माएं।</string>
     <string name="trimmer_unreadable_title">फ़ाइल पढ़ी नहीं जा सकी</string>
     <string name="trimmer_unreadable_body">यह फ़ाइल ऐसा वीडियो या ऑडियो नहीं है जिसे Hazel पढ़ सके। कोई दूसरी चुनें।</string>
+    <string name="trimmer_details">विवरण</string>
+    <string name="trimmer_field_title">शीर्षक</string>
+    <string name="trimmer_field_artist">कलाकार</string>
+    <string name="trimmer_field_album">एल्बम</string>
+    <string name="trimmer_field_date">तारीख</string>
+    <string name="trimmer_field_genre">शैली</string>
+    <string name="trimmer_field_description">विवरण पाठ</string>
+    <string name="trimmer_field_link">लिंक</string>
     <string name="preferences_software_update">सॉफ़्टवेयर अपडेट</string>
     <string name="preferences_support">Hazel का साथ दें</string>
     <string name="preferences_documentation">दस्तावेज़</string>
@@ -450,6 +458,8 @@
     <string name="history_card_properties">विवरण</string>
     <string name="history_card_remove">सूची से हटाएँ</string>
     <string name="history_card_delete">फ़ाइल हटाएँ</string>
+    <string name="history_card_trim">ट्रिम करें</string>
+    <string name="history_card_convert">ऑडियो में बदलें</string>
     <string name="history_menu_select">चुनें</string>
     <string name="history_menu_select_all">सभी चुनें</string>
     <string name="history_select_none">सभी का चयन हटाएँ</string>
@@ -1113,6 +1123,7 @@
     <string name="share_label_gallery">Hazel गैलरी</string>
     <string name="gallery_instant_settings">गैलरी सेटिंग्स</string>
     <string name="shortcut_search">खोजें</string>
+    <string name="shortcut_converter">कन्वर्टर</string>
     <string name="instant_started">डाउनलोड शुरू हुआ</string>
     <string name="instant_ok">ठीक है</string>
     <string name="instant_settings">सिंथेसाइज़िंग सेटिंग्स</string>

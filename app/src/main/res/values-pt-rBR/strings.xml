@@ -313,11 +313,11 @@
     <string name="preferences_temporary_files">Arquivos temporários</string>
     <string name="preferences_converter">Converter vídeo em áudio offline</string>
     <string name="trimmer_title">Cortador</string>
-    <string name="trimmer_row_summary">Mantenha parte de qualquer vídeo ou áudio</string>
+    <string name="trimmer_row_title">Cortador - Vídeo / Áudio</string>
     <string name="trimmer_description">Escolha um vídeo ou áudio do celular, mantenha a parte que quiser e exporte. O resultado é salvo com seus downloads e aparece em Todos os downloads.</string>
     <string name="trimmer_pick">Escolher arquivo</string>
     <string name="trimmer_pick_summary">Vídeo ou áudio do celular</string>
-    <string name="trimmer_reading">Lendo o arquivo…</string>
+    <string name="trimmer_reading">Lendo o arquivo %1$d%%</string>
     <string name="trimmer_export">Exportar</string>
     <string name="trimmer_exporting">Exportando %1$d%%</string>
     <string name="trimmer_stop">Parar</string>
@@ -327,6 +327,14 @@
     <string name="trimmer_failed_body">O arquivo não pôde ser cortado. Tente outro trecho ou outro arquivo.</string>
     <string name="trimmer_unreadable_title">Não foi possível ler o arquivo</string>
     <string name="trimmer_unreadable_body">Esse arquivo não é um vídeo ou áudio que o Hazel consiga ler. Escolha outro.</string>
+    <string name="trimmer_details">Detalhes</string>
+    <string name="trimmer_field_title">Título</string>
+    <string name="trimmer_field_artist">Artista</string>
+    <string name="trimmer_field_album">Álbum</string>
+    <string name="trimmer_field_date">Data</string>
+    <string name="trimmer_field_genre">Gênero</string>
+    <string name="trimmer_field_description">Descrição</string>
+    <string name="trimmer_field_link">Link</string>
     <string name="preferences_software_update">Atualização de software</string>
     <string name="preferences_support">Apoiar o Hazel</string>
     <string name="preferences_documentation">Documentação</string>
@@ -456,6 +464,8 @@
     <string name="history_card_properties">Propriedades</string>
     <string name="history_card_remove">Remover da lista</string>
     <string name="history_card_delete">Excluir o arquivo</string>
+    <string name="history_card_trim">Cortar</string>
+    <string name="history_card_convert">Converter em áudio</string>
     <string name="history_menu_select">Selecionar</string>
     <string name="history_menu_select_all">Selecionar tudo</string>
     <string name="history_select_none">Desmarcar tudo</string>
@@ -1130,6 +1140,7 @@
     <string name="share_label_gallery">Hazel Galeria</string>
     <string name="gallery_instant_settings">Configurações da Galeria</string>
     <string name="shortcut_search">Pesquisar</string>
+    <string name="shortcut_converter">Conversor</string>
     <string name="instant_started">Download iniciado</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">Configurações de síntese</string>

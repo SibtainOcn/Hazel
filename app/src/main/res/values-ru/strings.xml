@@ -318,11 +318,11 @@
     <string name="preferences_temporary_files">Временные файлы</string>
     <string name="preferences_converter">Офлайн-конвертер видео в аудио</string>
     <string name="trimmer_title">Обрезка</string>
-    <string name="trimmer_row_summary">Оставить часть любого видео или аудио</string>
+    <string name="trimmer_row_title">Обрезка - Видео / Аудио</string>
     <string name="trimmer_description">Выберите видео или аудио на телефоне, оставьте нужную часть и экспортируйте её. Результат сохраняется вместе с загрузками и появляется во всех загрузках.</string>
     <string name="trimmer_pick">Выбрать файл</string>
     <string name="trimmer_pick_summary">Видео или аудио с телефона</string>
-    <string name="trimmer_reading">Чтение файла…</string>
+    <string name="trimmer_reading">Чтение файла %1$d%%</string>
     <string name="trimmer_export">Экспорт</string>
     <string name="trimmer_exporting">Экспорт %1$d%%</string>
     <string name="trimmer_stop">Стоп</string>
@@ -332,6 +332,14 @@
     <string name="trimmer_failed_body">Не удалось обрезать файл. Попробуйте другой фрагмент или файл.</string>
     <string name="trimmer_unreadable_title">Не удалось прочитать файл</string>
     <string name="trimmer_unreadable_body">Этот файл не является видео или аудио, которое может прочитать Hazel. Выберите другой.</string>
+    <string name="trimmer_details">Сведения</string>
+    <string name="trimmer_field_title">Название</string>
+    <string name="trimmer_field_artist">Исполнитель</string>
+    <string name="trimmer_field_album">Альбом</string>
+    <string name="trimmer_field_date">Дата</string>
+    <string name="trimmer_field_genre">Жанр</string>
+    <string name="trimmer_field_description">Описание</string>
+    <string name="trimmer_field_link">Ссылка</string>
     <string name="preferences_software_update">Обновление ПО</string>
     <string name="preferences_support">Поддержать Hazel</string>
     <string name="preferences_documentation">Документация</string>
@@ -462,6 +470,8 @@
     <string name="history_card_properties">Свойства</string>
     <string name="history_card_remove">Удалить из списка</string>
     <string name="history_card_delete">Удалить файл</string>
+    <string name="history_card_trim">Обрезать</string>
+    <string name="history_card_convert">Преобразовать в аудио</string>
     <string name="history_menu_select">Выбрать</string>
     <string name="history_menu_select_all">Выбрать все</string>
     <string name="history_select_none">Снять выделение</string>
@@ -1146,6 +1156,7 @@
     <string name="share_label_gallery">Hazel Галерея</string>
     <string name="gallery_instant_settings">Настройки галереи</string>
     <string name="shortcut_search">Поиск</string>
+    <string name="shortcut_converter">Конвертер</string>
     <string name="instant_started">Загрузка началась</string>
     <string name="instant_ok">ОК</string>
     <string name="instant_settings">Настройки обработки</string>

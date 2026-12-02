@@ -29,9 +29,8 @@ fun ToolsScreen(
             {
                 ActionSettingRow(
                     Icons.Filled.ContentCut,
-                    stringResource(R.string.trimmer_title),
+                    stringResource(R.string.trimmer_row_title),
                     onNavigateToTrimmer,
-                    summary = stringResource(R.string.trimmer_row_summary),
                     trailing = { PreferencesChevron() }
                 )
             }

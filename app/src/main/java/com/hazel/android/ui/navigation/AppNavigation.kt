@@ -473,6 +473,14 @@ fun AppNavigation(
             screen(Screen.History.route) {
                 HistoryScreen(
                     onOpenTempFiles = { navController.navigate("storage_cleanup") },
+                    onTrim = { entry ->
+                        com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
+                        navController.navigate("trimmer")
+                    },
+                    onConvert = { entry ->
+                        com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
+                        navController.navigate("converter")
+                    },
                     onOpenRunning = {
                         queueTab = "running"
                         openTab(Screen.Queue.route)

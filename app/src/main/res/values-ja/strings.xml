@@ -303,11 +303,11 @@
     <string name="preferences_temporary_files">一時ファイル</string>
     <string name="preferences_converter">動画から音声へのオフライン変換</string>
     <string name="trimmer_title">トリマー</string>
-    <string name="trimmer_row_summary">動画や音声ファイルの一部を残す</string>
+    <string name="trimmer_row_title">トリマー - 動画 / 音声</string>
     <string name="trimmer_description">端末の動画または音声ファイルを選び、残したい部分を書き出します。結果はダウンロードと同じ場所に保存され、すべてのダウンロードに表示されます。</string>
     <string name="trimmer_pick">ファイルを選択</string>
     <string name="trimmer_pick_summary">端末の動画または音声</string>
-    <string name="trimmer_reading">ファイルを読み込み中…</string>
+    <string name="trimmer_reading">ファイルを読み込み中 %1$d%%</string>
     <string name="trimmer_export">書き出す</string>
     <string name="trimmer_exporting">書き出し中 %1$d%%</string>
     <string name="trimmer_stop">停止</string>
@@ -317,6 +317,14 @@
     <string name="trimmer_failed_body">ファイルをトリミングできませんでした。別の範囲かファイルを試してください。</string>
     <string name="trimmer_unreadable_title">ファイルを読み込めません</string>
     <string name="trimmer_unreadable_body">このファイルは Hazel が読み込める動画や音声ではありません。別のファイルを選んでください。</string>
+    <string name="trimmer_details">詳細</string>
+    <string name="trimmer_field_title">タイトル</string>
+    <string name="trimmer_field_artist">アーティスト</string>
+    <string name="trimmer_field_album">アルバム</string>
+    <string name="trimmer_field_date">日付</string>
+    <string name="trimmer_field_genre">ジャンル</string>
+    <string name="trimmer_field_description">説明</string>
+    <string name="trimmer_field_link">リンク</string>
     <string name="preferences_software_update">ソフトウェアの更新</string>
     <string name="preferences_support">Hazel を支援</string>
     <string name="preferences_documentation">ドキュメント</string>
@@ -444,6 +452,8 @@
     <string name="history_card_properties">プロパティ</string>
     <string name="history_card_remove">リストから削除</string>
     <string name="history_card_delete">ファイルを削除</string>
+    <string name="history_card_trim">トリミング</string>
+    <string name="history_card_convert">音声に変換</string>
     <string name="history_menu_select">選択</string>
     <string name="history_menu_select_all">すべて選択</string>
     <string name="history_select_none">すべての選択を解除</string>
@@ -1096,6 +1106,7 @@
     <string name="share_label_gallery">Hazel ギャラリー</string>
     <string name="gallery_instant_settings">ギャラリーの設定</string>
     <string name="shortcut_search">検索</string>
+    <string name="shortcut_converter">変換</string>
     <string name="instant_started">ダウンロードを開始しました</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">合成の設定</string>

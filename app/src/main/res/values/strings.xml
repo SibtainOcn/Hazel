@@ -320,11 +320,11 @@
     <string name="preferences_temporary_files">Temporary Files</string>
     <string name="preferences_converter">Offline convert video to audio</string>
     <string name="trimmer_title">Trimmer</string>
-    <string name="trimmer_row_summary">Keep part of any video or audio file</string>
+    <string name="trimmer_row_title">Trimmer - Video / Audio</string>
     <string name="trimmer_description">Pick a video or audio file on the phone, keep the part you want and export it. The result is saved with your downloads and listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>
     <string name="trimmer_pick_summary">Video or audio from the phone</string>
-    <string name="trimmer_reading">Reading the file…</string>
+    <string name="trimmer_reading">Reading the file %1$d%%</string>
     <string name="trimmer_export">Export</string>
     <string name="trimmer_exporting">Exporting %1$d%%</string>
     <string name="trimmer_stop">Stop</string>
@@ -334,6 +334,14 @@
     <string name="trimmer_failed_body">The file could not be trimmed. Try another range or another file.</string>
     <string name="trimmer_unreadable_title">Could not read the file</string>
     <string name="trimmer_unreadable_body">That file is not a video or audio file Hazel can read. Pick another one.</string>
+    <string name="trimmer_details">Details</string>
+    <string name="trimmer_field_title">Title</string>
+    <string name="trimmer_field_artist">Artist</string>
+    <string name="trimmer_field_album">Album</string>
+    <string name="trimmer_field_date">Date</string>
+    <string name="trimmer_field_genre">Genre</string>
+    <string name="trimmer_field_description">Description</string>
+    <string name="trimmer_field_link">Link</string>
     <string name="preferences_software_update">Software update</string>
     <string name="preferences_support">Support Hazel</string>
     <string name="preferences_documentation">Documentation</string>
@@ -468,6 +476,8 @@
     <string name="history_card_properties">Properties</string>
     <string name="history_card_remove">Remove from list</string>
     <string name="history_card_delete">Delete file</string>
+    <string name="history_card_trim">Trim</string>
+    <string name="history_card_convert">Convert to audio</string>
     <string name="history_menu_select">Select</string>
     <string name="history_menu_select_all">Select all</string>
     <string name="history_select_none">Deselect all</string>
@@ -1195,6 +1205,7 @@
     <string name="share_label_gallery">Hazel Gallery</string>
     <string name="gallery_instant_settings">Gallery settings</string>
     <string name="shortcut_search">Search</string>
+    <string name="shortcut_converter">Converter</string>
     <string name="instant_started">Download started</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">Synthesizing settings</string>
