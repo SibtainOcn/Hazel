@@ -1,5 +1,13 @@
 package com.hazel.android.ui.components.player
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Cookie
+import androidx.compose.ui.text.style.TextAlign
+import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
+import com.hazel.android.ui.screens.download.FailureKind
+import com.hazel.android.ui.screens.download.failureKind
+import com.hazel.android.util.siteRootOf
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -347,6 +355,10 @@ private fun PlayerArea(
             )
         }
 
+        if (controller.phase == PlaybackController.Phase.FAILED) {
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)))
+        }
+
         AnimatedVisibility(
             visible = controlsVisible,
             enter = fadeIn(),
@@ -402,7 +414,7 @@ private fun PlayerArea(
 
                 Box(modifier = Modifier.align(Alignment.Center)) {
                     when {
-                        controller.phase == PlaybackController.Phase.FAILED -> FailedNote(onRetry = controller::retry)
+                        controller.phase == PlaybackController.Phase.FAILED -> FailedNote(controller.url, controller.failureLog, onRetry = controller::retry)
                         loading -> CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
@@ -802,28 +814,55 @@ private fun SkipFlash(forward: Boolean, seconds: Int, modifier: Modifier = Modif
     }
 }
 
+/** Why playing failed, with the one fix that can help: signing in, or cookies for a refused request. */
 @Composable
-private fun FailedNote(onRetry: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun FailedNote(url: String, log: String?, onRetry: () -> Unit) {
+    val context = LocalContext.current
+    val kind = remember(log) { log?.let(::failureKind) }
+    val signIn = kind == FailureKind.SIGN_IN || kind == FailureKind.SIGN_IN_AGAIN
+    val cookies = signIn || kind == FailureKind.REFUSED
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) onRetry()
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
-            stringResource(R.string.player_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White
+            stringResource(
+                when (kind) {
+                    FailureKind.SIGN_IN -> R.string.no_results_sign_in_title
+                    FailureKind.SIGN_IN_AGAIN -> R.string.no_results_sign_in_again_title
+                    else -> R.string.player_failed
+                }
+            ),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+            textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(8.dp))
-        Surface(
-            onClick = onRetry,
-            shape = RoundedCornerShape(20.dp),
-            color = Color.White.copy(alpha = 0.18f)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Filled.Refresh, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.player_retry), color = Color.White, fontWeight = FontWeight.Medium)
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NoteButton(Icons.Filled.Refresh, stringResource(R.string.player_retry), onRetry)
+            if (cookies) {
+                NoteButton(
+                    Icons.Filled.Cookie,
+                    stringResource(if (signIn) R.string.no_results_sign_in else R.string.no_results_add_cookies)
+                ) {
+                    runCatching { launcher.launch(CookieWebViewActivity.intent(context, siteRootOf(url))) }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun NoteButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = Color.White.copy(alpha = 0.18f)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(label, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     }
 }
