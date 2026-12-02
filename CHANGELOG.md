@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
+- A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
+- On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - Queue tabs use the same badge shape for their counts.
 - Opening Hazel with an unknown screen link no longer crashes it.
 - Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
