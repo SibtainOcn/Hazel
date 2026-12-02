@@ -20,11 +20,12 @@ on:
     branches: [main, nightly]
   workflow_dispatch:
 
-# A new push replaces the run still going for the same branch, rather than queueing behind
-# it. The older run's answer is about code nobody is looking at any more.
+# A new push to a pull request replaces its run still going. Runs on main and nightly queue
+# instead: they write the Gradle cache, and a job cancelled mid-restore still saves what it
+# had, which left pull requests a cache whose jars were missing.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
