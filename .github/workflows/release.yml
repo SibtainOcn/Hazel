@@ -239,6 +239,15 @@ jobs:
               exit 1
             fi
           done
+          if [ "$CHANNEL" = stable ]; then
+            for ABI in armeabi-v7a x86 x86_64 arm64-v8a; do
+              APK="artifacts/Hazel-v${{ steps.version.outputs.version }}-fdroid-$ABI-stable.apk"
+              if [ ! -f "$APK" ]; then
+                echo "::error::The F-Droid recipe compares against $APK, which the build did not produce."
+                exit 1
+              fi
+            done
+          fi
 
           {
             echo "## Hazel ${{ steps.version.outputs.tag }}"
