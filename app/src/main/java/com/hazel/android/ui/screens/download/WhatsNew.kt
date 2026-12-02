@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
-import com.hazel.android.ui.screens.more.ShapedIcon
+import com.hazel.android.ui.screens.preferences.ShapedIcon
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.BuildConfig

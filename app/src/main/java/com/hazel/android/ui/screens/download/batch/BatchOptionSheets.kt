@@ -47,7 +47,7 @@ import com.hazel.android.R
 import com.hazel.android.download.AUDIO_CONTAINERS
 import com.hazel.android.download.AUDIO_QUALITY_STEPS
 import com.hazel.android.download.VIDEO_CONTAINERS
-import com.hazel.android.ui.screens.more.SingleChoiceDialog
+import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
 import com.hazel.android.download.WORST_HEIGHT
 import com.hazel.android.ui.components.keepFlingInSheet
 

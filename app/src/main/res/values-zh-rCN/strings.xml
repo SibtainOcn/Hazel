@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">首页</string>
     <string name="nav_history">下载</string>
-    <string name="nav_more">偏好设置</string>
+    <string name="nav_preferences">偏好设置</string>
     <string name="nav_gallery">图库</string>
     <string name="gallery_image">图片</string>
     <string name="gallery_video">视频</string>
@@ -281,23 +281,25 @@
     <string name="converter_heading_common">值得一用的三种</string>
     <string name="converter_heading_other">其余全部</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">偏好设置</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">偏好设置</string>
+    <string name="preferences_app_settings">应用设置</string>
+    <string name="preferences_ytdlp_settings">yt-dlp 设置</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_search_hint">按名称或用途查找设置</string>
     <string name="settings_search_none">没有找到与 %1$s 相关的设置</string>
-    <string name="more_battery_title">后台下载</string>
-    <string name="more_battery_body">部分手机为省电会中断后台下载。设为不受限制即可避免。</string>
-    <string name="more_downloads">下载</string>
-    <string name="more_appearance">外观</string>
-    <string name="more_language">语言</string>
-    <string name="more_cookies">Cookie</string>
-    <string name="more_link_reading">链接读取</string>
-    <string name="more_temporary_files">临时文件</string>
-    <string name="more_converter">离线把视频转成音频</string>
-    <string name="more_software_update">软件更新</string>
-    <string name="more_support">支持 Hazel</string>
-    <string name="more_documentation">文档</string>
+    <string name="preferences_battery_title">后台下载</string>
+    <string name="preferences_battery_body">部分手机为省电会中断后台下载。设为不受限制即可避免。</string>
+    <string name="preferences_downloads">下载</string>
+    <string name="preferences_appearance">外观</string>
+    <string name="preferences_language">语言</string>
+    <string name="preferences_cookies">Cookie</string>
+    <string name="preferences_link_reading">链接读取</string>
+    <string name="preferences_temporary_files">临时文件</string>
+    <string name="preferences_converter">离线把视频转成音频</string>
+    <string name="preferences_software_update">软件更新</string>
+    <string name="preferences_support">支持 Hazel</string>
+    <string name="preferences_documentation">文档</string>
     <string name="docs_title">文档</string>
     <string name="docs_back">返回</string>
     <string name="docs_site">官方网站</string>
@@ -761,7 +763,6 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">工具</string>
-    <string name="tools_empty">这里暂时还没有内容。</string>
 
     <string name="direct_share_audio_language_default">来源默认</string>
 
@@ -815,7 +816,7 @@
     <string name="options_thumbnail_crop">裁剪为正方形</string>
     <string name="options_thumbnail_crop_body">封面从图片中央裁剪，形状与音乐播放器显示的一致。</string>
     <string name="settings_back">返回</string>
-    <string name="more_processing">合成</string>
+    <string name="preferences_processing">合成</string>
     <string name="processing_title">合成</string>
     <string name="processing_description">所有下载的默认设置。下载面板中的更改也会保存在这里。</string>
     <string name="processing_section_general">常规</string>
@@ -842,7 +843,7 @@
     <string name="processing_reset">全部恢复默认</string>
     <string name="processing_reset_title">重置合成设置？</string>
     <string name="processing_reset_body">此页面上的所有设置都将恢复为初始状态。</string>
-    <string name="more_advanced">高级</string>
+    <string name="preferences_advanced">高级</string>
     <string name="advanced_title">高级</string>
     <string name="advanced_description">针对特殊来源的引擎选项。除非下载需要，否则请保持默认。</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -930,7 +931,7 @@
     <string name="advanced_po_token_test_hint">点按立即生成令牌，看看是否可用</string>
     <string name="advanced_po_token_test_ok">可用，用时 %1$s 秒</string>
     <string name="advanced_po_token_test_failed">未成功：%1$s</string>
-    <string name="more_backup">备份</string>
+    <string name="preferences_backup">备份</string>
     <string name="backup_title">备份与恢复</string>
     <string name="backup_description">将设置、历史、队列、Cookie 和搜索保存到文件，可在任意设备恢复。</string>
     <string name="backup_backup">备份</string>
@@ -1066,7 +1067,7 @@
     <string name="save_fallback_body">无法写入 %1$s。存储卡可能已被移除、已满或不再允许访问。文件已改为保存到 %2$s。</string>
     <string name="home_empty_title">保存视频和音乐</string>
     <string name="home_empty_hint">粘贴来自 YouTube、SoundCloud、Instagram Reels 等 1,700 多个网站的链接</string>
-    <string name="more_getting_started">入门指南</string>
+    <string name="preferences_getting_started">入门指南</string>
     <string name="instant_label">Instant 视频</string>
     <string name="instant_gallery_label">Instant 图库</string>
     <string name="share_label_video">Hazel 视频</string>
@@ -1300,7 +1301,7 @@
     <string name="upd_gallerydl_auto_summary">无下载时安装新版本</string>
     <string name="gallery_group_by_author">按作者分组</string>
     <string name="gallery_group_by_author_summary">同一作者的单张图片放进一个轮播</string>
-    <string name="more_image_settings">gallery-dl 设置</string>
+    <string name="preferences_image_settings">gallery-dl 设置</string>
     <string name="guide_share_from_apps">从任意应用分享链接</string>
     <string name="guide_share_video">任意视频、短视频或音频。选择画质、剪辑、SponsorBlock 等，然后下载</string>
     <string name="guide_share_gallery">图片、帖子、快拍、精选和主页。选择要保存的内容，然后下载</string>

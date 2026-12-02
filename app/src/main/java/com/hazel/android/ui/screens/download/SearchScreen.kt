@@ -105,7 +105,7 @@ import com.hazel.android.ui.components.PickChip
 import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.screens.gallery.GallerySiteRow
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen

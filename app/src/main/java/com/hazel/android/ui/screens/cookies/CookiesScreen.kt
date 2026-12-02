@@ -111,11 +111,11 @@ import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
-import com.hazel.android.ui.screens.more.ActionSettingRow
-import com.hazel.android.ui.screens.more.ConfirmSettingDialog
-import com.hazel.android.ui.screens.more.ConnectedRows
-import com.hazel.android.ui.screens.more.SettingsSection
-import com.hazel.android.ui.screens.more.SwitchSettingRow
+import com.hazel.android.ui.screens.preferences.ActionSettingRow
+import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
+import com.hazel.android.ui.screens.preferences.ConnectedRows
+import com.hazel.android.ui.screens.preferences.SettingsSection
+import com.hazel.android.ui.screens.preferences.SwitchSettingRow
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.CookieExtractor

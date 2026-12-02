@@ -99,7 +99,7 @@ import com.hazel.android.download.languageLabel
 import com.hazel.android.download.playback.AudioTrack
 import com.hazel.android.download.playback.BackgroundPlayback
 import com.hazel.android.download.playback.PlaybackController
-import com.hazel.android.ui.screens.more.SingleChoiceDialog
+import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
 import kotlinx.coroutines.delay
 
 /**

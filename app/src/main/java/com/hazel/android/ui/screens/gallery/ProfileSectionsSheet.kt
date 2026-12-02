@@ -113,7 +113,7 @@ fun ProfileSectionsSheet(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.more_image_settings))
+                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.preferences_image_settings))
                     }
                 }
             }

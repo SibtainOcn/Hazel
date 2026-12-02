@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import android.net.Uri
 import android.text.format.DateUtils

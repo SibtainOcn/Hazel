@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.ErrorOutline

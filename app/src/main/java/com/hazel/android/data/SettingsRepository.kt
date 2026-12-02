@@ -557,7 +557,7 @@ object SettingsRepository {
 
     /**
      * Whether the getting-started dialog has been shown. It appears once and never again,
-     * because everything in it is either discoverable afterwards or repeated in More.
+     * because everything in it is either discoverable afterwards or repeated in Preferences.
      *
      * Null while the stored value is still being read, so the caller can tell "not seen"
      * apart from "not known yet" and avoid flashing the dialog up on every launch.

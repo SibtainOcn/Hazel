@@ -91,18 +91,18 @@ import com.hazel.android.ui.screens.cookies.CookiesScreen
 import com.hazel.android.ui.screens.download.DownloadScreen
 import com.hazel.android.ui.screens.download.openBatterySettings
 import com.hazel.android.ui.screens.history.HistoryScreen
-import com.hazel.android.ui.screens.more.AppearanceScreen
-import com.hazel.android.ui.screens.more.SponsorScreen
-import com.hazel.android.ui.screens.more.FetchSettingsScreen
-import com.hazel.android.ui.screens.more.MoreScreen
-import com.hazel.android.ui.screens.more.StorageCleanupScreen
-import com.hazel.android.ui.screens.more.StorageLocationsScreen
-import com.hazel.android.ui.screens.more.ProcessingScreen
-import com.hazel.android.ui.screens.more.AdvancedScreen
-import com.hazel.android.ui.screens.more.BackupScreen
-import com.hazel.android.ui.screens.more.ToolsScreen
-import com.hazel.android.ui.screens.more.SoftwareUpdateScreen
-import com.hazel.android.ui.screens.more.HazelUpdateScreen
+import com.hazel.android.ui.screens.preferences.AppearanceScreen
+import com.hazel.android.ui.screens.preferences.SponsorScreen
+import com.hazel.android.ui.screens.preferences.FetchSettingsScreen
+import com.hazel.android.ui.screens.preferences.PreferencesScreen
+import com.hazel.android.ui.screens.preferences.StorageCleanupScreen
+import com.hazel.android.ui.screens.preferences.StorageLocationsScreen
+import com.hazel.android.ui.screens.preferences.ProcessingScreen
+import com.hazel.android.ui.screens.preferences.AdvancedScreen
+import com.hazel.android.ui.screens.preferences.BackupScreen
+import com.hazel.android.ui.screens.preferences.ToolsScreen
+import com.hazel.android.ui.screens.preferences.SoftwareUpdateScreen
+import com.hazel.android.ui.screens.preferences.HazelUpdateScreen
 import com.hazel.android.update.GalleryDlUpdateScreen
 import com.hazel.android.update.YtDlpUpdateScreen
 import com.hazel.android.update.UpdateScreen
@@ -116,7 +116,7 @@ sealed class Screen(
     data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab)
     data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab)
     data object Queue : Screen("queue", R.string.nav_queue, R.drawable.queue_tab)
-    data object More : Screen("more", R.string.nav_more, R.drawable.more_tab)
+    data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab)
 }
 
 private val bottomNavItems = listOf(
@@ -124,7 +124,7 @@ private val bottomNavItems = listOf(
     Screen.Gallery,
     Screen.History,
     Screen.Queue,
-    Screen.More,
+    Screen.Preferences,
 )
 
 private val tabRoutes = bottomNavItems.map { it.route }.toSet()
@@ -132,7 +132,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "ytdlp_settings"
 )
 
 /**
@@ -248,7 +248,7 @@ fun AppNavigation(
         )
     }
 
-    com.hazel.android.ui.screens.more.BackupRestoreOffer()
+    com.hazel.android.ui.screens.preferences.BackupRestoreOffer()
 
     // The home header is part of the home screen and moves with it. The other screens carry
     // their own headings. The incognito switch goes with it: what it changes is what a
@@ -536,35 +536,48 @@ fun AppNavigation(
                     onOpenTempFiles = { navController.navigate("storage_cleanup") }
                 )
             }
-            screen(Screen.More.route) {
-                MoreScreen(
-                    onNavigateToAppearance = { navController.navigate("appearance") },
-                    onNavigateToConverter = { navController.navigate("converter") },
-                    onNavigateToStorageLocations = { navController.navigate("storage_locations") },
+            screen(Screen.Preferences.route) {
+                PreferencesScreen(
+                    onNavigateToAppSettings = { navController.navigate("app_settings") },
+                    onNavigateToYtDlpSettings = { navController.navigate("ytdlp_settings") },
                     onNavigateToGallerySettings = { navController.navigate("gallery_settings") },
-                    onNavigateToProcessing = { navController.navigate("processing") },
-                    onNavigateToAdvanced = { navController.navigate("advanced") },
-                    onNavigateToBackup = { navController.navigate("backup") },
+                    onNavigateToStorageLocations = { navController.navigate("storage_locations") },
                     onNavigateToCookies = { navController.navigate("cookies") },
-                    onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
-                    onNavigateToSponsor = { navController.navigate("sponsor") },
-                    onOpenBatterySettings = { openBatterySettings(context) },
+                    onNavigateToTools = { navController.navigate("tools") },
                     onNavigateToStorageCleanup = { navController.navigate("storage_cleanup") },
                     onNavigateToUpdate = { navController.navigate("software_update") },
+                    onNavigateToSponsor = { navController.navigate("sponsor") },
+                    onNavigateToBackup = { navController.navigate("backup") },
                     onNavigateToDocumentation = { navController.navigate("docs") },
                     onNavigateToSettingsSearch = { navController.navigate("settings_search") },
-                    onOpenGitHub = { navController.navigate("docs/${com.hazel.android.ui.screens.more.DocPage.GITHUB.name}") }
+                    onOpenBatterySettings = { openBatterySettings(context) },
+                    onOpenGitHub = { navController.navigate("docs/${com.hazel.android.ui.screens.preferences.DocPage.GITHUB.name}") }
+                )
+            }
+            screen("app_settings") {
+                com.hazel.android.ui.screens.preferences.AppSettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToAppearance = { navController.navigate("appearance") },
+                    onOpenBatterySettings = { openBatterySettings(context) }
+                )
+            }
+            screen("ytdlp_settings") {
+                com.hazel.android.ui.screens.preferences.YtDlpSettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
+                    onNavigateToAdvanced = { navController.navigate("advanced") },
+                    onNavigateToProcessing = { navController.navigate("processing") }
                 )
             }
             screen("settings_search") {
-                com.hazel.android.ui.screens.more.SettingsSearchScreen(
+                com.hazel.android.ui.screens.preferences.SettingsSearchScreen(
                     onBack = { navController.popBackStack() },
                     onOpen = { route -> navController.navigate(route) },
                     onOpenBatterySettings = { openBatterySettings(context) }
                 )
             }
             screen("docs") {
-                com.hazel.android.ui.screens.more.DocumentationScreen(
+                com.hazel.android.ui.screens.preferences.DocumentationScreen(
                     onBack = { navController.popBackStack() },
                     onOpen = { page -> navController.navigate("docs/${page.name}") }
                 )
@@ -573,8 +586,8 @@ fun AppNavigation(
                 "docs/{page}?version={version}",
                 arguments = listOf(navArgument("version") { type = NavType.StringType; nullable = true; defaultValue = null })
             ) { entry ->
-                com.hazel.android.ui.screens.more.DocumentationPageScreen(
-                    page = com.hazel.android.ui.screens.more.DocPage.fromName(entry.arguments?.getString("page")),
+                com.hazel.android.ui.screens.preferences.DocumentationPageScreen(
+                    page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page")),
                     onBack = { navController.popBackStack() },
                     version = entry.arguments?.getString("version")
                 )
@@ -591,7 +604,7 @@ fun AppNavigation(
             screen("sponsor") {
                 SponsorScreen(
                     onBack = { navController.popBackStack() },
-                    onOpenGitHub = { navController.navigate("docs/${com.hazel.android.ui.screens.more.DocPage.GITHUB.name}") }
+                    onOpenGitHub = { navController.navigate("docs/${com.hazel.android.ui.screens.preferences.DocPage.GITHUB.name}") }
                 )
             }
 
@@ -605,13 +618,13 @@ fun AppNavigation(
                 )
             }
             screen("proxy") {
-                com.hazel.android.ui.screens.more.ProxyScreen(onBack = { navController.popBackStack() })
+                com.hazel.android.ui.screens.preferences.ProxyScreen(onBack = { navController.popBackStack() })
             }
             screen("backup") {
                 BackupScreen(onBack = { navController.popBackStack() })
             }
             screen("gallery_settings") {
-                com.hazel.android.ui.screens.more.GallerySettingsScreen(
+                com.hazel.android.ui.screens.preferences.GallerySettingsScreen(
                     onBack = { navController.popBackStack() },
                     onOpenCookies = { navController.navigate("cookies") },
                     onOpenProxy = { navController.navigate("proxy") }
@@ -634,7 +647,7 @@ fun AppNavigation(
                 )
             }
             screen("tools") {
-                ToolsScreen(onBack = { navController.popBackStack() })
+                ToolsScreen(onBack = { navController.popBackStack() }, onNavigateToConverter = { navController.navigate("converter") })
             }
             screen("converter") {
                 ConverterScreen(onBack = { navController.popBackStack() })
@@ -648,7 +661,7 @@ fun AppNavigation(
                     onNavigateToRuntimes = { navController.navigate("runtimes") },
                     onOpenWhatsNew = { version ->
                         navController.navigate(
-                            "docs/${com.hazel.android.ui.screens.more.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
+                            "docs/${com.hazel.android.ui.screens.preferences.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
                         )
                     }
                 )
@@ -658,7 +671,7 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() },
                     onOpenWhatsNew = { version ->
                         navController.navigate(
-                            "docs/${com.hazel.android.ui.screens.more.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
+                            "docs/${com.hazel.android.ui.screens.preferences.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
                         )
                     }
                 )
@@ -670,7 +683,7 @@ fun AppNavigation(
                 GalleryDlUpdateScreen(onBack = { navController.popBackStack() })
             }
             screen("runtimes") {
-                com.hazel.android.ui.screens.more.RuntimesScreen(onBack = { navController.popBackStack() })
+                com.hazel.android.ui.screens.preferences.RuntimesScreen(onBack = { navController.popBackStack() })
             }
             screen("update") {
                 SoftwareUpdateScreen(
@@ -681,7 +694,7 @@ fun AppNavigation(
                     onNavigateToRuntimes = { navController.navigate("runtimes") },
                     onOpenWhatsNew = { version ->
                         navController.navigate(
-                            "docs/${com.hazel.android.ui.screens.more.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
+                            "docs/${com.hazel.android.ui.screens.preferences.DocPage.CHANGELOG.name}?version=${android.net.Uri.encode(version)}"
                         )
                     }
                 )

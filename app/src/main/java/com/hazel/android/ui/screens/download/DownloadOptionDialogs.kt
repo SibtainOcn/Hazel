@@ -37,8 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.download.OneOffOptions
-import com.hazel.android.ui.screens.more.MultiChoiceDialog
-import com.hazel.android.ui.screens.more.SingleChoiceDialog
+import com.hazel.android.ui.screens.preferences.MultiChoiceDialog
+import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
 import androidx.compose.material.icons.filled.LiveTv
 import com.hazel.android.download.AUDIO_QUALITY_STEPS
 import com.hazel.android.download.DownloadOptions

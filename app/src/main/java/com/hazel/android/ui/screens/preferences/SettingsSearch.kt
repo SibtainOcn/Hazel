@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import android.app.Activity
 import android.os.Build
@@ -54,7 +54,7 @@ import com.hazel.android.R
 import com.hazel.android.util.AppLocale
 import java.text.Normalizer
 
-/** What a search result does besides opening a screen: the two rows of More that open a dialog. */
+/** What a search result does besides opening a screen: the two rows of Preferences that open a dialog. */
 internal enum class SettingAction { LANGUAGE, GETTING_STARTED }
 
 /**
@@ -74,24 +74,29 @@ internal data class SettingEntry(
 internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     fun on(@StringRes screen: Int, route: String, vararg rows: Pair<Int, Int?>) =
         rows.forEach { (title, detail) -> add(SettingEntry(title, detail, screen, route)) }
-    val more = R.string.more_title
+    val prefs = R.string.preferences_title
+    val app = R.string.preferences_app_settings
+    val ytdlp = R.string.preferences_ytdlp_settings
 
-    // The screens themselves, as More lists them.
-    on(more, "appearance", R.string.more_appearance to null)
-    on(more, "processing", R.string.more_processing to R.string.processing_description)
-    on(more, "advanced", R.string.more_advanced to R.string.advanced_description)
-    on(more, "backup", R.string.more_backup to R.string.backup_description)
-    on(more, "storage_locations", R.string.more_downloads to R.string.storage_locations_subtitle)
-    on(more, "gallery_settings", R.string.more_image_settings to R.string.gallery_settings_description)
-    add(SettingEntry(R.string.more_language, null, more, action = SettingAction.LANGUAGE))
-    on(more, "cookies", R.string.more_cookies to R.string.cookies_description)
-    on(more, "fetch_settings", R.string.more_link_reading to R.string.fetch_settings_screen_description)
-    on(more, "storage_cleanup", R.string.more_temporary_files to R.string.cleanup_header_description)
-    on(more, "converter", R.string.more_converter to null)
-    on(more, "software_update", R.string.more_software_update to null)
-    on(more, "sponsor", R.string.more_support to null)
-    add(SettingEntry(R.string.more_getting_started, null, more, action = SettingAction.GETTING_STARTED))
-    on(more, "docs", R.string.more_documentation to null)
+    // The screens themselves, in the order Preferences and its category screens list them.
+    on(prefs, "app_settings", R.string.preferences_app_settings to null)
+    on(app, "appearance", R.string.preferences_appearance to null)
+    add(SettingEntry(R.string.preferences_language, null, app, action = SettingAction.LANGUAGE))
+    add(SettingEntry(R.string.preferences_getting_started, null, app, action = SettingAction.GETTING_STARTED))
+    on(prefs, "ytdlp_settings", R.string.preferences_ytdlp_settings to null)
+    on(ytdlp, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
+    on(ytdlp, "advanced", R.string.preferences_advanced to R.string.advanced_description)
+    on(ytdlp, "processing", R.string.preferences_processing to R.string.processing_description)
+    on(prefs, "gallery_settings", R.string.preferences_image_settings to R.string.gallery_settings_description)
+    on(prefs, "storage_locations", R.string.preferences_downloads to R.string.storage_locations_subtitle)
+    on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
+    on(prefs, "tools", R.string.tools_title to null)
+    on(R.string.tools_title, "converter", R.string.preferences_converter to null)
+    on(prefs, "storage_cleanup", R.string.preferences_temporary_files to R.string.cleanup_header_description)
+    on(prefs, "software_update", R.string.preferences_software_update to null)
+    on(prefs, "sponsor", R.string.preferences_support to null)
+    on(prefs, "backup", R.string.preferences_backup to R.string.backup_description)
+    on(prefs, "docs", R.string.preferences_documentation to null)
 
     on(
         R.string.appearance_title, "appearance",
@@ -178,7 +183,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_play_background to null
     )
     on(
-        R.string.more_image_settings, "gallery_settings",
+        R.string.preferences_image_settings, "gallery_settings",
         R.string.gallery_settings_save_folder to null,
         R.string.gallery_settings_image_size to R.string.gallery_settings_image_size_hint,
         R.string.gallery_settings_video_quality to null,
@@ -195,7 +200,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(R.string.cleanup_title, "storage_cleanup", R.string.cleanup_action_clear_everything to null)
     DocPage.entries.filter { it != DocPage.GITHUB }.forEach { page ->
-        add(SettingEntry(page.labelRes, null, R.string.more_documentation, "docs/${page.name}"))
+        add(SettingEntry(page.labelRes, null, R.string.preferences_documentation, "docs/${page.name}"))
     }
 }
 
@@ -282,11 +287,11 @@ internal object SettingsMatcher {
 }
 
 /**
- * Searching every setting, from the button at the top of More.
+ * Searching every setting, from the button at the top of Preferences.
  *
  * A plain field under the back button and a list of matches under a line, with the words
  * typed marked in each. A match opens the screen it is on; Language and Getting started open
- * here, as they do on More. What was typed is kept, so coming back from a setting returns to
+ * here, as they do on Preferences. What was typed is kept, so coming back from a setting returns to
  * the same list.
  */
 @Composable
@@ -405,7 +410,7 @@ fun SettingsSearchScreen(
         LanguageChangedDialog(
             onDismiss = {
                 languageChanged = false
-                // As on More: below Android 13 the new language takes effect on a rebuild.
+                // As on Preferences: below Android 13 the new language takes effect on a rebuild.
                 if (Build.VERSION.SDK_INT < 33) (context as? Activity)?.recreate()
             }
         )

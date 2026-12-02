@@ -10,8 +10,8 @@ import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.hazel.android.ui.components.FlatChip
-import com.hazel.android.ui.screens.more.ChoiceRow
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.ChoiceRow
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.components.FlatIconButton
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink

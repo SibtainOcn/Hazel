@@ -15,7 +15,7 @@
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_history">Downloads</string>
-    <string name="nav_more">Preferences</string>
+    <string name="nav_preferences">Preferences</string>
     <string name="nav_gallery">Gallery</string>
     <string name="gallery_image">Image</string>
     <string name="gallery_video">Video</string>
@@ -298,23 +298,25 @@
     <string name="converter_heading_common">The three worth using</string>
     <string name="converter_heading_other">Everything else</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">Preferences</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">Preferences</string>
+    <string name="preferences_app_settings">App settings</string>
+    <string name="preferences_ytdlp_settings">yt-dlp settings</string>
     <string name="settings_search">Search settings</string>
     <string name="settings_search_hint">Find a setting by its name or by what it does</string>
     <string name="settings_search_none">No settings found for %1$s</string>
-    <string name="more_battery_title">Background downloads</string>
-    <string name="more_battery_body">Some phones stop background downloads to save battery. Unrestricted use prevents it.</string>
-    <string name="more_downloads">Downloads</string>
-    <string name="more_appearance">Appearance</string>
-    <string name="more_language">Language</string>
-    <string name="more_cookies">Cookies</string>
-    <string name="more_link_reading">Link Reading</string>
-    <string name="more_temporary_files">Temporary Files</string>
-    <string name="more_converter">Offline convert video to audio</string>
-    <string name="more_software_update">Software update</string>
-    <string name="more_support">Support Hazel</string>
-    <string name="more_documentation">Documentation</string>
+    <string name="preferences_battery_title">Background downloads</string>
+    <string name="preferences_battery_body">Some phones stop background downloads to save battery. Unrestricted use prevents it.</string>
+    <string name="preferences_downloads">Downloads</string>
+    <string name="preferences_appearance">Appearance</string>
+    <string name="preferences_language">Language</string>
+    <string name="preferences_cookies">Cookies</string>
+    <string name="preferences_link_reading">Link Reading</string>
+    <string name="preferences_temporary_files">Temporary Files</string>
+    <string name="preferences_converter">Offline convert video to audio</string>
+    <string name="preferences_software_update">Software update</string>
+    <string name="preferences_support">Support Hazel</string>
+    <string name="preferences_documentation">Documentation</string>
     <string name="docs_title">Documentation</string>
     <string name="docs_back">Back</string>
     <string name="docs_site">Official site</string>
@@ -852,7 +854,6 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Tools</string>
-    <string name="tools_empty">Nothing here yet.</string>
 
     <string name="direct_share_audio_language_default">Source default</string>
     <!-- How many SponsorBlock categories are being cut. %1$d is the number of them. -->
@@ -908,7 +909,7 @@
     <string name="options_thumbnail_crop">Crop to square</string>
     <string name="options_thumbnail_crop_body">The cover is cut from the centre of the artwork, the shape music players show.</string>
     <string name="settings_back">Back</string>
-    <string name="more_processing">Synthesizing</string>
+    <string name="preferences_processing">Synthesizing</string>
     <string name="processing_title">Synthesizing</string>
     <string name="processing_description">Defaults for every download. Changes in the download sheet are saved here too.</string>
     <string name="processing_section_general">General</string>
@@ -935,7 +936,7 @@
     <string name="processing_reset">Reset all to defaults</string>
     <string name="processing_reset_title">Reset synthesizing settings?</string>
     <string name="processing_reset_body">Every setting on this screen goes back to how the app ships.</string>
-    <string name="more_advanced">Advanced</string>
+    <string name="preferences_advanced">Advanced</string>
     <string name="advanced_title">Advanced</string>
     <string name="advanced_description">Engine options for tricky sources. Leave them alone unless a download needs them.</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -1023,7 +1024,7 @@
     <string name="advanced_po_token_test_hint">Tap to make a token now and see whether it works</string>
     <string name="advanced_po_token_test_ok">Working, made in %1$s s</string>
     <string name="advanced_po_token_test_failed">Did not work: %1$s</string>
-    <string name="more_backup">Backup</string>
+    <string name="preferences_backup">Backup</string>
     <string name="backup_title">Backup and restore</string>
     <string name="backup_description">Save settings, history, queue, cookies and searches to a file, then restore anywhere.</string>
     <string name="backup_backup">Back up</string>
@@ -1165,7 +1166,7 @@
     <string name="save_fallback_body">These couldn\'t be written to %1$s. The card may have been removed, be full or no longer allow access. They were saved to %2$s instead.</string>
     <string name="home_empty_title">Save videos and music</string>
     <string name="home_empty_hint">Paste a link from YouTube, SoundCloud, Instagram Reels and 1,700 more sites</string>
-    <string name="more_getting_started">Getting started</string>
+    <string name="preferences_getting_started">Getting started</string>
     <string name="instant_label">Instant Video</string>
     <string name="instant_gallery_label">Instant Gallery</string>
     <string name="share_label_video">Hazel Video</string>
@@ -1375,7 +1376,7 @@
     <string name="upd_gallerydl_auto_summary">Install new versions when no download is running</string>
     <string name="gallery_group_by_author">Group by author</string>
     <string name="gallery_group_by_author_summary">Single images from one author in one carousel</string>
-    <string name="more_image_settings">gallery-dl settings</string>
+    <string name="preferences_image_settings">gallery-dl settings</string>
     <string name="guide_share_from_apps">Share a link from any app</string>
     <string name="guide_share_video">Any video, reel or audio. Pick quality, cut, SponsorBlock and more, then download</string>
     <string name="guide_share_gallery">Images, posts, stories, highlights and profiles. Pick what to save, then download</string>

@@ -10,7 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.ui.screens.more.SingleChoiceDialog
+import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
 import com.hazel.android.ui.theme.AccentColors
 
 /** Accent colour picker, in the same choice dialog the other settings use. */

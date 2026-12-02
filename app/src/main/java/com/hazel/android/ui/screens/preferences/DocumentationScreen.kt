@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.theme.LocalDarkTheme
 import android.annotation.SuppressLint
@@ -134,7 +134,7 @@ private suspend fun fetchText(url: String): String? = kotlinx.coroutines.withCon
 private fun css(color: Color): String =
     "rgba(${(color.red * 255).toInt()},${(color.green * 255).toInt()},${(color.blue * 255).toInt()},${color.alpha})"
 
-/** The list of documentation pages, under More. */
+/** The list of documentation pages, under Preferences. */
 @Composable
 fun DocumentationScreen(
     onBack: () -> Unit,
@@ -396,7 +396,7 @@ fun DocumentationPageScreen(
     }
 }
 
-/** The header every documentation screen shares, in the style of the other More screens. */
+/** The header every documentation screen shares, in the style of the other Preferences screens. */
 @Composable
 private fun DocsHeader(
     title: String,

@@ -73,7 +73,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.loadingPhase
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.components.FormatRailShimmer
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Surface
