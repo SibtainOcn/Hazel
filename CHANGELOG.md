@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening Hazel with an unknown screen link no longer crashes it.
 - Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
 - Fetch again on a gallery download reads it on the Gallery tab instead of Home.
+- Download again on a gallery download saves it again with gallery-dl, as Instant Gallery does.
 - Search options no longer repeat the Info button of the search screen.
 - Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
 - Holding a search history link opens a cleaner dialog: Copy on the left, Cancel and Remove on the right.

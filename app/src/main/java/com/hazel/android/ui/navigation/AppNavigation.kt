@@ -478,7 +478,20 @@ fun AppNavigation(
                         openTab(Screen.Queue.route)
                     },
                     onDownloadAgain = { entry ->
-                        downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
+                        if (entry.isGallery) {
+                            // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
+                            context.startActivity(
+                                android.content.Intent(android.content.Intent.ACTION_SEND)
+                                    .setComponent(
+                                        com.hazel.android.util.AppIcon.current(context)
+                                            .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
+                                    )
+                                    .setType("text/plain")
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
+                            )
+                        } else {
+                            downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
+                        }
                     },
                     onFetchAgain = { entry ->
                         // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
