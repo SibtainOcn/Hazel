@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
 - GitHub button with the star count in the Preferences and Support headers.
+- Trimmer and Converter can take a file from other apps (gallery, file managers, archive apps) in the system picker.
 - Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice.
 - App settings: Notifications screen with a switch for each notification Hazel sends.
 - Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.

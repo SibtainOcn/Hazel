@@ -3,7 +3,6 @@ package com.hazel.android.ui.screens.preferences
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +49,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
+import com.hazel.android.util.PickFile
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.trimmer.FileTrimmer
@@ -80,7 +80,7 @@ fun TrimmerScreen(onBack: () -> Unit) {
     var asked by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val picker = rememberLauncherForActivityResult(PickFile()) { uri ->
         if (uri != null) vm.pick(context, uri)
     }
     fun pick() = runCatching { picker.launch(TRIM_TYPES) }
