@@ -76,19 +76,18 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         rows.forEach { (title, detail) -> add(SettingEntry(title, detail, screen, route)) }
     val prefs = R.string.preferences_title
     val app = R.string.preferences_app_settings
-    val ytdlp = R.string.preferences_ytdlp_settings
+    val media = R.string.preferences_media_settings
 
     // The screens themselves, in the order Preferences and its category screens list them.
     on(prefs, "app_settings", R.string.preferences_app_settings to null)
     on(app, "appearance", R.string.preferences_appearance to null)
     add(SettingEntry(R.string.preferences_language, null, app, action = SettingAction.LANGUAGE))
     on(app, "app_settings", R.string.default_player_audio to null, R.string.default_player_video to null)
-    add(SettingEntry(R.string.preferences_getting_started, null, app, action = SettingAction.GETTING_STARTED))
-    on(prefs, "ytdlp_settings", R.string.preferences_ytdlp_settings to null)
-    on(ytdlp, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
-    on(ytdlp, "advanced", R.string.preferences_advanced to R.string.advanced_description)
-    on(ytdlp, "processing", R.string.preferences_processing to R.string.processing_description)
-    on(prefs, "gallery_settings", R.string.preferences_image_settings to R.string.gallery_settings_description)
+    on(prefs, "media_settings", R.string.preferences_media_settings to null)
+    on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
+    on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
+    on(media, "processing", R.string.preferences_processing to R.string.processing_description)
+    on(prefs, "gallery_settings", R.string.preferences_gallery_settings to R.string.gallery_settings_description)
     on(prefs, "storage_locations", R.string.preferences_downloads to R.string.storage_locations_subtitle)
     on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
     on(prefs, "tools", R.string.tools_title to null)
@@ -98,6 +97,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(prefs, "sponsor", R.string.preferences_support to null)
     on(prefs, "backup", R.string.preferences_backup to R.string.backup_description)
     on(prefs, "docs", R.string.preferences_documentation to null)
+    add(SettingEntry(R.string.preferences_getting_started, null, R.string.preferences_documentation, action = SettingAction.GETTING_STARTED))
 
     on(
         R.string.appearance_title, "appearance",
@@ -184,7 +184,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_play_background to null
     )
     on(
-        R.string.preferences_image_settings, "gallery_settings",
+        R.string.preferences_gallery_settings, "gallery_settings",
         R.string.gallery_settings_save_folder to null,
         R.string.gallery_settings_image_size to R.string.gallery_settings_image_size_hint,
         R.string.gallery_settings_video_quality to null,

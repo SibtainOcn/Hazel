@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice.
 - Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
 - Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
-- Preferences grouped into App settings, yt-dlp settings, gallery-dl settings, Downloads, Cookies, Tools and more.
 - App settings: choose the audio and video player downloads open in; Hazel's own player when the chosen app is gone.
+- Preferences grouped into App settings, Media settings, Gallery settings, Downloads, Cookies, Tools and more; Getting started is in Documentation.
 
 ### Fixed
 - Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.

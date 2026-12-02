@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.cookies
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -43,7 +45,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.outlined.Circle
 import com.hazel.android.ui.theme.accentTint
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Cookie
@@ -797,7 +798,7 @@ private fun AccountSheet(
                                 onClick = { showCookies = !showCookies },
                                 trailing = {
                                     IconButton(onClick = onCopy) {
-                                        Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.cookies_sheet_copy), modifier = Modifier.size(20.dp))
+                                        Icon(ImageVector.vectorResource(R.drawable.ic_copy), contentDescription = stringResource(R.string.cookies_sheet_copy), modifier = Modifier.size(20.dp))
                                     }
                                 }
                             )
@@ -907,7 +908,7 @@ internal fun ExportSheet(
             shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp),
             modifier = Modifier.weight(1f).height(52.dp)
         ) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(ImageVector.vectorResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.cookies_export_copy), fontWeight = FontWeight.SemiBold)
         }

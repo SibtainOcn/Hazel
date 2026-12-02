@@ -1,5 +1,7 @@
 package com.hazel.android.update
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -58,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.util.openInAppBrowser
 import java.util.Locale
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.MaterialTheme
@@ -137,7 +138,7 @@ fun YtDlpUpdateScreen(
                     com.hazel.android.ui.screens.preferences.UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
                         openInAppBrowser(context, channel.releasesUrl)
                     },
-                    com.hazel.android.ui.screens.preferences.UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy) {
+                    com.hazel.android.ui.screens.preferences.UpdateAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.upd_action_copy) {
                         com.hazel.android.ui.screens.preferences.copyAndTell(context, "yt-dlp $displayInstalled (${channel.label}, ${DebugInfo.primaryAbi()})")
                     }
                 )

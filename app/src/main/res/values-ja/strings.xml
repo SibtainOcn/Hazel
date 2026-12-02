@@ -284,10 +284,12 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">設定</string>
     <string name="preferences_app_settings">アプリの設定</string>
-    <string name="preferences_ytdlp_settings">yt-dlp の設定</string>
     <string name="default_player_audio">音声プレーヤー</string>
     <string name="default_player_video">動画プレーヤー</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
+    <string name="preferences_media_settings">メディアの設定</string>
+    <string name="preferences_tag_videos">動画</string>
+    <string name="preferences_tag_audio">音声</string>
     <string name="settings_search">設定を検索</string>
     <string name="settings_search_hint">名前や働きから設定を探せます</string>
     <string name="settings_search_none">%1$s に一致する設定はありません</string>
@@ -1304,7 +1306,9 @@
     <string name="upd_gallerydl_auto_summary">ダウンロードしていない時に新しい版を入れる</string>
     <string name="gallery_group_by_author">投稿者ごとにまとめる</string>
     <string name="gallery_group_by_author_summary">同じ投稿者の単体画像を1つのカルーセルに</string>
-    <string name="preferences_image_settings">gallery-dl の設定</string>
+    <string name="preferences_gallery_settings">ギャラリーの設定</string>
+    <string name="preferences_tag_images">画像</string>
+    <string name="preferences_tag_posts">投稿</string>
     <string name="guide_share_from_apps">どのアプリからでもリンクを共有</string>
     <string name="guide_share_video">あらゆる動画、リール、音声。画質、カット、SponsorBlock などを選んでダウンロード</string>
     <string name="guide_share_gallery">画像、投稿、ストーリーズ、ハイライト、プロフィール。保存するものを選んでダウンロード</string>

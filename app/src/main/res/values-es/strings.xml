@@ -294,10 +294,12 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferencias</string>
     <string name="preferences_app_settings">Ajustes de la app</string>
-    <string name="preferences_ytdlp_settings">Ajustes de yt-dlp</string>
     <string name="default_player_audio">Reproductor de audio</string>
     <string name="default_player_video">Reproductor de vídeo</string>
     <string name="default_player_builtin">Hazel (integrado)</string>
+    <string name="preferences_media_settings">Ajustes de medios</string>
+    <string name="preferences_tag_videos">Vídeos</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Buscar ajustes</string>
     <string name="settings_search_hint">Encuentra un ajuste por su nombre o por lo que hace</string>
     <string name="settings_search_none">No hay ajustes para %1$s</string>
@@ -1340,7 +1342,9 @@
     <string name="upd_gallerydl_auto_summary">Instalar versiones nuevas cuando no haya descargas</string>
     <string name="gallery_group_by_author">Agrupar por autor</string>
     <string name="gallery_group_by_author_summary">Imágenes sueltas de un autor en un carrusel</string>
-    <string name="preferences_image_settings">Ajustes de gallery-dl</string>
+    <string name="preferences_gallery_settings">Ajustes de galería</string>
+    <string name="preferences_tag_images">Imágenes</string>
+    <string name="preferences_tag_posts">Publicaciones</string>
     <string name="guide_share_from_apps">Comparte un enlace desde cualquier app</string>
     <string name="guide_share_video">Cualquier video, reel o audio. Elige calidad, recorte, SponsorBlock y más, y descarga</string>
     <string name="guide_share_gallery">Imágenes, publicaciones, historias, destacadas y perfiles. Elige qué guardar y descarga</string>

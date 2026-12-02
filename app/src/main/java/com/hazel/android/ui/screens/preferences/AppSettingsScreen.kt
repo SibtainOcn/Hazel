@@ -3,37 +3,34 @@ package com.hazel.android.ui.screens.preferences
 import android.app.Activity
 import android.os.Build
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.util.AppLocale
 import com.hazel.android.util.DefaultPlayers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.hazel.android.ui.screens.download.GettingStartedDialog
-import com.hazel.android.util.AppLocale
 
-/** How the app looks and speaks: appearance, language, the players files open in and the first-launch guide. */
+/** How the app looks and speaks: appearance, language and the players downloads open in. */
 @Composable
 fun AppSettingsScreen(
     onBack: () -> Unit,
-    onNavigateToAppearance: () -> Unit,
-    onOpenBatterySettings: () -> Unit
+    onNavigateToAppearance: () -> Unit
 ) {
     val context = LocalContext.current
     var languageOpen by remember { mutableStateOf(false) }
@@ -42,7 +39,6 @@ fun AppSettingsScreen(
     var languageChanged by rememberSaveable { mutableStateOf(false) }
     var languageTag by rememberSaveable { mutableStateOf(AppLocale.tag(context)) }
     val languageLabel = remember(languageTag) { AppLocale.label(context) }
-    var guideOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val audioPlayer by remember(context) { SettingsRepository.getDefaultPlayer(context, false) }.collectAsState(initial = "")
     val videoPlayer by remember(context) { SettingsRepository.getDefaultPlayer(context, true) }.collectAsState(initial = "")
@@ -60,8 +56,7 @@ fun AppSettingsScreen(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
             { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), audioLabel, onClick = { picking = false }) },
-            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) },
-            { ActionSettingRow(Icons.Filled.Bolt, stringResource(R.string.preferences_getting_started), { guideOpen = true }, trailing = { PreferencesChevron() }) }
+            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) }
         ))
     }
 
@@ -104,8 +99,5 @@ fun AppSettingsScreen(
             },
             onDismiss = { picking = null }
         )
-    }
-    if (guideOpen) {
-        GettingStartedDialog(onOpenBatterySettings = onOpenBatterySettings, onDismiss = { guideOpen = false })
     }
 }

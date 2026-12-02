@@ -10,13 +10,13 @@ import com.hazel.android.R
 
 /** Everything that shapes how yt-dlp reads links and builds files. */
 @Composable
-fun YtDlpSettingsScreen(
+fun MediaSettingsScreen(
     onBack: () -> Unit,
     onNavigateToFetchSettings: () -> Unit,
     onNavigateToAdvanced: () -> Unit,
     onNavigateToProcessing: () -> Unit
 ) {
-    SettingsScreen(title = stringResource(R.string.preferences_ytdlp_settings), onBack = onBack) {
+    SettingsScreen(title = stringResource(R.string.preferences_media_settings), onBack = onBack) {
         ConnectedRows(listOf(
             { ActionSettingRow(Icons.Filled.Speed, stringResource(R.string.preferences_link_reading), onNavigateToFetchSettings, trailing = { PreferencesChevron() }) },
             { ActionSettingRow(Icons.Filled.Build, stringResource(R.string.preferences_advanced), onNavigateToAdvanced, trailing = { PreferencesChevron() }) },

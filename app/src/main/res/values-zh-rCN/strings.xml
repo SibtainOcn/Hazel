@@ -284,10 +284,12 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">偏好设置</string>
     <string name="preferences_app_settings">应用设置</string>
-    <string name="preferences_ytdlp_settings">yt-dlp 设置</string>
     <string name="default_player_audio">音频播放器</string>
     <string name="default_player_video">视频播放器</string>
     <string name="default_player_builtin">Hazel（内置）</string>
+    <string name="preferences_media_settings">媒体设置</string>
+    <string name="preferences_tag_videos">视频</string>
+    <string name="preferences_tag_audio">音频</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_search_hint">按名称或用途查找设置</string>
     <string name="settings_search_none">没有找到与 %1$s 相关的设置</string>
@@ -1304,7 +1306,9 @@
     <string name="upd_gallerydl_auto_summary">无下载时安装新版本</string>
     <string name="gallery_group_by_author">按作者分组</string>
     <string name="gallery_group_by_author_summary">同一作者的单张图片放进一个轮播</string>
-    <string name="preferences_image_settings">gallery-dl 设置</string>
+    <string name="preferences_gallery_settings">图库设置</string>
+    <string name="preferences_tag_images">图片</string>
+    <string name="preferences_tag_posts">帖子</string>
     <string name="guide_share_from_apps">从任意应用分享链接</string>
     <string name="guide_share_video">任意视频、短视频或音频。选择画质、剪辑、SponsorBlock 等，然后下载</string>
     <string name="guide_share_gallery">图片、帖子、快拍、精选和主页。选择要保存的内容，然后下载</string>

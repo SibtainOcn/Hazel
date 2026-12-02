@@ -90,7 +90,7 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
     }
 
     SettingsScreen(
-        title = stringResource(R.string.preferences_image_settings),
+        title = stringResource(R.string.preferences_gallery_settings),
         onBack = onBack,
         description = stringResource(R.string.gallery_settings_description)
     ) {

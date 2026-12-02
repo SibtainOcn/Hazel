@@ -284,10 +284,12 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferensi</string>
     <string name="preferences_app_settings">Setelan aplikasi</string>
-    <string name="preferences_ytdlp_settings">Setelan yt-dlp</string>
     <string name="default_player_audio">Pemutar audio</string>
     <string name="default_player_video">Pemutar video</string>
     <string name="default_player_builtin">Hazel (bawaan)</string>
+    <string name="preferences_media_settings">Setelan media</string>
+    <string name="preferences_tag_videos">Video</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Cari pengaturan</string>
     <string name="settings_search_hint">Temukan pengaturan dari namanya atau dari fungsinya</string>
     <string name="settings_search_none">Tidak ada pengaturan untuk %1$s</string>
@@ -1304,7 +1306,9 @@
     <string name="upd_gallerydl_auto_summary">Pasang versi baru saat tidak ada unduhan</string>
     <string name="gallery_group_by_author">Kelompokkan per pembuat</string>
     <string name="gallery_group_by_author_summary">Gambar tunggal dari satu pembuat dalam satu korsel</string>
-    <string name="preferences_image_settings">Setelan gallery-dl</string>
+    <string name="preferences_gallery_settings">Setelan galeri</string>
+    <string name="preferences_tag_images">Gambar</string>
+    <string name="preferences_tag_posts">Postingan</string>
     <string name="guide_share_from_apps">Bagikan tautan dari aplikasi apa pun</string>
     <string name="guide_share_video">Video, reel, atau audio apa pun. Pilih kualitas, potong, SponsorBlock, dan lainnya, lalu unduh</string>
     <string name="guide_share_gallery">Gambar, postingan, story, sorotan, dan profil. Pilih yang disimpan, lalu unduh</string>

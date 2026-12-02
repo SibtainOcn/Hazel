@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -26,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Download
@@ -266,7 +267,7 @@ fun HazelUpdateScreen(
                     UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
                         openInAppBrowser(context, if (isFdroid) HazelUpdater.FDROID_PACKAGE_URL else DebugInfo.RELEASES_URL)
                     },
-                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy) {
+                    UpdateAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.upd_action_copy) {
                         copyAndTell(context, "Hazel $installedVersion (${DebugInfo.versionCode()}) ${DebugInfo.build()}")
                     }
                 )
