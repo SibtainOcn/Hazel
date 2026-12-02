@@ -544,7 +544,7 @@ val robolectricAndroidAll = listOf(
 
 val robolectricJarDir = layout.buildDirectory.dir("robolectric-jars")
 
-val syncRobolectricJars by tasks.registering(Sync::class) {
+val syncRobolectricJars = tasks.register<Sync>("syncRobolectricJars") {
     from(robolectricAndroidAll)
     into(robolectricJarDir)
 }
