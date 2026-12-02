@@ -474,13 +474,16 @@ object MediaStoreHelper {
 
 
     /**
-     * The type a file is saved under. It must match the extension: storage treats the name of
-     * an untyped file as having no extension, so a second "a.png" became "a.png (1)".
+     * The type a file is saved under. It must be the platform's own type for the extension:
+     * when a name is taken, storage keeps the extension apart only if the type maps back to it,
+     * so "a.opus" saved as audio/opus (Android says audio/ogg) became "a.opus (1)".
      */
     private fun getMimeType(file: File): String = mimeTypeOf(file.name)
 
     internal fun mimeTypeOf(name: String): String {
         val extension = name.substringAfterLast('.', "").lowercase()
+        runCatching { android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) }
+            .getOrNull()?.let { return it }
         return when (extension) {
             "mp3" -> "audio/mpeg"
             "m4a" -> "audio/mp4"
@@ -502,8 +505,7 @@ object MediaStoreHelper {
             "bmp" -> "image/bmp"
             "mov" -> "video/quicktime"
             "txt" -> "text/plain"
-            else -> android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
-                ?: "application/octet-stream"
+            else -> "application/octet-stream"
         }
     }
 }
