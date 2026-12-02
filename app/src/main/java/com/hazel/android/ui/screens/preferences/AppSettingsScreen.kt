@@ -57,19 +57,11 @@ fun AppSettingsScreen(
 
     SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
         ConnectedRows(listOf(
-            { PreferenceRow(stringResource(R.string.preferences_appearance), Icons.Filled.Palette, onClick = onNavigateToAppearance) },
-            {
-                PreferenceRow(
-                    stringResource(R.string.preferences_language),
-                    Icons.Filled.Language,
-                    supporting = languageLabel,
-                    chevron = false,
-                    onClick = { languageOpen = true }
-                )
-            },
+            { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
+            { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
             { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), audioLabel, onClick = { picking = false }) },
             { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) },
-            { PreferenceRow(stringResource(R.string.preferences_getting_started), Icons.Filled.Bolt, onClick = { guideOpen = true }) }
+            { ActionSettingRow(Icons.Filled.Bolt, stringResource(R.string.preferences_getting_started), { guideOpen = true }, trailing = { PreferencesChevron() }) }
         ))
     }
 
