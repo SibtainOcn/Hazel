@@ -1,6 +1,10 @@
 package com.hazel.android.gallery.queue
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
@@ -152,6 +156,7 @@ object GalleryQueue {
             val next = synchronized(lock) {
                 _jobs.value.firstOrNull { it.state == State.WAITING }.also { if (it == null) runner = null }
             } ?: break
+            if (holdForWifi(app)) break
             val turn = Any()
             try {
                 DownloadTurn.acquire(turn)
@@ -160,6 +165,52 @@ object GalleryQueue {
                 DownloadTurn.release(turn)
             }
         }
+    }
+
+    /** What a queue held for want of Wi-Fi listens to, so it starts again by itself. */
+    private class WifiHold(val cm: ConnectivityManager?, val callback: ConnectivityManager.NetworkCallback?, val setting: kotlinx.coroutines.Job)
+    private var wifiHold: WifiHold? = null
+
+    /**
+     * True when Wi-Fi only is on and the phone is on neither Wi-Fi nor Ethernet, the same rule
+     * as video downloads. Jobs stay waiting; the queue starts again once either is back or
+     * the setting is turned off. A job already running is left to finish.
+     */
+    private suspend fun holdForWifi(app: Context): Boolean {
+        if (!SettingsRepository.getWifiOnly(app).first()) return false
+        val cm = app.getSystemService(ConnectivityManager::class.java)
+        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+        if (caps != null && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))) return false
+        synchronized(lock) {
+            runner = null
+            if (wifiHold == null) {
+                val callback = cm?.let {
+                    object : ConnectivityManager.NetworkCallback() {
+                        override fun onAvailable(network: Network) = endWifiHold(app)
+                    }
+                }
+                val request = NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                    .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                    .build()
+                val listening = callback?.takeIf { runCatching { cm.registerNetworkCallback(request, it) }.isSuccess }
+                val setting = HazelApp.instance.applicationScope.launch {
+                    SettingsRepository.getWifiOnly(app).first { !it }
+                    endWifiHold(app)
+                }
+                wifiHold = WifiHold(cm, listening, setting)
+            }
+        }
+        DownloadNotificationHelper.showWaitingForWifi(app)
+        return true
+    }
+
+    private fun endWifiHold(app: Context) {
+        val hold = synchronized(lock) { wifiHold.also { wifiHold = null } } ?: return
+        hold.callback?.let { runCatching { hold.cm?.unregisterNetworkCallback(it) } }
+        start(app)
+        hold.setting.cancel()
     }
 
     private suspend fun runOne(app: Context, request: GalleryDownloadRequest) {
