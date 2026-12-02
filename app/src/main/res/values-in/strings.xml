@@ -1136,7 +1136,7 @@
     <string name="upd_action_copy">Salin</string>
     <string name="upd_section_components">Komponen</string>
     <string name="runtimes_title">Runtime</string>
-    <string name="runtimes_javascript">JavaScript</string>
+    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">File</string>
     <string name="runtimes_built_in">Bawaan</string>
     <string name="runtimes_check_files">Periksa integritas</string>

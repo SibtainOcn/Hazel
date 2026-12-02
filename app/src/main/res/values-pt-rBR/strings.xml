@@ -1172,7 +1172,7 @@
     <string name="upd_action_copy">Copiar</string>
     <string name="upd_section_components">Componentes</string>
     <string name="runtimes_title">Runtimes</string>
-    <string name="runtimes_javascript">JavaScript</string>
+    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">Arquivos</string>
     <string name="runtimes_built_in">Integrados</string>
     <string name="runtimes_check_files">Verificar integridade</string>

@@ -1136,7 +1136,7 @@
     <string name="upd_action_copy">コピー</string>
     <string name="upd_section_components">コンポーネント</string>
     <string name="runtimes_title">ランタイム</string>
-    <string name="runtimes_javascript">JavaScript</string>
+    <string name="runtimes_deno_row">ランタイム · Deno</string>
     <string name="runtimes_files">ファイル</string>
     <string name="runtimes_built_in">内蔵</string>
     <string name="runtimes_check_files">整合性を確認</string>

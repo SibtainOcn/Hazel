@@ -293,7 +293,7 @@ fun SearchOptionsSheet(
                         )
                     }
                 ) + if (com.hazel.android.runtime.JsRuntimes.hasDeno(context)) {
-                    listOf({ com.hazel.android.ui.screens.more.JsRuntimeRow() })
+                    listOf({ com.hazel.android.ui.screens.more.DenoRuntimeRow() })
                 } else {
                     emptyList()
                 }

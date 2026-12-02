@@ -1154,7 +1154,7 @@
     <string name="upd_action_copy">कॉपी</string>
     <string name="upd_section_components">घटक</string>
     <string name="runtimes_title">रनटाइम</string>
-    <string name="runtimes_javascript">JavaScript</string>
+    <string name="runtimes_deno_row">रनटाइम · Deno</string>
     <string name="runtimes_files">फ़ाइलें</string>
     <string name="runtimes_built_in">बिल्ट-इन</string>
     <string name="runtimes_check_files">अखंडता जाँचें</string>

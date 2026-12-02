@@ -1136,7 +1136,7 @@
     <string name="upd_action_copy">复制</string>
     <string name="upd_section_components">组件</string>
     <string name="runtimes_title">运行时</string>
-    <string name="runtimes_javascript">JavaScript</string>
+    <string name="runtimes_deno_row">运行时 · Deno</string>
     <string name="runtimes_files">文件</string>
     <string name="runtimes_built_in">内置</string>
     <string name="runtimes_check_files">检查完整性</string>
