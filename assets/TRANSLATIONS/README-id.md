@@ -196,7 +196,7 @@ Kontribusi sangat diterima! Lihat [CONTRIBUTING.md](https://github.com/SibtainOc
 **Terima kasih banyak kepada:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - Pengelolaan repositori F-Droid
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Mesin unduhan andal di balik Hazel
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - Integrasi yt-dlp untuk Android
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - Runtime Python, FFmpeg, QuickJS, dan Deno milik Hazel sendiri untuk Android
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Unduhan gambar dan galeri
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Daftar, pencarian & stream pemutaran yang cepat
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Pemutaran mulus di dalam aplikasi
@@ -212,3 +212,13 @@ Kontribusi sangat diterima! Lihat [CONTRIBUTING.md](https://github.com/SibtainOc
 <p align="center">© 2026 SibtainOcn. Dilisensikan di bawah GPL-3.0-or-later.</p>
 
 <h3 align="center">⭐ Jika Hazel memudahkan unduhanmu, jangan lupa beri bintang repositori ini! ⭐</h3>
+
+---
+
+## 🪶Alternatif
+
+Jika Anda mencari alternatif Android untuk [Seal](https://github.com/JunkFood02/Seal), [YTDLnis](https://github.com/deniscerri/ytdlnis), atau [Seal Plus](https://github.com/MaheshTechnicals/Sealplus), Hazel adalah pilihan lain yang layak dipertimbangkan.
+
+Hazel mengambil pendekatan berbeda: antarmuka **Material 3** modern yang menyatukan **yt-dlp, NewPipe, dan gallery-dl dalam satu aplikasi Android**, dengan pengalaman terpadu untuk unduhan media biasa dan pengumpulan konten galeri.
+
+Setiap proyek punya filosofi desain dan fitur masing-masing. Lihat ringkasan fitur dan tangkapan layar di atas untuk mengenal pendekatan Hazel.

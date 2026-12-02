@@ -241,7 +241,7 @@ We welcome contributions! See our [CONTRIBUTING.md](https://github.com/SibtainOc
 **Huge Thanks To:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - F-Droid repository management
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - The powerful download engine behind Hazel
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - yt-dlp bindings for Android
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - Hazel's own Python, FFmpeg, QuickJS and Deno runtimes for Android
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Image and gallery downloads
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Fast listing, search & playback streams
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Smooth in-app playback
