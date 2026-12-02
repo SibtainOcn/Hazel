@@ -1,5 +1,6 @@
 package com.hazel.android.update
 
+import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.theme.LocalGlass
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -141,7 +142,7 @@ fun UpdateTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
                     contentDescription = "Back",

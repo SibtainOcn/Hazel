@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.backButtonShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -412,7 +413,8 @@ fun SearchScreen(
             ) {
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.padding(start = 4.dp)
+                    modifier = Modifier.padding(start = 4.dp),
+                    shape = backButtonShape()
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBackIos,

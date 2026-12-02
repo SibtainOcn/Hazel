@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.cookies
 
+import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
@@ -337,7 +338,7 @@ internal fun CookiesBody(
                 .padding(top = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cookies_back))
             }
             Spacer(modifier = Modifier.width(8.dp))

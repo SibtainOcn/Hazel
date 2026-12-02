@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.background
@@ -111,7 +112,7 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
             .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, shape = backButtonShape()) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBackIos,
                 contentDescription = stringResource(R.string.settings_back)
