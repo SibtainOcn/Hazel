@@ -1217,7 +1217,8 @@ internal fun EditableField(
     modifier: Modifier = Modifier,
     color: Color = defaultFieldColor(),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    shape: Shape = RoundedCornerShape(10.dp)
+    shape: Shape = RoundedCornerShape(10.dp),
+    singleLine: Boolean = true
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -1241,7 +1242,8 @@ internal fun EditableField(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                singleLine = true,
+                singleLine = singleLine,
+                maxLines = if (singleLine) 1 else 8,
                 keyboardOptions = keyboardOptions,
                 textStyle = LocalTextStyle.current
                     .merge(MaterialTheme.typography.bodyMedium)

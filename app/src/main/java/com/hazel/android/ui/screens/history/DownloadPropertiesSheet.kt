@@ -254,7 +254,13 @@ private fun Header(entry: HistoryEntry, present: Boolean, facts: MediaFacts) {
 
 @Composable
 private fun StatTiles(entry: HistoryEntry, facts: MediaFacts) {
-    val bitrate = facts.bitrateKbps.takeIf { it > 0 } ?: entry.bitrateKbps.takeIf { it > 0 }?.toInt()
+    // A stream's bitrate tag can be far off (copied from a short or remuxed stream); the
+    // file's own average wins when the tag is under a quarter of it.
+    val seconds = facts.durationSeconds.takeIf { it > 0 } ?: entry.durationSeconds
+    val measured = if (entry.sizeBytes > 0 && seconds > 0) (entry.sizeBytes * 8 / 1000 / seconds).toInt() else 0
+    val bitrate = facts.bitrateKbps.takeIf { it > 0 && it * 4 >= measured }
+        ?: entry.bitrateKbps.takeIf { it > 0 }?.toInt()
+        ?: measured.takeIf { it > 0 }
     val tiles = buildList {
         if (entry.sizeBytes > 0) add(formatFileSize(entry.sizeBytes) to stringResource(R.string.properties_size))
         entry.container.ifBlank { null }?.let { add(it to stringResource(R.string.properties_container)) }

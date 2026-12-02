@@ -132,7 +132,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer"
 )
 
 /**
@@ -473,6 +473,14 @@ fun AppNavigation(
             screen(Screen.History.route) {
                 HistoryScreen(
                     onOpenTempFiles = { navController.navigate("storage_cleanup") },
+                    onTrim = { entry ->
+                        com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
+                        navController.navigate("trimmer")
+                    },
+                    onConvert = { entry ->
+                        com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
+                        navController.navigate("converter")
+                    },
                     onOpenRunning = {
                         queueTab = "running"
                         openTab(Screen.Queue.route)
@@ -647,7 +655,14 @@ fun AppNavigation(
                 )
             }
             screen("tools") {
-                ToolsScreen(onBack = { navController.popBackStack() }, onNavigateToConverter = { navController.navigate("converter") })
+                ToolsScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToConverter = { navController.navigate("converter") },
+                    onNavigateToTrimmer = { navController.navigate("trimmer") }
+                )
+            }
+            screen("trimmer") {
+                com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() })
             }
             screen("converter") {
                 ConverterScreen(onBack = { navController.popBackStack() })
