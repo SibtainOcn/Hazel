@@ -29,7 +29,6 @@
     <string name="profile_turned_away_title">Profile turned away for now</string>
     <string name="profile_turned_away_body">Too many requests in a short time can cause this. Wait a few minutes and try again, or sign in again if it keeps happening.</string>
     <string name="format_sheet_not_for_file">Not available for this file</string>
-    <string name="search_options_info">Info</string>
     <string name="search_mode_media">Media</string>
     <string name="search_guide_title">What Hazel can find</string>
     <string name="search_guide_media_title">Media · results on Home</string>
@@ -64,6 +63,11 @@
     <string name="profile_ask_hint">Choose the sections each time</string>
     <string name="search_fetching">Fetching</string>
     <string name="gallery_error_not_found">This post is gone, private or empty</string>
+    <string name="gallery_error_nothing">Nothing found in this link</string>
+    <string name="gallery_nothing_title">Nothing found</string>
+    <string name="gallery_nothing_body">Nothing was found. This content may need you to be signed in.</string>
+    <string name="gallery_nothing_signed_in_body">Nothing was found, even with your saved sign-in for this site. If it\'s private, sign in with an account that can see it, then try again.</string>
+    <string name="gallery_nothing_causes">It may also be deleted or a wrong link, a site gallery-dl can\'t read, or a site change that needs a gallery-dl update.</string>
     <string name="gallery_error_network">Couldn\'t connect. Check the network or proxy</string>
     <string name="gallery_error_setup">Gallery couldn\'t start on this device</string>
     <string name="search_source_images">Images</string>
@@ -168,7 +172,7 @@
     <string name="search_paste_and_fetch">Paste and fetch</string>
     <string name="search_paste">Paste</string>
     <string name="search_nothing_to_paste">Nothing to paste</string>
-    <string name="search_cancel">Cancel</string>
+    <string name="search_dismiss">Dismiss</string>
     <string name="search_clear_history_confirm_title">Clear search history?</string>
     <string name="search_clear_history_confirm_body">All saved search links will be removed. This cannot be undone.</string>
     <string name="search_results_cleared">Search results cleared</string>
@@ -351,6 +355,7 @@
     <string name="sponsor_source_subtitle">Every line of it is public, and pull requests are welcome.</string>
     <string name="sponsor_section_developer">Developer</string>
     <string name="sponsor_developer_subtitle">My GitHub profile and other projects.</string>
+    <string name="sponsor_share_message">I use Hazel to save videos, music and photos from almost any site. Free, open source and no ads. Try it:</string>
     <string name="sponsor_developer_name" translatable="false">SibtainOcn</string>
 
 
@@ -1114,7 +1119,6 @@
     <string name="fetch_settings_play_quality">Playback quality</string>
     <string name="fetch_settings_play_audio">Audio language</string>
     <string name="fetch_settings_play_background">Keep playing in background</string>
-    <string name="fetch_settings_play_background_summary">Plays on with a notification after you leave the app</string>
     <string name="play_background_channel">Playback</string>
     <string name="player_audio_original">Original</string>
     <string name="player_audio_app_language">App language</string>
@@ -1362,6 +1366,7 @@
     <string name="gallery_saved_before_failure">%1$d saved before it stopped</string>
     <string name="properties_kind_image">Image</string>
     <string name="gallery_search_files">Search these files</string>
+    <string name="gallery_search_pick_site">Pick a site to search</string>
     <string name="gallery_type_sheet_subtitle">Which files of this post download</string>
     <string name="gallery_remove_title">Remove this file?</string>
     <string name="incognito_off">Incognito off</string>

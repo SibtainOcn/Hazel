@@ -17,4 +17,11 @@ class GalleryDlExceptionTest {
         val home = "HTTP redirect to home page (https://www.instagram.com/)"
         assertEquals(Kind.SIGN_IN_REFUSED, GalleryDlException.withSignIn(GalleryDlException.classifyError("AbortExtraction", home), home, signedIn = true))
     }
+
+    @Test
+    fun privateAsksForSignInAndCookieWordsDoNot() {
+        assertEquals(Kind.LOGIN_REQUIRED, GalleryDlException.classify("[instagram][error] This account is private"))
+        assertEquals(Kind.OTHER, GalleryDlException.classify("[warning] cookies file has no entries"))
+        assertEquals(Kind.NOTHING, GalleryDlException.withSignIn(Kind.NOTHING, "no files", signedIn = false))
+    }
 }

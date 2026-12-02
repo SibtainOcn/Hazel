@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Профиль пока недоступен</string>
     <string name="profile_turned_away_body">Так бывает из-за слишком частых запросов. Подождите несколько минут и попробуйте снова или войдите заново, если это повторяется.</string>
     <string name="format_sheet_not_for_file">Недоступно для этого файла</string>
-    <string name="search_options_info">Справка</string>
     <string name="search_guide_title">Что может найти Hazel</string>
     <string name="search_guide_media_title">Медиа · результаты на главной</string>
     <string name="search_guide_media_body">Видео и музыка. Ищите на YouTube, YouTube Music, SoundCloud или Bandcamp или вставьте ссылку с более чем 1500 сайтов. Сохраняйте как видео или аудио: одну ссылку, несколько ссылок или целый плейлист или канал.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Выбирать разделы каждый раз</string>
     <string name="search_fetching">Загрузка</string>
     <string name="gallery_error_not_found">Пост удалён, скрыт или пуст</string>
+    <string name="gallery_error_nothing">По этой ссылке ничего не найдено</string>
+    <string name="gallery_nothing_title">Ничего не найдено</string>
+    <string name="gallery_nothing_body">Ничего не найдено. Возможно, для этого контента нужно войти в аккаунт.</string>
+    <string name="gallery_nothing_signed_in_body">Ничего не найдено даже с сохранённым входом для этого сайта. Если контент закрытый, войдите в аккаунт, которому он доступен, и попробуйте снова.</string>
+    <string name="gallery_nothing_causes">Также он мог быть удалён или ссылка неверна, сайт не читается gallery-dl, или сайт изменился и gallery-dl нужно обновить.</string>
     <string name="gallery_error_network">Нет подключения. Проверьте сеть или прокси</string>
     <string name="gallery_error_setup">Галерея не запустилась на этом устройстве</string>
     <string name="search_source_images">Изображения</string>
@@ -158,7 +162,7 @@
     <string name="search_paste_and_fetch">Вставить и загрузить</string>
     <string name="search_paste">Вставить</string>
     <string name="search_nothing_to_paste">Буфер обмена пуст</string>
-    <string name="search_cancel">Отмена</string>
+    <string name="search_dismiss">Закрыть</string>
     <string name="search_clear_history_confirm_title">Очистить историю поиска?</string>
     <string name="search_clear_history_confirm_body">Все сохраненные ссылки поиска будут удалены. Это действие нельзя отменить.</string>
     <string name="search_results_cleared">Результаты очищены</string>
@@ -351,6 +355,7 @@
     <string name="sponsor_source_subtitle">Каждая строка кода открыта, а предложения изменений приветствуются.</string>
     <string name="sponsor_section_developer">Разработчик</string>
     <string name="sponsor_developer_subtitle">Мой профиль на GitHub и другие проекты.</string>
+    <string name="sponsor_share_message">Я сохраняю видео, музыку и фото почти с любого сайта с помощью Hazel. Бесплатно, с открытым кодом и без рекламы. Попробуй:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1068,7 +1073,6 @@
     <string name="fetch_settings_play_quality">Качество воспроизведения</string>
     <string name="fetch_settings_play_audio">Язык аудио</string>
     <string name="fetch_settings_play_background">Воспроизводить в фоне</string>
-    <string name="fetch_settings_play_background_summary">Продолжает играть с уведомлением после выхода из приложения</string>
     <string name="play_background_channel">Воспроизведение</string>
     <string name="player_audio_original">Оригинал</string>
     <string name="player_audio_app_language">Язык приложения</string>
@@ -1340,6 +1344,7 @@
     <string name="gallery_saved_before_failure">Сохранено до остановки: %1$d</string>
     <string name="properties_kind_image">Изображение</string>
     <string name="gallery_search_files">Поиск по этим файлам</string>
+    <string name="gallery_search_pick_site">Выберите сайт для поиска</string>
     <string name="gallery_type_sheet_subtitle">Какие файлы этой публикации загрузить</string>
     <string name="gallery_remove_title">Убрать этот файл?</string>
     <string name="incognito_off">Инкогнито выключен</string>

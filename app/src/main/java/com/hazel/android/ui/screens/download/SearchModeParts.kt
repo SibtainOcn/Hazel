@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.download
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.components.SoftIconPill
+import com.hazel.android.ui.components.SoftPillButton
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxSize
@@ -105,11 +108,20 @@ internal fun CookieButton(onClick: () -> Unit, modifier: Modifier = Modifier, co
     }
 }
 
-/** The search screen's "i", which opens the guide to what each side finds. */
+/** The search screen's "i" (the guide to what each side finds) and its menu, on one shared pill. */
 @Composable
-internal fun GuideButton(onClick: () -> Unit) {
-    CookieButton(onClick = onClick) {
-        Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+internal fun GuideMenuPill(onGuide: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
+    SoftIconPill(modifier = modifier) {
+        SoftPillButton(onClick = onGuide) {
+            Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+        SoftPillButton(onClick = onMenu) {
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.search_more),
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
 
@@ -137,7 +149,7 @@ internal fun SearchGuideScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SoftIconButton(onClick = onBack, corner = 22.dp, modifier = Modifier.padding(start = 8.dp)) {
+                    SoftIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBackIos,
                             contentDescription = stringResource(R.string.search_back),

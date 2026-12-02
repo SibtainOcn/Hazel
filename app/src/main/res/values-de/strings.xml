@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil gerade abgewiesen</string>
     <string name="profile_turned_away_body">Zu viele Anfragen in kurzer Zeit können das auslösen. Warte ein paar Minuten und versuche es erneut, oder melde dich neu an, wenn es bleibt.</string>
     <string name="format_sheet_not_for_file">Für diese Datei nicht verfügbar</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Was Hazel finden kann</string>
     <string name="search_guide_media_title">Medien · Ergebnisse auf Start</string>
     <string name="search_guide_media_body">Videos und Musik. Suche auf YouTube, YouTube Music, SoundCloud oder Bandcamp oder füge einen Link von über 1.500 Seiten ein. Als Video oder Audio speichern: ein Link, viele Links oder eine ganze Playlist oder ein Kanal.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Abschnitte jedes Mal wählen</string>
     <string name="search_fetching">Wird abgerufen</string>
     <string name="gallery_error_not_found">Beitrag gelöscht, privat oder leer</string>
+    <string name="gallery_error_nothing">Unter diesem Link wurde nichts gefunden</string>
+    <string name="gallery_nothing_title">Nichts gefunden</string>
+    <string name="gallery_nothing_body">Es wurde nichts gefunden. Für diesen Inhalt musst du dich eventuell anmelden.</string>
+    <string name="gallery_nothing_signed_in_body">Es wurde nichts gefunden, auch nicht mit deiner gespeicherten Anmeldung für diese Seite. Wenn der Inhalt privat ist, melde dich mit einem Konto an, das ihn sehen kann, und versuche es erneut.</string>
+    <string name="gallery_nothing_causes">Er kann auch gelöscht oder der Link falsch sein, die Seite wird von gallery-dl nicht unterstützt, oder die Seite hat sich geändert und gallery-dl braucht ein Update.</string>
     <string name="gallery_error_network">Keine Verbindung. Netzwerk oder Proxy prüfen</string>
     <string name="gallery_error_setup">Galerie konnte auf diesem Gerät nicht starten</string>
     <string name="search_source_images">Bilder</string>
@@ -156,7 +160,7 @@
     <string name="search_paste_and_fetch">Einfügen und laden</string>
     <string name="search_paste">Einfügen</string>
     <string name="search_nothing_to_paste">Nichts zum Einfügen da</string>
-    <string name="search_cancel">Abbrechen</string>
+    <string name="search_dismiss">Verwerfen</string>
     <string name="search_clear_history_confirm_title">Suchverlauf löschen?</string>
     <string name="search_clear_history_confirm_body">Alle gespeicherten Suchlinks werden entfernt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="search_results_cleared">Suchergebnisse gelöscht</string>
@@ -339,6 +343,7 @@
     <string name="sponsor_source_subtitle">Jede Zeile davon ist öffentlich, und Pull Requests sind willkommen.</string>
     <string name="sponsor_section_developer">Entwickler</string>
     <string name="sponsor_developer_subtitle">Mein GitHub-Profil und weitere Projekte.</string>
+    <string name="sponsor_share_message">Ich nutze Hazel, um Videos, Musik und Fotos von fast jeder Website zu speichern. Kostenlos, Open Source und ohne Werbung. Probier es aus:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1037,7 +1042,6 @@
     <string name="fetch_settings_play_quality">Wiedergabequalität</string>
     <string name="fetch_settings_play_audio">Audiosprache</string>
     <string name="fetch_settings_play_background">Im Hintergrund weiterspielen</string>
-    <string name="fetch_settings_play_background_summary">Spielt mit einer Benachrichtigung weiter, wenn du die App verlässt</string>
     <string name="play_background_channel">Wiedergabe</string>
     <string name="player_audio_original">Original</string>
     <string name="player_audio_app_language">App-Sprache</string>
@@ -1305,6 +1309,7 @@
     <string name="gallery_saved_before_failure">%1$d gespeichert, bevor es abbrach</string>
     <string name="properties_kind_image">Bild</string>
     <string name="gallery_search_files">Diese Dateien durchsuchen</string>
+    <string name="gallery_search_pick_site">Wähle eine Seite für die Suche</string>
     <string name="gallery_type_sheet_subtitle">Welche Dateien dieses Beitrags geladen werden</string>
     <string name="gallery_remove_title">Diese Datei entfernen?</string>
     <string name="incognito_off">Inkognito aus</string>

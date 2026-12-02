@@ -214,7 +214,7 @@ internal fun SaveLocationScreen(
                     // The back button shares the top line with the folder badge, so the screen
                     // starts with its content rather than with a bar of its own.
                     Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                        SoftIconButton(onClick = onDismiss, corner = 22.dp, modifier = Modifier.align(Alignment.TopStart)) {
+                        SoftIconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart)) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBackIos,
                                 contentDescription = stringResource(R.string.settings_back),

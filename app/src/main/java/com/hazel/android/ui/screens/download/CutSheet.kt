@@ -162,7 +162,7 @@ fun CutSheet(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SoftIconButton(onClick = onDismiss, corner = 22.dp, modifier = Modifier.padding(start = 8.dp)) {
+                    SoftIconButton(onClick = onDismiss, modifier = Modifier.padding(start = 8.dp)) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBackIos,
                             contentDescription = stringResource(R.string.settings_back),

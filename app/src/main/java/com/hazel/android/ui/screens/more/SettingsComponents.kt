@@ -36,7 +36,10 @@ import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -239,6 +242,48 @@ internal fun SplitSwitchSettingRow(
     }
 }
 
+internal val LocalShapedSettingIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val rowIconShapes = listOf(
+    MaterialShapes.Cookie9Sided,
+    MaterialShapes.Cookie7Sided,
+    MaterialShapes.Cookie6Sided,
+    MaterialShapes.Cookie4Sided,
+    MaterialShapes.Sunny,
+    MaterialShapes.Pentagon,
+    MaterialShapes.Clover4Leaf
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
+    if (!LocalShapedSettingIcons.current) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            modifier = Modifier.size(20.dp)
+        )
+        return
+    }
+    val shape = rowIconShapes[Math.floorMod(icon.name.hashCode(), rowIconShapes.size)].toShape()
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f * alpha)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
 @Composable
 private fun SettingRow(
     icon: ImageVector,
@@ -257,12 +302,7 @@ private fun SettingRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
-            modifier = Modifier.size(20.dp)
-        )
+        SettingIcon(icon, alpha)
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(

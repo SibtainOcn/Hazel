@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.hazel.android.HazelApp
 import com.hazel.android.R
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
@@ -237,7 +238,7 @@ class ShareOverlayActivity : ComponentActivity() {
                     val app = applicationContext
                     scope.launch(Dispatchers.IO) {
                         if (!SettingsRepository.getIncognito(app).first()) {
-                            SearchHistoryRepository.record(app, url)
+                            SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA)
                         }
                     }
                 }
@@ -522,7 +523,7 @@ class ShareOverlayActivity : ComponentActivity() {
     private fun recordLink(url: String) {
         val app = applicationContext
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, url)
+            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, url, SearchHistoryKind.GALLERY)
         }
     }
 

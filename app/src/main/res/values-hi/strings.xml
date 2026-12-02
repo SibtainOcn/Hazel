@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">प्रोफ़ाइल अभी लौटा दी गई</string>
     <string name="profile_turned_away_body">कम समय में बहुत ज़्यादा अनुरोधों से ऐसा हो सकता है। कुछ मिनट रुककर फिर कोशिश करें, या बार-बार हो तो फिर से साइन इन करें।</string>
     <string name="format_sheet_not_for_file">इस फ़ाइल के लिए उपलब्ध नहीं</string>
-    <string name="search_options_info">जानकारी</string>
     <string name="search_guide_title">Hazel क्या ढूँढ सकता है</string>
     <string name="search_guide_media_title">मीडिया · नतीजे होम पर</string>
     <string name="search_guide_media_body">वीडियो और संगीत। YouTube, YouTube Music, SoundCloud या Bandcamp पर खोजें, या 1,500 से ज़्यादा साइटों का लिंक पेस्ट करें। वीडियो या ऑडियो के रूप में सेव करें: एक लिंक, कई लिंक, या पूरी प्लेलिस्ट या चैनल।</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">हर बार सेक्शन चुनें</string>
     <string name="search_fetching">ला रहे हैं</string>
     <string name="gallery_error_not_found">यह पोस्ट हटाई गई, निजी है या खाली है</string>
+    <string name="gallery_error_nothing">इस लिंक में कुछ नहीं मिला</string>
+    <string name="gallery_nothing_title">कुछ नहीं मिला</string>
+    <string name="gallery_nothing_body">कुछ नहीं मिला। इस सामग्री के लिए शायद साइन इन करना ज़रूरी है।</string>
+    <string name="gallery_nothing_signed_in_body">इस साइट के सहेजे गए साइन-इन के साथ भी कुछ नहीं मिला। अगर यह निजी है, तो ऐसे खाते से साइन इन करें जो इसे देख सकता हो, फिर दोबारा कोशिश करें।</string>
+    <string name="gallery_nothing_causes">यह हटाया गया हो सकता है या लिंक गलत हो, साइट gallery-dl से पढ़ी न जा सके, या साइट बदल गई हो और gallery-dl को अपडेट चाहिए।</string>
     <string name="gallery_error_network">कनेक्ट नहीं हो सका। नेटवर्क या प्रॉक्सी जाँचें</string>
     <string name="gallery_error_setup">इस डिवाइस पर गैलरी शुरू नहीं हो सकी</string>
     <string name="search_source_images">इमेज</string>
@@ -156,7 +160,7 @@
     <string name="search_paste_and_fetch">चिपकाएँ और खोजें</string>
     <string name="search_paste">चिपकाएँ</string>
     <string name="search_nothing_to_paste">चिपकाने के लिए कुछ नहीं है</string>
-    <string name="search_cancel">रद्द करें</string>
+    <string name="search_dismiss">खारिज करें</string>
     <string name="search_clear_history_confirm_title">खोज इतिहास मिटाएँ?</string>
     <string name="search_clear_history_confirm_body">सभी सहेजे गए खोज लिंक हटा दिए जाएँगे। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="search_results_cleared">खोज परिणाम साफ़ किए गए</string>
@@ -339,6 +343,7 @@
     <string name="sponsor_source_subtitle">इसकी हर पंक्ति सार्वजनिक है, और पुल रिक्वेस्ट का स्वागत है।</string>
     <string name="sponsor_section_developer">डेवलपर</string>
     <string name="sponsor_developer_subtitle">मेरी GitHub प्रोफ़ाइल और अन्य प्रोजेक्ट।</string>
+    <string name="sponsor_share_message">मैं लगभग किसी भी साइट से वीडियो, संगीत और फ़ोटो सेव करने के लिए Hazel इस्तेमाल करता हूँ। मुफ़्त, ओपन सोर्स और बिना विज्ञापन। आज़माकर देखें:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1037,7 +1042,6 @@
     <string name="fetch_settings_play_quality">प्लेबैक गुणवत्ता</string>
     <string name="fetch_settings_play_audio">ऑडियो भाषा</string>
     <string name="fetch_settings_play_background">बैकग्राउंड में चलाते रहें</string>
-    <string name="fetch_settings_play_background_summary">ऐप छोड़ने के बाद सूचना के साथ चलता रहता है</string>
     <string name="play_background_channel">प्लेबैक</string>
     <string name="player_audio_original">मूल</string>
     <string name="player_audio_app_language">ऐप की भाषा</string>
@@ -1305,6 +1309,7 @@
     <string name="gallery_saved_before_failure">रुकने से पहले %1$d सेव हुईं</string>
     <string name="properties_kind_image">इमेज</string>
     <string name="gallery_search_files">इन फ़ाइलों में खोजें</string>
+    <string name="gallery_search_pick_site">खोजने के लिए कोई साइट चुनें</string>
     <string name="gallery_type_sheet_subtitle">इस पोस्ट की कौन सी फ़ाइलें डाउनलोड हों</string>
     <string name="gallery_remove_title">यह फ़ाइल हटाएँ?</string>
     <string name="incognito_off">इनकॉग्निटो बंद</string>

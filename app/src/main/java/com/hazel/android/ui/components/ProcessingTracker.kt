@@ -23,7 +23,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -64,9 +68,24 @@ fun ProcessingTracker(
     steps: List<ProcessingStep>,
     current: Int,
     modifier: Modifier = Modifier,
-    fill: Float? = null
+    fill: Float? = null,
+    stageStartedAt: Long = 0L
 ) {
     val labels = steps.map { stringResource(it.label) }
+
+    // How long the running stage has taken, ticked once a second and only read while drawing,
+    // so the card itself is not rebuilt for it. No clock while the transfer still runs.
+    val clockFrom = if (fill == null) stageStartedAt else 0L
+    val elapsed = remember { mutableLongStateOf(0L) }
+    if (clockFrom > 0L) {
+        LaunchedEffect(clockFrom) {
+            while (true) {
+                val ms = (System.currentTimeMillis() - clockFrom).coerceAtLeast(0L)
+                elapsed.longValue = ms
+                delay(1000L - ms % 1000L)
+            }
+        }
+    }
     val shown = minOf(VISIBLE_STEPS, steps.size).coerceAtLeast(1)
     val last = (steps.size - 1).coerceAtLeast(0)
     val at = current.coerceIn(0, last)
@@ -220,8 +239,28 @@ fun ProcessingTracker(
                         )
                     }
                 }
+
+                if (clockFrom > 0L) {
+                    val clock = measurer.measure(stageClock(elapsed.longValue), labelStyle.copy(fontWeight = FontWeight.Bold))
+                    val edge = 14.dp.toPx()
+                    drawText(
+                        textLayoutResult = clock,
+                        color = accent,
+                        topLeft = Offset(size.width - clock.size.width - edge, size.height - clock.size.height - edge)
+                    )
+                }
             }
     )
+}
+
+/** Elapsed time as m:ss, or h:mm:ss from an hour on. */
+private fun stageClock(ms: Long): String {
+    val total = ms / 1000L
+    val h = total / 3600L
+    val m = total % 3600L / 60L
+    val sec = total % 60L
+    fun two(n: Long) = n.toString().padStart(2, '0')
+    return if (h > 0) "$h:${two(m)}:${two(sec)}" else "$m:${two(sec)}"
 }
 
 /** Indeterminate line for a cut not yet reported on, over the same artwork shade as [ProcessingTracker]. */

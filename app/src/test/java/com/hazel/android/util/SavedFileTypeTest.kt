@@ -13,4 +13,12 @@ class SavedFileTypeTest {
         assertEquals("text/plain", MediaStoreHelper.mimeTypeOf("caption.txt"))
         assertEquals("video/mp4", MediaStoreHelper.mimeTypeOf("clip.mp4"))
     }
+
+    @Test
+    fun aRepeatedNameIsNumberedBeforeTheExtension() {
+        val taken = setOf("Song.opus", "Song (1).opus", "README")
+        assertEquals("Song (2).opus", MediaStoreHelper.freeName("Song.opus") { it in taken })
+        assertEquals("a.b.webm", MediaStoreHelper.freeName("a.b.webm") { it in taken })
+        assertEquals("README (1)", MediaStoreHelper.freeName("README") { it in taken })
+    }
 }

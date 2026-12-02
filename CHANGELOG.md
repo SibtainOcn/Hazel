@@ -15,15 +15,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
+- A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
+- On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - Queue tabs use the same badge shape for their counts.
+- Opening Hazel with an unknown screen link no longer crashes it.
+- Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
+- Fetch again on a gallery download reads it on the Gallery tab instead of Home.
+- Download again on a gallery download saves it again with gallery-dl, as Instant Gallery does.
+- Search options no longer repeat the Info button of the search screen.
+- Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
+- Holding a search history link opens a dialog with Remove, Copy and Dismiss as one connected button group.
+- The search screen's back button is a plain arrow; setting rows show their icons on M3 shapes.
+- Download cards draw their kind mark and options button with the same dark fill as their tags.
+- Sharing Hazel sends a new, translated message with the GitHub and website links.
+- The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
+- A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
+- A gallery link that finds nothing explains why: sign-in may be needed, or an account that can see it, plus other likely causes.
 ### Changed
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
 - Paused or cancelled downloads no longer leave temporary files in the cache.
 - Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
 - yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
 - More is now called Preferences, with its title centred.
+- Search: the guide and menu buttons share one pill; the source and site chips no longer animate.
+- Download queue: temporary files and the menu share one pill in the header.
 - Failed log sheet offers Sign in and Cookies when the site asked for an account.
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
 - A sheet opened from a failed item has an error button that shows its log.

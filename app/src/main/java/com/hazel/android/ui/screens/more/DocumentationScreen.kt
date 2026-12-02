@@ -172,7 +172,7 @@ private fun DocRow(
 ) {
     ListItem(
         headlineContent = { Text(stringResource(label)) },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = { SettingIcon(icon) },
         trailingContent = {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowForwardIos, null,

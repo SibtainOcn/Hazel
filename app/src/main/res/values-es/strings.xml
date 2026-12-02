@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Perfil rechazado por ahora</string>
     <string name="profile_turned_away_body">Puede deberse a demasiadas solicitudes en poco tiempo. Espera unos minutos y vuelve a intentarlo, o inicia sesión de nuevo si sigue pasando.</string>
     <string name="format_sheet_not_for_file">No disponible para este archivo</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Qué puede encontrar Hazel</string>
     <string name="search_guide_media_title">Multimedia · resultados en Inicio</string>
     <string name="search_guide_media_body">Vídeos y música. Busca en YouTube, YouTube Music, SoundCloud o Bandcamp, o pega un enlace de más de 1500 sitios. Guarda como vídeo o audio: un enlace, varios enlaces o toda una lista o un canal.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Elegir las secciones cada vez</string>
     <string name="search_fetching">Obteniendo</string>
     <string name="gallery_error_not_found">La publicación ya no existe, es privada o está vacía</string>
+    <string name="gallery_error_nothing">No se encontró nada en este enlace</string>
+    <string name="gallery_nothing_title">No se encontró nada</string>
+    <string name="gallery_nothing_body">No se encontró nada. Puede que este contenido requiera iniciar sesión.</string>
+    <string name="gallery_nothing_signed_in_body">No se encontró nada, ni siquiera con tu sesión guardada para este sitio. Si es privado, inicia sesión con una cuenta que pueda verlo y vuelve a intentarlo.</string>
+    <string name="gallery_nothing_causes">También puede estar eliminado o el enlace ser incorrecto, ser un sitio que gallery-dl no puede leer, o un cambio del sitio que requiere actualizar gallery-dl.</string>
     <string name="gallery_error_network">Sin conexión. Revisa la red o el proxy</string>
     <string name="gallery_error_setup">Galería no pudo iniciarse en este dispositivo</string>
     <string name="search_source_images">Imágenes</string>
@@ -157,7 +161,7 @@
     <string name="search_paste_and_fetch">Pegar y buscar</string>
     <string name="search_paste">Pegar</string>
     <string name="search_nothing_to_paste">No hay nada que pegar</string>
-    <string name="search_cancel">Cancelar</string>
+    <string name="search_dismiss">Descartar</string>
     <string name="search_clear_history_confirm_title">¿Borrar el historial de búsqueda?</string>
     <string name="search_clear_history_confirm_body">Se eliminarán todos los enlaces de búsqueda guardados. Esta acción no se puede deshacer.</string>
     <string name="search_results_cleared">Resultados borrados</string>
@@ -345,6 +349,7 @@
     <string name="sponsor_source_subtitle">Cada línea es pública, y las pull requests son bienvenidas.</string>
     <string name="sponsor_section_developer">Desarrollador</string>
     <string name="sponsor_developer_subtitle">Mi perfil de GitHub y otros proyectos.</string>
+    <string name="sponsor_share_message">Uso Hazel para guardar vídeos, música y fotos de casi cualquier sitio. Gratis, de código abierto y sin anuncios. Pruébalo:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1053,7 +1058,6 @@
     <string name="fetch_settings_play_quality">Calidad de reproducción</string>
     <string name="fetch_settings_play_audio">Idioma del audio</string>
     <string name="fetch_settings_play_background">Seguir reproduciendo en segundo plano</string>
-    <string name="fetch_settings_play_background_summary">Sigue sonando con una notificación al salir de la app</string>
     <string name="play_background_channel">Reproducción</string>
     <string name="player_audio_original">Original</string>
     <string name="player_audio_app_language">Idioma de la app</string>
@@ -1323,6 +1327,7 @@
     <string name="gallery_saved_before_failure">%1$d guardados antes de detenerse</string>
     <string name="properties_kind_image">Imagen</string>
     <string name="gallery_search_files">Buscar en estos archivos</string>
+    <string name="gallery_search_pick_site">Elige un sitio para buscar</string>
     <string name="gallery_type_sheet_subtitle">Qué archivos de esta publicación se descargan</string>
     <string name="gallery_remove_title">¿Quitar este archivo?</string>
     <string name="incognito_off">Incógnito desactivado</string>

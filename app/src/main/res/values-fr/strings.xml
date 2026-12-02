@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil refusé pour l\'instant</string>
     <string name="profile_turned_away_body">Trop de requêtes en peu de temps peuvent en être la cause. Attendez quelques minutes et réessayez, ou reconnectez-vous si cela continue.</string>
     <string name="format_sheet_not_for_file">Indisponible pour ce fichier</string>
-    <string name="search_options_info">Infos</string>
     <string name="search_guide_title">Ce que Hazel peut trouver</string>
     <string name="search_guide_media_title">Médias · résultats sur Accueil</string>
     <string name="search_guide_media_body">Vidéos et musique. Recherchez sur YouTube, YouTube Music, SoundCloud ou Bandcamp, ou collez un lien de plus de 1 500 sites. Enregistrez en vidéo ou en audio : un lien, plusieurs liens, ou toute une playlist ou une chaîne.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Choisir les sections à chaque fois</string>
     <string name="search_fetching">Récupération</string>
     <string name="gallery_error_not_found">Publication supprimée, privée ou vide</string>
+    <string name="gallery_error_nothing">Rien trouvé dans ce lien</string>
+    <string name="gallery_nothing_title">Rien trouvé</string>
+    <string name="gallery_nothing_body">Rien n\'a été trouvé. Ce contenu nécessite peut-être une connexion.</string>
+    <string name="gallery_nothing_signed_in_body">Rien n\'a été trouvé, même avec votre connexion enregistrée pour ce site. S\'il est privé, connectez-vous avec un compte qui peut le voir, puis réessayez.</string>
+    <string name="gallery_nothing_causes">Il peut aussi être supprimé ou le lien erroné, le site peut ne pas être lu par gallery-dl, ou le site a changé et gallery-dl doit être mis à jour.</string>
     <string name="gallery_error_network">Connexion impossible. Vérifiez le réseau ou le proxy</string>
     <string name="gallery_error_setup">Galerie n\'a pas pu démarrer sur cet appareil</string>
     <string name="search_source_images">Images</string>
@@ -157,7 +161,7 @@
     <string name="search_paste_and_fetch">Coller et chercher</string>
     <string name="search_paste">Coller</string>
     <string name="search_nothing_to_paste">Rien à coller</string>
-    <string name="search_cancel">Annuler</string>
+    <string name="search_dismiss">Ignorer</string>
     <string name="search_clear_history_confirm_title">Effacer l\'historique de recherche ?</string>
     <string name="search_clear_history_confirm_body">Tous les liens de recherche enregistrés seront supprimés. Cette action est irréversible.</string>
     <string name="search_results_cleared">Résultats effacés</string>
@@ -345,6 +349,7 @@
     <string name="sponsor_source_subtitle">Chaque ligne est publique, et les pull requests sont les bienvenues.</string>
     <string name="sponsor_section_developer">Développeur</string>
     <string name="sponsor_developer_subtitle">Mon profil GitHub et mes autres projets.</string>
+    <string name="sponsor_share_message">J\'utilise Hazel pour enregistrer des vidéos, de la musique et des photos depuis presque n\'importe quel site. Gratuit, open source et sans publicité. Essaie-le :</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1053,7 +1058,6 @@
     <string name="fetch_settings_play_quality">Qualité de lecture</string>
     <string name="fetch_settings_play_audio">Langue audio</string>
     <string name="fetch_settings_play_background">Continuer la lecture en arrière-plan</string>
-    <string name="fetch_settings_play_background_summary">Continue avec une notification quand vous quittez l\'appli</string>
     <string name="play_background_channel">Lecture</string>
     <string name="player_audio_original">Originale</string>
     <string name="player_audio_app_language">Langue de l’application</string>
@@ -1323,6 +1327,7 @@
     <string name="gallery_saved_before_failure">%1$d enregistrés avant l\'arrêt</string>
     <string name="properties_kind_image">Image</string>
     <string name="gallery_search_files">Rechercher dans ces fichiers</string>
+    <string name="gallery_search_pick_site">Choisissez un site pour la recherche</string>
     <string name="gallery_type_sheet_subtitle">Quels fichiers de cette publication télécharger</string>
     <string name="gallery_remove_title">Retirer ce fichier ?</string>
     <string name="incognito_off">Navigation privée désactivée</string>

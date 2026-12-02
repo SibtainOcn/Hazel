@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil ditolak untuk saat ini</string>
     <string name="profile_turned_away_body">Terlalu banyak permintaan dalam waktu singkat bisa menyebabkannya. Tunggu beberapa menit lalu coba lagi, atau masuk lagi jika terus terjadi.</string>
     <string name="format_sheet_not_for_file">Tidak tersedia untuk file ini</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Yang bisa ditemukan Hazel</string>
     <string name="search_guide_media_title">Media · hasil di Beranda</string>
     <string name="search_guide_media_body">Video dan musik. Cari di YouTube, YouTube Music, SoundCloud, atau Bandcamp, atau tempel tautan dari lebih dari 1.500 situs. Simpan sebagai video atau audio: satu tautan, banyak tautan, atau seluruh playlist atau kanal.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Pilih bagian setiap kali</string>
     <string name="search_fetching">Mengambil</string>
     <string name="gallery_error_not_found">Postingan dihapus, privat, atau kosong</string>
+    <string name="gallery_error_nothing">Tidak ada yang ditemukan di tautan ini</string>
+    <string name="gallery_nothing_title">Tidak ada yang ditemukan</string>
+    <string name="gallery_nothing_body">Tidak ada yang ditemukan. Konten ini mungkin mengharuskan Anda masuk.</string>
+    <string name="gallery_nothing_signed_in_body">Tidak ada yang ditemukan, bahkan dengan info masuk tersimpan untuk situs ini. Jika privat, masuk dengan akun yang dapat melihatnya, lalu coba lagi.</string>
+    <string name="gallery_nothing_causes">Mungkin juga sudah dihapus atau tautannya salah, situs tidak bisa dibaca gallery-dl, atau situs berubah dan gallery-dl perlu diperbarui.</string>
     <string name="gallery_error_network">Tidak dapat terhubung. Periksa jaringan atau proxy</string>
     <string name="gallery_error_setup">Galeri tidak dapat dimulai di perangkat ini</string>
     <string name="search_source_images">Gambar</string>
@@ -155,7 +159,7 @@
     <string name="search_paste_and_fetch">Tempel dan ambil</string>
     <string name="search_paste">Tempel</string>
     <string name="search_nothing_to_paste">Tidak ada yang bisa ditempel</string>
-    <string name="search_cancel">Batal</string>
+    <string name="search_dismiss">Tutup</string>
     <string name="search_clear_history_confirm_title">Hapus riwayat pencarian?</string>
     <string name="search_clear_history_confirm_body">Semua tautan pencarian yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="search_results_cleared">Hasil pencarian dihapus</string>
@@ -333,6 +337,7 @@
     <string name="sponsor_source_subtitle">Setiap baris kode bersifat terbuka, dan kontribusi sangat disambut.</string>
     <string name="sponsor_section_developer">Pengembang</string>
     <string name="sponsor_developer_subtitle">Profil GitHub saya dan proyek lainnya.</string>
+    <string name="sponsor_share_message">Saya pakai Hazel untuk menyimpan video, musik, dan foto dari hampir semua situs. Gratis, sumber terbuka, dan tanpa iklan. Coba sekarang:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -1021,7 +1026,6 @@
     <string name="fetch_settings_play_quality">Kualitas pemutaran</string>
     <string name="fetch_settings_play_audio">Bahasa audio</string>
     <string name="fetch_settings_play_background">Tetap putar di latar belakang</string>
-    <string name="fetch_settings_play_background_summary">Terus diputar dengan notifikasi setelah keluar dari aplikasi</string>
     <string name="play_background_channel">Pemutaran</string>
     <string name="player_audio_original">Asli</string>
     <string name="player_audio_app_language">Bahasa aplikasi</string>
@@ -1287,6 +1291,7 @@
     <string name="gallery_saved_before_failure">%1$d tersimpan sebelum berhenti</string>
     <string name="properties_kind_image">Gambar</string>
     <string name="gallery_search_files">Cari di file ini</string>
+    <string name="gallery_search_pick_site">Pilih situs untuk mencari</string>
     <string name="gallery_type_sheet_subtitle">File mana dari postingan ini yang diunduh</string>
     <string name="gallery_remove_title">Hapus file ini?</string>
     <string name="incognito_off">Mode penyamaran mati</string>

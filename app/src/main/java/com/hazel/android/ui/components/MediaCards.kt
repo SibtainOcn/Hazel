@@ -109,6 +109,7 @@ fun MediaCard(
     isProcessing: Boolean = false,
     processingSteps: List<ProcessingStep> = emptyList(),
     processingStep: Int = 0,
+    stageStartedAt: Long = 0L,
     progress: Float = 0f,
     unmeasured: Boolean = false,
     liveBytes: Long = 0L,
@@ -223,6 +224,7 @@ fun MediaCard(
                     steps = processingSteps,
                     current = if (isProcessing) processingStep else 0,
                     fill = if (isProcessing) null else animatedProgress,
+                    stageStartedAt = if (isProcessing) stageStartedAt else 0L,
                     modifier = Modifier.fillMaxSize()
                 )
             }

@@ -387,102 +387,103 @@ fun QueueScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            com.hazel.android.ui.components.SoftIconButton(onClick = onOpenTempFiles) {
-                Icon(
-                    painterResource(R.drawable.ic_temp_files),
-                    stringResource(R.string.cleanup_title),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(modifier = Modifier.padding(end = 12.dp)) {
-                com.hazel.android.ui.components.SoftIconButton(onClick = { menuOpen = true }) {
+            com.hazel.android.ui.components.SoftIconPill(modifier = Modifier.padding(end = 12.dp)) {
+                com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
                     Icon(
-                        painterResource(R.drawable.ic_more_vert),
-                        stringResource(R.string.history_menu_action),
+                        painterResource(R.drawable.ic_temp_files),
+                        stringResource(R.string.cleanup_title),
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    val isMulti = running.size + waiting.size > 1
-                    if (state.isDownloading) {
+                Box {
+                    com.hazel.android.ui.components.SoftPillButton(onClick = { menuOpen = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_more_vert),
+                            stringResource(R.string.history_menu_action),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        val isMulti = running.size + waiting.size > 1
+                        if (state.isDownloading) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(if (isMulti) R.string.download_pause_all else R.string.download_pause))
+                                },
+                                icon = Icons.Filled.Pause,
+                                tone = MenuTone.Neutral,
+                                onClick = {
+                                    menuOpen = false
+                                    downloadViewModel.pauseAll()
+                                }
+                            )
+                        } else if (anythingInHand) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(if (isMulti) R.string.download_resume_all else R.string.download_resume))
+                                },
+                                icon = Icons.Filled.PlayArrow,
+                                tone = MenuTone.Accent,
+                                onClick = {
+                                    menuOpen = false
+                                    downloadViewModel.resumeDownload()
+                                }
+                            )
+                        }
                         DropdownMenuItem(
                             text = {
-                                Text(stringResource(if (isMulti) R.string.download_pause_all else R.string.download_pause))
+                                Text(stringResource(if (isMulti) R.string.download_cancel_all else R.string.download_cancel_action))
                             },
-                            icon = Icons.Filled.Pause,
-                            tone = MenuTone.Neutral,
+                            icon = Icons.Filled.Close,
+                            tone = MenuTone.Danger,
+                            enabled = anythingInHand,
                             onClick = {
                                 menuOpen = false
-                                downloadViewModel.pauseAll()
+                                confirmCancelAll = true
                             }
                         )
-                    } else if (anythingInHand) {
                         DropdownMenuItem(
-                            text = {
-                                Text(stringResource(if (isMulti) R.string.download_resume_all else R.string.download_resume))
-                            },
-                            icon = Icons.Filled.PlayArrow,
-                            tone = MenuTone.Accent,
+                            text = { Text(stringResource(R.string.history_queue_clear_all)) },
+                            icon = Icons.Filled.ClearAll,
+                            tone = MenuTone.Neutral,
+                            enabled = waiting.isNotEmpty(),
                             onClick = {
                                 menuOpen = false
-                                downloadViewModel.resumeDownload()
+                                confirmClearQueue = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.queue_failed_retry_all)) },
+                            icon = Icons.Filled.Refresh,
+                            tone = MenuTone.Accent,
+                            enabled = failed.any { it.id !in retryingIds },
+                            onClick = {
+                                menuOpen = false
+                                retryAll()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.queue_failed_select)) },
+                            icon = Icons.Filled.Checklist,
+                            tone = MenuTone.Info,
+                            enabled = failed.isNotEmpty(),
+                            onClick = {
+                                menuOpen = false
+                                picked = emptySet()
+                                scope.launch { pagerState.animateScrollToPage(QueueTab.FAILED.ordinal) }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_failed_clear_all)) },
+                            icon = Icons.Filled.DeleteSweep,
+                            tone = MenuTone.Danger,
+                            enabled = failed.isNotEmpty(),
+                            onClick = {
+                                menuOpen = false
+                                confirmClearFailed = true
                             }
                         )
                     }
-                    DropdownMenuItem(
-                        text = {
-                            Text(stringResource(if (isMulti) R.string.download_cancel_all else R.string.download_cancel_action))
-                        },
-                        icon = Icons.Filled.Close,
-                        tone = MenuTone.Danger,
-                        enabled = anythingInHand,
-                        onClick = {
-                            menuOpen = false
-                            confirmCancelAll = true
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_queue_clear_all)) },
-                        icon = Icons.Filled.ClearAll,
-                        tone = MenuTone.Neutral,
-                        enabled = waiting.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            confirmClearQueue = true
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.queue_failed_retry_all)) },
-                        icon = Icons.Filled.Refresh,
-                        tone = MenuTone.Accent,
-                        enabled = failed.any { it.id !in retryingIds },
-                        onClick = {
-                            menuOpen = false
-                            retryAll()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.queue_failed_select)) },
-                        icon = Icons.Filled.Checklist,
-                        tone = MenuTone.Info,
-                        enabled = failed.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            picked = emptySet()
-                            scope.launch { pagerState.animateScrollToPage(QueueTab.FAILED.ordinal) }
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_failed_clear_all)) },
-                        icon = Icons.Filled.DeleteSweep,
-                        tone = MenuTone.Danger,
-                        enabled = failed.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            confirmClearFailed = true
-                        }
-                    )
                 }
             }
         }
@@ -556,6 +557,7 @@ fun QueueScreen(
                             isProcessing = item.isDownloading && state.isProcessing,
                             processingSteps = if (item.isDownloading) state.processingSteps else emptyList(),
                             processingStep = state.processingStep,
+                            stageStartedAt = state.stageStartedAt,
                             // A paused item keeps the figures it stopped at, so its card
                             // says how much is already in hand.
                             progress = if (inRun) state.progress else onDisk,

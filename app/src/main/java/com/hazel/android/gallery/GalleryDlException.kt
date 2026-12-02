@@ -22,6 +22,8 @@ class GalleryDlException(
         UNSUPPORTED(R.string.gallery_error_unsupported),
         /** The post is gone, private, or holds nothing to save. */
         NOT_FOUND(R.string.gallery_error_not_found),
+        /** The read worked but listed no files: often content hidden from this visitor. */
+        NOTHING(R.string.gallery_error_nothing),
         /** The connection or the proxy failed. */
         NETWORK(R.string.gallery_error_network),
         /** gallery-dl could not be set up on the device. */
@@ -65,11 +67,12 @@ class GalleryDlException(
         private val REFUSED_SIGNS = listOf(
             "400 bad request", "403 forbidden", "redirect to home page", "redirect to challenge page"
         )
+        // Private content asks for an account that can see it; a bare mention of cookies does not.
         private val LOGIN_SIGNS = listOf(
             "login required", "authorizationerror", "authentication", "401 unauthorized",
-            "redirect to login", "cookies", "log in", "login"
+            "redirect to login", "not logged in", "log in to", "login", "private"
         )
-        private val NOT_FOUND_SIGNS = listOf("404", "not found", "notfounderror", "does not exist", "private")
+        private val NOT_FOUND_SIGNS = listOf("404", "not found", "notfounderror", "does not exist")
         private val NETWORK_SIGNS = listOf(
             "connectionerror", "connection", "timed out", "timeout", "proxy", "name resolution",
             "ssl", "network is unreachable"

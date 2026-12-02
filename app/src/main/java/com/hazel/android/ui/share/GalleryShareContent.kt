@@ -136,12 +136,13 @@ internal fun GalleryShareContent(
             val log = state.error.log.ifBlank { stringResource(state.error.kind.message) }
             // A profile the site turns away with a saved sign-in is most often too many requests.
             val turnedAway = state.profile && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED
+            val nothing = com.hazel.android.ui.screens.gallery.nothingFoundText(state.error.kind, url)
             NoResultsDialog(
                 message = log,
                 link = url,
-                knownKind = dialogKind(state.error.kind),
-                title = if (turnedAway) stringResource(R.string.profile_turned_away_title) else null,
-                body = if (turnedAway) stringResource(R.string.profile_turned_away_body) else null,
+                knownKind = nothing?.kind ?: dialogKind(state.error.kind),
+                title = nothing?.title ?: if (turnedAway) stringResource(R.string.profile_turned_away_title) else null,
+                body = nothing?.body ?: if (turnedAway) stringResource(R.string.profile_turned_away_body) else null,
                 canFetchCookies = true,
                 canAddCookies = true,
                 canContinue = false,
@@ -239,5 +240,5 @@ private suspend fun readFirstPost(context: Context, url: String): GalleryPost {
         ?: listing.posts.firstOrNull()?.let { link ->
             GalleryPost.group(link, GalleryDlEngine.list(context, link).items).firstOrNull()
         }
-    return post ?: throw GalleryDlException(GalleryDlException.Kind.NOT_FOUND, "no files")
+    return post ?: throw GalleryDlException(GalleryDlException.Kind.NOTHING, "no files")
 }
