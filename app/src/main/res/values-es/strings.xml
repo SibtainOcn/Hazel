@@ -51,6 +51,11 @@
     <string name="profile_ask_hint">Elegir las secciones cada vez</string>
     <string name="search_fetching">Obteniendo</string>
     <string name="gallery_error_not_found">La publicación ya no existe, es privada o está vacía</string>
+    <string name="gallery_error_nothing">No se encontró nada en este enlace</string>
+    <string name="gallery_nothing_title">No se encontró nada</string>
+    <string name="gallery_nothing_body">No se encontró nada. Puede que este contenido requiera iniciar sesión.</string>
+    <string name="gallery_nothing_signed_in_body">No se encontró nada, ni siquiera con tu sesión guardada para este sitio. Si es privado, inicia sesión con una cuenta que pueda verlo y vuelve a intentarlo.</string>
+    <string name="gallery_nothing_causes">También puede estar eliminado o el enlace ser incorrecto, ser un sitio que gallery-dl no puede leer, o un cambio del sitio que requiere actualizar gallery-dl.</string>
     <string name="gallery_error_network">Sin conexión. Revisa la red o el proxy</string>
     <string name="gallery_error_setup">Galería no pudo iniciarse en este dispositivo</string>
     <string name="search_source_images">Imágenes</string>

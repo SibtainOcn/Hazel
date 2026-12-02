@@ -51,6 +51,11 @@
     <string name="profile_ask_hint">Choisir les sections à chaque fois</string>
     <string name="search_fetching">Récupération</string>
     <string name="gallery_error_not_found">Publication supprimée, privée ou vide</string>
+    <string name="gallery_error_nothing">Rien trouvé dans ce lien</string>
+    <string name="gallery_nothing_title">Rien trouvé</string>
+    <string name="gallery_nothing_body">Rien n\'a été trouvé. Ce contenu nécessite peut-être une connexion.</string>
+    <string name="gallery_nothing_signed_in_body">Rien n\'a été trouvé, même avec votre connexion enregistrée pour ce site. S\'il est privé, connectez-vous avec un compte qui peut le voir, puis réessayez.</string>
+    <string name="gallery_nothing_causes">Il peut aussi être supprimé ou le lien erroné, le site peut ne pas être lu par gallery-dl, ou le site a changé et gallery-dl doit être mis à jour.</string>
     <string name="gallery_error_network">Connexion impossible. Vérifiez le réseau ou le proxy</string>
     <string name="gallery_error_setup">Galerie n\'a pas pu démarrer sur cet appareil</string>
     <string name="search_source_images">Images</string>

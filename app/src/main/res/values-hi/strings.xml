@@ -51,6 +51,11 @@
     <string name="profile_ask_hint">हर बार सेक्शन चुनें</string>
     <string name="search_fetching">ला रहे हैं</string>
     <string name="gallery_error_not_found">यह पोस्ट हटाई गई, निजी है या खाली है</string>
+    <string name="gallery_error_nothing">इस लिंक में कुछ नहीं मिला</string>
+    <string name="gallery_nothing_title">कुछ नहीं मिला</string>
+    <string name="gallery_nothing_body">कुछ नहीं मिला। इस सामग्री के लिए शायद साइन इन करना ज़रूरी है।</string>
+    <string name="gallery_nothing_signed_in_body">इस साइट के सहेजे गए साइन-इन के साथ भी कुछ नहीं मिला। अगर यह निजी है, तो ऐसे खाते से साइन इन करें जो इसे देख सकता हो, फिर दोबारा कोशिश करें।</string>
+    <string name="gallery_nothing_causes">यह हटाया गया हो सकता है या लिंक गलत हो, साइट gallery-dl से पढ़ी न जा सके, या साइट बदल गई हो और gallery-dl को अपडेट चाहिए।</string>
     <string name="gallery_error_network">कनेक्ट नहीं हो सका। नेटवर्क या प्रॉक्सी जाँचें</string>
     <string name="gallery_error_setup">इस डिवाइस पर गैलरी शुरू नहीं हो सकी</string>
     <string name="search_source_images">इमेज</string>

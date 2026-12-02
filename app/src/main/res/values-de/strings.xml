@@ -51,6 +51,11 @@
     <string name="profile_ask_hint">Abschnitte jedes Mal wählen</string>
     <string name="search_fetching">Wird abgerufen</string>
     <string name="gallery_error_not_found">Beitrag gelöscht, privat oder leer</string>
+    <string name="gallery_error_nothing">Unter diesem Link wurde nichts gefunden</string>
+    <string name="gallery_nothing_title">Nichts gefunden</string>
+    <string name="gallery_nothing_body">Es wurde nichts gefunden. Für diesen Inhalt musst du dich eventuell anmelden.</string>
+    <string name="gallery_nothing_signed_in_body">Es wurde nichts gefunden, auch nicht mit deiner gespeicherten Anmeldung für diese Seite. Wenn der Inhalt privat ist, melde dich mit einem Konto an, das ihn sehen kann, und versuche es erneut.</string>
+    <string name="gallery_nothing_causes">Er kann auch gelöscht oder der Link falsch sein, die Seite wird von gallery-dl nicht unterstützt, oder die Seite hat sich geändert und gallery-dl braucht ein Update.</string>
     <string name="gallery_error_network">Keine Verbindung. Netzwerk oder Proxy prüfen</string>
     <string name="gallery_error_setup">Galerie konnte auf diesem Gerät nicht starten</string>
     <string name="search_source_images">Bilder</string>
