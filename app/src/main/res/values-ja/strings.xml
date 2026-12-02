@@ -977,6 +977,10 @@
     <string name="backup_delete_title">このバックアップを削除しますか？</string>
     <string name="backup_delete_body">ファイルはフォルダから削除されます。元に戻せません。</string>
     <string name="backup_delete_failed">バックアップを削除できませんでした</string>
+    <string name="backup_delete_all">すべて削除</string>
+    <string name="backup_delete_all_title">すべてのバックアップを削除しますか？</string>
+    <string name="backup_delete_all_body">%1$s にある Hazel のバックアップがすべて削除されます。ほかのファイルは残ります。元に戻せません。</string>
+    <string name="backup_delete_all_failed">一部のバックアップを削除できませんでした</string>
     <string name="backup_restore_failed">バックアップを復元できませんでした</string>
     <string name="backup_newer">このバックアップは Hazel %1$s のものです。復元するにはアプリを更新してください。</string>
     <string name="backup_preview_title">このバックアップを復元しますか？</string>

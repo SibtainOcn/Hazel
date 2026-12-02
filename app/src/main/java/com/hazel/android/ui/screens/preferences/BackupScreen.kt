@@ -90,6 +90,7 @@ fun BackupScreen(onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var actionsFor by remember { mutableStateOf<BackupFile?>(null) }
     var deleting by remember { mutableStateOf<BackupFile?>(null) }
+    var deletingAll by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf<BackupFile?>(null) }
     var pickingCard by rememberSaveable { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -135,7 +136,10 @@ fun BackupScreen(onBack: () -> Unit) {
     SettingsScreen(
         title = stringResource(R.string.backup_title),
         description = stringResource(R.string.backup_description),
-        onBack = onBack
+        onBack = onBack,
+        actions = {
+            if (!saved.isNullOrEmpty()) DeleteShapeButton(R.string.backup_delete_all) { deletingAll = true }
+        }
     ) {
         BackupStatusCard(
             settings = settings,
@@ -366,6 +370,25 @@ fun BackupScreen(onBack: () -> Unit) {
                 }
             },
             onDismiss = { deleting = null }
+        )
+    }
+
+    if (deletingAll) {
+        ConfirmSettingDialog(
+            title = stringResource(R.string.backup_delete_all_title),
+            body = stringResource(
+                R.string.backup_delete_all_body,
+                settings.folderLabel.ifBlank { BackupRepository.DEFAULT_FOLDER_LABEL }
+            ),
+            confirm = stringResource(R.string.backup_delete_all),
+            onConfirm = {
+                deletingAll = false
+                scope.launch {
+                    if (BackupRepository.deleteAll(context) > 0) toast(resources.getString(R.string.backup_delete_all_failed))
+                    refresh++
+                }
+            },
+            onDismiss = { deletingAll = false }
         )
     }
 }

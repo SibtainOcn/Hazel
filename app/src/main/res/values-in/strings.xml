@@ -977,6 +977,10 @@
     <string name="backup_delete_title">Hapus cadangan ini?</string>
     <string name="backup_delete_body">File dihapus dari folder. Tindakan ini tidak bisa dibatalkan.</string>
     <string name="backup_delete_failed">Cadangan tidak bisa dihapus</string>
+    <string name="backup_delete_all">Hapus semua</string>
+    <string name="backup_delete_all_title">Hapus semua cadangan?</string>
+    <string name="backup_delete_all_body">Semua cadangan Hazel di %1$s dihapus. File lain di sana tetap ada. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="backup_delete_all_failed">Beberapa cadangan tidak bisa dihapus</string>
     <string name="backup_restore_failed">Cadangan tidak bisa dipulihkan</string>
     <string name="backup_newer">Cadangan ini dari Hazel %1$s. Perbarui aplikasi untuk memulihkannya.</string>
     <string name="backup_preview_title">Pulihkan cadangan ini?</string>

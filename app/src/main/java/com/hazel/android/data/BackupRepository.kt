@@ -409,6 +409,12 @@ object BackupRepository {
     }
 
     /**
+     * Deletes every backup [list] finds in the backup folder: only Hazel's own backup files,
+     * never anything else there. Returns how many could not be deleted.
+     */
+    suspend fun deleteAll(context: Context): Int = list(context).count { !delete(context, it) }
+
+    /**
      * Deletes the oldest automatic backups past the number kept. Manual ones are never
      * touched, nor is [justMade], and nothing goes when the folder could not be read.
      */

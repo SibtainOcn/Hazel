@@ -76,10 +76,11 @@ internal fun SettingsScreen(
     title: String,
     onBack: () -> Unit,
     description: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        SettingsHeader(title = title, onBack = onBack)
+        SettingsHeader(title = title, onBack = onBack, actions = actions)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -103,7 +104,7 @@ internal fun SettingsScreen(
 
 /** The back button and title of a settings screen, kept in place above what scrolls. */
 @Composable
-internal fun SettingsHeader(title: String, onBack: () -> Unit) {
+internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -121,8 +122,10 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit) {
             title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
         )
+        actions()
     }
 }
 

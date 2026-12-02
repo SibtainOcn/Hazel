@@ -3,6 +3,10 @@ package com.hazel.android.ui.screens.preferences
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.semantics.Role
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -62,10 +66,8 @@ import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.history.CookieAction
 import com.hazel.android.ui.screens.history.FactRow
 import com.hazel.android.ui.screens.history.Group
-import com.hazel.android.ui.screens.history.SplitButton
 import com.hazel.android.ui.screens.history.StackedRow
 import com.hazel.android.ui.screens.history.rowShape
-import com.hazel.android.ui.screens.history.splitShape
 import com.hazel.android.util.FolderUtil
 
 /**
@@ -115,7 +117,7 @@ internal fun BackupFileSheet(
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         backupDate(context, file.madeAt),
                         style = MaterialTheme.typography.titleLarge,
@@ -132,6 +134,8 @@ internal fun BackupFileSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                Spacer(modifier = Modifier.width(12.dp))
+                DeleteShapeButton(R.string.backup_delete, onDelete)
             }
 
             Tiles(file, contents)
@@ -182,13 +186,26 @@ internal fun BackupFileSheet(
                 )
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                SplitButton(R.string.save_location_close, splitShape(start = true), MaterialTheme.colorScheme.surfaceContainerHighest,
-                    MaterialTheme.colorScheme.onSurface, Modifier.weight(1f), onDismiss)
-                SplitButton(R.string.backup_delete, splitShape(start = false), MaterialTheme.colorScheme.errorContainer,
-                    MaterialTheme.colorScheme.onErrorContainer, Modifier.weight(1f), onDelete)
-            }
         }
+    }
+}
+
+/** A dustbin on a shaped tonal fill, for a header's right end. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun DeleteShapeButton(@StringRes label: Int, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(MaterialShapes.Cookie4Sided.toShape())
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .clickable(role = Role.Button, onClickLabel = stringResource(label), onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Filled.Delete, contentDescription = stringResource(label),
+            tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(22.dp)
+        )
     }
 }
 
