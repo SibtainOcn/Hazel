@@ -807,14 +807,14 @@
     <string name="whats_new_glass_title">Un nuevo aspecto de cristal</string>
     <string name="whats_new_glass_desc">Efecto cristal, nuevos estilos y colores de acento.</string>
     <string name="whats_new_highlights_title">En esta actualización</string>
-    <string name="whats_new_player_title">Nuevo: Reproduce descargas en Hazel</string>
-    <string name="whats_new_player_desc">Una hoja de música para audio y un reproductor de vídeo con acciones de archivo.</string>
-    <string name="whats_new_background_title">Nuevo: Sigue sonando en segundo plano</string>
-    <string name="whats_new_background_desc">El reproductor de Inicio sigue con controles en la pantalla de bloqueo.</string>
-    <string name="whats_new_open_with_title">Nuevo: Abre archivos con Hazel</string>
-    <string name="whats_new_open_with_desc">Elige Hazel para cualquier audio o vídeo de tu teléfono.</string>
-    <string name="whats_new_fixes_title">Corregido: Facebook y Pinterest</string>
-    <string name="whats_new_fixes_desc">Los vídeos de Facebook vuelven a descargarse y los de Pinterest se reproducen.</string>
+    <string name="whats_new_trimmer_title">Nuevo: Recortar cualquier archivo</string>
+    <string name="whats_new_trimmer_desc">Recorta cualquier vídeo o audio del móvil, sin conexión.</string>
+    <string name="whats_new_engine_title">Nuevo: Motor propio de Hazel</string>
+    <string name="whats_new_engine_desc">Python, ffmpeg y JS propios para lecturas más rápidas.</string>
+    <string name="whats_new_widgets_title">Nuevo: Preferencias y widgets</string>
+    <string name="whats_new_widgets_desc">Ajustes por categorías y dos widgets de inicio.</string>
+    <string name="whats_new_fixes_title">Corregido: Errores de reproducción claros</string>
+    <string name="whats_new_fixes_desc">Dice por qué y pide iniciar sesión solo si hace falta.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

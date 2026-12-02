@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.3.19] - 2026-12-03
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
 - Home-screen widgets split in two: Paste and Downloads; Trimmer and Converter. New black and white look with full labels.

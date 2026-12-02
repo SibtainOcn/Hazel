@@ -822,14 +822,14 @@
     <string name="whats_new_glass_title">Новый стеклянный вид</string>
     <string name="whats_new_glass_desc">Эффект стекла, новые стили и акцентные цвета.</string>
     <string name="whats_new_highlights_title">В этом обновлении</string>
-    <string name="whats_new_player_title">Новое: загрузки играют в Hazel</string>
-    <string name="whats_new_player_desc">Музыкальная панель для аудио и видеоплеер с действиями над файлом.</string>
-    <string name="whats_new_background_title">Новое: воспроизведение в фоне</string>
-    <string name="whats_new_background_desc">Плеер Главной играет дальше с управлением на экране блокировки.</string>
-    <string name="whats_new_open_with_title">Новое: открывайте файлы в Hazel</string>
-    <string name="whats_new_open_with_desc">Выбирайте Hazel для любого аудио или видео на телефоне.</string>
-    <string name="whats_new_fixes_title">Исправлено: Facebook и Pinterest</string>
-    <string name="whats_new_fixes_desc">Видео Facebook снова скачиваются, а видео Pinterest воспроизводятся.</string>
+    <string name="whats_new_trimmer_title">Новое: обрезка любого файла</string>
+    <string name="whats_new_trimmer_desc">Обрезайте любое видео или аудио на телефоне без сети.</string>
+    <string name="whats_new_engine_title">Новое: собственный движок Hazel</string>
+    <string name="whats_new_engine_desc">Свои Python, ffmpeg и JS для быстрого чтения.</string>
+    <string name="whats_new_widgets_title">Новое: настройки и виджеты</string>
+    <string name="whats_new_widgets_desc">Настройки по разделам и два виджета на главный экран.</string>
+    <string name="whats_new_fixes_title">Исправлено: понятные ошибки</string>
+    <string name="whats_new_fixes_desc">Объясняет причину и просит войти, только когда нужно.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

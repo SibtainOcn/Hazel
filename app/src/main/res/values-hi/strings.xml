@@ -792,14 +792,14 @@
     <string name="whats_new_glass_title">नया ग्लास लुक</string>
     <string name="whats_new_glass_desc">ग्लास इफ़ेक्ट, नए स्टाइल और एक्सेंट रंग।</string>
     <string name="whats_new_highlights_title">इस अपडेट में</string>
-    <string name="whats_new_player_title">नया: डाउनलोड Hazel में चलाएँ</string>
-    <string name="whats_new_player_desc">ऑडियो के लिए म्यूज़िक शीट और फ़ाइल एक्शन वाला वीडियो प्लेयर।</string>
-    <string name="whats_new_background_title">नया: बैकग्राउंड में चलता रहे</string>
-    <string name="whats_new_background_desc">होम का प्लेयर लॉक-स्क्रीन कंट्रोल के साथ चलता रहता है।</string>
-    <string name="whats_new_open_with_title">नया: फ़ाइलें Hazel से खोलें</string>
-    <string name="whats_new_open_with_desc">फ़ोन की किसी भी ऑडियो या वीडियो फ़ाइल के लिए Hazel चुनें।</string>
-    <string name="whats_new_fixes_title">ठीक किया: Facebook और Pinterest</string>
-    <string name="whats_new_fixes_desc">Facebook वीडियो फिर से डाउनलोड होते हैं और Pinterest वीडियो चलते हैं।</string>
+    <string name="whats_new_trimmer_title">नया: किसी भी फ़ाइल का ट्रिमर</string>
+    <string name="whats_new_trimmer_desc">फ़ोन का कोई भी वीडियो या ऑडियो ऑफ़लाइन काटें।</string>
+    <string name="whats_new_engine_title">नया: Hazel का अपना इंजन</string>
+    <string name="whats_new_engine_desc">तेज़ रीडिंग के लिए अपना Python, ffmpeg और JS।</string>
+    <string name="whats_new_widgets_title">नया: प्राथमिकताएँ और विजेट</string>
+    <string name="whats_new_widgets_desc">श्रेणियों में सेटिंग्स और दो होम-स्क्रीन विजेट।</string>
+    <string name="whats_new_fixes_title">ठीक किया: साफ़ प्लेबैक त्रुटियाँ</string>
+    <string name="whats_new_fixes_desc">कारण बताता है और ज़रूरत होने पर ही साइन इन माँगता है।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>

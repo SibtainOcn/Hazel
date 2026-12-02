@@ -777,14 +777,14 @@
     <string name="whats_new_glass_title">新しいガラスの見た目</string>
     <string name="whats_new_glass_desc">ガラス効果、新しいスタイルとアクセントカラー。</string>
     <string name="whats_new_highlights_title">このアップデートの内容</string>
-    <string name="whats_new_player_title">新機能：ダウンロードを Hazel で再生</string>
-    <string name="whats_new_player_desc">音声はミュージックシート、動画はファイル操作付きのプレーヤーで。</string>
-    <string name="whats_new_background_title">新機能：バックグラウンド再生</string>
-    <string name="whats_new_background_desc">ホームのプレーヤーがロック画面の操作付きで再生を続けます。</string>
-    <string name="whats_new_open_with_title">新機能：Hazel でファイルを開く</string>
-    <string name="whats_new_open_with_desc">端末の音声・動画ファイルを Hazel で開けます。</string>
-    <string name="whats_new_fixes_title">修正：Facebook と Pinterest</string>
-    <string name="whats_new_fixes_desc">Facebook の動画が再びダウンロードでき、Pinterest の動画が再生できます。</string>
+    <string name="whats_new_trimmer_title">新機能：どのファイルもトリミング</string>
+    <string name="whats_new_trimmer_desc">端末内の動画や音声をオフラインでカット。</string>
+    <string name="whats_new_engine_title">新機能：Hazel 独自のエンジン</string>
+    <string name="whats_new_engine_desc">独自の Python・ffmpeg・JS で読み込みを高速化。</string>
+    <string name="whats_new_widgets_title">新機能：設定とウィジェット</string>
+    <string name="whats_new_widgets_desc">設定をカテゴリ別に整理し、ホームウィジェットを2つ追加。</string>
+    <string name="whats_new_fixes_title">修正：再生エラーがわかりやすく</string>
+    <string name="whats_new_fixes_desc">理由を表示し、必要なときだけログインを求めます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

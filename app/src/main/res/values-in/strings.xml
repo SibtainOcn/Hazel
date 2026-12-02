@@ -777,14 +777,14 @@
     <string name="whats_new_glass_title">Tampilan kaca baru</string>
     <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_player_title">Baru: Putar unduhan di Hazel</string>
-    <string name="whats_new_player_desc">Lembar musik untuk audio dan pemutar video dengan aksi file.</string>
-    <string name="whats_new_background_title">Baru: Tetap putar di latar belakang</string>
-    <string name="whats_new_background_desc">Pemutar Beranda terus berjalan dengan kontrol layar kunci.</string>
-    <string name="whats_new_open_with_title">Baru: Buka file dengan Hazel</string>
-    <string name="whats_new_open_with_desc">Pilih Hazel untuk file audio atau video apa pun di ponsel.</string>
-    <string name="whats_new_fixes_title">Diperbaiki: Facebook dan Pinterest</string>
-    <string name="whats_new_fixes_desc">Video Facebook bisa diunduh lagi dan video Pinterest bisa diputar.</string>
+    <string name="whats_new_trimmer_title">Baru: Pemangkas untuk file apa pun</string>
+    <string name="whats_new_trimmer_desc">Pangkas video atau audio apa pun di ponsel, offline.</string>
+    <string name="whats_new_engine_title">Baru: Mesin sendiri Hazel</string>
+    <string name="whats_new_engine_desc">Python, ffmpeg, dan JS sendiri untuk baca lebih cepat.</string>
+    <string name="whats_new_widgets_title">Baru: Preferensi dan widget</string>
+    <string name="whats_new_widgets_desc">Setelan per kategori dan dua widget layar utama.</string>
+    <string name="whats_new_fixes_title">Diperbaiki: Galat putar lebih jelas</string>
+    <string name="whats_new_fixes_desc">Memberi alasan dan meminta masuk hanya bila perlu.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

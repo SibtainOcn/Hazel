@@ -777,14 +777,14 @@
     <string name="whats_new_glass_title">全新玻璃效果</string>
     <string name="whats_new_glass_desc">玻璃效果、新样式和强调色。</string>
     <string name="whats_new_highlights_title">本次更新</string>
-    <string name="whats_new_player_title">新功能：在 Hazel 中播放下载</string>
-    <string name="whats_new_player_desc">音频使用音乐面板，视频播放器附带文件操作。</string>
-    <string name="whats_new_background_title">新功能：后台继续播放</string>
-    <string name="whats_new_background_desc">首页播放器继续播放，并提供锁屏控制。</string>
-    <string name="whats_new_open_with_title">新功能：用 Hazel 打开文件</string>
-    <string name="whats_new_open_with_desc">可为手机上的任何音频或视频选择 Hazel。</string>
-    <string name="whats_new_fixes_title">已修复：Facebook 和 Pinterest</string>
-    <string name="whats_new_fixes_desc">Facebook 视频可再次下载，Pinterest 视频可以播放。</string>
+    <string name="whats_new_trimmer_title">新功能：剪辑任意文件</string>
+    <string name="whats_new_trimmer_desc">离线剪辑手机上的任意视频或音频。</string>
+    <string name="whats_new_engine_title">新功能：Hazel 自有引擎</string>
+    <string name="whats_new_engine_desc">自带 Python、ffmpeg 和 JS，读取更快。</string>
+    <string name="whats_new_widgets_title">新功能：偏好设置与小部件</string>
+    <string name="whats_new_widgets_desc">设置按类别分组，新增两个桌面小部件。</string>
+    <string name="whats_new_fixes_title">已修复：播放错误更清楚</string>
+    <string name="whats_new_fixes_desc">说明原因，仅在需要时才要求登录。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>

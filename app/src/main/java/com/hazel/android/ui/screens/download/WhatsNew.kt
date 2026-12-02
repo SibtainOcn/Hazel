@@ -26,10 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -74,7 +74,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "1.2.19"
+    const val RELEASE_ID = "2.3.19"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -232,9 +232,9 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 @Composable
 private fun HighlightsStep() {
     val items = listOf(
-        Highlight(Icons.Outlined.PlayCircle, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_player_title, R.string.whats_new_player_desc),
-        Highlight(Icons.Outlined.Headphones, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_background_title, R.string.whats_new_background_desc),
-        Highlight(Icons.Outlined.Apps, MaterialShapes.Pentagon.toShape(), R.string.whats_new_open_with_title, R.string.whats_new_open_with_desc),
+        Highlight(Icons.Outlined.ContentCut, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_trimmer_title, R.string.whats_new_trimmer_desc),
+        Highlight(Icons.Outlined.Bolt, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_engine_title, R.string.whats_new_engine_desc),
+        Highlight(Icons.Outlined.Widgets, MaterialShapes.Pentagon.toShape(), R.string.whats_new_widgets_title, R.string.whats_new_widgets_desc),
         Highlight(Icons.Outlined.BugReport, MaterialShapes.Sunny.toShape(), R.string.whats_new_fixes_title, R.string.whats_new_fixes_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
