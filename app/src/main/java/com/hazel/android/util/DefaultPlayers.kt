@@ -3,8 +3,10 @@ package com.hazel.android.util
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.drawable.toBitmap
 import com.hazel.android.data.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -46,10 +48,10 @@ object DefaultPlayers {
     fun open(context: Context, fileUri: String, mimeType: String, isVideo: Boolean): Boolean =
         handOff(context, fileUri, mimeType, chosen(isVideo))
 
-    class App(val packageName: String, val label: String)
+    class App(val packageName: String, val label: String, val icon: Bitmap?)
 
-    /** Apps that play this kind of file, by name; Hazel itself left out. Call off the main thread. */
-    fun installed(context: Context, isVideo: Boolean): List<App> {
+    /** Apps that play this kind of file, by name, each with its icon at [iconPx]; Hazel itself left out. Call off the main thread. */
+    fun installed(context: Context, isVideo: Boolean, iconPx: Int): List<App> {
         val pm = context.packageManager
         val probe = Intent(Intent.ACTION_VIEW)
             .setDataAndType(Uri.parse("content://media/external/file/1"), if (isVideo) "video/*" else "audio/*")
@@ -65,9 +67,18 @@ object DefaultPlayers {
             .map { it.activityInfo.packageName to it }
             .filter { (pkg, _) -> pkg != context.packageName }
             .distinctBy { it.first }
-            .map { (pkg, info) -> App(pkg, info.activityInfo.applicationInfo.loadLabel(pm).toString()) }
-            .sortedBy { it.label.lowercase() }
+            .map { (pkg, info) -> pkg to info.activityInfo.applicationInfo.loadLabel(pm).toString() }
+            .sortedBy { it.second.lowercase() }
+            .map { (pkg, label) -> App(pkg, label, iconOf(context, pkg, iconPx)) }
     }
+
+    /** The icon [packageName] shows on the launcher (its enabled alias), else its app icon. Call off the main thread. */
+    fun iconOf(context: Context, packageName: String, px: Int): Bitmap? = runCatching {
+        val pm = context.packageManager
+        val drawable = pm.getLaunchIntentForPackage(packageName)?.let { pm.getActivityIcon(it) }
+            ?: pm.getApplicationIcon(packageName)
+        drawable.toBitmap(px, px)
+    }.getOrNull()
 
     /** The name of [packageName] when it is still installed, else null. */
     fun labelOf(context: Context, packageName: String): String? {
