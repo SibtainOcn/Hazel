@@ -24,6 +24,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -97,7 +101,7 @@ fun RuntimesScreen(onBack: () -> Unit) {
                 if (JsRuntimes.hasDeno(context)) {
                     SettingsSection(
                         title = stringResource(R.string.runtimes_javascript),
-                        rows = listOf(@Composable { JsRuntimeRow() })
+                        rows = listOf(@Composable { JsRuntimeRow(chevron = true) })
                     )
                 }
                 SettingsSection(
@@ -133,7 +137,7 @@ fun RuntimesScreen(onBack: () -> Unit) {
  * only in builds that carry Deno; every other build has QuickJS alone.
  */
 @Composable
-internal fun JsRuntimeRow() {
+internal fun JsRuntimeRow(chevron: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val quickJsOnly = rememberQuickJsOnly()
@@ -142,7 +146,16 @@ internal fun JsRuntimeRow() {
         icon = Icons.Filled.Javascript,
         title = stringResource(R.string.js_runtime_title),
         value = stringResource(if (quickJsOnly) R.string.js_runtime_quickjs else R.string.js_runtime_auto),
-        onClick = { open = true }
+        onClick = { open = true },
+        trailing = if (chevron) {
+            {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForwardIos, null,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        } else null
     )
     if (open) {
         SingleChoiceDialog(
