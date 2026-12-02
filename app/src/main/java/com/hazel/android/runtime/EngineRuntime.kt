@@ -120,6 +120,8 @@ object EngineRuntime {
         env["PYTHONPATH"] = (importPath + p.pythonPath).joinToString(":") { it.absolutePath }
         env["HOME"] = p.base.absolutePath
         env["TMPDIR"] = tempDir.absolutePath
+        env["DENO_DIR"] = File(tempDir, "deno").absolutePath
+        env["DENO_NO_UPDATE_CHECK"] = "1"
     }
 
     /**

@@ -140,6 +140,10 @@ jobs:
           -PhazelCommit=${{ steps.plan.outputs.sha }}
           -PhazelBuildDate=${{ steps.plan.outputs.date }}
 
+      - name: Check the JavaScript runtimes in every APK
+        if: steps.plan.outputs.skip != 'true'
+        run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk/github/release
+
       - name: Collect the APKs
         if: steps.plan.outputs.skip != 'true'
         run: |

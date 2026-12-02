@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Javascript
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -24,6 +23,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.AdvancedSettingsStore
-import com.hazel.android.runtime.JsRuntimes
 import com.hazel.android.runtime.RuntimeInfo
 import com.hazel.android.update.UpdateTokens
 import com.hazel.android.update.UpdateTopBar
@@ -82,24 +84,19 @@ fun RuntimesScreen(onBack: () -> Unit) {
                     title = stringResource(R.string.runtimes_built_in),
                     rows = list.map { runtime ->
                         @Composable {
-                            ValueSettingRow(
-                                icon = runtime.kind.icon(),
-                                title = runtime.kind.title,
-                                value = listOfNotNull(
-                                    runtime.version,
-                                    runtime.size.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
-                                ).joinToString(" · "),
-                                onClick = null
-                            )
+                            if (runtime.kind == RuntimeInfo.Kind.DENO) {
+                                DenoRuntimeRow(runtime)
+                            } else {
+                                ValueSettingRow(
+                                    icon = runtime.kind.icon(),
+                                    title = runtime.kind.title,
+                                    value = runtime.details(context),
+                                    onClick = null
+                                )
+                            }
                         }
                     }
                 )
-                if (JsRuntimes.hasDeno(context)) {
-                    SettingsSection(
-                        title = stringResource(R.string.runtimes_javascript),
-                        rows = listOf(@Composable { JsRuntimeRow() })
-                    )
-                }
                 SettingsSection(
                     title = stringResource(R.string.runtimes_files),
                     rows = listOf(
@@ -129,20 +126,32 @@ fun RuntimesScreen(onBack: () -> Unit) {
 }
 
 /**
- * The JavaScript runtime choice, the same on the Runtimes screen and in Search options. Shown
- * only in builds that carry Deno; every other build has QuickJS alone.
+ * Deno's row, which opens the JavaScript runtime choice; the same on the Runtimes screen and in
+ * Search options. Shown only in builds that carry Deno; every other build has QuickJS alone.
  */
 @Composable
-internal fun JsRuntimeRow() {
+internal fun DenoRuntimeRow(known: RuntimeInfo.Runtime? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val quickJsOnly = rememberQuickJsOnly()
     var open by remember { mutableStateOf(false) }
+    val deno by produceState(known) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) { RuntimeInfo.read(context).firstOrNull { it.kind == RuntimeInfo.Kind.DENO } }
+        }
+    }
     ValueSettingRow(
-        icon = Icons.Filled.Javascript,
-        title = stringResource(R.string.js_runtime_title),
-        value = stringResource(if (quickJsOnly) R.string.js_runtime_quickjs else R.string.js_runtime_auto),
-        onClick = { open = true }
+        icon = RuntimeInfo.Kind.DENO.icon(),
+        title = stringResource(R.string.runtimes_deno_row),
+        value = deno?.details(context) ?: "",
+        onClick = { open = true },
+        trailing = {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForwardIos, null,
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                modifier = Modifier.size(16.dp)
+            )
+        }
     )
     if (open) {
         SingleChoiceDialog(
@@ -170,6 +179,11 @@ private fun rememberQuickJsOnly(): Boolean {
         .collectAsState(initial = AdvancedSettingsStore.current)
     return settings.quickJsOnly
 }
+
+private fun RuntimeInfo.Runtime.details(context: android.content.Context) = listOfNotNull(
+    version,
+    size.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
+).joinToString(" · ")
 
 private fun RuntimeInfo.Kind.icon() = when (this) {
     RuntimeInfo.Kind.PYTHON -> Icons.Filled.Code

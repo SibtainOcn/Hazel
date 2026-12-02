@@ -17,7 +17,7 @@ on:
   pull_request:
     branches: [main, nightly, "feat/**"]
   push:
-    branches: [main]
+    branches: [main, nightly]
   workflow_dispatch:
 
 # A new push replaces the run still going for the same branch, rather than queueing behind
@@ -118,9 +118,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # A pull request reads the cache main wrote and does not write one of its own, so
-          # the caches stay small and one branch cannot poison another.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # A pull request reads the cache main or nightly wrote and does not write one of its
+          # own, so the caches stay small and one branch cannot poison another.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
 
       # The unit tests run on the JVM: no emulator, no device.
       - name: Run unit tests
@@ -186,7 +186,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
 
       - name: Lint for crashes
         run: ./gradlew :app:lintGithubDebug -PcrashLint --stacktrace
@@ -226,7 +226,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
 
       # Release only from main. Anywhere else a debug APK proves the same thing about the
       # code and costs a fraction of the time, since it skips minification and signing.
@@ -265,6 +265,9 @@ jobs:
 
       - name: Assemble
         run: ./gradlew :app:${{ steps.target.outputs.task }} -PSPLIT_ABI=${{ steps.target.outputs.split }} --stacktrace
+
+      - name: Check the JavaScript runtimes in every APK
+        run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk
 
       - name: Report what came out
         if: always()

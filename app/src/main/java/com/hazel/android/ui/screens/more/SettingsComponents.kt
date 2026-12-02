@@ -195,9 +195,10 @@ internal fun ValueSettingRow(
     value: String,
     /** Null: the value is shown only, the row does nothing when tapped. */
     onClick: (() -> Unit)?,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null
 ) {
-    SettingRow(icon = icon, title = title, summary = value, enabled = enabled, onClick = onClick, valueStyle = true)
+    SettingRow(icon = icon, title = title, summary = value, enabled = enabled, onClick = onClick, valueStyle = true, trailing = trailing)
 }
 
 /** A row that does something when tapped, with an optional item at its end. */
