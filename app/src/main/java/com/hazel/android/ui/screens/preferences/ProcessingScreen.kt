@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack

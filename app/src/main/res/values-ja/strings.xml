@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">ホーム</string>
     <string name="nav_history">ダウンロード</string>
-    <string name="nav_more">設定</string>
+    <string name="nav_preferences">設定</string>
     <string name="nav_gallery">ギャラリー</string>
     <string name="gallery_image">画像</string>
     <string name="gallery_video">動画</string>
@@ -281,23 +281,27 @@
     <string name="converter_heading_common">よく使われる3つの形式</string>
     <string name="converter_heading_other">その他の形式</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">設定</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">設定</string>
+    <string name="preferences_app_settings">アプリの設定</string>
+    <string name="preferences_media_settings">メディアの設定</string>
+    <string name="preferences_tag_videos">動画</string>
+    <string name="preferences_tag_audio">音声</string>
     <string name="settings_search">設定を検索</string>
     <string name="settings_search_hint">名前や働きから設定を探せます</string>
     <string name="settings_search_none">%1$s に一致する設定はありません</string>
-    <string name="more_battery_title">バックグラウンドダウンロード</string>
-    <string name="more_battery_body">一部の端末は電池節約のためバックグラウンドのダウンロードを止めます。制限なしで防げます。</string>
-    <string name="more_downloads">ダウンロード</string>
-    <string name="more_appearance">外観</string>
-    <string name="more_language">言語</string>
-    <string name="more_cookies">Cookie</string>
-    <string name="more_link_reading">リンクの読み込み</string>
-    <string name="more_temporary_files">一時ファイル</string>
-    <string name="more_converter">動画から音声へのオフライン変換</string>
-    <string name="more_software_update">ソフトウェアの更新</string>
-    <string name="more_support">Hazel を支援</string>
-    <string name="more_documentation">ドキュメント</string>
+    <string name="preferences_battery_title">バックグラウンドダウンロード</string>
+    <string name="preferences_battery_body">一部の端末は電池節約のためバックグラウンドのダウンロードを止めます。制限なしで防げます。</string>
+    <string name="preferences_downloads">ダウンロード</string>
+    <string name="preferences_appearance">外観</string>
+    <string name="preferences_language">言語</string>
+    <string name="preferences_cookies">Cookie</string>
+    <string name="preferences_link_reading">リンクの読み込み</string>
+    <string name="preferences_temporary_files">一時ファイル</string>
+    <string name="preferences_converter">動画から音声へのオフライン変換</string>
+    <string name="preferences_software_update">ソフトウェアの更新</string>
+    <string name="preferences_support">Hazel を支援</string>
+    <string name="preferences_documentation">ドキュメント</string>
     <string name="docs_title">ドキュメント</string>
     <string name="docs_back">戻る</string>
     <string name="docs_site">公式サイト</string>
@@ -761,7 +765,6 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">ツール</string>
-    <string name="tools_empty">ここにはまだ何もありません。</string>
 
     <string name="direct_share_audio_language_default">ソースのデフォルト</string>
 
@@ -815,7 +818,7 @@
     <string name="options_thumbnail_crop">正方形に切り抜く</string>
     <string name="options_thumbnail_crop_body">カバーは画像の中央から、音楽プレーヤーが表示する形に切り抜かれます。</string>
     <string name="settings_back">戻る</string>
-    <string name="more_processing">合成</string>
+    <string name="preferences_processing">合成</string>
     <string name="processing_title">合成</string>
     <string name="processing_description">すべてのダウンロードの既定値。ダウンロードシートでの変更もここに保存されます。</string>
     <string name="processing_section_general">全般</string>
@@ -842,7 +845,7 @@
     <string name="processing_reset">すべてデフォルトに戻す</string>
     <string name="processing_reset_title">合成の設定をリセットしますか？</string>
     <string name="processing_reset_body">この画面のすべての設定が初期状態に戻ります。</string>
-    <string name="more_advanced">詳細設定</string>
+    <string name="preferences_advanced">詳細設定</string>
     <string name="advanced_title">詳細設定</string>
     <string name="advanced_description">難しいソース向けのエンジン設定。必要なとき以外は変更しないでください。</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -930,7 +933,7 @@
     <string name="advanced_po_token_test_hint">タップして今すぐトークンを作成し、動作するか確認します</string>
     <string name="advanced_po_token_test_ok">動作しています（%1$s 秒で作成）</string>
     <string name="advanced_po_token_test_failed">動作しませんでした: %1$s</string>
-    <string name="more_backup">バックアップ</string>
+    <string name="preferences_backup">バックアップ</string>
     <string name="backup_title">バックアップと復元</string>
     <string name="backup_description">設定、履歴、キュー、Cookie、検索をファイルに保存し、どこでも復元できます。</string>
     <string name="backup_backup">バックアップ</string>
@@ -1066,7 +1069,7 @@
     <string name="save_fallback_body">%1$s に書き込めませんでした。カードが取り外されたか、容量不足か、アクセスが許可されていない可能性があります。代わりに %2$s に保存しました。</string>
     <string name="home_empty_title">動画と音楽を保存</string>
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
-    <string name="more_getting_started">はじめに</string>
+    <string name="preferences_getting_started">はじめに</string>
     <string name="instant_label">Instant 動画</string>
     <string name="instant_gallery_label">Instant ギャラリー</string>
     <string name="share_label_video">Hazel 動画</string>
@@ -1300,7 +1303,9 @@
     <string name="upd_gallerydl_auto_summary">ダウンロードしていない時に新しい版を入れる</string>
     <string name="gallery_group_by_author">投稿者ごとにまとめる</string>
     <string name="gallery_group_by_author_summary">同じ投稿者の単体画像を1つのカルーセルに</string>
-    <string name="more_image_settings">gallery-dl の設定</string>
+    <string name="preferences_gallery_settings">ギャラリーの設定</string>
+    <string name="preferences_tag_images">画像</string>
+    <string name="preferences_tag_posts">投稿</string>
     <string name="guide_share_from_apps">どのアプリからでもリンクを共有</string>
     <string name="guide_share_video">あらゆる動画、リール、音声。画質、カット、SponsorBlock などを選んでダウンロード</string>
     <string name="guide_share_gallery">画像、投稿、ストーリーズ、ハイライト、プロフィール。保存するものを選んでダウンロード</string>

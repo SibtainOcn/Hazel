@@ -112,7 +112,7 @@ internal fun defaultTitle(item: GalleryItem): String = item.title.ifBlank {
 /** The author a file's sheet starts with: the site's, else the site itself. */
 internal fun defaultAuthor(item: GalleryItem): String = item.author.ifBlank { item.site }
 
-/** The gallery folder's location screen, the same one More > Storage locations opens. */
+/** The gallery folder's location screen, the same one Preferences > Downloads opens. */
 @Composable
 internal fun GallerySaveLocation(
     saveDirs: SaveDirs,

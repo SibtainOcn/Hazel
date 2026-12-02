@@ -3829,7 +3829,7 @@ internal fun workDirName(url: String): String {
 }
 
 /**
- * The transfer settings from More > Downloads, read once when a run starts so every link in
+ * The transfer settings from Preferences > Downloads, read once when a run starts so every link in
  * it is fetched the same way, as yt-dlp spells each one. A blank rate is left off.
  */
 internal data class TransferLimits(

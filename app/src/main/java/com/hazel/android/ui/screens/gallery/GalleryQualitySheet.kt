@@ -32,7 +32,7 @@ import com.hazel.android.ui.screens.download.BadgeTone
 import com.hazel.android.ui.screens.download.FormatRowFrame
 import com.hazel.android.ui.screens.download.MetaBadge
 import com.hazel.android.ui.screens.download.SheetConfirmPill
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.theme.sheetBlackColor
 
 /** One choice of the gallery's quality picker, drawn as a format row is. */

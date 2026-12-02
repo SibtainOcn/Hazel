@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.theme.LocalDarkTheme
 import android.annotation.SuppressLint
@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material3.Icon
@@ -134,13 +135,15 @@ private suspend fun fetchText(url: String): String? = kotlinx.coroutines.withCon
 private fun css(color: Color): String =
     "rgba(${(color.red * 255).toInt()},${(color.green * 255).toInt()},${(color.blue * 255).toInt()},${color.alpha})"
 
-/** The list of documentation pages, under More. */
+/** The list of documentation pages, under Preferences. */
 @Composable
 fun DocumentationScreen(
     onBack: () -> Unit,
-    onOpen: (DocPage) -> Unit
+    onOpen: (DocPage) -> Unit,
+    onOpenBatterySettings: () -> Unit
 ) {
     var whatsNewVisible by rememberSaveable { mutableStateOf(false) }
+    var guideOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(horizontal = 20.dp)) {
             DocsHeader(title = stringResource(R.string.docs_title), onBack = onBack)
@@ -152,7 +155,7 @@ fun DocumentationScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            ConnectedRows(DocPage.entries.filter { it != DocPage.GITHUB }.flatMap { page ->
+            ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(R.string.preferences_getting_started, Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.flatMap { page ->
                 val row: @Composable () -> Unit = { DocRow(page.labelRes, page.icon) { onOpen(page) } }
                 if (page != DocPage.CHANGELOG) listOf(row)
                 else listOf(row, { DocRow(R.string.docs_whats_new, Icons.Filled.NewReleases) { whatsNewVisible = true } })
@@ -162,6 +165,9 @@ fun DocumentationScreen(
     }
 
     if (whatsNewVisible) WhatsNewDialog(onDismiss = { whatsNewVisible = false })
+    if (guideOpen) {
+        com.hazel.android.ui.screens.download.GettingStartedDialog(onOpenBatterySettings = onOpenBatterySettings, onDismiss = { guideOpen = false })
+    }
 }
 
 @Composable
@@ -396,7 +402,7 @@ fun DocumentationPageScreen(
     }
 }
 
-/** The header every documentation screen shares, in the style of the other More screens. */
+/** The header every documentation screen shares, in the style of the other Preferences screens. */
 @Composable
 private fun DocsHeader(
     title: String,

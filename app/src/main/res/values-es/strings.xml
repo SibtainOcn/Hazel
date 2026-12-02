@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">Inicio</string>
     <string name="nav_history">Descargas</string>
-    <string name="nav_more">Preferencias</string>
+    <string name="nav_preferences">Preferencias</string>
     <string name="nav_gallery">Galería</string>
     <string name="gallery_image">Imagen</string>
     <string name="gallery_video">Vídeo</string>
@@ -291,23 +291,27 @@
     <string name="converter_heading_common">Los tres que merecen la pena</string>
     <string name="converter_heading_other">Todo lo demás</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">Preferencias</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">Preferencias</string>
+    <string name="preferences_app_settings">Ajustes de la app</string>
+    <string name="preferences_media_settings">Ajustes de medios</string>
+    <string name="preferences_tag_videos">Vídeos</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Buscar ajustes</string>
     <string name="settings_search_hint">Encuentra un ajuste por su nombre o por lo que hace</string>
     <string name="settings_search_none">No hay ajustes para %1$s</string>
-    <string name="more_battery_title">Descargas en segundo plano</string>
-    <string name="more_battery_body">Algunos teléfonos detienen las descargas en segundo plano para ahorrar batería. Sin restricciones se evita.</string>
-    <string name="more_downloads">Descargas</string>
-    <string name="more_appearance">Apariencia</string>
-    <string name="more_language">Idioma</string>
-    <string name="more_cookies">Cookies</string>
-    <string name="more_link_reading">Lectura de enlaces</string>
-    <string name="more_temporary_files">Archivos temporales</string>
-    <string name="more_converter">Convertir vídeo a audio sin conexión</string>
-    <string name="more_software_update">Actualización de software</string>
-    <string name="more_support">Apoyar a Hazel</string>
-    <string name="more_documentation">Documentación</string>
+    <string name="preferences_battery_title">Descargas en segundo plano</string>
+    <string name="preferences_battery_body">Algunos teléfonos detienen las descargas en segundo plano para ahorrar batería. Sin restricciones se evita.</string>
+    <string name="preferences_downloads">Descargas</string>
+    <string name="preferences_appearance">Apariencia</string>
+    <string name="preferences_language">Idioma</string>
+    <string name="preferences_cookies">Cookies</string>
+    <string name="preferences_link_reading">Lectura de enlaces</string>
+    <string name="preferences_temporary_files">Archivos temporales</string>
+    <string name="preferences_converter">Convertir vídeo a audio sin conexión</string>
+    <string name="preferences_software_update">Actualización de software</string>
+    <string name="preferences_support">Apoyar a Hazel</string>
+    <string name="preferences_documentation">Documentación</string>
     <string name="docs_title">Documentación</string>
     <string name="docs_back">Atrás</string>
     <string name="docs_site">Sitio oficial</string>
@@ -793,7 +797,6 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Herramientas</string>
-    <string name="tools_empty">Aquí todavía no hay nada.</string>
 
     <string name="direct_share_audio_language_default">El de la fuente</string>
 
@@ -847,7 +850,7 @@
     <string name="options_thumbnail_crop">Recortar en cuadrado</string>
     <string name="options_thumbnail_crop_body">La portada se recorta del centro de la imagen, con la forma que muestran los reproductores de música.</string>
     <string name="settings_back">Atrás</string>
-    <string name="more_processing">Síntesis</string>
+    <string name="preferences_processing">Síntesis</string>
     <string name="processing_title">Síntesis</string>
     <string name="processing_description">Valores de cada descarga. Los cambios en la hoja de descarga también se guardan aquí.</string>
     <string name="processing_section_general">General</string>
@@ -874,7 +877,7 @@
     <string name="processing_reset">Restablecer todo</string>
     <string name="processing_reset_title">¿Restablecer los ajustes de síntesis?</string>
     <string name="processing_reset_body">Cada ajuste de esta pantalla vuelve a su valor original.</string>
-    <string name="more_advanced">Avanzado</string>
+    <string name="preferences_advanced">Avanzado</string>
     <string name="advanced_title">Avanzado</string>
     <string name="advanced_description">Opciones del motor para fuentes difíciles. No las cambies salvo que una descarga lo necesite.</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -962,7 +965,7 @@
     <string name="advanced_po_token_test_hint">Toca para crear un token ahora y ver si funciona</string>
     <string name="advanced_po_token_test_ok">Funciona, creado en %1$s s</string>
     <string name="advanced_po_token_test_failed">No funcionó: %1$s</string>
-    <string name="more_backup">Copia de seguridad</string>
+    <string name="preferences_backup">Copia de seguridad</string>
     <string name="backup_title">Copia de seguridad y restauración</string>
     <string name="backup_description">Guarda ajustes, historial, cola, cookies y búsquedas en un archivo y restáuralos donde quieras.</string>
     <string name="backup_backup">Hacer copia</string>
@@ -1100,7 +1103,7 @@
     <string name="save_fallback_body">No se pudieron escribir en %1$s. Puede que la tarjeta se haya quitado, esté llena o ya no permita el acceso. Se guardaron en %2$s.</string>
     <string name="home_empty_title">Guarda vídeos y música</string>
     <string name="home_empty_hint">Pega un enlace de YouTube, SoundCloud, Instagram Reels y 1700 sitios más</string>
-    <string name="more_getting_started">Primeros pasos</string>
+    <string name="preferences_getting_started">Primeros pasos</string>
     <string name="instant_label">Instant Vídeo</string>
     <string name="instant_gallery_label">Instant Galería</string>
     <string name="share_label_video">Hazel Vídeo</string>
@@ -1336,7 +1339,9 @@
     <string name="upd_gallerydl_auto_summary">Instalar versiones nuevas cuando no haya descargas</string>
     <string name="gallery_group_by_author">Agrupar por autor</string>
     <string name="gallery_group_by_author_summary">Imágenes sueltas de un autor en un carrusel</string>
-    <string name="more_image_settings">Ajustes de gallery-dl</string>
+    <string name="preferences_gallery_settings">Ajustes de galería</string>
+    <string name="preferences_tag_images">Imágenes</string>
+    <string name="preferences_tag_posts">Publicaciones</string>
     <string name="guide_share_from_apps">Comparte un enlace desde cualquier app</string>
     <string name="guide_share_video">Cualquier video, reel o audio. Elige calidad, recorte, SponsorBlock y más, y descarga</string>
     <string name="guide_share_gallery">Imágenes, publicaciones, historias, destacadas y perfiles. Elige qué guardar y descarga</string>

@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">Главная</string>
     <string name="nav_history">Загрузки</string>
-    <string name="nav_more">Настройки</string>
+    <string name="nav_preferences">Настройки</string>
     <string name="nav_gallery">Галерея</string>
     <string name="gallery_image">Изображение</string>
     <string name="gallery_video">Видео</string>
@@ -296,23 +296,27 @@
     <string name="converter_heading_common">Три основных формата</string>
     <string name="converter_heading_other">Все остальные</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">Настройки</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">Настройки</string>
+    <string name="preferences_app_settings">Настройки приложения</string>
+    <string name="preferences_media_settings">Настройки медиа</string>
+    <string name="preferences_tag_videos">Видео</string>
+    <string name="preferences_tag_audio">Аудио</string>
     <string name="settings_search">Поиск настроек</string>
     <string name="settings_search_hint">Найдите настройку по названию или по тому, что она делает</string>
     <string name="settings_search_none">Нет настроек по запросу %1$s</string>
-    <string name="more_battery_title">Фоновые загрузки</string>
-    <string name="more_battery_body">Некоторые телефоны останавливают фоновые загрузки ради батареи. Режим без ограничений это исключает.</string>
-    <string name="more_downloads">Загрузки</string>
-    <string name="more_appearance">Внешний вид</string>
-    <string name="more_language">Язык</string>
-    <string name="more_cookies">Файлы cookie</string>
-    <string name="more_link_reading">Чтение ссылок</string>
-    <string name="more_temporary_files">Временные файлы</string>
-    <string name="more_converter">Офлайн-конвертер видео в аудио</string>
-    <string name="more_software_update">Обновление ПО</string>
-    <string name="more_support">Поддержать Hazel</string>
-    <string name="more_documentation">Документация</string>
+    <string name="preferences_battery_title">Фоновые загрузки</string>
+    <string name="preferences_battery_body">Некоторые телефоны останавливают фоновые загрузки ради батареи. Режим без ограничений это исключает.</string>
+    <string name="preferences_downloads">Загрузки</string>
+    <string name="preferences_appearance">Внешний вид</string>
+    <string name="preferences_language">Язык</string>
+    <string name="preferences_cookies">Файлы cookie</string>
+    <string name="preferences_link_reading">Чтение ссылок</string>
+    <string name="preferences_temporary_files">Временные файлы</string>
+    <string name="preferences_converter">Офлайн-конвертер видео в аудио</string>
+    <string name="preferences_software_update">Обновление ПО</string>
+    <string name="preferences_support">Поддержать Hazel</string>
+    <string name="preferences_documentation">Документация</string>
     <string name="docs_title">Документация</string>
     <string name="docs_back">Назад</string>
     <string name="docs_site">Официальный сайт</string>
@@ -809,7 +813,6 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Инструменты</string>
-    <string name="tools_empty">Здесь пока ничего нет.</string>
 
     <string name="direct_share_audio_language_default">Как в источнике</string>
 
@@ -862,7 +865,7 @@
     <string name="options_thumbnail_crop">Обрезать до квадрата</string>
     <string name="options_thumbnail_crop_body">Обложка вырезается из центра изображения — в форме, которую показывают музыкальные плееры.</string>
     <string name="settings_back">Назад</string>
-    <string name="more_processing">Синтез</string>
+    <string name="preferences_processing">Синтез</string>
     <string name="processing_title">Синтез</string>
     <string name="processing_description">Настройки для каждой загрузки. Изменения в окне загрузки тоже сохраняются здесь.</string>
     <string name="processing_section_general">Общие</string>
@@ -889,7 +892,7 @@
     <string name="processing_reset">Сбросить всё</string>
     <string name="processing_reset_title">Сбросить настройки синтеза?</string>
     <string name="processing_reset_body">Все настройки на этом экране вернутся к исходным.</string>
-    <string name="more_advanced">Расширенные</string>
+    <string name="preferences_advanced">Расширенные</string>
     <string name="advanced_title">Расширенные</string>
     <string name="advanced_description">Параметры движка для сложных источников. Меняйте, только если это нужно загрузке.</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -977,7 +980,7 @@
     <string name="advanced_po_token_test_hint">Нажмите, чтобы создать токен сейчас и проверить, работает ли он</string>
     <string name="advanced_po_token_test_ok">Работает, создан за %1$s с</string>
     <string name="advanced_po_token_test_failed">Не сработало: %1$s</string>
-    <string name="more_backup">Резервная копия</string>
+    <string name="preferences_backup">Резервная копия</string>
     <string name="backup_title">Резервное копирование и восстановление</string>
     <string name="backup_description">Сохраните настройки, историю, очередь, куки и поиски в файл и восстановите где угодно.</string>
     <string name="backup_backup">Создать копию</string>
@@ -1116,7 +1119,7 @@
     <string name="save_fallback_body">Не удалось записать в %1$s. Возможно, карту извлекли, она заполнена или больше не даёт доступа. Файлы сохранены в %2$s.</string>
     <string name="home_empty_title">Сохраняйте видео и музыку</string>
     <string name="home_empty_hint">Вставьте ссылку с YouTube, SoundCloud, Instagram Reels и ещё 1700 сайтов</string>
-    <string name="more_getting_started">Начало работы</string>
+    <string name="preferences_getting_started">Начало работы</string>
     <string name="instant_label">Instant Видео</string>
     <string name="instant_gallery_label">Instant Галерея</string>
     <string name="share_label_video">Hazel Видео</string>
@@ -1353,7 +1356,9 @@
     <string name="upd_gallerydl_auto_summary">Ставить новые версии, когда нет загрузок</string>
     <string name="gallery_group_by_author">Группировать по автору</string>
     <string name="gallery_group_by_author_summary">Одиночные фото автора в одной карусели</string>
-    <string name="more_image_settings">Настройки gallery-dl</string>
+    <string name="preferences_gallery_settings">Настройки галереи</string>
+    <string name="preferences_tag_images">Изображения</string>
+    <string name="preferences_tag_posts">Посты</string>
     <string name="guide_share_from_apps">Поделитесь ссылкой из любого приложения</string>
     <string name="guide_share_video">Любое видео, рилс или аудио. Выберите качество, обрезку, SponsorBlock и другое, затем скачайте</string>
     <string name="guide_share_gallery">Изображения, публикации, истории, актуальное и профили. Выберите, что сохранить, затем скачайте</string>

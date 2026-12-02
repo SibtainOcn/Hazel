@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -90,12 +90,12 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
     }
 
     SettingsScreen(
-        title = stringResource(R.string.more_image_settings),
+        title = stringResource(R.string.preferences_gallery_settings),
         onBack = onBack,
         description = stringResource(R.string.gallery_settings_description)
     ) {
         SettingsSection(
-            title = stringResource(R.string.more_downloads),
+            title = stringResource(R.string.preferences_downloads),
             rows = listOf(
                 {
                     ValueSettingRow(
@@ -231,7 +231,7 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         onClick = { open = GalleryChoice.RETRIES }
                     )
                 },
-                { ActionSettingRow(icon = Icons.Filled.Cookie, title = stringResource(R.string.more_cookies), onClick = onOpenCookies) },
+                { ActionSettingRow(icon = Icons.Filled.Cookie, title = stringResource(R.string.preferences_cookies), onClick = onOpenCookies) },
                 { ActionSettingRow(icon = Icons.Filled.Lan, title = stringResource(R.string.advanced_proxy), onClick = onOpenProxy) }
             )
         )

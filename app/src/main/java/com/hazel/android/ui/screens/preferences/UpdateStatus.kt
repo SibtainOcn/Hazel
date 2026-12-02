@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.more
+package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween

@@ -1,5 +1,7 @@
 package com.hazel.android.update
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Inventory2
@@ -44,12 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
 import com.hazel.android.gallery.GalleryDlPayload
-import com.hazel.android.ui.screens.more.JoinedTiles
-import com.hazel.android.ui.screens.more.UpdateAction
-import com.hazel.android.ui.screens.more.UpdateActionRow
-import com.hazel.android.ui.screens.more.UpdateStateButtons
-import com.hazel.android.ui.screens.more.UpdateStatusHeader
-import com.hazel.android.ui.screens.more.copyAndTell
+import com.hazel.android.ui.screens.preferences.JoinedTiles
+import com.hazel.android.ui.screens.preferences.UpdateAction
+import com.hazel.android.ui.screens.preferences.UpdateActionRow
+import com.hazel.android.ui.screens.preferences.UpdateStateButtons
+import com.hazel.android.ui.screens.preferences.UpdateStatusHeader
+import com.hazel.android.ui.screens.preferences.copyAndTell
 import com.hazel.android.util.openInAppBrowser
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -109,7 +110,7 @@ fun GalleryDlUpdateScreen(
                     UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
                         openInAppBrowser(context, GalleryDlUpdater.RELEASES_URL)
                     },
-                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy) {
+                    UpdateAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.upd_action_copy) {
                         copyAndTell(context, "gallery-dl $installed (${if (usesBundled) "bundled" else "PyPI"})")
                     },
                     UpdateAction(Icons.Filled.Inventory2, R.string.upd_action_use_builtin, enabled = !usesBundled && !busy) {

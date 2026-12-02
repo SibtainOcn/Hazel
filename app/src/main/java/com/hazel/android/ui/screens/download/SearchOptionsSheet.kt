@@ -58,13 +58,13 @@ import com.hazel.android.gallery.GalleryShow
 import com.hazel.android.ui.components.BetaTag
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ShapeIconButton
-import com.hazel.android.ui.screens.more.ConfirmSettingDialog
-import com.hazel.android.ui.screens.more.SettingsSection
-import com.hazel.android.ui.screens.more.SingleChoiceDialog
-import com.hazel.android.ui.screens.more.SuggestionsConsentDialog
-import com.hazel.android.ui.screens.more.SwitchSettingRow
-import com.hazel.android.ui.screens.more.ValueSettingRow
-import com.hazel.android.ui.screens.more.engineSummary
+import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
+import com.hazel.android.ui.screens.preferences.SettingsSection
+import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
+import com.hazel.android.ui.screens.preferences.SuggestionsConsentDialog
+import com.hazel.android.ui.screens.preferences.SwitchSettingRow
+import com.hazel.android.ui.screens.preferences.ValueSettingRow
+import com.hazel.android.ui.screens.preferences.engineSummary
 import com.hazel.android.ui.theme.sheetBlackColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -193,7 +193,7 @@ fun SearchOptionsSheet(
                 )
             }
 
-            androidx.compose.runtime.CompositionLocalProvider(com.hazel.android.ui.screens.more.LocalShapedSettingIcons provides false) {
+            androidx.compose.runtime.CompositionLocalProvider(com.hazel.android.ui.screens.preferences.LocalShapedSettingIcons provides false) {
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (imagesTab) {
                 SettingsSection(
@@ -281,7 +281,7 @@ fun SearchOptionsSheet(
                             icon = Icons.Filled.Headphones,
                             title = stringResource(R.string.fetch_settings_play_background),
                             checked = current.playInBackground,
-                            onCheckedChange = { on -> com.hazel.android.ui.screens.more.setPlayInBackground(context, scope, on) }
+                            onCheckedChange = { on -> com.hazel.android.ui.screens.preferences.setPlayInBackground(context, scope, on) }
                         )
                     },
                     {
@@ -435,7 +435,7 @@ private fun ClearShape(
     }
 }
 
-/** The profile-link rows, shared by the three dots menu and gallery-dl settings: one setting, two doors. */
+/** The profile-link rows, shared by the three dots menu and Gallery settings: one setting, two doors. */
 @Composable
 internal fun profileRows(ask: Boolean, onOpen: (com.hazel.android.gallery.ProfileSite) -> Unit): List<@Composable () -> Unit> {
     val context = LocalContext.current
