@@ -21,7 +21,7 @@ material3 = "1.5.0"
 newpipeExtractor = "v0.27.1"
 json = "20260814"
 media3 = "1.11.1"
-robolectric = "4.18.1"
+robolectric = "4.17"
 
 
 [libraries]
