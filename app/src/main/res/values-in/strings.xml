@@ -285,6 +285,9 @@
     <string name="preferences_title">Preferensi</string>
     <string name="preferences_app_settings">Setelan aplikasi</string>
     <string name="preferences_ytdlp_settings">Setelan yt-dlp</string>
+    <string name="default_player_audio">Pemutar audio</string>
+    <string name="default_player_video">Pemutar video</string>
+    <string name="default_player_builtin">Hazel (bawaan)</string>
     <string name="settings_search">Cari pengaturan</string>
     <string name="settings_search_hint">Temukan pengaturan dari namanya atau dari fungsinya</string>
     <string name="settings_search_none">Tidak ada pengaturan untuk %1$s</string>

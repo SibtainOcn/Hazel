@@ -342,6 +342,8 @@ object SettingsRepository {
     private val PLAY_QUALITY_KEY = intPreferencesKey("play_quality")
     private val PLAY_AUDIO_KEY = stringPreferencesKey("play_audio_language")
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
+    private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
+    private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
     private val SEARCH_SUGGESTIONS_KEY = booleanPreferencesKey("search_suggestions")
 
     val SEARCH_RESULT_COUNTS = listOf(10, 25, 50)
@@ -531,6 +533,14 @@ object SettingsRepository {
 
     suspend fun setPlayInBackground(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[PLAY_BACKGROUND_KEY] = enabled }
+    }
+
+    /** The app a downloaded file of this kind opens in: a package name, or empty for Hazel's own player. */
+    fun getDefaultPlayer(context: Context, video: Boolean): Flow<String> =
+        context.dataStore.data.map { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY].orEmpty() }
+
+    suspend fun setDefaultPlayer(context: Context, video: Boolean, packageName: String) {
+        context.dataStore.edit { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY] = packageName }
     }
 
     /** Completions from Google while typing a search. Off unless turned on. */

@@ -39,6 +39,15 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Players, so one can be picked for downloaded audio and video. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="audio/*" />
+        </intent>
         <!-- File managers, so a folder can be offered to every one installed. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

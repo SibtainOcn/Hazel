@@ -285,6 +285,9 @@
     <string name="preferences_title">偏好设置</string>
     <string name="preferences_app_settings">应用设置</string>
     <string name="preferences_ytdlp_settings">yt-dlp 设置</string>
+    <string name="default_player_audio">音频播放器</string>
+    <string name="default_player_video">视频播放器</string>
+    <string name="default_player_builtin">Hazel（内置）</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_search_hint">按名称或用途查找设置</string>
     <string name="settings_search_none">没有找到与 %1$s 相关的设置</string>

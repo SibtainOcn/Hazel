@@ -290,6 +290,9 @@
     <string name="preferences_title">प्राथमिकताएँ</string>
     <string name="preferences_app_settings">ऐप सेटिंग्स</string>
     <string name="preferences_ytdlp_settings">yt-dlp सेटिंग्स</string>
+    <string name="default_player_audio">ऑडियो प्लेयर</string>
+    <string name="default_player_video">वीडियो प्लेयर</string>
+    <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
     <string name="settings_search">सेटिंग खोजें</string>
     <string name="settings_search_hint">किसी सेटिंग को उसके नाम या उसके काम से खोजें</string>
     <string name="settings_search_none">%1$s के लिए कोई सेटिंग नहीं मिली</string>

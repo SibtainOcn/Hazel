@@ -295,6 +295,9 @@
     <string name="preferences_title">Préférences</string>
     <string name="preferences_app_settings">Paramètres de l\'app</string>
     <string name="preferences_ytdlp_settings">Paramètres de yt-dlp</string>
+    <string name="default_player_audio">Lecteur audio</string>
+    <string name="default_player_video">Lecteur vidéo</string>
+    <string name="default_player_builtin">Hazel (intégré)</string>
     <string name="settings_search">Rechercher dans les réglages</string>
     <string name="settings_search_hint">Trouvez un réglage par son nom ou par ce qu\'il fait</string>
     <string name="settings_search_none">Aucun réglage trouvé pour %1$s</string>

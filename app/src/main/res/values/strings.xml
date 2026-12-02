@@ -302,6 +302,9 @@
     <string name="preferences_title">Preferences</string>
     <string name="preferences_app_settings">App settings</string>
     <string name="preferences_ytdlp_settings">yt-dlp settings</string>
+    <string name="default_player_audio">Audio player</string>
+    <string name="default_player_video">Video player</string>
+    <string name="default_player_builtin">Hazel (built-in)</string>
     <string name="settings_search">Search settings</string>
     <string name="settings_search_hint">Find a setting by its name or by what it does</string>
     <string name="settings_search_none">No settings found for %1$s</string>
