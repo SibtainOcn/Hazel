@@ -284,6 +284,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">偏好设置</string>
     <string name="preferences_app_settings">应用设置</string>
+    <string name="default_player_audio">音频播放器</string>
+    <string name="default_player_video">视频播放器</string>
+    <string name="default_player_builtin">Hazel（内置）</string>
     <string name="preferences_media_settings">媒体设置</string>
     <string name="preferences_tag_videos">视频</string>
     <string name="preferences_tag_audio">音频</string>

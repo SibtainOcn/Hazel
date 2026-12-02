@@ -299,6 +299,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Настройки</string>
     <string name="preferences_app_settings">Настройки приложения</string>
+    <string name="default_player_audio">Аудиоплеер</string>
+    <string name="default_player_video">Видеоплеер</string>
+    <string name="default_player_builtin">Hazel (встроенный)</string>
     <string name="preferences_media_settings">Настройки медиа</string>
     <string name="preferences_tag_videos">Видео</string>
     <string name="preferences_tag_audio">Аудио</string>

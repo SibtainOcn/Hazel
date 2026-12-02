@@ -284,6 +284,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferensi</string>
     <string name="preferences_app_settings">Setelan aplikasi</string>
+    <string name="default_player_audio">Pemutar audio</string>
+    <string name="default_player_video">Pemutar video</string>
+    <string name="default_player_builtin">Hazel (bawaan)</string>
     <string name="preferences_media_settings">Setelan media</string>
     <string name="preferences_tag_videos">Video</string>
     <string name="preferences_tag_audio">Audio</string>

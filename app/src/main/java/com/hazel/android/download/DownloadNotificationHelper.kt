@@ -106,14 +106,16 @@ object DownloadNotificationHelper {
     }
 
     /**
-     * Opens the finished file in the device's default handler for its type, falling back to
-     * opening the app when no location is known.
+     * Opens the finished file in the player chosen for its kind (Hazel's player decides when
+     * tapped, so an app removed since still falls back), or the app when no location is known.
      */
     private fun openFileIntent(context: Context, fileUri: Uri?, mimeType: String): PendingIntent {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)
 
         val view = Intent(Intent.ACTION_VIEW).apply {
+            setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
             setDataAndType(fileUri, mimeType)
+            putExtra(com.hazel.android.ui.player.PlayerActivity.EXTRA_DOWNLOAD, true)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

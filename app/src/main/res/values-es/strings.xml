@@ -294,6 +294,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferencias</string>
     <string name="preferences_app_settings">Ajustes de la app</string>
+    <string name="default_player_audio">Reproductor de audio</string>
+    <string name="default_player_video">Reproductor de vídeo</string>
+    <string name="default_player_builtin">Hazel (integrado)</string>
     <string name="preferences_media_settings">Ajustes de medios</string>
     <string name="preferences_tag_videos">Vídeos</string>
     <string name="preferences_tag_audio">Audio</string>

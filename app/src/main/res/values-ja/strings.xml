@@ -284,6 +284,9 @@
     <!-- PreferencesScreen -->
     <string name="preferences_title">設定</string>
     <string name="preferences_app_settings">アプリの設定</string>
+    <string name="default_player_audio">音声プレーヤー</string>
+    <string name="default_player_video">動画プレーヤー</string>
+    <string name="default_player_builtin">Hazel（内蔵）</string>
     <string name="preferences_media_settings">メディアの設定</string>
     <string name="preferences_tag_videos">動画</string>
     <string name="preferences_tag_audio">音声</string>
