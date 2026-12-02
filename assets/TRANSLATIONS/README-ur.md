@@ -196,7 +196,7 @@ MD5:        3bcce9e14c616a9087766563875978e6
 **ان کا تہہ دل سے شکریہ:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - F-Droid رپازیٹری کا انتظام
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Hazel کے پیچھے طاقتور ڈاؤن لوڈ انجن
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - Android کے لیے yt-dlp انضمام
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - Android کے لیے Hazel کے اپنے Python، FFmpeg، QuickJS اور Deno رن ٹائمز
 * [gallery-dl](https://github.com/mikf/gallery-dl) - تصاویر اور گیلری ڈاؤن لوڈز
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - تیز فہرستیں، تلاش اور پلے بیک اسٹریمز
 * [Media3 ExoPlayer](https://github.com/androidx/media) - ایپ کے اندر ہموار پلے بیک
@@ -212,3 +212,13 @@ MD5:        3bcce9e14c616a9087766563875978e6
 <p align="center">© 2026 SibtainOcn. GPL-3.0-or-later کے تحت لائسنس یافتہ۔</p>
 
 <h3 align="center">⭐ اگر Hazel نے آپ کے ڈاؤن لوڈز کو آسان بنا دیا ہے، تو رپازیٹری کو سٹار دینا نہ بھولیں! ⭐</h3>
+
+---
+
+## 🪶متبادل
+
+اگر آپ [Seal](https://github.com/JunkFood02/Seal)، [YTDLnis](https://github.com/deniscerri/ytdlnis) یا [Seal Plus](https://github.com/MaheshTechnicals/Sealplus) کے Android متبادل تلاش کر رہے ہیں تو Hazel بھی ایک قابلِ غور انتخاب ہے۔
+
+Hazel ایک مختلف طریقہ اپناتا ہے: ایک جدید **Material 3** انٹرفیس جو **yt-dlp، NewPipe اور gallery-dl کو ایک ہی Android ایپ میں یکجا کرتا ہے**، عام میڈیا ڈاؤن لوڈ اور گیلری مواد جمع کرنے کے لیے ایک مربوط تجربے کے ساتھ۔
+
+ہر پروجیکٹ کا اپنا ڈیزائن فلسفہ اور فیچرز ہیں۔ Hazel کا طریقہ جاننے کے لیے اوپر فیچرز کا جائزہ اور اسکرین شاٹس دیکھیں۔

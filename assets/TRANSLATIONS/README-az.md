@@ -196,7 +196,7 @@ Töhfələrə şadıq! Qaydalar üçün [CONTRIBUTING.md](https://github.com/Sib
 **Böyük təşəkkürlər:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - F-Droid repozitoriyasının idarəsi
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Hazel-in arxasındakı güclü yükləmə mühərriki
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - Android üçün yt-dlp bağlamaları
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - Android üçün Hazel-in öz Python, FFmpeg, QuickJS və Deno mühitləri
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Şəkil və qalereya yükləmələri
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Sürətli siyahılar, axtarış və oxutma axınları
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Tətbiqdaxili rəvan oxutma
@@ -212,3 +212,13 @@ Töhfələrə şadıq! Qaydalar üçün [CONTRIBUTING.md](https://github.com/Sib
 <p align="center">© 2026 SibtainOcn. GPL-3.0-or-later lisenziyası ilə.</p>
 
 <h3 align="center">⭐ Hazel yükləmələrinizi asanlaşdırdısa, repozitoriyaya ulduz verməyi unutmayın! ⭐</h3>
+
+---
+
+## 🪶Alternativlər
+
+Əgər [Seal](https://github.com/JunkFood02/Seal), [YTDLnis](https://github.com/deniscerri/ytdlnis) və ya [Seal Plus](https://github.com/MaheshTechnicals/Sealplus) üçün Android alternativləri axtarırsınızsa, Hazel nəzərdən keçirməyə dəyər başqa bir seçimdir.
+
+Hazel fərqli yanaşma təqdim edir: **yt-dlp, NewPipe və gallery-dl-i tək Android tətbiqində birləşdirən** müasir **Material 3** interfeysi, adi media yükləmələri və qalereya məzmununun toplanması üçün vahid təcrübə ilə.
+
+Hər layihənin öz dizayn fəlsəfəsi və imkanları var. Hazel-in yanaşmasını tanımaq üçün yuxarıdakı imkanlar icmalına və ekran görüntülərinə baxın.

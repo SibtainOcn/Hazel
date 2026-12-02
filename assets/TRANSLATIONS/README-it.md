@@ -196,7 +196,7 @@ I contributi sono benvenuti! Consulta il nostro [CONTRIBUTING.md](https://github
 **Un enorme grazie a:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - Gestione del repository F-Droid
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Il potente motore di download dietro Hazel
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - Integrazione di yt-dlp per Android
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - I runtime Python, FFmpeg, QuickJS e Deno di Hazel per Android
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Download di immagini e gallerie
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Elenchi, ricerca e stream di riproduzione veloci
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Riproduzione fluida nell'app
@@ -212,3 +212,13 @@ I contributi sono benvenuti! Consulta il nostro [CONTRIBUTING.md](https://github
 <p align="center">© 2026 SibtainOcn. Rilasciato sotto licenza GPL-3.0-or-later.</p>
 
 <h3 align="center">⭐ Se Hazel ti ha semplificato i download, non dimenticare di mettere una stella al repository! ⭐</h3>
+
+---
+
+## 🪶Alternative
+
+Se cerchi alternative Android a [Seal](https://github.com/JunkFood02/Seal), [YTDLnis](https://github.com/deniscerri/ytdlnis) o [Seal Plus](https://github.com/MaheshTechnicals/Sealplus), Hazel è un'altra opzione da considerare.
+
+Hazel segue un approccio diverso: un'interfaccia moderna **Material 3** che riunisce **yt-dlp, NewPipe e gallery-dl in un'unica app Android**, con un'esperienza integrata per i download di media tradizionali e la raccolta di contenuti dalle gallerie.
+
+Ogni progetto ha la propria filosofia di design e le proprie funzioni. Guarda la panoramica delle funzioni e gli screenshot qui sopra per scoprire l'approccio di Hazel.

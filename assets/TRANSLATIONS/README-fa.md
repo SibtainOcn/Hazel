@@ -196,7 +196,7 @@ MD5:        3bcce9e14c616a9087766563875978e6
 **با تشکر فراوان از:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - مدیریت مخزن F-Droid
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - موتور دانلود قدرتمند پشت Hazel
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - ادغام yt-dlp برای اندروید
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - بسته‌های اختصاصی Hazel برای محیط‌های اجرای Python، FFmpeg، QuickJS و Deno در اندروید
 * [gallery-dl](https://github.com/mikf/gallery-dl) - دانلود تصاویر و گالری‌ها
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - لیست‌ها، جستجو و استریم‌های پخش سریع
 * [Media3 ExoPlayer](https://github.com/androidx/media) - پخش روان در داخل برنامه
@@ -212,3 +212,13 @@ MD5:        3bcce9e14c616a9087766563875978e6
 <p align="center">© 2026 SibtainOcn. تحت مجوز GPL-3.0-or-later.</p>
 
 <h3 align="center">⭐ اگر Hazel دانلودهای شما را آسان‌تر کرده است، فراموش نکنید که به مخزن یک ستاره بدهید! ⭐</h3>
+
+---
+
+## 🪶جایگزین‌ها
+
+اگر به دنبال جایگزین‌هایی در اندروید برای [Seal](https://github.com/JunkFood02/Seal)، [YTDLnis](https://github.com/deniscerri/ytdlnis) یا [Seal Plus](https://github.com/MaheshTechnicals/Sealplus) هستید، Hazel گزینه دیگری است که ارزش امتحان کردن دارد.
+
+Hazel رویکرد متفاوتی دارد: رابط مدرن **Material 3** که **yt-dlp، NewPipe و gallery-dl را در یک برنامه اندروید گرد هم می‌آورد**، با تجربه‌ای یکپارچه برای دانلود رسانه‌های معمول و جمع‌آوری محتوای گالری.
+
+هر پروژه فلسفه طراحی و مجموعه قابلیت‌های خود را دارد. برای آشنایی با رویکرد Hazel، مرور قابلیت‌ها و تصاویر بالا را ببینید.
