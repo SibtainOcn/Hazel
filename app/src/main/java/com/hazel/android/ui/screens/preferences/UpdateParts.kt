@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -26,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -209,7 +209,7 @@ internal fun CopyGroup(@StringRes title: Int, rows: List<Pair<String, String>>) 
         title,
         rows.map { (label, value) ->
             @Composable {
-                StackedRow(label, value, Icons.Filled.ContentCopy, R.string.sheet_link_copy) { copyAndTell(context, value) }
+                StackedRow(label, value, ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy) { copyAndTell(context, value) }
             }
         }
     )

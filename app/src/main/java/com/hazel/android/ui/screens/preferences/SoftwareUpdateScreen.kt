@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Bolt
@@ -22,6 +21,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -88,7 +89,7 @@ fun SoftwareUpdateScreen(
             UpdateActionRow(
                 listOf(
                     UpdateAction(Icons.AutoMirrored.Filled.List, R.string.upd_action_changelog) { onOpenWhatsNew(hazelVersion) },
-                    UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy_all) {
+                    UpdateAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.upd_action_copy_all) {
                         copyAndTell(context, report())
                     },
                     UpdateAction(Icons.Filled.BugReport, R.string.upd_action_report) {
