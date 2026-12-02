@@ -38,4 +38,4 @@ of the installed Hazel (GitHub build), from `/data/local/tmp/hzlive`. Use it aft
     tools/tests/live/phone/setup.sh clean    # stop and delete everything it put on the phone
 
 Logs are in `/data/local/tmp/hzlive/logs`. YouTube runs once with Deno then QuickJS (Auto in the app), and
-Instant and SponsorBlock again with QuickJS only.
+Instant and SponsorBlock again with QuickJS only. Details: [phone/README.md](phone/README.md).
