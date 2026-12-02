@@ -209,7 +209,9 @@ fun FullscreenPlayer(
     DisposableEffect(activity) {
         onDispose { if (activity != null && before != null) activity.requestedOrientation = before }
     }
+    // Turned only once the video's size is known, so a portrait video never flips through landscape.
     SideEffect {
+        if (ratio <= 0f) return@SideEffect
         val wanted = if (tall) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         if (activity != null && activity.requestedOrientation != wanted) activity.requestedOrientation = wanted
     }

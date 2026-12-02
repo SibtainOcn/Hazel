@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - Queue tabs use the same badge shape for their counts.
 - Opening Hazel with an unknown screen link no longer crashes it.
+- A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.

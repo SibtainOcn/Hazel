@@ -169,7 +169,7 @@ object OfflinePlayback {
  * app left, with the media notification.
  */
 @Composable
-fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit) {
+fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = rememberPlaybackController(
@@ -191,8 +191,8 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit) {
     val onProperties = media.entry?.let { { propertiesOpen = true } }
 
     if (media.isVideo) {
-        // Opens full screen; leaving full screen keeps it playing in a sheet, which closes the player.
-        var fullscreen by remember { mutableStateOf(true) }
+        // A download opens in its sheet; another app's video (startFullscreen) opens full screen.
+        var fullscreen by remember { mutableStateOf(startFullscreen) }
         VideoSheet(media, controller, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
         if (fullscreen) {
             FullscreenPlayer(

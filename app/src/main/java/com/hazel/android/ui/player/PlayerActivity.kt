@@ -56,7 +56,7 @@ class PlayerActivity : ComponentActivity() {
                 glass = glass!!,
                 glassStyle = GlassStyle.fromKey(style!!)
             ) {
-                key(current.uri) { OfflinePlayer(current, onClose = ::close) }
+                key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
             }
         }
     }
