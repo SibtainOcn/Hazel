@@ -52,6 +52,11 @@
     <string name="profile_ask_hint">Escolher as seções toda vez</string>
     <string name="search_fetching">Buscando</string>
     <string name="gallery_error_not_found">Postagem removida, privada ou vazia</string>
+    <string name="gallery_error_nothing">Nada encontrado neste link</string>
+    <string name="gallery_nothing_title">Nada encontrado</string>
+    <string name="gallery_nothing_body">Nada foi encontrado. Este conteúdo pode exigir que você entre na conta.</string>
+    <string name="gallery_nothing_signed_in_body">Nada foi encontrado, mesmo com seu login salvo para este site. Se for privado, entre com uma conta que possa vê-lo e tente de novo.</string>
+    <string name="gallery_nothing_causes">Também pode ter sido excluído ou o link estar errado, ser um site que o gallery-dl não lê, ou uma mudança no site que exige atualizar o gallery-dl.</string>
     <string name="gallery_error_network">Sem conexão. Verifique a rede ou o proxy</string>
     <string name="gallery_error_setup">A Galeria não pôde iniciar neste dispositivo</string>
     <string name="search_source_images">Imagens</string>

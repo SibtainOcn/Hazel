@@ -64,6 +64,11 @@
     <string name="profile_ask_hint">Choose the sections each time</string>
     <string name="search_fetching">Fetching</string>
     <string name="gallery_error_not_found">This post is gone, private or empty</string>
+    <string name="gallery_error_nothing">Nothing found in this link</string>
+    <string name="gallery_nothing_title">Nothing found</string>
+    <string name="gallery_nothing_body">Nothing was found. This content may need you to be signed in.</string>
+    <string name="gallery_nothing_signed_in_body">Nothing was found, even with your saved sign-in for this site. If it\'s private, sign in with an account that can see it, then try again.</string>
+    <string name="gallery_nothing_causes">It may also be deleted or a wrong link, a site gallery-dl can\'t read, or a site change that needs a gallery-dl update.</string>
     <string name="gallery_error_network">Couldn\'t connect. Check the network or proxy</string>
     <string name="gallery_error_setup">Gallery couldn\'t start on this device</string>
     <string name="search_source_images">Images</string>

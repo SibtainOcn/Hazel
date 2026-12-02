@@ -52,6 +52,11 @@
     <string name="profile_ask_hint">Выбирать разделы каждый раз</string>
     <string name="search_fetching">Загрузка</string>
     <string name="gallery_error_not_found">Пост удалён, скрыт или пуст</string>
+    <string name="gallery_error_nothing">По этой ссылке ничего не найдено</string>
+    <string name="gallery_nothing_title">Ничего не найдено</string>
+    <string name="gallery_nothing_body">Ничего не найдено. Возможно, для этого контента нужно войти в аккаунт.</string>
+    <string name="gallery_nothing_signed_in_body">Ничего не найдено даже с сохранённым входом для этого сайта. Если контент закрытый, войдите в аккаунт, которому он доступен, и попробуйте снова.</string>
+    <string name="gallery_nothing_causes">Также он мог быть удалён или ссылка неверна, сайт не читается gallery-dl, или сайт изменился и gallery-dl нужно обновить.</string>
     <string name="gallery_error_network">Нет подключения. Проверьте сеть или прокси</string>
     <string name="gallery_error_setup">Галерея не запустилась на этом устройстве</string>
     <string name="search_source_images">Изображения</string>

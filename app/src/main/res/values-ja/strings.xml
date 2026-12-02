@@ -52,6 +52,11 @@
     <string name="profile_ask_hint">毎回セクションを選ぶ</string>
     <string name="search_fetching">取得中</string>
     <string name="gallery_error_not_found">投稿は削除済み、非公開、または空です</string>
+    <string name="gallery_error_nothing">このリンクには何も見つかりませんでした</string>
+    <string name="gallery_nothing_title">見つかりませんでした</string>
+    <string name="gallery_nothing_body">何も見つかりませんでした。このコンテンツにはサインインが必要な可能性があります。</string>
+    <string name="gallery_nothing_signed_in_body">このサイトに保存済みのサインインでも何も見つかりませんでした。非公開の場合は、閲覧できるアカウントでサインインしてから再度お試しください。</string>
+    <string name="gallery_nothing_causes">削除されたかリンクが誤っている、gallery-dl が読めないサイト、またはサイトの変更で gallery-dl の更新が必要な場合もあります。</string>
     <string name="gallery_error_network">接続できません。ネットワークまたはプロキシを確認してください</string>
     <string name="gallery_error_setup">この端末でギャラリーを開始できませんでした</string>
     <string name="search_source_images">画像</string>

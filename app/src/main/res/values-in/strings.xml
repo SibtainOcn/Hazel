@@ -52,6 +52,11 @@
     <string name="profile_ask_hint">Pilih bagian setiap kali</string>
     <string name="search_fetching">Mengambil</string>
     <string name="gallery_error_not_found">Postingan dihapus, privat, atau kosong</string>
+    <string name="gallery_error_nothing">Tidak ada yang ditemukan di tautan ini</string>
+    <string name="gallery_nothing_title">Tidak ada yang ditemukan</string>
+    <string name="gallery_nothing_body">Tidak ada yang ditemukan. Konten ini mungkin mengharuskan Anda masuk.</string>
+    <string name="gallery_nothing_signed_in_body">Tidak ada yang ditemukan, bahkan dengan info masuk tersimpan untuk situs ini. Jika privat, masuk dengan akun yang dapat melihatnya, lalu coba lagi.</string>
+    <string name="gallery_nothing_causes">Mungkin juga sudah dihapus atau tautannya salah, situs tidak bisa dibaca gallery-dl, atau situs berubah dan gallery-dl perlu diperbarui.</string>
     <string name="gallery_error_network">Tidak dapat terhubung. Periksa jaringan atau proxy</string>
     <string name="gallery_error_setup">Galeri tidak dapat dimulai di perangkat ini</string>
     <string name="search_source_images">Gambar</string>
