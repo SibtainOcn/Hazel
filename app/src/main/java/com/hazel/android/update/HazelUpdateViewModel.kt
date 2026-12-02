@@ -55,13 +55,13 @@ class HazelUpdateViewModel(application: Application) : AndroidViewModel(applicat
 
     private var downloadJob: Job? = null
 
-    val notifyNew: StateFlow<Boolean> = SettingsRepository.getHazelUpdateNotify(application)
+    val notifyNew: StateFlow<Boolean> = UpdateNotice.HAZEL_NEW.flow(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     val autoDownload: StateFlow<Boolean> = SettingsRepository.getHazelUpdateAutoDownload(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun setNotifyNew(enabled: Boolean) {
-        viewModelScope.launch { SettingsRepository.setHazelUpdateNotify(getApplication(), enabled) }
+        viewModelScope.launch { UpdateNotice.HAZEL_NEW.set(getApplication(), enabled) }
     }
 
     val wifiOnly: StateFlow<Boolean> = SettingsRepository.getHazelUpdateWifiOnly(application)

@@ -41,9 +41,9 @@ class GalleryDlUpdateViewModel(application: Application) : AndroidViewModel(appl
 
     val autoDownload = SettingsRepository.getGalleryDlAutoUpdate(application).stateIn(viewModelScope, SharingStarted.Eagerly, true)
     val wifiOnly = SettingsRepository.getGalleryDlWifiOnly(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val notifyAvailable = SettingsRepository.getUpdateNotifyAvailable(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val notifyComplete = SettingsRepository.getUpdateNotifyComplete(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val notifyFailed = SettingsRepository.getUpdateNotifyFailed(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyAvailable = UpdateNotice.ENGINE_NEW.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyComplete = UpdateNotice.ENGINE_INSTALLED.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyFailed = UpdateNotice.ENGINE_FAILED.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private var job: Job? = null
 
@@ -109,9 +109,9 @@ class GalleryDlUpdateViewModel(application: Application) : AndroidViewModel(appl
 
     fun setAutoDownload(on: Boolean) = viewModelScope.launch { SettingsRepository.setGalleryDlAutoUpdate(app, on) }
     fun setWifiOnly(on: Boolean) = viewModelScope.launch { SettingsRepository.setGalleryDlWifiOnly(app, on) }
-    fun setNotifyAvailable(on: Boolean) = viewModelScope.launch { SettingsRepository.setUpdateNotifyAvailable(app, on) }
-    fun setNotifyComplete(on: Boolean) = viewModelScope.launch { SettingsRepository.setUpdateNotifyComplete(app, on) }
-    fun setNotifyFailed(on: Boolean) = viewModelScope.launch { SettingsRepository.setUpdateNotifyFailed(app, on) }
+    fun setNotifyAvailable(on: Boolean) = viewModelScope.launch { UpdateNotice.ENGINE_NEW.set(app, on) }
+    fun setNotifyComplete(on: Boolean) = viewModelScope.launch { UpdateNotice.ENGINE_INSTALLED.set(app, on) }
+    fun setNotifyFailed(on: Boolean) = viewModelScope.launch { UpdateNotice.ENGINE_FAILED.set(app, on) }
 
     private suspend fun refresh() = withContext(Dispatchers.IO) {
         _installed.value = GalleryDlUpdater.installedVersion(app)

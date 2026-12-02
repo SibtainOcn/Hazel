@@ -57,10 +57,10 @@ object EngineUpdateNotifier {
         val app = context.applicationContext
         scope.launch {
             val enabled = when (event) {
-                Event.AVAILABLE -> SettingsRepository.getUpdateNotifyAvailable(app)
-                Event.INSTALLED -> SettingsRepository.getUpdateNotifyComplete(app)
-                Event.FAILED -> SettingsRepository.getUpdateNotifyFailed(app)
-            }.first()
+                Event.AVAILABLE -> UpdateNotice.ENGINE_NEW
+                Event.INSTALLED -> UpdateNotice.ENGINE_INSTALLED
+                Event.FAILED -> UpdateNotice.ENGINE_FAILED
+            }.flow(app).first()
             if (!enabled || alreadyPosted(app, engine, event, version)) return@launch
             runCatching { show(app, engine, event, version) }
         }

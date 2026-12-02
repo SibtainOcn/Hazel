@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.update.UpdateNotice
 import com.hazel.android.util.NotificationSwitches.Kind
 import kotlinx.coroutines.launch
 
@@ -28,10 +29,6 @@ fun NotificationsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val off by remember(context) { SettingsRepository.getNotificationsOff(context) }.collectAsState(initial = emptySet())
-    val hazelUpdates by remember(context) { SettingsRepository.getHazelUpdateNotify(context) }.collectAsState(initial = false)
-    val engineNew by remember(context) { SettingsRepository.getUpdateNotifyAvailable(context) }.collectAsState(initial = false)
-    val engineInstalled by remember(context) { SettingsRepository.getUpdateNotifyComplete(context) }.collectAsState(initial = false)
-    val engineFailed by remember(context) { SettingsRepository.getUpdateNotifyFailed(context) }.collectAsState(initial = false)
 
     fun set(save: suspend () -> Unit) {
         scope.launch { save() }
@@ -48,6 +45,18 @@ fun NotificationsScreen(onBack: () -> Unit) {
         )
     }
 
+    @Composable
+    fun notice(notice: UpdateNotice, icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, summary: Int? = null) {
+        val on by remember(context, notice) { notice.flow(context) }.collectAsState(initial = false)
+        SwitchSettingRow(
+            icon = icon,
+            title = stringResource(title),
+            summary = summary?.let { stringResource(it) },
+            checked = on,
+            onCheckedChange = { checked -> set { notice.set(context, checked) } }
+        )
+    }
+
     SettingsScreen(title = stringResource(R.string.preferences_notifications), onBack = onBack) {
         SettingsSection(stringResource(R.string.notifications_section_downloads), listOf(
             { download(Kind.PROGRESS, Icons.Filled.Downloading, R.string.notifications_progress, R.string.notifications_progress_summary) },
@@ -57,31 +66,10 @@ fun NotificationsScreen(onBack: () -> Unit) {
             { download(Kind.WAITING_WIFI, Icons.Filled.Wifi, R.string.notifications_waiting_wifi) }
         ))
         SettingsSection(stringResource(R.string.notifications_section_updates), listOf(
-            {
-                SwitchSettingRow(
-                    Icons.Filled.SystemUpdate, stringResource(R.string.hazel_update_channel_name), hazelUpdates,
-                    { on -> set { SettingsRepository.setHazelUpdateNotify(context, on) } }
-                )
-            },
-            {
-                SwitchSettingRow(
-                    Icons.Filled.Memory, stringResource(R.string.ytdlp_update_channel_name), engineNew,
-                    { on -> set { SettingsRepository.setUpdateNotifyAvailable(context, on) } },
-                    summary = stringResource(R.string.upd_notify_engines_summary)
-                )
-            },
-            {
-                SwitchSettingRow(
-                    Icons.Filled.CheckCircle, stringResource(R.string.notifications_engine_installed), engineInstalled,
-                    { on -> set { SettingsRepository.setUpdateNotifyComplete(context, on) } }
-                )
-            },
-            {
-                SwitchSettingRow(
-                    Icons.Filled.WarningAmber, stringResource(R.string.notifications_engine_failed), engineFailed,
-                    { on -> set { SettingsRepository.setUpdateNotifyFailed(context, on) } }
-                )
-            }
+            { notice(UpdateNotice.HAZEL_NEW, Icons.Filled.SystemUpdate, R.string.hazel_update_channel_name) },
+            { notice(UpdateNotice.ENGINE_NEW, Icons.Filled.Memory, R.string.ytdlp_update_channel_name, R.string.upd_notify_engines_summary) },
+            { notice(UpdateNotice.ENGINE_INSTALLED, Icons.Filled.CheckCircle, R.string.notifications_engine_installed) },
+            { notice(UpdateNotice.ENGINE_FAILED, Icons.Filled.WarningAmber, R.string.notifications_engine_failed) }
         ))
     }
 }
