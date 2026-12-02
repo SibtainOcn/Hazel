@@ -845,12 +845,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Téléchargements</string>
-    <string name="storage_locations_subtitle">Où les téléchargements sont enregistrés, et les limites qui s\'y appliquent</string>
-    <string name="storage_locations_limits">Limites</string>
     <string name="storage_locations_wifi_only_description">Les téléchargements attendent au lieu d\'utiliser les données mobiles</string>
     <string name="storage_locations_speed_limit_description">À quelle vitesse un téléchargement peut aller</string>
     <string name="storage_locations_no_limit">Aucune limite</string>
-    <string name="storage_locations_internal_note">Enregistré dans le stockage interne, sauf si vous choisissez un autre dossier ou une carte SD.</string>
     <string name="storage_locations_gallery">Galerie</string>
     <string name="gallery_settings_description">Comment les images et publications sont enregistrées et cherchées</string>
     <string name="gallery_settings_save_folder">Dossier d\'enregistrement</string>

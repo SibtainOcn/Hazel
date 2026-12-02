@@ -906,12 +906,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
-    <string name="storage_locations_subtitle">Where downloads are saved, and the limits they run under</string>
-    <string name="storage_locations_limits">Limits</string>
     <string name="storage_locations_wifi_only_description">Downloads wait rather than run on mobile data</string>
     <string name="storage_locations_speed_limit_description">How fast a download is allowed to go</string>
     <string name="storage_locations_no_limit">No limit</string>
-    <string name="storage_locations_internal_note">Saved to internal storage unless you pick another folder or an SD card.</string>
     <string name="storage_locations_gallery">Gallery</string>
     <string name="gallery_settings_description">How images and posts are saved and searched</string>
     <string name="gallery_settings_save_folder">Save folder</string>

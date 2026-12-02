@@ -813,12 +813,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">下载</string>
-    <string name="storage_locations_subtitle">下载保存在哪里，以及它们受哪些限制</string>
-    <string name="storage_locations_limits">限制</string>
     <string name="storage_locations_wifi_only_description">下载会等待，而不使用移动数据</string>
     <string name="storage_locations_speed_limit_description">允许下载达到多快</string>
     <string name="storage_locations_no_limit">不限速</string>
-    <string name="storage_locations_internal_note">除非选择其他文件夹或 SD 卡，下载会保存到内部存储。</string>
     <string name="storage_locations_gallery">图库</string>
     <string name="gallery_settings_description">图片和帖子的保存与搜索方式</string>
     <string name="gallery_settings_save_folder">保存文件夹</string>

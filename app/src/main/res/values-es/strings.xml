@@ -845,12 +845,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Descargas</string>
-    <string name="storage_locations_subtitle">Dónde se guardan las descargas, y los límites con los que funcionan</string>
-    <string name="storage_locations_limits">Límites</string>
     <string name="storage_locations_wifi_only_description">Las descargas esperan en vez de tirar de los datos móviles</string>
     <string name="storage_locations_speed_limit_description">A qué velocidad se le permite ir a una descarga</string>
     <string name="storage_locations_no_limit">Sin límite</string>
-    <string name="storage_locations_internal_note">Se guarda en el almacenamiento interno salvo que elijas otra carpeta o una tarjeta SD.</string>
     <string name="storage_locations_gallery">Galería</string>
     <string name="gallery_settings_description">Cómo se guardan y buscan imágenes y publicaciones</string>
     <string name="gallery_settings_save_folder">Carpeta de guardado</string>

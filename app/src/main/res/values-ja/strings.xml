@@ -813,12 +813,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
-    <string name="storage_locations_subtitle">ダウンロードの保存場所と動作制限</string>
-    <string name="storage_locations_limits">制限</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
-    <string name="storage_locations_internal_note">別のフォルダや SD カードを選ばない限り、内部ストレージに保存されます。</string>
     <string name="storage_locations_gallery">ギャラリー</string>
     <string name="gallery_settings_description">画像と投稿の保存と検索の方法</string>
     <string name="gallery_settings_save_folder">保存先フォルダ</string>
