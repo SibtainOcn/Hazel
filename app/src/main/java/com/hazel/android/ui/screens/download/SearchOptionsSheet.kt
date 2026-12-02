@@ -193,6 +193,7 @@ fun SearchOptionsSheet(
                 )
             }
 
+            androidx.compose.runtime.CompositionLocalProvider(com.hazel.android.ui.screens.more.LocalShapedSettingIcons provides false) {
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (imagesTab) {
                 SettingsSection(
@@ -296,6 +297,7 @@ fun SearchOptionsSheet(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+            }
             }
         }
     }

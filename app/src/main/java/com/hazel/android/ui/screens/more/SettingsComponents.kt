@@ -242,6 +242,8 @@ internal fun SplitSwitchSettingRow(
     }
 }
 
+internal val LocalShapedSettingIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val rowIconShapes = listOf(
     MaterialShapes.Cookie9Sided,
@@ -256,6 +258,15 @@ private val rowIconShapes = listOf(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
+    if (!LocalShapedSettingIcons.current) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            modifier = Modifier.size(20.dp)
+        )
+        return
+    }
     val shape = rowIconShapes[Math.floorMod(icon.name.hashCode(), rowIconShapes.size)].toShape()
     Box(
         modifier = Modifier
