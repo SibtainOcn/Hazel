@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -35,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -52,7 +52,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ripple
@@ -102,7 +101,6 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.SearchSuggestions
 import com.hazel.android.gallery.GalleryRequest
-import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.PickChip
 import com.hazel.android.ui.components.pressCorner
@@ -413,14 +411,14 @@ fun SearchScreen(
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                com.hazel.android.ui.components.SoftIconButton(
+                IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 4.dp)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBackIos,
                         contentDescription = stringResource(R.string.search_back),
-                        // The glyph sits left in its box; nudged so it reads centred in the shape.
+                        // The glyph sits left in its box; nudged so it reads centred.
                         modifier = Modifier.size(20.dp).padding(start = 4.dp)
                     )
                 }
@@ -797,37 +795,66 @@ internal fun RemoveEntryDialog(
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
         },
-        // Copy at the start, Cancel and Remove at the end; wraps rather than squeezing a label.
+        // Remove, Copy and Dismiss as one connected M3 group.
         confirmButton = {
-            ActionsRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                spacing = 4.dp,
-                start = {
-                    TextButton(onClick = {
+                horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = com.hazel.android.ui.theme.accentTint(),
+                    contentColor = com.hazel.android.ui.theme.accentInk()
+                )
+                ConnectedDialogButton(
+                    label = stringResource(R.string.search_remove),
+                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    onClick = onConfirm
+                )
+                ConnectedDialogButton(
+                    label = stringResource(R.string.sheet_link_copy),
+                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                    colors = tonal,
+                    onClick = {
                         copySheetLink(context, entry)
                         // Android 13 and later show their own notice of a copy.
                         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
                             Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
                         }
                         onDismiss()
-                    }) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.sheet_link_copy))
                     }
-                }
-            ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.search_cancel)) }
-                androidx.compose.material3.Button(
-                    onClick = onConfirm,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                ) { Text(stringResource(R.string.search_remove)) }
+                )
+                ConnectedDialogButton(
+                    label = stringResource(R.string.search_dismiss),
+                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                    colors = tonal,
+                    onClick = onDismiss
+                )
             }
         }
     )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RowScope.ConnectedDialogButton(
+    label: String,
+    shapes: androidx.compose.material3.ToggleButtonShapes,
+    colors: androidx.compose.material3.ButtonColors,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.Button(
+        onClick = onClick,
+        shapes = androidx.compose.material3.ButtonShapes(shapes.shape, shapes.pressedShape),
+        colors = colors,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
+        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+    ) {
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /**
