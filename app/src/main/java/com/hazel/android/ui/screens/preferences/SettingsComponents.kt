@@ -256,7 +256,7 @@ private val rowIconShapes = listOf(
     MaterialShapes.Cookie6Sided,
     MaterialShapes.Cookie4Sided,
     MaterialShapes.Sunny,
-    MaterialShapes.Pentagon,
+    MaterialShapes.Cookie4Sided,
     MaterialShapes.Clover4Leaf
 )
 
