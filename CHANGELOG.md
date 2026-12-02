@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
 
 ### Fixed
+- Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
 - On Android 7 to 10 a repeated download no longer replaces the earlier file.
@@ -34,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery retries show as Retrying and are not queued twice by Retry all.
 - A gallery link that finds nothing explains why: sign-in may be needed, or an account that can see it, plus other likely causes.
 ### Changed
+- NewPipe Extractor 0.27.1 (faster YouTube reads, SoundCloud streams, Bandcamp fixes), Material 3 1.5.0 stable, Lifecycle 2.11.1.
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
 - Paused or cancelled downloads no longer leave temporary files in the cache.
 - Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
