@@ -313,7 +313,7 @@ def static_check() -> bool:
         "audio bitrate passed": '"--audio-quality", options.audioQuality' in vm,
         "audio cover rules match": f'"{COVER_SAFE_AUDIO}"' in vm,
         "video remux rules match": f'"{COVER_SAFE_VIDEO}"' in vm,
-        "language fallback matches": '"${format.selector}/$languageFilter/ba"' in vm
+        "language fallback matches": '"${format.selector}/$languageFilter/$NEAREST_AUDIO"' in vm
                                      and '"ba[language^=$it]"' in vm,
         "album tag matches": f'"{ALBUM_TAG}"' in vm,
         "choice is stored": '"instant_audio_only"' in settings,
