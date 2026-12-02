@@ -845,12 +845,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
-    <string name="storage_locations_subtitle">Onde os downloads são salvos, e os limites sob os quais eles rodam</string>
-    <string name="storage_locations_limits">Limites</string>
     <string name="storage_locations_wifi_only_description">Os downloads esperam em vez de usar os dados móveis</string>
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
-    <string name="storage_locations_internal_note">Salvo no armazenamento interno, a menos que você escolha outra pasta ou um cartão SD.</string>
     <string name="storage_locations_gallery">Galeria</string>
     <string name="gallery_settings_description">Como imagens e publicações são salvas e buscadas</string>
     <string name="gallery_settings_save_folder">Pasta de salvamento</string>

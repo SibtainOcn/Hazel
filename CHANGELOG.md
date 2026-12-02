@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A gallery link that finds nothing explains why: sign-in may be needed, or an account that can see it, plus other likely causes.
 ### Changed
 - NewPipe Extractor 0.27.1 (faster YouTube reads, SoundCloud streams, Bandcamp fixes), Material 3 1.5.0 stable, Lifecycle 2.11.1.
+- Speed limit, Parallel fragments and Refresh slow links moved to Media settings, Advanced; Downloads keeps folders and Wi-Fi only.
 - Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
 - Paused or cancelled downloads no longer leave temporary files in the cache.
 - Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.

@@ -96,7 +96,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
     on(media, "processing", R.string.preferences_processing to R.string.processing_description)
     on(prefs, "gallery_settings", R.string.preferences_gallery_settings to R.string.gallery_settings_description)
-    on(prefs, "storage_locations", R.string.preferences_downloads to R.string.storage_locations_subtitle)
+    on(prefs, "storage_locations", R.string.preferences_downloads to null)
     on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
     on(prefs, "tools", R.string.tools_title to null)
     on(R.string.tools_title, "converter", R.string.preferences_converter to null)
@@ -140,6 +140,12 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(R.string.advanced_title, "proxy", R.string.advanced_proxy to R.string.advanced_proxy_hint)
     on(
         R.string.advanced_title, "advanced",
+        R.string.storage_locations_speed_limit to R.string.storage_locations_speed_limit_description,
+        R.string.storage_locations_fragments to R.string.storage_locations_fragments_description,
+        R.string.storage_locations_throttled to R.string.storage_locations_throttled_description
+    )
+    on(
+        R.string.advanced_title, "advanced",
         R.string.advanced_player_clients to null,
         R.string.advanced_auto_po_tokens to R.string.advanced_auto_po_tokens_summary,
         R.string.advanced_po_token_test to R.string.advanced_po_token_test_hint,
@@ -165,10 +171,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(
         R.string.storage_locations_title, "storage_locations",
-        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description,
-        R.string.storage_locations_speed_limit to R.string.storage_locations_speed_limit_description,
-        R.string.storage_locations_fragments to R.string.storage_locations_fragments_description,
-        R.string.storage_locations_throttled to R.string.storage_locations_throttled_description
+        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description
     )
     on(
         R.string.cookies_title, "cookies",

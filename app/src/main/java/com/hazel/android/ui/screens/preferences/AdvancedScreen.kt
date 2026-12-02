@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Language
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -70,6 +73,14 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
     }
 
     val notSet = stringResource(R.string.advanced_not_set)
+    val speedLimit by remember(context) { SettingsRepository.getSpeedLimit(context) }.collectAsState(initial = "")
+    val concurrentFragments by remember(context) { SettingsRepository.getConcurrentFragments(context) }
+        .collectAsState(initial = SettingsRepository.CONCURRENT_FRAGMENTS.last())
+    val throttledRate by remember(context) { SettingsRepository.getThrottledRate(context) }.collectAsState(initial = "")
+    val noLimit = stringResource(R.string.storage_locations_no_limit)
+    val speeds = listOf("" to noLimit) + SettingsRepository.SPEED_LIMITS
+    val rateOff = stringResource(R.string.advanced_sleep_off)
+    val rates = listOf("" to rateOff) + SettingsRepository.THROTTLED_RATES
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<PoTokenGenerator.Status?>(null) }
 
@@ -94,6 +105,41 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
                             if (saved == null) onOpenProxy() else save { it.copy(proxyEnabled = on) }
                         },
                         onOpen = onOpenProxy
+                    )
+                },
+                {
+                    LimitDropdownRow(
+                        icon = Icons.Filled.Speed,
+                        title = stringResource(R.string.storage_locations_speed_limit),
+                        description = stringResource(R.string.storage_locations_speed_limit_description),
+                        choices = speeds,
+                        selected = speedLimit,
+                        selectedLabel = speeds.firstOrNull { it.first == speedLimit }?.second
+                            ?: speedLimit.ifBlank { noLimit },
+                        onSelect = { scope.launch { SettingsRepository.setSpeedLimit(context, it) } }
+                    )
+                },
+                {
+                    LimitDropdownRow(
+                        icon = Icons.Filled.Layers,
+                        title = stringResource(R.string.storage_locations_fragments),
+                        description = stringResource(R.string.storage_locations_fragments_description),
+                        choices = SettingsRepository.CONCURRENT_FRAGMENTS.map { it to it.toString() },
+                        selected = concurrentFragments,
+                        selectedLabel = concurrentFragments.toString(),
+                        onSelect = { scope.launch { SettingsRepository.setConcurrentFragments(context, it) } }
+                    )
+                },
+                {
+                    LimitDropdownRow(
+                        icon = Icons.Filled.Autorenew,
+                        title = stringResource(R.string.storage_locations_throttled),
+                        description = stringResource(R.string.storage_locations_throttled_description),
+                        choices = rates,
+                        selected = throttledRate,
+                        selectedLabel = rates.firstOrNull { it.first == throttledRate }?.second
+                            ?: throttledRate.ifBlank { rateOff },
+                        onSelect = { scope.launch { SettingsRepository.setThrottledRate(context, it) } }
                     )
                 }
             )

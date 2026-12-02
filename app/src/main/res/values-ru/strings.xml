@@ -861,12 +861,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Загрузки</string>
-    <string name="storage_locations_subtitle">Где сохраняются загрузки и действующие ограничения</string>
-    <string name="storage_locations_limits">Ограничения</string>
     <string name="storage_locations_wifi_only_description">Загрузки приостанавливаются, чтобы не расходовать мобильные данные</string>
     <string name="storage_locations_speed_limit_description">Максимально допустимая скорость загрузки</string>
     <string name="storage_locations_no_limit">Без лимита</string>
-    <string name="storage_locations_internal_note">Загрузки сохраняются во внутреннюю память, если не выбрана другая папка или SD-карта.</string>
     <string name="storage_locations_gallery">Галерея</string>
     <string name="gallery_settings_description">Как сохраняются и ищутся изображения и публикации</string>
     <string name="gallery_settings_save_folder">Папка сохранения</string>

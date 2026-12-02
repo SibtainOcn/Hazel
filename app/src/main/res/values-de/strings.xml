@@ -829,12 +829,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
-    <string name="storage_locations_subtitle">Wo Downloads gespeichert werden, und unter welchen Grenzen sie laufen</string>
-    <string name="storage_locations_limits">Grenzen</string>
     <string name="storage_locations_wifi_only_description">Downloads warten, statt über mobile Daten zu laufen</string>
     <string name="storage_locations_speed_limit_description">Wie schnell ein Download laufen darf</string>
     <string name="storage_locations_no_limit">Unbegrenzt</string>
-    <string name="storage_locations_internal_note">Gespeichert im internen Speicher, außer du wählst einen anderen Ordner oder eine SD-Karte.</string>
     <string name="storage_locations_gallery">Galerie</string>
     <string name="gallery_settings_description">Wie Bilder und Beiträge gespeichert und gesucht werden</string>
     <string name="gallery_settings_save_folder">Speicherordner</string>

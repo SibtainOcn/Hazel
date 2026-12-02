@@ -813,12 +813,9 @@
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Unduhan</string>
-    <string name="storage_locations_subtitle">Tempat unduhan disimpan, dan batas operasionalnya</string>
-    <string name="storage_locations_limits">Batas</string>
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
-    <string name="storage_locations_internal_note">Disimpan di penyimpanan internal kecuali kamu memilih folder lain atau kartu SD.</string>
     <string name="storage_locations_gallery">Galeri</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
