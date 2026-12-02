@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Processing Reset also resets Instant save as, and keeps the file name template and chapter split saved from the download sheet.
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - Gallery downloads follow Wi-Fi only: they wait off Wi-Fi and start again by themselves once it is back.
+- Trimmed files (Trimmer and Trim after download) show their real length in every player and gallery, keep their cover, and cut losslessly from the nearest keyframe; video is encoded again at visually lossless quality only when that keyframe is far back.
+- Trimmed files keep the original name; a repeat is numbered instead of tagged "trim".
 - A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
 - On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - Queue tabs use the same badge shape for their counts.
