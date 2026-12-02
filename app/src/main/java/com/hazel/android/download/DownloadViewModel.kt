@@ -134,7 +134,7 @@ data class DownloadState(
      */
     val processingSteps: List<ProcessingStep> = emptyList(),
     val processingStep: Int = 0,
-    /** When the stage after the transfer that is running now began; 0 while bytes still arrive. */
+    /** When work on the file began after the transfer; 0 while bytes still arrive. */
     val stageStartedAt: Long = 0L,
     val fileName: String = "",
     val savedPath: String = "",
@@ -3084,7 +3084,7 @@ class DownloadViewModel : ViewModel() {
                     status = status,
                     isProcessing = processing,
                     processingStep = step,
-                    stageStartedAt = stageStart(current, processing, step, now)
+                    stageStartedAt = stageStart(current, processing, now)
                 ) }
             }
 
@@ -3121,8 +3121,9 @@ class DownloadViewModel : ViewModel() {
             isProcessing = true,
             unmeasured = false,
             eta = "",
-            processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep
-        ).let { it.copy(stageStartedAt = stageStart(s, true, it.processingStep, System.currentTimeMillis())) } }
+            processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep,
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+        ) }
         DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
     }
 
@@ -3135,11 +3136,11 @@ class DownloadViewModel : ViewModel() {
         )
     }
 
-    /** A stage's clock starts when it begins and is kept while it runs; outside one it is 0. */
-    private fun stageStart(before: DownloadState, processing: Boolean, step: Int, now: Long): Long = when {
+    /** The clock starts when work on the file begins and runs on through every stage to the save. */
+    private fun stageStart(before: DownloadState, processing: Boolean, now: Long): Long = when {
         !processing -> 0L
-        !before.isProcessing || step != before.processingStep || before.stageStartedAt == 0L -> now
-        else -> before.stageStartedAt
+        before.stageStartedAt > 0L -> before.stageStartedAt
+        else -> now
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
@@ -3194,8 +3195,9 @@ class DownloadViewModel : ViewModel() {
             isProcessing = true,
             eta = "",
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
-                .takeIf { it >= 0 } ?: s.processingStep
-        ).let { it.copy(stageStartedAt = stageStart(s, true, it.processingStep, System.currentTimeMillis())) } }
+                .takeIf { it >= 0 } ?: s.processingStep,
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+        ) }
         DownloadNotificationHelper.showProgress(
             context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
         )
