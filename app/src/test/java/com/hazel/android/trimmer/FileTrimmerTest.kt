@@ -12,10 +12,10 @@ class FileTrimmerTest {
         val streams = LocalTrim.parseStreams("  Stream #0:0(und): Video: h264\n  Stream #0:1(und): Audio: aac")
         val command = FileTrimmer.exportCommand(LocalTrim.trimCommand("ffmpeg", "in.mp4", "out.mp4", streams, 5.0, 12.5))
         assertEquals(listOf("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats"), command.take(8))
-        assertEquals(listOf("-ss", "5.000", "-t", "7.500", "-i", "in.mp4"), command.subList(8, 14))
+        assertEquals(listOf("-ss", "0.000", "-i", "in.mp4", "-ss", "5.000", "-t", "7.500"), command.subList(8, 16))
         assertEquals("out.mp4", command.last())
-        val audio = FileTrimmer.exportCommand(LocalTrim.trimCommand("ffmpeg", "in.flac", "out.flac", streams.drop(1), 5.0, 12.5), audioOnly = true)
-        assertEquals(listOf("-i", "in.flac", "-ss", "5.000", "-t", "7.500", "-map", "0:1"), audio.subList(8, 16))
+        val audio = FileTrimmer.exportCommand(LocalTrim.trimCommand("ffmpeg", "in.flac", "out.flac", streams.drop(1), 5.0, 12.5))
+        assertEquals(listOf("-c:a", "flac", "out.flac"), audio.takeLast(3))
     }
 
     @Test
@@ -24,8 +24,8 @@ class FileTrimmerTest {
         assertEquals(3.5, FileTrimmer.progressSeconds("out_time_ms=3500000")!!, 1e-9)
         assertNull(FileTrimmer.progressSeconds("out_time=00:00:03.500000"))
         assertNull(FileTrimmer.progressSeconds("progress=continue"))
-        assertEquals("my clip (trim).mp4", FileTrimmer.outputName("my clip.mp4", "mp4"))
-        assertEquals("a_b (trim).m4a", FileTrimmer.outputName("a/b.m4a", "m4a"))
+        assertEquals("my clip.mp4", FileTrimmer.outputName("my clip.mp4", "mp4"))
+        assertEquals("a_b.m4a", FileTrimmer.outputName("a/b.m4a", "m4a"))
     }
 
     @Test

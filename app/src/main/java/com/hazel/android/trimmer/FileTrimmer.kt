@@ -74,7 +74,7 @@ object FileTrimmer {
     }
 
     sealed interface Result {
-        class Saved(val fileName: String, val savedPath: String, val uri: Uri?, val isVideo: Boolean, val sizeBytes: Long) : Result
+        class Saved(val fileName: String, val savedPath: String, val uri: Uri?, val isVideo: Boolean, val sizeBytes: Long, val seconds: Double) : Result
         class Failed(val message: String) : Result
         data object Stopped : Result
     }
@@ -175,17 +175,39 @@ object FileTrimmer {
             val ffmpeg = File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
             if (!ffmpeg.exists()) return@withContext Result.Failed("ffmpeg is missing")
             val env = context.applicationInfo.nativeLibraryDir
-            val kept = (end - start).coerceAtLeast(0.1)
             val base = edited.title.trim().takeIf { it.isNotBlank() && it != prepared.details.title } ?: prepared.name
             val output = File(out, outputName(base, prepared.extension))
-            val command = exportCommand(
-                LocalTrim.trimCommand(ffmpeg.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams, start, end),
-                audioOnly = !prepared.hasVideo,
-                metadata = metadataArgs(prepared.tags, edited, prepared.extension)
-            )
-            // Copied audio cut after reading reports time from the source's start.
-            val shift = if (!prepared.hasVideo && !prepared.extension.equals("flac", true)) start else 0.0
-            val failure = run(command, env) { done -> onProgress(((done - shift) / kept).coerceIn(0.0, 1.0).toFloat()) }
+            val cutFile = File(prepared.work, "cut.${prepared.extension}")
+            val covered = LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+            val first = if (covered != null) cutFile else output
+            val metadata = metadataArgs(prepared.tags, edited, prepared.extension)
+            val keyframe = LocalTrim.videoIndex(prepared.streams)
+                ?.let { LocalTrim.keyframeBefore(ffmpeg, env, prepared.input, it, start) }
+            val cut = LocalTrim.planCut(start, keyframe, prepared.extension)
+            fun attempt(from: Double, encode: Boolean): String? {
+                val kept = (end - from).coerceAtLeast(0.1)
+                // A fully encoded FLAC reports output time from zero; anything copied counts the output-side seek too.
+                val shift = if (prepared.extension.equals("flac", true)) 0.0 else LocalTrim.outputSeek(from)
+                val command = exportCommand(
+                    LocalTrim.trimCommand(ffmpeg.absolutePath, prepared.input.absolutePath, first.absolutePath, prepared.streams, from, end, encode),
+                    metadata
+                )
+                return run(command, env) { done -> onProgress(((done - shift) / kept).coerceIn(0.0, 1.0).toFloat()) }
+            }
+            var from = cut.start
+            var failure = attempt(from, cut.encodeVideo)
+            if (failure != null && !stopped && cut.encodeVideo) {
+                // No H.264 encoder on this build: a lossless cut from the keyframe instead.
+                runCatching { first.delete() }
+                from = keyframe ?: start
+                failure = attempt(from, false)
+            }
+            if (covered != null && failure == null && !stopped && run(covered, env) {} != null && !stopped) {
+                // A container that cannot take the cover back keeps the cut without it.
+                runCatching { output.delete() }
+                if (!cutFile.renameTo(output)) failure = "save"
+            }
+            runCatching { cutFile.delete() }
             when {
                 stopped -> return@withContext Result.Stopped
                 failure != null -> return@withContext Result.Failed(failure)
@@ -193,9 +215,9 @@ object FileTrimmer {
             }
             onProgress(1f)
             val size = output.length()
-            val name = output.name
-            publish(context, out, prepared.hasVideo)?.let { (path, saved) -> Result.Saved(name, path, saved, prepared.hasVideo, size) }
-                ?: Result.Failed("save")
+            publish(context, out, prepared.hasVideo)?.let { (path, saved) ->
+                Result.Saved(savedName(context, saved) ?: output.name, path, saved, prepared.hasVideo, size, end - from)
+            } ?: Result.Failed("save")
         } finally {
             process = null
             exporting = false
@@ -206,25 +228,16 @@ object FileTrimmer {
 
     /**
      * `ffmpeg -progress` on stdout for a real percentage; stats off so only it and errors come
-     * out. Audio alone is cut after reading, not by seeking the input: FLAC and WMA ignore an
-     * input seek under stream copy, and every audio frame can start a file, so the cut is exact.
-     * [metadata] goes last, over the tags copied from the source.
+     * out. [metadata] goes last, over the tags copied from the source.
      */
-    internal fun exportCommand(trim: List<String>, audioOnly: Boolean = false, metadata: List<String> = emptyList()): List<String> {
+    internal fun exportCommand(trim: List<String>, metadata: List<String> = emptyList()): List<String> {
         val head = trim.take(5) + listOf("-progress", "pipe:1", "-nostats")
         // FLAC frames carry their sample position, so a copied range keeps the old start and
         // length; FLAC is lossless, so its audio is encoded again instead, losing nothing.
-        val rest = trim.drop(5).let { args ->
+        return head + trim.drop(5).let { args ->
             val extra = metadata + if (args.last().endsWith(".flac", ignoreCase = true)) listOf("-c:a", "flac") else emptyList()
             args.dropLast(1) + extra + args.last()
         }
-        if (!audioOnly) return head + rest
-        val seek = rest.indexOf("-ss")
-        val input = rest.indexOf("-i")
-        if (seek < 0 || input < seek) return head + rest
-        val range = rest.subList(seek, input)
-        val afterInput = rest.subList(input, input + 2)
-        return head + rest.subList(0, seek) + afterInput + range + rest.subList(input + 2, rest.size)
     }
 
     /**
@@ -300,7 +313,7 @@ object FileTrimmer {
         val bare = if (sourceName.endsWith(".$extension", ignoreCase = true)) sourceName.dropLast(extension.length + 1) else sourceName
         val base = bare.ifBlank { "media" }
             .replace(Regex("""[\\/:*?"<>|\n\r\t]"""), "_").take(120)
-        return "$base (trim).$extension"
+        return "$base.$extension"
     }
 
     private fun listing(ffmpeg: File, env: String, input: File): String? = try {
@@ -379,6 +392,15 @@ object FileTrimmer {
         val code = runCatching { started.waitFor() }.getOrDefault(-1)
         return if (code == 0 || stopped) null
         else tail.joinToString("\n").replace(PATH_PREFIX, "").ifBlank { "ffmpeg exited with $code" }
+    }
+
+    /** The name the saved file got: a repeat of an existing name is numbered by the system. */
+    private fun savedName(context: Context, uri: Uri?): String? = uri?.let {
+        runCatching {
+            context.contentResolver.query(it, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0)?.takeIf { name -> name.isNotBlank() } else null
+            }
+        }.getOrNull()
     }
 
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")

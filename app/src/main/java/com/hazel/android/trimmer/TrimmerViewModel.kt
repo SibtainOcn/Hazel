@@ -75,7 +75,7 @@ class TrimmerViewModel : ViewModel() {
                         title = details.title.trim().ifBlank { result.fileName.substringBeforeLast('.') },
                         author = details.artist.trim(),
                         thumbnail = null,
-                        durationSeconds = (end - start).roundToInt().coerceAtLeast(1),
+                        durationSeconds = result.seconds.roundToInt().coerceAtLeast(1),
                         fileName = result.fileName,
                         fileUri = result.uri?.toString().orEmpty(),
                         savedPath = result.savedPath,

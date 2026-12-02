@@ -35,19 +35,40 @@ class LocalTrimTest {
 
 
     @Test
-    fun `a copy trim maps the cover last and flags it again`() {
+    fun `a trim seeks on the output side and adds the cover back in a second pass`() {
         val streams = LocalTrim.parseStreams(
             "Stream #0:0: Video: h264\nStream #0:1: Video: mjpeg (attached pic)\nStream #0:2: Audio: aac\n"
         )
-        val cmd = LocalTrim.trimCommand("ffmpeg", "in.mp4", "out.mp4", streams, 7.0, 17.0)
         assertEquals(
             listOf(
-                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "7.000", "-t", "10.000", "-i", "in.mp4",
-                "-map", "0:0", "-map", "0:2", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "2.000", "-i", "in.mp4",
+                "-ss", "5.000", "-t", "10.000", "-map", "0:0", "-map", "0:2",
+                "-map_metadata", "0", "-map_chapters", "0", "-c", "copy", "cut.mp4"
+            ),
+            LocalTrim.trimCommand("ffmpeg", "in.mp4", "cut.mp4", streams, 7.0, 17.0)
+        )
+        val encoded = LocalTrim.trimCommand("ffmpeg", "in.mp4", "cut.mp4", streams, 7.0, 17.0, encodeVideo = true)
+        assertEquals(listOf("-c:v:0", "libx264", "-preset", "veryfast", "-crf", "17", "cut.mp4"), encoded.takeLast(7))
+        assertEquals(
+            listOf(
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", "cut.mp4", "-i", "in.mp4",
+                "-map", "0", "-map", "-0:d", "-map", "1:1", "-map_metadata", "0", "-map_chapters", "0",
                 "-c", "copy", "-disposition:v:1", "attached_pic", "out.mp4"
             ),
-            cmd
+            LocalTrim.coverCommand("ffmpeg", "cut.mp4", "in.mp4", "out.mp4", streams)
         )
+        assertEquals(null, LocalTrim.coverCommand("ffmpeg", "cut.mp4", "in.mp4", "out.mp4", streams.filterNot { it.cover }))
+    }
+
+    @Test
+    fun `a cut copies from a near keyframe and encodes video only when the keyframe is far back`() {
+        LocalTrim.planCut(159.0, 157.5, "mp4").let { assertEquals(157.5, it.start, 0.0); assertEquals(false, it.encodeVideo) }
+        LocalTrim.planCut(159.0, 0.0, "mp4").let { assertEquals(159.0, it.start, 0.0); assertEquals(true, it.encodeVideo) }
+        LocalTrim.planCut(159.0, 0.0, "webm").let { assertEquals(159.0, it.start, 0.0); assertEquals(true, it.encodeVideo) }
+        LocalTrim.planCut(159.0, 0.0, "ogv").let { assertEquals(0.0, it.start, 0.0); assertEquals(false, it.encodeVideo) }
+        LocalTrim.planCut(159.0, null, "mp4").let { assertEquals(159.0, it.start, 0.0); assertEquals(false, it.encodeVideo) }
+        assertEquals(5.0, LocalTrim.outputSeek(159.0), 0.0)
+        assertEquals(3.0, LocalTrim.outputSeek(3.0), 0.0)
     }
 
 
