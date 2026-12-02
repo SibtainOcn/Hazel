@@ -397,6 +397,8 @@ dependencies {
     implementation(libs.hazel.python)
     implementation(libs.hazel.ffmpeg)
     implementation(libs.hazel.quickjs)
+    // Deno has 64-bit builds only, so 32-bit APKs get none of its files; F-Droid builds never pull it.
+    "githubImplementation"(libs.hazel.deno)
 
     // Networking (URL validation + yt-dlp release metadata)
     implementation(libs.okhttp)

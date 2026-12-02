@@ -11,6 +11,7 @@ datastorePreferences = "1.3.0"
 hazelPython = "3.14.10-1"
 hazelFfmpeg = "9.1-1"
 hazelQuickjs = "2026.06.04-1"
+hazelDeno = "2.9.8-1"
 okhttp = "5.5.1"
 coroutines = "1.11.0"
 browser = "1.10.0"
@@ -43,6 +44,7 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 hazel-python = { group = "io.github.sibtainocn", name = "hazel-python", version.ref = "hazelPython" }
 hazel-ffmpeg = { group = "io.github.sibtainocn", name = "hazel-ffmpeg", version.ref = "hazelFfmpeg" }
 hazel-quickjs = { group = "io.github.sibtainocn", name = "hazel-quickjs", version.ref = "hazelQuickjs" }
+hazel-deno = { group = "io.github.sibtainocn", name = "hazel-deno", version.ref = "hazelDeno" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 newpipe-extractor = { group = "com.github.teamnewpipe", name = "newpipeextractor", version.ref = "newpipeExtractor" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

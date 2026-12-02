@@ -266,6 +266,9 @@ jobs:
       - name: Assemble
         run: ./gradlew :app:${{ steps.target.outputs.task }} -PSPLIT_ABI=${{ steps.target.outputs.split }} --stacktrace
 
+      - name: Check the JavaScript runtimes in every APK
+        run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk
+
       - name: Report what came out
         if: always()
         run: |

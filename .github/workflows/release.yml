@@ -219,6 +219,9 @@ jobs:
       - name: Build every architecture
         run: ./gradlew ${{ steps.version.outputs.gradle_task }} --stacktrace ${{ steps.version.outputs.gradle_args }}
 
+      - name: Check the JavaScript runtimes in every APK
+        run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk
+
       - name: Collect the APKs
         id: apks
         run: |
