@@ -113,7 +113,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                     icon = Icons.Filled.PhotoLibrary,
                     title = stringResource(R.string.storage_locations_gallery),
                     path = saveDirs.labelOf(SaveKind.GALLERY),
-                    tag = stringResource(R.string.search_source_images),
                     onClick = { dirDialogFor = SaveKind.GALLERY }
                 )
             }
@@ -237,31 +236,10 @@ private fun StorageLocationItem(
     icon: ImageVector,
     title: String,
     path: String,
-    /** A small tonal tag beside the title, saying what the folder holds. */
-    tag: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = {
-            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontWeight = FontWeight.Medium)
-                tag?.let {
-                    androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(start = 8.dp)
-                    ) {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-            }
-        },
+        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
         supportingContent = {
             Text(
                 path,
