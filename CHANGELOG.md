@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
+- Gallery downloads follow Wi-Fi only: they wait off Wi-Fi and start again by themselves once it is back.
 - A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
 - On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - Queue tabs use the same badge shape for their counts.
