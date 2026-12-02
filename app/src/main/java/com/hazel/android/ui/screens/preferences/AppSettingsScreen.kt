@@ -2,6 +2,9 @@ package com.hazel.android.ui.screens.preferences
 
 import android.app.Activity
 import android.os.Build
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Language
@@ -16,8 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.util.AppLocale
@@ -84,10 +92,15 @@ fun AppSettingsScreen(
         )
     }
     picking?.let { video ->
-        // Hazel is listed at once; the installed players join once the list is read.
-        val apps by produceState(emptyList<DefaultPlayers.App>(), video) {
-            value = withContext(Dispatchers.IO) { DefaultPlayers.installed(context, video) }
+        // Hazel is listed at once; the installed players and the icons join once they are read.
+        val iconPx = with(LocalDensity.current) { PLAYER_ICON.roundToPx() }
+        val ownIcon by produceState<ImageBitmap?>(null, iconPx) {
+            value = withContext(Dispatchers.IO) { DefaultPlayers.iconOf(context, context.packageName, iconPx)?.asImageBitmap() }
         }
+        val apps by produceState(emptyList<DefaultPlayers.App>(), video, iconPx) {
+            value = withContext(Dispatchers.IO) { DefaultPlayers.installed(context, video, iconPx) }
+        }
+        val icons = remember(apps) { apps.associate { it.packageName to it.icon?.asImageBitmap() } }
         val current = if (video) videoPlayer else audioPlayer
         SingleChoiceDialog(
             title = stringResource(if (video) R.string.default_player_video else R.string.default_player_audio),
@@ -97,7 +110,14 @@ fun AppSettingsScreen(
                 picking = null
                 scope.launch { SettingsRepository.setDefaultPlayer(context, video, pkg) }
             },
-            onDismiss = { picking = null }
+            onDismiss = { picking = null },
+            leading = { pkg ->
+                val icon = if (pkg.isEmpty()) ownIcon else icons[pkg]
+                if (icon != null) Image(icon, null, Modifier.size(PLAYER_ICON))
+                else Spacer(Modifier.size(PLAYER_ICON))
+            }
         )
     }
 }
+
+private val PLAYER_ICON = 32.dp
