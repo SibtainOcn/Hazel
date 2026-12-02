@@ -337,6 +337,7 @@
     <string name="sponsor_source_subtitle">すべてのコードが公開されており、プルリクエストを歓迎しています。</string>
     <string name="sponsor_section_developer">開発者</string>
     <string name="sponsor_developer_subtitle">GitHubのプロフィールとほかのプロジェクト。</string>
+    <string name="sponsor_share_message">Hazel でほぼどのサイトからも動画・音楽・写真を保存しています。無料、オープンソース、広告なし。試してみて:</string>
 
 
     <!-- DownloadOptionDialogs -->

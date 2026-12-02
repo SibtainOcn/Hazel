@@ -343,6 +343,7 @@
     <string name="sponsor_source_subtitle">Jede Zeile davon ist öffentlich, und Pull Requests sind willkommen.</string>
     <string name="sponsor_section_developer">Entwickler</string>
     <string name="sponsor_developer_subtitle">Mein GitHub-Profil und weitere Projekte.</string>
+    <string name="sponsor_share_message">Ich nutze Hazel, um Videos, Musik und Fotos von fast jeder Website zu speichern. Kostenlos, Open Source und ohne Werbung. Probier es aus:</string>
 
 
     <!-- DownloadOptionDialogs -->

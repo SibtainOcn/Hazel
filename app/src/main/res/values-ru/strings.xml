@@ -355,6 +355,7 @@
     <string name="sponsor_source_subtitle">Каждая строка кода открыта, а предложения изменений приветствуются.</string>
     <string name="sponsor_section_developer">Разработчик</string>
     <string name="sponsor_developer_subtitle">Мой профиль на GitHub и другие проекты.</string>
+    <string name="sponsor_share_message">Я сохраняю видео, музыку и фото почти с любого сайта с помощью Hazel. Бесплатно, с открытым кодом и без рекламы. Попробуй:</string>
 
 
     <!-- DownloadOptionDialogs -->

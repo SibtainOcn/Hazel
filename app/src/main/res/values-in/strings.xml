@@ -337,6 +337,7 @@
     <string name="sponsor_source_subtitle">Setiap baris kode bersifat terbuka, dan kontribusi sangat disambut.</string>
     <string name="sponsor_section_developer">Pengembang</string>
     <string name="sponsor_developer_subtitle">Profil GitHub saya dan proyek lainnya.</string>
+    <string name="sponsor_share_message">Saya pakai Hazel untuk menyimpan video, musik, dan foto dari hampir semua situs. Gratis, sumber terbuka, dan tanpa iklan. Coba sekarang:</string>
 
 
     <!-- DownloadOptionDialogs -->
