@@ -287,7 +287,7 @@ fun PreferencesScreen(
 }
 
 /**
- * A Preferences category: icon, name, small tags under the name saying what it covers, an
+ * A Preferences category: icon, name, small tags beside the name saying what it covers, an
  * optional value beside the arrow, and the arrow.
  */
 @Composable
@@ -299,10 +299,12 @@ internal fun PreferenceRow(
     onClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = if (tags.isEmpty()) null else ({
-            Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        headlineContent = {
+            // Tags sit on the name's own line, so every row keeps one line of heading.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 tags.forEach { tag ->
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         tag,
                         style = MaterialTheme.typography.labelSmall,
@@ -315,7 +317,7 @@ internal fun PreferenceRow(
                     )
                 }
             }
-        }),
+        },
         leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
