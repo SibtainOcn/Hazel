@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hazel.android.gallery.GallerySearchSite
-import com.hazel.android.ui.components.ChipWave
 import com.hazel.android.ui.components.PickChip
 
 /**
@@ -22,8 +21,7 @@ import com.hazel.android.ui.components.PickChip
 internal fun GallerySiteRow(
     selected: GallerySearchSite?,
     onSelect: (GallerySearchSite?) -> Unit,
-    modifier: Modifier = Modifier,
-    wave: ChipWave? = null
+    modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
@@ -33,12 +31,11 @@ internal fun GallerySiteRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GallerySearchSite.entries.forEachIndexed { index, site ->
+        GallerySearchSite.entries.forEach { site ->
             PickChip(
                 label = site.label,
                 selected = site == selected,
-                onClick = { onSelect(if (site == selected) null else site) },
-                wave = wave?.let { w -> { w.at(index) } }
+                onClick = { onSelect(if (site == selected) null else site) }
             )
         }
     }

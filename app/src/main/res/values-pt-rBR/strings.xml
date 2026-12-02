@@ -1053,7 +1053,6 @@
     <string name="fetch_settings_play_quality">Qualidade de reprodução</string>
     <string name="fetch_settings_play_audio">Idioma do áudio</string>
     <string name="fetch_settings_play_background">Continuar tocando em segundo plano</string>
-    <string name="fetch_settings_play_background_summary">Continua tocando com uma notificação ao sair do app</string>
     <string name="play_background_channel">Reprodução</string>
     <string name="player_audio_original">Original</string>
     <string name="player_audio_app_language">Idioma do app</string>
@@ -1324,6 +1323,7 @@
     <string name="gallery_saved_before_failure">%1$d salvos antes de parar</string>
     <string name="properties_kind_image">Imagem</string>
     <string name="gallery_search_files">Pesquisar nestes arquivos</string>
+    <string name="gallery_search_pick_site">Escolha um site para pesquisar</string>
     <string name="gallery_type_sheet_subtitle">Quais arquivos desta publicação baixar</string>
     <string name="gallery_remove_title">Remover este arquivo?</string>
     <string name="incognito_off">Anônimo desativado</string>

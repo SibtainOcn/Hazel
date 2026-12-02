@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
 - Queue tabs use the same badge shape for their counts.
+- Opening Hazel with an unknown screen link no longer crashes it.
 - The download notification shows each processing stage after the transfer instead of staying at 100 %.
 - A gallery download that succeeds on retry now leaves the Failed tab.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paused or cancelled downloads no longer leave temporary files in the cache.
 - yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
 - More is now called Preferences, with its title centred.
+- Search: the guide and menu buttons share one pill; the source and site chips no longer animate.
 - Failed log sheet offers Sign in and Cookies when the site asked for an account.
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
 - A sheet opened from a failed item has an error button that shows its log.

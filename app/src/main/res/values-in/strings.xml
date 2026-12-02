@@ -1021,7 +1021,6 @@
     <string name="fetch_settings_play_quality">Kualitas pemutaran</string>
     <string name="fetch_settings_play_audio">Bahasa audio</string>
     <string name="fetch_settings_play_background">Tetap putar di latar belakang</string>
-    <string name="fetch_settings_play_background_summary">Terus diputar dengan notifikasi setelah keluar dari aplikasi</string>
     <string name="play_background_channel">Pemutaran</string>
     <string name="player_audio_original">Asli</string>
     <string name="player_audio_app_language">Bahasa aplikasi</string>
@@ -1288,6 +1287,7 @@
     <string name="gallery_saved_before_failure">%1$d tersimpan sebelum berhenti</string>
     <string name="properties_kind_image">Gambar</string>
     <string name="gallery_search_files">Cari di file ini</string>
+    <string name="gallery_search_pick_site">Pilih situs untuk mencari</string>
     <string name="gallery_type_sheet_subtitle">File mana dari postingan ini yang diunduh</string>
     <string name="gallery_remove_title">Hapus file ini?</string>
     <string name="incognito_off">Mode penyamaran mati</string>
