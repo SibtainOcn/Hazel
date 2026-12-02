@@ -204,8 +204,11 @@ object DownloadHistoryRepository {
      */
     fun duplicatesIn(entries: List<HistoryEntry>): Set<Long> =
         entries.sortedByDescending { it.completedAt }
-            // A post's files share its link, so for them the file is what repeats.
-            .groupBy { Triple(LinkKey.canonical(it.url), it.isVideo, if (it.isGallery) it.fileName else "") }
+            // A post's files share its link, so for them the file is what repeats. Entries with
+            // no link (trimmed files) are never duplicates of each other.
+            .groupBy {
+                Triple(LinkKey.canonical(it.url).ifBlank { "#${it.id}" }, it.isVideo, if (it.isGallery) it.fileName else "")
+            }
             .values
             .flatMap { group -> group.drop(1) }
             .mapTo(mutableSetOf()) { it.id }

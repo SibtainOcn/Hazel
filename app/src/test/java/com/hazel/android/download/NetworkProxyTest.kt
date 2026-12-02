@@ -2,7 +2,7 @@ package com.hazel.android.download
 
 import com.hazel.android.R
 import com.hazel.android.download.NetworkProxy.throughProxy
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.YtDlpRequest
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.After
@@ -105,9 +105,9 @@ class NetworkProxyTest {
     @Test
     fun everyEngineRunIsGivenTheProxy() {
         val settings = AdvancedSettings(proxyEnabled = true, proxy = "socks5h://u:p@127.0.0.1:9050")
-        val read = YoutubeDLRequest("https://vimeo.com/1").apply { applyAdvanced("https://vimeo.com/1", settings = settings) }
+        val read = YtDlpRequest("https://vimeo.com/1").apply { applyAdvanced("https://vimeo.com/1", settings = settings) }
         assertEquals("socks5h://u:p@127.0.0.1:9050", read.getOption("--proxy"))
-        val youtube = YoutubeDLRequest("https://www.youtube.com/watch?v=jNQXAC9IVRw")
+        val youtube = YtDlpRequest("https://www.youtube.com/watch?v=jNQXAC9IVRw")
             .apply { applyAdvanced("https://www.youtube.com/watch?v=jNQXAC9IVRw", settings = settings) }
         assertEquals("socks5h://u:p@127.0.0.1:9050", youtube.getOption("--proxy"))
     }

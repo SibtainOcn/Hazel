@@ -1,5 +1,7 @@
 package com.hazel.android.update
 
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -58,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.util.openInAppBrowser
 import java.util.Locale
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.MaterialTheme
@@ -120,7 +121,7 @@ fun YtDlpUpdateScreen(
             )
 
             Spacer(modifier = Modifier.height(20.dp))
-            com.hazel.android.ui.screens.more.JoinedTiles(
+            com.hazel.android.ui.screens.preferences.JoinedTiles(
                 listOf(
                     channel.label to stringResource(R.string.upd_tile_channel),
                     displayInstalled to stringResource(R.string.upd_tile_version),
@@ -129,16 +130,16 @@ fun YtDlpUpdateScreen(
             )
             Spacer(modifier = Modifier.height(20.dp))
             val busy = uiState is UpdateViewModel.UiState.Updating || uiState is UpdateViewModel.UiState.Checking
-            com.hazel.android.ui.screens.more.UpdateActionRow(
+            com.hazel.android.ui.screens.preferences.UpdateActionRow(
                 listOf(
-                    com.hazel.android.ui.screens.more.UpdateAction(Icons.Filled.Refresh, R.string.upd_action_check, enabled = !busy) {
+                    com.hazel.android.ui.screens.preferences.UpdateAction(Icons.Filled.Refresh, R.string.upd_action_check, enabled = !busy) {
                         viewModel.checkForUpdate()
                     },
-                    com.hazel.android.ui.screens.more.UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
+                    com.hazel.android.ui.screens.preferences.UpdateAction(Icons.Filled.NewReleases, R.string.upd_action_releases) {
                         openInAppBrowser(context, channel.releasesUrl)
                     },
-                    com.hazel.android.ui.screens.more.UpdateAction(Icons.Filled.ContentCopy, R.string.upd_action_copy) {
-                        com.hazel.android.ui.screens.more.copyAndTell(context, "yt-dlp $displayInstalled (${channel.label}, ${DebugInfo.primaryAbi()})")
+                    com.hazel.android.ui.screens.preferences.UpdateAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.upd_action_copy) {
+                        com.hazel.android.ui.screens.preferences.copyAndTell(context, "yt-dlp $displayInstalled (${channel.label}, ${DebugInfo.primaryAbi()})")
                     }
                 )
             )
@@ -306,7 +307,7 @@ internal fun YtDlpStatusCard(
         ?.let { (it.progressBytes.toFloat() / it.totalBytes).coerceIn(0f, 1f) }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        com.hazel.android.ui.screens.more.UpdateStatusHeader(
+        com.hazel.android.ui.screens.preferences.UpdateStatusHeader(
             title = title,
             line = line,
             tone = tone,
@@ -348,7 +349,7 @@ internal fun YtDlpStatusCard(
             }
         }
 
-        com.hazel.android.ui.screens.more.UpdateStateButtons(
+        com.hazel.android.ui.screens.preferences.UpdateStateButtons(
             when (state) {
                 is UpdateViewModel.UiState.Idle -> listOf(
                     Triple("Release notes", false) { onViewChangelog(installedVersion, channel.repo) },

@@ -3,12 +3,8 @@
 -dontobfuscate
 -keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,*Annotation*
 
-# yt-dlp, Python runtime and ffmpeg (youtubedl-android): loaded natively and parsed by reflection.
--keep class com.yausername.** { *; }
--keep class com.fasterxml.jackson.** { *; }
--dontwarn com.fasterxml.jackson.**
--keep class org.apache.commons.** { *; }
--dontwarn org.apache.commons.**
+# yt-dlp, Python and ffmpeg run as processes started by com.hazel.android.runtime; the
+# runtime packages hold only native files and no classes.
 
 # gallery-dl runs as a Python process; nothing on the JVM side is looked up by name.
 

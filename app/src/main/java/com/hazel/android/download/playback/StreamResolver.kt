@@ -3,6 +3,7 @@ package com.hazel.android.download.playback
 import com.hazel.android.HazelApp
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.runtime.EngineRuntime
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.MediaProbe
 import com.hazel.android.download.extractor.ListingSource
@@ -61,7 +62,8 @@ data class PlayableStream(
  * Finds a stream to play for a link, on any site either engine can read.
  *
  * NewPipe answers in about a second on the sites it knows, so it is asked first unless the
- * settings say otherwise or the link needs a sign-in. yt-dlp answers for everything else,
+ * settings say otherwise, saved sign-ins included: a video that needs one fails there and
+ * yt-dlp reads it with the cookies. yt-dlp answers for everything else,
  * reusing a recent read of the same link when there is one. Nothing found here is saved:
  * stream addresses expire within hours.
  */
@@ -92,7 +94,7 @@ object StreamResolver {
             )
             val access = CookieRepository.accessFor(app, url)
 
-            if (attempt == 0 && engine == ListingSource.NEWPIPE && !access.hasCookies) {
+            if (attempt == 0 && engine == ListingSource.NEWPIPE) {
                 NewPipeEngine.playable(url, maxHeight, wish)
                     ?.let { return@withContext it.copy(preferredLanguage = wish.language) }
             }
@@ -302,6 +304,6 @@ object StreamResolver {
 
     /** Kills the yt-dlp read under [processId], if it is still running. */
     fun stopRead(processId: String) {
-        runCatching { com.yausername.youtubedl_android.YoutubeDL.getInstance().destroyProcessById(processId) }
+        runCatching { EngineRuntime.stop(processId) }
     }
 }

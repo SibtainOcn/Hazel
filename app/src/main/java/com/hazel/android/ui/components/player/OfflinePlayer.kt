@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,12 +74,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -138,9 +134,16 @@ object OfflinePlayback {
         _media.value = media
     }
 
-    /** Plays [entry] in Hazel; an image is not played and goes to the device's viewer instead. */
+    /**
+     * Plays [entry] in the player chosen for its kind, Hazel's own unless another app was picked;
+     * an image goes to the device's viewer instead.
+     */
     fun play(context: Context, entry: HistoryEntry) {
-        if (entry.isImage) MediaOpener.play(context, entry.fileUri, entry.mimeType) else play(OfflineMedia.of(entry))
+        when {
+            entry.isImage -> MediaOpener.play(context, entry.fileUri, entry.mimeType)
+            com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType, entry.isVideo) -> Unit
+            else -> play(OfflineMedia.of(entry))
+        }
     }
 
     fun close() {
@@ -169,7 +172,7 @@ object OfflinePlayback {
  * app left, with the media notification.
  */
 @Composable
-fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit) {
+fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = rememberPlaybackController(
@@ -191,8 +194,8 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit) {
     val onProperties = media.entry?.let { { propertiesOpen = true } }
 
     if (media.isVideo) {
-        // Opens full screen; leaving full screen keeps it playing in a sheet, which closes the player.
-        var fullscreen by remember { mutableStateOf(true) }
+        // A download opens in its sheet; another app's video (startFullscreen) opens full screen.
+        var fullscreen by remember { mutableStateOf(startFullscreen) }
         VideoSheet(media, controller, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
         if (fullscreen) {
             FullscreenPlayer(
@@ -271,7 +274,7 @@ private fun MusicSheet(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     val rest by animateFloatAsState(
-                        if (controller.isPlaying) 1f else 0.92f,
+                        if (controller.wantsToPlay) 1f else 0.92f,
                         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
                         label = "artRest"
                     )
@@ -374,15 +377,15 @@ private fun MusicSheet(
                             modifier = Modifier.width(PLAY_SIZE)
                         )
                         else -> MorphingPlayButton(
-                            playing = controller.isPlaying,
+                            playing = controller.wantsToPlay,
                             onClick = controller::toggle,
                             color = scheme.primary,
                             size = PLAY_SIZE
                         ) {
                             Icon(
-                                if (controller.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(
-                                    if (controller.isPlaying) R.string.player_pause else R.string.player_play
+                                    if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
                                 ),
                                 tint = scheme.onPrimary,
                                 modifier = Modifier.size(34.dp)
@@ -542,10 +545,8 @@ private fun SkipFeedback(seconds: Int) {
 private class FileAction(val icon: Painter, val label: String, val onClick: () -> Unit)
 
 /**
- * A saved file's actions as one connected group: large corners on the outside, small where two
- * meet. Under the music the labels show beneath each icon, side by side while they fit and two
- * by two when a long language or a large font would break them; over a picture the group is
- * icons only, so the video stays clear.
+ * A saved file's actions as icons: one connected group under the music (large corners on the
+ * outside, small where two meet), plain icons over a picture so the video stays clear.
  */
 @Composable
 private fun FileActionGroup(
@@ -587,45 +588,20 @@ private fun FileActionGroup(
         }
         return
     }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val measurer = rememberTextMeasurer()
-        val style = MaterialTheme.typography.labelMedium
-        val tile = (maxWidth - GAP * (actions.size - 1)) / actions.size - 12.dp
-        val fits = with(LocalDensity.current) {
-            actions.all { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width.toDp() <= tile }
-        }
-        val rows = if (fits) listOf(actions) else actions.chunked(2)
-        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-            rows.forEachIndexed { r, row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(GAP),
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-                ) {
-                    row.forEachIndexed { i, action ->
-                        Surface(
-                            onClick = action.onClick,
-                            shape = gridShape(r, rows.size, i, row.size),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp)
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp)
-                            ) {
-                                Icon(action.icon, contentDescription = null, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    action.label,
-                                    style = style,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(GAP),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        actions.forEachIndexed { i, action ->
+            Surface(
+                onClick = action.onClick,
+                shape = gridShape(0, 1, i, actions.size),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).height(56.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(action.icon, contentDescription = action.label, modifier = Modifier.size(24.dp))
                 }
             }
         }

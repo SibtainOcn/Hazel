@@ -56,7 +56,7 @@ import com.hazel.android.ui.screens.cookies.SignInBrowser
 import com.hazel.android.ui.screens.cookies.SiteMark
 import com.hazel.android.ui.screens.cookies.SplitButtons
 import com.hazel.android.ui.screens.cookies.accountLine
-import com.hazel.android.ui.screens.more.ConnectedRows
+import com.hazel.android.ui.screens.preferences.ConnectedRows
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.siteRootOf
 import kotlinx.coroutines.launch

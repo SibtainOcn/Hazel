@@ -47,7 +47,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 KOTLIN = os.path.join(ROOT, "app/src/main/java/com/hazel/android")
 VIEW_MODEL = os.path.join(KOTLIN, "download/DownloadViewModel.kt")
 SETTINGS = os.path.join(KOTLIN, "data/SettingsRepository.kt")
-PROCESSING = os.path.join(KOTLIN, "ui/screens/more/ProcessingScreen.kt")
+PROCESSING = os.path.join(KOTLIN, "ui/screens/preferences/ProcessingScreen.kt")
 
 # ── The app's flags, kept word for word with DownloadViewModel ──────────────────────────
 COVER_SAFE_VIDEO = "mp4>mp4/mov>mov/mkv>mkv/mkv"
@@ -313,7 +313,7 @@ def static_check() -> bool:
         "audio bitrate passed": '"--audio-quality", options.audioQuality' in vm,
         "audio cover rules match": f'"{COVER_SAFE_AUDIO}"' in vm,
         "video remux rules match": f'"{COVER_SAFE_VIDEO}"' in vm,
-        "language fallback matches": '"${format.selector}/$languageFilter/ba"' in vm
+        "language fallback matches": '"${format.selector}/$languageFilter/$NEAREST_AUDIO"' in vm
                                      and '"ba[language^=$it]"' in vm,
         "album tag matches": f'"{ALBUM_TAG}"' in vm,
         "choice is stored": '"instant_audio_only"' in settings,

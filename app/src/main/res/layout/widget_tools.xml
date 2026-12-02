@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/Widget.Hazel.Root">
+
+    <LinearLayout
+        android:id="@+id/action_trimmer"
+        style="@style/Widget.Hazel.Pill">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_trimmer" />
+        <TextView style="@style/Widget.Hazel.PillLabel" android:text="@string/trimmer_title" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_converter"
+        style="@style/Widget.Hazel.Pill"
+        android:layout_marginStart="6dp">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_converter" />
+        <TextView style="@style/Widget.Hazel.PillLabel" android:text="@string/shortcut_converter" />
+    </LinearLayout>
+</LinearLayout>

@@ -7,9 +7,11 @@ import com.hazel.android.data.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -64,20 +66,13 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     private val _channel = MutableStateFlow(YtDlpUpdater.Channel.STABLE)
     val channel: StateFlow<YtDlpUpdater.Channel> = _channel.asStateFlow()
 
-    private val _autoDownload = MutableStateFlow(true)
-    val autoDownload: StateFlow<Boolean> = _autoDownload.asStateFlow()
-
-    private val _wifiOnly = MutableStateFlow(false)
-    val wifiOnly: StateFlow<Boolean> = _wifiOnly.asStateFlow()
-
-    private val _notifyAvailable = MutableStateFlow(false)
-    val notifyAvailable: StateFlow<Boolean> = _notifyAvailable.asStateFlow()
-
-    private val _notifyComplete = MutableStateFlow(false)
-    val notifyComplete: StateFlow<Boolean> = _notifyComplete.asStateFlow()
-
-    private val _notifyFailed = MutableStateFlow(false)
-    val notifyFailed: StateFlow<Boolean> = _notifyFailed.asStateFlow()
+    val autoDownload: StateFlow<Boolean> = SettingsRepository.getUpdateAutoDownload(application)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val wifiOnly: StateFlow<Boolean> = SettingsRepository.getUpdateWifiOnly(application)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyAvailable: StateFlow<Boolean> = UpdateNotice.ENGINE_NEW.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyComplete: StateFlow<Boolean> = UpdateNotice.ENGINE_INSTALLED.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val notifyFailed: StateFlow<Boolean> = UpdateNotice.ENGINE_FAILED.flow(application).stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private var updateJob: Job? = null
 
@@ -86,11 +81,6 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
             _channel.value = YtDlpUpdater.Channel.fromLabel(
                 SettingsRepository.getYtDlpChannel(getApplication()).first()
             )
-            _autoDownload.value = SettingsRepository.getUpdateAutoDownload(getApplication()).first()
-            _wifiOnly.value = SettingsRepository.getUpdateWifiOnly(getApplication()).first()
-            _notifyAvailable.value = SettingsRepository.getUpdateNotifyAvailable(getApplication()).first()
-            _notifyComplete.value = SettingsRepository.getUpdateNotifyComplete(getApplication()).first()
-            _notifyFailed.value = SettingsRepository.getUpdateNotifyFailed(getApplication()).first()
 
             checkForUpdate()
         }
@@ -110,28 +100,23 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setAutoDownload(enabled: Boolean) {
-        _autoDownload.value = enabled
         viewModelScope.launch { SettingsRepository.setUpdateAutoDownload(getApplication(), enabled) }
     }
 
     fun setWifiOnly(enabled: Boolean) {
-        _wifiOnly.value = enabled
         viewModelScope.launch { SettingsRepository.setUpdateWifiOnly(getApplication(), enabled) }
     }
 
     fun setNotifyAvailable(enabled: Boolean) {
-        _notifyAvailable.value = enabled
-        viewModelScope.launch { SettingsRepository.setUpdateNotifyAvailable(getApplication(), enabled) }
+        viewModelScope.launch { UpdateNotice.ENGINE_NEW.set(getApplication(), enabled) }
     }
 
     fun setNotifyComplete(enabled: Boolean) {
-        _notifyComplete.value = enabled
-        viewModelScope.launch { SettingsRepository.setUpdateNotifyComplete(getApplication(), enabled) }
+        viewModelScope.launch { UpdateNotice.ENGINE_INSTALLED.set(getApplication(), enabled) }
     }
 
     fun setNotifyFailed(enabled: Boolean) {
-        _notifyFailed.value = enabled
-        viewModelScope.launch { SettingsRepository.setUpdateNotifyFailed(getApplication(), enabled) }
+        viewModelScope.launch { UpdateNotice.ENGINE_FAILED.set(getApplication(), enabled) }
     }
 
     /** Ask GitHub for the channel's latest release and compare it to what's installed. */

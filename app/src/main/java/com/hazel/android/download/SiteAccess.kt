@@ -1,6 +1,6 @@
 package com.hazel.android.download
 
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.YtDlpRequest
 import java.io.File
 
 /**
@@ -41,7 +41,7 @@ data class SiteAccess(
  * changes with YouTube, and yt-dlp's own default set follows those changes release by
  * release; a fixed list goes stale and leaves only the single 360p stream every client serves.
  */
-fun YoutubeDLRequest.applySiteAccess(access: SiteAccess, url: String) {
+fun YtDlpRequest.applySiteAccess(access: SiteAccess, url: String) {
     val cookies = access.cookieFile ?: return
 
     addOption("--cookies", cookies.absolutePath)

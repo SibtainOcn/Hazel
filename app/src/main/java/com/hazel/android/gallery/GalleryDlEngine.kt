@@ -8,6 +8,8 @@ import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.YtDlpEngine
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.EngineSpares
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.util.CaptionMetadata
 import com.hazel.android.util.MediaStoreHelper
@@ -58,7 +60,7 @@ object GalleryDlEngine {
         val output = GalleryLinkOutput(listOf(url), LISTING_MAX_CHARS)
         run(context, listOf(url), listArgs(postLimit)) { line -> output.feed(line) }
         // A download usually follows a read: have gallery-dl loaded for it.
-        GallerySpare.warm(context)
+        EngineSpares.warm(context, SPARE)
         return read(context, url, output.part(0)).getOrThrow()
     }
 
@@ -97,7 +99,7 @@ object GalleryDlEngine {
                 }
             }
         }
-        GallerySpare.warm(context)
+        EngineSpares.warm(context, SPARE)
     }
 
     private fun listArgs(postLimit: Int?): List<String> =
@@ -249,7 +251,7 @@ object GalleryDlEngine {
                 }
                 val secrets = listOfNotNull(access.cookieFile?.absolutePath)
                 try {
-                    YtDlpEngine.shared { execute(app, runtime, command, running, job, secrets, onLine) }
+                    YtDlpEngine.shared { EngineSpares.tracked { execute(app, runtime, command, running, job, secrets, onLine) } }
                 } catch (e: GalleryDlException) {
                     if (!access.hasCookies) throw e
                     val kind = GalleryDlException.withSignIn(e.kind, e.detail, signedIn = true)
@@ -262,7 +264,7 @@ object GalleryDlEngine {
             try {
                 work.await()
             } catch (e: CancellationException) {
-                running.get()?.let(com.hazel.android.util.Processes::kill)
+                running.get()?.let(EngineRuntime::killGroup)
                 YtDlpEngine.killStrayFfmpeg()
                 throw e
             }
@@ -311,13 +313,34 @@ object GalleryDlEngine {
     internal fun importKey(context: Context): String =
         importPath(context, PythonRuntime.ready(context)).joinToString(":") { "${it.absolutePath}@${it.lastModified()}" }
 
-    /** A Python process running [boot] with the environment a run gets, its stderr in [stderr]. */
-    internal fun spareProcess(context: Context, boot: String, stderr: File): Process {
-        val runtime = PythonRuntime.ready(context)
-        val builder = ProcessBuilder(runtime.python.absolutePath, "-c", boot)
-        runtime.applyTo(builder.environment(), importPath = importPath(context, runtime))
-        return com.hazel.android.util.Processes.startWithErrorTo(builder, stderr)
-    }
+    /** A gallery-dl spare: gallery-dl loaded in its own session, waiting for its arguments. */
+    internal val SPARE = EngineSpares.Starter(
+        EngineSpares.Engine.GALLERY,
+        key = ::importKey,
+        start = { context, temp ->
+            val runtime = PythonRuntime.ready(context)
+            val stderr = GalleryLogs.rawFile(GalleryLogs.dir(context))
+            val builder = ProcessBuilder(runtime.python.absolutePath, "-c", SPARE_BOOT)
+            runtime.applyTo(builder.environment(), importPath = importPath(context, runtime), tempDir = temp)
+            try {
+                com.hazel.android.util.Processes.startWithErrorTo(builder, stderr) to stderr
+            } catch (e: Exception) {
+                stderr.delete()
+                throw e
+            }
+        }
+    )
+
+    /**
+     * Loads gallery-dl, then waits for one line of JSON arguments and runs as `python -m gallery_dl`
+     * would. The line is read from the byte stream: gallery-dl reconfigures stdin, which fails once
+     * its text layer has been read.
+     */
+    private const val SPARE_BOOT = GalleryLinkOutput.RUN_PREFIX + "import json\n" +
+        "args = json.loads(sys.stdin.buffer.readline() or b'null')\n" +
+        "if args is None: sys.exit(0)\n" +
+        "sys.argv = ['gallery-dl'] + args\n" +
+        "sys.exit(gallery_dl.main())"
 
     private const val PROBE ="import gallery_dl, gallery_dl.extractor, gallery_dl.job, gallery_dl.version as v; print(v.__version__)"
     private const val PROBE_TIMEOUT_S = 60L
@@ -344,16 +367,19 @@ object GalleryDlEngine {
     ) {
         val logs = GalleryLogs.dir(context)
         var raw: File? = null
+        var temp: File? = null
         try {
             // A warmed-up gallery-dl takes the run when it fits; anything else starts one cold.
-            val spare = GallerySpare.take(importKey(context), command.drop(COMMAND_PREFIX))
+            val spare = EngineSpares.take(EngineSpares.Engine.GALLERY, importKey(context), command.drop(COMMAND_PREFIX))
             val process = if (spare != null) {
-                raw = spare.second
-                spare.first
+                raw = checkNotNull(spare.stderr)
+                temp = spare.temp
+                spare.process
             } else {
                 raw = GalleryLogs.rawFile(logs)
+                temp = EngineRuntime.newRunTemp(context)
                 val builder = ProcessBuilder(command)
-                runtime.applyTo(builder.environment(), importPath = importPath(context, runtime))
+                runtime.applyTo(builder.environment(), importPath = importPath(context, runtime), tempDir = temp)
                 com.hazel.android.util.Processes.startWithErrorTo(builder, raw)
             }
             running.set(process)
@@ -373,7 +399,7 @@ object GalleryDlEngine {
                 }
             } finally {
                 running.set(null)
-                process.destroy()
+                EngineRuntime.killGroup(process)
             }
         } catch (e: GalleryDlException) {
             throw e
@@ -382,6 +408,8 @@ object GalleryDlEngine {
         } catch (e: Exception) {
             throw GalleryDlException(GalleryDlException.Kind.SETUP, e.message ?: e.javaClass.simpleName, e)
         } finally {
+            temp?.deleteRecursively()
+            EngineSpares.warm(context, SPARE, afterRun = true)
             raw?.takeIf { it.exists() }?.let { runCatching { GalleryLogs.keep(logs, it, secrets) } }
         }
     }

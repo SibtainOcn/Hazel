@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">Beranda</string>
     <string name="nav_history">Unduhan</string>
-    <string name="nav_more">Preferensi</string>
+    <string name="nav_preferences">Preferensi</string>
     <string name="nav_gallery">Galeri</string>
     <string name="gallery_image">Gambar</string>
     <string name="gallery_video">Video</string>
@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Profil ditolak untuk saat ini</string>
     <string name="profile_turned_away_body">Terlalu banyak permintaan dalam waktu singkat bisa menyebabkannya. Tunggu beberapa menit lalu coba lagi, atau masuk lagi jika terus terjadi.</string>
     <string name="format_sheet_not_for_file">Tidak tersedia untuk file ini</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">Yang bisa ditemukan Hazel</string>
     <string name="search_guide_media_title">Media · hasil di Beranda</string>
     <string name="search_guide_media_body">Video dan musik. Cari di YouTube, YouTube Music, SoundCloud, atau Bandcamp, atau tempel tautan dari lebih dari 1.500 situs. Simpan sebagai video atau audio: satu tautan, banyak tautan, atau seluruh playlist atau kanal.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Pilih bagian setiap kali</string>
     <string name="search_fetching">Mengambil</string>
     <string name="gallery_error_not_found">Postingan dihapus, privat, atau kosong</string>
+    <string name="gallery_error_nothing">Tidak ada yang ditemukan di tautan ini</string>
+    <string name="gallery_nothing_title">Tidak ada yang ditemukan</string>
+    <string name="gallery_nothing_body">Tidak ada yang ditemukan. Konten ini mungkin mengharuskan Anda masuk.</string>
+    <string name="gallery_nothing_signed_in_body">Tidak ada yang ditemukan, bahkan dengan info masuk tersimpan untuk situs ini. Jika privat, masuk dengan akun yang dapat melihatnya, lalu coba lagi.</string>
+    <string name="gallery_nothing_causes">Mungkin juga sudah dihapus atau tautannya salah, situs tidak bisa dibaca gallery-dl, atau situs berubah dan gallery-dl perlu diperbarui.</string>
     <string name="gallery_error_network">Tidak dapat terhubung. Periksa jaringan atau proxy</string>
     <string name="gallery_error_setup">Galeri tidak dapat dimulai di perangkat ini</string>
     <string name="search_source_images">Gambar</string>
@@ -155,7 +159,7 @@
     <string name="search_paste_and_fetch">Tempel dan ambil</string>
     <string name="search_paste">Tempel</string>
     <string name="search_nothing_to_paste">Tidak ada yang bisa ditempel</string>
-    <string name="search_cancel">Batal</string>
+    <string name="search_dismiss">Tutup</string>
     <string name="search_clear_history_confirm_title">Hapus riwayat pencarian?</string>
     <string name="search_clear_history_confirm_body">Semua tautan pencarian yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="search_results_cleared">Hasil pencarian dihapus</string>
@@ -277,23 +281,64 @@
     <string name="converter_heading_common">Tiga format utama</string>
     <string name="converter_heading_other">Format lainnya</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">Preferensi</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">Preferensi</string>
+    <string name="preferences_app_settings">Setelan aplikasi</string>
+    <string name="default_player_audio">Pemutar audio</string>
+    <string name="default_player_video">Pemutar video</string>
+    <string name="default_player_builtin">Hazel (bawaan)</string>
+    <string name="preferences_notifications">Notifikasi</string>
+    <string name="notifications_section_downloads">Unduhan</string>
+    <string name="notifications_progress">Progres unduhan</string>
+    <string name="notifications_progress_summary">Mati: Android tetap menampilkan pemberitahuan senyap saat mengunduh</string>
+    <string name="notifications_finished">Unduhan selesai</string>
+    <string name="notifications_failed">Unduhan gagal</string>
+    <string name="notifications_stopped">Unduhan dihentikan</string>
+    <string name="notifications_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="notifications_section_updates">Pembaruan</string>
+    <string name="notifications_engine_installed">Pembaruan mesin terpasang</string>
+    <string name="notifications_engine_failed">Pembaruan mesin gagal</string>
+    <string name="preferences_media_settings">Setelan media</string>
+    <string name="preferences_tag_videos">Video</string>
+    <string name="preferences_tag_audio">Audio</string>
     <string name="settings_search">Cari pengaturan</string>
     <string name="settings_search_hint">Temukan pengaturan dari namanya atau dari fungsinya</string>
     <string name="settings_search_none">Tidak ada pengaturan untuk %1$s</string>
-    <string name="more_battery_title">Unduhan latar belakang</string>
-    <string name="more_battery_body">Beberapa ponsel menghentikan unduhan latar untuk hemat baterai. Tanpa batasan mencegahnya.</string>
-    <string name="more_downloads">Unduhan</string>
-    <string name="more_appearance">Tampilan</string>
-    <string name="more_language">Bahasa</string>
-    <string name="more_cookies">Cookie</string>
-    <string name="more_link_reading">Pembacaan Tautan</string>
-    <string name="more_temporary_files">File Sementara</string>
-    <string name="more_converter">Konversi offline video ke audio</string>
-    <string name="more_software_update">Pembaruan perangkat lunak</string>
-    <string name="more_support">Dukung Hazel</string>
-    <string name="more_documentation">Dokumentasi</string>
+    <string name="preferences_battery_title">Unduhan latar belakang</string>
+    <string name="preferences_battery_body">Beberapa ponsel menghentikan unduhan latar untuk hemat baterai. Tanpa batasan mencegahnya.</string>
+    <string name="preferences_downloads">Unduhan</string>
+    <string name="preferences_appearance">Tampilan</string>
+    <string name="preferences_language">Bahasa</string>
+    <string name="preferences_cookies">Cookie</string>
+    <string name="preferences_link_reading">Pembacaan Tautan</string>
+    <string name="preferences_temporary_files">File Sementara</string>
+    <string name="preferences_converter">Konversi offline video ke audio</string>
+    <string name="trimmer_title">Pemangkas</string>
+    <string name="trimmer_row_title">Pemangkas - Video / Audio</string>
+    <string name="trimmer_description">Pilih file video atau audio di ponsel, simpan bagian yang diinginkan lalu ekspor. Hasilnya disimpan bersama unduhan dan tercantum di Semua Unduhan.</string>
+    <string name="trimmer_pick">Pilih file</string>
+    <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
+    <string name="trimmer_reading">Membaca file %1$d%%</string>
+    <string name="trimmer_export">Ekspor</string>
+    <string name="trimmer_exporting">Mengekspor %1$d%%</string>
+    <string name="trimmer_stop">Berhenti</string>
+    <string name="trimmer_saved_title">Tersimpan</string>
+    <string name="trimmer_saved_body">%1$s disimpan ke %2$s dan tercantum di Semua Unduhan.</string>
+    <string name="trimmer_failed_title">Tidak bisa memangkas</string>
+    <string name="trimmer_failed_body">File tidak bisa dipangkas. Coba rentang atau file lain.</string>
+    <string name="trimmer_unreadable_title">File tidak bisa dibaca</string>
+    <string name="trimmer_unreadable_body">File itu bukan video atau audio yang bisa dibaca Hazel. Pilih yang lain.</string>
+    <string name="trimmer_details">Detail</string>
+    <string name="trimmer_field_title">Judul</string>
+    <string name="trimmer_field_artist">Artis</string>
+    <string name="trimmer_field_album">Album</string>
+    <string name="trimmer_field_date">Tanggal</string>
+    <string name="trimmer_field_genre">Genre</string>
+    <string name="trimmer_field_description">Deskripsi</string>
+    <string name="trimmer_field_link">Tautan</string>
+    <string name="preferences_software_update">Pembaruan perangkat lunak</string>
+    <string name="preferences_support">Dukung Hazel</string>
+    <string name="preferences_documentation">Dokumentasi</string>
     <string name="docs_title">Dokumentasi</string>
     <string name="docs_back">Kembali</string>
     <string name="docs_site">Situs resmi</string>
@@ -333,6 +378,7 @@
     <string name="sponsor_source_subtitle">Setiap baris kode bersifat terbuka, dan kontribusi sangat disambut.</string>
     <string name="sponsor_section_developer">Pengembang</string>
     <string name="sponsor_developer_subtitle">Profil GitHub saya dan proyek lainnya.</string>
+    <string name="sponsor_share_message">Saya pakai Hazel untuk menyimpan video, musik, dan foto dari hampir semua situs. Gratis, sumber terbuka, dan tanpa iklan. Coba sekarang:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -379,6 +425,8 @@
     <string name="cleanup_category_gallery_description">Folder kerja, cache, dan log dari unduhan galeri.</string>
     <string name="cleanup_category_conversions_label">Konversi belum selesai</string>
     <string name="cleanup_category_conversions_description">Sisa file kerja dari konverter audio.</string>
+    <string name="cleanup_category_trims_label">Pangkasan belum selesai</string>
+    <string name="cleanup_category_trims_description">Salinan kerja yang ditinggalkan pemangkas.</string>
     <string name="cleanup_category_other_cache_label">File cache lainnya</string>
     <string name="cleanup_category_other_cache_description">Gambar mini dan file lain yang di-cache saat menjelajahi tautan.</string>
     <string name="cleanup_category_link_reads_label">Bacaan tautan tersimpan</string>
@@ -415,6 +463,8 @@
     <string name="history_card_properties">Properti</string>
     <string name="history_card_remove">Hapus dari daftar</string>
     <string name="history_card_delete">Hapus file</string>
+    <string name="history_card_trim">Pangkas</string>
+    <string name="history_card_convert">Ubah ke audio</string>
     <string name="history_menu_select">Pilih</string>
     <string name="history_menu_select_all">Pilih semua</string>
     <string name="history_select_none">Batalkan semua pilihan</string>
@@ -629,7 +679,9 @@
     <string name="notification_action_sign_in">Masuk</string>
     <string name="notification_action_dismiss">Tutup</string>
     <string name="widget_quick_actions_label">Aksi cepat Hazel</string>
-    <string name="widget_quick_actions_description">Tempel tautan yang disalin, simpan sebagai audio atau video, atau buka unduhan Anda</string>
+    <string name="widget_quick_actions_description">Tempel tautan yang disalin atau buka unduhan Anda</string>
+    <string name="widget_tools_label">Alat Hazel</string>
+    <string name="widget_tools_description">Pangkas atau konversi file video atau audio</string>
     <string name="notification_wifi_title">Menunggu Wi-Fi</string>
     <string name="notification_wifi_text">Unduhan diatur hanya untuk Wi-Fi. Unduhan akan dimulai setelah terhubung kembali ke Wi-Fi.</string>
     <string name="notification_run_cancelled_title">Unduhan dibatalkan</string>
@@ -725,14 +777,14 @@
     <string name="whats_new_glass_title">Tampilan kaca baru</string>
     <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_player_title">Baru: Putar unduhan di Hazel</string>
-    <string name="whats_new_player_desc">Lembar musik untuk audio dan pemutar video dengan aksi file.</string>
-    <string name="whats_new_background_title">Baru: Tetap putar di latar belakang</string>
-    <string name="whats_new_background_desc">Pemutar Beranda terus berjalan dengan kontrol layar kunci.</string>
-    <string name="whats_new_open_with_title">Baru: Buka file dengan Hazel</string>
-    <string name="whats_new_open_with_desc">Pilih Hazel untuk file audio atau video apa pun di ponsel.</string>
-    <string name="whats_new_fixes_title">Diperbaiki: Facebook dan Pinterest</string>
-    <string name="whats_new_fixes_desc">Video Facebook bisa diunduh lagi dan video Pinterest bisa diputar.</string>
+    <string name="whats_new_trimmer_title">Baru: Pemangkas untuk file apa pun</string>
+    <string name="whats_new_trimmer_desc">Pangkas video atau audio apa pun di ponsel, offline.</string>
+    <string name="whats_new_engine_title">Baru: Mesin sendiri Hazel</string>
+    <string name="whats_new_engine_desc">Python, ffmpeg, dan JS sendiri untuk baca lebih cepat.</string>
+    <string name="whats_new_widgets_title">Baru: Preferensi dan widget</string>
+    <string name="whats_new_widgets_desc">Setelan per kategori dan dua widget layar utama.</string>
+    <string name="whats_new_fixes_title">Diperbaiki: Galat putar lebih jelas</string>
+    <string name="whats_new_fixes_desc">Memberi alasan dan meminta masuk hanya bila perlu.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -756,18 +808,14 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Alat</string>
-    <string name="tools_empty">Belum ada apa-apa di sini.</string>
 
     <string name="direct_share_audio_language_default">Default sumber</string>
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Unduhan</string>
-    <string name="storage_locations_subtitle">Tempat unduhan disimpan, dan batas operasionalnya</string>
-    <string name="storage_locations_limits">Batas</string>
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
-    <string name="storage_locations_internal_note">Disimpan di penyimpanan internal kecuali kamu memilih folder lain atau kartu SD.</string>
     <string name="storage_locations_gallery">Galeri</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
@@ -810,7 +858,7 @@
     <string name="options_thumbnail_crop">Potong persegi</string>
     <string name="options_thumbnail_crop_body">Sampul dipotong dari tengah gambar, dengan bentuk yang ditampilkan pemutar musik.</string>
     <string name="settings_back">Kembali</string>
-    <string name="more_processing">Sintesis</string>
+    <string name="preferences_processing">Sintesis</string>
     <string name="processing_title">Sintesis</string>
     <string name="processing_description">Bawaan setiap unduhan. Perubahan di lembar unduhan juga disimpan di sini.</string>
     <string name="processing_section_general">Umum</string>
@@ -837,7 +885,7 @@
     <string name="processing_reset">Atur ulang semua ke bawaan</string>
     <string name="processing_reset_title">Atur ulang pengaturan sintesis?</string>
     <string name="processing_reset_body">Setiap pengaturan di layar ini kembali seperti bawaan aplikasi.</string>
-    <string name="more_advanced">Lanjutan</string>
+    <string name="preferences_advanced">Lanjutan</string>
     <string name="advanced_title">Lanjutan</string>
     <string name="advanced_description">Opsi mesin untuk sumber yang sulit. Biarkan kecuali unduhan membutuhkannya.</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -925,7 +973,7 @@
     <string name="advanced_po_token_test_hint">Ketuk untuk membuat token sekarang dan melihat apakah berhasil</string>
     <string name="advanced_po_token_test_ok">Berhasil, dibuat dalam %1$s dtk</string>
     <string name="advanced_po_token_test_failed">Tidak berhasil: %1$s</string>
-    <string name="more_backup">Cadangan</string>
+    <string name="preferences_backup">Cadangan</string>
     <string name="backup_title">Cadangkan dan pulihkan</string>
     <string name="backup_description">Simpan pengaturan, riwayat, antrean, cookie, dan pencarian ke file, lalu pulihkan di mana saja.</string>
     <string name="backup_backup">Cadangkan</string>
@@ -966,6 +1014,10 @@
     <string name="backup_delete_title">Hapus cadangan ini?</string>
     <string name="backup_delete_body">File dihapus dari folder. Tindakan ini tidak bisa dibatalkan.</string>
     <string name="backup_delete_failed">Cadangan tidak bisa dihapus</string>
+    <string name="backup_delete_all">Hapus semua</string>
+    <string name="backup_delete_all_title">Hapus semua cadangan?</string>
+    <string name="backup_delete_all_body">Cadangan yang tercantum di sini dihapus dari %1$s. File lain di sana tetap ada. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="backup_delete_all_failed">Beberapa cadangan tidak bisa dihapus</string>
     <string name="backup_restore_failed">Cadangan tidak bisa dipulihkan</string>
     <string name="backup_newer">Cadangan ini dari Hazel %1$s. Perbarui aplikasi untuk memulihkannya.</string>
     <string name="backup_preview_title">Pulihkan cadangan ini?</string>
@@ -1021,7 +1073,6 @@
     <string name="fetch_settings_play_quality">Kualitas pemutaran</string>
     <string name="fetch_settings_play_audio">Bahasa audio</string>
     <string name="fetch_settings_play_background">Tetap putar di latar belakang</string>
-    <string name="fetch_settings_play_background_summary">Terus diputar dengan notifikasi setelah keluar dari aplikasi</string>
     <string name="play_background_channel">Pemutaran</string>
     <string name="player_audio_original">Asli</string>
     <string name="player_audio_app_language">Bahasa aplikasi</string>
@@ -1062,13 +1113,14 @@
     <string name="save_fallback_body">File ini tidak bisa ditulis ke %1$s. Kartu mungkin dilepas, penuh, atau tidak lagi mengizinkan akses. File disimpan ke %2$s.</string>
     <string name="home_empty_title">Simpan video dan musik</string>
     <string name="home_empty_hint">Tempel tautan dari YouTube, SoundCloud, Instagram Reels, dan 1.700 situs lainnya</string>
-    <string name="more_getting_started">Memulai</string>
+    <string name="preferences_getting_started">Memulai</string>
     <string name="instant_label">Instant Video</string>
     <string name="instant_gallery_label">Instant Galeri</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
     <string name="gallery_instant_settings">Setelan Galeri</string>
     <string name="shortcut_search">Cari</string>
+    <string name="shortcut_converter">Konverter</string>
     <string name="instant_started">Unduhan dimulai</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">Pengaturan sintesis</string>
@@ -1118,7 +1170,6 @@
     <string name="upd_software_title">Pembaruan perangkat lunak</string>
     <string name="upd_hazel_title">Pembaruan Hazel</string>
     <string name="upd_ytdlp_bundled">Bawaan</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">Saluran</string>
     <string name="upd_tile_code">Kode</string>
@@ -1126,12 +1177,30 @@
     <string name="upd_tile_source">Sumber</string>
     <string name="upd_tile_version">Versi</string>
     <string name="upd_action_changelog">Perubahan</string>
-    <string name="upd_action_copy_info">Salin info</string>
+    <string name="upd_action_copy_all">Salin semua</string>
     <string name="upd_action_report">Laporkan</string>
     <string name="upd_action_releases">Rilis</string>
     <string name="upd_action_check">Periksa</string>
     <string name="upd_action_copy">Salin</string>
     <string name="upd_section_components">Komponen</string>
+    <string name="runtimes_title">Runtime</string>
+    <string name="runtimes_deno_row">Runtime · Deno</string>
+    <string name="runtimes_files">File</string>
+    <string name="runtimes_built_in">Bawaan</string>
+    <string name="runtimes_check_files">Periksa integritas</string>
+    <string name="runtimes_check_hint">Bandingkan setiap file dengan catatan build</string>
+    <string name="runtimes_checking">Memeriksa…</string>
+    <string name="runtimes_files_ok">Terverifikasi</string>
+    <string name="runtimes_files_damaged">Rusak</string>
+    <string name="runtimes_files_not_checked">Belum diperiksa</string>
+    <string name="runtimes_check_ok">Semua file cocok dengan build</string>
+    <string name="runtimes_check_damaged">Beberapa file rusak. Instal ulang Hazel untuk memperbaiki</string>
+    <string name="runtimes_check_unavailable">Tidak tersedia di build ini</string>
+    <string name="js_runtime_title">Runtime JavaScript</string>
+    <string name="js_runtime_auto">Deno - Otomatis adaptif</string>
+    <string name="js_runtime_quickjs">Hanya QuickJS</string>
+    <string name="js_runtime_auto_hint">Tercepat</string>
+    <string name="js_runtime_quickjs_hint">Lebih lambat. Memakai lebih sedikit memori</string>
     <string name="upd_section_device">Perangkat</string>
     <string name="upd_section_channel">Saluran</string>
     <string name="upd_section_source">Sumber</string>
@@ -1270,6 +1339,7 @@
     <string name="gallery_saved_before_failure">%1$d tersimpan sebelum berhenti</string>
     <string name="properties_kind_image">Gambar</string>
     <string name="gallery_search_files">Cari di file ini</string>
+    <string name="gallery_search_pick_site">Pilih situs untuk mencari</string>
     <string name="gallery_type_sheet_subtitle">File mana dari postingan ini yang diunduh</string>
     <string name="gallery_remove_title">Hapus file ini?</string>
     <string name="incognito_off">Mode penyamaran mati</string>
@@ -1278,7 +1348,9 @@
     <string name="upd_gallerydl_auto_summary">Pasang versi baru saat tidak ada unduhan</string>
     <string name="gallery_group_by_author">Kelompokkan per pembuat</string>
     <string name="gallery_group_by_author_summary">Gambar tunggal dari satu pembuat dalam satu korsel</string>
-    <string name="more_image_settings">Setelan gallery-dl</string>
+    <string name="preferences_gallery_settings">Setelan galeri</string>
+    <string name="preferences_tag_images">Gambar</string>
+    <string name="preferences_tag_posts">Postingan</string>
     <string name="guide_share_from_apps">Bagikan tautan dari aplikasi apa pun</string>
     <string name="guide_share_video">Video, reel, atau audio apa pun. Pilih kualitas, potong, SponsorBlock, dan lainnya, lalu unduh</string>
     <string name="guide_share_gallery">Gambar, postingan, story, sorotan, dan profil. Pilih yang disimpan, lalu unduh</string>

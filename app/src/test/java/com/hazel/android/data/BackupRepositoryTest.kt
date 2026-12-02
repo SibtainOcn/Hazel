@@ -49,6 +49,17 @@ class BackupRepositoryTest {
         assertNull(restored[booleanPreferencesKey("hazel_update_available")])
     }
 
+    @Test
+    fun galleryListsTravelWithTheirCategories() {
+        assertEquals(BackupCategory.SEARCH, BackupCategory.of("gallery_search_history"))
+        assertEquals(BackupCategory.QUEUE, BackupCategory.of("gallery_queue"))
+        val target = mutablePreferencesOf(stringPreferencesKey("gallery_search_history") to """["a"]""")
+        val backup = mutablePreferencesOf(stringPreferencesKey("gallery_search_history") to """["b","a"]""")
+        val contents = BackupRepository.parse(BackupRepository.export(backup, setOf(BackupCategory.SEARCH)).toString())
+        BackupRepository.apply(target, contents, setOf(BackupCategory.SEARCH))
+        assertEquals("""["a","b"]""", target[stringPreferencesKey("gallery_search_history")])
+    }
+
 
 
 

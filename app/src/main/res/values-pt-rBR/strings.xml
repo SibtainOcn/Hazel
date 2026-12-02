@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_history">Downloads</string>
-    <string name="nav_more">Preferências</string>
+    <string name="nav_preferences">Preferências</string>
     <string name="nav_gallery">Galeria</string>
     <string name="gallery_image">Imagem</string>
     <string name="gallery_video">Vídeo</string>
@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">Perfil recusado por enquanto</string>
     <string name="profile_turned_away_body">Muitas solicitações em pouco tempo podem causar isso. Aguarde alguns minutos e tente de novo, ou entre novamente se continuar.</string>
     <string name="format_sheet_not_for_file">Indisponível para este arquivo</string>
-    <string name="search_options_info">Info</string>
     <string name="search_guide_title">O que o Hazel pode encontrar</string>
     <string name="search_guide_media_title">Mídia · resultados no Início</string>
     <string name="search_guide_media_body">Vídeos e música. Pesquise no YouTube, YouTube Music, SoundCloud ou Bandcamp, ou cole um link de mais de 1.500 sites. Salve como vídeo ou áudio: um link, vários links, ou uma playlist ou um canal inteiro.</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">Escolher as seções toda vez</string>
     <string name="search_fetching">Buscando</string>
     <string name="gallery_error_not_found">Postagem removida, privada ou vazia</string>
+    <string name="gallery_error_nothing">Nada encontrado neste link</string>
+    <string name="gallery_nothing_title">Nada encontrado</string>
+    <string name="gallery_nothing_body">Nada foi encontrado. Este conteúdo pode exigir que você entre na conta.</string>
+    <string name="gallery_nothing_signed_in_body">Nada foi encontrado, mesmo com seu login salvo para este site. Se for privado, entre com uma conta que possa vê-lo e tente de novo.</string>
+    <string name="gallery_nothing_causes">Também pode ter sido excluído ou o link estar errado, ser um site que o gallery-dl não lê, ou uma mudança no site que exige atualizar o gallery-dl.</string>
     <string name="gallery_error_network">Sem conexão. Verifique a rede ou o proxy</string>
     <string name="gallery_error_setup">A Galeria não pôde iniciar neste dispositivo</string>
     <string name="search_source_images">Imagens</string>
@@ -157,7 +161,7 @@
     <string name="search_paste_and_fetch">Colar e buscar</string>
     <string name="search_paste">Colar</string>
     <string name="search_nothing_to_paste">Não há nada para colar</string>
-    <string name="search_cancel">Cancelar</string>
+    <string name="search_dismiss">Dispensar</string>
     <string name="search_clear_history_confirm_title">Apagar o histórico de pesquisa?</string>
     <string name="search_clear_history_confirm_body">Todos os links de pesquisa salvos serão removidos. Essa ação não pode ser desfeita.</string>
     <string name="search_results_cleared">Resultados limpos</string>
@@ -287,23 +291,64 @@
     <string name="converter_heading_common">Os três que valem a pena</string>
     <string name="converter_heading_other">Todo o resto</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">Preferências</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">Preferências</string>
+    <string name="preferences_app_settings">Configurações do app</string>
+    <string name="default_player_audio">Player de áudio</string>
+    <string name="default_player_video">Player de vídeo</string>
+    <string name="default_player_builtin">Hazel (integrado)</string>
+    <string name="preferences_notifications">Notificações</string>
+    <string name="notifications_section_downloads">Downloads</string>
+    <string name="notifications_progress">Progresso do download</string>
+    <string name="notifications_progress_summary">Desligado: o Android mantém um aviso discreto durante o download</string>
+    <string name="notifications_finished">Downloads concluídos</string>
+    <string name="notifications_failed">Downloads com falha</string>
+    <string name="notifications_stopped">Downloads interrompidos</string>
+    <string name="notifications_waiting_wifi">Aguardando Wi-Fi</string>
+    <string name="notifications_section_updates">Atualizações</string>
+    <string name="notifications_engine_installed">Atualização do mecanismo instalada</string>
+    <string name="notifications_engine_failed">Falha na atualização do mecanismo</string>
+    <string name="preferences_media_settings">Configurações de mídia</string>
+    <string name="preferences_tag_videos">Vídeos</string>
+    <string name="preferences_tag_audio">Áudio</string>
     <string name="settings_search">Pesquisar configurações</string>
     <string name="settings_search_hint">Encontre uma configuração pelo nome ou pelo que ela faz</string>
     <string name="settings_search_none">Nenhuma configuração encontrada para %1$s</string>
-    <string name="more_battery_title">Downloads em segundo plano</string>
-    <string name="more_battery_body">Alguns celulares param downloads em segundo plano para poupar bateria. Uso irrestrito evita isso.</string>
-    <string name="more_downloads">Downloads</string>
-    <string name="more_appearance">Aparência</string>
-    <string name="more_language">Idioma</string>
-    <string name="more_cookies">Cookies</string>
-    <string name="more_link_reading">Leitura de links</string>
-    <string name="more_temporary_files">Arquivos temporários</string>
-    <string name="more_converter">Converter vídeo em áudio offline</string>
-    <string name="more_software_update">Atualização de software</string>
-    <string name="more_support">Apoiar o Hazel</string>
-    <string name="more_documentation">Documentação</string>
+    <string name="preferences_battery_title">Downloads em segundo plano</string>
+    <string name="preferences_battery_body">Alguns celulares param downloads em segundo plano para poupar bateria. Uso irrestrito evita isso.</string>
+    <string name="preferences_downloads">Downloads</string>
+    <string name="preferences_appearance">Aparência</string>
+    <string name="preferences_language">Idioma</string>
+    <string name="preferences_cookies">Cookies</string>
+    <string name="preferences_link_reading">Leitura de links</string>
+    <string name="preferences_temporary_files">Arquivos temporários</string>
+    <string name="preferences_converter">Converter vídeo em áudio offline</string>
+    <string name="trimmer_title">Cortador</string>
+    <string name="trimmer_row_title">Cortador - Vídeo / Áudio</string>
+    <string name="trimmer_description">Escolha um vídeo ou áudio do celular, mantenha a parte que quiser e exporte. O resultado é salvo com seus downloads e aparece em Todos os downloads.</string>
+    <string name="trimmer_pick">Escolher arquivo</string>
+    <string name="trimmer_pick_summary">Vídeo ou áudio do celular</string>
+    <string name="trimmer_reading">Lendo o arquivo %1$d%%</string>
+    <string name="trimmer_export">Exportar</string>
+    <string name="trimmer_exporting">Exportando %1$d%%</string>
+    <string name="trimmer_stop">Parar</string>
+    <string name="trimmer_saved_title">Salvo</string>
+    <string name="trimmer_saved_body">%1$s foi salvo em %2$s e aparece em Todos os downloads.</string>
+    <string name="trimmer_failed_title">Não foi possível cortar</string>
+    <string name="trimmer_failed_body">O arquivo não pôde ser cortado. Tente outro trecho ou outro arquivo.</string>
+    <string name="trimmer_unreadable_title">Não foi possível ler o arquivo</string>
+    <string name="trimmer_unreadable_body">Esse arquivo não é um vídeo ou áudio que o Hazel consiga ler. Escolha outro.</string>
+    <string name="trimmer_details">Detalhes</string>
+    <string name="trimmer_field_title">Título</string>
+    <string name="trimmer_field_artist">Artista</string>
+    <string name="trimmer_field_album">Álbum</string>
+    <string name="trimmer_field_date">Data</string>
+    <string name="trimmer_field_genre">Gênero</string>
+    <string name="trimmer_field_description">Descrição</string>
+    <string name="trimmer_field_link">Link</string>
+    <string name="preferences_software_update">Atualização de software</string>
+    <string name="preferences_support">Apoiar o Hazel</string>
+    <string name="preferences_documentation">Documentação</string>
     <string name="docs_title">Documentação</string>
     <string name="docs_back">Voltar</string>
     <string name="docs_site">Site oficial</string>
@@ -345,6 +390,7 @@
     <string name="sponsor_source_subtitle">Cada linha dele é pública, e pull requests são bem-vindas.</string>
     <string name="sponsor_section_developer">Desenvolvedor</string>
     <string name="sponsor_developer_subtitle">Meu perfil do GitHub e outros projetos.</string>
+    <string name="sponsor_share_message">Eu uso o Hazel para salvar vídeos, músicas e fotos de quase qualquer site. Grátis, código aberto e sem anúncios. Experimente:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -391,6 +437,8 @@
     <string name="cleanup_category_gallery_description">Pastas de trabalho, cache e registros dos downloads da galeria.</string>
     <string name="cleanup_category_conversions_label">Conversões incompletas</string>
     <string name="cleanup_category_conversions_description">Arquivos de trabalho que sobraram do conversor de áudio.</string>
+    <string name="cleanup_category_trims_label">Cortes inacabados</string>
+    <string name="cleanup_category_trims_description">Cópias de trabalho deixadas pelo cortador.</string>
     <string name="cleanup_category_other_cache_label">Outros arquivos em cache</string>
     <string name="cleanup_category_other_cache_description">Miniaturas e tudo o mais guardado em cache enquanto você navega pelos links.</string>
     <string name="cleanup_category_link_reads_label">Leituras de links salvas</string>
@@ -427,6 +475,8 @@
     <string name="history_card_properties">Propriedades</string>
     <string name="history_card_remove">Remover da lista</string>
     <string name="history_card_delete">Excluir o arquivo</string>
+    <string name="history_card_trim">Cortar</string>
+    <string name="history_card_convert">Converter em áudio</string>
     <string name="history_menu_select">Selecionar</string>
     <string name="history_menu_select_all">Selecionar tudo</string>
     <string name="history_select_none">Desmarcar tudo</string>
@@ -659,7 +709,9 @@
     <string name="notification_action_sign_in">Entrar</string>
     <string name="notification_action_dismiss">Dispensar</string>
     <string name="widget_quick_actions_label">Ações rápidas do Hazel</string>
-    <string name="widget_quick_actions_description">Cole um link copiado, salve como áudio ou vídeo, ou abra seus downloads</string>
+    <string name="widget_quick_actions_description">Cole um link copiado ou abra seus downloads</string>
+    <string name="widget_tools_label">Ferramentas do Hazel</string>
+    <string name="widget_tools_description">Corte ou converta um arquivo de vídeo ou áudio</string>
     <string name="notification_wifi_title">Aguardando o Wi-Fi</string>
     <string name="notification_wifi_text">Os downloads estão limitados ao Wi-Fi. Eles começam quando você voltar para o Wi-Fi.</string>
     <string name="notification_run_cancelled_title">Downloads cancelados</string>
@@ -755,14 +807,14 @@
     <string name="whats_new_glass_title">Um novo visual de vidro</string>
     <string name="whats_new_glass_desc">Efeito de vidro, novos estilos e cores de destaque.</string>
     <string name="whats_new_highlights_title">Nesta atualização</string>
-    <string name="whats_new_player_title">Novo: Toque downloads no Hazel</string>
-    <string name="whats_new_player_desc">Uma folha de música para áudio e um player de vídeo com ações do arquivo.</string>
-    <string name="whats_new_background_title">Novo: Continuar tocando em segundo plano</string>
-    <string name="whats_new_background_desc">O player da Início continua com controles na tela de bloqueio.</string>
-    <string name="whats_new_open_with_title">Novo: Abrir arquivos com o Hazel</string>
-    <string name="whats_new_open_with_desc">Escolha o Hazel para qualquer áudio ou vídeo do celular.</string>
-    <string name="whats_new_fixes_title">Corrigido: Facebook e Pinterest</string>
-    <string name="whats_new_fixes_desc">Vídeos do Facebook voltam a baixar e os do Pinterest tocam.</string>
+    <string name="whats_new_trimmer_title">Novo: Cortar qualquer arquivo</string>
+    <string name="whats_new_trimmer_desc">Corte qualquer vídeo ou áudio do celular, offline.</string>
+    <string name="whats_new_engine_title">Novo: Motor próprio do Hazel</string>
+    <string name="whats_new_engine_desc">Python, ffmpeg e JS próprios para leituras mais rápidas.</string>
+    <string name="whats_new_widgets_title">Novo: Preferências e widgets</string>
+    <string name="whats_new_widgets_desc">Configurações por categoria e dois widgets de tela inicial.</string>
+    <string name="whats_new_fixes_title">Corrigido: Erros de reprodução claros</string>
+    <string name="whats_new_fixes_desc">Diz o motivo e pede login só quando é preciso.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>
@@ -788,18 +840,14 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Ferramentas</string>
-    <string name="tools_empty">Ainda não há nada aqui.</string>
 
     <string name="direct_share_audio_language_default">Padrão da fonte</string>
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
-    <string name="storage_locations_subtitle">Onde os downloads são salvos, e os limites sob os quais eles rodam</string>
-    <string name="storage_locations_limits">Limites</string>
     <string name="storage_locations_wifi_only_description">Os downloads esperam em vez de usar os dados móveis</string>
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
-    <string name="storage_locations_internal_note">Salvo no armazenamento interno, a menos que você escolha outra pasta ou um cartão SD.</string>
     <string name="storage_locations_gallery">Galeria</string>
     <string name="gallery_settings_description">Como imagens e publicações são salvas e buscadas</string>
     <string name="gallery_settings_save_folder">Pasta de salvamento</string>
@@ -842,7 +890,7 @@
     <string name="options_thumbnail_crop">Cortar em quadrado</string>
     <string name="options_thumbnail_crop_body">A capa é cortada do centro da imagem, no formato que os players de música mostram.</string>
     <string name="settings_back">Voltar</string>
-    <string name="more_processing">Síntese</string>
+    <string name="preferences_processing">Síntese</string>
     <string name="processing_title">Síntese</string>
     <string name="processing_description">Padrões de todo download. Mudanças na folha de download também são salvas aqui.</string>
     <string name="processing_section_general">Geral</string>
@@ -869,7 +917,7 @@
     <string name="processing_reset">Redefinir tudo</string>
     <string name="processing_reset_title">Redefinir as configurações de síntese?</string>
     <string name="processing_reset_body">Cada configuração desta tela volta ao padrão do app.</string>
-    <string name="more_advanced">Avançado</string>
+    <string name="preferences_advanced">Avançado</string>
     <string name="advanced_title">Avançado</string>
     <string name="advanced_description">Opções do motor para fontes difíceis. Não mexa a menos que um download precise.</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -957,7 +1005,7 @@
     <string name="advanced_po_token_test_hint">Toque para criar um token agora e ver se funciona</string>
     <string name="advanced_po_token_test_ok">Funcionando, criado em %1$s s</string>
     <string name="advanced_po_token_test_failed">Não funcionou: %1$s</string>
-    <string name="more_backup">Backup</string>
+    <string name="preferences_backup">Backup</string>
     <string name="backup_title">Backup e restauração</string>
     <string name="backup_description">Salve ajustes, histórico, fila, cookies e buscas num arquivo e restaure onde quiser.</string>
     <string name="backup_backup">Fazer backup</string>
@@ -998,6 +1046,10 @@
     <string name="backup_delete_title">Excluir este backup?</string>
     <string name="backup_delete_body">O arquivo é removido da pasta. Não é possível desfazer.</string>
     <string name="backup_delete_failed">Não foi possível excluir o backup</string>
+    <string name="backup_delete_all">Excluir tudo</string>
+    <string name="backup_delete_all_title">Excluir todos os backups?</string>
+    <string name="backup_delete_all_body">Os backups listados aqui são removidos de %1$s. Os outros arquivos ficam. Não é possível desfazer.</string>
+    <string name="backup_delete_all_failed">Alguns backups não puderam ser excluídos</string>
     <string name="backup_restore_failed">Não foi possível restaurar o backup</string>
     <string name="backup_newer">Este backup é do Hazel %1$s. Atualize o app para restaurá-lo.</string>
     <string name="backup_preview_title">Restaurar este backup?</string>
@@ -1053,7 +1105,6 @@
     <string name="fetch_settings_play_quality">Qualidade de reprodução</string>
     <string name="fetch_settings_play_audio">Idioma do áudio</string>
     <string name="fetch_settings_play_background">Continuar tocando em segundo plano</string>
-    <string name="fetch_settings_play_background_summary">Continua tocando com uma notificação ao sair do app</string>
     <string name="play_background_channel">Reprodução</string>
     <string name="player_audio_original">Original</string>
     <string name="player_audio_app_language">Idioma do app</string>
@@ -1096,13 +1147,14 @@
     <string name="save_fallback_body">Não foi possível gravar em %1$s. O cartão pode ter sido removido, estar cheio ou não permitir mais o acesso. Os arquivos foram salvos em %2$s.</string>
     <string name="home_empty_title">Salve vídeos e músicas</string>
     <string name="home_empty_hint">Cole um link do YouTube, SoundCloud, Instagram Reels e de mais 1.700 sites</string>
-    <string name="more_getting_started">Primeiros passos</string>
+    <string name="preferences_getting_started">Primeiros passos</string>
     <string name="instant_label">Instant Vídeo</string>
     <string name="instant_gallery_label">Instant Galeria</string>
     <string name="share_label_video">Hazel Vídeo</string>
     <string name="share_label_gallery">Hazel Galeria</string>
     <string name="gallery_instant_settings">Configurações da Galeria</string>
     <string name="shortcut_search">Pesquisar</string>
+    <string name="shortcut_converter">Conversor</string>
     <string name="instant_started">Download iniciado</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">Configurações de síntese</string>
@@ -1154,7 +1206,6 @@
     <string name="upd_software_title">Atualização de software</string>
     <string name="upd_hazel_title">Atualizações do Hazel</string>
     <string name="upd_ytdlp_bundled">Incluído</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">Canal</string>
     <string name="upd_tile_code">Código</string>
@@ -1162,12 +1213,30 @@
     <string name="upd_tile_source">Origem</string>
     <string name="upd_tile_version">Versão</string>
     <string name="upd_action_changelog">Novidades</string>
-    <string name="upd_action_copy_info">Copiar info</string>
+    <string name="upd_action_copy_all">Copiar tudo</string>
     <string name="upd_action_report">Reportar</string>
     <string name="upd_action_releases">Versões</string>
     <string name="upd_action_check">Verificar</string>
     <string name="upd_action_copy">Copiar</string>
     <string name="upd_section_components">Componentes</string>
+    <string name="runtimes_title">Runtimes</string>
+    <string name="runtimes_deno_row">Runtime · Deno</string>
+    <string name="runtimes_files">Arquivos</string>
+    <string name="runtimes_built_in">Integrados</string>
+    <string name="runtimes_check_files">Verificar integridade</string>
+    <string name="runtimes_check_hint">Compara cada arquivo com o registro da build</string>
+    <string name="runtimes_checking">Verificando…</string>
+    <string name="runtimes_files_ok">Verificados</string>
+    <string name="runtimes_files_damaged">Danificados</string>
+    <string name="runtimes_files_not_checked">Não verificados</string>
+    <string name="runtimes_check_ok">Todos os arquivos conferem com a build</string>
+    <string name="runtimes_check_damaged">Há arquivos danificados. Reinstale o Hazel</string>
+    <string name="runtimes_check_unavailable">Indisponível nesta build</string>
+    <string name="js_runtime_title">Runtime JavaScript</string>
+    <string name="js_runtime_auto">Deno - Automático adaptativo</string>
+    <string name="js_runtime_quickjs">Só QuickJS</string>
+    <string name="js_runtime_auto_hint">O mais rápido</string>
+    <string name="js_runtime_quickjs_hint">Mais lento. Usa menos memória</string>
     <string name="upd_section_device">Dispositivo</string>
     <string name="upd_section_channel">Canal</string>
     <string name="upd_section_source">Origem</string>
@@ -1306,6 +1375,7 @@
     <string name="gallery_saved_before_failure">%1$d salvos antes de parar</string>
     <string name="properties_kind_image">Imagem</string>
     <string name="gallery_search_files">Pesquisar nestes arquivos</string>
+    <string name="gallery_search_pick_site">Escolha um site para pesquisar</string>
     <string name="gallery_type_sheet_subtitle">Quais arquivos desta publicação baixar</string>
     <string name="gallery_remove_title">Remover este arquivo?</string>
     <string name="incognito_off">Anônimo desativado</string>
@@ -1314,7 +1384,9 @@
     <string name="upd_gallerydl_auto_summary">Instalar versões novas quando nada estiver baixando</string>
     <string name="gallery_group_by_author">Agrupar por autor</string>
     <string name="gallery_group_by_author_summary">Imagens soltas de um autor em um carrossel</string>
-    <string name="more_image_settings">Configurações do gallery-dl</string>
+    <string name="preferences_gallery_settings">Configurações da galeria</string>
+    <string name="preferences_tag_images">Imagens</string>
+    <string name="preferences_tag_posts">Posts</string>
     <string name="guide_share_from_apps">Compartilhe um link de qualquer app</string>
     <string name="guide_share_video">Qualquer vídeo, reel ou áudio. Escolha qualidade, corte, SponsorBlock e mais, e baixe</string>
     <string name="guide_share_gallery">Imagens, posts, stories, destaques e perfis. Escolha o que salvar e baixe</string>

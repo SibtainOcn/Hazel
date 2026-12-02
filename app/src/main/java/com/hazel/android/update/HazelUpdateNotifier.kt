@@ -31,7 +31,7 @@ object HazelUpdateNotifier {
 
     suspend fun post(context: Context, event: Event, version: String) {
         val app = context.applicationContext
-        if (!SettingsRepository.getHazelUpdateNotify(app).first()) return
+        if (!UpdateNotice.HAZEL_NEW.flow(app).first()) return
         // Each notice is posted once per version; one that could not be shown is tried again.
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getString(event.name, null) == version) return

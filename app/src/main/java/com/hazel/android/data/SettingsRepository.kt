@@ -14,7 +14,10 @@ import com.hazel.android.download.FetchMode
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.SearchSource
+import com.hazel.android.util.NotificationSwitches
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.preferencesDataStore
 import com.hazel.android.data.RecentFolders.with
 import kotlinx.coroutines.flow.map
@@ -43,7 +46,6 @@ object SettingsRepository {
 
     suspend fun setDarkTheme(context: Context, isDark: Boolean) {
         context.dataStore.edit { prefs -> prefs[DARK_THEME_KEY] = isDark }
-        com.hazel.android.widget.QuickActionsWidget.refresh(context)
     }
 
     // Accent color
@@ -53,7 +55,6 @@ object SettingsRepository {
 
     suspend fun setAccentColor(context: Context, name: String) {
         context.dataStore.edit { prefs -> prefs[ACCENT_COLOR_KEY] = name }
-        com.hazel.android.widget.QuickActionsWidget.refresh(context)
     }
 
     fun isGlassEnabled(context: Context): Flow<Boolean> {
@@ -218,6 +219,7 @@ object SettingsRepository {
     private val ADV_IMPERSONATE_AVAILABLE = stringPreferencesKey("adv_impersonate_available")
     private val ADV_PROXY = stringPreferencesKey("adv_proxy")
     private val ADV_PROXY_ENABLED = booleanPreferencesKey("adv_proxy_enabled")
+    private val ADV_QUICKJS_ONLY = booleanPreferencesKey("adv_quickjs_only")
 
     fun getAdvancedSettings(context: Context): Flow<com.hazel.android.download.AdvancedSettings> =
         context.dataStore.data.map { prefs ->
@@ -235,7 +237,8 @@ object SettingsRepository {
                 impersonateAvailable = prefs[ADV_IMPERSONATE_AVAILABLE].orEmpty().split(',')
                     .map { it.trim() }.filter { it.isNotBlank() },
                 proxy = prefs[ADV_PROXY].orEmpty(),
-                proxyEnabled = prefs[ADV_PROXY_ENABLED] ?: false
+                proxyEnabled = prefs[ADV_PROXY_ENABLED] ?: false,
+                quickJsOnly = prefs[ADV_QUICKJS_ONLY] ?: false
             )
         }
 
@@ -254,13 +257,25 @@ object SettingsRepository {
             prefs[ADV_IMPERSONATE_AVAILABLE] = settings.impersonateAvailable.joinToString(",")
             prefs[ADV_PROXY] = settings.proxy
             prefs[ADV_PROXY_ENABLED] = settings.proxyEnabled
+            prefs[ADV_QUICKJS_ONLY] = settings.quickJsOnly
         }
         // In force at once, rather than when the stored value next comes round.
         com.hazel.android.download.AdvancedSettingsStore.current = settings
     }
 
+    /** See [com.hazel.android.download.AdvancedSettings.quickJsOnly]; in force for the next run. */
+    suspend fun setQuickJsOnly(context: Context, on: Boolean) {
+        context.dataStore.edit { it[ADV_QUICKJS_ONLY] = on }
+        val store = com.hazel.android.download.AdvancedSettingsStore
+        store.current = store.current.copy(quickJsOnly = on)
+    }
+
     /** Every download option and preference back to how the app ships. */
-    suspend fun resetDownloadOptions(context: Context) = setDownloadOptions(context, DownloadOptions())
+    /** Reset on the Processing screen: its options and Instant save as, nothing the download sheet saved. */
+    suspend fun resetProcessing(context: Context) {
+        setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
+        setInstantAudioOnly(context, false)
+    }
 
     /** Applies [change] to the saved options in one step, so two quick changes cannot race. */
     suspend fun updateDownloadOptions(context: Context, change: (DownloadOptions) -> DownloadOptions) {
@@ -332,6 +347,8 @@ object SettingsRepository {
     private val PLAY_QUALITY_KEY = intPreferencesKey("play_quality")
     private val PLAY_AUDIO_KEY = stringPreferencesKey("play_audio_language")
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
+    private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
+    private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
     private val SEARCH_SUGGESTIONS_KEY = booleanPreferencesKey("search_suggestions")
 
     val SEARCH_RESULT_COUNTS = listOf(10, 25, 50)
@@ -523,6 +540,24 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[PLAY_BACKGROUND_KEY] = enabled }
     }
 
+    /** The app a downloaded file of this kind opens in: a package name, or empty for Hazel's own player. */
+    fun getDefaultPlayer(context: Context, video: Boolean): Flow<String> =
+        context.dataStore.data.map { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY].orEmpty() }
+
+    suspend fun setDefaultPlayer(context: Context, video: Boolean, packageName: String) {
+        context.dataStore.edit { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY] = packageName }
+    }
+
+    /** Download notification kinds the user turned off; each is on until turned off. */
+    fun getNotificationsOff(context: Context): Flow<Set<NotificationSwitches.Kind>> =
+        context.dataStore.data.map { prefs ->
+            NotificationSwitches.Kind.entries.filterTo(mutableSetOf()) { prefs[booleanPreferencesKey(it.key)] == false }
+        }.distinctUntilChanged()
+
+    suspend fun setNotification(context: Context, kind: NotificationSwitches.Kind, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
+    }
+
     /** Completions from Google while typing a search. Off unless turned on. */
     fun getSearchSuggestions(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[SEARCH_SUGGESTIONS_KEY] ?: false }
@@ -547,7 +582,7 @@ object SettingsRepository {
 
     /**
      * Whether the getting-started dialog has been shown. It appears once and never again,
-     * because everything in it is either discoverable afterwards or repeated in More.
+     * because everything in it is either discoverable afterwards or repeated in Preferences.
      *
      * Null while the stored value is still being read, so the caller can tell "not seen"
      * apart from "not known yet" and avoid flashing the dialog up on every launch.

@@ -254,14 +254,18 @@ internal enum class FailureKind {
  * removed for good comes before a sign-in, since "the account associated with this video has
  * been terminated" names an account without one helping. A plain "unavailable" comes after
  * it, since a site that wants a login often says its content "is not available" as well.
+ * "Try again later" is never a sign-in (YouTube's rate limit names "your account" when one is
+ * signed in).
  */
 internal fun failureKind(message: String): FailureKind {
-    val lower = message.lowercase()
+    val lower = reasonPart(message).lowercase()
     return when {
         "unsupported url" in lower -> FailureKind.UNSUPPORTED
         REGION_MARKERS.any { it in lower } -> FailureKind.REFUSED
         REMOVED_MARKERS.any { it in lower } -> FailureKind.GONE
-        isCookieRelated(message) -> FailureKind.SIGN_IN
+        "try again later" in lower -> FailureKind.REFUSED
+        hasStaleSignIn(message) -> FailureKind.SIGN_IN_AGAIN
+        COOKIE_MARKERS.any { it in lower } -> FailureKind.SIGN_IN
         // A rate limit can read "Video unavailable" for media that is there.
         RATE_LIMIT_MARKERS.any { it in lower } -> FailureKind.REFUSED
         UNAVAILABLE_MARKERS.any { it in lower } -> FailureKind.GONE
@@ -309,10 +313,22 @@ private val REFUSED_MARKERS = listOf(
  * yt-dlp says so in different ways depending on the site, so the check covers the phrasings
  * that all mean the same thing: the request needs an authenticated session.
  */
-fun isCookieRelated(message: String): Boolean {
-    val lower = message.lowercase()
-    return COOKIE_MARKERS.any { it in lower }
-}
+fun isCookieRelated(message: String): Boolean =
+    failureKind(message).let { it == FailureKind.SIGN_IN || it == FailureKind.SIGN_IN_AGAIN }
+
+/**
+ * yt-dlp's report from its first ERROR line on. Warnings above it mention cookies or an
+ * account on runs that failed for another reason. Text without one (gallery-dl, the app's
+ * own messages) is read whole.
+ */
+private fun reasonPart(message: String): String =
+    FIRST_ERROR_LINE.find(message)?.let { message.substring(it.range.first) } ?: message
+
+private val FIRST_ERROR_LINE = Regex("""(?m)^[ \t]*ERROR:""")
+
+/** yt-dlp's warning that the saved YouTube sign-in was rotated away. */
+private fun hasStaleSignIn(message: String): Boolean =
+    message.contains("account cookies are no longer valid", ignoreCase = true)
 
 private val COOKIE_MARKERS = listOf(
     "cookie",

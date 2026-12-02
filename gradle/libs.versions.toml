@@ -2,20 +2,23 @@
 agp = "9.4.1"
 kotlin = "2.4.21"
 coreKtx = "1.19.1"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 activityCompose = "1.13.0"
 profileinstaller = "1.4.1"
 composeBom = "2026.09.00"
 navigationCompose = "2.10.2"
 datastorePreferences = "1.3.0"
-youtubedlAndroid = "0.18.1"
+hazelPython = "3.14.10-1"
+hazelFfmpeg = "9.1-1"
+hazelQuickjs = "2026.06.04-1"
+hazelDeno = "2.9.8-1"
 okhttp = "5.5.1"
 coroutines = "1.11.0"
 browser = "1.10.0"
 webkit = "1.18.0"
 coil = "3.6.3"
-material3 = "1.5.0-beta02"
-newpipeExtractor = "v0.26.5"
+material3 = "1.5.0"
+newpipeExtractor = "v0.27.1"
 json = "20260814"
 media3 = "1.11.1"
 robolectric = "4.17"
@@ -38,8 +41,10 @@ androidx-material3 = { group = "androidx.compose.material3", name = "material3",
 androidx-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
-youtubedl-android-library = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedlAndroid" }
-youtubedl-android-ffmpeg = { group = "io.github.junkfood02.youtubedl-android", name = "ffmpeg", version.ref = "youtubedlAndroid" }
+hazel-python = { group = "io.github.sibtainocn", name = "hazel-python", version.ref = "hazelPython" }
+hazel-ffmpeg = { group = "io.github.sibtainocn", name = "hazel-ffmpeg", version.ref = "hazelFfmpeg" }
+hazel-quickjs = { group = "io.github.sibtainocn", name = "hazel-quickjs", version.ref = "hazelQuickjs" }
+hazel-deno = { group = "io.github.sibtainocn", name = "hazel-deno", version.ref = "hazelDeno" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 newpipe-extractor = { group = "com.github.teamnewpipe", name = "newpipeextractor", version.ref = "newpipeExtractor" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

@@ -47,6 +47,29 @@ class FailureKindTest {
     }
 
     @Test
+    fun `only the error decides, warnings above it do not`() {
+        val cookieWarnings = "WARNING: [youtube] Skipping client \"android_vr\" since it does not support cookies\n" +
+            "WARNING: [youtube] abc: Got a GVS PO Token for web client, but missing Data Sync ID for account.\n"
+        val notFormat = cookieWarnings + "ERROR: [youtube] abc: Requested format is not available"
+        assertKind(FailureKind.OTHER, notFormat)
+        assertEquals(false, isCookieRelated(notFormat))
+        assertKind(FailureKind.SIGN_IN, cookieWarnings + "ERROR: [youtube] abc: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.")
+        val rateLimited = "ERROR: [youtube] abc: This content isn't available, try again later. Your account has been rate-limited by YouTube for up to an hour."
+        assertKind(FailureKind.REFUSED, rateLimited)
+        assertEquals(false, isCookieRelated(rateLimited))
+        assertKind(
+            FailureKind.SIGN_IN,
+            "ERROR: [patreon] 1: This video is only available for registered users. Use --cookies-from-browser or --cookies for the authentication."
+        )
+        val rotated = "WARNING: [youtube] The provided YouTube account cookies are no longer valid.\n" +
+            "ERROR: [youtube] abc: Requested format is not available"
+        assertKind(FailureKind.SIGN_IN_AGAIN, rotated)
+        assertEquals(true, isCookieRelated(rotated))
+        // gallery-dl writes no ERROR: line, so its text is read whole as before.
+        assertEquals(true, isCookieRelated("[instagram][info] Requesting\n[instagram][error] AuthorizationError: Login required"))
+    }
+
+    @Test
     fun `an unsupported site and anything else`() {
         assertKind(FailureKind.UNSUPPORTED, "ERROR: Unsupported URL: https://example.com/page")
         assertKind(FailureKind.OTHER, "ERROR: [generic] Unable to download webpage: <urlopen error timed out>")

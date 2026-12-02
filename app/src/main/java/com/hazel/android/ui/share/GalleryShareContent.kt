@@ -21,7 +21,6 @@ import com.hazel.android.R
 import com.hazel.android.gallery.GalleryDlEngine
 import com.hazel.android.gallery.GalleryDlException
 import com.hazel.android.gallery.GalleryPost
-import com.hazel.android.gallery.GallerySpare
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.gallery.queue.request
 import com.hazel.android.ui.components.ModalBottomSheet
@@ -77,7 +76,7 @@ internal fun GalleryShareContent(
      * each is queued or found missing.
      */
     onQueued: (requests: List<GalleryDownloadRequest>, videos: Job?) -> Unit,
-    /** Opens gallery-dl settings in the app, from the profile sheet. */
+    /** Opens Gallery settings in the app, from the profile sheet. */
     onTune: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -137,12 +136,13 @@ internal fun GalleryShareContent(
             val log = state.error.log.ifBlank { stringResource(state.error.kind.message) }
             // A profile the site turns away with a saved sign-in is most often too many requests.
             val turnedAway = state.profile && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED
+            val nothing = com.hazel.android.ui.screens.gallery.nothingFoundText(state.error.kind, url)
             NoResultsDialog(
                 message = log,
                 link = url,
-                knownKind = dialogKind(state.error.kind),
-                title = if (turnedAway) stringResource(R.string.profile_turned_away_title) else null,
-                body = if (turnedAway) stringResource(R.string.profile_turned_away_body) else null,
+                knownKind = nothing?.kind ?: dialogKind(state.error.kind),
+                title = nothing?.title ?: if (turnedAway) stringResource(R.string.profile_turned_away_title) else null,
+                body = nothing?.body ?: if (turnedAway) stringResource(R.string.profile_turned_away_body) else null,
                 canFetchCookies = true,
                 canAddCookies = true,
                 canContinue = false,
@@ -234,11 +234,11 @@ internal fun videosOnly(post: GalleryPost): List<GalleryItem>? =
 
 /** The first post the link holds; a profile or tag page is followed to its first post. */
 private suspend fun readFirstPost(context: Context, url: String): GalleryPost {
-    GallerySpare.warm(context)
+    com.hazel.android.runtime.EngineSpares.warm(context, com.hazel.android.gallery.GalleryDlEngine.SPARE)
     val listing = GalleryDlEngine.list(context, url)
     val post = GalleryPost.group(url, listing.items).firstOrNull()
         ?: listing.posts.firstOrNull()?.let { link ->
             GalleryPost.group(link, GalleryDlEngine.list(context, link).items).firstOrNull()
         }
-    return post ?: throw GalleryDlException(GalleryDlException.Kind.NOT_FOUND, "no files")
+    return post ?: throw GalleryDlException(GalleryDlException.Kind.NOTHING, "no files")
 }

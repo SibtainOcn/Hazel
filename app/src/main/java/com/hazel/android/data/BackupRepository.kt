@@ -40,10 +40,10 @@ import java.util.concurrent.TimeUnit
 enum class BackupCategory(val id: String, @param:StringRes val label: Int, val keys: Set<String>) {
     SETTINGS("settings", R.string.backup_category_settings, emptySet()),
     HISTORY("history", R.string.backup_category_history, setOf("download_history")),
-    QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held")),
+    QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue")),
     FAILED("failed", R.string.backup_category_failed, setOf("failed_downloads")),
     COOKIES("cookies", R.string.backup_category_cookies, setOf("cookie_entries", "use_cookies", "cookie_user_agent", "adv_po_tokens", "adv_visitor_data")),
-    SEARCH("search", R.string.backup_category_search, setOf("search_history"));
+    SEARCH("search", R.string.backup_category_search, SearchHistoryKind.entries.map { it.key }.toSet());
 
     companion object {
         fun of(key: String): BackupCategory =
@@ -151,9 +151,11 @@ object BackupRepository {
     private val IDENTITY = mapOf(
         "download_history" to "id",
         "download_queue" to "url",
+        "gallery_queue" to "id",
         "failed_downloads" to "url",
         "cookie_entries" to "url",
-        "search_history" to null
+        "search_history" to null,
+        "gallery_search_history" to null
     )
 
     // Settings for the screen.
@@ -405,6 +407,12 @@ object BackupRepository {
             }
         }.getOrDefault(false)
     }
+
+    /**
+     * Deletes every backup [list] finds in the backup folder: only Hazel's own backup files,
+     * never anything else there. Returns how many could not be deleted.
+     */
+    suspend fun deleteAll(context: Context): Int = list(context).count { !delete(context, it) }
 
     /**
      * Deletes the oldest automatic backups past the number kept. Manual ones are never

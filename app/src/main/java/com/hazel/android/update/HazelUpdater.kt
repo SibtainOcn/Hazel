@@ -546,7 +546,7 @@ object HazelUpdater {
 
     /**
      * Asynchronously checks for Hazel and engine updates in the background on app start,
-     * reactively syncing flags so Home top bar Update pill and More screen red dots
+     * reactively syncing flags so Home top bar Update pill and Preferences screen red dots
      * appear immediately in real-time without requiring manual user navigation.
      */
     suspend fun checkUpdatesSilently(context: Context) = withContext(Dispatchers.IO) {

@@ -20,12 +20,6 @@ updates:
     allow:
       # https://github.com/TeamNewPipe/NewPipeExtractor
       - dependency-name: com.github.teamnewpipe:newpipeextractor
-      # https://github.com/yausername/youtubedl-android
-      - dependency-name: io.github.junkfood02.youtubedl-android:*
-    groups:
-      youtubedl-android:
-        patterns:
-          - io.github.junkfood02.youtubedl-android:*
 
   - package-ecosystem: github-actions
     directory: /

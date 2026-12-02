@@ -1,17 +1,17 @@
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.hazel.android.ui.components.FlatChip
-import com.hazel.android.ui.screens.more.ChoiceRow
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.ChoiceRow
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.components.FlatIconButton
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -154,7 +155,9 @@ fun HistoryScreen(
     onOpenRunning: () -> Unit = {},
     onDownloadAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
-    onOpenTempFiles: () -> Unit = {}
+    onOpenTempFiles: () -> Unit = {},
+    onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {}
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -396,7 +399,7 @@ fun HistoryScreen(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.history_menu_remove_duplicates)) },
-                        icon = Icons.Filled.ContentCopy,
+                        icon = ImageVector.vectorResource(R.drawable.ic_copy),
                         tone = MenuTone.Info,
                         enabled = history.size > 1,
                         onClick = {
@@ -565,7 +568,9 @@ fun HistoryScreen(
                             onHold = if (selecting) toggle else { { actionFor = listOf(entry) } },
                             onProperties = { properties = entry },
                             onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
-                            onDeleteFile = { confirmDelete = listOf(entry) }
+                            onDeleteFile = { confirmDelete = listOf(entry) },
+                            onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
+                            onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
                         )
                         val mark = if (selecting) entry.id in selected else null
                         Box(modifier = Modifier.scrollShrink(shrink)) {
@@ -658,6 +663,8 @@ fun HistoryScreen(
             anyPresent = entries.any { presence[it.id] != false },
             onDismiss = { actionFor = null },
             onProperties = { properties = entries.single() },
+            onTrim = entries.singleOrNull()?.takeIf { canTrim(it, presence[it.id] != false) }?.let { e -> { onTrim(e) } },
+            onConvert = entries.singleOrNull()?.takeIf { canConvert(it, presence[it.id] != false) }?.let { e -> { onConvert(e) } },
             onRemove = {
                 val ids = entries.mapTo(HashSet()) { it.id }
                 scope.launch {
@@ -809,6 +816,8 @@ private fun HistoryActionDialog(
     anyPresent: Boolean,
     onDismiss: () -> Unit,
     onProperties: () -> Unit,
+    onTrim: (() -> Unit)?,
+    onConvert: (() -> Unit)?,
     onRemove: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -831,8 +840,10 @@ private fun HistoryActionDialog(
                 )
                 val options = buildList<Triple<Int, ImageVector, () -> Unit>> {
                     if (single) add(Triple(R.string.history_card_properties, Icons.Filled.Info, onProperties))
+                    onTrim?.let { add(Triple(R.string.history_card_trim, Icons.Filled.ContentCut, it)) }
                     add(Triple(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, onRemove))
                     if (anyPresent) add(Triple(R.string.history_card_delete, Icons.Filled.DeleteForever, onDelete))
+                    onConvert?.let { add(Triple(R.string.history_card_convert, Icons.Filled.MusicNote, it)) }
                 }
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -880,8 +891,16 @@ private class EntryActions(
     val onHold: () -> Unit,
     val onProperties: () -> Unit,
     val onRemove: () -> Unit,
-    val onDeleteFile: () -> Unit
+    val onDeleteFile: () -> Unit,
+    /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
+    val onTrim: (() -> Unit)? = null,
+    val onConvert: (() -> Unit)? = null
 )
+
+/** Audio or video whose file is still there. */
+private fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
+
+private fun canConvert(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && entry.isVideo
 
 @Composable
 private fun KindChip(
@@ -966,6 +985,17 @@ private fun EntryMenu(
                 actions.onProperties()
             }
         )
+        actions.onTrim?.let { trim ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_card_trim)) },
+                icon = Icons.Filled.ContentCut,
+                tone = MenuTone.Neutral,
+                onClick = {
+                    onDismiss()
+                    trim()
+                }
+            )
+        }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.history_card_remove)) },
             icon = Icons.Filled.RemoveCircleOutline,
@@ -985,6 +1015,17 @@ private fun EntryMenu(
                 actions.onDeleteFile()
             }
         )
+        actions.onConvert?.let { convert ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_card_convert)) },
+                icon = Icons.Filled.MusicNote,
+                tone = MenuTone.Neutral,
+                onClick = {
+                    onDismiss()
+                    convert()
+                }
+            )
+        }
     }
 }
 

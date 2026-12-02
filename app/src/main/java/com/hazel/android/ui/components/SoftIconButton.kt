@@ -1,10 +1,21 @@
 package com.hazel.android.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ripple
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,31 +26,57 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * An icon on a soft tonal tile, so it reads as a button without an outline. Pressed, it
- * squeezes and its corners tighten, then springs back.
+ * An icon on a soft tonal M3 cookie shape (the header back button), so it reads as a button
+ * without an outline. Pressed, it squeezes, then springs back.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SoftIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    corner: Dp = 14.dp,
     size: Dp = 44.dp,
     content: @Composable () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val radius by pressCorner(interaction, resting = corner, pressed = corner * 0.5f)
     Surface(
         onClick = onClick,
         modifier = modifier
             .pressScale(interaction, pressed = 0.9f)
             .size(size),
-        shape = RoundedCornerShape(radius),
+        shape = MaterialShapes.Cookie9Sided.toShape(),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
         contentColor = MaterialTheme.colorScheme.onSurface,
         interactionSource = interaction
     ) {
         Box(contentAlignment = Alignment.Center) { content() }
     }
+}
+
+/** Header buttons that belong together (a tool and its menu) on one shared soft pill. */
+@Composable
+fun SoftIconPill(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.height(44.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+/** One button of a [SoftIconPill]. */
+@Composable
+fun SoftPillButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .pressScale(interaction, pressed = 0.9f)
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 /** Where a segment sits in a connected group, which decides which of its corners are round. */

@@ -30,7 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MusicNote
@@ -255,7 +254,13 @@ private fun Header(entry: HistoryEntry, present: Boolean, facts: MediaFacts) {
 
 @Composable
 private fun StatTiles(entry: HistoryEntry, facts: MediaFacts) {
-    val bitrate = facts.bitrateKbps.takeIf { it > 0 } ?: entry.bitrateKbps.takeIf { it > 0 }?.toInt()
+    // A stream's bitrate tag can be far off (copied from a short or remuxed stream); the
+    // file's own average wins when the tag is under a quarter of it.
+    val seconds = facts.durationSeconds.takeIf { it > 0 } ?: entry.durationSeconds
+    val measured = if (entry.sizeBytes > 0 && seconds > 0) (entry.sizeBytes * 8 / 1000 / seconds).toInt() else 0
+    val bitrate = facts.bitrateKbps.takeIf { it > 0 && it * 4 >= measured }
+        ?: entry.bitrateKbps.takeIf { it > 0 }?.toInt()
+        ?: measured.takeIf { it > 0 }
     val tiles = buildList {
         if (entry.sizeBytes > 0) add(formatFileSize(entry.sizeBytes) to stringResource(R.string.properties_size))
         entry.container.ifBlank { null }?.let { add(it to stringResource(R.string.properties_container)) }
@@ -404,7 +409,7 @@ private fun Details(
     }
     val file = buildList<@Composable () -> Unit> {
         entry.fileName.ifBlank { null }?.let { name ->
-            add { StackedRow(stringResource(R.string.properties_name), name, Icons.Filled.ContentCopy, R.string.sheet_link_copy) { onCopy(name) } }
+            add { StackedRow(stringResource(R.string.properties_name), name, ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy) { onCopy(name) } }
         }
         entry.savedPath.ifBlank { null }?.let { path ->
             add {
@@ -477,7 +482,7 @@ private fun LinkRow(url: String, onCopy: () -> Unit, onOpen: () -> Unit) {
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        SquareIcon(Icons.Filled.ContentCopy, R.string.sheet_link_copy, onCopy)
+        SquareIcon(ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy, onCopy)
         Spacer(modifier = Modifier.width(6.dp))
         SquareIcon(Icons.Filled.Public, R.string.docs_open_in_browser, onOpen)
     }

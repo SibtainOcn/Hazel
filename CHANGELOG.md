@@ -6,22 +6,73 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.3.19] - 2026-12-03
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
+- Home-screen widgets split in two: Paste and Downloads; Trimmer and Converter. New black and white look with full labels.
 - GitHub button with the star count in the Preferences and Support headers.
+- Cut and Trimmer: a playhead on the range slider shows where playback is; drag or tap it to play from any point between start and end.
+- Trimmer and Converter can take a file from other apps (gallery, file managers, archive apps) in the system picker.
+- Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice.
+- App settings: Notifications screen with a switch for each notification Hazel sends.
+- Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
 - Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
+- App settings: choose the audio and video player downloads open in; Hazel's own player when the chosen app is gone.
+- Tools: Trimmer keeps part of any video or audio file, edits its title, artist and other details, and shows export progress; results are saved with downloads and listed in All Downloads.
+- All Downloads: Trim on any audio or video, and Convert to audio on videos, in the item menu.
+- Launcher shortcuts for Converter and Trimmer.
+- Player choice lists each app with its own icon.
+- Preferences grouped into App settings, Media settings, Gallery settings, Downloads, Cookies, Tools and more; Getting started is in Documentation.
 
 ### Fixed
+- Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.
+- Update notice switches stay in step between the update screens and Notifications.
+- The player's Open with, Show file, Share and Properties buttons show icons only.
+- The play button stays steady while skipping or seeking instead of flipping and spinning back.
+- Sign-in offers follow the error itself, not warnings above it; a rate limit no longer asks to sign in.
+- A video that fails to play shows a dark fade, the reason, and Sign in or Add cookies when that can help.
+- Processing Reset also resets Instant save as, and keeps the file name template and chapter split saved from the download sheet.
 - Tapping a failed link no longer stacks an old failure, the sheet and two sign-in dialogs on top of each other.
+- Gallery downloads follow Wi-Fi only: they wait off Wi-Fi and start again by themselves once it is back.
+- Trimmed files (Trimmer and Trim after download) show their real length in every player and gallery, keep their cover, and cut losslessly from the nearest keyframe; video is encoded again at visually lossless quality only when that keyframe is far back.
+- Trimmed files keep the original name; a repeat is numbered instead of tagged "trim".
+- A repeated .opus or .wav download is saved as "Name (1).opus" instead of "Name.opus (1)".
+- On Android 7 to 10 a repeated download no longer replaces the earlier file.
 - Queue tabs use the same badge shape for their counts.
+- Opening Hazel with an unknown screen link no longer crashes it.
+- Search history is kept per tab: Media and Gallery no longer share one list; backups carry both and the gallery queue.
+- Fetch again on a gallery download reads it on the Gallery tab instead of Home.
+- Download again on a gallery download saves it again with gallery-dl, as Instant Gallery does.
+- Search options no longer repeat the Info button of the search screen.
+- Header back buttons use the same M3 shape as the sign-in browser's instead of a circle.
+- Holding a search history link opens a dialog with Remove, Copy and Dismiss as one connected button group.
+- The search screen's back button is a plain arrow; setting rows show their icons on M3 shapes.
+- Download cards draw their kind mark and options button with the same dark fill as their tags.
+- Sharing Hazel sends a new, translated message with the GitHub and website links.
+- The download notification shows each processing stage after the transfer instead of staying at 100 %, with the time spent on it (also on the card).
 - A gallery download that succeeds on retry now leaves the Failed tab.
+- A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
+- A gallery link that finds nothing explains why: sign-in may be needed, or an account that can see it, plus other likely causes.
 ### Changed
+- NewPipe Extractor 0.27.1 (faster YouTube reads, SoundCloud streams, Bandcamp fixes), Material 3 1.5.0 stable, Lifecycle 2.11.1.
+- Speed limit, Parallel fragments and Refresh slow links moved to Media settings, Advanced; Downloads keeps folders and Wi-Fi only.
+- Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
+- Paused or cancelled downloads no longer leave temporary files in the cache.
+- Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
+- GitHub 64-bit builds include Deno for YouTube's challenges (about 3.5x faster than QuickJS), with QuickJS as fallback.
+- yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
 - More is now called Preferences, with its title centred.
+- Search: the guide and menu buttons share one pill; the source and site chips no longer animate.
+- Download queue: temporary files and the menu share one pill in the header.
 - Failed log sheet offers Sign in and Cookies when the site asked for an account.
 - Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
 - A sheet opened from a failed item has an error button that shows its log.
 - Download queue and All Downloads headers have a shortcut to Temporary files.
+- Properties show the file's average bitrate when its own tag is far off.
+- Backup: delete sits in the backup sheet's header; the screen's header deletes all listed backups after asking.
+- Back buttons show a cookie-shaped press in every header.
 
 ## [1.2.19] - 2026-11-27
 ### Added

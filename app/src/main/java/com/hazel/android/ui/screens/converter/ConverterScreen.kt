@@ -2,7 +2,7 @@ package com.hazel.android.ui.screens.converter
 
 import com.hazel.android.ui.theme.tonalFill
 import android.Manifest
-import android.content.Intent
+import android.widget.Toast
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
+import com.hazel.android.util.PickFile
 import com.hazel.android.converter.AudioFormat
 import com.hazel.android.converter.AudioFormats
 import com.hazel.android.converter.AudioTag
@@ -102,6 +103,14 @@ fun ConverterScreen(
     val state by converterViewModel.state.collectAsState()
     val context = LocalContext.current
 
+    // A video handed over from All Downloads is picked as if chosen here.
+    LaunchedEffect(Unit) {
+        com.hazel.android.ui.screens.preferences.ToolLaunch.convert?.let { uri ->
+            com.hazel.android.ui.screens.preferences.ToolLaunch.convert = null
+            converterViewModel.selectFile(context, uri)
+        }
+    }
+
     var formatSheetOpen by remember { mutableStateOf(false) }
     var detailsSheetOpen by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
@@ -129,24 +138,12 @@ fun ConverterScreen(
         }
     }
 
-    // ACTION_OPEN_DOCUMENT, which every version this app runs on has. The list is wider than
-    // just video because a provider decides the type of what it holds, and plenty of them
-    // hand back a generic type for a container they do not recognise. Those files would
-    // otherwise be shown greyed out and unpickable, which reads as the app refusing them.
-    val filePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        uri?.let { picked ->
-            // Held for as long as the picker's own grant allows, which covers the run. Some
-            // providers refuse to make it persistable, so this is attempted and not relied
-            // upon: the file is copied into the cache before any work starts either way.
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    picked, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            }
-            converterViewModel.selectFile(context, picked)
-        }
+    // GET_CONTENT, so apps that hand over files are listed too. The types are wider than
+    // video because a provider decides the type of what it holds, and plenty hand back a
+    // generic one for a container they do not recognise. The grant covers the task, and the
+    // file is copied into the cache before any work starts.
+    val filePicker = rememberLauncherForActivityResult(PickFile()) { uri: Uri? ->
+        uri?.let { converterViewModel.selectFile(context, it) }
     }
 
     LaunchedEffect(Unit) {
@@ -167,7 +164,10 @@ fun ConverterScreen(
             fileName = state.inputFileName,
             sizeBytes = state.inputSizeBytes,
             enabled = !state.isConverting,
-            onPick = { filePicker.launch(PICKER_TYPES) }
+            onPick = {
+                runCatching { filePicker.launch(PICKER_TYPES) }
+                    .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+            }
         )
 
         Spacer(Modifier.height(10.dp))

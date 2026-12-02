@@ -2,6 +2,7 @@ package com.hazel.android.ui.screens.gallery
 
 import android.app.Application
 import kotlinx.coroutines.Dispatchers
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.HazelApp
 import android.widget.Toast
@@ -290,6 +291,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             if (counted) GalleryReading.set(null)
         }
         if (posts.isEmpty() && signInSections.isEmpty()) failures.firstOrNull()?.let { throw it }
+        // A post link that read cleanly but listed nothing; an empty profile section is normal.
+        if (posts.isEmpty() && sections.isEmpty()) throw GalleryDlException(GalleryDlException.Kind.NOTHING, "no files")
         if (failures.isNotEmpty() && posts.isNotEmpty()) skippedLinks = failures.size
         show(posts)
     }
@@ -325,7 +328,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             is GalleryRequest.Search -> listOf(request.query)
         }
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) entries.forEach { SearchHistoryRepository.record(app, it) }
+            if (!SettingsRepository.getIncognito(app).first()) entries.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.GALLERY) }
         }
     }
 
@@ -454,7 +457,7 @@ fun GalleryScreen(
     }
 
     LaunchedEffect(Unit) {
-        com.hazel.android.gallery.GallerySpare.warm(context)
+        com.hazel.android.runtime.EngineSpares.warm(context, com.hazel.android.gallery.GalleryDlEngine.SPARE)
         GalleryRequests.next.collect { if (it != null) GalleryRequests.take()?.let(viewModel::handle) }
     }
 
@@ -708,13 +711,16 @@ fun GalleryScreen(
     }
 
     viewModel.failure?.takeIf { viewModel.failureDialog }?.let { item ->
+        val nothing = nothingFoundText(viewModel.failureKind, item.url)
         NoResultsDialog(
             message = item.errorLog,
             canFetchCookies = true,
             canContinue = false,
             canAddCookies = true,
             link = item.url,
-            knownKind = viewModel.failureKind?.let(::dialogKind),
+            knownKind = nothing?.kind ?: viewModel.failureKind?.let(::dialogKind),
+            title = nothing?.title,
+            body = nothing?.body,
             onCopyLog = {
                 copyToClipboard(context, item.errorLog)
                 viewModel.dismissFailureDialog()
@@ -816,7 +822,29 @@ internal fun dialogKind(kind: GalleryDlException.Kind): FailureKind = when (kind
     GalleryDlException.Kind.SIGN_IN_REFUSED -> FailureKind.SIGN_IN_AGAIN
     GalleryDlException.Kind.UNSUPPORTED -> FailureKind.UNSUPPORTED
     GalleryDlException.Kind.NOT_FOUND -> FailureKind.GONE
+    GalleryDlException.Kind.NOTHING -> FailureKind.SIGN_IN
     GalleryDlException.Kind.NETWORK, GalleryDlException.Kind.SETUP, GalleryDlException.Kind.OTHER -> FailureKind.OTHER
+}
+
+/** The failure dialog's kind, title and line for a read that found nothing. */
+internal class NothingFound(val kind: FailureKind, val title: String, val body: String)
+
+/**
+ * For [kind] NOTHING: says a sign-in may be needed, or, with one saved for [url], that an
+ * account that can see it is needed; then the other likely causes. Null for any other kind.
+ */
+@Composable
+internal fun nothingFoundText(kind: GalleryDlException.Kind?, url: String): NothingFound? {
+    if (kind != GalleryDlException.Kind.NOTHING) return null
+    val context = LocalContext.current
+    val signedIn by remember(url) { CookieRepository.signsIn(context.applicationContext, listOf(url)) }
+        .collectAsState(initial = false)
+    val line = stringResource(if (signedIn) R.string.gallery_nothing_signed_in_body else R.string.gallery_nothing_body)
+    return NothingFound(
+        kind = if (signedIn) FailureKind.SIGN_IN_AGAIN else FailureKind.SIGN_IN,
+        title = stringResource(R.string.gallery_nothing_title),
+        body = line + "\n\n" + stringResource(R.string.gallery_nothing_causes)
+    )
 }
 
 /** Read failures a sign-in would fix. */

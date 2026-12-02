@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.backButtonShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -35,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.CallMade
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
@@ -50,7 +52,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ripple
@@ -60,7 +61,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -95,20 +95,18 @@ import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.SaveDirs
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.SearchSuggestions
 import com.hazel.android.gallery.GalleryRequest
-import com.hazel.android.gallery.GallerySearchSite
-import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.PickChip
 import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
-import com.hazel.android.ui.components.rememberChipWave
 import com.hazel.android.ui.screens.gallery.GallerySiteRow
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
@@ -148,7 +146,10 @@ fun SearchScreen(
     val clipboard = LocalClipboard.current
     val focusRequester = remember { FocusRequester() }
 
-    val history by remember(context) { SearchHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val mediaHistory by remember(context) { SearchHistoryRepository.getHistory(context, SearchHistoryKind.MEDIA) }
+        .collectAsState(initial = emptyList())
+    val galleryHistory by remember(context) { SearchHistoryRepository.getHistory(context, SearchHistoryKind.GALLERY) }
+        .collectAsState(initial = emptyList())
 
     var text by remember { mutableStateOf(initialQuery) }
     var queued by remember { mutableStateOf(listOf<String>()) }
@@ -176,10 +177,10 @@ fun SearchScreen(
     val suggestionsOn by remember(context) { SettingsRepository.getSearchSuggestions(context) }.collectAsState(initial = false)
     // Opens on the side of the tab it came from: Home searches media, the Gallery tab images.
     var images by remember { mutableStateOf(imagesFirst) }
+    val historyKind = if (images) SearchHistoryKind.GALLERY else SearchHistoryKind.MEDIA
+    val history = if (images) galleryHistory else mediaHistory
     val gallerySite by remember(context) { SettingsRepository.getGallerySearchSitePicked(context) }
         .collectAsState(initial = null)
-    // Bumped when words are searched in Gallery with no site picked: the site chips wave at once.
-    var nudge by remember { mutableIntStateOf(0) }
     var guideOpen by remember { mutableStateOf(false) }
     if (guideOpen) SearchGuideScreen(onBack = { guideOpen = false })
 
@@ -234,7 +235,7 @@ fun SearchScreen(
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
             val app = context.applicationContext
             if (!SettingsRepository.getIncognito(app).first()) {
-                links.forEach { SearchHistoryRepository.record(app, it) }
+                links.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.MEDIA) }
             }
         }
         onSearch(links)
@@ -249,7 +250,7 @@ fun SearchScreen(
         if (queued.isEmpty() && text.isNotBlank() && !isLinks(text)) {
             val site = gallerySite
             if (site == null) {
-                nudge++
+                Toast.makeText(context, context.getString(R.string.gallery_search_pick_site), Toast.LENGTH_SHORT).show()
             } else {
                 keyboard?.hide()
                 onSearchImages(GalleryRequest.Search(text.trim(), site))
@@ -353,12 +354,13 @@ fun SearchScreen(
         }
 
         removing?.let { entry ->
+            val kind = historyKind
             RemoveEntryDialog(
                 entry = entry,
                 onConfirm = {
                     removing = null
                     HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-                        SearchHistoryRepository.remove(context.applicationContext, entry)
+                        SearchHistoryRepository.remove(context.applicationContext, entry, kind)
                     }
                 },
                 onDismiss = { removing = null }
@@ -409,15 +411,15 @@ fun SearchScreen(
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                com.hazel.android.ui.components.SoftIconButton(
+                IconButton(
                     onClick = onDismiss,
-                    corner = 22.dp,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 4.dp),
+                    shape = backButtonShape()
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBackIos,
                         contentDescription = stringResource(R.string.search_back),
-                        // The glyph sits left in its box; nudged so it reads centred in the circle.
+                        // The glyph sits left in its box; nudged so it reads centred.
                         modifier = Modifier.size(20.dp).padding(start = 4.dp)
                     )
                 }
@@ -442,18 +444,11 @@ fun SearchScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 Spacer(modifier = Modifier.width(2.dp))
-                GuideButton(onClick = { guideOpen = true })
-                Spacer(modifier = Modifier.width(6.dp))
-                CookieButton(
-                    onClick = { menuOpen = true },
+                GuideMenuPill(
+                    onGuide = { guideOpen = true },
+                    onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.search_more),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                )
             }
 
             // ── The field, with clear inside it and add just after it ──
@@ -545,8 +540,7 @@ fun SearchScreen(
             }
 
             // ── Media or Gallery, then where to search ──
-            // Sources and sites only apply to words, so with a link they step back; while
-            // they apply, a wave runs across them now and then.
+            // Sources and sites only apply to words, so with a link they step back.
             MediaGallerySwitch(
                 gallery = images,
                 onGallery = { images = it },
@@ -554,17 +548,11 @@ fun SearchScreen(
             )
             val forLinks = queued.isNotEmpty() || isLinks(text)
             val chipsAlpha by androidx.compose.animation.core.animateFloatAsState(if (forLinks) 0.38f else 1f, label = "chipsDim")
-            val wave = rememberChipWave(
-                active = !forLinks,
-                chips = if (images) GallerySearchSite.entries.size else SearchSource.entries.size,
-                nudge = nudge
-            )
             if (images) {
                 GallerySiteRow(
                     selected = gallerySite,
                     onSelect = { site -> scope.launch { SettingsRepository.setGallerySearchSitePicked(context, site) } },
-                    modifier = Modifier.padding(bottom = 10.dp).graphicsLayer { alpha = chipsAlpha },
-                    wave = wave
+                    modifier = Modifier.padding(bottom = 10.dp).graphicsLayer { alpha = chipsAlpha }
                 )
             } else {
                 Row(
@@ -576,12 +564,11 @@ fun SearchScreen(
                         .padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SearchSource.entries.forEachIndexed { index, option ->
+                    SearchSource.entries.forEach { option ->
                         PickChip(
                             label = stringResource(option.labelRes),
                             selected = option == source,
-                            onClick = { scope.launch { SettingsRepository.setSearchSource(context, option) } },
-                            wave = { wave.at(index) }
+                            onClick = { scope.launch { SettingsRepository.setSearchSource(context, option) } }
                         )
                     }
                 }
@@ -789,32 +776,110 @@ internal fun RemoveEntryDialog(
     val resources = LocalResources.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                entry,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+        icon = { Icon(Icons.Filled.Link, contentDescription = null) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        entry,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
+                Text(body, style = MaterialTheme.typography.bodyMedium)
+            }
         },
-        text = { Text(body) },
-        // Copy, Cancel and Remove as one group, which wraps rather than squeezing a label
-        // where the three do not fit one line.
         confirmButton = {
-            ActionsRow(spacing = 0.dp) {
-                TextButton(onClick = {
+            val removeColors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            )
+            val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = com.hazel.android.ui.theme.accentTint(),
+                contentColor = com.hazel.android.ui.theme.accentInk()
+            )
+            val buttons = listOf(
+                DialogAction(stringResource(R.string.search_remove), removeColors, onConfirm),
+                DialogAction(stringResource(R.string.sheet_link_copy), tonal) {
                     copySheetLink(context, entry)
                     // Android 13 and later show their own notice of a copy.
                     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
                         Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
                     }
                     onDismiss()
-                }) { Text(stringResource(R.string.sheet_link_copy)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.search_cancel)) }
-                TextButton(onClick = onConfirm) { Text(stringResource(R.string.search_remove)) }
-            }
+                },
+                DialogAction(stringResource(R.string.search_dismiss), tonal, onDismiss)
+            )
+            ConnectedDialogButtons(buttons)
         }
     )
+}
+
+private class DialogAction(val label: String, val colors: androidx.compose.material3.ButtonColors, val onClick: () -> Unit)
+
+private val DialogButtonPadding = 12.dp
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ConnectedDialogButtons(actions: List<DialogAction>) {
+    val gap = androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val slot = (maxWidth - gap * (actions.size - 1)) / actions.size - DialogButtonPadding * 2
+        val sideBySide = with(density) {
+            val limit = slot.toPx()
+            actions.all { measurer.measure(it.label, style, maxLines = 1).size.width <= limit }
+        }
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val shapes = when (i) {
+                        0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        actions.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    }
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shapes.shape, shapes.pressedShape), Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val outer = 24.dp
+                    val inner = 8.dp
+                    val shape = RoundedCornerShape(
+                        topStart = if (i == 0) outer else inner,
+                        topEnd = if (i == 0) outer else inner,
+                        bottomStart = if (i == actions.lastIndex) outer else inner,
+                        bottomEnd = if (i == actions.lastIndex) outer else inner
+                    )
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shape, RoundedCornerShape(inner)), Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DialogButton(action: DialogAction, shapes: androidx.compose.material3.ButtonShapes, modifier: Modifier) {
+    androidx.compose.material3.Button(
+        onClick = action.onClick,
+        shapes = shapes,
+        colors = action.colors,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = DialogButtonPadding),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /**

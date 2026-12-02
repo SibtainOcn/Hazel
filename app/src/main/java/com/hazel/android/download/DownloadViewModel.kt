@@ -14,6 +14,7 @@ import com.hazel.android.data.toPlan
 import com.hazel.android.data.toQueued
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.HomeResultsRepository
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.LinkContents
@@ -24,8 +25,8 @@ import com.hazel.android.download.extractor.MediaSearch
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.newpipe.NewPipeEngine
 import com.hazel.android.util.StoragePaths
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.YtDlpRequest
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -134,6 +135,8 @@ data class DownloadState(
      */
     val processingSteps: List<ProcessingStep> = emptyList(),
     val processingStep: Int = 0,
+    /** When work on the file began after the transfer; 0 while bytes still arrive. */
+    val stageStartedAt: Long = 0L,
     val fileName: String = "",
     val savedPath: String = "",
     val error: String? = null,
@@ -523,6 +526,8 @@ class DownloadViewModel : ViewModel() {
     // ── URL input ──
 
     fun onUrlChange(url: String) {
+        // A link being typed or pasted: have yt-dlp loaded for the read that follows.
+        if (url.isNotBlank() && _state.value.url.isBlank()) EngineRuntime.warm(HazelApp.instance)
         _state.update { s -> s.copy(url = url, error = null) }
     }
 
@@ -680,7 +685,7 @@ class DownloadViewModel : ViewModel() {
             val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
             try {
                 if (!SettingsRepository.getIncognito(app).first()) {
-                    withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url) }
+                    withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
                 }
                 val options = SettingsRepository.getDownloadOptions(app).first()
                 val dirs = SettingsRepository.getSaveDirs(app).first()
@@ -918,7 +923,7 @@ class DownloadViewModel : ViewModel() {
         val app = HazelApp.instance
         viewModelScope.launch(Dispatchers.IO) {
             if (!SettingsRepository.getIncognito(app).first()) {
-                valid.forEach { SearchHistoryRepository.record(app, it) }
+                valid.forEach { SearchHistoryRepository.record(app, it, SearchHistoryKind.MEDIA) }
             }
         }
 
@@ -1046,7 +1051,7 @@ class DownloadViewModel : ViewModel() {
         val app = HazelApp.instance
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, text)
+            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, text, SearchHistoryKind.MEDIA)
         }
         clearAutoOpened()
 
@@ -1706,7 +1711,8 @@ class DownloadViewModel : ViewModel() {
                     isProcessing = false,
                     // The last item's stages would otherwise show on this one until its first line.
                     processingSteps = emptyList(),
-                    processingStep = 0
+                    processingStep = 0,
+                    stageStartedAt = 0L
                 ) }
                 DownloadNotificationHelper.showProgress(
                     app,
@@ -2154,7 +2160,7 @@ class DownloadViewModel : ViewModel() {
         instantJobs[url]?.let { job ->
             job.cancel()
             runCatching {
-                YoutubeDL.getInstance().destroyProcessById("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}")
+                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}")
             }
             return
         }
@@ -2593,12 +2599,12 @@ class DownloadViewModel : ViewModel() {
      * is recent, and [startBatch] treats a refusal as a signal to discard it and read the
      * link again rather than as a failed download.
      */
-    private fun buildDownloadRequest(url: String): YoutubeDLRequest {
-        val cached = InfoCache.infoJsonFor(url) ?: return YoutubeDLRequest(PostItem.address(url)).apply {
+    private fun buildDownloadRequest(url: String): YtDlpRequest {
+        val cached = InfoCache.infoJsonFor(url) ?: return YtDlpRequest(PostItem.address(url)).apply {
             // One item of a post, which --no-playlist alone would not narrow to.
             PostItem.indexOf(url)?.let { addOption("--playlist-items", it.toString()) }
         }
-        return YoutubeDLRequest(emptyList()).apply {
+        return YtDlpRequest(emptyList()).apply {
             addOption("--load-info-json", cached.absolutePath)
         }
     }
@@ -2623,7 +2629,7 @@ class DownloadViewModel : ViewModel() {
          * it was resolved to is not in the list the engine ends up with.
          */
         audioLanguage: String?
-    ): YoutubeDLRequest = buildDownloadRequest(url).apply {
+    ): YtDlpRequest = buildDownloadRequest(url).apply {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
 
@@ -2827,7 +2833,7 @@ class DownloadViewModel : ViewModel() {
      * Chapter handling. Marking with SponsorBlock is paired with embedding, since the marks
      * are written as chapters and are invisible without it.
      */
-    private fun YoutubeDLRequest.applyChapters(
+    private fun YtDlpRequest.applyChapters(
         options: DownloadOptions,
         isVideo: Boolean,
         folderPrefix: String = ""
@@ -2861,7 +2867,7 @@ class DownloadViewModel : ViewModel() {
      * The endpoint is passed explicitly so a change of default in yt-dlp cannot silently
      * redirect the lookups.
      */
-    private fun YoutubeDLRequest.applySponsorBlock(options: DownloadOptions, isVideo: Boolean) {
+    private fun YtDlpRequest.applySponsorBlock(options: DownloadOptions, isVideo: Boolean) {
         if (!options.useSponsorBlock) return
         val filters = options.sponsorBlockFilters.filter { it.isNotBlank() }
         if (filters.isNotEmpty()) {
@@ -2881,7 +2887,7 @@ class DownloadViewModel : ViewModel() {
      * second out, checked: a 4.5 s cut came out 4.72 s); with it the cut is exact (4.52 s)
      * and the parts around the cut points are encoded again, which takes longer.
      */
-    private fun YoutubeDLRequest.applyOneOff(options: DownloadOptions) {
+    private fun YtDlpRequest.applyOneOff(options: DownloadOptions) {
         if (options.cutsWhileDownloading) {
             addOption(
                 "--download-sections",
@@ -2897,7 +2903,7 @@ class DownloadViewModel : ViewModel() {
     }
 
     /** Subtitle downloading and embedding, both driven by the same language selector. */
-    private fun YoutubeDLRequest.applySubtitles(options: DownloadOptions) {
+    private fun YtDlpRequest.applySubtitles(options: DownloadOptions) {
         // yt-dlp keeps the subtitle files it embedded only when they were also asked for as
         // files, so keeping them after embedding is asking for them as files as well.
         val keepFiles = options.writeSubs || (options.embedSubs && !options.deleteSubsAfterEmbed)
@@ -2918,7 +2924,7 @@ class DownloadViewModel : ViewModel() {
     }
 
     /** Writes an edited title or author into the file's tags: see [metadataParseArgs]. */
-    private fun YoutubeDLRequest.applyMetadata(title: String, author: String) {
+    private fun YtDlpRequest.applyMetadata(title: String, author: String) {
         if (title.isBlank() && author.isBlank()) return
 
         addOption("--embed-metadata")
@@ -3008,7 +3014,7 @@ class DownloadViewModel : ViewModel() {
         return out.toString().trim().ifBlank { "download" }
     }
 
-    private fun executeYtDlp(request: YoutubeDLRequest) {
+    private fun executeYtDlp(request: YtDlpRequest) {
         // An ffmpeg left by an earlier stop would compete with this run.
         if (!YtDlpEngine.isBusy) YtDlpEngine.killStrayFfmpeg()
         val watcher = if (liveRun) startCutWatcher() else null
@@ -3019,7 +3025,7 @@ class DownloadViewModel : ViewModel() {
         }
     }
 
-    private fun runYtDlp(request: YoutubeDLRequest) {
+    private fun runYtDlp(request: YtDlpRequest) {
         lastNotifiedAt = 0L
         val steps = plannedSteps
         // Whether this run has moved on from transferring to working on the file. Held here
@@ -3030,9 +3036,11 @@ class DownloadViewModel : ViewModel() {
         var postProcessing = false
         var shownProcessing = false
         var lastShownAt = 0L
+        var notifiedStage = -1
         _state.update { s -> s.copy(
             processingSteps = steps,
             processingStep = 0,
+            stageStartedAt = 0L,
             isProcessing = false,
             eta = ""
         ) }
@@ -3064,7 +3072,10 @@ class DownloadViewModel : ViewModel() {
             if (stageMoved || now - lastShownAt >= UI_INTERVAL_MS) {
                 lastShownAt = now
                 shownProcessing = postProcessing
-                _state.update { current -> current.copy(
+                _state.update { current ->
+                    val step = maxOf(current.processingStep, announced, fetched)
+                    val processing = postProcessing && !unmeasured
+                    current.copy(
                     progress = if (unmeasured) 0f else percent / 100f,
                     unmeasured = unmeasured,
                     totalBytes = if (unmeasured) 0L
@@ -3072,8 +3083,9 @@ class DownloadViewModel : ViewModel() {
                     else parseTotalBytes(line) ?: current.totalBytes,
                     eta = if (postProcessing) "" else ProgressText.eta(line) ?: current.eta,
                     status = status,
-                    isProcessing = postProcessing && !unmeasured,
-                    processingStep = maxOf(current.processingStep, announced, fetched)
+                    isProcessing = processing,
+                    processingStep = step,
+                    stageStartedAt = stageStart(current, processing, now)
                 ) }
             }
 
@@ -3081,17 +3093,22 @@ class DownloadViewModel : ViewModel() {
             // the same percentage for seconds at a time on a large transfer while the speed
             // and ETA behind it keep moving, so pacing on the percentage left the
             // notification showing figures that were already out of date.
-            if (now - lastNotifiedAt >= NOTIFICATION_INTERVAL_MS) {
+            // A new stage is shown at once: it is rare, and the one change worth seeing.
+            val shownStage = _state.value.let { if (it.isProcessing) it.processingStep else -1 }
+            if (shownStage != notifiedStage || now - lastNotifiedAt >= NOTIFICATION_INTERVAL_MS) {
                 lastNotifiedAt = now
+                notifiedStage = shownStage
                 downloadContext?.let {
-                    val total = _state.value.totalBytes
+                    val current = _state.value
+                    val total = current.totalBytes
                     DownloadNotificationHelper.showProgress(
                         context = it,
                         progress = if (unmeasured) -1 else percent.toInt(),
                         statusLine = status,
-                        mediaTitle = (_state.value.active ?: _state.value.info)?.title.orEmpty(),
-                        doneBytes = if (unmeasured) _state.value.liveBytes else (total * percent / 100f).toLong(),
-                        totalBytes = total
+                        mediaTitle = (current.active ?: current.info)?.title.orEmpty(),
+                        doneBytes = if (unmeasured) current.liveBytes else (total * percent / 100f).toLong(),
+                        totalBytes = total,
+                        stage = notificationStage(it, current)
                     )
                 }
             }
@@ -3105,9 +3122,26 @@ class DownloadViewModel : ViewModel() {
             isProcessing = true,
             unmeasured = false,
             eta = "",
-            processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep
+            processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep,
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
         ) }
-        DownloadNotificationHelper.showProgress(app, -1, status, title)
+        DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
+    }
+
+    /** The stage the card shows once the file is being worked on; null while bytes still arrive. */
+    private fun notificationStage(context: Context, s: DownloadState): DownloadNotificationHelper.Stage? {
+        if (!s.isProcessing) return null
+        val step = s.processingSteps.getOrNull(s.processingStep) ?: return null
+        return DownloadNotificationHelper.Stage(
+            context.getString(step.label), s.processingStep + 1, s.processingSteps.size, s.stageStartedAt
+        )
+    }
+
+    /** The clock starts when work on the file begins and runs on through every stage to the save. */
+    private fun stageStart(before: DownloadState, processing: Boolean, now: Long): Long = when {
+        !processing -> 0L
+        before.stageStartedAt > 0L -> before.stageStartedAt
+        else -> now
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
@@ -3162,8 +3196,12 @@ class DownloadViewModel : ViewModel() {
             isProcessing = true,
             eta = "",
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
-                .takeIf { it >= 0 } ?: s.processingStep
+                .takeIf { it >= 0 } ?: s.processingStep,
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
         ) }
+        DownloadNotificationHelper.showProgress(
+            context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
+        )
 
         val tree = downloadTreeUri.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse)
 
@@ -3791,7 +3829,7 @@ internal fun workDirName(url: String): String {
 }
 
 /**
- * The transfer settings from More > Downloads, read once when a run starts so every link in
+ * The transfer settings from Preferences > Downloads, read once when a run starts so every link in
  * it is fetched the same way, as yt-dlp spells each one. A blank rate is left off.
  */
 internal data class TransferLimits(
@@ -3829,6 +3867,7 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
         isProcessing = isProcessing,
         processingSteps = processingSteps,
         processingStep = processingStep,
+        stageStartedAt = stageStartedAt,
         waitingForWifi = waitingForWifi,
         saveFallback = saveFallback,
         batch = batch,

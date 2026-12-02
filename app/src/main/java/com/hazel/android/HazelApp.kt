@@ -1,5 +1,9 @@
 package com.hazel.android
 
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.hazel.android.runtime.EngineSpares
 import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -14,8 +18,7 @@ import com.hazel.android.gallery.queue.GalleryQueue
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.update.YtDlpUpdater
 import com.hazel.android.utils.CrashLogger
-import com.yausername.ffmpeg.FFmpeg
-import com.yausername.youtubedl_android.YoutubeDL
+import com.hazel.android.runtime.EngineRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +31,13 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.atomic.AtomicBoolean
 
 class HazelApp : Application(), SingletonImageLoader.Factory {
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // Spares are only a head start; memory pressure ends them first. Leaving the screen
+        // (UI_HIDDEN) is handled by the lifecycle, which keeps them while a run works.
+        if (level != TRIM_MEMORY_UI_HIDDEN && level >= TRIM_MEMORY_RUNNING_LOW) EngineSpares.discard()
+    }
 
     /**
      * Thumbnails come from arbitrary media hosts, so the shared loader is given an explicit
@@ -49,6 +59,13 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            // Back on screen: a read usually follows, so yt-dlp is loaded ahead of it.
+            override fun onStart(owner: LifecycleOwner) {
+                if (libraryInitStarted.get()) EngineRuntime.warm(this@HazelApp)
+            }
+            override fun onStop(owner: LifecycleOwner) = EngineSpares.onBackground()
+        })
 
         // Initialize storage paths for downloads/conversions
         com.hazel.android.util.StoragePaths.init(this)
@@ -66,6 +83,8 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
 
         applicationScope.launch { com.hazel.android.data.SettingsRepository.applyUpdateNoticesOff(this@HazelApp) }
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.hazel.android.util.AppShortcuts.publish(this@HazelApp) }
+        com.hazel.android.util.DefaultPlayers.watch(this, applicationScope)
+        com.hazel.android.util.NotificationSwitches.watch(this, applicationScope)
         applicationScope.launch { com.hazel.android.data.BackupRepository.onLaunch(this@HazelApp) }
 
         // Unpacking yt-dlp and FFmpeg is the heaviest thing the app ever does at launch,
@@ -116,14 +135,14 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
 
         applicationScope.launch {
             try {
-                YoutubeDL.getInstance().init(this@HazelApp)
-                FFmpeg.getInstance().init(this@HazelApp)
+                EngineRuntime.init(this@HazelApp)
                 // A binary cut short by an older build's in-place update fails every run,
                 // so it is replaced with the bundled copy before anything uses it.
                 YtDlpUpdater.ensureValidBinary(this@HazelApp)
                 // A build fetched last session while something was downloading goes live
                 // now, before this session's first run.
                 YtDlpUpdater.applyStagedUpdate(this@HazelApp)
+                EngineRuntime.warm(this@HazelApp)
                 Log.i("Hazel", "yt-dlp + FFmpeg initialized")
             } catch (e: Exception) {
                 Log.e("Hazel", "Library init failed: ${e.message}")

@@ -32,5 +32,7 @@ class GalleryQueueRecordsTest {
         val entries = listOf(file(1, "1.jpg"), file(2, "2.jpg"), file(3, "1.jpg"))
         assertEquals(setOf(1L), DownloadHistoryRepository.duplicatesIn(entries))
         assertTrue(DownloadHistoryRepository.duplicatesIn(entries.take(2)).isEmpty())
+        val trims = listOf(1L, 2L).map { HistoryEntry(it, "", "Clip (trim)", "", null, 5, "Clip (trim).mp4", "content://$it", "", true, 1, it) }
+        assertTrue(DownloadHistoryRepository.duplicatesIn(trims).isEmpty())
     }
 }

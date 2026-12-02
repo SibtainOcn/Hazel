@@ -191,8 +191,8 @@ android {
         // The release's own code, with the architecture digits left at zero. This is what
         // the universal APK keeps and what a build with the splits turned off reports;
         // every per-architecture output replaces it further down.
-        versionCode = 10219990
-        versionName = "1.2.19"
+        versionCode = 20319990
+        versionName = "2.3.19"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -306,10 +306,14 @@ android {
             // compares: F-Droid does exactly that, and it was the only file out of the nine
             // in the APK that failed to match, at 7784 bytes here against the 10360 the
             // dependency ships.
-            //
-            // Named rather than "**/*.so" on purpose. The engine binaries are tens of
-            // megabytes and strip is worth keeping for them; they already reproduce.
             keepDebugSymbols += "**/libdatastore_shared_counter.so"
+
+            // The runtimes arrive stripped, and some of their lib*.so files are zips Python reads.
+            keepDebugSymbols += listOf(
+                "**/libpython*.so", "**/libpy_*.so", "**/lib*_python.so",
+                "**/libffmpeg.so", "**/libffprobe.so", "**/lib*_ffmpeg.so",
+                "**/libqjs.so", "**/libdeno.so", "**/lib*_deno.so"
+            )
         }
     }
 }
@@ -388,9 +392,13 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
-    // Download engine: yt-dlp plus FFmpeg for Android
-    implementation(libs.youtubedl.android.library)
-    implementation(libs.youtubedl.android.ffmpeg)
+    // Runtimes yt-dlp and gallery-dl run on (Python, ffmpeg, QuickJS), used in place from the
+    // native library folder; built in SibtainOcn/hazel-packages
+    implementation(libs.hazel.python)
+    implementation(libs.hazel.ffmpeg)
+    implementation(libs.hazel.quickjs)
+    // Deno has 64-bit builds only, so 32-bit APKs get none of its files; F-Droid builds never pull it.
+    "githubImplementation"(libs.hazel.deno)
 
     // Networking (URL validation + yt-dlp release metadata)
     implementation(libs.okhttp)
@@ -538,7 +546,7 @@ val robolectricAndroidAll = listOf(
 
 val robolectricJarDir = layout.buildDirectory.dir("robolectric-jars")
 
-val syncRobolectricJars by tasks.registering(Sync::class) {
+val syncRobolectricJars = tasks.register<Sync>("syncRobolectricJars") {
     from(robolectricAndroidAll)
     into(robolectricJarDir)
 }

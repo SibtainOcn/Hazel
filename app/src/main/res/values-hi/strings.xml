@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">होम</string>
     <string name="nav_history">डाउनलोड</string>
-    <string name="nav_more">प्राथमिकताएँ</string>
+    <string name="nav_preferences">प्राथमिकताएँ</string>
     <string name="nav_gallery">गैलरी</string>
     <string name="gallery_image">इमेज</string>
     <string name="gallery_video">वीडियो</string>
@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">प्रोफ़ाइल अभी लौटा दी गई</string>
     <string name="profile_turned_away_body">कम समय में बहुत ज़्यादा अनुरोधों से ऐसा हो सकता है। कुछ मिनट रुककर फिर कोशिश करें, या बार-बार हो तो फिर से साइन इन करें।</string>
     <string name="format_sheet_not_for_file">इस फ़ाइल के लिए उपलब्ध नहीं</string>
-    <string name="search_options_info">जानकारी</string>
     <string name="search_guide_title">Hazel क्या ढूँढ सकता है</string>
     <string name="search_guide_media_title">मीडिया · नतीजे होम पर</string>
     <string name="search_guide_media_body">वीडियो और संगीत। YouTube, YouTube Music, SoundCloud या Bandcamp पर खोजें, या 1,500 से ज़्यादा साइटों का लिंक पेस्ट करें। वीडियो या ऑडियो के रूप में सेव करें: एक लिंक, कई लिंक, या पूरी प्लेलिस्ट या चैनल।</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">हर बार सेक्शन चुनें</string>
     <string name="search_fetching">ला रहे हैं</string>
     <string name="gallery_error_not_found">यह पोस्ट हटाई गई, निजी है या खाली है</string>
+    <string name="gallery_error_nothing">इस लिंक में कुछ नहीं मिला</string>
+    <string name="gallery_nothing_title">कुछ नहीं मिला</string>
+    <string name="gallery_nothing_body">कुछ नहीं मिला। इस सामग्री के लिए शायद साइन इन करना ज़रूरी है।</string>
+    <string name="gallery_nothing_signed_in_body">इस साइट के सहेजे गए साइन-इन के साथ भी कुछ नहीं मिला। अगर यह निजी है, तो ऐसे खाते से साइन इन करें जो इसे देख सकता हो, फिर दोबारा कोशिश करें।</string>
+    <string name="gallery_nothing_causes">यह हटाया गया हो सकता है या लिंक गलत हो, साइट gallery-dl से पढ़ी न जा सके, या साइट बदल गई हो और gallery-dl को अपडेट चाहिए।</string>
     <string name="gallery_error_network">कनेक्ट नहीं हो सका। नेटवर्क या प्रॉक्सी जाँचें</string>
     <string name="gallery_error_setup">इस डिवाइस पर गैलरी शुरू नहीं हो सकी</string>
     <string name="search_source_images">इमेज</string>
@@ -156,7 +160,7 @@
     <string name="search_paste_and_fetch">चिपकाएँ और खोजें</string>
     <string name="search_paste">चिपकाएँ</string>
     <string name="search_nothing_to_paste">चिपकाने के लिए कुछ नहीं है</string>
-    <string name="search_cancel">रद्द करें</string>
+    <string name="search_dismiss">खारिज करें</string>
     <string name="search_clear_history_confirm_title">खोज इतिहास मिटाएँ?</string>
     <string name="search_clear_history_confirm_body">सभी सहेजे गए खोज लिंक हटा दिए जाएँगे। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="search_results_cleared">खोज परिणाम साफ़ किए गए</string>
@@ -282,23 +286,64 @@
     <string name="converter_heading_common">काम के तीन</string>
     <string name="converter_heading_other">बाकी सब</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">प्राथमिकताएँ</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">प्राथमिकताएँ</string>
+    <string name="preferences_app_settings">ऐप सेटिंग्स</string>
+    <string name="default_player_audio">ऑडियो प्लेयर</string>
+    <string name="default_player_video">वीडियो प्लेयर</string>
+    <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
+    <string name="preferences_notifications">सूचनाएँ</string>
+    <string name="notifications_section_downloads">डाउनलोड</string>
+    <string name="notifications_progress">डाउनलोड प्रगति</string>
+    <string name="notifications_progress_summary">बंद: डाउनलोड के दौरान Android एक शांत सूचना रखता है</string>
+    <string name="notifications_finished">पूरे हुए डाउनलोड</string>
+    <string name="notifications_failed">विफल डाउनलोड</string>
+    <string name="notifications_stopped">रोके गए डाउनलोड</string>
+    <string name="notifications_waiting_wifi">Wi-Fi की प्रतीक्षा</string>
+    <string name="notifications_section_updates">अपडेट</string>
+    <string name="notifications_engine_installed">इंजन अपडेट इंस्टॉल हुआ</string>
+    <string name="notifications_engine_failed">इंजन अपडेट विफल</string>
+    <string name="preferences_media_settings">मीडिया सेटिंग्स</string>
+    <string name="preferences_tag_videos">वीडियो</string>
+    <string name="preferences_tag_audio">ऑडियो</string>
     <string name="settings_search">सेटिंग खोजें</string>
     <string name="settings_search_hint">किसी सेटिंग को उसके नाम या उसके काम से खोजें</string>
     <string name="settings_search_none">%1$s के लिए कोई सेटिंग नहीं मिली</string>
-    <string name="more_battery_title">पृष्ठभूमि में डाउनलोड</string>
-    <string name="more_battery_body">कुछ फ़ोन बैटरी बचाने के लिए बैकग्राउंड डाउनलोड रोक देते हैं। अप्रतिबंधित उपयोग इसे रोकता है।</string>
-    <string name="more_downloads">डाउनलोड</string>
-    <string name="more_appearance">दिखावट</string>
-    <string name="more_language">भाषा</string>
-    <string name="more_cookies">कुकीज़</string>
-    <string name="more_link_reading">लिंक पढ़ना</string>
-    <string name="more_temporary_files">अस्थायी फ़ाइलें</string>
-    <string name="more_converter">ऑफ़लाइन वीडियो को ऑडियो में बदलें</string>
-    <string name="more_software_update">सॉफ़्टवेयर अपडेट</string>
-    <string name="more_support">Hazel का साथ दें</string>
-    <string name="more_documentation">दस्तावेज़</string>
+    <string name="preferences_battery_title">पृष्ठभूमि में डाउनलोड</string>
+    <string name="preferences_battery_body">कुछ फ़ोन बैटरी बचाने के लिए बैकग्राउंड डाउनलोड रोक देते हैं। अप्रतिबंधित उपयोग इसे रोकता है।</string>
+    <string name="preferences_downloads">डाउनलोड</string>
+    <string name="preferences_appearance">दिखावट</string>
+    <string name="preferences_language">भाषा</string>
+    <string name="preferences_cookies">कुकीज़</string>
+    <string name="preferences_link_reading">लिंक पढ़ना</string>
+    <string name="preferences_temporary_files">अस्थायी फ़ाइलें</string>
+    <string name="preferences_converter">ऑफ़लाइन वीडियो को ऑडियो में बदलें</string>
+    <string name="trimmer_title">ट्रिमर</string>
+    <string name="trimmer_row_title">ट्रिमर - वीडियो / ऑडियो</string>
+    <string name="trimmer_description">फ़ोन पर कोई वीडियो या ऑडियो फ़ाइल चुनें, जो हिस्सा चाहिए वह रखें और एक्सपोर्ट करें। नतीजा आपके डाउनलोड के साथ सेव होता है और सभी डाउनलोड में दिखता है।</string>
+    <string name="trimmer_pick">फ़ाइल चुनें</string>
+    <string name="trimmer_pick_summary">फ़ोन से वीडियो या ऑडियो</string>
+    <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है %1$d%%</string>
+    <string name="trimmer_export">एक्सपोर्ट</string>
+    <string name="trimmer_exporting">एक्सपोर्ट %1$d%%</string>
+    <string name="trimmer_stop">रोकें</string>
+    <string name="trimmer_saved_title">सेव हो गया</string>
+    <string name="trimmer_saved_body">%1$s को %2$s में सेव किया गया और सभी डाउनलोड में जोड़ा गया।</string>
+    <string name="trimmer_failed_title">ट्रिम नहीं हो सका</string>
+    <string name="trimmer_failed_body">फ़ाइल ट्रिम नहीं हो सकी। कोई दूसरी रेंज या फ़ाइल आज़माएं।</string>
+    <string name="trimmer_unreadable_title">फ़ाइल पढ़ी नहीं जा सकी</string>
+    <string name="trimmer_unreadable_body">यह फ़ाइल ऐसा वीडियो या ऑडियो नहीं है जिसे Hazel पढ़ सके। कोई दूसरी चुनें।</string>
+    <string name="trimmer_details">विवरण</string>
+    <string name="trimmer_field_title">शीर्षक</string>
+    <string name="trimmer_field_artist">कलाकार</string>
+    <string name="trimmer_field_album">एल्बम</string>
+    <string name="trimmer_field_date">तारीख</string>
+    <string name="trimmer_field_genre">शैली</string>
+    <string name="trimmer_field_description">विवरण पाठ</string>
+    <string name="trimmer_field_link">लिंक</string>
+    <string name="preferences_software_update">सॉफ़्टवेयर अपडेट</string>
+    <string name="preferences_support">Hazel का साथ दें</string>
+    <string name="preferences_documentation">दस्तावेज़</string>
     <string name="docs_title">दस्तावेज़</string>
     <string name="docs_back">वापस</string>
     <string name="docs_site">आधिकारिक साइट</string>
@@ -339,6 +384,7 @@
     <string name="sponsor_source_subtitle">इसकी हर पंक्ति सार्वजनिक है, और पुल रिक्वेस्ट का स्वागत है।</string>
     <string name="sponsor_section_developer">डेवलपर</string>
     <string name="sponsor_developer_subtitle">मेरी GitHub प्रोफ़ाइल और अन्य प्रोजेक्ट।</string>
+    <string name="sponsor_share_message">मैं लगभग किसी भी साइट से वीडियो, संगीत और फ़ोटो सेव करने के लिए Hazel इस्तेमाल करता हूँ। मुफ़्त, ओपन सोर्स और बिना विज्ञापन। आज़माकर देखें:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -385,6 +431,8 @@
     <string name="cleanup_category_gallery_description">गैलरी डाउनलोड के वर्क फ़ोल्डर, कैश और लॉग।</string>
     <string name="cleanup_category_conversions_label">अधूरे रूपांतरण</string>
     <string name="cleanup_category_conversions_description">ऑडियो कन्वर्टर की बची हुई कार्य फ़ाइलें।</string>
+    <string name="cleanup_category_trims_label">अधूरे ट्रिम</string>
+    <string name="cleanup_category_trims_description">ट्रिमर की छोड़ी गई कार्य प्रतियां।</string>
     <string name="cleanup_category_other_cache_label">अन्य कैश की गई फ़ाइलें</string>
     <string name="cleanup_category_other_cache_description">थंबनेल और लिंक देखते समय कैश हुआ बाकी सब कुछ।</string>
     <string name="cleanup_category_link_reads_label">सहेजी गई लिंक जानकारी</string>
@@ -421,6 +469,8 @@
     <string name="history_card_properties">विवरण</string>
     <string name="history_card_remove">सूची से हटाएँ</string>
     <string name="history_card_delete">फ़ाइल हटाएँ</string>
+    <string name="history_card_trim">ट्रिम करें</string>
+    <string name="history_card_convert">ऑडियो में बदलें</string>
     <string name="history_menu_select">चुनें</string>
     <string name="history_menu_select_all">सभी चुनें</string>
     <string name="history_select_none">सभी का चयन हटाएँ</string>
@@ -644,7 +694,9 @@
     <string name="notification_action_sign_in">साइन इन करें</string>
     <string name="notification_action_dismiss">हटाएँ</string>
     <string name="widget_quick_actions_label">Hazel त्वरित क्रियाएँ</string>
-    <string name="widget_quick_actions_description">कॉपी किया लिंक पेस्ट करें, ऑडियो या वीडियो के रूप में सहेजें, या अपने डाउनलोड खोलें</string>
+    <string name="widget_quick_actions_description">कॉपी किया लिंक पेस्ट करें या अपने डाउनलोड खोलें</string>
+    <string name="widget_tools_label">Hazel टूल</string>
+    <string name="widget_tools_description">वीडियो या ऑडियो फ़ाइल ट्रिम या कन्वर्ट करें</string>
     <string name="notification_wifi_title">वाई-फ़ाई का इंतज़ार</string>
     <string name="notification_wifi_text">डाउनलोड सिर्फ़ वाई-फ़ाई पर सेट हैं। वाई-फ़ाई पर लौटते ही वे शुरू हो जाएँगे।</string>
     <string name="notification_run_cancelled_title">डाउनलोड रद्द किए गए</string>
@@ -740,14 +792,14 @@
     <string name="whats_new_glass_title">नया ग्लास लुक</string>
     <string name="whats_new_glass_desc">ग्लास इफ़ेक्ट, नए स्टाइल और एक्सेंट रंग।</string>
     <string name="whats_new_highlights_title">इस अपडेट में</string>
-    <string name="whats_new_player_title">नया: डाउनलोड Hazel में चलाएँ</string>
-    <string name="whats_new_player_desc">ऑडियो के लिए म्यूज़िक शीट और फ़ाइल एक्शन वाला वीडियो प्लेयर।</string>
-    <string name="whats_new_background_title">नया: बैकग्राउंड में चलता रहे</string>
-    <string name="whats_new_background_desc">होम का प्लेयर लॉक-स्क्रीन कंट्रोल के साथ चलता रहता है।</string>
-    <string name="whats_new_open_with_title">नया: फ़ाइलें Hazel से खोलें</string>
-    <string name="whats_new_open_with_desc">फ़ोन की किसी भी ऑडियो या वीडियो फ़ाइल के लिए Hazel चुनें।</string>
-    <string name="whats_new_fixes_title">ठीक किया: Facebook और Pinterest</string>
-    <string name="whats_new_fixes_desc">Facebook वीडियो फिर से डाउनलोड होते हैं और Pinterest वीडियो चलते हैं।</string>
+    <string name="whats_new_trimmer_title">नया: किसी भी फ़ाइल का ट्रिमर</string>
+    <string name="whats_new_trimmer_desc">फ़ोन का कोई भी वीडियो या ऑडियो ऑफ़लाइन काटें।</string>
+    <string name="whats_new_engine_title">नया: Hazel का अपना इंजन</string>
+    <string name="whats_new_engine_desc">तेज़ रीडिंग के लिए अपना Python, ffmpeg और JS।</string>
+    <string name="whats_new_widgets_title">नया: प्राथमिकताएँ और विजेट</string>
+    <string name="whats_new_widgets_desc">श्रेणियों में सेटिंग्स और दो होम-स्क्रीन विजेट।</string>
+    <string name="whats_new_fixes_title">ठीक किया: साफ़ प्लेबैक त्रुटियाँ</string>
+    <string name="whats_new_fixes_desc">कारण बताता है और ज़रूरत होने पर ही साइन इन माँगता है।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>
@@ -772,18 +824,14 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">उपकरण</string>
-    <string name="tools_empty">यहाँ अभी कुछ नहीं है।</string>
 
     <string name="direct_share_audio_language_default">स्रोत की अपनी</string>
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">डाउनलोड</string>
-    <string name="storage_locations_subtitle">डाउनलोड कहाँ सहेजे जाते हैं, और किन सीमाओं में चलते हैं</string>
-    <string name="storage_locations_limits">सीमाएँ</string>
     <string name="storage_locations_wifi_only_description">डाउनलोड मोबाइल डेटा पर चलने के बजाय इंतज़ार करते हैं</string>
     <string name="storage_locations_speed_limit_description">डाउनलोड कितनी तेज़ी से चल सकता है</string>
     <string name="storage_locations_no_limit">कोई सीमा नहीं</string>
-    <string name="storage_locations_internal_note">जब तक आप कोई दूसरा फ़ोल्डर या SD कार्ड न चुनें, डाउनलोड आंतरिक स्टोरेज में सहेजे जाते हैं।</string>
     <string name="storage_locations_gallery">गैलरी</string>
     <string name="gallery_settings_description">तस्वीरें और पोस्ट कैसे सहेजे और खोजे जाते हैं</string>
     <string name="gallery_settings_save_folder">सहेजने का फ़ोल्डर</string>
@@ -826,7 +874,7 @@
     <string name="options_thumbnail_crop">वर्गाकार काटें</string>
     <string name="options_thumbnail_crop_body">कवर को चित्र के बीच से काटा जाता है, उसी आकार में जो म्यूज़िक प्लेयर दिखाते हैं।</string>
     <string name="settings_back">वापस</string>
-    <string name="more_processing">सिंथेसाइज़िंग</string>
+    <string name="preferences_processing">सिंथेसाइज़िंग</string>
     <string name="processing_title">सिंथेसाइज़िंग</string>
     <string name="processing_description">हर डाउनलोड की शुरुआती सेटिंग। डाउनलोड शीट में किए बदलाव भी यहाँ सहेजे जाते हैं।</string>
     <string name="processing_section_general">सामान्य</string>
@@ -853,7 +901,7 @@
     <string name="processing_reset">सब डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="processing_reset_title">सिंथेसाइज़िंग सेटिंग्स रीसेट करें?</string>
     <string name="processing_reset_body">इस स्क्रीन की हर सेटिंग ऐप की मूल सेटिंग पर लौट जाएगी।</string>
-    <string name="more_advanced">एडवांस्ड</string>
+    <string name="preferences_advanced">एडवांस्ड</string>
     <string name="advanced_title">एडवांस्ड</string>
     <string name="advanced_description">मुश्किल स्रोतों के लिए इंजन विकल्प। ज़रूरत न हो तो इन्हें न बदलें।</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -941,7 +989,7 @@
     <string name="advanced_po_token_test_hint">अभी टोकन बनाकर देखने के लिए टैप करें कि यह काम करता है या नहीं</string>
     <string name="advanced_po_token_test_ok">काम कर रहा है, %1$s सेकंड में बना</string>
     <string name="advanced_po_token_test_failed">काम नहीं किया: %1$s</string>
-    <string name="more_backup">बैकअप</string>
+    <string name="preferences_backup">बैकअप</string>
     <string name="backup_title">बैकअप और रीस्टोर</string>
     <string name="backup_description">सेटिंग, इतिहास, कतार, कुकी और खोजें एक फ़ाइल में सहेजें और कहीं भी वापस लाएँ।</string>
     <string name="backup_backup">बैकअप लें</string>
@@ -982,6 +1030,10 @@
     <string name="backup_delete_title">यह बैकअप हटाएँ?</string>
     <string name="backup_delete_body">फ़ाइल फ़ोल्डर से हटा दी जाएगी। इसे वापस नहीं लाया जा सकता।</string>
     <string name="backup_delete_failed">बैकअप हटाया नहीं जा सका</string>
+    <string name="backup_delete_all">सभी हटाएं</string>
+    <string name="backup_delete_all_title">सभी बैकअप हटाएं?</string>
+    <string name="backup_delete_all_body">यहां दिखाए गए बैकअप %1$s से हटा दिए जाएंगे। वहां की दूसरी फ़ाइलें रहेंगी। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="backup_delete_all_failed">कुछ बैकअप हटाए नहीं जा सके</string>
     <string name="backup_restore_failed">बैकअप रीस्टोर नहीं हो सका</string>
     <string name="backup_newer">यह बैकअप Hazel %1$s का है। रीस्टोर करने के लिए ऐप अपडेट करें।</string>
     <string name="backup_preview_title">यह बैकअप रीस्टोर करें?</string>
@@ -1037,7 +1089,6 @@
     <string name="fetch_settings_play_quality">प्लेबैक गुणवत्ता</string>
     <string name="fetch_settings_play_audio">ऑडियो भाषा</string>
     <string name="fetch_settings_play_background">बैकग्राउंड में चलाते रहें</string>
-    <string name="fetch_settings_play_background_summary">ऐप छोड़ने के बाद सूचना के साथ चलता रहता है</string>
     <string name="play_background_channel">प्लेबैक</string>
     <string name="player_audio_original">मूल</string>
     <string name="player_audio_app_language">ऐप की भाषा</string>
@@ -1079,13 +1130,14 @@
     <string name="save_fallback_body">ये %1$s में नहीं लिखे जा सके। हो सकता है कार्ड निकाल दिया गया हो, भर गया हो या अब पहुँच न देता हो। इन्हें %2$s में सहेजा गया।</string>
     <string name="home_empty_title">वीडियो और संगीत सेव करें</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels और 1,700 अन्य साइटों से लिंक पेस्ट करें</string>
-    <string name="more_getting_started">शुरुआत करें</string>
+    <string name="preferences_getting_started">शुरुआत करें</string>
     <string name="instant_label">Instant वीडियो</string>
     <string name="instant_gallery_label">Instant गैलरी</string>
     <string name="share_label_video">Hazel वीडियो</string>
     <string name="share_label_gallery">Hazel गैलरी</string>
     <string name="gallery_instant_settings">गैलरी सेटिंग्स</string>
     <string name="shortcut_search">खोजें</string>
+    <string name="shortcut_converter">कन्वर्टर</string>
     <string name="instant_started">डाउनलोड शुरू हुआ</string>
     <string name="instant_ok">ठीक है</string>
     <string name="instant_settings">सिंथेसाइज़िंग सेटिंग्स</string>
@@ -1136,7 +1188,6 @@
     <string name="upd_software_title">सॉफ़्टवेयर अपडेट</string>
     <string name="upd_hazel_title">Hazel अपडेट</string>
     <string name="upd_ytdlp_bundled">साथ में आया</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">चैनल</string>
     <string name="upd_tile_code">कोड</string>
@@ -1144,12 +1195,30 @@
     <string name="upd_tile_source">स्रोत</string>
     <string name="upd_tile_version">वर्शन</string>
     <string name="upd_action_changelog">बदलाव</string>
-    <string name="upd_action_copy_info">जानकारी कॉपी करें</string>
+    <string name="upd_action_copy_all">सब कॉपी करें</string>
     <string name="upd_action_report">रिपोर्ट</string>
     <string name="upd_action_releases">रिलीज़</string>
     <string name="upd_action_check">जाँचें</string>
     <string name="upd_action_copy">कॉपी</string>
     <string name="upd_section_components">घटक</string>
+    <string name="runtimes_title">रनटाइम</string>
+    <string name="runtimes_deno_row">रनटाइम · Deno</string>
+    <string name="runtimes_files">फ़ाइलें</string>
+    <string name="runtimes_built_in">बिल्ट-इन</string>
+    <string name="runtimes_check_files">अखंडता जाँचें</string>
+    <string name="runtimes_check_hint">हर फ़ाइल को बिल्ड के रिकॉर्ड से मिलाएँ</string>
+    <string name="runtimes_checking">जाँच हो रही है…</string>
+    <string name="runtimes_files_ok">सत्यापित</string>
+    <string name="runtimes_files_damaged">खराब</string>
+    <string name="runtimes_files_not_checked">जाँचा नहीं गया</string>
+    <string name="runtimes_check_ok">सभी फ़ाइलें बिल्ड से मेल खाती हैं</string>
+    <string name="runtimes_check_damaged">कुछ फ़ाइलें खराब हैं। ठीक करने के लिए Hazel फिर से इंस्टॉल करें</string>
+    <string name="runtimes_check_unavailable">इस बिल्ड में उपलब्ध नहीं</string>
+    <string name="js_runtime_title">JavaScript रनटाइम</string>
+    <string name="js_runtime_auto">Deno - ऑटो अनुकूली</string>
+    <string name="js_runtime_quickjs">सिर्फ़ QuickJS</string>
+    <string name="js_runtime_auto_hint">सबसे तेज़</string>
+    <string name="js_runtime_quickjs_hint">धीमा। कम मेमोरी लेता है</string>
     <string name="upd_section_device">डिवाइस</string>
     <string name="upd_section_channel">चैनल</string>
     <string name="upd_section_source">स्रोत</string>
@@ -1288,6 +1357,7 @@
     <string name="gallery_saved_before_failure">रुकने से पहले %1$d सेव हुईं</string>
     <string name="properties_kind_image">इमेज</string>
     <string name="gallery_search_files">इन फ़ाइलों में खोजें</string>
+    <string name="gallery_search_pick_site">खोजने के लिए कोई साइट चुनें</string>
     <string name="gallery_type_sheet_subtitle">इस पोस्ट की कौन सी फ़ाइलें डाउनलोड हों</string>
     <string name="gallery_remove_title">यह फ़ाइल हटाएँ?</string>
     <string name="incognito_off">इनकॉग्निटो बंद</string>
@@ -1296,7 +1366,9 @@
     <string name="upd_gallerydl_auto_summary">कोई डाउनलोड न चलने पर नया वर्शन इंस्टॉल करें</string>
     <string name="gallery_group_by_author">लेखक के हिसाब से समूह</string>
     <string name="gallery_group_by_author_summary">एक लेखक की अकेली तस्वीरें एक कैरोसेल में</string>
-    <string name="more_image_settings">gallery-dl सेटिंग्स</string>
+    <string name="preferences_gallery_settings">गैलरी सेटिंग्स</string>
+    <string name="preferences_tag_images">तस्वीरें</string>
+    <string name="preferences_tag_posts">पोस्ट</string>
     <string name="guide_share_from_apps">किसी भी ऐप से लिंक शेयर करें</string>
     <string name="guide_share_video">कोई भी वीडियो, रील या ऑडियो। क्वालिटी, कट, SponsorBlock और बहुत कुछ चुनें, फिर डाउनलोड करें</string>
     <string name="guide_share_gallery">इमेज, पोस्ट, स्टोरी, हाइलाइट और प्रोफ़ाइल। क्या सहेजना है चुनें, फिर डाउनलोड करें</string>

@@ -3,7 +3,6 @@ package com.hazel.android.download
 import android.content.Context
 import android.os.Build
 import android.util.Log
-import com.yausername.youtubedl_android.YoutubeDL
 import com.hazel.android.util.StagedFiles
 import java.io.File
 import java.io.IOException
@@ -61,12 +60,36 @@ object LocalTrim {
         val streams = streamsOf(ffmpeg, env, source)
         if (streams.isEmpty()) return Result(false, false, "the downloaded file could not be read")
         val output = File(dir, TRIM_PREFIX + source.extension)
-        val result = run(
+        val cutFile = File(dir, TRIM_PREFIX + "cut." + source.extension)
+        val covered = coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, source.absolutePath, output.absolutePath, streams)
+        val first = if (covered != null) cutFile else output
+        val keyframe = videoIndex(streams)?.let { keyframeBefore(ffmpeg, env, source, it, startSeconds) }
+        val cut = planCut(startSeconds, keyframe, source.extension)
+        var result = run(
             context,
-            trimCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, streams, startSeconds, endSeconds),
+            trimCommand(ffmpeg.absolutePath, source.absolutePath, first.absolutePath, streams, cut.start, endSeconds, cut.encodeVideo),
             env,
-            output
+            first
         )
+        if (!result.ok && !result.stopped && cut.encodeVideo) {
+            first.delete()
+            result = run(
+                context,
+                trimCommand(ffmpeg.absolutePath, source.absolutePath, first.absolutePath, streams, keyframe ?: startSeconds, endSeconds),
+                env,
+                first
+            )
+        }
+        if (covered != null && result.ok && first.length() > 0L) {
+            // A container that cannot take the cover back keeps the cut without it.
+            val withCover = run(context, covered, env, output)
+            if (withCover.ok || withCover.stopped) result = withCover
+            else {
+                output.delete()
+                if (!cutFile.renameTo(output)) result = withCover
+            }
+        }
+        cutFile.delete()
         if (!result.ok || output.length() <= 0L) {
             output.delete()
             return if (result.ok) Result(false, false, "ffmpeg wrote nothing") else result
@@ -76,7 +99,7 @@ object LocalTrim {
             return Result(false, false, "could not replace the downloaded file")
         }
         runCatching { marker.writeText(range) }
-        trimSidecarSubtitles(dir, startSeconds, endSeconds)
+        trimSidecarSubtitles(dir, cut.start, endSeconds)
         // The save takes the newest file as the download's name and size.
         source.setLastModified(System.currentTimeMillis())
         return Result(true, false)
@@ -105,24 +128,96 @@ object LocalTrim {
         output: String,
         streams: List<Stream>,
         startSeconds: Double,
-        endSeconds: Double
+        endSeconds: Double,
+        encodeVideo: Boolean = false
     ): List<String> {
         val main = streams.filter { !it.cover && it.type != "Data" }
-        val covers = streams.filter { it.cover }
         val videos = main.count { it.type == "Video" }
+        val lead = (startSeconds - SEEK_LEAD).coerceAtLeast(0.0)
         return buildList {
             addAll(listOf(ffmpeg, "-y", "-hide_banner", "-loglevel", "error"))
-            addAll(listOf("-ss", "%.3f".format(Locale.ROOT, startSeconds)))
-            addAll(listOf("-t", "%.3f".format(Locale.ROOT, endSeconds - startSeconds)))
-            addAll(listOf("-i", source))
-            (main + covers).forEach { addAll(listOf("-map", "0:${it.index}")) }
+            addAll(listOf("-ss", seconds(lead), "-i", source))
+            addAll(listOf("-ss", seconds(startSeconds - lead), "-t", seconds(endSeconds - startSeconds)))
+            main.forEach { addAll(listOf("-map", "0:${it.index}")) }
+            addAll(listOf("-map_metadata", "0", "-map_chapters", "0", "-c", "copy"))
+            if (encodeVideo && videos > 0) addAll(videoEncoder(output))
+            add(output)
+        }
+    }
+
+    /**
+     * An embedded cover is one picture at the file's start, so the cut's output-side seek drops
+     * it. This lossless pass takes the [cut] and adds the covers back from [source], flagged as
+     * covers again (a remux would make them a second video track). Null when there are none.
+     */
+    internal fun coverCommand(ffmpeg: String, cut: String, source: String, output: String, streams: List<Stream>): List<String>? {
+        val covers = streams.filter { it.cover }.ifEmpty { return null }
+        val videos = streams.count { !it.cover && it.type == "Video" }
+        return buildList {
+            addAll(listOf(ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", cut, "-i", source))
+            addAll(listOf("-map", "0", "-map", "-0:d"))
+            covers.forEach { addAll(listOf("-map", "1:${it.index}")) }
             addAll(listOf("-map_metadata", "0", "-map_chapters", "0", "-c", "copy"))
             covers.indices.forEach { addAll(listOf("-disposition:v:${videos + it}", "attached_pic")) }
             add(output)
         }
     }
 
-    private fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
+    /**
+     * How a cut starts. Copied packets from before the start would stay in the file as hidden
+     * lead-in (players that skip the edit list show the old length), so the start is seeked on
+     * the output side and a copy starts on a keyframe: the one at or just before the asked
+     * start. When that keyframe is far back the video is encoded again from the exact start
+     * (visually lossless); audio and every other stream are always copied.
+     */
+    internal class Cut(val start: Double, val encodeVideo: Boolean)
+
+    internal fun planCut(start: Double, keyframe: Double?, extension: String): Cut = when {
+        keyframe == null -> Cut(start, false)
+        start - keyframe <= KEYFRAME_SNAP -> Cut(keyframe.coerceAtMost(start), false)
+        extension.lowercase() in H264_CONTAINERS || extension.equals("webm", true) -> Cut(start, true)
+        else -> Cut(keyframe, false)
+    }
+
+    /** What `-progress` adds to output time: the part of the start seeked on the output side. */
+    internal fun outputSeek(start: Double): Double = start - (start - SEEK_LEAD).coerceAtLeast(0.0)
+
+    internal fun videoIndex(streams: List<Stream>): Int? = streams.firstOrNull { it.type == "Video" && !it.cover }?.index
+
+    /** The keyframe at or before [seconds] in stream [index], decoding keyframes only; null when unread. */
+    internal fun keyframeBefore(ffmpeg: File, env: String, source: File, index: Int, seconds: Double): Double? = try {
+        val p = ProcessBuilder(
+            ffmpeg.absolutePath, "-hide_banner", "-ss", seconds(seconds), "-noaccurate_seek", "-skip_frame", "nokey",
+            "-i", source.absolutePath, "-map", "0:$index", "-frames:v", "1", "-vf", "showinfo", "-f", "null", "-"
+        ).redirectErrorStream(true).apply { environment()["LD_LIBRARY_PATH"] = env }.start()
+        process = p
+        val offset = p.inputStream.bufferedReader().useLines { lines ->
+            lines.firstNotNullOfOrNull { PTS_TIME.find(it)?.groupValues?.get(1)?.toDoubleOrNull() }
+        }
+        if (!waitFor(p, 30_000L)) p.destroy()
+        process = null
+        offset?.let { (seconds + it).coerceIn(0.0, seconds) }
+    } catch (_: IOException) {
+        null
+    }
+
+    /** The main video only, at a quality meant to look the same: H.264, or VP9 where WebM needs it. */
+    private fun videoEncoder(output: String): List<String> =
+        if (output.endsWith(".webm", ignoreCase = true)) {
+            listOf("-c:v:0", "libvpx-vp9", "-crf", VP9_CRF, "-b:v:0", "0", "-deadline", "realtime", "-cpu-used", "5", "-row-mt", "1")
+        } else {
+            listOf("-c:v:0", "libx264", "-preset", "veryfast", "-crf", ENCODE_CRF)
+        }
+
+    private fun seconds(value: Double) = "%.3f".format(Locale.ROOT, value)
+    private val PTS_TIME = Regex("pts_time:(-?[0-9.]+)")
+    private const val SEEK_LEAD = 5.0
+    private const val KEYFRAME_SNAP = 3.0
+    private const val ENCODE_CRF = "17"
+    private const val VP9_CRF = "20"
+    private val H264_CONTAINERS = setOf("mp4", "m4v", "mov", "mkv", "3gp", "ts", "m2ts", "mts", "flv", "avi")
+
+    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", source.absolutePath)
             .redirectErrorStream(true)
             .apply { environment()["LD_LIBRARY_PATH"] = env }
@@ -312,12 +407,5 @@ object LocalTrim {
         }
     }
 
-    private fun libraryPath(context: Context): String {
-        val packages = File(context.noBackupFilesDir, "${YoutubeDL.baseName}/packages")
-        return (listOf("python", "ffmpeg", "aria2c")
-            .map { File(packages, "$it/usr/lib") }
-            .filter { it.isDirectory }
-            .map { it.absolutePath } + context.applicationInfo.nativeLibraryDir)
-            .joinToString(":")
-    }
+    private fun libraryPath(context: Context): String = context.applicationInfo.nativeLibraryDir
 }

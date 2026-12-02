@@ -3,7 +3,7 @@
     <!-- Navigation -->
     <string name="nav_home">ホーム</string>
     <string name="nav_history">ダウンロード</string>
-    <string name="nav_more">設定</string>
+    <string name="nav_preferences">設定</string>
     <string name="nav_gallery">ギャラリー</string>
     <string name="gallery_image">画像</string>
     <string name="gallery_video">動画</string>
@@ -17,7 +17,6 @@
     <string name="profile_turned_away_title">プロフィールが一時的に拒否されました</string>
     <string name="profile_turned_away_body">短時間にリクエストが多すぎると起こります。数分待ってからもう一度試すか、続く場合はもう一度ログインしてください。</string>
     <string name="format_sheet_not_for_file">このファイルでは使用できません</string>
-    <string name="search_options_info">情報</string>
     <string name="search_guide_title">Hazel で見つけられるもの</string>
     <string name="search_guide_media_title">メディア · 結果はホームに</string>
     <string name="search_guide_media_body">動画と音楽。YouTube、YouTube Music、SoundCloud、Bandcamp で検索するか、1,500 以上のサイトのリンクを貼り付けます。動画または音声で保存：1 つのリンク、複数のリンク、プレイリストやチャンネル全体も。</string>
@@ -52,6 +51,11 @@
     <string name="profile_ask_hint">毎回セクションを選ぶ</string>
     <string name="search_fetching">取得中</string>
     <string name="gallery_error_not_found">投稿は削除済み、非公開、または空です</string>
+    <string name="gallery_error_nothing">このリンクには何も見つかりませんでした</string>
+    <string name="gallery_nothing_title">見つかりませんでした</string>
+    <string name="gallery_nothing_body">何も見つかりませんでした。このコンテンツにはサインインが必要な可能性があります。</string>
+    <string name="gallery_nothing_signed_in_body">このサイトに保存済みのサインインでも何も見つかりませんでした。非公開の場合は、閲覧できるアカウントでサインインしてから再度お試しください。</string>
+    <string name="gallery_nothing_causes">削除されたかリンクが誤っている、gallery-dl が読めないサイト、またはサイトの変更で gallery-dl の更新が必要な場合もあります。</string>
     <string name="gallery_error_network">接続できません。ネットワークまたはプロキシを確認してください</string>
     <string name="gallery_error_setup">この端末でギャラリーを開始できませんでした</string>
     <string name="search_source_images">画像</string>
@@ -155,7 +159,7 @@
     <string name="search_paste_and_fetch">貼り付けて取得</string>
     <string name="search_paste">貼り付け</string>
     <string name="search_nothing_to_paste">クリップボードは空です</string>
-    <string name="search_cancel">キャンセル</string>
+    <string name="search_dismiss">閉じる</string>
     <string name="search_clear_history_confirm_title">検索履歴を削除しますか？</string>
     <string name="search_clear_history_confirm_body">保存された検索リンクがすべて削除されます。この操作は元に戻せません。</string>
     <string name="search_results_cleared">検索結果を消去しました</string>
@@ -277,23 +281,64 @@
     <string name="converter_heading_common">よく使われる3つの形式</string>
     <string name="converter_heading_other">その他の形式</string>
 
-    <!-- MoreScreen -->
-    <string name="more_title">設定</string>
+    <!-- PreferencesScreen -->
+    <string name="preferences_title">設定</string>
+    <string name="preferences_app_settings">アプリの設定</string>
+    <string name="default_player_audio">音声プレーヤー</string>
+    <string name="default_player_video">動画プレーヤー</string>
+    <string name="default_player_builtin">Hazel（内蔵）</string>
+    <string name="preferences_notifications">通知</string>
+    <string name="notifications_section_downloads">ダウンロード</string>
+    <string name="notifications_progress">ダウンロードの進行状況</string>
+    <string name="notifications_progress_summary">オフ: ダウンロード中は Android が控えめな通知を表示します</string>
+    <string name="notifications_finished">完了したダウンロード</string>
+    <string name="notifications_failed">失敗したダウンロード</string>
+    <string name="notifications_stopped">停止したダウンロード</string>
+    <string name="notifications_waiting_wifi">Wi-Fi 待ち</string>
+    <string name="notifications_section_updates">アップデート</string>
+    <string name="notifications_engine_installed">エンジンのアップデート完了</string>
+    <string name="notifications_engine_failed">エンジンのアップデート失敗</string>
+    <string name="preferences_media_settings">メディアの設定</string>
+    <string name="preferences_tag_videos">動画</string>
+    <string name="preferences_tag_audio">音声</string>
     <string name="settings_search">設定を検索</string>
     <string name="settings_search_hint">名前や働きから設定を探せます</string>
     <string name="settings_search_none">%1$s に一致する設定はありません</string>
-    <string name="more_battery_title">バックグラウンドダウンロード</string>
-    <string name="more_battery_body">一部の端末は電池節約のためバックグラウンドのダウンロードを止めます。制限なしで防げます。</string>
-    <string name="more_downloads">ダウンロード</string>
-    <string name="more_appearance">外観</string>
-    <string name="more_language">言語</string>
-    <string name="more_cookies">Cookie</string>
-    <string name="more_link_reading">リンクの読み込み</string>
-    <string name="more_temporary_files">一時ファイル</string>
-    <string name="more_converter">動画から音声へのオフライン変換</string>
-    <string name="more_software_update">ソフトウェアの更新</string>
-    <string name="more_support">Hazel を支援</string>
-    <string name="more_documentation">ドキュメント</string>
+    <string name="preferences_battery_title">バックグラウンドダウンロード</string>
+    <string name="preferences_battery_body">一部の端末は電池節約のためバックグラウンドのダウンロードを止めます。制限なしで防げます。</string>
+    <string name="preferences_downloads">ダウンロード</string>
+    <string name="preferences_appearance">外観</string>
+    <string name="preferences_language">言語</string>
+    <string name="preferences_cookies">Cookie</string>
+    <string name="preferences_link_reading">リンクの読み込み</string>
+    <string name="preferences_temporary_files">一時ファイル</string>
+    <string name="preferences_converter">動画から音声へのオフライン変換</string>
+    <string name="trimmer_title">トリマー</string>
+    <string name="trimmer_row_title">トリマー - 動画 / 音声</string>
+    <string name="trimmer_description">端末の動画または音声ファイルを選び、残したい部分を書き出します。結果はダウンロードと同じ場所に保存され、すべてのダウンロードに表示されます。</string>
+    <string name="trimmer_pick">ファイルを選択</string>
+    <string name="trimmer_pick_summary">端末の動画または音声</string>
+    <string name="trimmer_reading">ファイルを読み込み中 %1$d%%</string>
+    <string name="trimmer_export">書き出す</string>
+    <string name="trimmer_exporting">書き出し中 %1$d%%</string>
+    <string name="trimmer_stop">停止</string>
+    <string name="trimmer_saved_title">保存しました</string>
+    <string name="trimmer_saved_body">%1$s を %2$s に保存し、すべてのダウンロードに追加しました。</string>
+    <string name="trimmer_failed_title">トリミングできませんでした</string>
+    <string name="trimmer_failed_body">ファイルをトリミングできませんでした。別の範囲かファイルを試してください。</string>
+    <string name="trimmer_unreadable_title">ファイルを読み込めません</string>
+    <string name="trimmer_unreadable_body">このファイルは Hazel が読み込める動画や音声ではありません。別のファイルを選んでください。</string>
+    <string name="trimmer_details">詳細</string>
+    <string name="trimmer_field_title">タイトル</string>
+    <string name="trimmer_field_artist">アーティスト</string>
+    <string name="trimmer_field_album">アルバム</string>
+    <string name="trimmer_field_date">日付</string>
+    <string name="trimmer_field_genre">ジャンル</string>
+    <string name="trimmer_field_description">説明</string>
+    <string name="trimmer_field_link">リンク</string>
+    <string name="preferences_software_update">ソフトウェアの更新</string>
+    <string name="preferences_support">Hazel を支援</string>
+    <string name="preferences_documentation">ドキュメント</string>
     <string name="docs_title">ドキュメント</string>
     <string name="docs_back">戻る</string>
     <string name="docs_site">公式サイト</string>
@@ -333,6 +378,7 @@
     <string name="sponsor_source_subtitle">すべてのコードが公開されており、プルリクエストを歓迎しています。</string>
     <string name="sponsor_section_developer">開発者</string>
     <string name="sponsor_developer_subtitle">GitHubのプロフィールとほかのプロジェクト。</string>
+    <string name="sponsor_share_message">Hazel でほぼどのサイトからも動画・音楽・写真を保存しています。無料、オープンソース、広告なし。試してみて:</string>
 
 
     <!-- DownloadOptionDialogs -->
@@ -379,6 +425,8 @@
     <string name="cleanup_category_gallery_description">ギャラリーのダウンロードが残した作業フォルダ、キャッシュ、ログ。</string>
     <string name="cleanup_category_conversions_label">未完了の変換</string>
     <string name="cleanup_category_conversions_description">オーディオ変換で残った作業ファイル。</string>
+    <string name="cleanup_category_trims_label">未完了のトリミング</string>
+    <string name="cleanup_category_trims_description">トリマーが残した作業用コピー。</string>
     <string name="cleanup_category_other_cache_label">その他のキャッシュファイル</string>
     <string name="cleanup_category_other_cache_description">リンク閲覧時にキャッシュされたサムネイルなどです。</string>
     <string name="cleanup_category_link_reads_label">保存済みのリンク情報</string>
@@ -415,6 +463,8 @@
     <string name="history_card_properties">プロパティ</string>
     <string name="history_card_remove">リストから削除</string>
     <string name="history_card_delete">ファイルを削除</string>
+    <string name="history_card_trim">トリミング</string>
+    <string name="history_card_convert">音声に変換</string>
     <string name="history_menu_select">選択</string>
     <string name="history_menu_select_all">すべて選択</string>
     <string name="history_select_none">すべての選択を解除</string>
@@ -629,7 +679,9 @@
     <string name="notification_action_sign_in">ログイン</string>
     <string name="notification_action_dismiss">閉じる</string>
     <string name="widget_quick_actions_label">Hazel クイック操作</string>
-    <string name="widget_quick_actions_description">コピーしたリンクを貼り付け、音声や動画として保存、またはダウンロードを開く</string>
+    <string name="widget_quick_actions_description">コピーしたリンクを貼り付け、またはダウンロードを開く</string>
+    <string name="widget_tools_label">Hazel ツール</string>
+    <string name="widget_tools_description">動画や音声ファイルをトリミングまたは変換</string>
     <string name="notification_wifi_title">Wi-Fi待機中</string>
     <string name="notification_wifi_text">ダウンロードはWi-Fi接続時のみに設定されています。Wi-Fi接続時に開始されます。</string>
     <string name="notification_run_cancelled_title">ダウンロードをキャンセルしました</string>
@@ -725,14 +777,14 @@
     <string name="whats_new_glass_title">新しいガラスの見た目</string>
     <string name="whats_new_glass_desc">ガラス効果、新しいスタイルとアクセントカラー。</string>
     <string name="whats_new_highlights_title">このアップデートの内容</string>
-    <string name="whats_new_player_title">新機能：ダウンロードを Hazel で再生</string>
-    <string name="whats_new_player_desc">音声はミュージックシート、動画はファイル操作付きのプレーヤーで。</string>
-    <string name="whats_new_background_title">新機能：バックグラウンド再生</string>
-    <string name="whats_new_background_desc">ホームのプレーヤーがロック画面の操作付きで再生を続けます。</string>
-    <string name="whats_new_open_with_title">新機能：Hazel でファイルを開く</string>
-    <string name="whats_new_open_with_desc">端末の音声・動画ファイルを Hazel で開けます。</string>
-    <string name="whats_new_fixes_title">修正：Facebook と Pinterest</string>
-    <string name="whats_new_fixes_desc">Facebook の動画が再びダウンロードでき、Pinterest の動画が再生できます。</string>
+    <string name="whats_new_trimmer_title">新機能：どのファイルもトリミング</string>
+    <string name="whats_new_trimmer_desc">端末内の動画や音声をオフラインでカット。</string>
+    <string name="whats_new_engine_title">新機能：Hazel 独自のエンジン</string>
+    <string name="whats_new_engine_desc">独自の Python・ffmpeg・JS で読み込みを高速化。</string>
+    <string name="whats_new_widgets_title">新機能：設定とウィジェット</string>
+    <string name="whats_new_widgets_desc">設定をカテゴリ別に整理し、ホームウィジェットを2つ追加。</string>
+    <string name="whats_new_fixes_title">修正：再生エラーがわかりやすく</string>
+    <string name="whats_new_fixes_desc">理由を表示し、必要なときだけログインを求めます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>
@@ -756,18 +808,14 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">ツール</string>
-    <string name="tools_empty">ここにはまだ何もありません。</string>
 
     <string name="direct_share_audio_language_default">ソースのデフォルト</string>
 
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
-    <string name="storage_locations_subtitle">ダウンロードの保存場所と動作制限</string>
-    <string name="storage_locations_limits">制限</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
-    <string name="storage_locations_internal_note">別のフォルダや SD カードを選ばない限り、内部ストレージに保存されます。</string>
     <string name="storage_locations_gallery">ギャラリー</string>
     <string name="gallery_settings_description">画像と投稿の保存と検索の方法</string>
     <string name="gallery_settings_save_folder">保存先フォルダ</string>
@@ -810,7 +858,7 @@
     <string name="options_thumbnail_crop">正方形に切り抜く</string>
     <string name="options_thumbnail_crop_body">カバーは画像の中央から、音楽プレーヤーが表示する形に切り抜かれます。</string>
     <string name="settings_back">戻る</string>
-    <string name="more_processing">合成</string>
+    <string name="preferences_processing">合成</string>
     <string name="processing_title">合成</string>
     <string name="processing_description">すべてのダウンロードの既定値。ダウンロードシートでの変更もここに保存されます。</string>
     <string name="processing_section_general">全般</string>
@@ -837,7 +885,7 @@
     <string name="processing_reset">すべてデフォルトに戻す</string>
     <string name="processing_reset_title">合成の設定をリセットしますか？</string>
     <string name="processing_reset_body">この画面のすべての設定が初期状態に戻ります。</string>
-    <string name="more_advanced">詳細設定</string>
+    <string name="preferences_advanced">詳細設定</string>
     <string name="advanced_title">詳細設定</string>
     <string name="advanced_description">難しいソース向けのエンジン設定。必要なとき以外は変更しないでください。</string>
     <string name="advanced_section_youtube">YouTube</string>
@@ -925,7 +973,7 @@
     <string name="advanced_po_token_test_hint">タップして今すぐトークンを作成し、動作するか確認します</string>
     <string name="advanced_po_token_test_ok">動作しています（%1$s 秒で作成）</string>
     <string name="advanced_po_token_test_failed">動作しませんでした: %1$s</string>
-    <string name="more_backup">バックアップ</string>
+    <string name="preferences_backup">バックアップ</string>
     <string name="backup_title">バックアップと復元</string>
     <string name="backup_description">設定、履歴、キュー、Cookie、検索をファイルに保存し、どこでも復元できます。</string>
     <string name="backup_backup">バックアップ</string>
@@ -966,6 +1014,10 @@
     <string name="backup_delete_title">このバックアップを削除しますか？</string>
     <string name="backup_delete_body">ファイルはフォルダから削除されます。元に戻せません。</string>
     <string name="backup_delete_failed">バックアップを削除できませんでした</string>
+    <string name="backup_delete_all">すべて削除</string>
+    <string name="backup_delete_all_title">すべてのバックアップを削除しますか？</string>
+    <string name="backup_delete_all_body">ここに表示されているバックアップが %1$s から削除されます。ほかのファイルは残ります。元に戻せません。</string>
+    <string name="backup_delete_all_failed">一部のバックアップを削除できませんでした</string>
     <string name="backup_restore_failed">バックアップを復元できませんでした</string>
     <string name="backup_newer">このバックアップは Hazel %1$s のものです。復元するにはアプリを更新してください。</string>
     <string name="backup_preview_title">このバックアップを復元しますか？</string>
@@ -1021,7 +1073,6 @@
     <string name="fetch_settings_play_quality">再生画質</string>
     <string name="fetch_settings_play_audio">音声の言語</string>
     <string name="fetch_settings_play_background">バックグラウンドで再生を続ける</string>
-    <string name="fetch_settings_play_background_summary">アプリを離れても通知付きで再生を続けます</string>
     <string name="play_background_channel">再生</string>
     <string name="player_audio_original">オリジナル</string>
     <string name="player_audio_app_language">アプリの言語</string>
@@ -1062,13 +1113,14 @@
     <string name="save_fallback_body">%1$s に書き込めませんでした。カードが取り外されたか、容量不足か、アクセスが許可されていない可能性があります。代わりに %2$s に保存しました。</string>
     <string name="home_empty_title">動画と音楽を保存</string>
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
-    <string name="more_getting_started">はじめに</string>
+    <string name="preferences_getting_started">はじめに</string>
     <string name="instant_label">Instant 動画</string>
     <string name="instant_gallery_label">Instant ギャラリー</string>
     <string name="share_label_video">Hazel 動画</string>
     <string name="share_label_gallery">Hazel ギャラリー</string>
     <string name="gallery_instant_settings">ギャラリーの設定</string>
     <string name="shortcut_search">検索</string>
+    <string name="shortcut_converter">変換</string>
     <string name="instant_started">ダウンロードを開始しました</string>
     <string name="instant_ok">OK</string>
     <string name="instant_settings">合成の設定</string>
@@ -1118,7 +1170,6 @@
     <string name="upd_software_title">ソフトウェア アップデート</string>
     <string name="upd_hazel_title">Hazel のアップデート</string>
     <string name="upd_ytdlp_bundled">同梱版</string>
-    <string name="upd_tile_hazel">Hazel</string>
     <string name="upd_tile_cpu">CPU</string>
     <string name="upd_tile_channel">チャンネル</string>
     <string name="upd_tile_code">コード</string>
@@ -1126,12 +1177,30 @@
     <string name="upd_tile_source">配布元</string>
     <string name="upd_tile_version">バージョン</string>
     <string name="upd_action_changelog">変更履歴</string>
-    <string name="upd_action_copy_info">情報をコピー</string>
+    <string name="upd_action_copy_all">すべてコピー</string>
     <string name="upd_action_report">報告</string>
     <string name="upd_action_releases">リリース</string>
     <string name="upd_action_check">確認</string>
     <string name="upd_action_copy">コピー</string>
     <string name="upd_section_components">コンポーネント</string>
+    <string name="runtimes_title">ランタイム</string>
+    <string name="runtimes_deno_row">ランタイム · Deno</string>
+    <string name="runtimes_files">ファイル</string>
+    <string name="runtimes_built_in">内蔵</string>
+    <string name="runtimes_check_files">整合性を確認</string>
+    <string name="runtimes_check_hint">各ファイルをビルドの記録と照合します</string>
+    <string name="runtimes_checking">確認中…</string>
+    <string name="runtimes_files_ok">確認済み</string>
+    <string name="runtimes_files_damaged">破損</string>
+    <string name="runtimes_files_not_checked">未確認</string>
+    <string name="runtimes_check_ok">すべてのファイルがビルドと一致しています</string>
+    <string name="runtimes_check_damaged">破損したファイルがあります。Hazel を再インストールしてください</string>
+    <string name="runtimes_check_unavailable">このビルドでは利用できません</string>
+    <string name="js_runtime_title">JavaScript ランタイム</string>
+    <string name="js_runtime_auto">Deno - 自動アダプティブ</string>
+    <string name="js_runtime_quickjs">QuickJS のみ</string>
+    <string name="js_runtime_auto_hint">最速</string>
+    <string name="js_runtime_quickjs_hint">遅め。メモリ使用量が少ない</string>
     <string name="upd_section_device">デバイス</string>
     <string name="upd_section_channel">チャンネル</string>
     <string name="upd_section_source">配布元</string>
@@ -1270,6 +1339,7 @@
     <string name="gallery_saved_before_failure">停止前に %1$d 件を保存</string>
     <string name="properties_kind_image">画像</string>
     <string name="gallery_search_files">これらのファイルを検索</string>
+    <string name="gallery_search_pick_site">検索するサイトを選んでください</string>
     <string name="gallery_type_sheet_subtitle">この投稿のどのファイルをダウンロードするか</string>
     <string name="gallery_remove_title">このファイルを外しますか？</string>
     <string name="incognito_off">シークレット オフ</string>
@@ -1278,7 +1348,9 @@
     <string name="upd_gallerydl_auto_summary">ダウンロードしていない時に新しい版を入れる</string>
     <string name="gallery_group_by_author">投稿者ごとにまとめる</string>
     <string name="gallery_group_by_author_summary">同じ投稿者の単体画像を1つのカルーセルに</string>
-    <string name="more_image_settings">gallery-dl の設定</string>
+    <string name="preferences_gallery_settings">ギャラリーの設定</string>
+    <string name="preferences_tag_images">画像</string>
+    <string name="preferences_tag_posts">投稿</string>
     <string name="guide_share_from_apps">どのアプリからでもリンクを共有</string>
     <string name="guide_share_video">あらゆる動画、リール、音声。画質、カット、SponsorBlock などを選んでダウンロード</string>
     <string name="guide_share_gallery">画像、投稿、ストーリーズ、ハイライト、プロフィール。保存するものを選んでダウンロード</string>

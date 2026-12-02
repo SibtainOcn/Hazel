@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.hazel.android.HazelApp
 import com.hazel.android.R
+import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
@@ -170,6 +171,12 @@ class ShareOverlayActivity : ComponentActivity() {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
+    /** A shared link is read next: have its engine loaded for it. */
+    private fun warmEngine() {
+        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO) com.hazel.android.runtime.EngineRuntime.warm(this)
+        else com.hazel.android.runtime.EngineSpares.warm(this, com.hazel.android.gallery.GalleryDlEngine.SPARE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -196,6 +203,7 @@ class ShareOverlayActivity : ComponentActivity() {
         sharedUrl = firstUrl
         mode = intent.shareMode()
         retryOf = intent.retryOfFor(firstUrl)
+        warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
         if (savedInstanceState == null) startShare(firstUrl, intent)
@@ -230,7 +238,7 @@ class ShareOverlayActivity : ComponentActivity() {
                     val app = applicationContext
                     scope.launch(Dispatchers.IO) {
                         if (!SettingsRepository.getIncognito(app).first()) {
-                            SearchHistoryRepository.record(app, url)
+                            SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA)
                         }
                     }
                 }
@@ -481,6 +489,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
         mode = intent.shareMode()
         retryOf = intent.retryOfFor(url)
+        warmEngine()
         startShare(url, intent)
         sharedUrl = url
     }
@@ -514,7 +523,7 @@ class ShareOverlayActivity : ComponentActivity() {
     private fun recordLink(url: String) {
         val app = applicationContext
         HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
-            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, url)
+            if (!SettingsRepository.getIncognito(app).first()) SearchHistoryRepository.record(app, url, SearchHistoryKind.GALLERY)
         }
     }
 

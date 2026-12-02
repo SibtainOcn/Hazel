@@ -1,5 +1,8 @@
 package com.hazel.android.ui.screens.cookies
 
+import com.hazel.android.ui.components.backButtonShape
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -43,7 +46,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.outlined.Circle
 import com.hazel.android.ui.theme.accentTint
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Cookie
@@ -111,11 +113,11 @@ import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
-import com.hazel.android.ui.screens.more.ActionSettingRow
-import com.hazel.android.ui.screens.more.ConfirmSettingDialog
-import com.hazel.android.ui.screens.more.ConnectedRows
-import com.hazel.android.ui.screens.more.SettingsSection
-import com.hazel.android.ui.screens.more.SwitchSettingRow
+import com.hazel.android.ui.screens.preferences.ActionSettingRow
+import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
+import com.hazel.android.ui.screens.preferences.ConnectedRows
+import com.hazel.android.ui.screens.preferences.SettingsSection
+import com.hazel.android.ui.screens.preferences.SwitchSettingRow
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.CookieExtractor
@@ -336,7 +338,7 @@ internal fun CookiesBody(
                 .padding(top = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shape = backButtonShape()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cookies_back))
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -797,7 +799,7 @@ private fun AccountSheet(
                                 onClick = { showCookies = !showCookies },
                                 trailing = {
                                     IconButton(onClick = onCopy) {
-                                        Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.cookies_sheet_copy), modifier = Modifier.size(20.dp))
+                                        Icon(ImageVector.vectorResource(R.drawable.ic_copy), contentDescription = stringResource(R.string.cookies_sheet_copy), modifier = Modifier.size(20.dp))
                                     }
                                 }
                             )
@@ -907,7 +909,7 @@ internal fun ExportSheet(
             shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp),
             modifier = Modifier.weight(1f).height(52.dp)
         ) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(ImageVector.vectorResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.cookies_export_copy), fontWeight = FontWeight.SemiBold)
         }

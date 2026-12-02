@@ -15,6 +15,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.hazel.android.HazelActivity
 import com.hazel.android.R
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
+import com.hazel.android.util.NotificationSwitches
 
 /**
  * Manages download notifications.
@@ -106,14 +107,16 @@ object DownloadNotificationHelper {
     }
 
     /**
-     * Opens the finished file in the device's default handler for its type, falling back to
-     * opening the app when no location is known.
+     * Opens the finished file in the player chosen for its kind (Hazel's player decides when
+     * tapped, so an app removed since still falls back), or the app when no location is known.
      */
     private fun openFileIntent(context: Context, fileUri: Uri?, mimeType: String): PendingIntent {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)
 
         val view = Intent(Intent.ACTION_VIEW).apply {
+            setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
             setDataAndType(fileUri, mimeType)
+            putExtra(com.hazel.android.ui.player.PlayerActivity.EXTRA_DOWNLOAD, true)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -210,11 +213,13 @@ object DownloadNotificationHelper {
         mediaTitle: String = "",
         doneBytes: Long = 0L,
         totalBytes: Long = 0L,
-        canPause: Boolean = true
+        canPause: Boolean = true,
+        stage: Stage? = null
     ) {
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return
         createChannels(context)
 
-        val builder = progressBuilder(context, progress, statusLine, mediaTitle, doneBytes, totalBytes, canPause)
+        val builder = progressBuilder(context, progress, statusLine, mediaTitle, doneBytes, totalBytes, canPause, stage)
 
         val mgr = context.getSystemService(NotificationManager::class.java)
         mgr.notify(PROGRESS_NOTIFICATION_ID, builder.build())
@@ -227,9 +232,12 @@ object DownloadNotificationHelper {
         mediaTitle: String,
         doneBytes: Long,
         totalBytes: Long,
-        canPause: Boolean = true
+        canPause: Boolean = true,
+        stage: Stage? = null
     ): NotificationCompat.Builder {
-        val detail = progressLine(progress, statusLine, doneBytes, totalBytes)
+        // Past the transfer the figures stay at 100 %, so the stage the card shows takes their place.
+        val detail = stage?.let { "${it.label}  ·  ${it.number}/${it.count}" }
+            ?: progressLine(progress, statusLine, doneBytes, totalBytes)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
@@ -239,8 +247,16 @@ object DownloadNotificationHelper {
             // notification carrying a progress bar down to its title alone, and the figures
             // under the bar are the whole reason to look at it.
             .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
-            .setSubText(if (progress in 0..100) "$progress%" else null)
-            .setProgress(100, progress.coerceIn(0, 100), progress < 0)
+            .setSubText(if (stage == null && progress in 0..100) "$progress%" else null)
+            .apply {
+                if (stage != null) setProgress(stage.count, stage.number, false)
+                else setProgress(100, progress.coerceIn(0, 100), progress < 0)
+                // The system counts the stage's time itself, so no extra updates are posted for it.
+                val clock = stage?.startedAt?.takeIf { it > 0L }
+                setShowWhen(clock != null)
+                setUsesChronometer(clock != null)
+                if (clock != null) setWhen(clock)
+            }
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -266,6 +282,9 @@ object DownloadNotificationHelper {
             actionIntent(context, DownloadActionReceiver.ACTION_CANCEL, REQUEST_CANCEL)
         )
     }
+
+    /** A processing stage after the transfer: its name and its place among the planned ones. */
+    data class Stage(val label: String, val number: Int, val count: Int, val startedAt: Long = 0L)
 
     /**
      * The same notification [showProgress] posts, handed back rather than shown.
@@ -359,6 +378,7 @@ object DownloadNotificationHelper {
         createChannels(context)
         val mgr = context.getSystemService(NotificationManager::class.java)
         mgr.cancel(PROGRESS_NOTIFICATION_ID)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return
 
         val detail = buildList {
             add("Paused")
@@ -418,6 +438,7 @@ object DownloadNotificationHelper {
         mimeType: String? = null
     ) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.FINISHED)) return
 
         val inForeground = isAppInForeground()
         // If app is in foreground, use the silent channel; if background, use the alert channel
@@ -451,6 +472,7 @@ object DownloadNotificationHelper {
     /** Show cancellation — silent, auto-dismiss after 4s */
     fun showCancelled(context: Context) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.STOPPED)) return
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
@@ -488,6 +510,12 @@ object DownloadNotificationHelper {
     ) {
         createChannels(context)
         cancelProgress(context)
+        val kind = when {
+            cancelledByUser -> NotificationSwitches.Kind.STOPPED
+            failed > 0 -> NotificationSwitches.Kind.FAILED
+            else -> NotificationSwitches.Kind.FINISHED
+        }
+        if (!NotificationSwitches.on(kind)) return
 
         val heading = context.getString(
             when {
@@ -536,6 +564,7 @@ object DownloadNotificationHelper {
      */
     fun showWaitingForWifi(context: Context) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.WAITING_WIFI)) return
         if (isAppInForeground()) return
 
         createChannels(context)
@@ -589,6 +618,7 @@ object DownloadNotificationHelper {
     ) {
         createChannels(context)
         if (heading == null) cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.FAILED)) return
 
         val inForeground = isAppInForeground()
         val channelId = if (inForeground) CHANNEL_PROGRESS else CHANNEL_COMPLETE

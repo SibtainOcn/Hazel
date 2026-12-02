@@ -2,3 +2,6 @@
 *.html linguist-detectable=false
 *.css  linguist-detectable=false
 *.js   linguist-detectable=false
+
+# Shell scripts also run on Android and Linux, which need LF line endings.
+*.sh text eol=lf

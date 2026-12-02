@@ -55,6 +55,9 @@ object TempStorage {
     /** gallery-dl's work folders, its cache and its run logs. */
     const val GALLERY = "gallery"
 
+    /** The trimmer's working copies; kept while an export runs. */
+    const val TRIMS = "trims"
+
     private const val GALLERY_WORK_PREFIX = "gallery-"
     private const val GALLERY_CACHE = "gallery-dl.sqlite3"
 
@@ -106,6 +109,12 @@ object TempStorage {
                 bytes = sizeOf(StoragePaths.tempConverted)
             ),
             TempCategory(
+                id = TRIMS,
+                labelRes = R.string.cleanup_category_trims_label,
+                descriptionRes = R.string.cleanup_category_trims_description,
+                bytes = sizeOf(StoragePaths.tempTrims)
+            ),
+            TempCategory(
                 id = "other_cache",
                 labelRes = R.string.cleanup_category_other_cache_label,
                 descriptionRes = R.string.cleanup_category_other_cache_description,
@@ -132,7 +141,7 @@ object TempStorage {
         when (id) {
             // gallery-dl runs hold the engine's shared lock while they use these files.
             GALLERY -> return@withContext YtDlpEngine.whenIdle {
-                com.hazel.android.gallery.GallerySpare.discard()
+                com.hazel.android.runtime.EngineSpares.discard()
                 galleryFiles(SdCards.workRoots(context), cache).forEach { runCatching { it.deleteRecursively() } }
             } != null
             "ytdlp_cache" -> wipe(File(cache, "yt-dlp"))
@@ -143,6 +152,7 @@ object TempStorage {
                 root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
             }
             "converted" -> wipe(StoragePaths.tempConverted)
+            TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {
                 cache.listFiles()?.forEach { entry ->
                     // Saved sign-ins live here too, one file per site, and clearing the

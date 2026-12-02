@@ -1,0 +1,116 @@
+package com.hazel.android.trimmer
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hazel.android.data.DownloadHistoryRepository
+import com.hazel.android.data.HistoryEntry
+import com.hazel.android.data.SettingsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+data class TrimmerState(
+    /** The picked file, shown in the editor; its working copy is [prepared]. */
+    val uri: Uri? = null,
+    val prepared: FileTrimmer.Prepared? = null,
+    val details: FileTrimmer.Details = FileTrimmer.Details(),
+    /** 0..1 while the picked file is copied and read, null otherwise. */
+    val reading: Float? = null,
+    /** 0..1 while exporting, null otherwise. */
+    val progress: Float? = null,
+    val saved: HistoryEntry? = null,
+    val failed: Boolean = false,
+    val unreadable: Boolean = false
+)
+
+class TrimmerViewModel : ViewModel() {
+
+    private val _state = MutableStateFlow(TrimmerState())
+    val state: StateFlow<TrimmerState> = _state.asStateFlow()
+
+    fun pick(context: Context, uri: Uri) {
+        val s = _state.value
+        if (s.progress != null || s.reading != null) return
+        s.prepared?.let { FileTrimmer.discard(it.work) }
+        val app = context.applicationContext
+        _state.value = TrimmerState(reading = 0f)
+        viewModelScope.launch {
+            val prepared = FileTrimmer.prepare(app, uri) { p ->
+                _state.update { if (it.reading != null) it.copy(reading = p) else it }
+            }
+            _state.value = when {
+                prepared != null -> TrimmerState(uri = uri, prepared = prepared, details = prepared.details)
+                _state.value.reading == null -> TrimmerState()
+                else -> TrimmerState(unreadable = true)
+            }
+        }
+    }
+
+    fun setDetails(details: FileTrimmer.Details) {
+        _state.update { it.copy(details = details) }
+    }
+
+    fun export(context: Context, start: Double, end: Double) {
+        val s = _state.value
+        val prepared = s.prepared ?: return
+        if (s.progress != null) return
+        val app = context.applicationContext
+        val details = s.details
+        _state.update { it.copy(progress = 0f, failed = false) }
+        viewModelScope.launch {
+            val result = FileTrimmer.export(app, prepared, start, end, details) { p ->
+                _state.update { if (it.progress != null) it.copy(progress = p) else it }
+            }
+            when (result) {
+                is FileTrimmer.Result.Saved -> {
+                    val entry = HistoryEntry(
+                        id = System.currentTimeMillis(),
+                        url = details.link.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") }.orEmpty(),
+                        title = details.title.trim().ifBlank { result.fileName.substringBeforeLast('.') },
+                        author = details.artist.trim(),
+                        thumbnail = null,
+                        durationSeconds = result.seconds.roundToInt().coerceAtLeast(1),
+                        fileName = result.fileName,
+                        fileUri = result.uri?.toString().orEmpty(),
+                        savedPath = result.savedPath,
+                        isVideo = result.isVideo,
+                        sizeBytes = result.sizeBytes,
+                        completedAt = System.currentTimeMillis()
+                    )
+                    if (!SettingsRepository.getIncognito(app).first()) DownloadHistoryRepository.record(app, entry)
+                    FileTrimmer.discard(prepared.work)
+                    _state.value = TrimmerState(saved = entry)
+                }
+                is FileTrimmer.Result.Failed -> _state.update { it.copy(progress = null, failed = true) }
+                FileTrimmer.Result.Stopped -> _state.update { it.copy(progress = null) }
+            }
+        }
+    }
+
+    fun stop() {
+        val s = _state.value
+        if (s.progress != null || s.reading != null) FileTrimmer.stop()
+        if (s.reading != null) _state.update { it.copy(reading = null) }
+    }
+
+    /** Leaves the editor: a running export or read is stopped and the working copy removed. */
+    fun close() {
+        stop()
+        _state.value.prepared?.let { FileTrimmer.discard(it.work) }
+        _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), progress = null) }
+    }
+
+    fun dismissMessages() {
+        _state.update { it.copy(saved = null, failed = false, unreadable = false) }
+    }
+
+    override fun onCleared() {
+        close()
+    }
+}

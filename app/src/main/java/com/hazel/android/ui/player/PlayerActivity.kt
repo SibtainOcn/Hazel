@@ -6,6 +6,8 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import com.hazel.android.util.DefaultPlayers
+import kotlinx.coroutines.flow.first
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -34,6 +36,11 @@ import kotlinx.coroutines.withContext
  */
 class PlayerActivity : ComponentActivity() {
 
+    companion object {
+        /** Set by Hazel's download notification, so the player chosen for the file's kind is used. */
+        const val EXTRA_DOWNLOAD = "hazel.player.download"
+    }
+
     private var media by mutableStateOf<OfflineMedia?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +63,7 @@ class PlayerActivity : ComponentActivity() {
                 glass = glass!!,
                 glassStyle = GlassStyle.fromKey(style!!)
             ) {
-                key(current.uri) { OfflinePlayer(current, onClose = ::close) }
+                key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
             }
         }
     }
@@ -85,13 +92,26 @@ class PlayerActivity : ComponentActivity() {
             isVideo = video,
             mimeType = type
         )
+        if (!intent.getBooleanExtra(EXTRA_DOWNLOAD, false)) {
+            show(file, uri)
+            return true
+        }
+        // A finished download's notification: the player chosen for its kind takes it, and
+        // Hazel plays it when none is chosen or that app is gone.
+        lifecycleScope.launch {
+            val chosen = withContext(Dispatchers.IO) { SettingsRepository.getDefaultPlayer(this@PlayerActivity, video).first() }
+            if (DefaultPlayers.handOff(this@PlayerActivity, file.uri, type, chosen)) close() else show(file, uri)
+        }
+        return true
+    }
+
+    private fun show(file: OfflineMedia, uri: Uri) {
         media = file
         // The name shown until the file's own title tag is read.
         lifecycleScope.launch {
             val name = withContext(Dispatchers.IO) { displayName(uri) }
             if (media?.uri == file.uri && name.isNotBlank()) media = file.copy(title = name)
         }
-        return true
     }
 
     private fun displayName(uri: Uri): String = runCatching {

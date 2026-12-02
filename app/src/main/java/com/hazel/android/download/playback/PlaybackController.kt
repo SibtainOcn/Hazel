@@ -52,7 +52,13 @@ class PlaybackController(
 
     var phase by mutableStateOf(Phase.LOADING)
         private set
+    /** What the last read printed when playing failed, kept in memory only; null otherwise. */
+    var failureLog by mutableStateOf<String?>(null)
+        private set
     var isPlaying by mutableStateOf(false)
+        private set
+    /** Play was asked for and the media has not ended: steady through seeks and buffering. */
+    var wantsToPlay by mutableStateOf(false)
         private set
     var isBuffering by mutableStateOf(false)
         private set
@@ -102,8 +108,13 @@ class PlaybackController(
             isPlaying = playing
         }
 
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            wantsToPlay = playWhenReady && player.playbackState != Player.STATE_ENDED
+        }
+
         override fun onPlaybackStateChanged(state: Int) {
             isBuffering = state == Player.STATE_BUFFERING
+            wantsToPlay = player.playWhenReady && state != Player.STATE_ENDED
             if (state == Player.STATE_READY) {
                 phase = Phase.READY
                 durationMs = player.duration.coerceAtLeast(0L)
@@ -165,6 +176,7 @@ class PlaybackController(
     /** Finds the stream and starts playing, from [startAtMs] when given. */
     fun start(startAtMs: Long = 0L, playWhenReady: Boolean = true) {
         attempt = 0
+        failureLog = null
         player.playWhenReady = playWhenReady
         load(startAtMs)
     }
@@ -196,11 +208,12 @@ class PlaybackController(
                 player.prepare()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 if (attempt < StreamResolver.LAST_ATTEMPT) {
                     attempt++
                     load(resumeAt)
                 } else {
+                    failureLog = e.message
                     phase = Phase.FAILED
                 }
             }
@@ -262,7 +275,7 @@ class PlaybackController(
 
     fun pause() = player.pause()
 
-    fun toggle() = if (player.isPlaying) pause() else play()
+    fun toggle() = if (wantsToPlay) pause() else play()
 
     fun seekTo(ms: Long) {
         player.seekTo(ms.coerceAtLeast(0L))

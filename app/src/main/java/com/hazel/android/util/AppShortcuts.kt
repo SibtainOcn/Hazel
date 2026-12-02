@@ -21,7 +21,9 @@ object AppShortcuts {
         Jump("search", "download", R.string.shortcut_search, R.drawable.shortcut_search),
         Jump("downloads", "history", R.string.nav_history, R.drawable.shortcut_downloads),
         Jump("queue", "queue", R.string.nav_queue, R.drawable.shortcut_queue),
-        Jump("settings", "more", R.string.nav_more, R.drawable.shortcut_settings)
+        Jump("settings", "preferences", R.string.nav_preferences, R.drawable.shortcut_settings),
+        Jump("converter", "converter", R.string.shortcut_converter, R.drawable.shortcut_converter),
+        Jump("trimmer", "trimmer", R.string.trimmer_title, R.drawable.shortcut_trimmer)
     )
 
     fun publish(context: Context) {

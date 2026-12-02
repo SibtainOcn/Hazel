@@ -83,6 +83,9 @@ data class DownloadOptions(
     /** `--wait-for-video`: a stream not started yet is waited for, then downloaded. */
     val waitForVideo: Boolean = false
 ) {
+    /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
+    fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
+
     /** True when only part of the media is to be downloaded. */
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart

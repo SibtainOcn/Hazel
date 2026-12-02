@@ -50,7 +50,7 @@ that would be untrue.
 
 ## `ActionRow` builds its content description out of a translated label
 
-**Where** `app/src/main/java/com/hazel/android/ui/screens/more/DirectShareScreen.kt`,
+**Where** `app/src/main/java/com/hazel/android/ui/screens/preferences/DirectShareScreen.kt`,
 the `ActionRow` composable.
 
 **What it does now**

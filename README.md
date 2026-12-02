@@ -103,8 +103,18 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" width="100%" /><br><b>Multiple Links</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" width="100%" /><br><b>Expanded Player</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" width="100%" /><br><b>Gallery Profiles</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" width="100%" /><br><b>Gallery Viewer</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" width="100%" /><br><b>User Profile</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" width="100%" /><br><b>Stories</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" width="100%" /><br><b>Background Play</b></td>
+    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" width="100%" /><br><b>Profile Sections</b></td>
+    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/15.jpg" width="100%" /><br><b>Tools</b></td>
+    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/16.jpg" width="100%" /><br><b>Glass Styles</b></td>
+    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/17.jpg" width="100%" /><br><b>Appearance</b></td>
   </tr>
 </table>
 
@@ -241,7 +251,7 @@ We welcome contributions! See our [CONTRIBUTING.md](https://github.com/SibtainOc
 **Huge Thanks To:**
 * [linsui](https://github.com/linsui) & [Licaon_Kter](https://github.com/licaon-kter) - F-Droid repository management
 * [yt-dlp](https://github.com/yt-dlp/yt-dlp) - The powerful download engine behind Hazel
-* [youtubedl-android](https://github.com/yausername/youtubedl-android) - yt-dlp bindings for Android
+* [hazel-packages](https://github.com/SibtainOcn/hazel-packages) - Hazel's own Python, FFmpeg, QuickJS and Deno runtimes for Android
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Image and gallery downloads
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Fast listing, search & playback streams
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Smooth in-app playback

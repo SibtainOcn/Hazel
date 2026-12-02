@@ -53,9 +53,9 @@ import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.ui.components.BetaTag
 import com.hazel.android.ui.components.EqualWidthActions
 import com.hazel.android.ui.components.ModalBottomSheet
-import com.hazel.android.ui.screens.more.ChoiceRow
-import com.hazel.android.ui.screens.more.DialogButton
-import com.hazel.android.ui.screens.more.groupShape
+import com.hazel.android.ui.screens.preferences.ChoiceRow
+import com.hazel.android.ui.screens.preferences.DialogButton
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.theme.glassBackdrop
 import com.hazel.android.ui.theme.sheetBlackColor
 import kotlinx.coroutines.launch

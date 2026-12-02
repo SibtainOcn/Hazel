@@ -28,6 +28,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -76,6 +81,17 @@ import com.hazel.android.ui.components.player.playHeights
 import com.hazel.android.ui.components.player.rememberPlaybackController
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.RangeSliderState
 
 /**
  * A full screen that keeps only part of the media: a range picked on a slider over its length, or typed
@@ -97,6 +113,7 @@ fun CutSheet(
     mode: CutMode,
     onModeChange: (CutMode) -> Unit,
     canTrimAfterDownload: Boolean = true,
+    export: CutExport? = null,
     onApply: (start: Double, end: Double) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit
@@ -162,7 +179,7 @@ fun CutSheet(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SoftIconButton(onClick = onDismiss, corner = 22.dp, modifier = Modifier.padding(start = 8.dp)) {
+                    SoftIconButton(onClick = onDismiss, modifier = Modifier.padding(start = 8.dp)) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBackIos,
                             contentDescription = stringResource(R.string.settings_back),
@@ -172,7 +189,7 @@ fun CutSheet(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        stringResource(R.string.options_cut_title),
+                        stringResource(if (export != null) R.string.trimmer_title else R.string.options_cut_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -186,7 +203,7 @@ fun CutSheet(
                 ) {
                     Spacer(modifier = Modifier.height(4.dp))
                     CutPreview(controller = controller, thumbnail = thumbnail)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    if (export != null) ExportDetails(export) else Spacer(modifier = Modifier.height(6.dp))
                     PreviewControls(
                         controller = controller,
                         onJumpStart = { start?.let { controller.seekTo((it * 1000).toLong()) } },
@@ -199,13 +216,15 @@ fun CutSheet(
                     if (duration > 0) {
                         val from = (start ?: 0.0).coerceIn(0.0, duration).toFloat()
                         val to = (end ?: duration).coerceIn(0.0, duration).toFloat()
-                        RangeSlider(
-                            value = minOf(from, to)..maxOf(from, to),
-                            onValueChange = { range ->
+                        RangeWithPlayhead(
+                            range = minOf(from, to)..maxOf(from, to),
+                            duration = duration,
+                            positionSeconds = controller.positionMs / 1000.0,
+                            onRangeChange = { range ->
                                 startText = formatTimestamp(range.start.toDouble())
                                 endText = formatTimestamp(range.endInclusive.toDouble())
                             },
-                            valueRange = 0f..duration.toFloat()
+                            onSeek = { seconds -> controller.seekTo((seconds * 1000).toLong()) }
                         )
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
@@ -268,18 +287,22 @@ fun CutSheet(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     // The saved mode; while trim after download can't run here the download cuts quickly instead.
-                    CutModePicker(
+                    if (export == null) CutModePicker(
                         selected = if (mode == CutMode.AFTER && !canTrimAfterDownload) CutMode.QUICK else mode,
                         afterAvailable = canTrimAfterDownload,
                         onSelect = onModeChange
                     )
                 }
+                val exporting = export?.progress
+                if (export != null && exporting != null) {
+                    ExportProgress(exporting, export.onStop)
+                } else
                 // Clear at the start, Cancel and Apply at the end; they move under Clear, and Apply
                 // under Cancel, only when they do not fit one line.
                 ActionsRow(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     spacing = 8.dp,
-                    start = if (current.hasSection) {
+                    start = if (export == null && current.hasSection) {
                         { TextButton(onClick = onClear) { Text(stringResource(R.string.options_cut_clear)) } }
                     } else null
                 ) {
@@ -287,7 +310,7 @@ fun CutSheet(
                     Surface(
                         onClick = {
                             if (start != null && end != null) {
-                                val whole = duration > 0 && start <= 0.05 && end >= duration - 0.05
+                                val whole = export == null && duration > 0 && start <= 0.05 && end >= duration - 0.05
                                 if (whole) onClear() else onApply(start, end)
                             }
                         },
@@ -300,14 +323,179 @@ fun CutSheet(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(
+                                if (export != null) Icons.Filled.SaveAlt else Icons.Filled.ContentCut,
+                                contentDescription = null, modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.options_cut_apply), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(if (export != null) R.string.trimmer_export else R.string.options_cut_apply),
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Export mode for a file already on the phone: [progress] is 0..1 while exporting, null before. */
+class CutExport(
+    val progress: Float?,
+    val onStop: () -> Unit,
+    val title: String,
+    val subtitle: String,
+    /** Null when the file's format keeps no details. */
+    val onDetails: (() -> Unit)?
+)
+
+/** The file's title and artist under the picture; a tap opens its details to edit. */
+/**
+ * The range slider with a playhead: a line on the track where playback is, and a knob above
+ * it to drag or tap, which plays from that point. It stays between the start and the end.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RangeWithPlayhead(
+    range: ClosedFloatingPointRange<Float>,
+    duration: Double,
+    positionSeconds: Double,
+    onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    onSeek: (Double) -> Unit
+) {
+    var laneLeft by remember { mutableFloatStateOf(0f) }
+    var trackLeft by remember { mutableFloatStateOf(0f) }
+    var trackWidth by remember { mutableFloatStateOf(0f) }
+    var dragging by remember { mutableStateOf<Double?>(null) }
+    val shown = (dragging ?: positionSeconds).coerceIn(range.start.toDouble(), range.endInclusive.toDouble())
+    val fraction = if (duration > 0) (shown / duration).toFloat().coerceIn(0f, 1f) else 0f
+    val line = MaterialTheme.colorScheme.onSurface
+    val density = LocalDensity.current
+
+    fun secondsAt(x: Float): Double {
+        if (trackWidth <= 0f) return range.start.toDouble()
+        val at = ((x - (trackLeft - laneLeft)) / trackWidth).coerceIn(0f, 1f) * duration
+        return at.coerceIn(range.start.toDouble(), range.endInclusive.toDouble())
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(PLAYHEAD_LANE)
+            .onGloballyPositioned { laneLeft = it.boundsInRoot().left }
+            .pointerInput(range, duration) {
+                detectTapGestures { onSeek(secondsAt(it.x)) }
+            }
+            .pointerInput(range, duration) {
+                detectHorizontalDragGestures(
+                    onDragStart = { dragging = secondsAt(it.x) },
+                    onDragEnd = { dragging?.let(onSeek); dragging = null },
+                    onDragCancel = { dragging = null }
+                ) { change, _ ->
+                    change.consume()
+                    dragging = secondsAt(change.position.x).also(onSeek)
+                }
+            }
+    ) {
+        val knobX = with(density) { (trackLeft - laneLeft + fraction * trackWidth).toDp() } - PLAYHEAD_KNOB / 2
+        Box(
+            modifier = Modifier
+                .padding(start = knobX.coerceAtLeast(0.dp))
+                .align(Alignment.BottomStart)
+                .size(width = PLAYHEAD_KNOB, height = PLAYHEAD_KNOB + 4.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(line)
+        )
+    }
+    val sliderState = remember(duration) {
+        RangeSliderState(range.start, range.endInclusive, 0, 0f..duration.toFloat())
+    }
+    SideEffect {
+        if (sliderState.startValue != range.start) sliderState.startValue = range.start
+        if (sliderState.endValue != range.endInclusive) sliderState.endValue = range.endInclusive
+    }
+    RangeSlider(
+        state = sliderState,
+        onValueChange = onRangeChange,
+        track = { state: RangeSliderState ->
+            SliderDefaults.Track(
+                rangeSliderState = state,
+                modifier = Modifier
+                    .onGloballyPositioned {
+                        val bounds = it.boundsInRoot()
+                        trackLeft = bounds.left
+                        trackWidth = bounds.width
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        val x = fraction * size.width
+                        drawLine(line, Offset(x, -size.height), Offset(x, size.height * 2), strokeWidth = 2.dp.toPx())
+                    }
+            )
+        }
+    )
+}
+
+private val PLAYHEAD_LANE = 18.dp
+private val PLAYHEAD_KNOB = 12.dp
+
+@Composable
+private fun ExportDetails(export: CutExport) {
+    val label = stringResource(R.string.trimmer_details)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = export.onDetails != null, onClickLabel = label) { export.onDetails?.invoke() }
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                export.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (export.subtitle.isNotBlank()) {
+                Text(
+                    export.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        if (export.onDetails != null) Icon(
+            Icons.Filled.Edit, contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 12.dp).size(20.dp)
+        )
+    }
+}
+
+/** The export's real percentage, with Stop. */
+@Composable
+private fun ExportProgress(progress: Float, onStop: () -> Unit) {
+    val animated by animateFloatAsState(targetValue = progress, label = "exportProgress")
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.trimmer_exporting, (progress * 100).toInt().coerceIn(0, 100)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(progress = { animated }, modifier = Modifier.fillMaxWidth())
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        TextButton(onClick = onStop) { Text(stringResource(R.string.trimmer_stop)) }
     }
 }
 
