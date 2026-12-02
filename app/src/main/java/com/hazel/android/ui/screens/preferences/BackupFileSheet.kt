@@ -190,21 +190,21 @@ internal fun BackupFileSheet(
     }
 }
 
-/** A dustbin on a shaped tonal fill, for a header's right end. */
+/** A dustbin on a tonal cookie, for a header's right end. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun DeleteShapeButton(@StringRes label: Int, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(44.dp)
-            .clip(MaterialShapes.Cookie4Sided.toShape())
-            .background(MaterialTheme.colorScheme.errorContainer)
+            .clip(MaterialShapes.Cookie7Sided.toShape())
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(role = Role.Button, onClickLabel = stringResource(label), onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             Icons.Filled.Delete, contentDescription = stringResource(label),
-            tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(22.dp)
+            tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp)
         )
     }
 }
