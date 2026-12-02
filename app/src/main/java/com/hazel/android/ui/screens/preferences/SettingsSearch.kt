@@ -84,6 +84,13 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(app, "appearance", R.string.preferences_appearance to null)
     add(SettingEntry(R.string.preferences_language, null, app, action = SettingAction.LANGUAGE))
     on(app, "app_settings", R.string.default_player_audio to null, R.string.default_player_video to null)
+    on(app, "notifications", R.string.preferences_notifications to null)
+    on(
+        R.string.preferences_notifications, "notifications",
+        R.string.notifications_progress to null, R.string.notifications_finished to null,
+        R.string.notifications_failed to null, R.string.notifications_stopped to null,
+        R.string.notifications_waiting_wifi to null
+    )
     on(prefs, "media_settings", R.string.preferences_media_settings to null)
     on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)

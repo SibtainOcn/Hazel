@@ -302,6 +302,17 @@
     <string name="default_player_audio">Аудиоплеер</string>
     <string name="default_player_video">Видеоплеер</string>
     <string name="default_player_builtin">Hazel (встроенный)</string>
+    <string name="preferences_notifications">Уведомления</string>
+    <string name="notifications_section_downloads">Загрузки</string>
+    <string name="notifications_progress">Ход загрузки</string>
+    <string name="notifications_progress_summary">Выкл.: Android оставит тихое уведомление во время загрузки</string>
+    <string name="notifications_finished">Завершённые загрузки</string>
+    <string name="notifications_failed">Неудачные загрузки</string>
+    <string name="notifications_stopped">Остановленные загрузки</string>
+    <string name="notifications_waiting_wifi">Ожидание Wi-Fi</string>
+    <string name="notifications_section_updates">Обновления</string>
+    <string name="notifications_engine_installed">Обновление движка установлено</string>
+    <string name="notifications_engine_failed">Ошибка обновления движка</string>
     <string name="preferences_media_settings">Настройки медиа</string>
     <string name="preferences_tag_videos">Видео</string>
     <string name="preferences_tag_audio">Аудио</string>

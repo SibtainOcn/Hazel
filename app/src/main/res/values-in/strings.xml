@@ -287,6 +287,17 @@
     <string name="default_player_audio">Pemutar audio</string>
     <string name="default_player_video">Pemutar video</string>
     <string name="default_player_builtin">Hazel (bawaan)</string>
+    <string name="preferences_notifications">Notifikasi</string>
+    <string name="notifications_section_downloads">Unduhan</string>
+    <string name="notifications_progress">Progres unduhan</string>
+    <string name="notifications_progress_summary">Mati: Android tetap menampilkan pemberitahuan senyap saat mengunduh</string>
+    <string name="notifications_finished">Unduhan selesai</string>
+    <string name="notifications_failed">Unduhan gagal</string>
+    <string name="notifications_stopped">Unduhan dihentikan</string>
+    <string name="notifications_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="notifications_section_updates">Pembaruan</string>
+    <string name="notifications_engine_installed">Pembaruan mesin terpasang</string>
+    <string name="notifications_engine_failed">Pembaruan mesin gagal</string>
     <string name="preferences_media_settings">Setelan media</string>
     <string name="preferences_tag_videos">Video</string>
     <string name="preferences_tag_audio">Audio</string>

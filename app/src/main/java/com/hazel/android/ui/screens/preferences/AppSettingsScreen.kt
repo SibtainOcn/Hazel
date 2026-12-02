@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,7 +39,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AppSettingsScreen(
     onBack: () -> Unit,
-    onNavigateToAppearance: () -> Unit
+    onNavigateToAppearance: () -> Unit,
+    onNavigateToNotifications: () -> Unit
 ) {
     val context = LocalContext.current
     var languageOpen by remember { mutableStateOf(false) }
@@ -64,7 +66,8 @@ fun AppSettingsScreen(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
             { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), audioLabel, onClick = { picking = false }) },
-            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) }
+            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) },
+            { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) }
         ))
     }
 

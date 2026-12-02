@@ -84,6 +84,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
         applicationScope.launch { com.hazel.android.data.SettingsRepository.applyUpdateNoticesOff(this@HazelApp) }
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.hazel.android.util.AppShortcuts.publish(this@HazelApp) }
         com.hazel.android.util.DefaultPlayers.watch(this, applicationScope)
+        com.hazel.android.util.NotificationSwitches.watch(this, applicationScope)
         applicationScope.launch { com.hazel.android.data.BackupRepository.onLaunch(this@HazelApp) }
 
         // Unpacking yt-dlp and FFmpeg is the heaviest thing the app ever does at launch,

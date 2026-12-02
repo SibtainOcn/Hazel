@@ -292,6 +292,17 @@
     <string name="default_player_audio">ऑडियो प्लेयर</string>
     <string name="default_player_video">वीडियो प्लेयर</string>
     <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
+    <string name="preferences_notifications">सूचनाएँ</string>
+    <string name="notifications_section_downloads">डाउनलोड</string>
+    <string name="notifications_progress">डाउनलोड प्रगति</string>
+    <string name="notifications_progress_summary">बंद: डाउनलोड के दौरान Android एक शांत सूचना रखता है</string>
+    <string name="notifications_finished">पूरे हुए डाउनलोड</string>
+    <string name="notifications_failed">विफल डाउनलोड</string>
+    <string name="notifications_stopped">रोके गए डाउनलोड</string>
+    <string name="notifications_waiting_wifi">Wi-Fi की प्रतीक्षा</string>
+    <string name="notifications_section_updates">अपडेट</string>
+    <string name="notifications_engine_installed">इंजन अपडेट इंस्टॉल हुआ</string>
+    <string name="notifications_engine_failed">इंजन अपडेट विफल</string>
     <string name="preferences_media_settings">मीडिया सेटिंग्स</string>
     <string name="preferences_tag_videos">वीडियो</string>
     <string name="preferences_tag_audio">ऑडियो</string>

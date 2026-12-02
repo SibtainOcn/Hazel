@@ -15,6 +15,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.hazel.android.HazelActivity
 import com.hazel.android.R
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
+import com.hazel.android.util.NotificationSwitches
 
 /**
  * Manages download notifications.
@@ -215,6 +216,7 @@ object DownloadNotificationHelper {
         canPause: Boolean = true,
         stage: Stage? = null
     ) {
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return
         createChannels(context)
 
         val builder = progressBuilder(context, progress, statusLine, mediaTitle, doneBytes, totalBytes, canPause, stage)
@@ -376,6 +378,7 @@ object DownloadNotificationHelper {
         createChannels(context)
         val mgr = context.getSystemService(NotificationManager::class.java)
         mgr.cancel(PROGRESS_NOTIFICATION_ID)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return
 
         val detail = buildList {
             add("Paused")
@@ -435,6 +438,7 @@ object DownloadNotificationHelper {
         mimeType: String? = null
     ) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.FINISHED)) return
 
         val inForeground = isAppInForeground()
         // If app is in foreground, use the silent channel; if background, use the alert channel
@@ -468,6 +472,7 @@ object DownloadNotificationHelper {
     /** Show cancellation — silent, auto-dismiss after 4s */
     fun showCancelled(context: Context) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.STOPPED)) return
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
@@ -505,6 +510,12 @@ object DownloadNotificationHelper {
     ) {
         createChannels(context)
         cancelProgress(context)
+        val kind = when {
+            cancelledByUser -> NotificationSwitches.Kind.STOPPED
+            failed > 0 -> NotificationSwitches.Kind.FAILED
+            else -> NotificationSwitches.Kind.FINISHED
+        }
+        if (!NotificationSwitches.on(kind)) return
 
         val heading = context.getString(
             when {
@@ -553,6 +564,7 @@ object DownloadNotificationHelper {
      */
     fun showWaitingForWifi(context: Context) {
         cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.WAITING_WIFI)) return
         if (isAppInForeground()) return
 
         createChannels(context)
@@ -606,6 +618,7 @@ object DownloadNotificationHelper {
     ) {
         createChannels(context)
         if (heading == null) cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.FAILED)) return
 
         val inForeground = isAppInForeground()
         val channelId = if (inForeground) CHANNEL_PROGRESS else CHANNEL_COMPLETE

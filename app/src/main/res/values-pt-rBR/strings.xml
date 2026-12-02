@@ -297,6 +297,17 @@
     <string name="default_player_audio">Player de áudio</string>
     <string name="default_player_video">Player de vídeo</string>
     <string name="default_player_builtin">Hazel (integrado)</string>
+    <string name="preferences_notifications">Notificações</string>
+    <string name="notifications_section_downloads">Downloads</string>
+    <string name="notifications_progress">Progresso do download</string>
+    <string name="notifications_progress_summary">Desligado: o Android mantém um aviso discreto durante o download</string>
+    <string name="notifications_finished">Downloads concluídos</string>
+    <string name="notifications_failed">Downloads com falha</string>
+    <string name="notifications_stopped">Downloads interrompidos</string>
+    <string name="notifications_waiting_wifi">Aguardando Wi-Fi</string>
+    <string name="notifications_section_updates">Atualizações</string>
+    <string name="notifications_engine_installed">Atualização do mecanismo instalada</string>
+    <string name="notifications_engine_failed">Falha na atualização do mecanismo</string>
     <string name="preferences_media_settings">Configurações de mídia</string>
     <string name="preferences_tag_videos">Vídeos</string>
     <string name="preferences_tag_audio">Áudio</string>

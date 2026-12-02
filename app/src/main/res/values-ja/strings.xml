@@ -287,6 +287,17 @@
     <string name="default_player_audio">音声プレーヤー</string>
     <string name="default_player_video">動画プレーヤー</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
+    <string name="preferences_notifications">通知</string>
+    <string name="notifications_section_downloads">ダウンロード</string>
+    <string name="notifications_progress">ダウンロードの進行状況</string>
+    <string name="notifications_progress_summary">オフ: ダウンロード中は Android が控えめな通知を表示します</string>
+    <string name="notifications_finished">完了したダウンロード</string>
+    <string name="notifications_failed">失敗したダウンロード</string>
+    <string name="notifications_stopped">停止したダウンロード</string>
+    <string name="notifications_waiting_wifi">Wi-Fi 待ち</string>
+    <string name="notifications_section_updates">アップデート</string>
+    <string name="notifications_engine_installed">エンジンのアップデート完了</string>
+    <string name="notifications_engine_failed">エンジンのアップデート失敗</string>
     <string name="preferences_media_settings">メディアの設定</string>
     <string name="preferences_tag_videos">動画</string>
     <string name="preferences_tag_audio">音声</string>
