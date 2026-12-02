@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -795,65 +794,91 @@ internal fun RemoveEntryDialog(
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
         },
-        // Remove, Copy and Dismiss as one connected M3 group.
+        // Remove, Copy and Dismiss as one connected M3 group: side by side while every label
+        // fits on one line, stacked (still connected) on narrow screens or large fonts.
         confirmButton = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween)
-            ) {
-                val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = com.hazel.android.ui.theme.accentTint(),
-                    contentColor = com.hazel.android.ui.theme.accentInk()
-                )
-                ConnectedDialogButton(
-                    label = stringResource(R.string.search_remove),
-                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    ),
-                    onClick = onConfirm
-                )
-                ConnectedDialogButton(
-                    label = stringResource(R.string.sheet_link_copy),
-                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                    colors = tonal,
-                    onClick = {
-                        copySheetLink(context, entry)
-                        // Android 13 and later show their own notice of a copy.
-                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                            Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
-                        }
-                        onDismiss()
+            val removeColors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            )
+            val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = com.hazel.android.ui.theme.accentTint(),
+                contentColor = com.hazel.android.ui.theme.accentInk()
+            )
+            val buttons = listOf(
+                DialogAction(stringResource(R.string.search_remove), removeColors, onConfirm),
+                DialogAction(stringResource(R.string.sheet_link_copy), tonal) {
+                    copySheetLink(context, entry)
+                    // Android 13 and later show their own notice of a copy.
+                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
                     }
-                )
-                ConnectedDialogButton(
-                    label = stringResource(R.string.search_dismiss),
-                    shapes = androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                    colors = tonal,
-                    onClick = onDismiss
-                )
-            }
+                    onDismiss()
+                },
+                DialogAction(stringResource(R.string.search_dismiss), tonal, onDismiss)
+            )
+            ConnectedDialogButtons(buttons)
         }
     )
 }
 
+private class DialogAction(val label: String, val colors: androidx.compose.material3.ButtonColors, val onClick: () -> Unit)
+
+private val DialogButtonPadding = 12.dp
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RowScope.ConnectedDialogButton(
-    label: String,
-    shapes: androidx.compose.material3.ToggleButtonShapes,
-    colors: androidx.compose.material3.ButtonColors,
-    onClick: () -> Unit
-) {
+private fun ConnectedDialogButtons(actions: List<DialogAction>) {
+    val gap = androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val slot = (maxWidth - gap * (actions.size - 1)) / actions.size - DialogButtonPadding * 2
+        val sideBySide = with(density) {
+            val limit = slot.toPx()
+            actions.all { measurer.measure(it.label, style, maxLines = 1).size.width <= limit }
+        }
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val shapes = when (i) {
+                        0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        actions.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    }
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shapes.shape, shapes.pressedShape), Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                actions.forEachIndexed { i, action ->
+                    val outer = 24.dp
+                    val inner = 8.dp
+                    val shape = RoundedCornerShape(
+                        topStart = if (i == 0) outer else inner,
+                        topEnd = if (i == 0) outer else inner,
+                        bottomStart = if (i == actions.lastIndex) outer else inner,
+                        bottomEnd = if (i == actions.lastIndex) outer else inner
+                    )
+                    DialogButton(action, androidx.compose.material3.ButtonShapes(shape, RoundedCornerShape(inner)), Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DialogButton(action: DialogAction, shapes: androidx.compose.material3.ButtonShapes, modifier: Modifier) {
     androidx.compose.material3.Button(
-        onClick = onClick,
-        shapes = androidx.compose.material3.ButtonShapes(shapes.shape, shapes.pressedShape),
-        colors = colors,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
-        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+        onClick = action.onClick,
+        shapes = shapes,
+        colors = action.colors,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = DialogButtonPadding),
+        modifier = modifier.heightIn(min = 48.dp)
     ) {
-        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
