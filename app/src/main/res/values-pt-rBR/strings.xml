@@ -314,6 +314,8 @@
     <string name="notifications_section_updates">Atualizações</string>
     <string name="notifications_engine_installed">Atualização do mecanismo instalada</string>
     <string name="notifications_engine_failed">Falha na atualização do mecanismo</string>
+    <string name="notifications_reset_title">Redefinir notificações?</string>
+    <string name="notifications_reset_body">Cada opção desta tela volta ao padrão do app.</string>
     <string name="preferences_media_settings">Configurações de mídia</string>
     <string name="preferences_tag_videos">Vídeos</string>
     <string name="preferences_tag_audio">Áudio</string>
@@ -720,6 +722,8 @@
     <string name="notification_cancelled_text">Download cancelado</string>
     <string name="notification_channel_progress_description">Progresso do download, mostra um ícone na barra de status</string>
     <string name="notification_channel_complete_description">Avisos de download concluído</string>
+    <string name="notification_channel_running">Downloads em andamento</string>
+    <string name="notification_running_text">Baixando</string>
     <string name="notification_action_pause">Pausar</string>
     <string name="notification_action_resume">Retomar</string>
     <string name="notification_action_cancel">Cancelar</string>

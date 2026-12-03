@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TaskAlt
@@ -13,8 +14,10 @@ import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
@@ -29,6 +32,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val off by remember(context) { SettingsRepository.getNotificationsOff(context) }.collectAsState(initial = emptySet())
+    var confirmingReset by remember { mutableStateOf(false) }
 
     fun set(save: suspend () -> Unit) {
         scope.launch { save() }
@@ -71,5 +75,23 @@ fun NotificationsScreen(onBack: () -> Unit) {
             { notice(UpdateNotice.ENGINE_INSTALLED, Icons.Filled.CheckCircle, R.string.notifications_engine_installed) },
             { notice(UpdateNotice.ENGINE_FAILED, Icons.Filled.WarningAmber, R.string.notifications_engine_failed) }
         ))
+        FlatSettingButton(
+            icon = Icons.Filled.RestartAlt,
+            text = stringResource(R.string.processing_reset),
+            onClick = { confirmingReset = true }
+        )
+    }
+
+    if (confirmingReset) {
+        ConfirmSettingDialog(
+            title = stringResource(R.string.notifications_reset_title),
+            body = stringResource(R.string.notifications_reset_body),
+            confirm = stringResource(R.string.format_sheet_reset),
+            onConfirm = {
+                confirmingReset = false
+                set { SettingsRepository.resetNotifications(context) }
+            },
+            onDismiss = { confirmingReset = false }
+        )
     }
 }

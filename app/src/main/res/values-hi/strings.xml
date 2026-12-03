@@ -309,6 +309,8 @@
     <string name="notifications_section_updates">अपडेट</string>
     <string name="notifications_engine_installed">इंजन अपडेट इंस्टॉल हुआ</string>
     <string name="notifications_engine_failed">इंजन अपडेट विफल</string>
+    <string name="notifications_reset_title">सूचनाएँ रीसेट करें?</string>
+    <string name="notifications_reset_body">इस स्क्रीन के सभी स्विच ऐप की मूल सेटिंग पर लौट आएँगे।</string>
     <string name="preferences_media_settings">मीडिया सेटिंग्स</string>
     <string name="preferences_tag_videos">वीडियो</string>
     <string name="preferences_tag_audio">ऑडियो</string>
@@ -705,6 +707,8 @@
     <string name="notification_cancelled_text">डाउनलोड रद्द हुआ</string>
     <string name="notification_channel_progress_description">डाउनलोड की प्रगति, स्टेटस बार में आइकन दिखाता है</string>
     <string name="notification_channel_complete_description">डाउनलोड पूरा होने की सूचनाएँ</string>
+    <string name="notification_channel_running">चल रहे डाउनलोड</string>
+    <string name="notification_running_text">डाउनलोड हो रहा है</string>
     <string name="notification_action_pause">रोकें</string>
     <string name="notification_action_resume">फिर शुरू करें</string>
     <string name="notification_action_cancel">रद्द करें</string>
