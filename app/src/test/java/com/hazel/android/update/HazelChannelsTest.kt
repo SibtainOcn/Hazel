@@ -15,20 +15,18 @@ class HazelChannelsTest {
     private fun v(text: String) = HazelVersion.parse(text)!!
 
     @Test
-    fun `versions order nightly, beta, stable, then the next version`() {
+    fun `versions order nightly, stable, then the next version`() {
         val ordered = listOf(
-            "1.1.17", "1.1.18-nightly.3", "1.1.18-nightly.12", "1.1.18-beta.1", "1.1.18-beta.2", "1.1.18", "1.1.19-nightly.1"
+            "1.1.17", "1.1.18-nightly.3", "1.1.18-nightly.12", "1.1.18", "1.1.19-nightly.1"
         ).map(::v)
         assertEquals(ordered, ordered.shuffled().sorted())
     }
 
     @Test
     fun `isNewer moves along a channel and onto its stable`() {
-        assertTrue(HazelUpdater.isNewer("1.1.18-beta.2", "1.1.18-beta.1"))
         assertTrue(HazelUpdater.isNewer("1.1.18-nightly.13", "1.1.18-nightly.12"))
-        assertTrue(HazelUpdater.isNewer("1.1.18", "1.1.18-beta.2"))
-        assertTrue(HazelUpdater.isNewer("1.1.18-beta.1", "1.1.18-nightly.40"))
-        assertFalse(HazelUpdater.isNewer("1.1.18-nightly.40", "1.1.18-beta.1"))
+        assertTrue(HazelUpdater.isNewer("1.1.18", "1.1.18-nightly.79"))
+        assertFalse(HazelUpdater.isNewer("1.1.18-nightly.79", "1.1.18"))
         assertFalse(HazelUpdater.isNewer("1.1.17", "1.1.18-nightly.1"))
         assertFalse(HazelUpdater.isNewer("nightly", "1.1.17"))
     }
@@ -38,10 +36,14 @@ class HazelChannelsTest {
     @Test
     fun `a build ahead of the picked channel waits for its next release`() {
         assertTrue(HazelUpdater.waitsForChannel(Channel.STABLE, "1.1.18-nightly.3"))
-        assertTrue(HazelUpdater.waitsForChannel(Channel.BETA, "1.1.18-nightly.3"))
         assertFalse(HazelUpdater.waitsForChannel(Channel.NIGHTLY, "1.1.18-nightly.3"))
-        assertTrue(HazelUpdater.waitsForChannel(Channel.STABLE, "1.1.18-beta.1"))
         assertFalse(HazelUpdater.waitsForChannel(Channel.STABLE, "1.1.17"))
+    }
+
+    @Test
+    fun `a saved Beta channel reads as Stable`() {
+        assertEquals(Channel.STABLE, Channel.fromLabel("Beta"))
+        assertEquals(Channel.NIGHTLY, Channel.fromLabel("Nightly"))
     }
 
     private fun asset(name: String, size: Long = 100) =

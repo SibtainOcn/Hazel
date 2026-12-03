@@ -2,12 +2,14 @@ package com.hazel.android.ui.screens.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,7 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,8 +42,6 @@ import com.hazel.android.R
 import com.hazel.android.download.DownloadViewModelHolder
 import com.hazel.android.gallery.queue.GalleryQueue
 import androidx.compose.ui.graphics.Color
-import com.hazel.android.ui.theme.accentInk
-import com.hazel.android.ui.theme.accentTint
 
 /** What is downloading now, from either engine: its title and share done, null while unknown. */
 internal data class ActiveDownload(val title: String, val progress: Float?)
@@ -62,62 +64,64 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
             if (total > 0) job.fetched.toFloat() / total else null
         )
     } ?: return
-    val scheme = MaterialTheme.colorScheme
+    val accent = MaterialTheme.colorScheme.primary
+    val progress = active.progress?.coerceIn(0f, 1f)
+    val shown by animateFloatAsState(progress ?: 0f, tween(600), label = "activeProgress")
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = accentTint()
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .background(accentInk().copy(alpha = 0.14f), MaterialShapes.Cookie9Sided.toShape()),
+                    .size(52.dp)
+                    .clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Download, contentDescription = null, tint = accentInk())
+                if (progress != null) CircularWavyProgressIndicator(
+                    progress = { shown },
+                    modifier = Modifier.size(38.dp),
+                    color = accent,
+                    trackColor = accent.copy(alpha = 0.2f)
+                ) else CircularWavyProgressIndicator(modifier = Modifier.size(38.dp), color = accent, trackColor = accent.copy(alpha = 0.2f))
+                Icon(Icons.Filled.Download, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         active.title,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accentInk(),
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    active.progress?.let {
-                        Text(
-                            "${(it.coerceIn(0f, 1f) * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = accentInk(),
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                val track = accentInk().copy(alpha = 0.2f)
-                val bar = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                val progress = active.progress
-                if (progress == null) {
-                    LinearProgressIndicator(modifier = bar, color = scheme.primary, trackColor = track)
-                } else {
-                    LinearProgressIndicator(
-                        progress = { progress.coerceIn(0f, 1f) },
-                        modifier = bar,
-                        color = scheme.primary,
-                        trackColor = track,
-                        drawStopIndicator = {}
+                    if (progress != null) Text(
+                        "${(progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent,
+                        modifier = Modifier.padding(start = 8.dp)
                     )
                 }
+                val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                if (progress != null) LinearWavyProgressIndicator(
+                    progress = { shown },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = accent,
+                    trackColor = track,
+                    amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * 0.6f },
+                    wavelength = 48.dp,
+                    waveSpeed = 12.dp
+                ) else LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth(), color = accent, trackColor = track)
             }
         }
     }

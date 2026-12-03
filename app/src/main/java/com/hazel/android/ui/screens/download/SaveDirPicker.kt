@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.download
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +25,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.data.ToolDir
 import com.hazel.android.util.MediaStoreHelper
 import com.hazel.android.util.SdCard
 import com.hazel.android.util.SdCards
@@ -54,6 +56,39 @@ fun rememberSaveDirPicker(saveDirs: SaveDirs): (isVideo: Boolean, card: SdCard?)
 /** [rememberSaveDirPicker] for any [SaveKind], gallery included. */
 @Composable
 fun rememberSaveKindPicker(saveDirs: SaveDirs): (kind: SaveKind, card: SdCard?) -> Unit {
+    val pick = rememberFolderPicker(
+        current = { key -> saveDirs.of(kindOf(key)).uri },
+        folderName = { key -> kindOf(key).folderName },
+        save = { context, key, uri, label -> SettingsRepository.setSaveDir(context, kindOf(key), uri, label) }
+    )
+    return { kind, card -> pick(kind.name, card) }
+}
+
+private fun kindOf(key: String): SaveKind = runCatching { SaveKind.valueOf(key) }.getOrDefault(SaveKind.VIDEO)
+
+/** The same picker for an offline tool's own folder, kept apart from the download folders. */
+@Composable
+fun rememberToolDirPicker(current: (ToolDir) -> String): (tool: ToolDir, card: SdCard?) -> Unit {
+    val pick = rememberFolderPicker(
+        current = { key -> toolOf(key)?.let(current).orEmpty() },
+        folderName = { key -> (toolOf(key)?.kind ?: SaveKind.VIDEO).folderName },
+        save = { context, key, uri, label -> toolOf(key)?.let { SettingsRepository.setToolDir(context, it, uri, label) } }
+    )
+    return { tool, card -> pick(tool.name, card) }
+}
+
+private fun toolOf(key: String): ToolDir? = runCatching { ToolDir.valueOf(key) }.getOrNull()
+
+/**
+ * Picks a folder for whatever [key] names and saves it through [save]; [current] gives the folder
+ * the picker opens on and [folderName] the Hazel/<name> folder made on a card's root.
+ */
+@Composable
+private fun rememberFolderPicker(
+    current: (key: String) -> String,
+    folderName: (key: String) -> String,
+    save: suspend (Context, key: String, uri: String, label: String) -> Unit
+): (key: String, card: SdCard?) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pickingKind by rememberSaveable { mutableStateOf(SaveKind.VIDEO.name) }
@@ -70,19 +105,18 @@ fun rememberSaveKindPicker(saveDirs: SaveDirs): (kind: SaveKind, card: SdCard?) 
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
-                val forKind = runCatching { SaveKind.valueOf(pickingKind) }.getOrDefault(SaveKind.VIDEO)
+                val forKey = pickingKind
+                val forFolder = folderName(forKey)
                 val toCard = pickingCard
                 val app = context.applicationContext
                 scope.launch(Dispatchers.IO) {
                     // A card's root gets the same Hazel/<kind> folder the
                     // built-in location uses, rather than downloads piling up at its top.
                     // When the card will not make it, the picked folder is used as it is.
-                    val kindFolder = if (toCard) SdCards.hazelFolderIn(app, uri, forKind.folderName) else uri
+                    val kindFolder = if (toCard) SdCards.hazelFolderIn(app, uri, forFolder) else uri
                     val folder = kindFolder ?: uri
                     runCatching {
-                        SettingsRepository.setSaveDir(
-                            app, forKind, folder.toString(), MediaStoreHelper.describeTree(folder)
-                        )
+                        save(app, forKey, folder.toString(), MediaStoreHelper.describeTree(folder))
                     }.onFailure { error ->
                         withContext(Dispatchers.Main) { problem = error.message ?: accessRefused }
                         return@launch
@@ -90,7 +124,7 @@ fun rememberSaveKindPicker(saveDirs: SaveDirs): (kind: SaveKind, card: SdCard?) 
                     if (kindFolder == null) {
                         val message = app.getString(
                             R.string.save_location_error_card_folder,
-                            "Hazel/" + forKind.folderName
+                            "Hazel/" + forFolder
                         )
                         withContext(Dispatchers.Main) { problem = message }
                     }
@@ -123,12 +157,12 @@ fun rememberSaveKindPicker(saveDirs: SaveDirs): (kind: SaveKind, card: SdCard?) 
         )
     }
 
-    return { kind, card ->
-        pickingKind = kind.name
+    return { key, card ->
+        pickingKind = key
         pickingCard = card != null
-        val current = saveDirs.of(kind).uri.takeIf { it.isNotBlank() }?.let(Uri::parse)
+        val opensOn = current(key).takeIf { it.isNotBlank() }?.let(Uri::parse)
         val openPlain = {
-            runCatching { folderPicker.launch(current) }.onFailure { problem = noPicker }
+            runCatching { folderPicker.launch(opensOn) }.onFailure { problem = noPicker }
         }
         if (card != null) {
             // A device whose picker does not answer the card's own intent still has the

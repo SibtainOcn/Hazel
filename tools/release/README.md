@@ -36,8 +36,8 @@ APKs. F-Droid finds the new tag by itself within a day or two.
 .\tools\release\release.ps1 -Version 1.2.17 -NoPush   # commit and tag only, no push
 ```
 
-Stable versions only. A beta is a `v1.2.17-beta.N` tag pushed by hand; nightlies are built
-by the nightly workflow. Neither changes the literals in `app/build.gradle.kts`.
+Stable versions only. Nightlies are built by the nightly workflow and never change the
+literals in `app/build.gradle.kts`.
 
 ## When it stops
 

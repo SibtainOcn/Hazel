@@ -27,6 +27,8 @@ object DownloadNotificationHelper {
 
     private const val CHANNEL_PROGRESS = "hazel_dl_progress"
     private const val CHANNEL_COMPLETE = "hazel_dl_complete"
+    /** The notice Android requires while a download runs, used when progress notifications are off. */
+    private const val CHANNEL_RUNNING = "hazel_dl_running"
     /**
      * Public so the foreground service can post the very same notification rather than one
      * of its own. Two ids would mean two entries in the shade for one download.
@@ -97,6 +99,16 @@ object DownloadNotificationHelper {
                 setShowBadge(true)
             }
             mgr.createNotificationChannel(completeChannel)
+
+            val runningChannel = NotificationChannel(
+                CHANNEL_RUNNING, context.getString(R.string.notification_channel_running),
+                NotificationManager.IMPORTANCE_MIN
+            ).apply {
+                setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+            }
+            mgr.createNotificationChannel(runningChannel)
         }
     }
 
@@ -300,8 +312,27 @@ object DownloadNotificationHelper {
         mediaTitle: String = ""
     ): Notification {
         createChannels(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return quietRunning(context)
         return progressBuilder(context, progress, statusLine, mediaTitle, 0L, 0L).build()
     }
+
+    /**
+     * Progress notifications are off, but Android still needs one while the download runs.
+     * Collapsed and silent, with nothing in it that could go out of date.
+     */
+    private fun quietRunning(context: Context): Notification =
+        NotificationCompat.Builder(context, CHANNEL_RUNNING)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Hazel")
+            .setContentText(context.getString(R.string.notification_running_text))
+            .setOngoing(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .setContentIntent(launchPendingIntent(context, ROUTE_RUNNING))
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+            .build()
 
 
     /**
@@ -356,10 +387,9 @@ object DownloadNotificationHelper {
         context.getSystemService(NotificationManager::class.java).cancel(COMPLETE_NOTIFICATION_ID)
     }
 
+    /** Only the running download's notification: a paused one belongs to its own item and goes when that item resumes or is removed. */
     fun cancelProgress(context: Context) {
-        val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.cancel(PROGRESS_NOTIFICATION_ID)
-        mgr.cancel(PAUSED_NOTIFICATION_ID)
+        context.getSystemService(NotificationManager::class.java).cancel(PROGRESS_NOTIFICATION_ID)
     }
 
     /**
@@ -466,12 +496,13 @@ object DownloadNotificationHelper {
         }
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /** Show cancellation — silent, auto-dismiss after 4s */
     fun showCancelled(context: Context) {
         cancelProgress(context)
+        cancelPaused(context)
         if (!NotificationSwitches.on(NotificationSwitches.Kind.STOPPED)) return
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
@@ -486,7 +517,7 @@ object DownloadNotificationHelper {
             .setTimeoutAfter(4000)
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /**
@@ -550,7 +581,7 @@ object DownloadNotificationHelper {
         }
 
         context.getSystemService(NotificationManager::class.java)
-            .notify(COMPLETE_NOTIFICATION_ID, builder.build())
+            .notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /**
@@ -588,6 +619,16 @@ object DownloadNotificationHelper {
 
         context.getSystemService(NotificationManager::class.java)
             .notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        wifiNoticeUp = true
+    }
+
+    /** The waiting notice shares its slot with finished and failed ones, so it is only taken down while it is still the one shown. */
+    @Volatile private var wifiNoticeUp = false
+
+    fun cancelWaitingForWifi(context: Context) {
+        if (!wifiNoticeUp) return
+        wifiNoticeUp = false
+        runCatching { context.getSystemService(NotificationManager::class.java).cancel(COMPLETE_NOTIFICATION_ID) }
     }
 
     /**
@@ -671,7 +712,7 @@ object DownloadNotificationHelper {
         }
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 }
 

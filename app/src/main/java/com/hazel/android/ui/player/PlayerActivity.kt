@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.player.OfflineMedia
 import com.hazel.android.ui.components.player.OfflinePlayer
@@ -92,15 +93,26 @@ class PlayerActivity : ComponentActivity() {
             isVideo = video,
             mimeType = type
         )
-        if (!intent.getBooleanExtra(EXTRA_DOWNLOAD, false)) {
-            show(file, uri)
-            return true
-        }
-        // A finished download's notification: the player chosen for its kind takes it, and
-        // Hazel plays it when none is chosen or that app is gone.
+        val fromDownload = intent.getBooleanExtra(EXTRA_DOWNLOAD, false)
         lifecycleScope.launch {
-            val chosen = withContext(Dispatchers.IO) { SettingsRepository.getDefaultPlayer(this@PlayerActivity, video).first() }
-            if (DefaultPlayers.handOff(this@PlayerActivity, file.uri, type, chosen)) close() else show(file, uri)
+            // A finished download's notification: the player chosen for its kind takes it, and
+            // Hazel plays it when none is chosen or that app is gone.
+            if (fromDownload) {
+                val chosen = withContext(Dispatchers.IO) { SettingsRepository.getDefaultPlayer(this@PlayerActivity, video).first() }
+                if (DefaultPlayers.handOff(this@PlayerActivity, file.uri, type, chosen)) {
+                    close()
+                    return@launch
+                }
+            }
+            // Hazel's own download keeps its record, so Show file and Properties are offered.
+            val entry = withContext(Dispatchers.IO) {
+                runCatching {
+                    DownloadHistoryRepository.getHistory(this@PlayerActivity).first()
+                        .filter { it.fileUri == file.uri }
+                        .maxByOrNull { it.completedAt }
+                }.getOrNull()
+            }
+            if (entry != null) media = OfflineMedia.of(entry) else show(file, uri)
         }
         return true
     }

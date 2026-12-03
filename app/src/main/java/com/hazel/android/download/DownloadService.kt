@@ -26,6 +26,11 @@ class DownloadService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        synchronized(lock) { alive = true }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Going into the foreground is the first thing done and it is done unconditionally,
         // before the intent is so much as read. Calling startForegroundService puts the
@@ -33,16 +38,34 @@ class DownloadService : Service() {
         // release from that promise: it is another reason to keep it, quickly.
         enterForeground(intent?.getStringExtra(EXTRA_TITLE).orEmpty())
 
-        if (intent?.action == ACTION_STOP) {
+        // Start and stop intents can arrive in a different order than they were sent, so
+        // the current wish decides, not the intent's action. Otherwise a stop that lands
+        // after a newer start leaves the service in the foreground with nobody left to
+        // stop it, and its notification cannot be cleared until the app is force-stopped.
+        if (!synchronized(lock) { wanted }) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
-            return START_NOT_STICKY
         }
 
         // Not restarted on its own if the system does kill it: the queue lives in the app
         // and a service that came back with nothing to do would post a notification for a
         // download that is not running.
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        val idle = synchronized(lock) {
+            alive = false
+            !wanted
+        }
+        // The foreground post made while stopping can land after its removal and stay behind.
+        if (idle) {
+            runCatching {
+                getSystemService(android.app.NotificationManager::class.java)
+                    ?.cancel(DownloadNotificationHelper.PROGRESS_NOTIFICATION_ID)
+            }
+        }
+        super.onDestroy()
     }
 
     private fun enterForeground(title: String) {
@@ -75,15 +98,13 @@ class DownloadService : Service() {
         private const val EXTRA_TITLE = "hazel.download.title"
         private const val ACTION_STOP = "hazel.download.stop"
 
-        /**
-         * Whether a start has been asked for and not yet taken back.
-         *
-         * Both calls come from the one process, so a plain flag answers it. It is here to
-         * keep [stop] from starting a service purely in order to stop it, which would put a
-         * notification in the shade for the instant it took.
-         */
-        @Volatile
-        private var startRequested = false
+        private val lock = Any()
+
+        /** Whether a download currently wants the service; read by every intent it receives. */
+        private var wanted = false
+
+        /** Whether an instance exists, so [stop] reaches one even when [wanted] was already off. */
+        private var alive = false
 
         /**
          * Asks the system to keep the process alive for a download.
@@ -93,11 +114,13 @@ class DownloadService : Service() {
          * system felt about a service call would be the worse outcome.
          */
         fun start(context: Context, title: String) {
-            runCatching {
-                val intent = Intent(context, DownloadService::class.java)
-                    .putExtra(EXTRA_TITLE, title)
-                ContextCompat.startForegroundService(context, intent)
-                startRequested = true
+            synchronized(lock) {
+                wanted = true
+                runCatching {
+                    val intent = Intent(context, DownloadService::class.java)
+                        .putExtra(EXTRA_TITLE, title)
+                    ContextCompat.startForegroundService(context, intent)
+                }.onFailure { wanted = false }
             }
         }
 
@@ -106,23 +129,24 @@ class DownloadService : Service() {
          *
          * stopService on a service the system has been told to start but has not yet
          * created leaves the start on the books with nothing left to satisfy it, and the
-         * system kills the process for it a few seconds later:
-         *
-         *   RemoteServiceException$ForegroundServiceDidNotStartInTimeException
-         *
-         * That is not a hypothetical race. A download refused before it began, on the
-         * Wi-Fi only setting, is started and stopped within a few milliseconds of each
-         * other, which loses that race nearly every time. Going through the service means
-         * onStartCommand runs, goes foreground, and then stops: the promise is kept even
-         * when the whole life of the service is a fraction of a second.
+         * system kills the process for it a few seconds later
+         * (ForegroundServiceDidNotStartInTimeException). Going through the service means
+         * onStartCommand runs, goes foreground, and then stops. Nothing is sent when no
+         * start is pending and no instance exists, so no notification flashes for nothing.
          */
         fun stop(context: Context) {
-            if (!startRequested) return
-            startRequested = false
-            runCatching {
+            synchronized(lock) {
+                val needed = wanted || alive
+                wanted = false
+                if (!needed) return
                 val intent = Intent(context, DownloadService::class.java)
-                    .setAction(ACTION_STOP)
-                ContextCompat.startForegroundService(context, intent)
+                runCatching {
+                    ContextCompat.startForegroundService(context, Intent(intent).setAction(ACTION_STOP))
+                }.onFailure {
+                    // Android 12+ can refuse a foreground start from the background; a live
+                    // instance has no start pending to break, so it is stopped directly.
+                    if (alive) runCatching { context.stopService(intent) }
+                }
             }
         }
     }

@@ -43,9 +43,11 @@ object AppShortcuts {
                     )
                     .build()
             }
-            val share = listOf(
-                shareTarget(app, icon, "share_download", app.getString(R.string.share_label_video), AppIcon.VIDEO),
-                shareTarget(app, icon, "share_instant", app.getString(R.string.instant_label), AppIcon.INSTANT)
+            // A share entry the user hid gets no shortcut either, or it would still show.
+            val shown = AppIcon.shownTargets(app)
+            val share = listOfNotNull(
+                shareTarget(app, icon, "share_download", app.getString(R.string.share_label_video), AppIcon.VIDEO).takeIf { AppIcon.VIDEO in shown },
+                shareTarget(app, icon, "share_instant", app.getString(R.string.instant_label), AppIcon.INSTANT).takeIf { AppIcon.INSTANT in shown }
             )
             val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(app).coerceAtLeast(1)
             val wanted = (launcher + share).take(max)

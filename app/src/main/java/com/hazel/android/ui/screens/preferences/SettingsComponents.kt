@@ -178,14 +178,17 @@ internal fun SwitchSettingRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     summary: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** A caution under the summary, on its own tinted fill so it reads apart from it. */
+    note: String? = null
 ) {
     SettingRow(
         icon = icon,
         title = title,
         summary = summary,
         enabled = enabled,
-        onClick = { onCheckedChange(!checked) }
+        onClick = { onCheckedChange(!checked) },
+        note = note
     ) {
         Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -297,6 +300,7 @@ private fun SettingRow(
     enabled: Boolean,
     onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
+    note: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val alpha = if (enabled) 1f else 0.38f
@@ -326,6 +330,18 @@ private fun SettingRow(
                     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f * alpha),
                     maxLines = if (valueStyle) 2 else Int.MAX_VALUE,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (!note.isNullOrBlank()) {
+                Text(
+                    note,
+                    style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto),
+                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = alpha),
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f * alpha))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
         }

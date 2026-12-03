@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
+import java.net.URI
 import kotlin.math.roundToInt
 
 data class TrimmerState(
@@ -20,6 +22,9 @@ data class TrimmerState(
     val uri: Uri? = null,
     val prepared: FileTrimmer.Prepared? = null,
     val details: FileTrimmer.Details = FileTrimmer.Details(),
+    /** An audio file's own cover, shown where a video's picture would be; null until read or without one. */
+    val artwork: String? = null,
+    val cover: CoverChoice = CoverChoice.Keep,
     /** 0..1 while the picked file is copied and read, null otherwise. */
     val reading: Float? = null,
     /** 0..1 while exporting, null otherwise. */
@@ -49,11 +54,16 @@ class TrimmerViewModel : ViewModel() {
                 _state.value.reading == null -> TrimmerState()
                 else -> TrimmerState(unreadable = true)
             }
+            // The editor opens at once; the cover joins it when read, if it is still this file.
+            if (prepared != null && !prepared.hasVideo) {
+                val art = FileTrimmer.artwork(app, prepared) ?: return@launch
+                _state.update { if (it.prepared === prepared) it.copy(artwork = art.toURI().toString()) else it }
+            }
         }
     }
 
-    fun setDetails(details: FileTrimmer.Details) {
-        _state.update { it.copy(details = details) }
+    fun setDetails(details: FileTrimmer.Details, cover: CoverChoice) {
+        _state.update { it.copy(details = details, cover = cover) }
     }
 
     fun export(context: Context, start: Double, end: Double) {
@@ -62,9 +72,10 @@ class TrimmerViewModel : ViewModel() {
         if (s.progress != null) return
         val app = context.applicationContext
         val details = s.details
+        val artwork = s.artwork?.let { runCatching { File(URI(it)) }.getOrNull() }
         _state.update { it.copy(progress = 0f, failed = false) }
         viewModelScope.launch {
-            val result = FileTrimmer.export(app, prepared, start, end, details) { p ->
+            val result = FileTrimmer.export(app, prepared, start, end, details, s.cover, artwork) { p ->
                 _state.update { if (it.progress != null) it.copy(progress = p) else it }
             }
             when (result) {
@@ -103,7 +114,7 @@ class TrimmerViewModel : ViewModel() {
     fun close() {
         stop()
         _state.value.prepared?.let { FileTrimmer.discard(it.work) }
-        _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), progress = null) }
+        _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), artwork = null, cover = CoverChoice.Keep, progress = null) }
     }
 
     fun dismissMessages() {

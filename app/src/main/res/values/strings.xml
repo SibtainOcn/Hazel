@@ -232,7 +232,8 @@
     <string name="guide_step_paste_link">One link, many links or a whole playlist. Videos and audio here; images, stories and highlights on the Gallery tab.</string>
     <string name="guide_step_pick_format">Tap a card to pick an exact format, with size and codec for each quality.</string>
     <string name="guide_step_battery_unrestricted">Set battery use to unrestricted so Android won\'t stop background downloads.</string>
-    <string name="guide_step_notifications">Get notified about download progress and completions in the background.</string>
+    <string name="guide_step_notifications">Get download progress and finished downloads, even in the background. Choose which ones you get in Notification settings.</string>
+    <string name="guide_notifications_button">Notification settings</string>
     <string name="guide_allow">Allow</string>
     <string name="guide_deny">Deny</string>
     <string name="guide_skip">Skip</string>
@@ -274,29 +275,35 @@
     <!-- ConverterScreen -->
     <string name="converter_label_convert_to">Convert to</string>
     <string name="converter_label_saved_to">Saved to</string>
-    <string name="converter_hazel_storage">Hazel\'s own storage</string>
-    <string name="converter_storage_warning">Without storage access the file stays inside Hazel, where other apps cannot see it.</string>
-    <string name="converter_back">Back</string>
-    <string name="converter_title">Offline Converter</string>
-    <string name="converter_subtitle">Video to audio, nothing leaves the phone</string>
+    <string name="converter_title">Convert video to audio</string>
     <string name="converter_choose_video">Choose a video file</string>
-    <string name="converter_ready">Ready</string>
     <string name="converter_choose_video_hint">Anything on the phone or an SD card</string>
-    <string name="converter_change">Change</string>
-    <string name="converter_converting">Converting</string>
     <string name="converter_convert">Convert</string>
-    <string name="converter_saved">Saved</string>
-    <string name="converter_open_folder">Open folder</string>
-    <string name="converter_convert_another">Convert another</string>
     <string name="converter_error_title">That did not convert</string>
-    <string name="converter_dismiss">Dismiss</string>
-    <string name="converter_save_as_title">Save as</string>
-    <string name="converter_save_as_body">Names the file, and is written into its title tag.</string>
-    <string name="converter_label_name">Name</string>
-    <string name="converter_start">Start</string>
     <string name="converter_format_sheet_title">Convert to</string>
-    <string name="converter_heading_common">The three worth using</string>
-    <string name="converter_heading_other">Everything else</string>
+    <string name="converter_progress">Converting %1$d%%</string>
+    <string name="converter_failed_body">The file could not be converted. Try another format.</string>
+    <string name="converter_not_video_title">Not a video</string>
+    <string name="converter_not_video_body">Choose a video file. This tool takes the audio out of videos.</string>
+    <string name="converter_cover_video">From the video</string>
+    <string name="converter_format_original">Original audio</string>
+    <string name="converter_format_original_summary">Keeps the audio exactly as it is, in a matching file.</string>
+    <string name="converter_format_mp3_summary">Plays on anything.</string>
+    <string name="converter_format_aac_summary">M4A. Great sound for its size, plays almost everywhere.</string>
+    <string name="converter_format_opus_summary">Best sound for its size. Needs a recent player.</string>
+    <string name="converter_format_vorbis_summary">OGG. An open format.</string>
+    <string name="converter_format_flac_summary">Keeps every bit of the sound.</string>
+    <string name="converter_format_alac_summary">Apple\'s lossless format, as M4A.</string>
+    <string name="converter_format_wav_summary">No compression. Keeps only a few details, no cover.</string>
+    <string name="converter_tag_no_reencode">No re-encode</string>
+    <string name="converter_tag_fastest">Fastest</string>
+    <string name="converter_tag_compatible">Most compatible</string>
+    <string name="converter_tag_recommended">Recommended</string>
+    <string name="converter_tag_best">Best</string>
+    <string name="converter_tag_small">Small file</string>
+    <string name="converter_tag_lossless">Lossless</string>
+    <string name="converter_tag_big">Big file</string>
+    <string name="converter_tag_biggest">Biggest file</string>
 
     <!-- PreferencesScreen -->
     <string name="preferences_title">Preferences</string>
@@ -315,6 +322,8 @@
     <string name="notifications_section_updates">Updates</string>
     <string name="notifications_engine_installed">Engine update installed</string>
     <string name="notifications_engine_failed">Engine update failed</string>
+    <string name="notifications_reset_title">Reset notifications?</string>
+    <string name="notifications_reset_body">Every switch on this screen goes back to how the app ships.</string>
     <string name="preferences_media_settings">Media settings</string>
     <string name="preferences_tag_videos">Videos</string>
     <string name="preferences_tag_audio">Audio</string>
@@ -329,12 +338,16 @@
     <string name="preferences_cookies">Cookies</string>
     <string name="preferences_link_reading">Link Reading</string>
     <string name="preferences_temporary_files">Temporary Files</string>
-    <string name="preferences_converter">Offline convert video to audio</string>
+    <string name="preferences_share_menu">Share Menu</string>
+    <string name="share_menu_description">Choose which Hazel entries show when you share a link from another app. One always stays on.</string>
+    <string name="preferences_converter">Convert video to audio</string>
     <string name="trimmer_title">Trimmer</string>
     <string name="trimmer_row_title">Trimmer - Video / Audio</string>
-    <string name="trimmer_description">Pick a video or audio file on the phone, keep the part you want and export it. The result is saved with your downloads and listed in All Downloads.</string>
+    <string name="trimmer_description">Keep the part you want from a video or audio file. Saved files are listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>
     <string name="trimmer_pick_summary">Video or audio from the phone</string>
+    <string name="trimmer_saved_video">Videos saved to</string>
+    <string name="trimmer_saved_audio">Audio saved to</string>
     <string name="trimmer_reading">Reading the file %1$d%%</string>
     <string name="trimmer_export">Export</string>
     <string name="trimmer_exporting">Exporting %1$d%%</string>
@@ -353,6 +366,13 @@
     <string name="trimmer_field_genre">Genre</string>
     <string name="trimmer_field_description">Description</string>
     <string name="trimmer_field_link">Link</string>
+    <string name="trimmer_cover">Cover</string>
+    <string name="trimmer_cover_file">From the file</string>
+    <string name="trimmer_cover_new">New picture</string>
+    <string name="trimmer_cover_none">No cover</string>
+    <string name="trimmer_cover_change">Change</string>
+    <string name="trimmer_cover_remove">Remove</string>
+    <string name="trimmer_cover_restore">Restore</string>
     <string name="preferences_software_update">Software update</string>
     <string name="preferences_support">Support Hazel</string>
     <string name="preferences_documentation">Documentation</string>
@@ -434,24 +454,26 @@
     <!-- StorageCleanupScreen -->
     <string name="cleanup_back">Back</string>
     <string name="cleanup_title">Temporary Files</string>
+    <string name="cleanup_auto_clean">Auto clean</string>
+    <string name="cleanup_auto_clean_off">Off</string>
     <string name="cleanup_header_description">Working files used by the app. Your downloads are never removed here.</string>
     <string name="cleanup_action_clear_everything">Clear everything</string>
     <string name="cleanup_category_link_data_label">Link data cache</string>
-    <string name="cleanup_category_link_data_description">Player data yt-dlp keeps so a link read a second time is faster. Safe to clear.</string>
+    <string name="cleanup_category_link_data_description">Makes reading a link again faster.</string>
     <string name="cleanup_category_partial_downloads_label">Unfinished downloads</string>
-    <string name="cleanup_category_partial_downloads_description">Pieces left by downloads that were cancelled or failed.</string>
+    <string name="cleanup_category_partial_downloads_description">Pieces of cancelled or failed downloads.</string>
     <string name="cleanup_category_gallery_label">Gallery files</string>
-    <string name="cleanup_category_gallery_description">Work folders, cache and logs left by gallery downloads.</string>
+    <string name="cleanup_category_gallery_description">Gallery download leftovers and logs.</string>
     <string name="cleanup_category_conversions_label">Unfinished conversions</string>
-    <string name="cleanup_category_conversions_description">Leftover working files from the audio converter.</string>
+    <string name="cleanup_category_conversions_description">Converter leftovers.</string>
     <string name="cleanup_category_trims_label">Unfinished trims</string>
-    <string name="cleanup_category_trims_description">Working copies left by the trimmer.</string>
+    <string name="cleanup_category_trims_description">Trimmer leftovers.</string>
     <string name="cleanup_category_other_cache_label">Other cached files</string>
-    <string name="cleanup_category_other_cache_description">Thumbnails and anything else cached while browsing links.</string>
+    <string name="cleanup_category_other_cache_description">Images cached while browsing.</string>
     <string name="cleanup_category_link_reads_label">Saved link reads</string>
-    <string name="cleanup_category_link_reads_description">Formats of the last 50 links, so reopening is instant. Kept 6 hours, never in incognito.</string>
+    <string name="cleanup_category_link_reads_description">Recent link reads, for instant reopening.</string>
     <string name="cleanup_category_history_thumbs_label">Downloads artwork</string>
-    <string name="cleanup_category_history_thumbs_description">Copies of thumbnails kept for the downloads list. If cleared, they are rebuilt from the link or the saved file as rows are shown.</string>
+    <string name="cleanup_category_history_thumbs_description">Downloads list artwork. Rebuilt when shown.</string>
     <!--
          Deliberately does not name the category. The row the user just tapped is still on
          screen behind the dialog, and dropping a translated noun into a sentence slot
@@ -748,6 +770,8 @@
     <!-- Names the progress channel in the system notification settings. -->
     <string name="notification_channel_progress_description">Download progress, shows icon in status bar</string>
     <string name="notification_channel_complete_description">Download completion alerts</string>
+    <string name="notification_channel_running">Running downloads</string>
+    <string name="notification_running_text">Downloading</string>
     <string name="ytdlp_update_channel_name">Engine updates</string>
     <string name="ytdlp_update_channel_description">yt-dlp engine update alerts</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s is available</string>
@@ -863,14 +887,22 @@
     <string name="whats_new_glass_title">A new glass look</string>
     <string name="whats_new_glass_desc">Glass effect, new styles and accents.</string>
     <string name="whats_new_highlights_title">In this update</string>
-    <string name="whats_new_trimmer_title">Feat: Trimmer for any file</string>
-    <string name="whats_new_trimmer_desc">Cut any video or audio on your phone, offline.</string>
-    <string name="whats_new_engine_title">Feat: Hazel\'s own engine</string>
-    <string name="whats_new_engine_desc">Own Python, ffmpeg and JS runtimes for faster reads.</string>
-    <string name="whats_new_widgets_title">Feat: Preferences and widgets</string>
-    <string name="whats_new_widgets_desc">Settings in categories, and two home-screen widgets.</string>
-    <string name="whats_new_fixes_title">Fixed: Clearer play errors</string>
-    <string name="whats_new_fixes_desc">Says why, and asks to sign in only when needed.</string>
+    <string name="whats_new_tools_title">Offline converter and media tools</string>
+    <string name="whats_new_tools_desc">Trim any video or audio, or turn videos into audio, offline.</string>
+    <string name="whats_new_runtimes_title">Core runtimes updated</string>
+    <string name="whats_new_runtimes_desc">Latest Python, ffmpeg and QuickJS, built for Hazel.</string>
+    <string name="whats_new_fetch_title">Faster fetching</string>
+    <string name="whats_new_fetch_desc">GitHub 64-bit builds get a more powerful runtime that cuts fetch time. F-Droid and 32-bit builds use a lighter one.</string>
+    <string name="whats_new_share_menu_title">New setting: Share Menu</string>
+    <string name="whats_new_share_menu_desc">Turn each Hazel share entry on or off as you need.</string>
+    <string name="whats_new_adaptive_title">Hazel Adaptive</string>
+    <string name="whats_new_adaptive_desc">One share entry for videos and galleries. Unstable, may break on some sites.</string>
+    <string name="whats_new_settings_title">Cleaner settings</string>
+    <string name="whats_new_settings_desc">Settings rows grouped into clear categories.</string>
+    <string name="whats_new_player_title">Default media player</string>
+    <string name="whats_new_player_desc">Choose your audio and video player in App settings.</string>
+    <string name="whats_new_fixes_title">Fixes and polish</string>
+    <string name="whats_new_fixes_desc">Bug fixes, new app shortcuts and many small touches.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>
@@ -939,6 +971,9 @@
     <string name="gallery_settings_network">Network</string>
     <string name="gallery_settings_retries">Retries</string>
     <string name="storage_locations_wifi_only">Wi-Fi only</string>
+    <string name="wifi_only_toast_on">Wi-Fi only downloads on</string>
+    <string name="wifi_only_toast_off">Wi-Fi only downloads off</string>
+    <string name="wifi_tag" translatable="false">Wi-Fi</string>
     <string name="storage_locations_speed_limit">Speed limit</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1116,11 +1151,6 @@
     <string name="backup_preview_title">Restore this backup?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d entries</string>
-    <string name="backup_offer_title">Restore your data?</string>
-    <string name="backup_offer_found">A backup from %1$s was found.</string>
-    <string name="backup_offer_pick">Pick a Hazel backup file to bring back your settings and downloads.</string>
-    <string name="backup_offer_choose">Choose file</string>
-    <string name="backup_not_now">Not now</string>
     <string name="backup_folder_body">Where backups are saved. Automatic backups and the restore offer look here.</string>
     <string name="backup_view">View</string>
     <string name="backup_show_folder">Show folder</string>
@@ -1217,6 +1247,7 @@
     <string name="instant_gallery_label">Instant Gallery</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Gallery</string>
+    <string name="share_label_adaptive">Hazel Adaptive</string>
     <string name="gallery_instant_settings">Gallery settings</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_converter">Converter</string>
@@ -1290,7 +1321,7 @@
     <string name="upd_chip_new">New</string>
     <string name="upd_copy_failed">Couldn\'t copy</string>
     <string name="upd_report_copied">Device info copied. Paste it into the issue.</string>
-    <string name="upd_channel_note">Beta and Nightly get fixes first and can be less stable.</string>
+    <string name="upd_channel_note">Nightly gets fixes first and can be less stable.</string>
     <string name="upd_status_ok">Up to date on %1$s</string>
     <string name="upd_section_automatic">Automatic updates</string>
     <string name="upd_notify_new_title">Notify about new versions</string>
@@ -1431,6 +1462,11 @@
     <string name="guide_share_gallery">Images, posts, stories, highlights and profiles. Pick what to save, then download</string>
     <string name="guide_share_instant">Any video or audio directly, with your saved settings</string>
     <string name="guide_share_instant_gallery">Images, stories and highlights directly, with your saved settings</string>
+    <string name="guide_share_adaptive">Any link: picks Video or Gallery from the link and opens the right sheet</string>
+    <string name="guide_share_customize">Choose which Hazel entries show when you share, or try Hazel Adaptive, in Share Menu.</string>
+    <string name="guide_welcome_title">Welcome to Hazel</string>
+    <string name="guide_language_desc">Save videos, audio and galleries from across the web. Start by picking your language.</string>
+    <string name="share_adaptive_note">May break on some sites. Not every site is supported.</string>
     <string name="caption_copy">Copy</string>
     <string name="caption_save_text">Save as text</string>
     <string name="caption_saved">Caption downloaded</string>

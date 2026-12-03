@@ -558,6 +558,15 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
     }
 
+    /** Every switch on the Notifications screen back to how the app ships, in one write. */
+    suspend fun resetNotifications(context: Context) {
+        context.dataStore.edit { prefs ->
+            NotificationSwitches.Kind.entries.forEach { prefs.remove(booleanPreferencesKey(it.key)) }
+            listOf(HAZEL_UPDATE_NOTIFY_KEY, UPDATE_NOTIFY_AVAILABLE_KEY, UPDATE_NOTIFY_COMPLETE_KEY, UPDATE_NOTIFY_FAILED_KEY)
+                .forEach { prefs.remove(it) }
+        }
+    }
+
     /** Completions from Google while typing a search. Off unless turned on. */
     fun getSearchSuggestions(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[SEARCH_SUGGESTIONS_KEY] ?: false }
@@ -688,6 +697,16 @@ object SettingsRepository {
 
     suspend fun setWifiOnly(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[WIFI_ONLY_KEY] = enabled }
+    }
+
+    private val AUTO_CLEAN_MB_KEY = intPreferencesKey("auto_clean_mb")
+
+    /** Size in MB the self-refilling caches are kept under (Temporary files); 0 = off. */
+    fun getAutoCleanMb(context: Context): Flow<Int> =
+        context.dataStore.data.map { prefs -> prefs[AUTO_CLEAN_MB_KEY] ?: 0 }
+
+    suspend fun setAutoCleanMb(context: Context, mb: Int) {
+        context.dataStore.edit { prefs -> prefs[AUTO_CLEAN_MB_KEY] = mb }
     }
 
     /**
@@ -830,6 +849,22 @@ object SettingsRepository {
         }
     }
 
+    private fun toolUriKey(tool: ToolDir) = stringPreferencesKey("tool_tree_uri_" + tool.name.lowercase(Locale.ROOT))
+
+    private fun toolLabelKey(tool: ToolDir) = stringPreferencesKey("tool_tree_label_" + tool.name.lowercase(Locale.ROOT))
+
+    fun getToolDir(context: Context, tool: ToolDir): Flow<SaveDir> = context.dataStore.data.map { prefs ->
+        SaveDir(prefs[toolUriKey(tool)].orEmpty(), prefs[toolLabelKey(tool)].orEmpty())
+    }
+
+    suspend fun setToolDir(context: Context, tool: ToolDir, uri: String, label: String) {
+        context.dataStore.edit { prefs ->
+            prefs[toolUriKey(tool)] = uri
+            prefs[toolLabelKey(tool)] = label
+            if (uri.isNotBlank()) prefs[RECENT_FOLDERS_KEY] = RecentFolders.encode(RecentFolders.decode(prefs[RECENT_FOLDERS_KEY]).with(uri, label))
+        }
+    }
+
     /** Back to the built-in folder for that kind. */
     suspend fun resetSaveDir(context: Context, isVideo: Boolean) = setSaveDir(context, isVideo, "", "")
 
@@ -870,7 +905,7 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[YTDLP_CHANNEL_KEY] = channel }
     }
 
-    // Hazel update channel persistence ("Stable" / "Beta" / "Nightly")
+    // Hazel update channel persistence ("Stable" / "Nightly")
     private val HAZEL_CHANNEL_KEY = stringPreferencesKey("hazel_channel")
     private val UPDATE_AUTO_DOWNLOAD_KEY = booleanPreferencesKey("update_auto_download")
     private val UPDATE_WIFI_ONLY_KEY = booleanPreferencesKey("update_wifi_only")

@@ -157,14 +157,34 @@ class ShareOverlayActivity : ComponentActivity() {
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
 
+    /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
+    private var adaptiveFallback by mutableStateOf(false)
+
     /** A profile shared to Instant Gallery, while it asks once which sections to save. */
     private var instantProfile by mutableStateOf<com.hazel.android.gallery.GalleryProfile?>(null)
 
-    private fun Intent.shareMode(): ShareMode = when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
+    private fun Intent.shareMode(): ShareMode = if (getBooleanExtra(EXTRA_GALLERY, false)) ShareMode.GALLERY else when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
         INSTANT_ALIAS -> ShareMode.INSTANT_VIDEO
         GALLERY_ALIAS -> ShareMode.GALLERY
         INSTANT_GALLERY_ALIAS -> ShareMode.INSTANT_GALLERY
         else -> ShareMode.VIDEO
+    }
+
+    /** The sheet for [url]: the entry's own, or for Hazel Adaptive the engine its link suits. */
+    private fun Intent.pickMode(url: String): ShareMode {
+        val adaptive = !getBooleanExtra(EXTRA_GALLERY, false) &&
+            component?.className?.let(com.hazel.android.util.AppIcon::baseName) == ADAPTIVE_ALIAS
+        adaptiveFallback = adaptive
+        if (!adaptive) return shareMode()
+        return if (AdaptiveShare.startsWithVideo(url)) ShareMode.VIDEO else ShareMode.GALLERY
+    }
+
+    /** Hazel Adaptive's other engine, once: the link is read again there. */
+    private fun switchEngine(to: ShareMode) {
+        adaptiveFallback = false
+        mode = to
+        warmEngine()
+        if (to == ShareMode.GALLERY) recordLink(sharedUrl)
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -201,7 +221,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
 
         sharedUrl = firstUrl
-        mode = intent.shareMode()
+        mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
         warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
@@ -287,8 +307,17 @@ class ShareOverlayActivity : ComponentActivity() {
                         val readHere = readStarted && state.url == url
                         val results = if (readHere) state.results else emptyList()
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
+                        // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
+                        val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
+                        LaunchedEffect(toGallery) {
+                            if (!toGallery) return@LaunchedEffect
+                            downloadViewModel.clearErrorLog()
+                            readStarted = false
+                            switchEngine(ShareMode.GALLERY)
+                        }
                         // The failure dialog offers its own sign-in, so only one dialog shows.
                         if (failure == null) com.hazel.android.ui.screens.download.SignInPrompt(downloadViewModel)
+                        if (toGallery) return@Box
                         // A link on the failed list that fails to read again keeps its entry,
                         // with this attempt's log in place of the last one.
                         LaunchedEffect(failure) {
@@ -313,7 +342,11 @@ class ShareOverlayActivity : ComponentActivity() {
                                     }
                                 },
                                 onTune = { openInApp("gallery_settings") },
-                                onClose = { closeOverlay() }
+                                onClose = { closeOverlay() },
+                                // Hazel Adaptive: gallery-dl has nothing here, so yt-dlp reads the link instead.
+                                onNothing = if (adaptiveFallback) {
+                                    { switchEngine(ShareMode.VIDEO) }
+                                } else null
                             )
 
                             mode == ShareMode.INSTANT_GALLERY && instantProfile != null -> instantProfile?.let { profile ->
@@ -487,7 +520,7 @@ class ShareOverlayActivity : ComponentActivity() {
             Toast.makeText(this, getString(R.string.share_overlay_invalid_link), Toast.LENGTH_SHORT).show()
             return
         }
-        mode = intent.shareMode()
+        mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
         warmEngine()
         startShare(url, intent)
@@ -579,11 +612,15 @@ class ShareOverlayActivity : ComponentActivity() {
         const val INSTANT_ALIAS = com.hazel.android.util.AppIcon.INSTANT
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
+        /** Asks for the Hazel Gallery sheet without its share entry, which the user may have hidden. */
+        private const val EXTRA_GALLERY = "hazel.gallery"
+
         /** Opens the Hazel Gallery sheet on [url], as sharing it there does. */
         fun openGallery(context: Context, url: String) {
             context.startActivity(
                 Intent(Intent.ACTION_SEND)
-                    .setComponent(com.hazel.android.util.AppIcon.current(context).shareComponent(context, GALLERY_ALIAS))
+                    .setClass(context, ShareOverlayActivity::class.java)
+                    .putExtra(EXTRA_GALLERY, true)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, url)
                     .putExtra(EXTRA_RETRY_OF, url)
@@ -591,6 +628,7 @@ class ShareOverlayActivity : ComponentActivity() {
             )
         }
         const val INSTANT_GALLERY_ALIAS = com.hazel.android.util.AppIcon.INSTANT_GALLERY
+        const val ADAPTIVE_ALIAS = com.hazel.android.util.AppIcon.ADAPTIVE
 
         /** Set by the widget's Audio and Video buttons: Instant saves the link as that kind. */
         const val EXTRA_AUDIO_ONLY = "hazel.audio_only"

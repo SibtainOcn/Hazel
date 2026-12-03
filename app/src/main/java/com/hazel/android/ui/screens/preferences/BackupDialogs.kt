@@ -3,32 +3,17 @@ package com.hazel.android.ui.screens.preferences
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.background
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -36,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.BackupCategory
-import com.hazel.android.data.BackupFile
 import com.hazel.android.data.BackupRepository
 import kotlinx.coroutines.launch
 
@@ -136,73 +120,6 @@ private fun RestorePreviewDialog(
                 role = Role.Checkbox,
                 onClick = { ticked = if (on) ticked - category else ticked + category }
             )
-        }
-    }
-}
-
-/**
- * Offered once on the first launch of an install with nothing in it. Names the newest backup
- * this install can see, or asks for the file where it cannot see any, as from Android 11 a
- * reinstalled app cannot read what the earlier install wrote.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun BackupRestoreOffer() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val offered by remember(context) { BackupRepository.offerRestore(context) }.collectAsState(initial = false)
-    if (!offered) return
-
-    val latest by produceState<BackupFile?>(null) { value = BackupRepository.list(context).firstOrNull() }
-    val dismiss: () -> Unit = { scope.launch { BackupRepository.dismissRestoreOffer(context) } }
-    // Out of the way while the file is picked or its preview is up, and back if that is cancelled.
-    var stepping by remember { mutableStateOf(false) }
-    val restore = rememberRestoreFlow(onDone = dismiss, onCancel = { stepping = false })
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) restore(uri) else stepping = false
-    }
-
-    val found = latest
-    if (stepping) return
-    ChoiceDialog(
-        title = stringResource(R.string.backup_offer_title),
-        onDismiss = dismiss,
-        buttons = {
-            DialogButton(stringResource(R.string.backup_not_now), filled = false, onClick = dismiss, modifier = Modifier.weight(1f))
-            DialogButton(
-                stringResource(if (found != null) R.string.backup_restore else R.string.backup_offer_choose),
-                filled = true,
-                onClick = {
-                    stepping = true
-                    if (found != null) restore(found.uri)
-                    else runCatching { picker.launch(BACKUP_MIME_TYPES) }.onFailure { stepping = false }
-                },
-                modifier = Modifier.weight(1f)
-            )
-        }
-    ) {
-        item {
-            androidx.compose.foundation.layout.Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Filled.Restore, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
-                }
-                Text(
-                    if (found != null) stringResource(R.string.backup_offer_found, backupDate(context, found.madeAt))
-                    else stringResource(R.string.backup_offer_pick),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 14.dp)
-                )
-            }
         }
     }
 }

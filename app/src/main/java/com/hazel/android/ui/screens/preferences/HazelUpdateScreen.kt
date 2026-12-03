@@ -250,7 +250,7 @@ fun HazelUpdateScreen(
                     add((if (isFdroid) "F-Droid" else "GitHub") to stringResource(R.string.upd_tile_source))
                 }
             )
-            // Beta and nightly builds say which commit they are, for bug reports.
+            // Nightly builds say which commit they are, for bug reports.
             DebugInfo.buildStamp()?.let { (commit, date) ->
                 Text(
                     stringResource(R.string.upd_build_line, commit, date),
@@ -277,21 +277,11 @@ fun HazelUpdateScreen(
             if (!isFdroid) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.hazel.android.ui.screens.history.SectionLabel(R.string.upd_section_channel)
-                    val selectedIdx = when (channel) {
-                        HazelUpdater.Channel.STABLE -> 0
-                        HazelUpdater.Channel.BETA -> 1
-                        HazelUpdater.Channel.NIGHTLY -> 2
-                    }
+                    val channels = HazelUpdater.Channel.entries
                     UpdateSegmentedButton(
-                        options = listOf("Stable", "Beta", "Nightly"),
-                        selectedIndex = selectedIdx,
-                        onSelect = { idx ->
-                            when (idx) {
-                                0 -> viewModel.setChannel(HazelUpdater.Channel.STABLE)
-                                1 -> viewModel.setChannel(HazelUpdater.Channel.BETA)
-                                2 -> viewModel.setChannel(HazelUpdater.Channel.NIGHTLY)
-                            }
-                        }
+                        options = channels.map { it.label },
+                        selectedIndex = channels.indexOf(channel),
+                        onSelect = { idx -> channels.getOrNull(idx)?.let(viewModel::setChannel) }
                     )
                     Text(
                         stringResource(R.string.upd_channel_note),

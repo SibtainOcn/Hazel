@@ -7,6 +7,7 @@ import com.hazel.android.data.CookieRepository
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.gallery.GalleryLogs
+import com.hazel.android.runtime.EngineRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -70,6 +71,7 @@ object TempStorage {
     suspend fun categories(context: Context): List<TempCategory> = withContext(Dispatchers.IO) {
         val cache = context.cacheDir
 
+        // Caches that refill by themselves first, then unfinished work, then the tools' own files.
         listOf(
             TempCategory(
                 id = "ytdlp_cache",
@@ -90,17 +92,23 @@ object TempStorage {
                 bytes = HistoryThumbnails.sizeBytes(context)
             ),
             TempCategory(
+                id = GALLERY,
+                labelRes = R.string.cleanup_category_gallery_label,
+                descriptionRes = R.string.cleanup_category_gallery_description,
+                bytes = galleryFiles(SdCards.workRoots(context), cache).sumOf { sizeOf(it) }
+            ),
+            TempCategory(
+                id = "other_cache",
+                labelRes = R.string.cleanup_category_other_cache_label,
+                descriptionRes = R.string.cleanup_category_other_cache_description,
+                bytes = otherCacheSize(context)
+            ),
+            TempCategory(
                 id = "partial_downloads",
                 labelRes = R.string.cleanup_category_partial_downloads_label,
                 descriptionRes = R.string.cleanup_category_partial_downloads_description,
                 // Counted on the SD card as well: a download saved to a card works there.
                 bytes = partialSize(SdCards.workRoots(context))
-            ),
-            TempCategory(
-                id = GALLERY,
-                labelRes = R.string.cleanup_category_gallery_label,
-                descriptionRes = R.string.cleanup_category_gallery_description,
-                bytes = galleryFiles(SdCards.workRoots(context), cache).sumOf { sizeOf(it) }
             ),
             TempCategory(
                 id = "converted",
@@ -113,12 +121,6 @@ object TempStorage {
                 labelRes = R.string.cleanup_category_trims_label,
                 descriptionRes = R.string.cleanup_category_trims_description,
                 bytes = sizeOf(StoragePaths.tempTrims)
-            ),
-            TempCategory(
-                id = "other_cache",
-                labelRes = R.string.cleanup_category_other_cache_label,
-                descriptionRes = R.string.cleanup_category_other_cache_description,
-                bytes = otherCacheSize(context)
             )
         )
     }
@@ -151,7 +153,7 @@ object TempStorage {
             "partial_downloads" -> SdCards.workRoots(context).forEach { root ->
                 root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
             }
-            "converted" -> wipe(StoragePaths.tempConverted)
+            "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {
                 cache.listFiles()?.forEach { entry ->
@@ -164,6 +166,62 @@ object TempStorage {
             }
         }
         true
+    }
+
+    /** A file, or a whole cache folder, auto clean may remove; [modified] is its newest file's time. */
+    internal data class CacheUnit(val file: File, val bytes: Long, val modified: Long)
+
+    private const val IMAGE_CACHE = "coil3_disk_cache"
+
+    /** 80 %: cleaning stops well under the limit, so it does not run again at once. */
+    private const val CLEAN_TO_PERCENT = 80
+
+    /**
+     * Keeps the caches that refill by themselves under [limitBytes]: the oldest go first
+     * until they hold about 80 % of it. Downloads in progress, gallery work, the tools' files
+     * and sign-ins are never touched. Skipped while an engine runs. Returns the bytes freed.
+     */
+    suspend fun autoClean(context: Context, limitBytes: Long): Long = withContext(Dispatchers.IO) {
+        if (limitBytes <= 0L) return@withContext 0L
+        YtDlpEngine.whenIdle {
+            oldestOver(cacheUnits(context), limitBytes).sumOf { unit ->
+                // The image loader's cache is cleared through the loader, which may be using it.
+                val removed = if (unit.file.name == IMAGE_CACHE) {
+                    runCatching { coil3.SingletonImageLoader.get(context).diskCache?.clear() }.isSuccess
+                } else {
+                    runCatching { unit.file.deleteRecursively() }.getOrDefault(false)
+                }
+                if (removed) unit.bytes else 0L
+            }
+        } ?: 0L
+    }
+
+    /** The oldest [units] to remove so the rest fit in 80 % of [limitBytes]; none while under it. */
+    internal fun oldestOver(units: List<CacheUnit>, limitBytes: Long): List<CacheUnit> {
+        var total = units.sumOf { it.bytes }
+        if (total <= limitBytes) return emptyList()
+        val target = limitBytes * CLEAN_TO_PERCENT / 100
+        return units.sortedBy { it.modified }.takeWhile { unit ->
+            (total > target).also { if (it) total -= unit.bytes }
+        }
+    }
+
+    private fun cacheUnits(context: Context): List<CacheUnit> {
+        val cache = context.cacheDir
+        val files = listOf(
+            File(cache, "yt-dlp"), File(cache, InfoCache.DIRECTORY_NAME),
+            File(cache, HistoryThumbnails.DIRECTORY_NAME)
+        ).flatMap { dir ->
+            dir.walkBottomUp().filter { it.isFile }.map { CacheUnit(it, it.length(), it.lastModified()) }.toList()
+        }
+        // Other cache entries go whole, so a library's cache folder is never left half removed.
+        val other = cache.listFiles().orEmpty()
+            .filterNot { it.name in OWN_CATEGORY || it.name == EngineRuntime.TEMP_DIR || it.isCookieFile() }
+            .map { entry ->
+                val inside = entry.walkBottomUp().filter { it.isFile }.toList()
+                CacheUnit(entry, inside.sumOf { it.length() }, inside.maxOfOrNull { it.lastModified() } ?: entry.lastModified())
+            }
+        return files + other
     }
 
     /** Unfinished downloads in [roots], without gallery work folders, which count under [GALLERY]. */

@@ -1,12 +1,15 @@
 package com.hazel.android.trimmer
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.data.ToolDir
 import com.hazel.android.download.LocalTrim
 import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.util.SdCards
 import com.hazel.android.util.StoragePaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -30,13 +33,17 @@ object FileTrimmer {
         val extension: String,
         val durationSeconds: Double,
         internal val streams: List<LocalTrim.Stream>,
-        val tags: Map<String, String>
+        val tags: Map<String, String>,
+        /** The first audio stream's line from `ffmpeg -i`, for its codec, channels and depth. */
+        internal val audioLine: String? = null
     ) {
         val hasVideo: Boolean get() = streams.any { it.type == "Video" && !it.cover }
         val vorbis: Boolean get() = extension in VORBIS
         val details: Details get() = Details.of(tags, vorbis)
         /** The details this container can keep; empty for one that holds no tags. */
         val fields: Set<Field> get() = fieldsFor(extension)
+        /** How an audio file takes a cover; NONE for a video or a container without one. */
+        internal val coverKind: CoverArt.Kind get() = if (hasVideo) CoverArt.Kind.NONE else CoverArt.kind(extension)
     }
 
     enum class Field { TITLE, ARTIST, ALBUM, DATE, GENRE, DESCRIPTION, LINK }
@@ -92,14 +99,14 @@ object FileTrimmer {
     }
 
     private const val TAIL_LINES = 20
-    private const val LISTING_CHARS = 64 * 1024
     private val OUT_TIME = Regex("""^out_time_(?:us|ms)=(\d+)$""")
     private val DURATION = Regex("""Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
 
-    @Volatile private var stopped = false
+    @Volatile internal var stopped = false
     @Volatile private var process: Process? = null
-    @Volatile private var open: File? = null
-    @Volatile private var exporting = false
+    @Volatile internal var open: File? = null
+        private set
+    @Volatile internal var exporting = false
 
     /** True while a file is open in the trimmer or exporting, so its work files are not cleared under it. */
     val inUse: Boolean get() = open != null || exporting
@@ -113,10 +120,15 @@ object FileTrimmer {
      * Copies [uri] into a fresh work folder and reads it. Null when it is not media ffmpeg can
      * read, or when [stop] came first. Work left by an earlier session goes first.
      */
-    suspend fun prepare(context: Context, uri: Uri, onProgress: (Float) -> Unit): Prepared? = withContext(Dispatchers.IO) {
+    suspend fun prepare(
+        context: Context,
+        uri: Uri,
+        root: File = StoragePaths.tempTrims,
+        onProgress: (Float) -> Unit
+    ): Prepared? = withContext(Dispatchers.IO) {
         stopped = false
-        if (!exporting) StoragePaths.tempTrims.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
-        val work = File(StoragePaths.tempTrims, "run-${System.currentTimeMillis()}").apply { mkdirs() }
+        if (!exporting) root.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
+        val work = File(root, "run-${System.currentTimeMillis()}").apply { mkdirs() }
         open = work
         var ready: Prepared? = null
         try {
@@ -140,7 +152,7 @@ object FileTrimmer {
             val listing = listing(ffmpeg, context.applicationInfo.nativeLibraryDir, input) ?: return@withContext null
             val streams = LocalTrim.parseStreams(listing)
             if (streams.none { !it.cover && (it.type == "Video" || it.type == "Audio") }) return@withContext null
-            ready = Prepared(work, input, name.ifBlank { "media.$extension" }, extension, parseDuration(listing), streams, parseTags(listing))
+            ready = Prepared(work, input, name.ifBlank { "media.$extension" }, extension, parseDuration(listing), streams, parseTags(listing), audioLine(listing))
             ready
         } finally {
             if (ready == null) discard(work)
@@ -163,6 +175,8 @@ object FileTrimmer {
         start: Double,
         end: Double,
         edited: Details,
+        cover: CoverChoice = CoverChoice.Keep,
+        artwork: File? = null,
         onProgress: (Float) -> Unit
     ): Result = withContext(Dispatchers.IO) {
         stopped = false
@@ -178,9 +192,24 @@ object FileTrimmer {
             val base = edited.title.trim().takeIf { it.isNotBlank() && it != prepared.details.title } ?: prepared.name
             val output = File(out, outputName(base, prepared.extension))
             val cutFile = File(prepared.work, "cut.${prepared.extension}")
-            val covered = LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+            val kind = prepared.coverKind
+            val picture = File(prepared.work, "cover.jpg").takeIf {
+                when {
+                    cover is CoverChoice.Replace -> CoverArt.importPicture(context, cover.uri, it, kind)
+                    cover == CoverChoice.Keep && kind == CoverArt.Kind.BLOCK -> artwork != null && CoverArt.importPicture(artwork, it, kind)
+                    else -> false
+                }
+            }
+            val covered = when {
+                cover == CoverChoice.Keep && kind != CoverArt.Kind.BLOCK ->
+                    LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+                picture != null && kind == CoverArt.Kind.STREAM ->
+                    CoverArt.attachCommand(ffmpeg.absolutePath, cutFile.absolutePath, picture.absolutePath, output.absolutePath)
+                else -> null
+            }
             val first = if (covered != null) cutFile else output
-            val metadata = metadataArgs(prepared.tags, edited, prepared.extension)
+            val block = picture?.takeIf { kind == CoverArt.Kind.BLOCK }?.let(CoverArt::pictureBlock)
+            val metadata = metadataArgs(prepared.tags, edited, prepared.extension) + (block?.let(CoverArt::blockArgs) ?: emptyList())
             val keyframe = LocalTrim.videoIndex(prepared.streams)
                 ?.let { LocalTrim.keyframeBefore(ffmpeg, env, prepared.input, it, start) }
             val cut = LocalTrim.planCut(start, keyframe, prepared.extension)
@@ -215,7 +244,7 @@ object FileTrimmer {
             }
             onProgress(1f)
             val size = output.length()
-            publish(context, out, prepared.hasVideo)?.let { (path, saved) ->
+            publish(context, out, ToolDir.trimmer(prepared.hasVideo))?.let { (path, saved) ->
                 Result.Saved(savedName(context, saved) ?: output.name, path, saved, prepared.hasVideo, size, end - from)
             } ?: Result.Failed("save")
         } finally {
@@ -269,6 +298,9 @@ object FileTrimmer {
         }
     }
 
+    internal fun audioLine(listing: String): String? =
+        listing.lines().firstOrNull { "Stream #0:" in it && ": Audio:" in it }?.trim()
+
     /** Seconds written so far, from one `-progress` line; null for any other line. */
     internal fun progressSeconds(line: String): Double? =
         OUT_TIME.find(line.trim())?.groupValues?.get(1)?.toLongOrNull()?.let { it / 1_000_000.0 }
@@ -308,13 +340,34 @@ object FileTrimmer {
         return tags
     }
 
-    /** "clip.mp4" becomes "clip (trim).mp4"; the save numbers a name that is taken. */
+    /**
+     * A safe file name from a source name or an edited title, with [extension] once at the end;
+     * the save numbers a name that is taken.
+     */
     internal fun outputName(sourceName: String, extension: String): String {
         val bare = if (sourceName.endsWith(".$extension", ignoreCase = true)) sourceName.dropLast(extension.length + 1) else sourceName
-        val base = bare.ifBlank { "media" }
-            .replace(Regex("""[\\/:*?"<>|\n\r\t]"""), "_").take(120)
+        val cleaned = bare.replace(UNSAFE_NAME, "_").trim(' ', '.')
+        // Capped in bytes, with room left for the " (12)" a taken name gets.
+        val base = fitBytes(cleaned, NAME_BYTES - extension.toByteArray().size - 1 - 8).trimEnd(' ', '.').ifBlank { "media" }
         return "$base.$extension"
     }
+
+    /** [text] cut to at most [limit] UTF-8 bytes, never inside a character. */
+    private fun fitBytes(text: String, limit: Int): String {
+        var bytes = 0
+        var end = 0
+        while (end < text.length) {
+            val cp = text.codePointAt(end)
+            val size = String(Character.toChars(cp)).toByteArray().size
+            if (bytes + size > limit) break
+            bytes += size
+            end += Character.charCount(cp)
+        }
+        return text.substring(0, end)
+    }
+
+    private const val NAME_BYTES = 255
+    private val UNSAFE_NAME = Regex("""[\\/:*?"<>|\u0000-\u001F\u007F]""")
 
     private fun listing(ffmpeg: File, env: String, input: File): String? = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", input.absolutePath)
@@ -322,16 +375,7 @@ object FileTrimmer {
             .apply { environment()["LD_LIBRARY_PATH"] = env }
             .start()
         process = p
-        val text = p.inputStream.bufferedReader().use { reader ->
-            val buffer = CharArray(LISTING_CHARS)
-            var length = 0
-            while (length < buffer.size) {
-                val read = reader.read(buffer, length, buffer.size - length)
-                if (read < 0) break
-                length += read
-            }
-            String(buffer, 0, length)
-        }
+        val text = p.inputStream.bufferedReader().use { LocalTrim.readListing(it) }
         if (!LocalTrim.waitFor(p, 30_000L)) p.destroy()
         process = null
         text.takeUnless { stopped }
@@ -364,8 +408,37 @@ object FileTrimmer {
             false
         }
 
+    /**
+     * The audio file's own cover as a picture in its working folder, for the editor to show; null
+     * for a video or a file without one. Android's reader finds most covers; one it cannot read
+     * (an Ogg or Opus picture block) is taken from the cover stream ffmpeg listed.
+     */
+    suspend fun artwork(context: Context, prepared: Prepared): File? = withContext(Dispatchers.IO) {
+        if (prepared.hasVideo) return@withContext null
+        val out = File(prepared.work, "artwork")
+        val bytes = runCatching {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(prepared.input.absolutePath)
+                retriever.embeddedPicture
+            } finally {
+                runCatching { retriever.release() }
+            }
+        }.getOrNull()
+        if (bytes != null && bytes.isNotEmpty()) return@withContext runCatching { out.writeBytes(bytes); out }.getOrNull()
+        val cover = prepared.streams.firstOrNull { it.cover } ?: return@withContext null
+        val env = context.applicationInfo.nativeLibraryDir
+        val ffmpeg = File(env, "libffmpeg.so")
+        val picture = File(prepared.work, "artwork.jpg")
+        val command = listOf(
+            ffmpeg.absolutePath, "-hide_banner", "-y", "-i", prepared.input.absolutePath,
+            "-map", "0:${cover.index}", "-frames:v", "1", picture.absolutePath
+        )
+        picture.takeIf { run(command, env) {} == null && it.length() > 0 }
+    }
+
     /** Runs ffmpeg to the end; null on success, else its last lines without paths. */
-    private fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {
+    internal fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {
         val started = try {
             ProcessBuilder(command).redirectErrorStream(true)
                 .apply { environment()["LD_LIBRARY_PATH"] = env }
@@ -395,7 +468,7 @@ object FileTrimmer {
     }
 
     /** The name the saved file got: a repeat of an existing name is numbered by the system. */
-    private fun savedName(context: Context, uri: Uri?): String? = uri?.let {
+    internal fun savedName(context: Context, uri: Uri?): String? = uri?.let {
         runCatching {
             context.contentResolver.query(it, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0)?.takeIf { name -> name.isNotBlank() } else null
@@ -405,10 +478,10 @@ object FileTrimmer {
 
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
 
-    /** Saves [out]'s file where downloads of its kind go; null when it could not be published. */
-    private suspend fun publish(context: Context, out: File, isVideo: Boolean): Pair<String, Uri?>? {
-        val dirs = SettingsRepository.getSaveDirs(context).first()
-        val tree = (if (isVideo) dirs.video else dirs.audio).uri.takeIf { it.isNotBlank() }?.let(Uri::parse)
+    /** Saves [out]'s file to [tool]'s own folder; null when it could not be published. */
+    internal suspend fun publish(context: Context, out: File, tool: ToolDir): Pair<String, Uri?>? {
+        val isVideo = tool.isVideo
+        val tree = SettingsRepository.getToolDir(context, tool).first().uri.takeIf { it.isNotBlank() }?.let { SdCards.ensureFolder(context, Uri.parse(it)) }
         var saved: Uri? = null
         if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree) { saved = it } }.getOrDefault(false)) {
             return MediaStoreHelper.describeTree(tree) to saved
