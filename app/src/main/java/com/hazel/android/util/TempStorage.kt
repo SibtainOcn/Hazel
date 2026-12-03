@@ -151,7 +151,7 @@ object TempStorage {
             "partial_downloads" -> SdCards.workRoots(context).forEach { root ->
                 root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
             }
-            "converted" -> wipe(StoragePaths.tempConverted)
+            "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {
                 cache.listFiles()?.forEach { entry ->
