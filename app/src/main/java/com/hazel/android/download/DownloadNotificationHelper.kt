@@ -466,7 +466,7 @@ object DownloadNotificationHelper {
         }
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /** Show cancellation — silent, auto-dismiss after 4s */
@@ -486,7 +486,7 @@ object DownloadNotificationHelper {
             .setTimeoutAfter(4000)
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /**
@@ -550,7 +550,7 @@ object DownloadNotificationHelper {
         }
 
         context.getSystemService(NotificationManager::class.java)
-            .notify(COMPLETE_NOTIFICATION_ID, builder.build())
+            .notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 
     /**
@@ -588,6 +588,16 @@ object DownloadNotificationHelper {
 
         context.getSystemService(NotificationManager::class.java)
             .notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        wifiNoticeUp = true
+    }
+
+    /** The waiting notice shares its slot with finished and failed ones, so it is only taken down while it is still the one shown. */
+    @Volatile private var wifiNoticeUp = false
+
+    fun cancelWaitingForWifi(context: Context) {
+        if (!wifiNoticeUp) return
+        wifiNoticeUp = false
+        runCatching { context.getSystemService(NotificationManager::class.java).cancel(COMPLETE_NOTIFICATION_ID) }
     }
 
     /**
@@ -671,7 +681,7 @@ object DownloadNotificationHelper {
         }
 
         val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build())
+        mgr.notify(COMPLETE_NOTIFICATION_ID, builder.build()).also { wifiNoticeUp = false }
     }
 }
 

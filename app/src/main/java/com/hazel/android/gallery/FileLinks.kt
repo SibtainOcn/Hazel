@@ -22,6 +22,17 @@ internal object FileLinks {
         url?.substringBefore('?')?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
 
     /**
+     * A fresh link for the queued file link [old] from a new read of its post: the video with
+     * the same file name, else the post's only video. Null when it cannot be told apart.
+     */
+    fun freshFor(old: String, listed: List<GalleryItem>): String? {
+        val videos = listed.filter { it.isVideo && it.playUrl != null }
+        val key = fileKey(old)
+        return videos.firstOrNull { key != null && fileKey(it.playUrl) == key }?.playUrl
+            ?: videos.singleOrNull()?.playUrl
+    }
+
+    /**
      * Fresh play links for [old] from a new read of the same post ([listed]), by each file's
      * preview name, or by position when nothing else in the post moved. Keyed by the old [GalleryItem.url].
      */
