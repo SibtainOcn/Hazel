@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Trimmer and Converter save to their own folders (Download/Hazel/Video or Audio by default), set on each tool's screen apart from downloads; a deleted SD card folder is made again.
 - Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
+- All Downloads header and filter chips use neutral surfaces like Download queue; the accent marks only what is on.
 
 ### Removed
 - Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.

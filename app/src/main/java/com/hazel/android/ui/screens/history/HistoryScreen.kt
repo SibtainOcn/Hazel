@@ -67,6 +67,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
 import androidx.compose.material3.Surface
@@ -304,110 +305,97 @@ fun HistoryScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            // Search, filter and the menu as one connected group.
-            com.hazel.android.ui.components.SegmentIconButton(
-                onClick = { searchOpen = !searchOpen },
-                position = com.hazel.android.ui.components.SegmentPosition.First,
-                selected = searchOpen
-            ) {
-                Icon(
-                    Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.history_search_action),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(3.dp))
-            com.hazel.android.ui.components.SegmentIconButton(
-                onClick = { statusDialogOpen = true },
-                position = com.hazel.android.ui.components.SegmentPosition.Middle,
-                selected = status != HistoryStatus.ALL
-            ) {
-                Icon(
-                    Icons.Filled.FilterList,
-                    contentDescription = stringResource(R.string.history_filter_action),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(3.dp))
-            com.hazel.android.ui.components.SegmentIconButton(
-                onClick = onOpenTempFiles,
-                position = com.hazel.android.ui.components.SegmentPosition.Middle
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_temp_files),
-                    contentDescription = stringResource(R.string.cleanup_title),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(3.dp))
-            Box {
-                com.hazel.android.ui.components.SegmentIconButton(
-                    onClick = { menuOpen = true },
-                    position = com.hazel.android.ui.components.SegmentPosition.Last
-                ) {
+            val activeTint = MaterialTheme.colorScheme.primary
+            com.hazel.android.ui.components.SoftIconPill {
+                com.hazel.android.ui.components.SoftPillButton(onClick = { searchOpen = !searchOpen }) {
                     Icon(
-                        painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.history_menu_action),
+                        Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.history_search_action),
+                        tint = if (searchOpen) activeTint else LocalContentColor.current,
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_menu_select)) },
-                        icon = Icons.Filled.Checklist,
-                        tone = MenuTone.Accent,
-                        enabled = visible.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            keyboard?.hide()
-                            selected = emptySet()
-                            selecting = true
-                        }
+                com.hazel.android.ui.components.SoftPillButton(onClick = { statusDialogOpen = true }) {
+                    Icon(
+                        Icons.Filled.FilterList,
+                        contentDescription = stringResource(R.string.history_filter_action),
+                        tint = if (status != HistoryStatus.ALL) activeTint else LocalContentColor.current,
+                        modifier = Modifier.size(22.dp)
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_menu_select_all)) },
-                        icon = Icons.Filled.SelectAll,
-                        tone = MenuTone.Accent,
-                        enabled = visible.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            keyboard?.hide()
-                            selected = HistorySelection.all(visible)
-                            selecting = true
-                        }
+                }
+                com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
+                    Icon(
+                        painterResource(R.drawable.ic_temp_files),
+                        contentDescription = stringResource(R.string.cleanup_title),
+                        modifier = Modifier.size(22.dp)
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_menu_remove_all)) },
-                        icon = Icons.Filled.DeleteSweep,
-                        tone = MenuTone.Danger,
-                        enabled = history.isNotEmpty(),
-                        onClick = {
-                            menuOpen = false
-                            confirmRemoveAll = true
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_menu_remove_deleted)) },
-                        icon = Icons.Filled.RemoveCircleOutline,
-                        tone = MenuTone.Neutral,
-                        enabled = history.any { presence[it.id] == false },
-                        onClick = {
-                            menuOpen = false
-                            val gone = history.filter { presence[it.id] == false }.mapTo(mutableSetOf()) { it.id }
-                            scope.launch { DownloadHistoryRepository.removeAll(context, gone) }
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_menu_remove_duplicates)) },
-                        icon = ImageVector.vectorResource(R.drawable.ic_copy),
-                        tone = MenuTone.Info,
-                        enabled = history.size > 1,
-                        onClick = {
-                            menuOpen = false
-                            val repeats = DownloadHistoryRepository.duplicatesIn(history)
-                            scope.launch { DownloadHistoryRepository.removeAll(context, repeats) }
-                        }
-                    )
+                }
+                Box {
+                    com.hazel.android.ui.components.SoftPillButton(onClick = { menuOpen = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_more_vert),
+                            contentDescription = stringResource(R.string.history_menu_action),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_menu_select)) },
+                            icon = Icons.Filled.Checklist,
+                            tone = MenuTone.Accent,
+                            enabled = visible.isNotEmpty(),
+                            onClick = {
+                                menuOpen = false
+                                keyboard?.hide()
+                                selected = emptySet()
+                                selecting = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_menu_select_all)) },
+                            icon = Icons.Filled.SelectAll,
+                            tone = MenuTone.Accent,
+                            enabled = visible.isNotEmpty(),
+                            onClick = {
+                                menuOpen = false
+                                keyboard?.hide()
+                                selected = HistorySelection.all(visible)
+                                selecting = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_menu_remove_all)) },
+                            icon = Icons.Filled.DeleteSweep,
+                            tone = MenuTone.Danger,
+                            enabled = history.isNotEmpty(),
+                            onClick = {
+                                menuOpen = false
+                                confirmRemoveAll = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_menu_remove_deleted)) },
+                            icon = Icons.Filled.RemoveCircleOutline,
+                            tone = MenuTone.Neutral,
+                            enabled = history.any { presence[it.id] == false },
+                            onClick = {
+                                menuOpen = false
+                                val gone = history.filter { presence[it.id] == false }.mapTo(mutableSetOf()) { it.id }
+                                scope.launch { DownloadHistoryRepository.removeAll(context, gone) }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_menu_remove_duplicates)) },
+                            icon = ImageVector.vectorResource(R.drawable.ic_copy),
+                            tone = MenuTone.Info,
+                            enabled = history.size > 1,
+                            onClick = {
+                                menuOpen = false
+                                val repeats = DownloadHistoryRepository.duplicatesIn(history)
+                                scope.launch { DownloadHistoryRepository.removeAll(context, repeats) }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -437,15 +425,13 @@ fun HistoryScreen(
             FlatIconButton(
                 icon = if (listLayout) Icons.Filled.ViewAgenda else Icons.AutoMirrored.Filled.ViewList,
                 contentDescription = stringResource(R.string.history_layout_toggle),
-                onClick = { scope.launch { SettingsRepository.setHistoryListLayout(context, !listLayout) } },
-                tonal = true
+                onClick = { scope.launch { SettingsRepository.setHistoryListLayout(context, !listLayout) } }
             )
             VerticalDivider(modifier = Modifier.height(24.dp))
             Box {
                 FlatChip(
                     label = stringResource(sort.labelRes),
                     onClick = { sortMenuOpen = true },
-                    tonal = true,
                     leading = {
                         Icon(
                             Icons.Filled.ArrowUpward,
@@ -909,7 +895,7 @@ private fun KindChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    FlatChip(label = label, onClick = onClick, icon = icon, selected = selected, tonal = true)
+    FlatChip(label = label, onClick = onClick, icon = icon, selected = selected)
 }
 
 @Composable
