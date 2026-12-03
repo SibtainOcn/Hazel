@@ -355,27 +355,30 @@ class CutExport(
 /** The file's title and artist under the picture; a tap opens its details to edit. */
 
 @Composable
-private fun ExportDetails(export: CutExport) {
+private fun ExportDetails(export: CutExport) = DetailsStrip(export.title, export.subtitle, export.onDetails)
+
+@Composable
+internal fun DetailsStrip(title: String, subtitle: String, onDetails: (() -> Unit)?) {
     val label = stringResource(R.string.trimmer_details)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = export.onDetails != null, onClickLabel = label) { export.onDetails?.invoke() }
+            .clickable(enabled = onDetails != null, onClickLabel = label) { onDetails?.invoke() }
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                export.title,
+                title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            if (export.subtitle.isNotBlank()) {
+            if (subtitle.isNotBlank()) {
                 Text(
-                    export.subtitle,
+                    subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     maxLines = 1,
@@ -383,7 +386,7 @@ private fun ExportDetails(export: CutExport) {
                 )
             }
         }
-        if (export.onDetails != null) Icon(
+        if (onDetails != null) Icon(
             Icons.Filled.Edit, contentDescription = label,
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             modifier = Modifier.padding(start = 12.dp).size(20.dp)
@@ -393,15 +396,15 @@ private fun ExportDetails(export: CutExport) {
 
 /** The export's real percentage, with Stop. */
 @Composable
-private fun ExportProgress(progress: Float, onStop: () -> Unit) {
+internal fun ExportProgress(progress: Float, onStop: () -> Unit, label: Int = R.string.trimmer_exporting, horizontalPadding: androidx.compose.ui.unit.Dp = 20.dp) {
     val animated by animateFloatAsState(targetValue = progress, label = "exportProgress")
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                stringResource(R.string.trimmer_exporting, (progress * 100).toInt().coerceIn(0, 100)),
+                stringResource(label, (progress * 100).toInt().coerceIn(0, 100)),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold
             )

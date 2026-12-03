@@ -62,20 +62,12 @@ object StoragePaths {
     fun finalDownloads(isAudio: Boolean): File =
         File(finalDownloads, if (isAudio) "Audio" else "Video")
 
-    /** Final converter dir: /storage/emulated/0/Music/Hazel/ */
-    val finalConverted: File
-        get() = File(
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),
-            "Hazel"
-        )
-
     // ── Display paths (shown in UI) ──
 
     const val DOWNLOADS_DISPLAY = "Download/Hazel"
     const val DOWNLOADS_VIDEO_DISPLAY = "Download/Hazel/Video"
     const val DOWNLOADS_AUDIO_DISPLAY = "Download/Hazel/Audio"
     const val DOWNLOADS_GALLERY_DISPLAY = "Download/Hazel/Gallery"
-    const val CONVERTED_DISPLAY = "Music/Hazel"
 
     // ── MediaStore relative paths (used for ContentValues) ──
 
@@ -96,9 +88,6 @@ object StoragePaths {
     /** [downloadRelativePath] as the UI shows it. */
     fun downloadsDisplay(isAudio: Boolean): String =
         if (isAudio) DOWNLOADS_AUDIO_DISPLAY else DOWNLOADS_VIDEO_DISPLAY
-
-    /** Relative path for MediaStore.Audio: "Music/Hazel" */
-    const val MUSIC_RELATIVE_PATH = "Music/Hazel"
 
     private fun ensureDir(dir: File): File {
         if (!dir.exists()) dir.mkdirs()

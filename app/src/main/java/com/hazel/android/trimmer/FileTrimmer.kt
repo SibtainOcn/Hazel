@@ -31,7 +31,9 @@ object FileTrimmer {
         val extension: String,
         val durationSeconds: Double,
         internal val streams: List<LocalTrim.Stream>,
-        val tags: Map<String, String>
+        val tags: Map<String, String>,
+        /** The first audio stream's line from `ffmpeg -i`, for its codec, channels and depth. */
+        internal val audioLine: String? = null
     ) {
         val hasVideo: Boolean get() = streams.any { it.type == "Video" && !it.cover }
         val vorbis: Boolean get() = extension in VORBIS
@@ -99,10 +101,11 @@ object FileTrimmer {
     private val OUT_TIME = Regex("""^out_time_(?:us|ms)=(\d+)$""")
     private val DURATION = Regex("""Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
 
-    @Volatile private var stopped = false
+    @Volatile internal var stopped = false
     @Volatile private var process: Process? = null
-    @Volatile private var open: File? = null
-    @Volatile private var exporting = false
+    @Volatile internal var open: File? = null
+        private set
+    @Volatile internal var exporting = false
 
     /** True while a file is open in the trimmer or exporting, so its work files are not cleared under it. */
     val inUse: Boolean get() = open != null || exporting
@@ -116,10 +119,15 @@ object FileTrimmer {
      * Copies [uri] into a fresh work folder and reads it. Null when it is not media ffmpeg can
      * read, or when [stop] came first. Work left by an earlier session goes first.
      */
-    suspend fun prepare(context: Context, uri: Uri, onProgress: (Float) -> Unit): Prepared? = withContext(Dispatchers.IO) {
+    suspend fun prepare(
+        context: Context,
+        uri: Uri,
+        root: File = StoragePaths.tempTrims,
+        onProgress: (Float) -> Unit
+    ): Prepared? = withContext(Dispatchers.IO) {
         stopped = false
-        if (!exporting) StoragePaths.tempTrims.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
-        val work = File(StoragePaths.tempTrims, "run-${System.currentTimeMillis()}").apply { mkdirs() }
+        if (!exporting) root.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
+        val work = File(root, "run-${System.currentTimeMillis()}").apply { mkdirs() }
         open = work
         var ready: Prepared? = null
         try {
@@ -143,7 +151,7 @@ object FileTrimmer {
             val listing = listing(ffmpeg, context.applicationInfo.nativeLibraryDir, input) ?: return@withContext null
             val streams = LocalTrim.parseStreams(listing)
             if (streams.none { !it.cover && (it.type == "Video" || it.type == "Audio") }) return@withContext null
-            ready = Prepared(work, input, name.ifBlank { "media.$extension" }, extension, parseDuration(listing), streams, parseTags(listing))
+            ready = Prepared(work, input, name.ifBlank { "media.$extension" }, extension, parseDuration(listing), streams, parseTags(listing), audioLine(listing))
             ready
         } finally {
             if (ready == null) discard(work)
@@ -289,6 +297,9 @@ object FileTrimmer {
         }
     }
 
+    internal fun audioLine(listing: String): String? =
+        listing.lines().firstOrNull { "Stream #0:" in it && ": Audio:" in it }?.trim()
+
     /** Seconds written so far, from one `-progress` line; null for any other line. */
     internal fun progressSeconds(line: String): Double? =
         OUT_TIME.find(line.trim())?.groupValues?.get(1)?.toLongOrNull()?.let { it / 1_000_000.0 }
@@ -414,7 +425,7 @@ object FileTrimmer {
     }
 
     /** Runs ffmpeg to the end; null on success, else its last lines without paths. */
-    private fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {
+    internal fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {
         val started = try {
             ProcessBuilder(command).redirectErrorStream(true)
                 .apply { environment()["LD_LIBRARY_PATH"] = env }
@@ -444,7 +455,7 @@ object FileTrimmer {
     }
 
     /** The name the saved file got: a repeat of an existing name is numbered by the system. */
-    private fun savedName(context: Context, uri: Uri?): String? = uri?.let {
+    internal fun savedName(context: Context, uri: Uri?): String? = uri?.let {
         runCatching {
             context.contentResolver.query(it, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0)?.takeIf { name -> name.isNotBlank() } else null
@@ -455,7 +466,7 @@ object FileTrimmer {
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
 
     /** Saves [out]'s file where downloads of its kind go; null when it could not be published. */
-    private suspend fun publish(context: Context, out: File, isVideo: Boolean): Pair<String, Uri?>? {
+    internal suspend fun publish(context: Context, out: File, isVideo: Boolean): Pair<String, Uri?>? {
         val dirs = SettingsRepository.getSaveDirs(context).first()
         val tree = (if (isVideo) dirs.video else dirs.audio).uri.takeIf { it.isNotBlank() }?.let(Uri::parse)
         var saved: Uri? = null
