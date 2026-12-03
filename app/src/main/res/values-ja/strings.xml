@@ -304,6 +304,8 @@
     <string name="notifications_section_updates">アップデート</string>
     <string name="notifications_engine_installed">エンジンのアップデート完了</string>
     <string name="notifications_engine_failed">エンジンのアップデート失敗</string>
+    <string name="notifications_reset_title">通知をリセットしますか？</string>
+    <string name="notifications_reset_body">この画面のすべてのスイッチが初期設定に戻ります。</string>
     <string name="preferences_media_settings">メディアの設定</string>
     <string name="preferences_tag_videos">動画</string>
     <string name="preferences_tag_audio">音声</string>
@@ -692,6 +694,8 @@
     <string name="notification_cancelled_text">ダウンロードがキャンセルされました</string>
     <string name="notification_channel_progress_description">ダウンロードの進行状況（ステータスバーにアイコン表示）</string>
     <string name="notification_channel_complete_description">ダウンロード完了通知</string>
+    <string name="notification_channel_running">実行中のダウンロード</string>
+    <string name="notification_running_text">ダウンロード中</string>
     <string name="notification_action_pause">一時停止</string>
     <string name="notification_action_resume">再開</string>
     <string name="notification_action_cancel">キャンセル</string>

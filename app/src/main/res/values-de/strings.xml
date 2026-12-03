@@ -309,6 +309,8 @@
     <string name="notifications_section_updates">Updates</string>
     <string name="notifications_engine_installed">Engine-Update installiert</string>
     <string name="notifications_engine_failed">Engine-Update fehlgeschlagen</string>
+    <string name="notifications_reset_title">Benachrichtigungen zurücksetzen?</string>
+    <string name="notifications_reset_body">Alle Schalter hier kehren zur Werkseinstellung zurück.</string>
     <string name="preferences_media_settings">Medien-Einstellungen</string>
     <string name="preferences_tag_videos">Videos</string>
     <string name="preferences_tag_audio">Audio</string>
@@ -707,6 +709,8 @@
     <string name="notification_cancelled_text">Download abgebrochen</string>
     <string name="notification_channel_progress_description">Download-Fortschritt, zeigt ein Symbol in der Statusleiste</string>
     <string name="notification_channel_complete_description">Hinweise auf abgeschlossene Downloads</string>
+    <string name="notification_channel_running">Laufende Downloads</string>
+    <string name="notification_running_text">Wird heruntergeladen</string>
     <string name="notification_action_pause">Pausieren</string>
     <string name="notification_action_resume">Fortsetzen</string>
     <string name="notification_action_cancel">Abbrechen</string>

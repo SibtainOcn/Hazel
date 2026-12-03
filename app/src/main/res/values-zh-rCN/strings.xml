@@ -304,6 +304,8 @@
     <string name="notifications_section_updates">更新</string>
     <string name="notifications_engine_installed">引擎更新已安装</string>
     <string name="notifications_engine_failed">引擎更新失败</string>
+    <string name="notifications_reset_title">重置通知？</string>
+    <string name="notifications_reset_body">此页面上的所有开关将恢复为默认设置。</string>
     <string name="preferences_media_settings">媒体设置</string>
     <string name="preferences_tag_videos">视频</string>
     <string name="preferences_tag_audio">音频</string>
@@ -692,6 +694,8 @@
     <string name="notification_cancelled_text">下载已取消</string>
     <string name="notification_channel_progress_description">下载进度，在状态栏显示图标</string>
     <string name="notification_channel_complete_description">下载完成提醒</string>
+    <string name="notification_channel_running">进行中的下载</string>
+    <string name="notification_running_text">正在下载</string>
     <string name="notification_action_pause">暂停</string>
     <string name="notification_action_resume">继续</string>
     <string name="notification_action_cancel">取消</string>

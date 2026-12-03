@@ -558,6 +558,15 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
     }
 
+    /** Every switch on the Notifications screen back to how the app ships, in one write. */
+    suspend fun resetNotifications(context: Context) {
+        context.dataStore.edit { prefs ->
+            NotificationSwitches.Kind.entries.forEach { prefs.remove(booleanPreferencesKey(it.key)) }
+            listOf(HAZEL_UPDATE_NOTIFY_KEY, UPDATE_NOTIFY_AVAILABLE_KEY, UPDATE_NOTIFY_COMPLETE_KEY, UPDATE_NOTIFY_FAILED_KEY)
+                .forEach { prefs.remove(it) }
+        }
+    }
+
     /** Completions from Google while typing a search. Off unless turned on. */
     fun getSearchSuggestions(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[SEARCH_SUGGESTIONS_KEY] ?: false }

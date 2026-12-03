@@ -304,6 +304,8 @@
     <string name="notifications_section_updates">Pembaruan</string>
     <string name="notifications_engine_installed">Pembaruan mesin terpasang</string>
     <string name="notifications_engine_failed">Pembaruan mesin gagal</string>
+    <string name="notifications_reset_title">Atur ulang notifikasi?</string>
+    <string name="notifications_reset_body">Semua sakelar di layar ini kembali ke bawaan aplikasi.</string>
     <string name="preferences_media_settings">Setelan media</string>
     <string name="preferences_tag_videos">Video</string>
     <string name="preferences_tag_audio">Audio</string>
@@ -692,6 +694,8 @@
     <string name="notification_cancelled_text">Unduhan dibatalkan</string>
     <string name="notification_channel_progress_description">Kemajuan unduhan, menampilkan ikon di bilah status</string>
     <string name="notification_channel_complete_description">Pemberitahuan penyelesaian unduhan</string>
+    <string name="notification_channel_running">Unduhan berjalan</string>
+    <string name="notification_running_text">Mengunduh</string>
     <string name="notification_action_pause">Jeda</string>
     <string name="notification_action_resume">Lanjutkan</string>
     <string name="notification_action_cancel">Batal</string>

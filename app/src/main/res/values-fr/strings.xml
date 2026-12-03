@@ -314,6 +314,8 @@
     <string name="notifications_section_updates">Mises à jour</string>
     <string name="notifications_engine_installed">Mise à jour du moteur installée</string>
     <string name="notifications_engine_failed">Échec de la mise à jour du moteur</string>
+    <string name="notifications_reset_title">Réinitialiser les notifications ?</string>
+    <string name="notifications_reset_body">Chaque interrupteur de cet écran revient à sa valeur d’origine.</string>
     <string name="preferences_media_settings">Paramètres des médias</string>
     <string name="preferences_tag_videos">Vidéos</string>
     <string name="preferences_tag_audio">Audio</string>
@@ -722,6 +724,8 @@
     <string name="notification_cancelled_text">Téléchargement annulé</string>
     <string name="notification_channel_progress_description">Progression du téléchargement, affiche une icône dans la barre d\'état</string>
     <string name="notification_channel_complete_description">Alertes de téléchargement terminé</string>
+    <string name="notification_channel_running">Téléchargements en cours</string>
+    <string name="notification_running_text">Téléchargement</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_resume">Reprendre</string>
     <string name="notification_action_cancel">Annuler</string>

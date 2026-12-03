@@ -319,6 +319,8 @@
     <string name="notifications_section_updates">Обновления</string>
     <string name="notifications_engine_installed">Обновление движка установлено</string>
     <string name="notifications_engine_failed">Ошибка обновления движка</string>
+    <string name="notifications_reset_title">Сбросить уведомления?</string>
+    <string name="notifications_reset_body">Все переключатели на этом экране вернутся к исходным.</string>
     <string name="preferences_media_settings">Настройки медиа</string>
     <string name="preferences_tag_videos">Видео</string>
     <string name="preferences_tag_audio">Аудио</string>
@@ -737,6 +739,8 @@
     <string name="notification_cancelled_text">Загрузка отменена</string>
     <string name="notification_channel_progress_description">Прогресс загрузки, отображает значок в строке состояния</string>
     <string name="notification_channel_complete_description">Оповещения о завершении загрузки</string>
+    <string name="notification_channel_running">Текущие загрузки</string>
+    <string name="notification_running_text">Загрузка</string>
     <string name="notification_action_pause">Пауза</string>
     <string name="notification_action_resume">Продолжить</string>
     <string name="notification_action_cancel">Отмена</string>

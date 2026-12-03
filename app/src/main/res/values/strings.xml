@@ -321,6 +321,8 @@
     <string name="notifications_section_updates">Updates</string>
     <string name="notifications_engine_installed">Engine update installed</string>
     <string name="notifications_engine_failed">Engine update failed</string>
+    <string name="notifications_reset_title">Reset notifications?</string>
+    <string name="notifications_reset_body">Every switch on this screen goes back to how the app ships.</string>
     <string name="preferences_media_settings">Media settings</string>
     <string name="preferences_tag_videos">Videos</string>
     <string name="preferences_tag_audio">Audio</string>
@@ -767,6 +769,8 @@
     <!-- Names the progress channel in the system notification settings. -->
     <string name="notification_channel_progress_description">Download progress, shows icon in status bar</string>
     <string name="notification_channel_complete_description">Download completion alerts</string>
+    <string name="notification_channel_running">Running downloads</string>
+    <string name="notification_running_text">Downloading</string>
     <string name="ytdlp_update_channel_name">Engine updates</string>
     <string name="ytdlp_update_channel_description">yt-dlp engine update alerts</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s is available</string>
