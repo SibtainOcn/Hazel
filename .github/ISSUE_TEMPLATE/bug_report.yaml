@@ -2,6 +2,7 @@ name: Bug report
 description: Report an issue or unexpected behavior in Hazel
 title: "[Bug]: "
 labels: [bug]
+type: Bug
 body:
   - type: markdown
     attributes:
@@ -9,15 +10,6 @@ body:
         > [!TIP]
         > **Not a bug?** Most questions are answered in the [FAQ](https://sibtainocn.github.io/Hazel/hazel/faq.html).
 
-        ### Before you report
-        Hazel has two places for links. Most "not working" reports come from using the wrong one.
-
-        | Content | In the app | Share menu |
-        |---|---|---|
-        | Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
-        | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
-
-        If a video fails on the Gallery tab, try it on Home first.
 
   - type: checkboxes
     id: checks
@@ -28,9 +20,9 @@ body:
           required: true
         - label: I searched open and closed tickets to ensure this is not a duplicate
           required: true
-        - label: I used the right place for this link (see the table above)
+        - label: I used the right place (Home or Hazel Video for videos, Gallery or Hazel Gallery for images and posts)
           required: true
-        - label: I tried the same link in the other place, and it fails there too
+        - label: I tried the link in the other place too, and it fails there as well
           required: true
 
   - type: dropdown
@@ -45,6 +37,7 @@ body:
         - "Share: Instant Video"
         - "Share: Hazel Gallery"
         - "Share: Instant Gallery"
+        - "Share: Hazel Adaptive"
         - Other (explain in the summary)
     validations:
       required: true
