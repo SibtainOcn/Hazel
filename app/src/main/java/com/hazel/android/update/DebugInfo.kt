@@ -26,7 +26,7 @@ object DebugInfo {
             "${BuildConfig.HAZEL_CHANNEL} · v${BuildConfig.VERSION_NAME}" +
             (buildStamp()?.let { (commit, date) -> " · $commit $date" } ?: "")
 
-    /** The short commit and date of a CI beta or nightly build; null for stable and local builds. */
+    /** The short commit and date of a CI nightly build; null for stable and local builds. */
     fun buildStamp(): Pair<String, String>? =
         BuildConfig.BUILD_COMMIT.takeIf { it.isNotBlank() }?.let { it.take(7) to BuildConfig.BUILD_DATE.ifBlank { "?" } }
 

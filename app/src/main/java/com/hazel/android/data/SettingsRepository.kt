@@ -870,7 +870,7 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[YTDLP_CHANNEL_KEY] = channel }
     }
 
-    // Hazel update channel persistence ("Stable" / "Beta" / "Nightly")
+    // Hazel update channel persistence ("Stable" / "Nightly")
     private val HAZEL_CHANNEL_KEY = stringPreferencesKey("hazel_channel")
     private val UPDATE_AUTO_DOWNLOAD_KEY = booleanPreferencesKey("update_auto_download")
     private val UPDATE_WIFI_ONLY_KEY = booleanPreferencesKey("update_wifi_only")

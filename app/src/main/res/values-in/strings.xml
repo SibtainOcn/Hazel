@@ -1234,7 +1234,7 @@
     <string name="upd_chip_new">Baru</string>
     <string name="upd_copy_failed">Tidak bisa menyalin</string>
     <string name="upd_report_copied">Info perangkat disalin. Tempel ke laporan.</string>
-    <string name="upd_channel_note">Beta dan Nightly mendapat perbaikan lebih dulu dan bisa kurang stabil.</string>
+    <string name="upd_channel_note">Nightly mendapat perbaikan lebih dulu dan bisa kurang stabil.</string>
     <string name="upd_status_ok">Terbaru di %1$s</string>
     <string name="upd_section_automatic">Pembaruan otomatis</string>
     <string name="upd_notify_new_title">Beri tahu versi baru</string>

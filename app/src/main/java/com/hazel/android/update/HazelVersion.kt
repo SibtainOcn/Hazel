@@ -1,10 +1,10 @@
 package com.hazel.android.update
 
 /**
- * A Hazel version as releases name it: 1.1.18, 1.1.18-beta.2, 1.1.18-nightly.14.
+ * A Hazel version as releases name it: 1.1.18 or 1.1.18-nightly.14.
  *
- * Ordered the way the version codes are: for the same numbers a nightly comes before a beta
- * and a beta before the stable, and within a stage the build number decides.
+ * Ordered the way the version codes are: for the same numbers a nightly comes before the
+ * stable, and within a stage the build number decides.
  */
 data class HazelVersion(
     val major: Int,
@@ -15,7 +15,7 @@ data class HazelVersion(
 ) : Comparable<HazelVersion> {
 
     /** Least to most settled, so a higher stage is the newer build of the same numbers. */
-    enum class Stage(val word: String) { NIGHTLY("nightly"), BETA("beta"), STABLE("stable") }
+    enum class Stage(val word: String) { NIGHTLY("nightly"), STABLE("stable") }
 
     override fun compareTo(other: HazelVersion): Int = compareValuesBy(
         this, other, { it.major }, { it.minor }, { it.patch }, { it.stage }, { it.build }
@@ -40,12 +40,8 @@ data class HazelVersion(
 
         private fun from(match: MatchResult): HazelVersion? {
             val (major, minor, patch, suffix, number) = match.destructured
-            val stage = when {
-                suffix.isEmpty() -> Stage.STABLE
-                suffix.equals("nightly", ignoreCase = true) -> Stage.NIGHTLY
-                // rc and any other pre-release word ship through the beta channel.
-                else -> Stage.BETA
-            }
+            // beta, rc and alpha are pre-releases too; only the Nightly channel takes them.
+            val stage = if (suffix.isEmpty()) Stage.STABLE else Stage.NIGHTLY
             return HazelVersion(
                 major.toIntOrNull() ?: return null,
                 minor.toIntOrNull() ?: return null,

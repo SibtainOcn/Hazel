@@ -88,26 +88,30 @@ gradle.taskGraph.whenReady {
 // ── Release channels ──
 //
 // Stable is what the literals in defaultConfig describe, and the only build F-Droid makes.
-// Beta and nightly builds are described by CI alone, with three properties:
+// Nightly builds are described by CI alone, with three properties:
 //
-//   -PhazelChannel=beta|nightly  -PhazelVersion=1.1.18  -PhazelBuild=N
+//   -PhazelChannel=nightly  -PhazelVersion=1.1.18  -PhazelBuild=N
 //
 // A build without them (local, a stable tag, the F-Droid server) is the plain stable build,
-// unchanged. With them, the name becomes 1.1.18-nightly.N or 1.1.18-beta.N and the code is
+// unchanged. With them, the name becomes 1.1.18-nightly.N and the code is
 //
 //   (major x 10000 + minor x 100 + patch) x 1000 + slot x 10 + architecture
 //
-// where the slot is N for a nightly (1 to 79), 79 + N for a beta (80 to 98) and 99 for the
-// stable. So for one version, nightly < beta < stable, and every channel can move up to the
-// next without a reinstall. The stable of a version therefore carries the code of slot 99;
+// where the slot is N for a nightly (1 to 79) and 99 for the stable. So for one version,
+// nightly < stable, and a nightly moves up to the stable without a reinstall.
+//
+// Slots 80 to 98 belonged to the Beta channel, which was removed before any beta shipped.
+// They stay unused on purpose: the formula, the stable's slot 99 and the F-Droid recipe that
+// reads it are unchanged, so no installed build ever sees a lower code than the one it has.
+// Do not hand those slots to nightlies or renumber the stable. The stable of a version therefore carries the code of slot 99;
 // release.yml checks that before it publishes.
 data class ChannelBuild(val channel: String, val name: String, val code: Int)
 
 val channelBuild: ChannelBuild? = run {
     val channel = (project.findProperty("hazelChannel") as String?)?.trim()?.lowercase()
     if (channel.isNullOrEmpty() || channel == "stable") return@run null
-    require(channel == "beta" || channel == "nightly") {
-        "hazelChannel must be stable, beta or nightly, not '$channel'"
+    require(channel == "nightly") {
+        "hazelChannel must be stable or nightly, not '$channel'"
     }
     val version = (project.findProperty("hazelVersion") as String?)?.trim()
         ?: error("A $channel build needs -PhazelVersion, the version it leads up to")
@@ -117,12 +121,8 @@ val channelBuild: ChannelBuild? = run {
         ?.destructured?.toList()?.map { it.toInt() }
         ?: error("hazelVersion must look like 1.1.18, not '$version'")
     require(minor <= 99 && patch <= 99 && major <= 200) { "hazelVersion $version is out of range" }
-    val slot = when (channel) {
-        "nightly" -> build.takeIf { it in 1..79 }
-            ?: error("Nightly build $build is out of range 1 to 79 for $version; ship a stable or a new version")
-        else -> build.takeIf { it in 1..19 }?.plus(79)
-            ?: error("Beta build $build is out of range 1 to 19 for $version")
-    }
+    val slot = build.takeIf { it in 1..79 }
+        ?: error("Nightly build $build is out of range 1 to 79 for $version; ship a stable or a new version")
     ChannelBuild(channel, "$version-$channel.$build", ((major * 10000 + minor * 100 + patch) * 1000) + slot * 10)
 }
 
@@ -160,12 +160,9 @@ val abiVersionCodes = mapOf(
 val splitAbi: Boolean =
     (project.findProperty("SPLIT_ABI") as String?)?.toBooleanStrictOrNull() ?: true
 
-// The word that goes in the APK name next to the version. A pre-release version carries a
-// suffix after the number, and anything with one is a beta as far as a downloader cares.
-// Debug builds override this, because there the build type says more than the version does.
-val hazelChannel: String by lazy {
-    channelBuild?.channel ?: if (hazelVersionName.contains('-')) "beta" else "stable"
-}
+// The word that goes in the APK name next to the version. Debug builds override this,
+// because there the build type says more than the version does.
+val hazelChannel: String by lazy { channelBuild?.channel ?: "stable" }
 
 android {
     namespace = "com.hazel.android"
@@ -204,7 +201,7 @@ android {
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
     }
 
-    // A beta or nightly build takes its name and code from CI. Written without literals so
+    // A nightly build takes its name and code from CI. Written without literals so
     // the F-Droid version scan, which reads this file as text, only ever finds the stable.
     channelBuild?.let { build ->
         defaultConfig {
@@ -326,7 +323,7 @@ android {
 //
 //   Hazel-v1.0.0-arm64-v8a-stable.apk
 //   Hazel-v1.0.0-universal-stable.apk
-//   Hazel-v1.1.0-beta.1-arm64-v8a-beta.apk
+//   Hazel-v1.1.0-nightly.1-arm64-v8a-nightly.apk
 //   Hazel-v1.0.0-arm64-v8a-debug.apk
 //
 // The rename goes through VariantOutputImpl because the public VariantOutput carries the
