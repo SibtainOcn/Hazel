@@ -45,7 +45,8 @@ English
 <div align="center">
 
 [![Android](https://img.shields.io/badge/Android-004242?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
-[![Download](https://img.shields.io/badge/Download-0A0A0A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SibtainOcn/Hazel/releases/latest)
+[![Stable](https://img.shields.io/badge/Stable-0A0A0A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SibtainOcn/Hazel/releases/latest)
+[![Nightly](https://img.shields.io/badge/Nightly-E11D48?style=for-the-badge)](https://github.com/SibtainOcn/Hazel/releases#release-nightly)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-0374ff?style=for-the-badge&logo=python&logoColor=white)
 
