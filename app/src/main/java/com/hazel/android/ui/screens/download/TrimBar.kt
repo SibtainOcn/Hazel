@@ -15,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -148,16 +150,27 @@ internal fun TrimBar(
 
         // The whole file, faint; the part kept, in the accent between solid rails.
         drawRoundRect(rest, Offset(inset, top), Size(width, barHeight), radius)
+        drawRect(rest, Offset(startX, top), Size(endX - startX, barHeight))
         drawRect(accent.copy(alpha = 0.28f), Offset(startX, top), Size(endX - startX, barHeight))
         val rail = 2.dp.toPx()
         drawRect(accent, Offset(startX, top), Size(endX - startX, rail))
         drawRect(accent, Offset(startX, top + barHeight - rail), Size(endX - startX, rail))
 
-        // Handles sit just outside the part kept, each with a grip line.
+        // Handles sit just outside the part kept, rounded only on their outer side so the
+        // rails join them flush, each with a grip line.
         val grip = 3.dp.toPx()
         val gripHeight = barHeight * 0.4f
+        val outer = CornerRadius(8.dp.toPx())
         for (left in listOf(startX - inset, endX)) {
-            drawRoundRect(accent, Offset(left, top), Size(inset, barHeight), CornerRadius(6.dp.toPx()))
+            val isStart = left < startX
+            val shape = RoundRect(
+                left, top, left + inset, top + barHeight,
+                topLeftCornerRadius = if (isStart) outer else CornerRadius.Zero,
+                bottomLeftCornerRadius = if (isStart) outer else CornerRadius.Zero,
+                topRightCornerRadius = if (isStart) CornerRadius.Zero else outer,
+                bottomRightCornerRadius = if (isStart) CornerRadius.Zero else outer
+            )
+            drawPath(Path().apply { addRoundRect(shape) }, accent)
             drawRoundRect(
                 ink.copy(alpha = 0.55f),
                 Offset(left + inset / 2 - grip / 2, top + (barHeight - gripHeight) / 2),

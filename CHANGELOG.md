@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
 - All Downloads header and filter chips use neutral surfaces like Download queue; the accent marks only what is on.
 
+### Fixed
+- Trimmer and Trim after download find a file's cover and streams even when its tags are very long.
+- Trim bar handles join the frame cleanly, rounded only on their outer side.
+
 ### Removed
 - Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
 
