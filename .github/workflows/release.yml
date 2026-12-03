@@ -247,7 +247,8 @@ jobs:
 
           Wondering what's different? Here's [Hazel ${{ steps.version.outputs.version }} release notes.](https://sibtainocn.github.io/Hazel/hazel/whats-new.html#${{ steps.version.outputs.tag }})
 
-          > 💡 **Note**: GitHub APKs have the in-app updater, so new releases are auto-detected and downloadable without visiting this page. F-Droid APKs don't, since F-Droid handles updates on its own.
+          > 💡 - **Note**: GitHub 64-bit builds (arm64-v8a, x86_64) come with a more powerful runtime that reads YouTube links faster; F-Droid and 32-bit builds use a lighter runtime.
+          > ✨ - GitHub APKs have the in-app updater, so new releases are auto-detected and downloadable without visiting this page. F-Droid APKs don't, since F-Droid handles updates on its own.
 
           ---
 
