@@ -26,7 +26,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,8 +42,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BlurOn
@@ -122,21 +119,24 @@ import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.glassBackdrop
 import com.hazel.android.update.HazelUpdater
-import com.hazel.android.ui.screens.preferences.rememberShareMenuState
-import com.hazel.android.util.AppIcon
 import com.hazel.android.util.PermissionHelper
+import android.app.Activity
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.ui.text.style.TextOverflow
+import com.hazel.android.ui.screens.preferences.LanguageSheet
+import com.hazel.android.util.AppLocale
 import kotlinx.coroutines.launch
 
 /**
  * Getting-started onboarding stepper carousel, shown on first app launch.
  *
  * 8 slides introduce core capabilities:
- * 1. Paste and Download
- * 2. Appearance (theme, accent, glass), saved as soon as it is picked
- * 3. Updates (notify, auto yt-dlp, auto Hazel, Wi-Fi only), saved as soon as switched
- * 4. Format Selection
- * 5. Share to Hazel
- * 6. Hazel Instant
+ * 1. App language, picked in the language sheet without leaving the guide
+ * 2. Paste and Download
+ * 3. Appearance (theme, accent, glass), saved as soon as it is picked
+ * 4. Updates (notify, auto yt-dlp, auto Hazel, Wi-Fi only), saved as soon as switched
+ * 5. Format Selection
+ * 6. Share to Hazel
  * 7. Battery Optimization (Deny or Allow options of equal size)
  * 8. Notifications (Deny or Allow options of equal size)
  *
@@ -146,6 +146,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun GettingStartedDialog(
     onOpenBatterySettings: () -> Unit,
+    onOpenShareMenu: () -> Unit,
     onDismiss: () -> Unit
 ) {
     // Saved, so coming back from Software update lands on the same step.
@@ -214,7 +215,8 @@ fun GettingStartedDialog(
                     sizers = listOf(
                         { AppearanceStep(appearance) },
                         { UpdatesStep() },
-                        { ShareStep() },
+                        { ShareStep(onOpenShareMenu = {}) },
+                        { LanguageStep() },
                         { StepHeader(rememberVectorPainter(Icons.Rounded.BatteryChargingFull), MaterialShapes.Gem.toShape(), stringResource(R.string.guide_step4_title), stringResource(R.string.guide_step_battery_unrestricted)) }
                     )
                 ) {
@@ -237,7 +239,9 @@ fun GettingStartedDialog(
                     } else if (step == UPDATES_STEP) {
                         UpdatesStep()
                     } else if (step == SHARE_STEP) {
-                        ShareStep()
+                        ShareStep(onOpenShareMenu)
+                    } else if (step == LANGUAGE_STEP) {
+                        LanguageStep()
                     } else {
                         val data = stepData(step)
                         StepHeader(
@@ -621,109 +625,68 @@ internal fun UpdatesStep() {
     }
 }
 
-/** Every way to share a link into Hazel, one row each, with tags and a switch to show it. */
+/** Sharing into Hazel: its mark, what sharing does, and the way to the Share Menu screen. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun ShareStep() {
-    val menu = rememberShareMenuState()
-    val videos = stringResource(R.string.preferences_tag_videos)
-    val audio = stringResource(R.string.preferences_tag_audio)
-    val images = stringResource(R.string.preferences_tag_images)
-    val posts = stringResource(R.string.preferences_tag_posts)
-    val pick = stringResource(R.string.share_tag_pick)
-    val oneTap = stringResource(R.string.share_tag_one_tap)
-    val adaptive = stringResource(R.string.share_tag_adaptive)
-
-    @Composable
-    fun entry(target: String, name: Int, tags: List<String>, icon: Painter, shape: Shape) = ShareRow(
-        name = stringResource(name),
-        tags = tags,
-        icon = icon,
-        shape = shape,
-        checked = menu.isOn(target),
-        enabled = menu.canChange(target),
-        onChange = { menu.set(target, it) }
-    )
-
+internal fun ShareStep(onOpenShareMenu: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.Share), MaterialShapes.Sunny.toShape(), size = 64.dp)
-        Spacer(modifier = Modifier.height(12.dp))
+        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Sunny.toShape(), size = 88.dp)
+        Spacer(modifier = Modifier.height(16.dp))
         StepTitle(stringResource(R.string.guide_step_share_title))
         Spacer(modifier = Modifier.height(6.dp))
         StepDescription(stringResource(R.string.guide_share_from_apps))
-        Spacer(modifier = Modifier.height(16.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-        ) {
-            entry(AppIcon.VIDEO, R.string.share_label_video, listOf(videos, audio, pick), rememberVectorPainter(Icons.Rounded.VideoSettings), MaterialShapes.Cookie9Sided.toShape())
-            RowDivider()
-            entry(AppIcon.INSTANT, R.string.instant_label, listOf(videos, audio, oneTap), painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie7Sided.toShape())
-            RowDivider()
-            entry(AppIcon.GALLERY, R.string.share_label_gallery, listOf(images, posts, pick), rememberVectorPainter(Icons.Rounded.Image), MaterialShapes.Cookie6Sided.toShape())
-            RowDivider()
-            entry(AppIcon.INSTANT_GALLERY, R.string.instant_gallery_label, listOf(images, posts, oneTap), rememberVectorPainter(Icons.Rounded.Bolt), MaterialShapes.Cookie4Sided.toShape())
-            RowDivider()
-            entry(AppIcon.ADAPTIVE, R.string.share_label_adaptive, listOf(videos, images, adaptive), rememberVectorPainter(Icons.Rounded.AutoAwesome), MaterialShapes.Clover4Leaf.toShape())
+        Spacer(modifier = Modifier.height(12.dp))
+        StepDescription(stringResource(R.string.guide_share_customize))
+        Spacer(modifier = Modifier.height(18.dp))
+        FilledTonalButton(onClick = onOpenShareMenu, shape = CircleShape, contentPadding = ActionPadding) {
+            Icon(rememberVectorPainter(Icons.Rounded.Share), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.preferences_share_menu), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(painterResource(R.drawable.small_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
         }
     }
 }
 
-/** A share entry: its name with short tags under it, and a switch that shows or hides it. */
+/** The welcome step: what Hazel is for, the language in use, and the language sheet opened on top of the guide. */
 @Composable
-private fun ShareRow(
-    name: String,
-    tags: List<String>,
-    icon: Painter,
-    shape: Shape,
-    checked: Boolean,
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .padding(end = 12.dp)
-                .size(34.dp)
-                .clip(shape)
-                .background(colors.primary.copy(alpha = 0.16f))
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun LanguageStep() {
+    val context = LocalContext.current
+    var tag by rememberSaveable { mutableStateOf(AppLocale.tag(context)) }
+    val label = remember(tag) { AppLocale.label(context) }
+    var open by rememberSaveable { mutableStateOf(false) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        StepIcon(rememberVectorPainter(Icons.Rounded.Translate), MaterialShapes.Cookie9Sided.toShape(), size = 88.dp)
+        Spacer(modifier = Modifier.height(16.dp))
+        StepTitle(stringResource(R.string.guide_welcome_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        StepDescription(stringResource(R.string.guide_language_desc))
+        Spacer(modifier = Modifier.height(18.dp))
+        FilledTonalButton(onClick = { open = true }, shape = CircleShape, contentPadding = ActionPadding) {
+            Icon(rememberVectorPainter(Icons.Rounded.Translate), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(painterResource(R.drawable.small_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            RowLabel(name, Modifier)
-            Spacer(modifier = Modifier.height(4.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                tags.forEach { tag ->
-                    Text(
-                        tag,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.primary,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(colors.primary.copy(alpha = 0.12f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
+    }
+
+    if (open) {
+        LanguageSheet(
+            current = tag,
+            onConfirm = { picked ->
+                open = false
+                if (picked != tag) {
+                    AppLocale.set(context, picked)
+                    tag = picked
+                    // Android 13 and later redraw in the new language by themselves.
+                    if (Build.VERSION.SDK_INT < 33) (context as? Activity)?.recreate()
                 }
-            }
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+            },
+            onDismiss = { open = false }
+        )
     }
 }
 
@@ -841,40 +804,41 @@ private data class StepInfo(
     val iconRes: Int = 0
 )
 
-private const val APPEARANCE_STEP = 2
-private const val UPDATES_STEP = 3
-private const val SHARE_STEP = 5
-private const val BATTERY_STEP = 6
-private const val TOTAL_STEPS = 7
+private const val LANGUAGE_STEP = 1
+private const val APPEARANCE_STEP = 3
+private const val UPDATES_STEP = 4
+private const val SHARE_STEP = 6
+private const val BATTERY_STEP = 7
+private const val TOTAL_STEPS = 8
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun stepData(step: Int): StepInfo = when (step) {
-    1 -> StepInfo(
+    2 -> StepInfo(
         titleRes = R.string.guide_step1_title,
         descRes = R.string.guide_step_paste_link,
         shape = MaterialShapes.Cookie7Sided.toShape(),
         icon = Icons.Rounded.Link
     )
-    4 -> StepInfo(
+    5 -> StepInfo(
         titleRes = R.string.guide_step2_title,
         descRes = R.string.guide_step_pick_format,
         shape = MaterialShapes.Clover4Leaf.toShape(),
         icon = Icons.Rounded.VideoSettings
     )
-    6 -> StepInfo(
+    7 -> StepInfo(
         titleRes = R.string.guide_step4_title,
         descRes = R.string.guide_step_battery_unrestricted,
         shape = MaterialShapes.Gem.toShape(),
         icon = Icons.Rounded.BatteryChargingFull
     )
-    7 -> StepInfo(
+    8 -> StepInfo(
         titleRes = R.string.guide_step5_title,
         descRes = R.string.guide_step_notifications,
         shape = MaterialShapes.SoftBurst.toShape(),
         icon = Icons.Rounded.NotificationsActive
     )
-    else -> stepData(1)
+    else -> stepData(2)
 }
 
 /**

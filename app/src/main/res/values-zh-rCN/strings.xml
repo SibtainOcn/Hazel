@@ -800,14 +800,22 @@
     <string name="whats_new_glass_title">全新玻璃效果</string>
     <string name="whats_new_glass_desc">玻璃效果、新样式和强调色。</string>
     <string name="whats_new_highlights_title">本次更新</string>
-    <string name="whats_new_trimmer_title">新功能：剪辑任意文件</string>
-    <string name="whats_new_trimmer_desc">离线剪辑手机上的任意视频或音频。</string>
-    <string name="whats_new_engine_title">新功能：Hazel 自有引擎</string>
-    <string name="whats_new_engine_desc">自带 Python、ffmpeg 和 JS，读取更快。</string>
-    <string name="whats_new_widgets_title">新功能：偏好设置与小部件</string>
-    <string name="whats_new_widgets_desc">设置按类别分组，新增两个桌面小部件。</string>
-    <string name="whats_new_fixes_title">已修复：播放错误更清楚</string>
-    <string name="whats_new_fixes_desc">说明原因，仅在需要时才要求登录。</string>
+    <string name="whats_new_tools_title">离线转换器和媒体工具</string>
+    <string name="whats_new_tools_desc">离线剪辑任意视频或音频，或将视频转换为音频。</string>
+    <string name="whats_new_runtimes_title">核心运行时已更新</string>
+    <string name="whats_new_runtimes_desc">为 Hazel 构建的最新 Python、ffmpeg 和 QuickJS。</string>
+    <string name="whats_new_fetch_title">获取更快</string>
+    <string name="whats_new_fetch_desc">GitHub 64 位版本使用更强大的运行时，缩短获取时间。F-Droid 和 32 位版本使用更轻量的运行时。</string>
+    <string name="whats_new_share_menu_title">分享菜单</string>
+    <string name="whats_new_share_menu_desc">按需开启或关闭每个 Hazel 分享入口。</string>
+    <string name="whats_new_adaptive_title">Hazel 自适应</string>
+    <string name="whats_new_adaptive_desc">一个分享入口即可处理视频和图库。尚不稳定，部分网站可能失败。</string>
+    <string name="whats_new_settings_title">更整洁的设置</string>
+    <string name="whats_new_settings_desc">设置按清晰的类别分组。</string>
+    <string name="whats_new_player_title">默认媒体播放器</string>
+    <string name="whats_new_player_desc">在应用设置中选择音频和视频播放器。</string>
+    <string name="whats_new_fixes_title">修复与打磨</string>
+    <string name="whats_new_fixes_desc">错误修复、新的应用快捷方式以及许多细节改进。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>
@@ -1382,11 +1390,11 @@
     <string name="guide_share_gallery">图片、帖子、快拍、精选和主页。选择要保存的内容，然后下载</string>
     <string name="guide_share_instant">任意视频或音频直接保存，使用你已保存的设置</string>
     <string name="guide_share_instant_gallery">图片、快拍和精选直接保存，使用你已保存的设置</string>
-    <string name="share_tag_pick">选择</string>
-    <string name="share_tag_one_tap">一键</string>
-    <string name="share_tag_adaptive">自适应</string>
-    <string name="share_tag_limited">可靠性有限</string>
     <string name="guide_share_adaptive">任意链接：根据链接选择视频或图库，并打开对应的面板</string>
+    <string name="guide_share_customize">在分享菜单中选择分享时显示哪些 Hazel 入口，或试试 Hazel 自适应。</string>
+    <string name="guide_welcome_title">欢迎使用 Hazel</string>
+    <string name="guide_language_desc">保存来自网络各处的视频、音频和图库。先选择你的语言吧。</string>
+    <string name="share_adaptive_note">部分网站可能失败。并非所有网站都受支持。</string>
     <string name="caption_copy">复制</string>
     <string name="caption_save_text">另存为文本</string>
     <string name="caption_saved">已下载说明文字</string>

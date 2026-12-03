@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.3.20] - 2026-12-03
 ### Added
+- Getting started opens with a Welcome step that picks the app language in a sheet on top.
 - Share Menu in Preferences: show or hide each Hazel share entry; settings backups carry the choice.
 - Hazel Adaptive share entry, off by default: video links go to yt-dlp, the rest to gallery-dl, each handing over when the other can read it.
 - Wi-Fi only button in the Preferences and Download queue headers; queued cards show a Wi-Fi tag while it is on.
@@ -33,7 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New trim bar for the Trimmer and Cut sheet: separate start, end and playhead touch areas, larger handles and haptics; taps no longer move the start or end.
 - Running download card on a neutral surface with wavy progress.
 - Files without a cover show a Hazel backdrop instead of black in the Trimmer, Converter and Details.
-- Getting started share step shows short tags and a switch per entry.
+- Getting started share step shows Hazel's mark and a Share Menu button that returns to the same step.
+- Share Menu: Hazel Adaptive warns in a tinted note under its description instead of a tag.
+- What's new lists this release's eight highlights.
 - Trimmer and Converter save to their own folders (Download/Hazel/Video or Audio by default), set on each tool's screen apart from downloads; a deleted SD card folder is made again.
 - Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
 - With download progress notifications off, a running download shows a quiet collapsed notice instead of a frozen one.

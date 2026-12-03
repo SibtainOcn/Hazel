@@ -815,14 +815,22 @@
     <string name="whats_new_glass_title">Der neue Glas-Look</string>
     <string name="whats_new_glass_desc">Glaseffekt, neue Stile und Akzentfarben.</string>
     <string name="whats_new_highlights_title">In diesem Update</string>
-    <string name="whats_new_trimmer_title">Neu: Kürzen für jede Datei</string>
-    <string name="whats_new_trimmer_desc">Jedes Video und Audio auf dem Handy offline kürzen.</string>
-    <string name="whats_new_engine_title">Neu: Eigene Engine von Hazel</string>
-    <string name="whats_new_engine_desc">Eigenes Python, ffmpeg und JS für schnelleres Lesen.</string>
-    <string name="whats_new_widgets_title">Neu: Einstellungen und Widgets</string>
-    <string name="whats_new_widgets_desc">Einstellungen nach Kategorien und zwei Widgets.</string>
-    <string name="whats_new_fixes_title">Behoben: Klarere Wiedergabefehler</string>
-    <string name="whats_new_fixes_desc">Nennt den Grund und fragt nur bei Bedarf nach Anmeldung.</string>
+    <string name="whats_new_tools_title">Offline-Konverter und Medien-Tools</string>
+    <string name="whats_new_tools_desc">Schneide jedes Video oder Audio oder wandle Videos in Audio um, offline.</string>
+    <string name="whats_new_runtimes_title">Kern-Laufzeiten aktualisiert</string>
+    <string name="whats_new_runtimes_desc">Neueste Python-, ffmpeg- und QuickJS-Versionen, für Hazel gebaut.</string>
+    <string name="whats_new_fetch_title">Schnelleres Abrufen</string>
+    <string name="whats_new_fetch_desc">GitHub-64-Bit-Builds erhalten eine stärkere Laufzeit, die das Abrufen verkürzt. F-Droid- und 32-Bit-Builds nutzen eine leichtere.</string>
+    <string name="whats_new_share_menu_title">Teilen-Menü</string>
+    <string name="whats_new_share_menu_desc">Schalte jeden Hazel-Teilen-Eintrag nach Bedarf ein oder aus.</string>
+    <string name="whats_new_adaptive_title">Hazel Adaptiv</string>
+    <string name="whats_new_adaptive_desc">Ein Teilen-Eintrag für Videos und Galerien. Instabil, kann auf manchen Seiten scheitern.</string>
+    <string name="whats_new_settings_title">Aufgeräumte Einstellungen</string>
+    <string name="whats_new_settings_desc">Einstellungen in klare Kategorien gruppiert.</string>
+    <string name="whats_new_player_title">Standard-Mediaplayer</string>
+    <string name="whats_new_player_desc">Wähle deinen Audio- und Videoplayer in den App-Einstellungen.</string>
+    <string name="whats_new_fixes_title">Korrekturen und Feinschliff</string>
+    <string name="whats_new_fixes_desc">Fehlerbehebungen, neue App-Verknüpfungen und viele kleine Details.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>
@@ -1400,11 +1408,11 @@
     <string name="guide_share_gallery">Bilder, Beiträge, Storys, Highlights und Profile. Auswahl treffen, dann laden</string>
     <string name="guide_share_instant">Jedes Video oder Audio direkt, mit deinen gespeicherten Einstellungen</string>
     <string name="guide_share_instant_gallery">Bilder, Storys und Highlights direkt, mit deinen gespeicherten Einstellungen</string>
-    <string name="share_tag_pick">Auswählen</string>
-    <string name="share_tag_one_tap">Ein Tipp</string>
-    <string name="share_tag_adaptive">Adaptiv</string>
-    <string name="share_tag_limited">Eingeschränkt zuverlässig</string>
     <string name="guide_share_adaptive">Jeder Link: wählt Video oder Galerie anhand des Links und öffnet das passende Blatt</string>
+    <string name="guide_share_customize">Wähle im Teilen-Menü, welche Hazel-Einträge beim Teilen erscheinen, oder probiere Hazel Adaptiv.</string>
+    <string name="guide_welcome_title">Willkommen bei Hazel</string>
+    <string name="guide_language_desc">Speichere Videos, Audio und Galerien aus dem ganzen Web. Wähle zuerst deine Sprache.</string>
+    <string name="share_adaptive_note">Kann auf manchen Seiten scheitern. Nicht jede Seite wird unterstützt.</string>
     <string name="caption_copy">Kopieren</string>
     <string name="caption_save_text">Als Text speichern</string>
     <string name="caption_saved">Beschriftung heruntergeladen</string>

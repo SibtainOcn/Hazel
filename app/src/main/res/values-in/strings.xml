@@ -800,14 +800,22 @@
     <string name="whats_new_glass_title">Tampilan kaca baru</string>
     <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_trimmer_title">Baru: Pemangkas untuk file apa pun</string>
-    <string name="whats_new_trimmer_desc">Pangkas video atau audio apa pun di ponsel, offline.</string>
-    <string name="whats_new_engine_title">Baru: Mesin sendiri Hazel</string>
-    <string name="whats_new_engine_desc">Python, ffmpeg, dan JS sendiri untuk baca lebih cepat.</string>
-    <string name="whats_new_widgets_title">Baru: Preferensi dan widget</string>
-    <string name="whats_new_widgets_desc">Setelan per kategori dan dua widget layar utama.</string>
-    <string name="whats_new_fixes_title">Diperbaiki: Galat putar lebih jelas</string>
-    <string name="whats_new_fixes_desc">Memberi alasan dan meminta masuk hanya bila perlu.</string>
+    <string name="whats_new_tools_title">Konverter offline dan alat media</string>
+    <string name="whats_new_tools_desc">Potong video atau audio apa pun, atau ubah video menjadi audio, secara offline.</string>
+    <string name="whats_new_runtimes_title">Runtime inti diperbarui</string>
+    <string name="whats_new_runtimes_desc">Python, ffmpeg, dan QuickJS terbaru, dibuat untuk Hazel.</string>
+    <string name="whats_new_fetch_title">Pengambilan lebih cepat</string>
+    <string name="whats_new_fetch_desc">Build GitHub 64-bit mendapat runtime yang lebih kuat sehingga pengambilan lebih singkat. Build F-Droid dan 32-bit memakai yang lebih ringan.</string>
+    <string name="whats_new_share_menu_title">Menu bagikan</string>
+    <string name="whats_new_share_menu_desc">Nyalakan atau matikan setiap entri bagikan Hazel sesuai kebutuhan.</string>
+    <string name="whats_new_adaptive_title">Hazel Adaptif</string>
+    <string name="whats_new_adaptive_desc">Satu entri bagikan untuk video dan galeri. Tidak stabil, bisa gagal di beberapa situs.</string>
+    <string name="whats_new_settings_title">Setelan lebih rapi</string>
+    <string name="whats_new_settings_desc">Setelan dikelompokkan ke kategori yang jelas.</string>
+    <string name="whats_new_player_title">Pemutar media default</string>
+    <string name="whats_new_player_desc">Pilih pemutar audio dan video di Setelan aplikasi.</string>
+    <string name="whats_new_fixes_title">Perbaikan dan penyempurnaan</string>
+    <string name="whats_new_fixes_desc">Perbaikan bug, pintasan aplikasi baru, dan banyak sentuhan kecil.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -1382,11 +1390,11 @@
     <string name="guide_share_gallery">Gambar, postingan, story, sorotan, dan profil. Pilih yang disimpan, lalu unduh</string>
     <string name="guide_share_instant">Video atau audio apa pun langsung, dengan pengaturan tersimpan</string>
     <string name="guide_share_instant_gallery">Gambar, story, dan sorotan langsung, dengan pengaturan tersimpan</string>
-    <string name="share_tag_pick">Pilih</string>
-    <string name="share_tag_one_tap">Sekali ketuk</string>
-    <string name="share_tag_adaptive">Adaptif</string>
-    <string name="share_tag_limited">Keandalan terbatas</string>
     <string name="guide_share_adaptive">Tautan apa pun: memilih Video atau Galeri dari tautan dan membuka lembar yang tepat</string>
+    <string name="guide_share_customize">Pilih entri Hazel yang muncul saat berbagi, atau coba Hazel Adaptif, di Menu bagikan.</string>
+    <string name="guide_welcome_title">Selamat datang di Hazel</string>
+    <string name="guide_language_desc">Simpan video, audio, dan galeri dari seluruh web. Mulailah dengan memilih bahasa Anda.</string>
+    <string name="share_adaptive_note">Bisa gagal di beberapa situs. Tidak semua situs didukung.</string>
     <string name="caption_copy">Salin</string>
     <string name="caption_save_text">Simpan sebagai teks</string>
     <string name="caption_saved">Keterangan diunduh</string>

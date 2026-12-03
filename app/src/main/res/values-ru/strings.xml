@@ -845,14 +845,22 @@
     <string name="whats_new_glass_title">Новый стеклянный вид</string>
     <string name="whats_new_glass_desc">Эффект стекла, новые стили и акцентные цвета.</string>
     <string name="whats_new_highlights_title">В этом обновлении</string>
-    <string name="whats_new_trimmer_title">Новое: обрезка любого файла</string>
-    <string name="whats_new_trimmer_desc">Обрезайте любое видео или аудио на телефоне без сети.</string>
-    <string name="whats_new_engine_title">Новое: собственный движок Hazel</string>
-    <string name="whats_new_engine_desc">Свои Python, ffmpeg и JS для быстрого чтения.</string>
-    <string name="whats_new_widgets_title">Новое: настройки и виджеты</string>
-    <string name="whats_new_widgets_desc">Настройки по разделам и два виджета на главный экран.</string>
-    <string name="whats_new_fixes_title">Исправлено: понятные ошибки</string>
-    <string name="whats_new_fixes_desc">Объясняет причину и просит войти, только когда нужно.</string>
+    <string name="whats_new_tools_title">Офлайн-конвертер и медиаинструменты</string>
+    <string name="whats_new_tools_desc">Обрезайте любое видео или аудио или превращайте видео в аудио, без сети.</string>
+    <string name="whats_new_runtimes_title">Основные среды выполнения обновлены</string>
+    <string name="whats_new_runtimes_desc">Новейшие Python, ffmpeg и QuickJS, собранные для Hazel.</string>
+    <string name="whats_new_fetch_title">Более быстрое получение</string>
+    <string name="whats_new_fetch_desc">Сборки GitHub для 64 бит получают более мощную среду, которая ускоряет получение. Сборки F-Droid и 32-битные используют более лёгкую.</string>
+    <string name="whats_new_share_menu_title">Меню «Поделиться»</string>
+    <string name="whats_new_share_menu_desc">Включайте и выключайте каждый пункт Hazel в меню «Поделиться» по необходимости.</string>
+    <string name="whats_new_adaptive_title">Hazel Адаптивный</string>
+    <string name="whats_new_adaptive_desc">Один пункт для видео и галерей. Нестабилен, может не работать на некоторых сайтах.</string>
+    <string name="whats_new_settings_title">Аккуратные настройки</string>
+    <string name="whats_new_settings_desc">Настройки сгруппированы по понятным категориям.</string>
+    <string name="whats_new_player_title">Плеер по умолчанию</string>
+    <string name="whats_new_player_desc">Выберите аудио- и видеоплеер в настройках приложения.</string>
+    <string name="whats_new_fixes_title">Исправления и доработки</string>
+    <string name="whats_new_fixes_desc">Исправления ошибок, новые ярлыки приложения и много мелких улучшений.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>
@@ -1435,11 +1443,11 @@
     <string name="guide_share_gallery">Изображения, публикации, истории, актуальное и профили. Выберите, что сохранить, затем скачайте</string>
     <string name="guide_share_instant">Любое видео или аудио сразу, с вашими сохранёнными настройками</string>
     <string name="guide_share_instant_gallery">Изображения, истории и актуальное сразу, с вашими сохранёнными настройками</string>
-    <string name="share_tag_pick">Выбор</string>
-    <string name="share_tag_one_tap">Одно касание</string>
-    <string name="share_tag_adaptive">Адаптивный</string>
-    <string name="share_tag_limited">Ограниченная надёжность</string>
     <string name="guide_share_adaptive">Любая ссылка: выбирает «Видео» или «Галерею» по ссылке и открывает нужное окно</string>
+    <string name="guide_share_customize">Выберите, какие пункты Hazel видны при отправке, или попробуйте Hazel Адаптивный в меню «Поделиться».</string>
+    <string name="guide_welcome_title">Добро пожаловать в Hazel</string>
+    <string name="guide_language_desc">Сохраняйте видео, аудио и галереи со всего интернета. Для начала выберите язык.</string>
+    <string name="share_adaptive_note">Может не работать на некоторых сайтах. Поддерживаются не все сайты.</string>
     <string name="caption_copy">Копировать</string>
     <string name="caption_save_text">Сохранить как текст</string>
     <string name="caption_saved">Подпись скачана</string>

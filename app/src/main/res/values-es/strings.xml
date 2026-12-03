@@ -830,14 +830,22 @@
     <string name="whats_new_glass_title">Un nuevo aspecto de cristal</string>
     <string name="whats_new_glass_desc">Efecto cristal, nuevos estilos y colores de acento.</string>
     <string name="whats_new_highlights_title">En esta actualización</string>
-    <string name="whats_new_trimmer_title">Nuevo: Recortar cualquier archivo</string>
-    <string name="whats_new_trimmer_desc">Recorta cualquier vídeo o audio del móvil, sin conexión.</string>
-    <string name="whats_new_engine_title">Nuevo: Motor propio de Hazel</string>
-    <string name="whats_new_engine_desc">Python, ffmpeg y JS propios para lecturas más rápidas.</string>
-    <string name="whats_new_widgets_title">Nuevo: Preferencias y widgets</string>
-    <string name="whats_new_widgets_desc">Ajustes por categorías y dos widgets de inicio.</string>
-    <string name="whats_new_fixes_title">Corregido: Errores de reproducción claros</string>
-    <string name="whats_new_fixes_desc">Dice por qué y pide iniciar sesión solo si hace falta.</string>
+    <string name="whats_new_tools_title">Conversor sin conexión y herramientas multimedia</string>
+    <string name="whats_new_tools_desc">Recorta cualquier video o audio, o convierte videos en audio, sin conexión.</string>
+    <string name="whats_new_runtimes_title">Entornos de ejecución actualizados</string>
+    <string name="whats_new_runtimes_desc">Las últimas versiones de Python, ffmpeg y QuickJS, compiladas para Hazel.</string>
+    <string name="whats_new_fetch_title">Obtención más rápida</string>
+    <string name="whats_new_fetch_desc">Las versiones de GitHub de 64 bits incluyen un entorno más potente que reduce el tiempo de obtención. Las de F-Droid y 32 bits usan uno más ligero.</string>
+    <string name="whats_new_share_menu_title">Menú compartir</string>
+    <string name="whats_new_share_menu_desc">Activa o desactiva cada entrada de Hazel para compartir según lo necesites.</string>
+    <string name="whats_new_adaptive_title">Hazel Adaptativo</string>
+    <string name="whats_new_adaptive_desc">Una sola entrada para videos y galerías. Inestable, puede fallar en algunos sitios.</string>
+    <string name="whats_new_settings_title">Ajustes más ordenados</string>
+    <string name="whats_new_settings_desc">Ajustes agrupados en categorías claras.</string>
+    <string name="whats_new_player_title">Reproductor predeterminado</string>
+    <string name="whats_new_player_desc">Elige tu reproductor de audio y video en Ajustes de la app.</string>
+    <string name="whats_new_fixes_title">Correcciones y pulido</string>
+    <string name="whats_new_fixes_desc">Correcciones de errores, nuevos accesos directos y muchos pequeños detalles.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>
@@ -1418,11 +1426,11 @@
     <string name="guide_share_gallery">Imágenes, publicaciones, historias, destacadas y perfiles. Elige qué guardar y descarga</string>
     <string name="guide_share_instant">Cualquier video o audio directamente, con tus ajustes guardados</string>
     <string name="guide_share_instant_gallery">Imágenes, historias y destacadas directamente, con tus ajustes guardados</string>
-    <string name="share_tag_pick">Elegir</string>
-    <string name="share_tag_one_tap">Un toque</string>
-    <string name="share_tag_adaptive">Adaptativo</string>
-    <string name="share_tag_limited">Fiabilidad limitada</string>
     <string name="guide_share_adaptive">Cualquier enlace: elige Vídeo o Galería según el enlace y abre la hoja adecuada</string>
+    <string name="guide_share_customize">Elige qué entradas de Hazel aparecen al compartir, o prueba Hazel Adaptativo, en Menú compartir.</string>
+    <string name="guide_welcome_title">Bienvenido a Hazel</string>
+    <string name="guide_language_desc">Guarda videos, audio y galerías de toda la web. Empieza eligiendo tu idioma.</string>
+    <string name="share_adaptive_note">Puede fallar en algunos sitios. No todos los sitios son compatibles.</string>
     <string name="caption_copy">Copiar</string>
     <string name="caption_save_text">Guardar como texto</string>
     <string name="caption_saved">Descripción descargada</string>

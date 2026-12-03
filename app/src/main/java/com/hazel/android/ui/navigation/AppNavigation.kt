@@ -460,6 +460,7 @@ fun AppNavigation(
                             playerSession = playerSession,
                             playback = playback,
                             onOpenGallery = { openTab(Screen.Gallery.route) },
+                            onOpenShareMenu = { navController.navigate("share_menu") },
                             onOpenQueue = {
                                 navController.navigate(Screen.Queue.route) {
                                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -596,7 +597,8 @@ fun AppNavigation(
                 com.hazel.android.ui.screens.preferences.DocumentationScreen(
                     onBack = { navController.popBackStack() },
                     onOpen = { page -> navController.navigate("docs/${page.name}") },
-                    onOpenBatterySettings = { openBatterySettings(context) }
+                    onOpenBatterySettings = { openBatterySettings(context) },
+                    onOpenShareMenu = { navController.navigate("share_menu") }
                 )
             }
             screen(

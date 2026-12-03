@@ -140,7 +140,8 @@ private fun css(color: Color): String =
 fun DocumentationScreen(
     onBack: () -> Unit,
     onOpen: (DocPage) -> Unit,
-    onOpenBatterySettings: () -> Unit
+    onOpenBatterySettings: () -> Unit,
+    onOpenShareMenu: () -> Unit
 ) {
     var whatsNewVisible by rememberSaveable { mutableStateOf(false) }
     var guideOpen by rememberSaveable { mutableStateOf(false) }
@@ -166,7 +167,11 @@ fun DocumentationScreen(
 
     if (whatsNewVisible) WhatsNewDialog(onDismiss = { whatsNewVisible = false })
     if (guideOpen) {
-        com.hazel.android.ui.screens.download.GettingStartedDialog(onOpenBatterySettings = onOpenBatterySettings, onDismiss = { guideOpen = false })
+        com.hazel.android.ui.screens.download.GettingStartedDialog(
+            onOpenBatterySettings = onOpenBatterySettings,
+            onOpenShareMenu = onOpenShareMenu,
+            onDismiss = { guideOpen = false }
+        )
     }
 }
 

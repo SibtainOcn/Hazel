@@ -65,7 +65,7 @@ fun ShareMenuScreen(onBack: () -> Unit) {
     val state = rememberShareMenuState()
 
     @Composable
-    fun entry(target: String, icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, summary: Int, tag: Int? = null) {
+    fun entry(target: String, icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, summary: Int, note: Int? = null) {
         SwitchSettingRow(
             icon = icon,
             title = stringResource(title),
@@ -73,7 +73,7 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             checked = state.isOn(target),
             onCheckedChange = { state.set(target, it) },
             enabled = state.canChange(target),
-            titleTag = tag?.let { stringResource(it) }
+            note = note?.let { stringResource(it) }
         )
     }
 
@@ -87,7 +87,7 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             { entry(AppIcon.INSTANT, Icons.Filled.Bolt, R.string.instant_label, R.string.guide_share_instant) },
             { entry(AppIcon.GALLERY, Icons.Filled.PhotoLibrary, R.string.share_label_gallery, R.string.guide_share_gallery) },
             { entry(AppIcon.INSTANT_GALLERY, Icons.Filled.FlashOn, R.string.instant_gallery_label, R.string.guide_share_instant_gallery) },
-            { entry(AppIcon.ADAPTIVE, Icons.Filled.AutoAwesome, R.string.share_label_adaptive, R.string.guide_share_adaptive, R.string.share_tag_limited) }
+            { entry(AppIcon.ADAPTIVE, Icons.Filled.AutoAwesome, R.string.share_label_adaptive, R.string.guide_share_adaptive, R.string.share_adaptive_note) }
         ))
     }
 }

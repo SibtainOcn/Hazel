@@ -438,6 +438,7 @@ fun SettingsSearchScreen(
     if (guideOpen) {
         com.hazel.android.ui.screens.download.GettingStartedDialog(
             onOpenBatterySettings = onOpenBatterySettings,
+            onOpenShareMenu = { onOpen("share_menu") },
             onDismiss = { guideOpen = false }
         )
     }

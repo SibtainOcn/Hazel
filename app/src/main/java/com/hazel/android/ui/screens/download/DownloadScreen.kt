@@ -165,6 +165,7 @@ fun DownloadScreen(
     /** Opens the queue screen, where a download in hand is paused, resumed or cancelled. */
     onOpenQueue: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
+    onOpenShareMenu: () -> Unit = {},
     /** The playing link and its views, held above the screens so it plays on everywhere. */
     playerSession: PlayerSession = remember { PlayerSession() },
     playback: PlaybackController? = null
@@ -438,6 +439,7 @@ fun DownloadScreen(
     if (guideSeen == false) {
         GettingStartedDialog(
             onOpenBatterySettings = { openBatterySettings(context) },
+            onOpenShareMenu = onOpenShareMenu,
             onDismiss = { scope.launch { SettingsRepository.setGuideSeen(context, WhatsNew.RELEASE_ID) } }
         )
     }
