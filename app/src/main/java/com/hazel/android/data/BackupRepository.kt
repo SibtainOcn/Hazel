@@ -217,6 +217,7 @@ object BackupRepository {
         // moment never clear each other's file.
         val staging = File(context.cacheDir, "backup-staging-${System.nanoTime()}")
         runCatching {
+            if (BackupCategory.SETTINGS in categories) ShareMenuBackup.save(context)
             val prefs = context.dataStore.data.first()
             val text = export(prefs, categories, AppLocale.tag(context)).toString(2)
             val stamp = SimpleDateFormat(STAMP_PATTERN, Locale.ROOT).format(Date())
@@ -492,6 +493,7 @@ object BackupRepository {
             }
         }
         if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
+        if (BackupCategory.SETTINGS in categories) ShareMenuBackup.restore(context)
         val language = contents.language
         if (BackupCategory.SETTINGS in categories && language != null && language != AppLocale.tag(context)) {
             withContext(Dispatchers.Main) { runCatching { AppLocale.set(context, language) } }

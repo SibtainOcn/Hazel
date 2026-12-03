@@ -78,7 +78,9 @@ internal fun GalleryShareContent(
     onQueued: (requests: List<GalleryDownloadRequest>, videos: Job?) -> Unit,
     /** Opens Gallery settings in the app, from the profile sheet. */
     onTune: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    /** Set for Hazel Adaptive: called instead of the failure dialog when gallery-dl finds nothing here. */
+    onNothing: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     WarmGalleryOptions()
@@ -118,7 +120,11 @@ internal fun GalleryShareContent(
         } catch (e: Exception) {
             GalleryRead.Failed(GalleryDlException(GalleryDlException.Kind.OTHER, e.javaClass.simpleName, e), profile = profile != null)
         }
-        (read as? GalleryRead.Failed)?.let { recordGalleryRead(app, url, profile?.user.orEmpty(), it.error) }
+        (read as? GalleryRead.Failed)?.let { failed ->
+            // Handed to yt-dlp instead, so it is not a failure yet.
+            if (onNothing != null && AdaptiveShare.galleryMissed(failed.error.kind)) return@let
+            recordGalleryRead(app, url, profile?.user.orEmpty(), failed.error)
+        }
     }
     val links = GalleryVideoLinks.forShares
     val onMissed: (Int) -> Unit = {
@@ -132,6 +138,8 @@ internal fun GalleryShareContent(
     // One post of only videos goes to yt-dlp's sheet for several links; a profile lists in Download all.
     val videos = ready?.takeUnless { it.profile }?.posts?.singleOrNull()?.let(::videosOnly)
     when {
+        state is GalleryRead.Failed && onNothing != null && AdaptiveShare.galleryMissed(state.error.kind) ->
+            LaunchedEffect(state) { onNothing() }
         state is GalleryRead.Failed -> {
             val log = state.error.log.ifBlank { stringResource(state.error.kind.message) }
             // A profile the site turns away with a saved sign-in is most often too many requests.

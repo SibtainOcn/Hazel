@@ -133,7 +133,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu"
 )
 
 /**
@@ -554,6 +554,7 @@ fun AppNavigation(
                     onNavigateToCookies = { navController.navigate("cookies") },
                     onNavigateToTools = { navController.navigate("tools") },
                     onNavigateToStorageCleanup = { navController.navigate("storage_cleanup") },
+                    onNavigateToShareMenu = { navController.navigate("share_menu") },
                     onNavigateToUpdate = { navController.navigate("software_update") },
                     onNavigateToSponsor = { navController.navigate("sponsor") },
                     onNavigateToBackup = { navController.navigate("backup") },
@@ -569,6 +570,9 @@ fun AppNavigation(
                     onNavigateToAppearance = { navController.navigate("appearance") },
                     onNavigateToNotifications = { navController.navigate("notifications") }
                 )
+            }
+            screen("share_menu") {
+                com.hazel.android.ui.screens.preferences.ShareMenuScreen(onBack = { navController.popBackStack() })
             }
             screen("notifications") {
                 com.hazel.android.ui.screens.preferences.NotificationsScreen(onBack = { navController.popBackStack() })

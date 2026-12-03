@@ -322,6 +322,8 @@
     <string name="preferences_cookies">Cookies</string>
     <string name="preferences_link_reading">Lectura de enlaces</string>
     <string name="preferences_temporary_files">Archivos temporales</string>
+    <string name="preferences_share_menu">Menú compartir</string>
+    <string name="share_menu_description">Elige qué entradas de Hazel aparecen al compartir un enlace desde otra app. Una siempre queda activa.</string>
     <string name="preferences_converter">Convertir vídeo a audio sin conexión</string>
     <string name="trimmer_title">Recortar</string>
     <string name="trimmer_row_title">Recortar - Vídeo / Audio</string>
@@ -1152,6 +1154,7 @@
     <string name="instant_gallery_label">Instant Galería</string>
     <string name="share_label_video">Hazel Vídeo</string>
     <string name="share_label_gallery">Hazel Galería</string>
+    <string name="share_label_adaptive">Hazel Adaptativo</string>
     <string name="gallery_instant_settings">Ajustes de Galería</string>
     <string name="shortcut_search">Buscar</string>
     <string name="shortcut_converter">Conversor</string>
@@ -1392,6 +1395,10 @@
     <string name="guide_share_gallery">Imágenes, publicaciones, historias, destacadas y perfiles. Elige qué guardar y descarga</string>
     <string name="guide_share_instant">Cualquier video o audio directamente, con tus ajustes guardados</string>
     <string name="guide_share_instant_gallery">Imágenes, historias y destacadas directamente, con tus ajustes guardados</string>
+    <string name="share_tag_pick">Elegir</string>
+    <string name="share_tag_one_tap">Un toque</string>
+    <string name="share_tag_adaptive">Adaptativo</string>
+    <string name="guide_share_adaptive">Cualquier enlace: elige Vídeo o Galería según el enlace y abre la hoja adecuada</string>
     <string name="caption_copy">Copiar</string>
     <string name="caption_save_text">Guardar como texto</string>
     <string name="caption_saved">Descripción descargada</string>

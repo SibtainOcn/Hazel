@@ -317,6 +317,8 @@
     <string name="preferences_cookies">कुकीज़</string>
     <string name="preferences_link_reading">लिंक पढ़ना</string>
     <string name="preferences_temporary_files">अस्थायी फ़ाइलें</string>
+    <string name="preferences_share_menu">शेयर मेनू</string>
+    <string name="share_menu_description">किसी दूसरे ऐप से लिंक शेयर करते समय Hazel की कौन-सी एंट्री दिखें, चुनें। एक हमेशा चालू रहती है।</string>
     <string name="preferences_converter">ऑफ़लाइन वीडियो को ऑडियो में बदलें</string>
     <string name="trimmer_title">ट्रिमर</string>
     <string name="trimmer_row_title">ट्रिमर - वीडियो / ऑडियो</string>
@@ -1135,6 +1137,7 @@
     <string name="instant_gallery_label">Instant गैलरी</string>
     <string name="share_label_video">Hazel वीडियो</string>
     <string name="share_label_gallery">Hazel गैलरी</string>
+    <string name="share_label_adaptive">Hazel अनुकूल</string>
     <string name="gallery_instant_settings">गैलरी सेटिंग्स</string>
     <string name="shortcut_search">खोजें</string>
     <string name="shortcut_converter">कन्वर्टर</string>
@@ -1374,6 +1377,10 @@
     <string name="guide_share_gallery">इमेज, पोस्ट, स्टोरी, हाइलाइट और प्रोफ़ाइल। क्या सहेजना है चुनें, फिर डाउनलोड करें</string>
     <string name="guide_share_instant">कोई भी वीडियो या ऑडियो सीधे, आपकी सहेजी सेटिंग्स के साथ</string>
     <string name="guide_share_instant_gallery">इमेज, स्टोरी और हाइलाइट सीधे, आपकी सहेजी सेटिंग्स के साथ</string>
+    <string name="share_tag_pick">चुनें</string>
+    <string name="share_tag_one_tap">एक टैप</string>
+    <string name="share_tag_adaptive">अनुकूल</string>
+    <string name="guide_share_adaptive">कोई भी लिंक: लिंक देखकर वीडियो या गैलरी चुनता है और सही शीट खोलता है</string>
     <string name="caption_copy">कॉपी करें</string>
     <string name="caption_save_text">टेक्स्ट के रूप में सेव करें</string>
     <string name="caption_saved">कैप्शन डाउनलोड हो गया</string>

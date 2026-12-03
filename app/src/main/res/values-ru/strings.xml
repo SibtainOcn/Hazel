@@ -327,6 +327,8 @@
     <string name="preferences_cookies">Файлы cookie</string>
     <string name="preferences_link_reading">Чтение ссылок</string>
     <string name="preferences_temporary_files">Временные файлы</string>
+    <string name="preferences_share_menu">Меню «Поделиться»</string>
+    <string name="share_menu_description">Выберите, какие пункты Hazel показывать, когда вы делитесь ссылкой из другого приложения. Один всегда остаётся включённым.</string>
     <string name="preferences_converter">Офлайн-конвертер видео в аудио</string>
     <string name="trimmer_title">Обрезка</string>
     <string name="trimmer_row_title">Обрезка - Видео / Аудио</string>
@@ -1168,6 +1170,7 @@
     <string name="instant_gallery_label">Instant Галерея</string>
     <string name="share_label_video">Hazel Видео</string>
     <string name="share_label_gallery">Hazel Галерея</string>
+    <string name="share_label_adaptive">Hazel Адаптивный</string>
     <string name="gallery_instant_settings">Настройки галереи</string>
     <string name="shortcut_search">Поиск</string>
     <string name="shortcut_converter">Конвертер</string>
@@ -1409,6 +1412,10 @@
     <string name="guide_share_gallery">Изображения, публикации, истории, актуальное и профили. Выберите, что сохранить, затем скачайте</string>
     <string name="guide_share_instant">Любое видео или аудио сразу, с вашими сохранёнными настройками</string>
     <string name="guide_share_instant_gallery">Изображения, истории и актуальное сразу, с вашими сохранёнными настройками</string>
+    <string name="share_tag_pick">Выбор</string>
+    <string name="share_tag_one_tap">Одно касание</string>
+    <string name="share_tag_adaptive">Адаптивный</string>
+    <string name="guide_share_adaptive">Любая ссылка: выбирает «Видео» или «Галерею» по ссылке и открывает нужное окно</string>
     <string name="caption_copy">Копировать</string>
     <string name="caption_save_text">Сохранить как текст</string>
     <string name="caption_saved">Подпись скачана</string>

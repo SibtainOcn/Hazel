@@ -322,6 +322,8 @@
     <string name="preferences_cookies">Cookies</string>
     <string name="preferences_link_reading">Lecture des liens</string>
     <string name="preferences_temporary_files">Fichiers temporaires</string>
+    <string name="preferences_share_menu">Menu de partage</string>
+    <string name="share_menu_description">Choisissez quelles entrées Hazel apparaissent quand vous partagez un lien depuis une autre app. Une reste toujours active.</string>
     <string name="preferences_converter">Convertir une vidéo en audio hors ligne</string>
     <string name="trimmer_title">Découpe</string>
     <string name="trimmer_row_title">Découpe - Vidéo / Audio</string>
@@ -1152,6 +1154,7 @@
     <string name="instant_gallery_label">Instant Galerie</string>
     <string name="share_label_video">Hazel Vidéo</string>
     <string name="share_label_gallery">Hazel Galerie</string>
+    <string name="share_label_adaptive">Hazel Adaptatif</string>
     <string name="gallery_instant_settings">Paramètres de la Galerie</string>
     <string name="shortcut_search">Rechercher</string>
     <string name="shortcut_converter">Convertir</string>
@@ -1392,6 +1395,10 @@
     <string name="guide_share_gallery">Images, publications, stories, à la une et profils. Choisis quoi garder, puis télécharge</string>
     <string name="guide_share_instant">N’importe quelle vidéo ou audio directement, avec tes réglages enregistrés</string>
     <string name="guide_share_instant_gallery">Images, stories et à la une directement, avec tes réglages enregistrés</string>
+    <string name="share_tag_pick">Choisir</string>
+    <string name="share_tag_one_tap">Un geste</string>
+    <string name="share_tag_adaptive">Adaptatif</string>
+    <string name="guide_share_adaptive">Tout lien : choisit Vidéo ou Galerie selon le lien et ouvre la bonne feuille</string>
     <string name="caption_copy">Copier</string>
     <string name="caption_save_text">Enregistrer en texte</string>
     <string name="caption_saved">Légende téléchargée</string>

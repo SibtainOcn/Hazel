@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Cookie
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -84,6 +85,7 @@ fun PreferencesScreen(
     onNavigateToCookies: () -> Unit = {},
     onNavigateToTools: () -> Unit = {},
     onNavigateToStorageCleanup: () -> Unit = {},
+    onNavigateToShareMenu: () -> Unit = {},
     onNavigateToUpdate: () -> Unit = {},
     onNavigateToSponsor: () -> Unit = {},
     onNavigateToBackup: () -> Unit = {},
@@ -251,6 +253,7 @@ fun PreferencesScreen(
                         onClick = onNavigateToStorageCleanup
                     )
                 },
+                { PreferenceRow(stringResource(R.string.preferences_share_menu), Icons.Filled.Share, onClick = onNavigateToShareMenu) },
                 {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.preferences_software_update)) },
