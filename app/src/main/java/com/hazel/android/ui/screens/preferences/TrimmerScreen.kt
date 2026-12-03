@@ -5,6 +5,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Icon
@@ -43,7 +45,7 @@ object ToolLaunch {
 
 /** Trims any video or audio file on the phone; the picker opens as the screen does. */
 @Composable
-fun TrimmerScreen(onBack: () -> Unit) {
+fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
     val context = LocalContext.current
     val vm: TrimmerViewModel = viewModel()
     val state by vm.state.collectAsState()
@@ -77,16 +79,22 @@ fun TrimmerScreen(onBack: () -> Unit) {
         onBack = onBack
     ) {
         val reading = state.reading
-        ConnectedRows(listOf {
-            ActionSettingRow(
-                Icons.Filled.ContentCut,
-                stringResource(R.string.trimmer_pick),
-                onClick = { if (reading == null) pick() else vm.stop() },
-                summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
-                else stringResource(R.string.trimmer_pick_summary),
-                trailing = { PreferencesChevron() }
-            )
-        })
+        val videoDir by rememberSaveDirLabel(audio = false)
+        val audioDir by rememberSaveDirLabel(audio = true)
+        ConnectedRows(listOf(
+            {
+                ActionSettingRow(
+                    Icons.Filled.ContentCut,
+                    stringResource(R.string.trimmer_pick),
+                    onClick = { if (reading == null) pick() else vm.stop() },
+                    summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
+                    else stringResource(R.string.trimmer_pick_summary),
+                    trailing = { PreferencesChevron() }
+                )
+            },
+            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.trimmer_saved_video), videoDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) },
+            { ValueSettingRow(Icons.Filled.MusicNote, stringResource(R.string.trimmer_saved_audio), audioDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) }
+        ))
     }
 
     val prepared = state.prepared

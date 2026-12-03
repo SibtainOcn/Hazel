@@ -334,6 +334,8 @@
     <string name="trimmer_description">Elige un vídeo o audio del teléfono, conserva la parte que quieras y expórtala. El resultado se guarda con tus descargas y aparece en Todas las descargas.</string>
     <string name="trimmer_pick">Elegir archivo</string>
     <string name="trimmer_pick_summary">Vídeo o audio del teléfono</string>
+    <string name="trimmer_saved_video">Videos guardados en</string>
+    <string name="trimmer_saved_audio">Audio guardado en</string>
     <string name="trimmer_reading">Leyendo el archivo %1$d%%</string>
     <string name="trimmer_export">Exportar</string>
     <string name="trimmer_exporting">Exportando %1$d%%</string>

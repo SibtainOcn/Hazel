@@ -324,6 +324,8 @@
     <string name="trimmer_description">Pilih file video atau audio di ponsel, simpan bagian yang diinginkan lalu ekspor. Hasilnya disimpan bersama unduhan dan tercantum di Semua Unduhan.</string>
     <string name="trimmer_pick">Pilih file</string>
     <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
+    <string name="trimmer_saved_video">Video disimpan ke</string>
+    <string name="trimmer_saved_audio">Audio disimpan ke</string>
     <string name="trimmer_reading">Membaca file %1$d%%</string>
     <string name="trimmer_export">Ekspor</string>
     <string name="trimmer_exporting">Mengekspor %1$d%%</string>

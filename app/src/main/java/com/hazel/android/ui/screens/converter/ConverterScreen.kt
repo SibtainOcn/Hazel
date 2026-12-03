@@ -49,7 +49,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -66,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
-import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
@@ -85,12 +83,10 @@ import com.hazel.android.ui.screens.preferences.SettingsScreen
 import com.hazel.android.ui.screens.preferences.ToolLaunch
 import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
-import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.ui.screens.preferences.rememberSaveDirLabel
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFile
 import com.hazel.android.util.StoragePaths
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private val PICK_TYPES = arrayOf("video/*", "audio/*")
 
@@ -131,13 +127,7 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         }
     }
 
-    val savedTo by produceState(StoragePaths.downloadsDisplay(isAudio = true)) {
-        SettingsRepository.getSaveDirs(context).collect { dirs ->
-            val tree = dirs.audio.uri.takeIf { it.isNotBlank() }
-            value = if (tree == null) StoragePaths.downloadsDisplay(isAudio = true)
-            else withContext(Dispatchers.IO) { runCatching { MediaStoreHelper.describeTree(Uri.parse(tree)) }.getOrDefault(StoragePaths.downloadsDisplay(isAudio = true)) }
-        }
-    }
+    val savedTo by rememberSaveDirLabel(audio = true)
 
     val prepared = state.prepared
     val busy = state.progress != null

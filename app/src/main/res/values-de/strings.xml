@@ -329,6 +329,8 @@
     <string name="trimmer_description">Wähle eine Video- oder Audiodatei auf dem Gerät, behalte den gewünschten Teil und exportiere ihn. Das Ergebnis wird bei deinen Downloads gespeichert und unter Alle Downloads aufgeführt.</string>
     <string name="trimmer_pick">Datei wählen</string>
     <string name="trimmer_pick_summary">Video oder Audio vom Gerät</string>
+    <string name="trimmer_saved_video">Videos gespeichert in</string>
+    <string name="trimmer_saved_audio">Audio gespeichert in</string>
     <string name="trimmer_reading">Datei wird gelesen %1$d%%</string>
     <string name="trimmer_export">Exportieren</string>
     <string name="trimmer_exporting">Export %1$d%%</string>
