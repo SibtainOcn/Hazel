@@ -6,18 +6,56 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.3.20] - 2026-12-03
 ### Added
-- Trimmer: change or remove an audio file's cover in Details.
+- Share Menu in Preferences: show or hide each Hazel share entry; settings backups carry the choice.
+- Hazel Adaptive share entry, off by default: video links go to yt-dlp, the rest to gallery-dl, each handing over when the other can read it.
+- Wi-Fi only button in the Preferences and Download queue headers; queued cards show a Wi-Fi tag while it is on.
+- Trimmer shows an audio file's cover, and Details can change or remove it.
 - Notifications: Reset all to defaults.
 - Convert video to audio rebuilt: Original audio and matching formats keep the sound untouched; MP3, AAC, Opus, Vorbis, FLAC, ALAC or WAV; edit title, artist and cover; real progress with Stop; listed in All Downloads.
 - Temporary files: Auto clean keeps caches under a chosen size, oldest first (off by default).
+- Home-screen widgets split in two: Paste and Downloads; Trimmer and Converter.
+- GitHub with the star count in the Preferences and Support headers.
+- Cut and Trimmer: a playhead on the range slider shows where playback is; drag or tap it to play from any point between start and end.
+- Trimmer and Converter can take a file from other apps (gallery, file managers, archive apps) in the system picker.
+- Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice.
+- App settings: Notifications screen with a switch for each notification Hazel sends.
+- Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
+- App settings: choose the audio and video player downloads open in; Hazel's own player when the chosen app is gone.
+- Tools: Trimmer keeps part of any video or audio file, edits its title, artist and other details, and shows export progress; results are saved with downloads and listed in All Downloads.
+- All Downloads: Trim on any audio or video, and Convert to audio on videos, in the item menu.
+- Launcher shortcuts for Converter and Trimmer.
+- Preferences grouped into App settings, Media settings, Gallery settings, Downloads, Cookies, Tools and more; Getting started is in Documentation.
 
 ### Changed
+- New trim bar for the Trimmer and Cut sheet: separate start, end and playhead touch areas, larger handles and haptics; taps no longer move the start or end.
+- Running download card on a neutral surface with wavy progress.
+- Files without a cover show a Hazel backdrop instead of black in the Trimmer, Converter and Details.
+- Getting started share step shows short tags and a switch per entry.
 - Trimmer and Converter save to their own folders (Download/Hazel/Video or Audio by default), set on each tool's screen apart from downloads; a deleted SD card folder is made again.
 - Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
 - With download progress notifications off, a running download shows a quiet collapsed notice instead of a frozen one.
 - All Downloads header and filter chips use neutral surfaces like Download queue; the accent marks only what is on.
 - Temporary files lists caches first and tool files last, with short one-line hints.
+- NewPipe Extractor 0.27.1 (faster YouTube reads, SoundCloud streams, Bandcamp fixes), Material 3 1.5.0 stable, Lifecycle 2.11.1.
+- Speed limit, Parallel fragments and Refresh slow links moved to Media settings, Advanced; Downloads keeps folders and Wi-Fi only.
+- Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
+- Paused or cancelled downloads no longer leave temporary files in the cache.
+- Latest runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
+- GitHub 64-bit builds include Deno for YouTube's challenges (about 3.5x faster than QuickJS), with QuickJS as fallback.
+- yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
+- More is now called Preferences, with its title centred.
+- Search: the guide and menu buttons share one pill; the source and site chips no longer animate.
+- Download queue: temporary files and the menu share one pill in the header.
+- Failed log sheet offers Sign in and Cookies when the site asked for an account.
+- Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
+- A sheet opened from a failed item has an error button that shows its log.
+- Download queue and All Downloads headers have a shortcut to Temporary files.
+- Properties show the file's average bitrate when its own tag is far off.
+- Backup: delete sits in the backup sheet's header; the screen's header deletes all listed backups after asking.
+- Back buttons show a cookie-shaped press in every header.
 
 ### Fixed
 - Wi-Fi only: video and gallery downloads wait and resume alike, by themselves when Wi-Fi is back, the setting is turned off or the app restarts.
@@ -27,29 +65,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trimmer and Trim after download find a file's cover and streams even when its tags are very long.
 - Trim bar handles join the frame cleanly, rounded only on their outer side.
 - The download notification no longer stays stuck on "Starting download" after a download ends or is cancelled.
-
-### Removed
-- Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
-
-## [2.3.19] - 2026-12-03
-### Added
-- Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.
-- Home-screen widgets split in two: Paste and Downloads; Trimmer and Converter. New black and white look with full labels.
-- GitHub button with the star count in the Preferences and Support headers.
-- Cut and Trimmer: a playhead on the range slider shows where playback is; drag or tap it to play from any point between start and end.
-- Trimmer and Converter can take a file from other apps (gallery, file managers, archive apps) in the system picker.
-- Runtimes screen in Software update: built-in runtimes, integrity check, and the JavaScript runtime choice.
-- App settings: Notifications screen with a switch for each notification Hazel sends.
-- Software update: the duplicate version tiles are gone; Copy all now includes gallery-dl and every runtime version.
-- Preferences header: a Support heart beside Search, in a pill that matches the GitHub button.
-- App settings: choose the audio and video player downloads open in; Hazel's own player when the chosen app is gone.
-- Tools: Trimmer keeps part of any video or audio file, edits its title, artist and other details, and shows export progress; results are saved with downloads and listed in All Downloads.
-- All Downloads: Trim on any audio or video, and Convert to audio on videos, in the item menu.
-- Launcher shortcuts for Converter and Trimmer.
-- Player choice lists each app with its own icon.
-- Preferences grouped into App settings, Media settings, Gallery settings, Downloads, Cookies, Tools and more; Getting started is in Documentation.
-
-### Fixed
 - Videos played on a card start through NewPipe also when a site sign-in is saved, instead of waiting for a full yt-dlp read.
 - Update notice switches stay in step between the update screens and Notifications.
 - The player's Open with, Show file, Share and Properties buttons show icons only.
@@ -79,24 +94,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A downloaded video opens in the player sheet instead of full screen, and full screen no longer flips a portrait video through landscape.
 - Gallery retries show as Retrying and are not queued twice by Retry all.
 - A gallery link that finds nothing explains why: sign-in may be needed, or an account that can see it, plus other likely causes.
-### Changed
-- NewPipe Extractor 0.27.1 (faster YouTube reads, SoundCloud streams, Bandcamp fixes), Material 3 1.5.0 stable, Lifecycle 2.11.1.
-- Speed limit, Parallel fragments and Refresh slow links moved to Media settings, Advanced; Downloads keeps folders and Wi-Fi only.
-- Downloads run on Hazel's own engine runner; stopping a download also ends its ffmpeg.
-- Paused or cancelled downloads no longer leave temporary files in the cache.
-- Own runtimes: Python 3.14, ffmpeg 9.1 and a faster QuickJS, used in place with nothing unpacked or stored twice.
-- GitHub 64-bit builds include Deno for YouTube's challenges (about 3.5x faster than QuickJS), with QuickJS as fallback.
-- yt-dlp starts about 2 s faster: an engine is kept loaded ahead of the next read or download.
-- More is now called Preferences, with its title centred.
-- Search: the guide and menu buttons share one pill; the source and site chips no longer animate.
-- Download queue: temporary files and the menu share one pill in the header.
-- Failed log sheet offers Sign in and Cookies when the site asked for an account.
-- Failed cards show a video, audio or gallery icon and connected action buttons; removing one asks first.
-- A sheet opened from a failed item has an error button that shows its log.
-- Download queue and All Downloads headers have a shortcut to Temporary files.
-- Properties show the file's average bitrate when its own tag is far off.
-- Backup: delete sits in the backup sheet's header; the screen's header deletes all listed backups after asking.
-- Back buttons show a cookie-shaped press in every header.
+
+### Removed
+- Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
 
 ## [1.2.19] - 2026-11-27
 ### Added
