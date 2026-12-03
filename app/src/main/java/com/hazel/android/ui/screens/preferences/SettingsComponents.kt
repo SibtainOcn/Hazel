@@ -178,14 +178,17 @@ internal fun SwitchSettingRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     summary: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** A short tag beside the title, as Preferences tags its categories. */
+    titleTag: String? = null
 ) {
     SettingRow(
         icon = icon,
         title = title,
         summary = summary,
         enabled = enabled,
-        onClick = { onCheckedChange(!checked) }
+        onClick = { onCheckedChange(!checked) },
+        titleTag = titleTag
     ) {
         Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -297,6 +300,7 @@ private fun SettingRow(
     enabled: Boolean,
     onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
+    titleTag: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val alpha = if (enabled) 1f else 0.38f
@@ -310,12 +314,31 @@ private fun SettingRow(
         SettingIcon(icon, alpha)
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                title,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
-                style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto)
-            )
+            // The tag sits on the title's line and wraps under it when there is no room.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    title,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                    style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto)
+                )
+                if (titleTag != null) {
+                    Text(
+                        titleTag,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f * alpha))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
             if (!summary.isNullOrBlank()) {
                 // A value is cut short, a description never is: a longer translation or a
                 // large font must still be able to say the whole thing.

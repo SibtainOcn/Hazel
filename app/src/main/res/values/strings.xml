@@ -948,6 +948,9 @@
     <string name="gallery_settings_network">Network</string>
     <string name="gallery_settings_retries">Retries</string>
     <string name="storage_locations_wifi_only">Wi-Fi only</string>
+    <string name="wifi_only_toast_on">Wi-Fi only downloads on</string>
+    <string name="wifi_only_toast_off">Wi-Fi only downloads off</string>
+    <string name="wifi_tag" translatable="false">Wi-Fi</string>
     <string name="storage_locations_speed_limit">Speed limit</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1444,6 +1447,7 @@
     <string name="share_tag_pick">Pick</string>
     <string name="share_tag_one_tap">One tap</string>
     <string name="share_tag_adaptive">Adaptive</string>
+    <string name="share_tag_limited">Limited Reliability</string>
     <string name="guide_share_adaptive">Any link: picks Video or Gallery from the link and opens the right sheet</string>
     <string name="caption_copy">Copy</string>
     <string name="caption_save_text">Save as text</string>

@@ -871,6 +871,8 @@
     <string name="gallery_settings_network">Netzwerk</string>
     <string name="gallery_settings_retries">Wiederholungen</string>
     <string name="storage_locations_wifi_only">Nur WLAN</string>
+    <string name="wifi_only_toast_on">Downloads nur über WLAN an</string>
+    <string name="wifi_only_toast_off">Downloads nur über WLAN aus</string>
     <string name="storage_locations_speed_limit">Geschwindigkeitsgrenze</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1387,6 +1389,7 @@
     <string name="share_tag_pick">Auswählen</string>
     <string name="share_tag_one_tap">Ein Tipp</string>
     <string name="share_tag_adaptive">Adaptiv</string>
+    <string name="share_tag_limited">Eingeschränkt zuverlässig</string>
     <string name="guide_share_adaptive">Jeder Link: wählt Video oder Galerie anhand des Links und öffnet das passende Blatt</string>
     <string name="caption_copy">Kopieren</string>
     <string name="caption_save_text">Als Text speichern</string>

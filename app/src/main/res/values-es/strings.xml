@@ -887,6 +887,8 @@
     <string name="gallery_settings_network">Red</string>
     <string name="gallery_settings_retries">Reintentos</string>
     <string name="storage_locations_wifi_only">Solo con Wi-Fi</string>
+    <string name="wifi_only_toast_on">Descargas solo por Wi-Fi activadas</string>
+    <string name="wifi_only_toast_off">Descargas solo por Wi-Fi desactivadas</string>
     <string name="storage_locations_speed_limit">Límite de velocidad</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1405,6 +1407,7 @@
     <string name="share_tag_pick">Elegir</string>
     <string name="share_tag_one_tap">Un toque</string>
     <string name="share_tag_adaptive">Adaptativo</string>
+    <string name="share_tag_limited">Fiabilidad limitada</string>
     <string name="guide_share_adaptive">Cualquier enlace: elige Vídeo o Galería según el enlace y abre la hoja adecuada</string>
     <string name="caption_copy">Copiar</string>
     <string name="caption_save_text">Guardar como texto</string>

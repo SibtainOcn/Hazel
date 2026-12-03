@@ -855,6 +855,8 @@
     <string name="gallery_settings_network">Jaringan</string>
     <string name="gallery_settings_retries">Percobaan ulang</string>
     <string name="storage_locations_wifi_only">Hanya Wi-Fi</string>
+    <string name="wifi_only_toast_on">Unduhan hanya Wi-Fi aktif</string>
+    <string name="wifi_only_toast_off">Unduhan hanya Wi-Fi nonaktif</string>
     <string name="storage_locations_speed_limit">Batas kecepatan</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1369,6 +1371,7 @@
     <string name="share_tag_pick">Pilih</string>
     <string name="share_tag_one_tap">Sekali ketuk</string>
     <string name="share_tag_adaptive">Adaptif</string>
+    <string name="share_tag_limited">Keandalan terbatas</string>
     <string name="guide_share_adaptive">Tautan apa pun: memilih Video atau Galeri dari tautan dan membuka lembar yang tepat</string>
     <string name="caption_copy">Salin</string>
     <string name="caption_save_text">Simpan sebagai teks</string>

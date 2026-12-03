@@ -109,7 +109,9 @@ private val ErrorOnArtwork = Color(0xFFFF5A52)
 fun QueuedCard(
     item: QueuedDownload,
     onRemove: () -> Unit,
-    onOpen: () -> Unit = {}
+    onOpen: () -> Unit = {},
+    /** Wi-Fi only downloads are on: the card says it waits for Wi-Fi. */
+    wifiOnly: Boolean = false
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -151,6 +153,7 @@ fun QueuedCard(
                 formatDuration(item.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 item.formatLabel.takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 if (item.fileSizeBytes > 0) CardTag(formatFileSize(item.fileSizeBytes + item.mergeAudioSizeBytes))
+                if (wifiOnly) CardTag(stringResource(R.string.wifi_tag))
             }
         }
     }

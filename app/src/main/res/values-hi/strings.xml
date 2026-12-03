@@ -871,6 +871,8 @@
     <string name="gallery_settings_network">नेटवर्क</string>
     <string name="gallery_settings_retries">दोबारा कोशिशें</string>
     <string name="storage_locations_wifi_only">सिर्फ़ वाई-फ़ाई</string>
+    <string name="wifi_only_toast_on">सिर्फ़ Wi-Fi पर डाउनलोड चालू</string>
+    <string name="wifi_only_toast_off">सिर्फ़ Wi-Fi पर डाउनलोड बंद</string>
     <string name="storage_locations_speed_limit">गति सीमा</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1387,6 +1389,7 @@
     <string name="share_tag_pick">चुनें</string>
     <string name="share_tag_one_tap">एक टैप</string>
     <string name="share_tag_adaptive">अनुकूल</string>
+    <string name="share_tag_limited">सीमित विश्वसनीयता</string>
     <string name="guide_share_adaptive">कोई भी लिंक: लिंक देखकर वीडियो या गैलरी चुनता है और सही शीट खोलता है</string>
     <string name="caption_copy">कॉपी करें</string>
     <string name="caption_save_text">टेक्स्ट के रूप में सेव करें</string>

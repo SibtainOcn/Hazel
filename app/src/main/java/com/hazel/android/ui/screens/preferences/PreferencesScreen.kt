@@ -125,6 +125,11 @@ fun PreferencesScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val wifiOnly by com.hazel.android.ui.components.rememberWifiOnly()
+    val statusToast = com.hazel.android.ui.screens.download.rememberStatusToastState()
+    val toggleScope = rememberCoroutineScope()
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -146,11 +151,12 @@ fun PreferencesScreen(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             },
-            // Support (the heart) and every setting found by name, from its own screen: one round
+            // Wi-Fi only downloads and every setting found by name, from its own screen: one round
             // tonal pill, the same fill and height as the GitHub button opposite.
             end = {
                 com.hazel.android.ui.components.HeaderActionsPill(
-                    onSupport = onNavigateToSponsor,
+                    wifiOnly = wifiOnly,
+                    onWifiToggle = { com.hazel.android.ui.components.toggleWifiOnly(context, toggleScope, wifiOnly, statusToast) },
                     onSearch = onNavigateToSettingsSearch,
                     searchDescription = stringResource(R.string.settings_search)
                 )
@@ -286,6 +292,13 @@ fun PreferencesScreen(
             ))
           }
         }
+    }
+    com.hazel.android.ui.screens.download.StatusToastHost(
+        statusToast,
+        Modifier
+            .align(Alignment.BottomCenter)
+            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+    )
     }
 }
 

@@ -2,6 +2,7 @@ package com.hazel.android.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -31,7 +31,8 @@ import com.hazel.android.ui.theme.sheetButtonColor
  */
 @Composable
 fun HeaderActionsPill(
-    onSupport: () -> Unit,
+    wifiOnly: Boolean,
+    onWifiToggle: () -> Unit,
     onSearch: () -> Unit,
     searchDescription: String,
     modifier: Modifier = Modifier
@@ -50,13 +51,14 @@ fun HeaderActionsPill(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onSupport),
+                .toggleable(value = wifiOnly, role = Role.Switch, onValueChange = { onWifiToggle() }),
             contentAlignment = Alignment.Center
         ) {
+            // Accent while downloads wait for Wi-Fi, faint while they use any connection.
             Icon(
-                Icons.Filled.Favorite,
-                contentDescription = stringResource(R.string.sponsor_title),
-                tint = ink,
+                painterResource(R.drawable.ic_wifi),
+                contentDescription = stringResource(R.string.storage_locations_wifi_only),
+                tint = if (wifiOnly) MaterialTheme.colorScheme.primary else ink.copy(alpha = 0.45f),
                 modifier = Modifier.size(20.dp)
             )
         }
