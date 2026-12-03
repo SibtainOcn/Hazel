@@ -46,14 +46,16 @@ English
 
 [![Android](https://img.shields.io/badge/Android-004242?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
 [![Stable](https://img.shields.io/badge/Stable-0A0A0A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SibtainOcn/Hazel/releases/latest)
-[![Nightly](https://img.shields.io/badge/Nightly-E11D48?style=for-the-badge)](https://github.com/SibtainOcn/Hazel/releases#release-nightly)
+[![F-Droid](https://img.shields.io/badge/F--Droid-0A0A0A?style=for-the-badge&logo=fdroid&logoColor=1976D2)](https://f-droid.org/packages/com.hazel.android/)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-0374ff?style=for-the-badge&logo=python&logoColor=white)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-0A0A0A?style=for-the-badge&logo=jetpackcompose&logoColor=4285F4)](https://developer.android.com/jetpack/compose)
 
 [![Stars](https://img.shields.io/github/stars/SibtainOcn/Hazel?style=flat-square&color=FFC107)](https://github.com/SibtainOcn/Hazel)
 ![API](https://img.shields.io/badge/API-24%2B-brightgreen?style=flat-square)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](https://github.com/SibtainOcn/Hazel/blob/main/LICENSE)
-[![Release](https://img.shields.io/github/v/release/SibtainOcn/Hazel?style=flat-square&label=release&color=cyan)](https://github.com/SibtainOcn/Hazel/releases/latest)
+[![Release](https://img.shields.io/github/v/release/SibtainOcn/Hazel?style=flat-square&label=stable&color=cyan)](https://github.com/SibtainOcn/Hazel/releases/latest)
+[![Nightly](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FSibtainOcn%2FHazel%2Freleases%2Fexpanded_assets%2Fnightly&search=v%28%5Cd%2B%5C.%5Cd%2B%5C.%5Cd%2B-nightly%5C.%5Cd%2B%29&replace=v%241&label=nightly&color=E11D48&style=flat-square&cacheSeconds=3600)](https://github.com/SibtainOcn/Hazel/releases/tag/nightly)
 [![Changelog](https://img.shields.io/badge/Changelog-orange?style=flat-square)](https://github.com/SibtainOcn/Hazel/blob/main/CHANGELOG.md)
 [![Downloads](https://img.shields.io/github/downloads/SibtainOcn/Hazel/total?style=flat-square)](https://github.com/SibtainOcn/Hazel/releases)
 [![Supported Sites](https://img.shields.io/badge/supported--sites-1500%2B-green?style=flat-square)](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
