@@ -1120,7 +1120,7 @@
     <string name="instant_gallery_label">Instant Galeri</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
-    <string name="share_label_auto">Hazel Otomatis</string>
+    <string name="share_label_adaptive">Hazel Adaptif</string>
     <string name="gallery_instant_settings">Setelan Galeri</string>
     <string name="shortcut_search">Cari</string>
     <string name="shortcut_converter">Konverter</string>
@@ -1361,8 +1361,8 @@
     <string name="guide_share_instant_gallery">Gambar, story, dan sorotan langsung, dengan pengaturan tersimpan</string>
     <string name="share_tag_pick">Pilih</string>
     <string name="share_tag_one_tap">Sekali ketuk</string>
-    <string name="share_tag_auto">Otomatis</string>
-    <string name="guide_share_auto">Tautan apa pun: memilih Video atau Galeri dari tautan dan membuka lembar yang tepat</string>
+    <string name="share_tag_adaptive">Adaptif</string>
+    <string name="guide_share_adaptive">Tautan apa pun: memilih Video atau Galeri dari tautan dan membuka lembar yang tepat</string>
     <string name="caption_copy">Salin</string>
     <string name="caption_save_text">Simpan sebagai teks</string>
     <string name="caption_saved">Keterangan diunduh</string>

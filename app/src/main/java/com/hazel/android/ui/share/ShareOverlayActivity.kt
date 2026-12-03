@@ -157,8 +157,8 @@ class ShareOverlayActivity : ComponentActivity() {
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
 
-    /** Shared to Hazel Auto and not yet handed to the other engine: one engine finding nothing tries the other. */
-    private var autoFallback by mutableStateOf(false)
+    /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
+    private var adaptiveFallback by mutableStateOf(false)
 
     /** A profile shared to Instant Gallery, while it asks once which sections to save. */
     private var instantProfile by mutableStateOf<com.hazel.android.gallery.GalleryProfile?>(null)
@@ -170,18 +170,18 @@ class ShareOverlayActivity : ComponentActivity() {
         else -> ShareMode.VIDEO
     }
 
-    /** The sheet for [url]: the entry's own, or for Hazel Auto the engine its link suits. */
+    /** The sheet for [url]: the entry's own, or for Hazel Adaptive the engine its link suits. */
     private fun Intent.pickMode(url: String): ShareMode {
-        val auto = !getBooleanExtra(EXTRA_GALLERY, false) &&
-            component?.className?.let(com.hazel.android.util.AppIcon::baseName) == AUTO_ALIAS
-        autoFallback = auto
-        if (!auto) return shareMode()
-        return if (AutoShare.startsWithVideo(url)) ShareMode.VIDEO else ShareMode.GALLERY
+        val adaptive = !getBooleanExtra(EXTRA_GALLERY, false) &&
+            component?.className?.let(com.hazel.android.util.AppIcon::baseName) == ADAPTIVE_ALIAS
+        adaptiveFallback = adaptive
+        if (!adaptive) return shareMode()
+        return if (AdaptiveShare.startsWithVideo(url)) ShareMode.VIDEO else ShareMode.GALLERY
     }
 
-    /** Hazel Auto's other engine, once: the link is read again there. */
+    /** Hazel Adaptive's other engine, once: the link is read again there. */
     private fun switchEngine(to: ShareMode) {
-        autoFallback = false
+        adaptiveFallback = false
         mode = to
         warmEngine()
         if (to == ShareMode.GALLERY) recordLink(sharedUrl)
@@ -307,8 +307,8 @@ class ShareOverlayActivity : ComponentActivity() {
                         val readHere = readStarted && state.url == url
                         val results = if (readHere) state.results else emptyList()
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
-                        // Hazel Auto: yt-dlp found no video, so gallery-dl reads the link instead.
-                        val toGallery = failure != null && mode == ShareMode.VIDEO && autoFallback && AutoShare.videoMissed(failure)
+                        // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
+                        val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
                         LaunchedEffect(toGallery) {
                             if (!toGallery) return@LaunchedEffect
                             downloadViewModel.clearErrorLog()
@@ -343,8 +343,8 @@ class ShareOverlayActivity : ComponentActivity() {
                                 },
                                 onTune = { openInApp("gallery_settings") },
                                 onClose = { closeOverlay() },
-                                // Hazel Auto: gallery-dl has nothing here, so yt-dlp reads the link instead.
-                                onNothing = if (autoFallback) {
+                                // Hazel Adaptive: gallery-dl has nothing here, so yt-dlp reads the link instead.
+                                onNothing = if (adaptiveFallback) {
                                     { switchEngine(ShareMode.VIDEO) }
                                 } else null
                             )
@@ -628,7 +628,7 @@ class ShareOverlayActivity : ComponentActivity() {
             )
         }
         const val INSTANT_GALLERY_ALIAS = com.hazel.android.util.AppIcon.INSTANT_GALLERY
-        const val AUTO_ALIAS = com.hazel.android.util.AppIcon.AUTO
+        const val ADAPTIVE_ALIAS = com.hazel.android.util.AppIcon.ADAPTIVE
 
         /** Set by the widget's Audio and Video buttons: Instant saves the link as that kind. */
         const val EXTRA_AUDIO_ONLY = "hazel.audio_only"

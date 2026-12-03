@@ -284,13 +284,13 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Hazel Auto: picks yt-dlp or gallery-dl from the link; off until turned on in Share Menu. -->
+        <!-- Hazel Adaptive: picks yt-dlp or gallery-dl from the link; off until turned on in Share Menu. -->
         <activity-alias
-            android:name=".AutoShareActivity"
+            android:name=".AdaptiveShareActivity"
             android:targetActivity=".ui.share.ShareOverlayActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/share_label_auto"
+            android:label="@string/share_label_adaptive"
             android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -299,11 +299,11 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".AutoShareActivityWhite"
+            android:name=".AdaptiveShareActivityWhite"
             android:targetActivity=".ui.share.ShareOverlayActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/share_label_auto"
+            android:label="@string/share_label_adaptive"
             android:icon="@mipmap/ic_launcher_white">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -312,11 +312,11 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".AutoShareActivityGlass"
+            android:name=".AdaptiveShareActivityGlass"
             android:targetActivity=".ui.share.ShareOverlayActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/share_label_auto"
+            android:label="@string/share_label_adaptive"
             android:icon="@mipmap/ic_launcher_glass">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

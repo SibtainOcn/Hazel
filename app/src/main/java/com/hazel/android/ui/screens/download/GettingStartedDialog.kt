@@ -632,7 +632,7 @@ internal fun ShareStep() {
     val posts = stringResource(R.string.preferences_tag_posts)
     val pick = stringResource(R.string.share_tag_pick)
     val oneTap = stringResource(R.string.share_tag_one_tap)
-    val auto = stringResource(R.string.share_tag_auto)
+    val adaptive = stringResource(R.string.share_tag_adaptive)
 
     @Composable
     fun entry(target: String, name: Int, tags: List<String>, icon: Painter, shape: Shape) = ShareRow(
@@ -666,7 +666,7 @@ internal fun ShareStep() {
             RowDivider()
             entry(AppIcon.INSTANT_GALLERY, R.string.instant_gallery_label, listOf(images, posts, oneTap), rememberVectorPainter(Icons.Rounded.Bolt), MaterialShapes.Cookie4Sided.toShape())
             RowDivider()
-            entry(AppIcon.AUTO, R.string.share_label_auto, listOf(videos, images, auto), rememberVectorPainter(Icons.Rounded.AutoAwesome), MaterialShapes.Clover4Leaf.toShape())
+            entry(AppIcon.ADAPTIVE, R.string.share_label_adaptive, listOf(videos, images, adaptive), rememberVectorPainter(Icons.Rounded.AutoAwesome), MaterialShapes.Clover4Leaf.toShape())
         }
     }
 }

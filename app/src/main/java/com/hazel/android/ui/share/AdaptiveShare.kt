@@ -5,12 +5,12 @@ import com.hazel.android.ui.screens.download.failureKind
 import java.net.URI
 
 /**
- * Hazel Auto: which engine reads a shared link first. Links that are a video by their own
+ * Hazel Adaptive: which engine reads a shared link first. Links that are a video by their own
  * address go to yt-dlp; everything else goes to gallery-dl, which hands a lone video on to
  * yt-dlp's sheet itself and reports at once when it has no module for the site. Whichever
  * engine finds nothing, the other one gets the link once.
  */
-internal object AutoShare {
+internal object AdaptiveShare {
 
     /** Whether yt-dlp reads [url] first. */
     fun startsWithVideo(url: String): Boolean {

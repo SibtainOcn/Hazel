@@ -79,7 +79,7 @@ internal fun GalleryShareContent(
     /** Opens Gallery settings in the app, from the profile sheet. */
     onTune: () -> Unit,
     onClose: () -> Unit,
-    /** Set for Hazel Auto: called instead of the failure dialog when gallery-dl finds nothing here. */
+    /** Set for Hazel Adaptive: called instead of the failure dialog when gallery-dl finds nothing here. */
     onNothing: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -122,7 +122,7 @@ internal fun GalleryShareContent(
         }
         (read as? GalleryRead.Failed)?.let { failed ->
             // Handed to yt-dlp instead, so it is not a failure yet.
-            if (onNothing != null && AutoShare.galleryMissed(failed.error.kind)) return@let
+            if (onNothing != null && AdaptiveShare.galleryMissed(failed.error.kind)) return@let
             recordGalleryRead(app, url, profile?.user.orEmpty(), failed.error)
         }
     }
@@ -138,7 +138,7 @@ internal fun GalleryShareContent(
     // One post of only videos goes to yt-dlp's sheet for several links; a profile lists in Download all.
     val videos = ready?.takeUnless { it.profile }?.posts?.singleOrNull()?.let(::videosOnly)
     when {
-        state is GalleryRead.Failed && onNothing != null && AutoShare.galleryMissed(state.error.kind) ->
+        state is GalleryRead.Failed && onNothing != null && AdaptiveShare.galleryMissed(state.error.kind) ->
             LaunchedEffect(state) { onNothing() }
         state is GalleryRead.Failed -> {
             val log = state.error.log.ifBlank { stringResource(state.error.kind.message) }
