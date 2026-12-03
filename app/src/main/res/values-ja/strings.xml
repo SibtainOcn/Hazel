@@ -338,6 +338,13 @@
     <string name="trimmer_field_genre">ジャンル</string>
     <string name="trimmer_field_description">説明</string>
     <string name="trimmer_field_link">リンク</string>
+    <string name="trimmer_cover">カバー</string>
+    <string name="trimmer_cover_file">ファイルから</string>
+    <string name="trimmer_cover_new">新しい画像</string>
+    <string name="trimmer_cover_none">カバーなし</string>
+    <string name="trimmer_cover_change">変更</string>
+    <string name="trimmer_cover_remove">削除</string>
+    <string name="trimmer_cover_restore">元に戻す</string>
     <string name="preferences_software_update">ソフトウェアの更新</string>
     <string name="preferences_support">Hazel を支援</string>
     <string name="preferences_documentation">ドキュメント</string>

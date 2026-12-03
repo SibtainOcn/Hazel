@@ -216,7 +216,7 @@ fun CutSheet(
                     if (duration > 0) {
                         val from = (start ?: 0.0).coerceIn(0.0, duration).toFloat()
                         val to = (end ?: duration).coerceIn(0.0, duration).toFloat()
-                        RangeWithPlayhead(
+                        TrimBar(
                             range = minOf(from, to)..maxOf(from, to),
                             duration = duration,
                             positionSeconds = controller.positionMs / 1000.0,
@@ -224,7 +224,9 @@ fun CutSheet(
                                 startText = formatTimestamp(range.start.toDouble())
                                 endText = formatTimestamp(range.endInclusive.toDouble())
                             },
-                            onSeek = { seconds -> controller.seekTo((seconds * 1000).toLong()) }
+                            onSeek = { seconds -> controller.seekTo((seconds * 1000).toLong()) },
+                            endPreviewSeconds = END_PREVIEW_SECONDS,
+                            description = stringResource(R.string.trimmer_title)
                         )
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
@@ -351,94 +353,6 @@ class CutExport(
 )
 
 /** The file's title and artist under the picture; a tap opens its details to edit. */
-/**
- * The range slider with a playhead: a line on the track where playback is, and a knob above
- * it to drag or tap, which plays from that point. It stays between the start and the end.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RangeWithPlayhead(
-    range: ClosedFloatingPointRange<Float>,
-    duration: Double,
-    positionSeconds: Double,
-    onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit,
-    onSeek: (Double) -> Unit
-) {
-    var laneLeft by remember { mutableFloatStateOf(0f) }
-    var trackLeft by remember { mutableFloatStateOf(0f) }
-    var trackWidth by remember { mutableFloatStateOf(0f) }
-    var dragging by remember { mutableStateOf<Double?>(null) }
-    val shown = (dragging ?: positionSeconds).coerceIn(range.start.toDouble(), range.endInclusive.toDouble())
-    val fraction = if (duration > 0) (shown / duration).toFloat().coerceIn(0f, 1f) else 0f
-    val line = MaterialTheme.colorScheme.onSurface
-    val density = LocalDensity.current
-
-    fun secondsAt(x: Float): Double {
-        if (trackWidth <= 0f) return range.start.toDouble()
-        val at = ((x - (trackLeft - laneLeft)) / trackWidth).coerceIn(0f, 1f) * duration
-        return at.coerceIn(range.start.toDouble(), range.endInclusive.toDouble())
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(PLAYHEAD_LANE)
-            .onGloballyPositioned { laneLeft = it.boundsInRoot().left }
-            .pointerInput(range, duration) {
-                detectTapGestures { onSeek(secondsAt(it.x)) }
-            }
-            .pointerInput(range, duration) {
-                detectHorizontalDragGestures(
-                    onDragStart = { dragging = secondsAt(it.x) },
-                    onDragEnd = { dragging?.let(onSeek); dragging = null },
-                    onDragCancel = { dragging = null }
-                ) { change, _ ->
-                    change.consume()
-                    dragging = secondsAt(change.position.x).also(onSeek)
-                }
-            }
-    ) {
-        val knobX = with(density) { (trackLeft - laneLeft + fraction * trackWidth).toDp() } - PLAYHEAD_KNOB / 2
-        Box(
-            modifier = Modifier
-                .padding(start = knobX.coerceAtLeast(0.dp))
-                .align(Alignment.BottomStart)
-                .size(width = PLAYHEAD_KNOB, height = PLAYHEAD_KNOB + 4.dp)
-                .clip(RoundedCornerShape(percent = 50))
-                .background(line)
-        )
-    }
-    val sliderState = remember(duration) {
-        RangeSliderState(range.start, range.endInclusive, 0, 0f..duration.toFloat())
-    }
-    SideEffect {
-        if (sliderState.startValue != range.start) sliderState.startValue = range.start
-        if (sliderState.endValue != range.endInclusive) sliderState.endValue = range.endInclusive
-    }
-    RangeSlider(
-        state = sliderState,
-        onValueChange = onRangeChange,
-        track = { state: RangeSliderState ->
-            SliderDefaults.Track(
-                rangeSliderState = state,
-                modifier = Modifier
-                    .onGloballyPositioned {
-                        val bounds = it.boundsInRoot()
-                        trackLeft = bounds.left
-                        trackWidth = bounds.width
-                    }
-                    .drawWithContent {
-                        drawContent()
-                        val x = fraction * size.width
-                        drawLine(line, Offset(x, -size.height), Offset(x, size.height * 2), strokeWidth = 2.dp.toPx())
-                    }
-            )
-        }
-    )
-}
-
-private val PLAYHEAD_LANE = 18.dp
-private val PLAYHEAD_KNOB = 12.dp
 
 @Composable
 private fun ExportDetails(export: CutExport) {
@@ -517,10 +431,11 @@ private fun CutPreview(controller: PlaybackController, thumbnail: String?) {
     ) {
         val ready = controller.phase == PlaybackController.Phase.READY
         if (thumbnail != null && (!ready || !controller.hasVideo)) {
+            // A video's frame fills the box; an audio cover, often square, is shown whole.
             AsyncImage(
                 model = thumbnail,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = if (ready && !controller.hasVideo) ContentScale.Fit else ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         }

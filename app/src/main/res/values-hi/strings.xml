@@ -343,6 +343,13 @@
     <string name="trimmer_field_genre">शैली</string>
     <string name="trimmer_field_description">विवरण पाठ</string>
     <string name="trimmer_field_link">लिंक</string>
+    <string name="trimmer_cover">कवर</string>
+    <string name="trimmer_cover_file">फ़ाइल से</string>
+    <string name="trimmer_cover_new">नई तस्वीर</string>
+    <string name="trimmer_cover_none">कोई कवर नहीं</string>
+    <string name="trimmer_cover_change">बदलें</string>
+    <string name="trimmer_cover_remove">हटाएँ</string>
+    <string name="trimmer_cover_restore">वापस लाएँ</string>
     <string name="preferences_software_update">सॉफ़्टवेयर अपडेट</string>
     <string name="preferences_support">Hazel का साथ दें</string>
     <string name="preferences_documentation">दस्तावेज़</string>

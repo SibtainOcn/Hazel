@@ -1,6 +1,7 @@
 package com.hazel.android.trimmer
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -37,6 +38,8 @@ object FileTrimmer {
         val details: Details get() = Details.of(tags, vorbis)
         /** The details this container can keep; empty for one that holds no tags. */
         val fields: Set<Field> get() = fieldsFor(extension)
+        /** How an audio file takes a cover; NONE for a video or a container without one. */
+        internal val coverKind: CoverArt.Kind get() = if (hasVideo) CoverArt.Kind.NONE else CoverArt.kind(extension)
     }
 
     enum class Field { TITLE, ARTIST, ALBUM, DATE, GENRE, DESCRIPTION, LINK }
@@ -163,6 +166,8 @@ object FileTrimmer {
         start: Double,
         end: Double,
         edited: Details,
+        cover: CoverChoice = CoverChoice.Keep,
+        artwork: File? = null,
         onProgress: (Float) -> Unit
     ): Result = withContext(Dispatchers.IO) {
         stopped = false
@@ -178,9 +183,24 @@ object FileTrimmer {
             val base = edited.title.trim().takeIf { it.isNotBlank() && it != prepared.details.title } ?: prepared.name
             val output = File(out, outputName(base, prepared.extension))
             val cutFile = File(prepared.work, "cut.${prepared.extension}")
-            val covered = LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+            val kind = prepared.coverKind
+            val picture = File(prepared.work, "cover.jpg").takeIf {
+                when {
+                    cover is CoverChoice.Replace -> CoverArt.importPicture(context, cover.uri, it, kind)
+                    cover == CoverChoice.Keep && kind == CoverArt.Kind.BLOCK -> artwork != null && CoverArt.importPicture(artwork, it, kind)
+                    else -> false
+                }
+            }
+            val covered = when {
+                cover == CoverChoice.Keep && kind != CoverArt.Kind.BLOCK ->
+                    LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+                picture != null && kind == CoverArt.Kind.STREAM ->
+                    CoverArt.attachCommand(ffmpeg.absolutePath, cutFile.absolutePath, picture.absolutePath, output.absolutePath)
+                else -> null
+            }
             val first = if (covered != null) cutFile else output
-            val metadata = metadataArgs(prepared.tags, edited, prepared.extension)
+            val block = picture?.takeIf { kind == CoverArt.Kind.BLOCK }?.let(CoverArt::pictureBlock)
+            val metadata = metadataArgs(prepared.tags, edited, prepared.extension) + (block?.let(CoverArt::blockArgs) ?: emptyList())
             val keyframe = LocalTrim.videoIndex(prepared.streams)
                 ?.let { LocalTrim.keyframeBefore(ffmpeg, env, prepared.input, it, start) }
             val cut = LocalTrim.planCut(start, keyframe, prepared.extension)
@@ -363,6 +383,35 @@ object FileTrimmer {
         } catch (_: SecurityException) {
             false
         }
+
+    /**
+     * The audio file's own cover as a picture in its working folder, for the editor to show; null
+     * for a video or a file without one. Android's reader finds most covers; one it cannot read
+     * (an Ogg or Opus picture block) is taken from the cover stream ffmpeg listed.
+     */
+    suspend fun artwork(context: Context, prepared: Prepared): File? = withContext(Dispatchers.IO) {
+        if (prepared.hasVideo) return@withContext null
+        val out = File(prepared.work, "artwork")
+        val bytes = runCatching {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(prepared.input.absolutePath)
+                retriever.embeddedPicture
+            } finally {
+                runCatching { retriever.release() }
+            }
+        }.getOrNull()
+        if (bytes != null && bytes.isNotEmpty()) return@withContext runCatching { out.writeBytes(bytes); out }.getOrNull()
+        val cover = prepared.streams.firstOrNull { it.cover } ?: return@withContext null
+        val env = context.applicationInfo.nativeLibraryDir
+        val ffmpeg = File(env, "libffmpeg.so")
+        val picture = File(prepared.work, "artwork.jpg")
+        val command = listOf(
+            ffmpeg.absolutePath, "-hide_banner", "-y", "-i", prepared.input.absolutePath,
+            "-map", "0:${cover.index}", "-frames:v", "1", picture.absolutePath
+        )
+        picture.takeIf { run(command, env) {} == null && it.length() > 0 }
+    }
 
     /** Runs ffmpeg to the end; null on success, else its last lines without paths. */
     private fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {

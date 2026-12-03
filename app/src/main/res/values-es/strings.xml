@@ -348,6 +348,13 @@
     <string name="trimmer_field_genre">Género</string>
     <string name="trimmer_field_description">Descripción</string>
     <string name="trimmer_field_link">Enlace</string>
+    <string name="trimmer_cover">Portada</string>
+    <string name="trimmer_cover_file">Del archivo</string>
+    <string name="trimmer_cover_new">Imagen nueva</string>
+    <string name="trimmer_cover_none">Sin portada</string>
+    <string name="trimmer_cover_change">Cambiar</string>
+    <string name="trimmer_cover_remove">Quitar</string>
+    <string name="trimmer_cover_restore">Restaurar</string>
     <string name="preferences_software_update">Actualización de software</string>
     <string name="preferences_support">Apoyar a Hazel</string>
     <string name="preferences_documentation">Documentación</string>

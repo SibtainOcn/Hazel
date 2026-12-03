@@ -338,6 +338,13 @@
     <string name="trimmer_field_genre">流派</string>
     <string name="trimmer_field_description">描述</string>
     <string name="trimmer_field_link">链接</string>
+    <string name="trimmer_cover">封面</string>
+    <string name="trimmer_cover_file">来自文件</string>
+    <string name="trimmer_cover_new">新图片</string>
+    <string name="trimmer_cover_none">无封面</string>
+    <string name="trimmer_cover_change">更换</string>
+    <string name="trimmer_cover_remove">移除</string>
+    <string name="trimmer_cover_restore">恢复</string>
     <string name="preferences_software_update">软件更新</string>
     <string name="preferences_support">支持 Hazel</string>
     <string name="preferences_documentation">文档</string>

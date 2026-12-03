@@ -348,6 +348,13 @@
     <string name="trimmer_field_genre">Genre</string>
     <string name="trimmer_field_description">Description</string>
     <string name="trimmer_field_link">Lien</string>
+    <string name="trimmer_cover">Pochette</string>
+    <string name="trimmer_cover_file">Celle du fichier</string>
+    <string name="trimmer_cover_new">Nouvelle image</string>
+    <string name="trimmer_cover_none">Aucune pochette</string>
+    <string name="trimmer_cover_change">Changer</string>
+    <string name="trimmer_cover_remove">Retirer</string>
+    <string name="trimmer_cover_restore">Rétablir</string>
     <string name="preferences_software_update">Mise à jour logicielle</string>
     <string name="preferences_support">Soutenir Hazel</string>
     <string name="preferences_documentation">Documentation</string>
