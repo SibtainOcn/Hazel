@@ -81,6 +81,7 @@ import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
 import com.hazel.android.ui.screens.preferences.PreferencesChevron
 import com.hazel.android.ui.screens.preferences.SettingsScreen
 import com.hazel.android.ui.screens.preferences.ToolLaunch
+import com.hazel.android.ui.screens.preferences.ToolsSaveHint
 import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
 import com.hazel.android.ui.screens.preferences.rememberSaveDirLabel
@@ -127,7 +128,7 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         }
     }
 
-    val savedTo by rememberSaveDirLabel(audio = true)
+    val savedTo by rememberSaveDirLabel(audio = true, folder = FileTrimmer.CONVERTED)
 
     val prepared = state.prepared
     val busy = state.progress != null
@@ -200,6 +201,7 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                 )
             }
         ))
+        ToolsSaveHint()
         Spacer(modifier = Modifier.height(16.dp))
         val progress = state.progress
         if (progress != null) {

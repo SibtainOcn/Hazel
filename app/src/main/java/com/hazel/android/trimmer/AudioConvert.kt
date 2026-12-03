@@ -236,7 +236,7 @@ object AudioConvert {
             }
             onProgress(1f)
             val size = output.length()
-            FileTrimmer.publish(context, out, isVideo = false)?.let { (path, saved) ->
+            FileTrimmer.publish(context, out, isVideo = false, folder = FileTrimmer.CONVERTED)?.let { (path, saved) ->
                 Result.Saved(FileTrimmer.savedName(context, saved) ?: output.name, path, saved, size)
             } ?: Result.Failed("save")
         } finally {

@@ -331,6 +331,7 @@
     <string name="trimmer_pick_summary">फ़ोन से वीडियो या ऑडियो</string>
     <string name="trimmer_saved_video">वीडियो यहाँ सेव होंगे</string>
     <string name="trimmer_saved_audio">ऑडियो यहाँ सेव होगा</string>
+    <string name="tools_saved_hint">आपके डाउनलोड फ़ोल्डर के अंदर। डाउनलोड सेटिंग में इसे बदलने से नए डाउनलोड भी वहीं जाएँगे।</string>
     <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है %1$d%%</string>
     <string name="trimmer_export">एक्सपोर्ट</string>
     <string name="trimmer_exporting">एक्सपोर्ट %1$d%%</string>

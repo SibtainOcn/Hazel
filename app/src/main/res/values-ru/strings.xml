@@ -341,6 +341,7 @@
     <string name="trimmer_pick_summary">Видео или аудио с телефона</string>
     <string name="trimmer_saved_video">Видео сохраняются в</string>
     <string name="trimmer_saved_audio">Аудио сохраняется в</string>
+    <string name="tools_saved_hint">Внутри ваших папок загрузок. Если сменить папку в настройках «Загрузки», новые загрузки тоже будут сохраняться туда.</string>
     <string name="trimmer_reading">Чтение файла %1$d%%</string>
     <string name="trimmer_export">Экспорт</string>
     <string name="trimmer_exporting">Экспорт %1$d%%</string>

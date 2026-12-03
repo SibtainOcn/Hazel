@@ -331,6 +331,7 @@
     <string name="trimmer_pick_summary">Video oder Audio vom Gerät</string>
     <string name="trimmer_saved_video">Videos gespeichert in</string>
     <string name="trimmer_saved_audio">Audio gespeichert in</string>
+    <string name="tools_saved_hint">In deinen Download-Ordnern. Wenn du einen in den Downloads-Einstellungen änderst, landen auch neue Downloads dort.</string>
     <string name="trimmer_reading">Datei wird gelesen %1$d%%</string>
     <string name="trimmer_export">Exportieren</string>
     <string name="trimmer_exporting">Export %1$d%%</string>

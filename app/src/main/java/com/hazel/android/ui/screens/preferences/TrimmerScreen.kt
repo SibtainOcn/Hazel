@@ -29,6 +29,7 @@ import com.hazel.android.util.PickFile
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.trimmer.CoverArt
+import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.trimmer.TrimmerViewModel
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.player.OfflinePlayback
@@ -79,8 +80,8 @@ fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         onBack = onBack
     ) {
         val reading = state.reading
-        val videoDir by rememberSaveDirLabel(audio = false)
-        val audioDir by rememberSaveDirLabel(audio = true)
+        val videoDir by rememberSaveDirLabel(audio = false, folder = FileTrimmer.TRIMMED)
+        val audioDir by rememberSaveDirLabel(audio = true, folder = FileTrimmer.TRIMMED)
         ConnectedRows(listOf(
             {
                 ActionSettingRow(
@@ -95,6 +96,7 @@ fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
             { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.trimmer_saved_video), videoDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.MusicNote, stringResource(R.string.trimmer_saved_audio), audioDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) }
         ))
+        ToolsSaveHint()
     }
 
     val prepared = state.prepared

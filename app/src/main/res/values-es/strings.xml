@@ -336,6 +336,7 @@
     <string name="trimmer_pick_summary">Vídeo o audio del teléfono</string>
     <string name="trimmer_saved_video">Videos guardados en</string>
     <string name="trimmer_saved_audio">Audio guardado en</string>
+    <string name="tools_saved_hint">Dentro de tus carpetas de descargas. Si cambias una en los ajustes de Descargas, las nuevas descargas también irán allí.</string>
     <string name="trimmer_reading">Leyendo el archivo %1$d%%</string>
     <string name="trimmer_export">Exportar</string>
     <string name="trimmer_exporting">Exportando %1$d%%</string>

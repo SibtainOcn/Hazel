@@ -326,6 +326,7 @@
     <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
     <string name="trimmer_saved_video">Video disimpan ke</string>
     <string name="trimmer_saved_audio">Audio disimpan ke</string>
+    <string name="tools_saved_hint">Di dalam folder unduhan Anda. Mengubahnya di pengaturan Unduhan juga mengubah tempat unduhan baru.</string>
     <string name="trimmer_reading">Membaca file %1$d%%</string>
     <string name="trimmer_export">Ekspor</string>
     <string name="trimmer_exporting">Mengekspor %1$d%%</string>
