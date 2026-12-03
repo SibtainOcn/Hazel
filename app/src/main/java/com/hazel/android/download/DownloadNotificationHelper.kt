@@ -356,10 +356,9 @@ object DownloadNotificationHelper {
         context.getSystemService(NotificationManager::class.java).cancel(COMPLETE_NOTIFICATION_ID)
     }
 
+    /** Only the running download's notification: a paused one belongs to its own item and goes when that item resumes or is removed. */
     fun cancelProgress(context: Context) {
-        val mgr = context.getSystemService(NotificationManager::class.java)
-        mgr.cancel(PROGRESS_NOTIFICATION_ID)
-        mgr.cancel(PAUSED_NOTIFICATION_ID)
+        context.getSystemService(NotificationManager::class.java).cancel(PROGRESS_NOTIFICATION_ID)
     }
 
     /**
@@ -472,6 +471,7 @@ object DownloadNotificationHelper {
     /** Show cancellation — silent, auto-dismiss after 4s */
     fun showCancelled(context: Context) {
         cancelProgress(context)
+        cancelPaused(context)
         if (!NotificationSwitches.on(NotificationSwitches.Kind.STOPPED)) return
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
