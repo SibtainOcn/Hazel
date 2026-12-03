@@ -275,6 +275,8 @@
     <string name="converter_format_sheet_title">Convertir en</string>
     <string name="converter_progress">Conversion %1$d%%</string>
     <string name="converter_failed_body">Le fichier n\'a pas pu être converti. Essayez un autre format.</string>
+    <string name="converter_not_video_title">Ce n\'est pas une vidéo</string>
+    <string name="converter_not_video_body">Choisissez un fichier vidéo. Cet outil extrait l\'audio des vidéos.</string>
     <string name="converter_cover_video">Tirée de la vidéo</string>
     <string name="converter_format_original">Audio d\'origine</string>
     <string name="converter_format_original_summary">Garde l\'audio tel quel, dans un fichier adapté.</string>
@@ -331,12 +333,11 @@
     <string name="preferences_converter">Convertir une vidéo en audio</string>
     <string name="trimmer_title">Découpe</string>
     <string name="trimmer_row_title">Découpe - Vidéo / Audio</string>
-    <string name="trimmer_description">Choisissez une vidéo ou un audio sur le téléphone, gardez la partie voulue et exportez-la. Le résultat est enregistré avec vos téléchargements et listé dans Tous les téléchargements.</string>
+    <string name="trimmer_description">Gardez la partie voulue d\'une vidéo ou d\'un audio. Les fichiers enregistrés figurent dans Tous les téléchargements.</string>
     <string name="trimmer_pick">Choisir un fichier</string>
     <string name="trimmer_pick_summary">Vidéo ou audio du téléphone</string>
     <string name="trimmer_saved_video">Vidéos enregistrées dans</string>
     <string name="trimmer_saved_audio">Audio enregistré dans</string>
-    <string name="tools_saved_hint">Dans vos dossiers de téléchargement. En changer un dans les réglages Téléchargements change aussi l\'emplacement des nouveaux téléchargements.</string>
     <string name="trimmer_reading">Lecture du fichier %1$d%%</string>
     <string name="trimmer_export">Exporter</string>
     <string name="trimmer_exporting">Export %1$d%%</string>

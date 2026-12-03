@@ -282,6 +282,8 @@
     <string name="converter_format_sheet_title">Convert to</string>
     <string name="converter_progress">Converting %1$d%%</string>
     <string name="converter_failed_body">The file could not be converted. Try another format.</string>
+    <string name="converter_not_video_title">Not a video</string>
+    <string name="converter_not_video_body">Choose a video file. This tool takes the audio out of videos.</string>
     <string name="converter_cover_video">From the video</string>
     <string name="converter_format_original">Original audio</string>
     <string name="converter_format_original_summary">Keeps the audio exactly as it is, in a matching file.</string>
@@ -338,12 +340,11 @@
     <string name="preferences_converter">Convert video to audio</string>
     <string name="trimmer_title">Trimmer</string>
     <string name="trimmer_row_title">Trimmer - Video / Audio</string>
-    <string name="trimmer_description">Pick a video or audio file on the phone, keep the part you want and export it. The result is saved with your downloads and listed in All Downloads.</string>
+    <string name="trimmer_description">Keep the part you want from a video or audio file. Saved files are listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>
     <string name="trimmer_pick_summary">Video or audio from the phone</string>
     <string name="trimmer_saved_video">Videos saved to</string>
     <string name="trimmer_saved_audio">Audio saved to</string>
-    <string name="tools_saved_hint">Inside your download folders. Changing one in Downloads settings also changes where new downloads go.</string>
     <string name="trimmer_reading">Reading the file %1$d%%</string>
     <string name="trimmer_export">Export</string>
     <string name="trimmer_exporting">Exporting %1$d%%</string>

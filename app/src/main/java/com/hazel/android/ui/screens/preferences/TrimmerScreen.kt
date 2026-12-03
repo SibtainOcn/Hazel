@@ -18,7 +18,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,7 +28,7 @@ import com.hazel.android.util.PickFile
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.trimmer.CoverArt
-import com.hazel.android.trimmer.FileTrimmer
+import com.hazel.android.data.ToolDir
 import com.hazel.android.trimmer.TrimmerViewModel
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.player.OfflinePlayback
@@ -44,13 +43,12 @@ object ToolLaunch {
     @Volatile var convert: Uri? = null
 }
 
-/** Trims any video or audio file on the phone; the picker opens as the screen does. */
+/** Trims any video or audio file on the phone; the picker opens when Pick a file is tapped. */
 @Composable
-fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
+fun TrimmerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val vm: TrimmerViewModel = viewModel()
     val state by vm.state.collectAsState()
-    var asked by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(PickFile()) { uri ->
@@ -62,16 +60,7 @@ fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
     LaunchedEffect(Unit) {
         val handed = ToolLaunch.trim
         ToolLaunch.trim = null
-        when {
-            handed != null -> {
-                asked = true
-                vm.pick(context, handed)
-            }
-            !asked -> {
-                asked = true
-                pick()
-            }
-        }
+        if (handed != null) vm.pick(context, handed)
     }
 
     SettingsScreen(
@@ -80,8 +69,6 @@ fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         onBack = onBack
     ) {
         val reading = state.reading
-        val videoDir by rememberSaveDirLabel(audio = false, folder = FileTrimmer.TRIMMED)
-        val audioDir by rememberSaveDirLabel(audio = true, folder = FileTrimmer.TRIMMED)
         ConnectedRows(listOf(
             {
                 ActionSettingRow(
@@ -93,10 +80,9 @@ fun TrimmerScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                     trailing = { PreferencesChevron() }
                 )
             },
-            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.trimmer_saved_video), videoDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) },
-            { ValueSettingRow(Icons.Filled.MusicNote, stringResource(R.string.trimmer_saved_audio), audioDir, onClick = onOpenStorage, trailing = { PreferencesChevron() }) }
+            { ToolFolderRow(ToolDir.TRIMMER_VIDEO, stringResource(R.string.trimmer_saved_video), Icons.Filled.Movie) },
+            { ToolFolderRow(ToolDir.TRIMMER_AUDIO, stringResource(R.string.trimmer_saved_audio), Icons.Filled.MusicNote) }
         ))
-        ToolsSaveHint()
     }
 
     val prepared = state.prepared

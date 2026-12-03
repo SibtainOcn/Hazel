@@ -830,6 +830,22 @@ object SettingsRepository {
         }
     }
 
+    private fun toolUriKey(tool: ToolDir) = stringPreferencesKey("tool_tree_uri_" + tool.name.lowercase(Locale.ROOT))
+
+    private fun toolLabelKey(tool: ToolDir) = stringPreferencesKey("tool_tree_label_" + tool.name.lowercase(Locale.ROOT))
+
+    fun getToolDir(context: Context, tool: ToolDir): Flow<SaveDir> = context.dataStore.data.map { prefs ->
+        SaveDir(prefs[toolUriKey(tool)].orEmpty(), prefs[toolLabelKey(tool)].orEmpty())
+    }
+
+    suspend fun setToolDir(context: Context, tool: ToolDir, uri: String, label: String) {
+        context.dataStore.edit { prefs ->
+            prefs[toolUriKey(tool)] = uri
+            prefs[toolLabelKey(tool)] = label
+            if (uri.isNotBlank()) prefs[RECENT_FOLDERS_KEY] = RecentFolders.encode(RecentFolders.decode(prefs[RECENT_FOLDERS_KEY]).with(uri, label))
+        }
+    }
+
     /** Back to the built-in folder for that kind. */
     suspend fun resetSaveDir(context: Context, isVideo: Boolean) = setSaveDir(context, isVideo, "", "")
 

@@ -270,6 +270,8 @@
     <string name="converter_format_sheet_title">इसमें बदलें</string>
     <string name="converter_progress">बदला जा रहा है %1$d%%</string>
     <string name="converter_failed_body">फ़ाइल नहीं बदली जा सकी। कोई दूसरा फ़ॉर्मैट आज़माएँ।</string>
+    <string name="converter_not_video_title">यह वीडियो नहीं है</string>
+    <string name="converter_not_video_body">कोई वीडियो फ़ाइल चुनें। यह टूल वीडियो से ऑडियो निकालता है।</string>
     <string name="converter_cover_video">वीडियो से</string>
     <string name="converter_format_original">मूल ऑडियो</string>
     <string name="converter_format_original_summary">ऑडियो को बिल्कुल वैसा ही रखता है, सही फ़ाइल में।</string>
@@ -326,12 +328,11 @@
     <string name="preferences_converter">वीडियो को ऑडियो में बदलें</string>
     <string name="trimmer_title">ट्रिमर</string>
     <string name="trimmer_row_title">ट्रिमर - वीडियो / ऑडियो</string>
-    <string name="trimmer_description">फ़ोन पर कोई वीडियो या ऑडियो फ़ाइल चुनें, जो हिस्सा चाहिए वह रखें और एक्सपोर्ट करें। नतीजा आपके डाउनलोड के साथ सेव होता है और सभी डाउनलोड में दिखता है।</string>
+    <string name="trimmer_description">वीडियो या ऑडियो फ़ाइल का मनचाहा हिस्सा रखें। सहेजी गई फ़ाइलें सभी डाउनलोड में दिखती हैं।</string>
     <string name="trimmer_pick">फ़ाइल चुनें</string>
     <string name="trimmer_pick_summary">फ़ोन से वीडियो या ऑडियो</string>
     <string name="trimmer_saved_video">वीडियो यहाँ सेव होंगे</string>
     <string name="trimmer_saved_audio">ऑडियो यहाँ सेव होगा</string>
-    <string name="tools_saved_hint">आपके डाउनलोड फ़ोल्डर के अंदर। डाउनलोड सेटिंग में इसे बदलने से नए डाउनलोड भी वहीं जाएँगे।</string>
     <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है %1$d%%</string>
     <string name="trimmer_export">एक्सपोर्ट</string>
     <string name="trimmer_exporting">एक्सपोर्ट %1$d%%</string>

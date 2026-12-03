@@ -265,6 +265,8 @@
     <string name="converter_format_sheet_title">转换为</string>
     <string name="converter_progress">正在转换 %1$d%%</string>
     <string name="converter_failed_body">无法转换此文件。请换一种格式。</string>
+    <string name="converter_not_video_title">不是视频</string>
+    <string name="converter_not_video_body">请选择视频文件。此工具用于从视频中提取音频。</string>
     <string name="converter_cover_video">来自视频</string>
     <string name="converter_format_original">原始音频</string>
     <string name="converter_format_original_summary">原样保留音频，存入匹配的文件。</string>
@@ -321,12 +323,11 @@
     <string name="preferences_converter">把视频转成音频</string>
     <string name="trimmer_title">剪辑</string>
     <string name="trimmer_row_title">剪辑 - 视频 / 音频</string>
-    <string name="trimmer_description">在手机上选择视频或音频文件，保留需要的部分并导出。结果会和下载保存在一起，并显示在全部下载中。</string>
+    <string name="trimmer_description">保留视频或音频中需要的部分。保存的文件会列在所有下载中。</string>
     <string name="trimmer_pick">选择文件</string>
     <string name="trimmer_pick_summary">手机上的视频或音频</string>
     <string name="trimmer_saved_video">视频保存位置</string>
     <string name="trimmer_saved_audio">音频保存位置</string>
-    <string name="tools_saved_hint">位于你的下载文件夹内。在下载设置中更改后，新的下载也会保存到那里。</string>
     <string name="trimmer_reading">正在读取文件 %1$d%%</string>
     <string name="trimmer_export">导出</string>
     <string name="trimmer_exporting">正在导出 %1$d%%</string>

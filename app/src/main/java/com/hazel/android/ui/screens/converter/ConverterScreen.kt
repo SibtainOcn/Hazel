@@ -31,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TaskAlt
@@ -50,7 +49,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +63,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
+import com.hazel.android.data.ToolDir
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
@@ -81,23 +80,21 @@ import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
 import com.hazel.android.ui.screens.preferences.PreferencesChevron
 import com.hazel.android.ui.screens.preferences.SettingsScreen
 import com.hazel.android.ui.screens.preferences.ToolLaunch
-import com.hazel.android.ui.screens.preferences.ToolsSaveHint
+import com.hazel.android.ui.screens.preferences.ToolFolderRow
 import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
-import com.hazel.android.ui.screens.preferences.rememberSaveDirLabel
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFile
 import com.hazel.android.util.StoragePaths
 
-private val PICK_TYPES = arrayOf("video/*", "audio/*")
+private val PICK_TYPES = arrayOf("video/*")
 
-/** Turns a video or audio file on the phone into an audio file; the picker opens as the screen does. */
+/** Takes the audio out of a video file on the phone; the picker opens when a file is to be chosen. */
 @Composable
-fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
+fun ConverterScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val vm: ConverterViewModel = viewModel()
     val state by vm.state.collectAsState()
-    var asked by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
 
@@ -116,19 +113,8 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
     LaunchedEffect(Unit) {
         val handed = ToolLaunch.convert
         ToolLaunch.convert = null
-        when {
-            handed != null -> {
-                asked = true
-                vm.pick(context, handed)
-            }
-            !asked -> {
-                asked = true
-                pick()
-            }
-        }
+        if (handed != null) vm.pick(context, handed)
     }
-
-    val savedTo by rememberSaveDirLabel(audio = true, folder = FileTrimmer.CONVERTED)
 
     val prepared = state.prepared
     val busy = state.progress != null
@@ -190,18 +176,8 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                     trailing = { PreferencesChevron() }
                 )
             },
-            {
-                ValueSettingRow(
-                    Icons.Filled.FolderOpen,
-                    stringResource(R.string.converter_label_saved_to),
-                    savedTo,
-                    onClick = { if (!busy) onOpenStorage() },
-                    enabled = !busy,
-                    trailing = { PreferencesChevron() }
-                )
-            }
+            { ToolFolderRow(ToolDir.CONVERTER, stringResource(R.string.converter_label_saved_to), enabled = !busy) }
         ))
-        ToolsSaveHint()
         Spacer(modifier = Modifier.height(16.dp))
         val progress = state.progress
         if (progress != null) {
@@ -264,17 +240,27 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         )
     }
 
-    if (state.failed || state.unreadable) {
+    if (state.failed || state.unreadable || state.notVideo) {
         AlertDialog(
             onDismissRequest = vm::dismissMessages,
             icon = { Icon(Icons.Filled.ErrorOutline, null) },
             title = {
                 Text(
-                    stringResource(if (state.unreadable) R.string.trimmer_unreadable_title else R.string.converter_error_title),
+                    stringResource(when {
+                        state.notVideo -> R.string.converter_not_video_title
+                        state.unreadable -> R.string.trimmer_unreadable_title
+                        else -> R.string.converter_error_title
+                    }),
                     fontWeight = FontWeight.Bold
                 )
             },
-            text = { Text(stringResource(if (state.unreadable) R.string.trimmer_unreadable_body else R.string.converter_failed_body)) },
+            text = {
+                Text(stringResource(when {
+                    state.notVideo -> R.string.converter_not_video_body
+                    state.unreadable -> R.string.trimmer_unreadable_body
+                    else -> R.string.converter_failed_body
+                }))
+            },
             confirmButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.save_location_close)) } }
         )
     }

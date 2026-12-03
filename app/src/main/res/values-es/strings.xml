@@ -275,6 +275,8 @@
     <string name="converter_format_sheet_title">Convertir a</string>
     <string name="converter_progress">Convirtiendo %1$d%%</string>
     <string name="converter_failed_body">No se pudo convertir el archivo. Prueba otro formato.</string>
+    <string name="converter_not_video_title">No es un video</string>
+    <string name="converter_not_video_body">Elige un archivo de video. Esta herramienta extrae el audio de los videos.</string>
     <string name="converter_cover_video">Del video</string>
     <string name="converter_format_original">Audio original</string>
     <string name="converter_format_original_summary">Mantiene el audio tal cual, en un archivo adecuado.</string>
@@ -331,12 +333,11 @@
     <string name="preferences_converter">Convertir vídeo a audio</string>
     <string name="trimmer_title">Recortar</string>
     <string name="trimmer_row_title">Recortar - Vídeo / Audio</string>
-    <string name="trimmer_description">Elige un vídeo o audio del teléfono, conserva la parte que quieras y expórtala. El resultado se guarda con tus descargas y aparece en Todas las descargas.</string>
+    <string name="trimmer_description">Conserva la parte que quieras de un video o audio. Los archivos guardados aparecen en Todas las descargas.</string>
     <string name="trimmer_pick">Elegir archivo</string>
     <string name="trimmer_pick_summary">Vídeo o audio del teléfono</string>
     <string name="trimmer_saved_video">Videos guardados en</string>
     <string name="trimmer_saved_audio">Audio guardado en</string>
-    <string name="tools_saved_hint">Dentro de tus carpetas de descargas. Si cambias una en los ajustes de Descargas, las nuevas descargas también irán allí.</string>
     <string name="trimmer_reading">Leyendo el archivo %1$d%%</string>
     <string name="trimmer_export">Exportar</string>
     <string name="trimmer_exporting">Exportando %1$d%%</string>
