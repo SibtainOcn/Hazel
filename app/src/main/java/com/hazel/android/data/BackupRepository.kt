@@ -268,18 +268,16 @@ object BackupRepository {
 
     /**
      * Run once per launch. Backs up when the app was updated since the last launch, however
-     * the update arrived, or when the schedule is due. On the first launch of an install with
-     * nothing in it, marks that a restore should be offered.
+     * the update arrived, or when the schedule is due.
      */
     suspend fun onLaunch(context: Context) = runCatching {
         val prefs = context.dataStore.data.first()
         val last = prefs[LAST_VERSION_KEY]
         val current = BuildConfig.VERSION_NAME
         if (last != current) context.dataStore.edit { it[LAST_VERSION_KEY] = current }
-        if (last == null) {
-            if (looksFresh(prefs)) context.dataStore.edit { it[OFFER_RESTORE_KEY] = true }
-            return@runCatching
-        }
+        // Left by older versions, which offered a restore on a fresh install.
+        if (OFFER_RESTORE_KEY in prefs) context.dataStore.edit { it.remove(OFFER_RESTORE_KEY) }
+        if (last == null) return@runCatching
         val updated = last != current && prefs[AUTO_KEY] != false
         if (updated || isDue(prefs, System.currentTimeMillis())) autoBackup(context)
     }
@@ -288,21 +286,6 @@ object BackupRepository {
         val days = BackupSchedule.byId(prefs[SCHEDULE_KEY]).days
         if (days == 0L) return false
         return now - (prefs[LAST_AUTO_AT_KEY] ?: 0L) >= TimeUnit.DAYS.toMillis(days)
-    }
-
-    /** No downloads and next to no choices made: a new or reinstalled app. */
-    internal fun looksFresh(prefs: Preferences): Boolean {
-        val names = prefs.asMap().keys.map { it.name }.filterNot(::isDeviceOnly)
-        return "download_history" !in names && names.size < FRESH_KEY_LIMIT
-    }
-
-    private const val FRESH_KEY_LIMIT = 3
-
-    fun offerRestore(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { it[OFFER_RESTORE_KEY] == true }
-
-    suspend fun dismissRestoreOffer(context: Context) {
-        context.dataStore.edit { it.remove(OFFER_RESTORE_KEY) }
     }
 
     internal fun export(prefs: Preferences, categories: Set<BackupCategory>, language: String? = null): JSONObject {
@@ -489,7 +472,6 @@ object BackupRepository {
         withContext(Dispatchers.IO) {
             context.dataStore.edit { prefs ->
                 apply(prefs, contents, categories)
-                prefs.remove(OFFER_RESTORE_KEY)
             }
         }
         if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
