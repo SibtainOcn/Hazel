@@ -1,0 +1,8 @@
+* Offline converter and media tools: trim any video or audio, or turn videos into audio
+* Core runtimes updated: latest Python, ffmpeg and QuickJS
+* Faster fetching on GitHub 64-bit builds; F-Droid and 32-bit use a lighter runtime
+* New setting, Share Menu: turn each Hazel share entry on or off
+* Hazel Adaptive: one share entry for videos and galleries (unstable)
+* Cleaner settings in clear categories
+* Default media player in App settings
+* Bug fixes, new app shortcuts and polish

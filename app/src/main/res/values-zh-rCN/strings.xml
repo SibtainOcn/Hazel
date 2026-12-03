@@ -215,7 +215,8 @@
     <string name="guide_step_paste_link">一个链接、多个链接或整个播放列表。视频和音频在这里；图片、快拍和精选在图库标签页。</string>
     <string name="guide_step_pick_format">点按卡片选择具体格式，每种画质都显示大小和编码。</string>
     <string name="guide_step_battery_unrestricted">将电池使用设为不受限制，以免 Android 停止后台下载。</string>
-    <string name="guide_step_notifications">在后台接收下载进度以及文件完成的即时通知。</string>
+    <string name="guide_step_notifications">即使在后台，也能收到下载进度和完成提醒。可在通知设置中选择要接收哪些通知。</string>
+    <string name="guide_notifications_button">通知设置</string>
     <string name="guide_allow">允许</string>
     <string name="guide_deny">拒绝</string>
     <string name="guide_skip">跳过</string>
@@ -806,7 +807,7 @@
     <string name="whats_new_runtimes_desc">为 Hazel 构建的最新 Python、ffmpeg 和 QuickJS。</string>
     <string name="whats_new_fetch_title">获取更快</string>
     <string name="whats_new_fetch_desc">GitHub 64 位版本使用更强大的运行时，缩短获取时间。F-Droid 和 32 位版本使用更轻量的运行时。</string>
-    <string name="whats_new_share_menu_title">分享菜单</string>
+    <string name="whats_new_share_menu_title">新设置：分享菜单</string>
     <string name="whats_new_share_menu_desc">按需开启或关闭每个 Hazel 分享入口。</string>
     <string name="whats_new_adaptive_title">Hazel 自适应</string>
     <string name="whats_new_adaptive_desc">一个分享入口即可处理视频和图库。尚不稳定，部分网站可能失败。</string>
@@ -1056,11 +1057,6 @@
     <string name="backup_preview_title">恢复此备份？</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d 条</string>
-    <string name="backup_offer_title">恢复你的数据？</string>
-    <string name="backup_offer_found">找到了 %1$s 的备份。</string>
-    <string name="backup_offer_pick">选择 Hazel 备份文件以恢复设置和下载内容。</string>
-    <string name="backup_offer_choose">选择文件</string>
-    <string name="backup_not_now">以后再说</string>
     <string name="backup_folder_body">备份保存的位置。自动备份和恢复提示都会在这里查找。</string>
     <string name="backup_view">查看</string>
     <string name="backup_show_folder">显示文件夹</string>

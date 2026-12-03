@@ -230,7 +230,8 @@
     <string name="guide_step_paste_link">Одна ссылка, много ссылок или целый плейлист. Видео и аудио здесь; изображения, истории и актуальное во вкладке Галерея.</string>
     <string name="guide_step_pick_format">Нажмите на карточку, чтобы выбрать точный формат, с размером и кодеком для каждого качества.</string>
     <string name="guide_step_battery_unrestricted">Снимите ограничения батареи, чтобы Android не останавливал фоновые загрузки.</string>
-    <string name="guide_step_notifications">Получайте уведомления о ходе и завершении загрузок в фоновом режиме.</string>
+    <string name="guide_step_notifications">Получайте прогресс и завершённые загрузки даже в фоне. Выберите нужные в настройках уведомлений.</string>
+    <string name="guide_notifications_button">Настройки уведомлений</string>
     <string name="guide_allow">Разрешить</string>
     <string name="guide_deny">Отклонить</string>
     <string name="guide_skip">Пропустить</string>
@@ -851,7 +852,7 @@
     <string name="whats_new_runtimes_desc">Новейшие Python, ffmpeg и QuickJS, собранные для Hazel.</string>
     <string name="whats_new_fetch_title">Более быстрое получение</string>
     <string name="whats_new_fetch_desc">Сборки GitHub для 64 бит получают более мощную среду, которая ускоряет получение. Сборки F-Droid и 32-битные используют более лёгкую.</string>
-    <string name="whats_new_share_menu_title">Меню «Поделиться»</string>
+    <string name="whats_new_share_menu_title">Новая настройка: меню «Поделиться»</string>
     <string name="whats_new_share_menu_desc">Включайте и выключайте каждый пункт Hazel в меню «Поделиться» по необходимости.</string>
     <string name="whats_new_adaptive_title">Hazel Адаптивный</string>
     <string name="whats_new_adaptive_desc">Один пункт для видео и галерей. Нестабилен, может не работать на некоторых сайтах.</string>
@@ -1103,11 +1104,6 @@
     <string name="backup_preview_title">Восстановить эту копию?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">Записей: %1$d</string>
-    <string name="backup_offer_title">Восстановить данные?</string>
-    <string name="backup_offer_found">Найдена копия от %1$s.</string>
-    <string name="backup_offer_pick">Выберите файл копии Hazel, чтобы вернуть настройки и загрузки.</string>
-    <string name="backup_offer_choose">Выбрать файл</string>
-    <string name="backup_not_now">Не сейчас</string>
     <string name="backup_folder_body">Здесь хранятся копии. Автокопии и предложение восстановить ищут здесь.</string>
     <string name="backup_view">Просмотр</string>
     <string name="backup_show_folder">Показать папку</string>

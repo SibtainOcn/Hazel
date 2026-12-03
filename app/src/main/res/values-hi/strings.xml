@@ -220,7 +220,8 @@
     <string name="guide_step_paste_link">एक लिंक, कई लिंक या पूरी प्लेलिस्ट। वीडियो और ऑडियो यहाँ; इमेज, स्टोरी और हाइलाइट गैलरी टैब में।</string>
     <string name="guide_step_pick_format">सटीक फ़ॉर्मेट चुनने के लिए कार्ड टैप करें, हर क्वालिटी के साइज़ और कोडेक के साथ।</string>
     <string name="guide_step_battery_unrestricted">बैटरी उपयोग अप्रतिबंधित करें ताकि Android बैकग्राउंड डाउनलोड न रोके।</string>
-    <string name="guide_step_notifications">पृष्ठभूमि में डाउनलोड प्रगति और पूरी हुई फ़ाइलों के बारे में सूचनाएं प्राप्त करें।</string>
+    <string name="guide_step_notifications">डाउनलोड की प्रगति और पूरे हुए डाउनलोड की सूचना पाएँ, बैकग्राउंड में भी। कौन-सी सूचनाएँ मिलें, यह सूचना सेटिंग्स में चुनें।</string>
+    <string name="guide_notifications_button">सूचना सेटिंग्स</string>
     <string name="guide_allow">अनुमति दें</string>
     <string name="guide_deny">अस्वीकार करें</string>
     <string name="guide_skip">छोड़ें</string>
@@ -821,7 +822,7 @@
     <string name="whats_new_runtimes_desc">Hazel के लिए बने नवीनतम Python, ffmpeg और QuickJS।</string>
     <string name="whats_new_fetch_title">तेज़ फ़ेचिंग</string>
     <string name="whats_new_fetch_desc">GitHub 64-बिट बिल्ड में ज़्यादा शक्तिशाली रनटाइम है जो फ़ेच समय घटाता है। F-Droid और 32-बिट बिल्ड हल्का रनटाइम इस्तेमाल करते हैं।</string>
-    <string name="whats_new_share_menu_title">शेयर मेनू</string>
+    <string name="whats_new_share_menu_title">नई सेटिंग: शेयर मेनू</string>
     <string name="whats_new_share_menu_desc">ज़रूरत के हिसाब से हर Hazel शेयर एंट्री चालू या बंद करें।</string>
     <string name="whats_new_adaptive_title">Hazel अनुकूल</string>
     <string name="whats_new_adaptive_desc">वीडियो और गैलरी के लिए एक शेयर एंट्री। अस्थिर, कुछ साइटों पर काम नहीं कर सकती।</string>
@@ -1072,11 +1073,6 @@
     <string name="backup_preview_title">यह बैकअप रीस्टोर करें?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d प्रविष्टियाँ</string>
-    <string name="backup_offer_title">अपना डेटा रीस्टोर करें?</string>
-    <string name="backup_offer_found">%1$s का एक बैकअप मिला।</string>
-    <string name="backup_offer_pick">अपनी सेटिंग्स और डाउनलोड वापस लाने के लिए Hazel बैकअप फ़ाइल चुनें।</string>
-    <string name="backup_offer_choose">फ़ाइल चुनें</string>
-    <string name="backup_not_now">अभी नहीं</string>
     <string name="backup_folder_body">बैकअप यहाँ सहेजे जाते हैं। स्वचालित बैकअप और रीस्टोर का सुझाव यहीं देखते हैं।</string>
     <string name="backup_view">देखें</string>
     <string name="backup_show_folder">फ़ोल्डर दिखाएँ</string>

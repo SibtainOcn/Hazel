@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started share step shows Hazel's mark and a Share Menu button that returns to the same step.
 - Share Menu: Hazel Adaptive warns in a tinted note under its description instead of a tag.
 - What's new lists this release's eight highlights.
+- Getting started's Notifications step links to Notification settings; its step buttons use the accent colour.
 - Trimmer and Converter save to their own folders (Download/Hazel/Video or Audio by default), set on each tool's screen apart from downloads; a deleted SD card folder is made again.
 - Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
 - With download progress notifications off, a running download shows a quiet collapsed notice instead of a frozen one.
@@ -100,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
+- The restore offer shown on a fresh install; restoring stays in Backup.
 
 ## [1.2.19] - 2026-11-27
 ### Added

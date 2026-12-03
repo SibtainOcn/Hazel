@@ -249,8 +249,6 @@ fun AppNavigation(
         )
     }
 
-    com.hazel.android.ui.screens.preferences.BackupRestoreOffer()
-
     // The home header is part of the home screen and moves with it. The other screens carry
     // their own headings. The incognito switch goes with it: what it changes is what a
     // download records, which is decided here and nowhere else.
@@ -461,6 +459,7 @@ fun AppNavigation(
                             playback = playback,
                             onOpenGallery = { openTab(Screen.Gallery.route) },
                             onOpenShareMenu = { navController.navigate("share_menu") },
+                            onOpenNotifications = { navController.navigate("notifications") },
                             onOpenQueue = {
                                 navController.navigate(Screen.Queue.route) {
                                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -598,7 +597,8 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() },
                     onOpen = { page -> navController.navigate("docs/${page.name}") },
                     onOpenBatterySettings = { openBatterySettings(context) },
-                    onOpenShareMenu = { navController.navigate("share_menu") }
+                    onOpenShareMenu = { navController.navigate("share_menu") },
+                    onOpenNotifications = { navController.navigate("notifications") }
                 )
             }
             screen(

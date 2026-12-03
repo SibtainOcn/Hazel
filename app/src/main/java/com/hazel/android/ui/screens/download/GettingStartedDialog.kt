@@ -122,6 +122,7 @@ import com.hazel.android.update.HazelUpdater
 import com.hazel.android.util.PermissionHelper
 import android.app.Activity
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.text.style.TextOverflow
 import com.hazel.android.ui.screens.preferences.LanguageSheet
 import com.hazel.android.util.AppLocale
@@ -147,6 +148,7 @@ import kotlinx.coroutines.launch
 fun GettingStartedDialog(
     onOpenBatterySettings: () -> Unit,
     onOpenShareMenu: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onDismiss: () -> Unit
 ) {
     // Saved, so coming back from Software update lands on the same step.
@@ -217,6 +219,7 @@ fun GettingStartedDialog(
                         { UpdatesStep() },
                         { ShareStep(onOpenShareMenu = {}) },
                         { LanguageStep() },
+                        { NotificationsStep(onOpenNotifications = {}) },
                         { StepHeader(rememberVectorPainter(Icons.Rounded.BatteryChargingFull), MaterialShapes.Gem.toShape(), stringResource(R.string.guide_step4_title), stringResource(R.string.guide_step_battery_unrestricted)) }
                     )
                 ) {
@@ -242,6 +245,8 @@ fun GettingStartedDialog(
                         ShareStep(onOpenShareMenu)
                     } else if (step == LANGUAGE_STEP) {
                         LanguageStep()
+                    } else if (step == NOTIFICATIONS_STEP) {
+                        NotificationsStep(onOpenNotifications)
                     } else {
                         val data = stepData(step)
                         StepHeader(
@@ -638,13 +643,7 @@ internal fun ShareStep(onOpenShareMenu: () -> Unit) {
         Spacer(modifier = Modifier.height(12.dp))
         StepDescription(stringResource(R.string.guide_share_customize))
         Spacer(modifier = Modifier.height(18.dp))
-        FilledTonalButton(onClick = onOpenShareMenu, shape = CircleShape, contentPadding = ActionPadding) {
-            Icon(rememberVectorPainter(Icons.Rounded.Share), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.preferences_share_menu), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.width(6.dp))
-            Icon(painterResource(R.drawable.small_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
-        }
+        StepPillButton(rememberVectorPainter(Icons.Rounded.Share), stringResource(R.string.preferences_share_menu), onOpenShareMenu)
     }
 }
 
@@ -658,19 +657,13 @@ internal fun LanguageStep() {
     var open by rememberSaveable { mutableStateOf(false) }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.Translate), MaterialShapes.Cookie9Sided.toShape(), size = 88.dp)
+        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie9Sided.toShape(), size = 88.dp)
         Spacer(modifier = Modifier.height(16.dp))
         StepTitle(stringResource(R.string.guide_welcome_title))
         Spacer(modifier = Modifier.height(6.dp))
         StepDescription(stringResource(R.string.guide_language_desc))
         Spacer(modifier = Modifier.height(18.dp))
-        FilledTonalButton(onClick = { open = true }, shape = CircleShape, contentPadding = ActionPadding) {
-            Icon(rememberVectorPainter(Icons.Rounded.Translate), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(modifier = Modifier.width(6.dp))
-            Icon(painterResource(R.drawable.small_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
-        }
+        StepPillButton(rememberVectorPainter(Icons.Rounded.Translate), label) { open = true }
     }
 
     if (open) {
@@ -687,6 +680,42 @@ internal fun LanguageStep() {
             },
             onDismiss = { open = false }
         )
+    }
+}
+
+/** Notifications: what Hazel tells you in the background, and the way to choose each kind. */
+@Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun NotificationsStep(onOpenNotifications: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        StepIcon(rememberVectorPainter(Icons.Rounded.NotificationsActive), MaterialShapes.Cookie4Sided.toShape(), size = 88.dp)
+        Spacer(modifier = Modifier.height(16.dp))
+        StepTitle(stringResource(R.string.guide_step5_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        StepDescription(stringResource(R.string.guide_step_notifications))
+        Spacer(modifier = Modifier.height(18.dp))
+        StepPillButton(rememberVectorPainter(Icons.Rounded.Tune), stringResource(R.string.guide_notifications_button), onOpenNotifications)
+    }
+}
+
+/** A step's way to a screen or sheet: an accent-tinted pill with an icon, a label and a chevron. */
+@Composable
+private fun StepPillButton(icon: Painter, label: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilledTonalButton(
+        onClick = onClick,
+        shape = CircleShape,
+        contentPadding = ActionPadding,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = colors.primary.copy(alpha = 0.16f),
+            contentColor = colors.primary
+        )
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(modifier = Modifier.width(6.dp))
+        Icon(painterResource(R.drawable.small_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -809,6 +838,7 @@ private const val APPEARANCE_STEP = 3
 private const val UPDATES_STEP = 4
 private const val SHARE_STEP = 6
 private const val BATTERY_STEP = 7
+private const val NOTIFICATIONS_STEP = 8
 private const val TOTAL_STEPS = 8
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -831,12 +861,6 @@ private fun stepData(step: Int): StepInfo = when (step) {
         descRes = R.string.guide_step_battery_unrestricted,
         shape = MaterialShapes.Gem.toShape(),
         icon = Icons.Rounded.BatteryChargingFull
-    )
-    8 -> StepInfo(
-        titleRes = R.string.guide_step5_title,
-        descRes = R.string.guide_step_notifications,
-        shape = MaterialShapes.SoftBurst.toShape(),
-        icon = Icons.Rounded.NotificationsActive
     )
     else -> stepData(2)
 }

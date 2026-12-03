@@ -232,7 +232,8 @@
     <string name="guide_step_paste_link">One link, many links or a whole playlist. Videos and audio here; images, stories and highlights on the Gallery tab.</string>
     <string name="guide_step_pick_format">Tap a card to pick an exact format, with size and codec for each quality.</string>
     <string name="guide_step_battery_unrestricted">Set battery use to unrestricted so Android won\'t stop background downloads.</string>
-    <string name="guide_step_notifications">Get notified about download progress and completions in the background.</string>
+    <string name="guide_step_notifications">Get download progress and finished downloads, even in the background. Choose which ones you get in Notification settings.</string>
+    <string name="guide_notifications_button">Notification settings</string>
     <string name="guide_allow">Allow</string>
     <string name="guide_deny">Deny</string>
     <string name="guide_skip">Skip</string>
@@ -892,7 +893,7 @@
     <string name="whats_new_runtimes_desc">Latest Python, ffmpeg and QuickJS, built for Hazel.</string>
     <string name="whats_new_fetch_title">Faster fetching</string>
     <string name="whats_new_fetch_desc">GitHub 64-bit builds get a more powerful runtime that cuts fetch time. F-Droid and 32-bit builds use a lighter one.</string>
-    <string name="whats_new_share_menu_title">Share Menu</string>
+    <string name="whats_new_share_menu_title">New setting: Share Menu</string>
     <string name="whats_new_share_menu_desc">Turn each Hazel share entry on or off as you need.</string>
     <string name="whats_new_adaptive_title">Hazel Adaptive</string>
     <string name="whats_new_adaptive_desc">One share entry for videos and galleries. Unstable, may break on some sites.</string>
@@ -1150,11 +1151,6 @@
     <string name="backup_preview_title">Restore this backup?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d entries</string>
-    <string name="backup_offer_title">Restore your data?</string>
-    <string name="backup_offer_found">A backup from %1$s was found.</string>
-    <string name="backup_offer_pick">Pick a Hazel backup file to bring back your settings and downloads.</string>
-    <string name="backup_offer_choose">Choose file</string>
-    <string name="backup_not_now">Not now</string>
     <string name="backup_folder_body">Where backups are saved. Automatic backups and the restore offer look here.</string>
     <string name="backup_view">View</string>
     <string name="backup_show_folder">Show folder</string>

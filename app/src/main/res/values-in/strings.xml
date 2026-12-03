@@ -215,7 +215,8 @@
     <string name="guide_step_paste_link">Satu tautan, banyak tautan, atau seluruh playlist. Video dan audio di sini; gambar, story, dan sorotan di tab Galeri.</string>
     <string name="guide_step_pick_format">Ketuk kartu untuk memilih format tepat, dengan ukuran dan codec tiap kualitas.</string>
     <string name="guide_step_battery_unrestricted">Atur penggunaan baterai ke tanpa batasan agar Android tidak menghentikan unduhan latar.</string>
-    <string name="guide_step_notifications">Dapatkan pemberitahuan tentang kemajuan unduhan dan file yang selesai di latar belakang.</string>
+    <string name="guide_step_notifications">Dapatkan progres unduhan dan unduhan yang selesai, bahkan di latar belakang. Pilih mana yang Anda terima di Setelan notifikasi.</string>
+    <string name="guide_notifications_button">Setelan notifikasi</string>
     <string name="guide_allow">Izinkan</string>
     <string name="guide_deny">Tolak</string>
     <string name="guide_skip">Lewati</string>
@@ -806,7 +807,7 @@
     <string name="whats_new_runtimes_desc">Python, ffmpeg, dan QuickJS terbaru, dibuat untuk Hazel.</string>
     <string name="whats_new_fetch_title">Pengambilan lebih cepat</string>
     <string name="whats_new_fetch_desc">Build GitHub 64-bit mendapat runtime yang lebih kuat sehingga pengambilan lebih singkat. Build F-Droid dan 32-bit memakai yang lebih ringan.</string>
-    <string name="whats_new_share_menu_title">Menu bagikan</string>
+    <string name="whats_new_share_menu_title">Setelan baru: Menu bagikan</string>
     <string name="whats_new_share_menu_desc">Nyalakan atau matikan setiap entri bagikan Hazel sesuai kebutuhan.</string>
     <string name="whats_new_adaptive_title">Hazel Adaptif</string>
     <string name="whats_new_adaptive_desc">Satu entri bagikan untuk video dan galeri. Tidak stabil, bisa gagal di beberapa situs.</string>
@@ -1056,11 +1057,6 @@
     <string name="backup_preview_title">Pulihkan cadangan ini?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d entri</string>
-    <string name="backup_offer_title">Pulihkan data Anda?</string>
-    <string name="backup_offer_found">Cadangan dari %1$s ditemukan.</string>
-    <string name="backup_offer_pick">Pilih file cadangan Hazel untuk mengembalikan pengaturan dan unduhan.</string>
-    <string name="backup_offer_choose">Pilih file</string>
-    <string name="backup_not_now">Nanti</string>
     <string name="backup_folder_body">Tempat cadangan disimpan. Cadangan otomatis dan tawaran pemulihan mencari di sini.</string>
     <string name="backup_view">Lihat</string>
     <string name="backup_show_folder">Tampilkan folder</string>

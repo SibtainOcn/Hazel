@@ -61,7 +61,6 @@ import androidx.annotation.StringRes
 import com.hazel.android.ui.screens.preferences.ShapedIcon
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.hazel.android.BuildConfig
 import com.hazel.android.R
 import com.hazel.android.ui.motion.M3Motion
 import com.hazel.android.ui.theme.LocalGlass
@@ -77,7 +76,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.3.19"
+    const val RELEASE_ID = "2.3.20"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -145,7 +144,7 @@ fun WhatsNewDialog(onDismiss: () -> Unit) {
                         }
                     }
                     Text(
-                        text = stringResource(R.string.whats_new_version, BuildConfig.VERSION_NAME),
+                        text = stringResource(R.string.whats_new_version, WhatsNew.RELEASE_ID),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(start = 12.dp)

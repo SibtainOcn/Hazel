@@ -220,7 +220,8 @@
     <string name="guide_step_paste_link">Ein Link, viele Links oder eine ganze Playlist. Videos und Audio hier, Bilder, Storys und Highlights im Galerie-Tab.</string>
     <string name="guide_step_pick_format">Tippe auf eine Karte für ein genaues Format, mit Größe und Codec je Qualität.</string>
     <string name="guide_step_battery_unrestricted">Stelle die Akkunutzung auf uneingeschränkt, damit Android Hintergrund-Downloads nicht stoppt.</string>
-    <string name="guide_step_notifications">Erhalte Benachrichtigungen über den Downloadfortschritt und abgeschlossene Dateien im Hintergrund.</string>
+    <string name="guide_step_notifications">Erhalte Download-Fortschritt und fertige Downloads, auch im Hintergrund. Wähle in den Benachrichtigungseinstellungen, welche du bekommst.</string>
+    <string name="guide_notifications_button">Benachrichtigungseinstellungen</string>
     <string name="guide_allow">Zulassen</string>
     <string name="guide_deny">Ablehnen</string>
     <string name="guide_skip">Überspringen</string>
@@ -821,7 +822,7 @@
     <string name="whats_new_runtimes_desc">Neueste Python-, ffmpeg- und QuickJS-Versionen, für Hazel gebaut.</string>
     <string name="whats_new_fetch_title">Schnelleres Abrufen</string>
     <string name="whats_new_fetch_desc">GitHub-64-Bit-Builds erhalten eine stärkere Laufzeit, die das Abrufen verkürzt. F-Droid- und 32-Bit-Builds nutzen eine leichtere.</string>
-    <string name="whats_new_share_menu_title">Teilen-Menü</string>
+    <string name="whats_new_share_menu_title">Neue Einstellung: Teilen-Menü</string>
     <string name="whats_new_share_menu_desc">Schalte jeden Hazel-Teilen-Eintrag nach Bedarf ein oder aus.</string>
     <string name="whats_new_adaptive_title">Hazel Adaptiv</string>
     <string name="whats_new_adaptive_desc">Ein Teilen-Eintrag für Videos und Galerien. Instabil, kann auf manchen Seiten scheitern.</string>
@@ -1072,11 +1073,6 @@
     <string name="backup_preview_title">Diese Sicherung wiederherstellen?</string>
     <string name="backup_preview_from">Hazel %1$s · %2$s</string>
     <string name="backup_entries">%1$d Einträge</string>
-    <string name="backup_offer_title">Daten wiederherstellen?</string>
-    <string name="backup_offer_found">Eine Sicherung vom %1$s wurde gefunden.</string>
-    <string name="backup_offer_pick">Wähle eine Hazel-Sicherungsdatei, um Einstellungen und Downloads zurückzuholen.</string>
-    <string name="backup_offer_choose">Datei wählen</string>
-    <string name="backup_not_now">Nicht jetzt</string>
     <string name="backup_folder_body">Hier werden Sicherungen gespeichert. Automatische Sicherungen und das Wiederherstellungsangebot suchen hier.</string>
     <string name="backup_view">Ansehen</string>
     <string name="backup_show_folder">Ordner zeigen</string>
