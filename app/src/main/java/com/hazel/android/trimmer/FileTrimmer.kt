@@ -339,13 +339,34 @@ object FileTrimmer {
         return tags
     }
 
-    /** "clip.mp4" becomes "clip (trim).mp4"; the save numbers a name that is taken. */
+    /**
+     * A safe file name from a source name or an edited title, with [extension] once at the end;
+     * the save numbers a name that is taken.
+     */
     internal fun outputName(sourceName: String, extension: String): String {
         val bare = if (sourceName.endsWith(".$extension", ignoreCase = true)) sourceName.dropLast(extension.length + 1) else sourceName
-        val base = bare.ifBlank { "media" }
-            .replace(Regex("""[\\/:*?"<>|\n\r\t]"""), "_").take(120)
+        val cleaned = bare.replace(UNSAFE_NAME, "_").trim(' ', '.')
+        // Capped in bytes, with room left for the " (12)" a taken name gets.
+        val base = fitBytes(cleaned, NAME_BYTES - extension.toByteArray().size - 1 - 8).trimEnd(' ', '.').ifBlank { "media" }
         return "$base.$extension"
     }
+
+    /** [text] cut to at most [limit] UTF-8 bytes, never inside a character. */
+    private fun fitBytes(text: String, limit: Int): String {
+        var bytes = 0
+        var end = 0
+        while (end < text.length) {
+            val cp = text.codePointAt(end)
+            val size = String(Character.toChars(cp)).toByteArray().size
+            if (bytes + size > limit) break
+            bytes += size
+            end += Character.charCount(cp)
+        }
+        return text.substring(0, end)
+    }
+
+    private const val NAME_BYTES = 255
+    private val UNSAFE_NAME = Regex("""[\\/:*?"<>|\u0000-\u001F\u007F]""")
 
     private fun listing(ffmpeg: File, env: String, input: File): String? = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", input.absolutePath)

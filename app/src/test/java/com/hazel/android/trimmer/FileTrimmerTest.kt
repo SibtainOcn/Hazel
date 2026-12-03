@@ -3,6 +3,7 @@ package com.hazel.android.trimmer
 import com.hazel.android.download.LocalTrim
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileTrimmerTest {
@@ -26,6 +27,11 @@ class FileTrimmerTest {
         assertNull(FileTrimmer.progressSeconds("progress=continue"))
         assertEquals("my clip.mp4", FileTrimmer.outputName("my clip.mp4", "mp4"))
         assertEquals("a_b.m4a", FileTrimmer.outputName("a/b.m4a", "m4a"))
+        assertEquals("media.mp3", FileTrimmer.outputName("...", "mp3"))
+        assertEquals("song.mp3", FileTrimmer.outputName(" .song. ", "mp3"))
+        assertEquals("song.mp3", FileTrimmer.outputName("song.MP3", "mp3"))
+        val long = FileTrimmer.outputName("歌".repeat(200) + "😀", "flac")
+        assertTrue(long.toByteArray().size <= 247 && long.endsWith(".flac") && '�' !in long)
     }
 
     @Test
