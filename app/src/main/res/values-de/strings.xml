@@ -1137,6 +1137,7 @@
     <string name="instant_gallery_label">Instant Galerie</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galerie</string>
+    <string name="share_label_auto">Hazel Auto</string>
     <string name="gallery_instant_settings">Galerie-Einstellungen</string>
     <string name="shortcut_search">Suchen</string>
     <string name="shortcut_converter">Konverter</string>
@@ -1378,6 +1379,8 @@
     <string name="guide_share_instant_gallery">Bilder, Storys und Highlights direkt, mit deinen gespeicherten Einstellungen</string>
     <string name="share_tag_pick">Auswählen</string>
     <string name="share_tag_one_tap">Ein Tipp</string>
+    <string name="share_tag_auto">Auto</string>
+    <string name="guide_share_auto">Jeder Link: wählt Video oder Galerie anhand des Links und öffnet das passende Blatt</string>
     <string name="caption_copy">Kopieren</string>
     <string name="caption_save_text">Als Text speichern</string>
     <string name="caption_saved">Beschriftung heruntergeladen</string>

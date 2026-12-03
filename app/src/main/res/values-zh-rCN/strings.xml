@@ -1120,6 +1120,7 @@
     <string name="instant_gallery_label">Instant 图库</string>
     <string name="share_label_video">Hazel 视频</string>
     <string name="share_label_gallery">Hazel 图库</string>
+    <string name="share_label_auto">Hazel 自动</string>
     <string name="gallery_instant_settings">图库设置</string>
     <string name="shortcut_search">搜索</string>
     <string name="shortcut_converter">转换器</string>
@@ -1360,6 +1361,8 @@
     <string name="guide_share_instant_gallery">图片、快拍和精选直接保存，使用你已保存的设置</string>
     <string name="share_tag_pick">选择</string>
     <string name="share_tag_one_tap">一键</string>
+    <string name="share_tag_auto">自动</string>
+    <string name="guide_share_auto">任意链接：根据链接选择视频或图库，并打开对应的面板</string>
     <string name="caption_copy">复制</string>
     <string name="caption_save_text">另存为文本</string>
     <string name="caption_saved">已下载说明文字</string>

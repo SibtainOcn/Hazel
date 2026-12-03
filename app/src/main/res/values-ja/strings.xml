@@ -1120,6 +1120,7 @@
     <string name="instant_gallery_label">Instant ギャラリー</string>
     <string name="share_label_video">Hazel 動画</string>
     <string name="share_label_gallery">Hazel ギャラリー</string>
+    <string name="share_label_auto">Hazel 自動</string>
     <string name="gallery_instant_settings">ギャラリーの設定</string>
     <string name="shortcut_search">検索</string>
     <string name="shortcut_converter">変換</string>
@@ -1360,6 +1361,8 @@
     <string name="guide_share_instant_gallery">画像、ストーリーズ、ハイライトを、保存した設定ですぐに保存</string>
     <string name="share_tag_pick">選択</string>
     <string name="share_tag_one_tap">ワンタップ</string>
+    <string name="share_tag_auto">自動</string>
+    <string name="guide_share_auto">どのリンクでも：リンクから動画かギャラリーを選び、合うシートを開きます</string>
     <string name="caption_copy">コピー</string>
     <string name="caption_save_text">テキストで保存</string>
     <string name="caption_saved">キャプションをダウンロードしました</string>

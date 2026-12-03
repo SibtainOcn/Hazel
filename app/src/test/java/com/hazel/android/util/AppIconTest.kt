@@ -8,6 +8,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.hazel.android.data.ShareMenuBackup
+import kotlinx.coroutines.runBlocking
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -26,7 +28,8 @@ class AppIconTest {
     @Test
     fun `hidden share entries stay hidden across icon changes, and the last one never hides`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals(AppIcon.SHARE_TARGETS.toSet(), AppIcon.shownTargets(context))
+        // Hazel Auto is off until turned on.
+        assertEquals(AppIcon.SHARE_TARGETS.toSet() - AppIcon.AUTO, AppIcon.shownTargets(context))
 
         AppIcon.setShown(context, AppIcon.GALLERY, false)
         AppIcon.setShown(context, AppIcon.INSTANT_GALLERY, false)
@@ -36,7 +39,23 @@ class AppIconTest {
 
         AppIcon.setShown(context, AppIcon.INSTANT, false)
         assertFalse(AppIcon.setShown(context, AppIcon.VIDEO, false))
+        AppIcon.setShown(context, AppIcon.AUTO, true)
+        AppIcon.setShown(context, AppIcon.VIDEO, false)
         AppIcon.apply(context, AppIcon.CLASSIC)
-        assertEquals(setOf(AppIcon.VIDEO), AppIcon.shownTargets(context))
+        assertEquals(setOf(AppIcon.AUTO), AppIcon.shownTargets(context))
+    }
+
+    @Test
+    fun `a restored backup brings back which share entries show`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        AppIcon.setShown(context, AppIcon.AUTO, true)
+        AppIcon.setShown(context, AppIcon.GALLERY, false)
+        ShareMenuBackup.save(context)
+        val saved = AppIcon.shownTargets(context)
+
+        AppIcon.setShown(context, AppIcon.GALLERY, true)
+        AppIcon.setShown(context, AppIcon.AUTO, false)
+        ShareMenuBackup.restore(context)
+        assertEquals(saved, AppIcon.shownTargets(context))
     }
 }

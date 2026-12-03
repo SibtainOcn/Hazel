@@ -157,6 +157,9 @@ class ShareOverlayActivity : ComponentActivity() {
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
 
+    /** Shared to Hazel Auto and not yet handed to the other engine: one engine finding nothing tries the other. */
+    private var autoFallback by mutableStateOf(false)
+
     /** A profile shared to Instant Gallery, while it asks once which sections to save. */
     private var instantProfile by mutableStateOf<com.hazel.android.gallery.GalleryProfile?>(null)
 
@@ -165,6 +168,23 @@ class ShareOverlayActivity : ComponentActivity() {
         GALLERY_ALIAS -> ShareMode.GALLERY
         INSTANT_GALLERY_ALIAS -> ShareMode.INSTANT_GALLERY
         else -> ShareMode.VIDEO
+    }
+
+    /** The sheet for [url]: the entry's own, or for Hazel Auto the engine its link suits. */
+    private fun Intent.pickMode(url: String): ShareMode {
+        val auto = !getBooleanExtra(EXTRA_GALLERY, false) &&
+            component?.className?.let(com.hazel.android.util.AppIcon::baseName) == AUTO_ALIAS
+        autoFallback = auto
+        if (!auto) return shareMode()
+        return if (AutoShare.startsWithVideo(url)) ShareMode.VIDEO else ShareMode.GALLERY
+    }
+
+    /** Hazel Auto's other engine, once: the link is read again there. */
+    private fun switchEngine(to: ShareMode) {
+        autoFallback = false
+        mode = to
+        warmEngine()
+        if (to == ShareMode.GALLERY) recordLink(sharedUrl)
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -201,7 +221,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
 
         sharedUrl = firstUrl
-        mode = intent.shareMode()
+        mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
         warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
@@ -287,8 +307,17 @@ class ShareOverlayActivity : ComponentActivity() {
                         val readHere = readStarted && state.url == url
                         val results = if (readHere) state.results else emptyList()
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
+                        // Hazel Auto: yt-dlp found no video, so gallery-dl reads the link instead.
+                        val toGallery = failure != null && mode == ShareMode.VIDEO && autoFallback && AutoShare.videoMissed(failure)
+                        LaunchedEffect(toGallery) {
+                            if (!toGallery) return@LaunchedEffect
+                            downloadViewModel.clearErrorLog()
+                            readStarted = false
+                            switchEngine(ShareMode.GALLERY)
+                        }
                         // The failure dialog offers its own sign-in, so only one dialog shows.
                         if (failure == null) com.hazel.android.ui.screens.download.SignInPrompt(downloadViewModel)
+                        if (toGallery) return@Box
                         // A link on the failed list that fails to read again keeps its entry,
                         // with this attempt's log in place of the last one.
                         LaunchedEffect(failure) {
@@ -313,7 +342,11 @@ class ShareOverlayActivity : ComponentActivity() {
                                     }
                                 },
                                 onTune = { openInApp("gallery_settings") },
-                                onClose = { closeOverlay() }
+                                onClose = { closeOverlay() },
+                                // Hazel Auto: gallery-dl has nothing here, so yt-dlp reads the link instead.
+                                onNothing = if (autoFallback) {
+                                    { switchEngine(ShareMode.VIDEO) }
+                                } else null
                             )
 
                             mode == ShareMode.INSTANT_GALLERY && instantProfile != null -> instantProfile?.let { profile ->
@@ -487,7 +520,7 @@ class ShareOverlayActivity : ComponentActivity() {
             Toast.makeText(this, getString(R.string.share_overlay_invalid_link), Toast.LENGTH_SHORT).show()
             return
         }
-        mode = intent.shareMode()
+        mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
         warmEngine()
         startShare(url, intent)
@@ -595,6 +628,7 @@ class ShareOverlayActivity : ComponentActivity() {
             )
         }
         const val INSTANT_GALLERY_ALIAS = com.hazel.android.util.AppIcon.INSTANT_GALLERY
+        const val AUTO_ALIAS = com.hazel.android.util.AppIcon.AUTO
 
         /** Set by the widget's Audio and Video buttons: Instant saves the link as that kind. */
         const val EXTRA_AUDIO_ONLY = "hazel.audio_only"

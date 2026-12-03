@@ -1219,6 +1219,7 @@
     <string name="instant_gallery_label">Instant Gallery</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Gallery</string>
+    <string name="share_label_auto">Hazel Auto</string>
     <string name="gallery_instant_settings">Gallery settings</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_converter">Converter</string>
@@ -1435,6 +1436,8 @@
     <string name="guide_share_instant_gallery">Images, stories and highlights directly, with your saved settings</string>
     <string name="share_tag_pick">Pick</string>
     <string name="share_tag_one_tap">One tap</string>
+    <string name="share_tag_auto">Auto</string>
+    <string name="guide_share_auto">Any link: picks Video or Gallery from the link and opens the right sheet</string>
     <string name="caption_copy">Copy</string>
     <string name="caption_save_text">Save as text</string>
     <string name="caption_saved">Caption downloaded</string>

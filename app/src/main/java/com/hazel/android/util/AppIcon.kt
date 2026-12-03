@@ -28,9 +28,9 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
     private fun components(context: Context) =
         listOf(launcherComponent(context)) + SHARE_TARGETS.map { shareComponent(context, it) }
 
-    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off. */
+    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off, except Auto. */
     private fun isOn(context: Context, target: String) =
-        isOn(context.packageManager.getComponentEnabledSetting(shareComponent(context, target)), this == CLASSIC)
+        isOn(context.packageManager.getComponentEnabledSetting(shareComponent(context, target)), this == CLASSIC && target in DEFAULT_SHOWN)
 
     companion object {
         /** Component classes live under the code's package, which is not the app id on every build. */
@@ -40,7 +40,11 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
         const val INSTANT = "InstantShareActivity"
         const val GALLERY = "GalleryShareActivity"
         const val INSTANT_GALLERY = "InstantGalleryShareActivity"
-        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
+        const val AUTO = "AutoShareActivity"
+        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY, AUTO)
+
+        /** What shows on a fresh install: every entry but Auto, which is turned on by hand. */
+        private val DEFAULT_SHOWN = setOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
 
         /** A component state read as on or off; the default is what the manifest says. */
         internal fun isOn(state: Int, onByDefault: Boolean) = when (state) {
@@ -95,7 +99,7 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
          * user hid stay hidden. The app is not stopped here; [RestartActivity] restarts it.
          */
         fun apply(context: Context, icon: AppIcon) {
-            val shown = shownTargets(context).ifEmpty { SHARE_TARGETS.toSet() }
+            val shown = shownTargets(context).ifEmpty { DEFAULT_SHOWN }
             set(context, icon.launcherComponent(context), true)
             SHARE_TARGETS.forEach { set(context, icon.shareComponent(context, it), it in shown) }
             entries.filter { it != icon }.forEach { other -> other.components(context).forEach { set(context, it, false) } }

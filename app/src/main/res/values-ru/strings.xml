@@ -1170,6 +1170,7 @@
     <string name="instant_gallery_label">Instant Галерея</string>
     <string name="share_label_video">Hazel Видео</string>
     <string name="share_label_gallery">Hazel Галерея</string>
+    <string name="share_label_auto">Hazel Авто</string>
     <string name="gallery_instant_settings">Настройки галереи</string>
     <string name="shortcut_search">Поиск</string>
     <string name="shortcut_converter">Конвертер</string>
@@ -1413,6 +1414,8 @@
     <string name="guide_share_instant_gallery">Изображения, истории и актуальное сразу, с вашими сохранёнными настройками</string>
     <string name="share_tag_pick">Выбор</string>
     <string name="share_tag_one_tap">Одно касание</string>
+    <string name="share_tag_auto">Авто</string>
+    <string name="guide_share_auto">Любая ссылка: выбирает «Видео» или «Галерею» по ссылке и открывает нужное окно</string>
     <string name="caption_copy">Копировать</string>
     <string name="caption_save_text">Сохранить как текст</string>
     <string name="caption_saved">Подпись скачана</string>
