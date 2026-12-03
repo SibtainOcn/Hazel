@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VideoFile
@@ -57,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,6 +72,7 @@ import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.screens.download.DetailsStrip
@@ -161,15 +162,11 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             if (shown != null) AsyncImage(model = shown, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            else Icon(
-                Icons.Filled.MusicNote, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                modifier = Modifier.size(40.dp)
-            )
+            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
         }
         Spacer(modifier = Modifier.height(4.dp))
         DetailsStrip(

@@ -67,6 +67,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
+import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.formatTimestamp
@@ -433,6 +434,7 @@ private fun CutPreview(controller: PlaybackController, thumbnail: String?) {
         contentAlignment = Alignment.Center
     ) {
         val ready = controller.phase == PlaybackController.Phase.READY
+        if (thumbnail == null && !controller.hasVideo) NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
         if (thumbnail != null && (!ready || !controller.hasVideo)) {
             // A video's frame fills the box; an audio cover, often square, is shown whole.
             AsyncImage(

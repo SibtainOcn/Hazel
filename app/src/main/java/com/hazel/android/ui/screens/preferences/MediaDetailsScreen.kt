@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +47,7 @@ import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
+import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.screens.download.EditableField
 import com.hazel.android.ui.screens.download.SheetDownloadPill
@@ -168,8 +168,7 @@ private fun CoverRow(
         Box(
             modifier = Modifier
                 .size(72.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .clip(RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
             if (shown != null) AsyncImage(
@@ -177,11 +176,7 @@ private fun CoverRow(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
-            ) else Icon(
-                Icons.Filled.Image, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                modifier = Modifier.size(28.dp)
-            )
+            ) else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 36.dp)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
