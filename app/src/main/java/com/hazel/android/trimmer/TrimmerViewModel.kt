@@ -20,6 +20,8 @@ data class TrimmerState(
     val uri: Uri? = null,
     val prepared: FileTrimmer.Prepared? = null,
     val details: FileTrimmer.Details = FileTrimmer.Details(),
+    /** An audio file's own cover, shown where a video's picture would be; null until read or without one. */
+    val artwork: String? = null,
     /** 0..1 while the picked file is copied and read, null otherwise. */
     val reading: Float? = null,
     /** 0..1 while exporting, null otherwise. */
@@ -48,6 +50,11 @@ class TrimmerViewModel : ViewModel() {
                 prepared != null -> TrimmerState(uri = uri, prepared = prepared, details = prepared.details)
                 _state.value.reading == null -> TrimmerState()
                 else -> TrimmerState(unreadable = true)
+            }
+            // The editor opens at once; the cover joins it when read, if it is still this file.
+            if (prepared != null && !prepared.hasVideo) {
+                val art = FileTrimmer.artwork(app, prepared) ?: return@launch
+                _state.update { if (it.prepared === prepared) it.copy(artwork = art.toURI().toString()) else it }
             }
         }
     }
@@ -103,7 +110,7 @@ class TrimmerViewModel : ViewModel() {
     fun close() {
         stop()
         _state.value.prepared?.let { FileTrimmer.discard(it.work) }
-        _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), progress = null) }
+        _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), artwork = null, progress = null) }
     }
 
     fun dismissMessages() {

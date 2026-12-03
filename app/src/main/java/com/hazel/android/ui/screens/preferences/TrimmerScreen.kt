@@ -124,7 +124,7 @@ fun TrimmerScreen(onBack: () -> Unit) {
     if (prepared != null && uri != null) {
         CutSheet(
             url = uri.toString(),
-            thumbnail = null,
+            thumbnail = state.artwork,
             durationSeconds = prepared.durationSeconds.toInt(),
             current = OneOffOptions(),
             mode = CutMode.QUICK,

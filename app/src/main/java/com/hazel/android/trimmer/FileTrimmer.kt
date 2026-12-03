@@ -1,6 +1,7 @@
 package com.hazel.android.trimmer
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -363,6 +364,35 @@ object FileTrimmer {
         } catch (_: SecurityException) {
             false
         }
+
+    /**
+     * The audio file's own cover as a picture in its working folder, for the editor to show; null
+     * for a video or a file without one. Android's reader finds most covers; one it cannot read
+     * (an Ogg or Opus picture block) is taken from the cover stream ffmpeg listed.
+     */
+    suspend fun artwork(context: Context, prepared: Prepared): File? = withContext(Dispatchers.IO) {
+        if (prepared.hasVideo) return@withContext null
+        val out = File(prepared.work, "artwork")
+        val bytes = runCatching {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(prepared.input.absolutePath)
+                retriever.embeddedPicture
+            } finally {
+                runCatching { retriever.release() }
+            }
+        }.getOrNull()
+        if (bytes != null && bytes.isNotEmpty()) return@withContext runCatching { out.writeBytes(bytes); out }.getOrNull()
+        val cover = prepared.streams.firstOrNull { it.cover } ?: return@withContext null
+        val env = context.applicationInfo.nativeLibraryDir
+        val ffmpeg = File(env, "libffmpeg.so")
+        val picture = File(prepared.work, "artwork.jpg")
+        val command = listOf(
+            ffmpeg.absolutePath, "-hide_banner", "-y", "-i", prepared.input.absolutePath,
+            "-map", "0:${cover.index}", "-frames:v", "1", picture.absolutePath
+        )
+        picture.takeIf { run(command, env) {} == null && it.length() > 0 }
+    }
 
     /** Runs ffmpeg to the end; null on success, else its last lines without paths. */
     private fun run(command: List<String>, env: String, onSeconds: (Double) -> Unit): String? {
