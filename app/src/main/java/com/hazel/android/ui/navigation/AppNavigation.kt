@@ -671,7 +671,7 @@ fun AppNavigation(
                 )
             }
             screen("trimmer") {
-                com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() })
+                com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() }, onOpenStorage = { navController.navigate("storage_locations") })
             }
             screen("converter") {
                 ConverterScreen(onBack = { navController.popBackStack() }, onOpenStorage = { navController.navigate("storage_locations") })

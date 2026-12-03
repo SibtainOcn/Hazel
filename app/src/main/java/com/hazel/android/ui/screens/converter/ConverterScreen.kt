@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VideoFile
@@ -50,13 +49,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -66,12 +65,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
-import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.screens.download.DetailsStrip
@@ -82,14 +81,13 @@ import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
 import com.hazel.android.ui.screens.preferences.PreferencesChevron
 import com.hazel.android.ui.screens.preferences.SettingsScreen
 import com.hazel.android.ui.screens.preferences.ToolLaunch
+import com.hazel.android.ui.screens.preferences.ToolsSaveHint
 import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
-import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.ui.screens.preferences.rememberSaveDirLabel
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFile
 import com.hazel.android.util.StoragePaths
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private val PICK_TYPES = arrayOf("video/*", "audio/*")
 
@@ -130,13 +128,7 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
         }
     }
 
-    val savedTo by produceState(StoragePaths.downloadsDisplay(isAudio = true)) {
-        SettingsRepository.getSaveDirs(context).collect { dirs ->
-            val tree = dirs.audio.uri.takeIf { it.isNotBlank() }
-            value = if (tree == null) StoragePaths.downloadsDisplay(isAudio = true)
-            else withContext(Dispatchers.IO) { runCatching { MediaStoreHelper.describeTree(Uri.parse(tree)) }.getOrDefault(StoragePaths.downloadsDisplay(isAudio = true)) }
-        }
-    }
+    val savedTo by rememberSaveDirLabel(audio = true, folder = FileTrimmer.CONVERTED)
 
     val prepared = state.prepared
     val busy = state.progress != null
@@ -161,15 +153,11 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             if (shown != null) AsyncImage(model = shown, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            else Icon(
-                Icons.Filled.MusicNote, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                modifier = Modifier.size(40.dp)
-            )
+            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
         }
         Spacer(modifier = Modifier.height(4.dp))
         DetailsStrip(
@@ -213,6 +201,7 @@ fun ConverterScreen(onBack: () -> Unit, onOpenStorage: () -> Unit) {
                 )
             }
         ))
+        ToolsSaveHint()
         Spacer(modifier = Modifier.height(16.dp))
         val progress = state.progress
         if (progress != null) {

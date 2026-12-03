@@ -341,6 +341,9 @@
     <string name="trimmer_description">Pick a video or audio file on the phone, keep the part you want and export it. The result is saved with your downloads and listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>
     <string name="trimmer_pick_summary">Video or audio from the phone</string>
+    <string name="trimmer_saved_video">Videos saved to</string>
+    <string name="trimmer_saved_audio">Audio saved to</string>
+    <string name="tools_saved_hint">Inside your download folders. Changing one in Downloads settings also changes where new downloads go.</string>
     <string name="trimmer_reading">Reading the file %1$d%%</string>
     <string name="trimmer_export">Export</string>
     <string name="trimmer_exporting">Exporting %1$d%%</string>

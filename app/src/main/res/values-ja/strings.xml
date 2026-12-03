@@ -324,6 +324,9 @@
     <string name="trimmer_description">端末の動画または音声ファイルを選び、残したい部分を書き出します。結果はダウンロードと同じ場所に保存され、すべてのダウンロードに表示されます。</string>
     <string name="trimmer_pick">ファイルを選択</string>
     <string name="trimmer_pick_summary">端末の動画または音声</string>
+    <string name="trimmer_saved_video">動画の保存先</string>
+    <string name="trimmer_saved_audio">音声の保存先</string>
+    <string name="tools_saved_hint">ダウンロードフォルダの中に保存されます。ダウンロード設定で変えると、新しいダウンロードの保存先も変わります。</string>
     <string name="trimmer_reading">ファイルを読み込み中 %1$d%%</string>
     <string name="trimmer_export">書き出す</string>
     <string name="trimmer_exporting">書き出し中 %1$d%%</string>

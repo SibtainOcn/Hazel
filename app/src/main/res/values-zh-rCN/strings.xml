@@ -324,6 +324,9 @@
     <string name="trimmer_description">在手机上选择视频或音频文件，保留需要的部分并导出。结果会和下载保存在一起，并显示在全部下载中。</string>
     <string name="trimmer_pick">选择文件</string>
     <string name="trimmer_pick_summary">手机上的视频或音频</string>
+    <string name="trimmer_saved_video">视频保存位置</string>
+    <string name="trimmer_saved_audio">音频保存位置</string>
+    <string name="tools_saved_hint">位于你的下载文件夹内。在下载设置中更改后，新的下载也会保存到那里。</string>
     <string name="trimmer_reading">正在读取文件 %1$d%%</string>
     <string name="trimmer_export">导出</string>
     <string name="trimmer_exporting">正在导出 %1$d%%</string>

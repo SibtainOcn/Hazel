@@ -339,13 +339,34 @@ object FileTrimmer {
         return tags
     }
 
-    /** "clip.mp4" becomes "clip (trim).mp4"; the save numbers a name that is taken. */
+    /**
+     * A safe file name from a source name or an edited title, with [extension] once at the end;
+     * the save numbers a name that is taken.
+     */
     internal fun outputName(sourceName: String, extension: String): String {
         val bare = if (sourceName.endsWith(".$extension", ignoreCase = true)) sourceName.dropLast(extension.length + 1) else sourceName
-        val base = bare.ifBlank { "media" }
-            .replace(Regex("""[\\/:*?"<>|\n\r\t]"""), "_").take(120)
+        val cleaned = bare.replace(UNSAFE_NAME, "_").trim(' ', '.')
+        // Capped in bytes, with room left for the " (12)" a taken name gets.
+        val base = fitBytes(cleaned, NAME_BYTES - extension.toByteArray().size - 1 - 8).trimEnd(' ', '.').ifBlank { "media" }
         return "$base.$extension"
     }
+
+    /** [text] cut to at most [limit] UTF-8 bytes, never inside a character. */
+    private fun fitBytes(text: String, limit: Int): String {
+        var bytes = 0
+        var end = 0
+        while (end < text.length) {
+            val cp = text.codePointAt(end)
+            val size = String(Character.toChars(cp)).toByteArray().size
+            if (bytes + size > limit) break
+            bytes += size
+            end += Character.charCount(cp)
+        }
+        return text.substring(0, end)
+    }
+
+    private const val NAME_BYTES = 255
+    private val UNSAFE_NAME = Regex("""[\\/:*?"<>|\u0000-\u001F\u007F]""")
 
     private fun listing(ffmpeg: File, env: String, input: File): String? = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", input.absolutePath)
@@ -466,19 +487,25 @@ object FileTrimmer {
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
 
     /** Saves [out]'s file where downloads of its kind go; null when it could not be published. */
-    internal suspend fun publish(context: Context, out: File, isVideo: Boolean): Pair<String, Uri?>? {
+    internal suspend fun publish(context: Context, out: File, isVideo: Boolean, folder: String = TRIMMED): Pair<String, Uri?>? {
+        val staged = File(out, folder).apply { mkdirs() }
+        out.listFiles()?.filter { it.isFile }?.forEach { if (!it.renameTo(File(staged, it.name))) return null }
         val dirs = SettingsRepository.getSaveDirs(context).first()
         val tree = (if (isVideo) dirs.video else dirs.audio).uri.takeIf { it.isNotBlank() }?.let(Uri::parse)
         var saved: Uri? = null
-        if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree) { saved = it } }.getOrDefault(false)) {
-            return MediaStoreHelper.describeTree(tree) to saved
+        if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree, keepFolders = true) { saved = it } }.getOrDefault(false)) {
+            return "${MediaStoreHelper.describeTree(tree)}/$folder" to saved
         }
         saved = null
         val final = runCatching {
             MediaStoreHelper.moveToPublicStorage(
-                context, out, StoragePaths.downloadRelativePath(isAudio = !isVideo), isMusic = !isVideo
+                context, out, StoragePaths.downloadRelativePath(isAudio = !isVideo), isMusic = !isVideo, keepFolders = true
             ) { saved = it }
         }.getOrDefault(out)
-        return if (final != out && saved != null) StoragePaths.downloadsDisplay(isAudio = !isVideo) to saved else null
+        return if (final != out && saved != null) "${StoragePaths.downloadsDisplay(isAudio = !isVideo)}/$folder" to saved else null
     }
+
+    /** The folder inside the download folder that trimmed and converted files go to. */
+    const val TRIMMED = "Trimmed"
+    const val CONVERTED = "Converted"
 }
