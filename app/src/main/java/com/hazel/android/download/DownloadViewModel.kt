@@ -2093,6 +2093,7 @@ class DownloadViewModel : ViewModel() {
 
     /** Reports the run as a whole once every item has been attempted. */
     private fun finishBatch(context: Context) {
+        com.hazel.android.util.AutoClean.request(context)
         val current = _state.value
         val done = current.batchDone
         // Only count actual failures, NOT user-cancelled items!

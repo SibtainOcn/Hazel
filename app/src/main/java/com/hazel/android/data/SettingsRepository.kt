@@ -690,6 +690,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[WIFI_ONLY_KEY] = enabled }
     }
 
+    private val AUTO_CLEAN_MB_KEY = intPreferencesKey("auto_clean_mb")
+
+    /** Size in MB the self-refilling caches are kept under (Temporary files); 0 = off. */
+    fun getAutoCleanMb(context: Context): Flow<Int> =
+        context.dataStore.data.map { prefs -> prefs[AUTO_CLEAN_MB_KEY] ?: 0 }
+
+    suspend fun setAutoCleanMb(context: Context, mb: Int) {
+        context.dataStore.edit { prefs -> prefs[AUTO_CLEAN_MB_KEY] = mb }
+    }
+
     /**
      * Ceiling on transfer speed, as yt-dlp spells it: a number with an optional K or M, so
      * "500K" or "1.5M". Blank means no ceiling, which is the default.

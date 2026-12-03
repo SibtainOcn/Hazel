@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Downloading
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -55,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -76,10 +80,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.theme.InfoBlue
 import com.hazel.android.ui.theme.SuccessGreen
 import com.hazel.android.ui.theme.WarningAmber
+import com.hazel.android.util.AutoClean
 import com.hazel.android.util.TempCategory
 import com.hazel.android.util.TempStorage
 import kotlinx.coroutines.launch
@@ -111,6 +117,8 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     var categories by remember { mutableStateOf(sample ?: emptyList()) }
     var confirming by remember { mutableStateOf<TempCategory?>(null) }
     var confirmingAll by remember { mutableStateOf(false) }
+    var choosingAutoClean by remember { mutableStateOf(false) }
+    val autoCleanMb by remember(context) { SettingsRepository.getAutoCleanMb(context) }.collectAsState(initial = 0)
 
     suspend fun refresh() {
         categories = TempStorage.categories(context)
@@ -121,6 +129,23 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     val total = categories.sumOf { it.bytes }
     val busy = stringResource(R.string.gallery_settings_clear_record_busy)
     val toastBusy = { Toast.makeText(context, busy, Toast.LENGTH_SHORT).show() }
+
+    if (choosingAutoClean) {
+        SingleChoiceDialog(
+            title = stringResource(R.string.cleanup_auto_clean),
+            choices = AUTO_CLEAN_MB.map { it to autoCleanLabel(it) },
+            selected = autoCleanMb,
+            onSelect = { mb ->
+                choosingAutoClean = false
+                scope.launch {
+                    SettingsRepository.setAutoCleanMb(context, mb)
+                    AutoClean.request(context, force = true)?.join()
+                    refresh()
+                }
+            },
+            onDismiss = { choosingAutoClean = false }
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -133,11 +158,19 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                 Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cleanup_back))
             }
             Spacer(modifier = Modifier.width(8.dp))
+            // Title and chip share the row and wrap rather than clip with long text or large fonts.
             Text(
                 stringResource(R.string.cleanup_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            AutoCleanChip(
+                mb = autoCleanMb,
+                onClick = { choosingAutoClean = true },
+                modifier = Modifier.widthIn(max = LocalConfiguration.current.screenWidthDp.dp * 0.45f)
             )
         }
 
@@ -477,6 +510,47 @@ private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) 
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Choices for auto clean in MB; 0 is off. */
+private val AUTO_CLEAN_MB = listOf(0, 50, 100, 200, 300, 500, 700, 1024)
+
+@Composable
+private fun autoCleanLabel(mb: Int): String =
+    when {
+        mb <= 0 -> stringResource(R.string.cleanup_auto_clean_off)
+        mb % 1024 == 0 -> "${mb / 1024} GB"
+        else -> "$mb MB"
+    }
+
+@Composable
+private fun AutoCleanChip(mb: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        // A tint of the accent rather than a surface tone: glass surfaces are see-through.
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "${stringResource(R.string.cleanup_auto_clean)} · ${autoCleanLabel(mb)}",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

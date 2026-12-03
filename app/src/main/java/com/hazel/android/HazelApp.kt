@@ -154,6 +154,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
             YtDlpUpdater.autoUpdateIfAvailable(this@HazelApp)
             GalleryDlUpdater.applyStagedUpdate(this@HazelApp)
             GalleryQueue.restore(this@HazelApp)
+            com.hazel.android.util.AutoClean.request(this@HazelApp)
             GalleryDlUpdater.autoUpdateIfAvailable(this@HazelApp)
         }
     }

@@ -48,4 +48,15 @@ class TempStorageGalleryTest {
         assertEquals(25L, TempStorage.partialSize(listOf(temp)))
         assertEquals(emptyList(), TempStorage.galleryFiles(listOf(temp), folder.newFolder("cache")))
     }
+
+    @Test
+    fun autoCleanTakesOldestUntilUnderEightyPercent() {
+        val units = listOf(30L to 3L, 40L to 1L, 50L to 2L).map { (bytes, age) ->
+            TempStorage.CacheUnit(File("u$age"), bytes, age)
+        }
+        assertEquals(emptyList(), TempStorage.oldestOver(units, 120L))
+        // 120 over a limit of 100: the oldest (40) leaves 80, which is the 80 % target.
+        assertEquals(listOf("u1"), TempStorage.oldestOver(units, 100L).map { it.file.name })
+        assertEquals(listOf("u1", "u2"), TempStorage.oldestOver(units, 60L).map { it.file.name })
+    }
 }
