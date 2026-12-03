@@ -58,15 +58,7 @@ class UpdaterTest {
     }
 
     @Test
-    fun `HazelUpdater resolveBestApkForDevice respects Beta and Nightly channels`() {
-        val (betaName, betaUrl) = HazelUpdater.resolveBestApkForDevice(
-            version = "1.0.9",
-            channel = HazelUpdater.Channel.BETA,
-            supportedAbis = listOf("arm64-v8a")
-        )
-        assertEquals("Hazel-v1.0.9-arm64-v8a-beta.apk", betaName)
-        assertEquals("https://github.com/SibtainOcn/Hazel/releases/download/v1.0.9/Hazel-v1.0.9-arm64-v8a-beta.apk", betaUrl)
-
+    fun `HazelUpdater resolveBestApkForDevice respects the Nightly channel`() {
         val (nightlyName, nightlyUrl) = HazelUpdater.resolveBestApkForDevice(
             version = "1.0.9",
             channel = HazelUpdater.Channel.NIGHTLY,
@@ -100,17 +92,6 @@ class UpdaterTest {
     """.trimIndent()
 
 
-
-    @Test
-    fun `HazelUpdater parseReleasesAtom gives Beta the stable when no beta is newer`() {
-        val rel = HazelUpdater.parseReleasesAtom(
-            xml = sampleAtomFeed,
-            channel = HazelUpdater.Channel.BETA,
-            supportedAbis = listOf("arm64-v8a")
-        )
-        assertEquals("1.0.8", rel?.version)
-        assertEquals(HazelUpdater.Channel.STABLE, rel?.channel)
-    }
 
     @Test
     fun `HazelUpdater parseReleasesAtom gives Nightly the stable when no nightly is newer`() {
@@ -153,13 +134,10 @@ class UpdaterTest {
         assertNotNull(stable)
         assertEquals("1.0.8", stable?.version)
 
-        val beta = HazelUpdater.findReleaseMatchingChannel(jsonArray, HazelUpdater.Channel.BETA, listOf("arm64-v8a"))
-        assertNotNull(beta)
-        assertEquals("1.0.9-beta", beta?.version)
-
-        // Nightly takes the newest it accepts, here the beta.
+        // Pre-releases go to Nightly only.
         val nightly = HazelUpdater.findReleaseMatchingChannel(jsonArray, HazelUpdater.Channel.NIGHTLY, listOf("arm64-v8a"))
         assertEquals("1.0.9-beta", nightly?.version)
+        assertEquals(HazelUpdater.Channel.NIGHTLY, nightly?.channel)
     }
 
     // ── 5. YtDlpUpdater Tests ──

@@ -1310,7 +1310,7 @@
     <string name="upd_chip_new">New</string>
     <string name="upd_copy_failed">Couldn\'t copy</string>
     <string name="upd_report_copied">Device info copied. Paste it into the issue.</string>
-    <string name="upd_channel_note">Beta and Nightly get fixes first and can be less stable.</string>
+    <string name="upd_channel_note">Nightly gets fixes first and can be less stable.</string>
     <string name="upd_status_ok">Up to date on %1$s</string>
     <string name="upd_section_automatic">Automatic updates</string>
     <string name="upd_notify_new_title">Notify about new versions</string>

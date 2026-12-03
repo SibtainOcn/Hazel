@@ -1252,7 +1252,7 @@
     <string name="upd_chip_new">नया</string>
     <string name="upd_copy_failed">कॉपी नहीं हो सका</string>
     <string name="upd_report_copied">डिवाइस जानकारी कॉपी हुई। इसे इश्यू में पेस्ट करें।</string>
-    <string name="upd_channel_note">Beta और Nightly को सुधार पहले मिलते हैं और ये कम स्थिर हो सकते हैं।</string>
+    <string name="upd_channel_note">Nightly को सुधार पहले मिलते हैं और यह कम स्थिर हो सकता है।</string>
     <string name="upd_status_ok">%1$s पर अप टू डेट</string>
     <string name="upd_section_automatic">स्वचालित अपडेट</string>
     <string name="upd_notify_new_title">नए वर्ज़न की सूचना दें</string>

@@ -1252,7 +1252,7 @@
     <string name="upd_chip_new">Neu</string>
     <string name="upd_copy_failed">Kopieren fehlgeschlagen</string>
     <string name="upd_report_copied">Geräteinfos kopiert. Füge sie in das Issue ein.</string>
-    <string name="upd_channel_note">Beta und Nightly bekommen Korrekturen zuerst und können weniger stabil sein.</string>
+    <string name="upd_channel_note">Nightly bekommt Korrekturen zuerst und kann weniger stabil sein.</string>
     <string name="upd_status_ok">Aktuell auf %1$s</string>
     <string name="upd_section_automatic">Automatische Updates</string>
     <string name="upd_notify_new_title">Neue Versionen melden</string>

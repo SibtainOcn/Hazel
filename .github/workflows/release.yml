@@ -8,8 +8,9 @@ name: Release
 # The tag selects the commit to build and names the release. It does not set the version:
 # the version lives in app/build.gradle.kts and the tag is checked against it, so a tag
 # that disagrees stops the release instead of publishing APKs that contradict their name.
-# A beta tag (v1.1.18-beta.1) publishes a GitHub-only pre-release named beta, with its
-# version taken from the tag. Nightlies are published by nightly.yml.
+# Only stable tags (v1.1.18) are released here; nightlies are published by nightly.yml.
+# Version code slots 80 to 98 were the Beta channel's and stay unused (see the channel
+# notes in app/build.gradle.kts).
 
 on:
   push:
@@ -109,30 +110,9 @@ jobs:
             exit 1
           fi
 
-          # A beta (v1.1.18-beta.2) is built for the GitHub flavor only, with its version given
-          # to Gradle from the tag; the file keeps the last stable, so F-Droid sees nothing new.
-          if [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-beta\.([0-9]+)$ ]]; then
-            BASE="${BASH_REMATCH[1]}"
-            BUILD="${BASH_REMATCH[2]}"
-            if [ "$(printf '%s\n%s\n' "$VERSION_NAME" "$BASE" | sort -V | tail -n 1)" != "$BASE" ] || [ "$BASE" = "$VERSION_NAME" ]; then
-              echo "::error::Beta $TAG must lead up to a version after the stable $VERSION_NAME in $BUILD_FILE."
-              exit 1
-            fi
-            echo "Releasing beta $VERSION (build $BUILD of $BASE)."
-            {
-              echo "tag=$TAG"
-              echo "version=$VERSION"
-              echo "channel=beta"
-              echo "prerelease=true"
-              echo "gradle_task=:app:assembleGithubRelease"
-              echo "gradle_args=-PhazelChannel=beta -PhazelVersion=$BASE -PhazelBuild=$BUILD -PhazelCommit=$(git rev-parse HEAD) -PhazelBuildDate=$(date -u +%F)"
-            } >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           case "$VERSION" in
             *-*)
-              echo "::error::Tag $TAG is neither a stable (v1.1.18) nor a beta (v1.1.18-beta.1). Nightlies are built by nightly.yml."
+              echo "::error::Tag $TAG is not a stable version (v1.1.18). Nightlies are built by nightly.yml."
               exit 1
               ;;
           esac
@@ -146,7 +126,7 @@ jobs:
           fi
 
           # From 1.1.18 on, a stable's code is the channel formula's slot 99, so it sits above
-          # every nightly and beta of the same version (see the channel notes in the file).
+          # every nightly of the same version (see the channel notes in the file).
           if [ "$(printf '%s\n%s\n' 1.1.17 "$VERSION" | sort -V | tail -n 1)" != "1.1.17" ]; then
             IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
             EXPECTED=$(( (MAJOR * 10000 + MINOR * 100 + PATCH) * 1000 + 990 ))
@@ -259,13 +239,13 @@ jobs:
 
       - name: Write the release notes
         # The body only says which APK to take. The notes live in docs/release-notes/<tag>.md
-        # and are linked on the website's What's new page under #<tag>; betas link the page.
+        # and are linked on the website's What's new page under #<tag>.
         run: |
           cat > release-notes.md <<'NOTES'
           Most devices are arm64 - Not sure?
           Download the universal build, it works on everything
 
-          Wondering what's different? Here's [Hazel ${{ steps.version.outputs.version }} release notes.](${{ steps.version.outputs.prerelease == 'true' && 'https://sibtainocn.github.io/Hazel/hazel/whats-new.html' || format('https://sibtainocn.github.io/Hazel/hazel/whats-new.html#{0}', steps.version.outputs.tag) }})
+          Wondering what's different? Here's [Hazel ${{ steps.version.outputs.version }} release notes.](https://sibtainocn.github.io/Hazel/hazel/whats-new.html#${{ steps.version.outputs.tag }})
 
           > 💡 **Note**: GitHub APKs have the in-app updater, so new releases are auto-detected and downloadable without visiting this page. F-Droid APKs don't, since F-Droid handles updates on its own.
 
@@ -310,23 +290,6 @@ jobs:
           make_latest: ${{ steps.version.outputs.prerelease != 'true' }}
           files: artifacts/*.apk
           fail_on_unmatched_files: true
-
-      # Once a stable is out, its betas (and older ones) are only clutter, and Hazel 1.1.17
-      # and older find the stable only on the first page of releases. The nightly is kept.
-      - name: Remove betas the stable replaces
-        if: steps.version.outputs.channel == 'stable'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          gh release list --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' |
-            while read -r TAG; do
-              if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-beta\.[0-9]+$ ]] &&
-                 [ "$(printf '%s\n%s\n' "${BASH_REMATCH[1]}" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
-                echo "Removing $TAG"
-                gh release delete "$TAG" --yes --cleanup-tag
-              fi
-            done
 
       - name: Delete the keystore
         if: always()

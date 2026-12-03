@@ -74,10 +74,10 @@ object HazelUpdater {
 
     enum class Channel(val label: String) {
         STABLE("Stable"),
-        BETA("Beta"),
         NIGHTLY("Nightly");
 
         companion object {
+            // Any other saved label, such as the removed "Beta", reads as Stable.
             fun fromLabel(label: String?): Channel =
                 entries.firstOrNull { it.label.equals(label, ignoreCase = true) } ?: STABLE
         }
@@ -126,7 +126,7 @@ object HazelUpdater {
     /**
      * Compares remote release version to current installed version.
      */
-    /** Nightly < beta < stable for the same numbers, then the build number: the order of the version codes. */
+    /** Nightly < stable for the same numbers, then the build number: the order of the version codes. */
     fun isNewer(remote: String, installed: String = installedVersion()): Boolean {
         if (installed.isBlank()) return true
         val r = HazelVersion.parse(remote) ?: return false
@@ -144,30 +144,28 @@ object HazelUpdater {
     }
 
     /**
-     * A channel takes its own releases and every steadier one, so Beta and Nightly move on to a
-     * stable that is newer than their last build instead of waiting for the next one of their own.
+     * A channel takes its own releases and every steadier one, so Nightly moves on to a stable
+     * that is newer than its last build instead of waiting for the next nightly.
      */
     internal fun Channel.accepts(stage: HazelVersion.Stage): Boolean = when (this) {
         Channel.STABLE -> stage == HazelVersion.Stage.STABLE
-        Channel.BETA -> stage != HazelVersion.Stage.NIGHTLY
         Channel.NIGHTLY -> true
     }
 
     private fun HazelVersion.Stage.channel(): Channel = when (this) {
         HazelVersion.Stage.NIGHTLY -> Channel.NIGHTLY
-        HazelVersion.Stage.BETA -> Channel.BETA
         HazelVersion.Stage.STABLE -> Channel.STABLE
     }
 
     /**
      * What a release is, from its tag, or from its title for the rolling "nightly" tag that
-     * carries no version. A pre-release with a plain version tag counts as a beta.
+     * carries no version. A pre-release with a plain version tag is offered to Nightly only.
      */
     private fun releaseVersion(tag: String, title: String, prerelease: Boolean): Pair<HazelVersion, String>? {
         val fromTag = HazelVersion.parse(tag)
         val version = fromTag ?: HazelVersion.find(title) ?: return null
         val settled = if (prerelease && version.stage == HazelVersion.Stage.STABLE) {
-            version.copy(stage = HazelVersion.Stage.BETA)
+            version.copy(stage = HazelVersion.Stage.NIGHTLY)
         } else version
         val text = if (fromTag != null) tag.trim().removePrefix("v").removePrefix("V") else version.toString()
         return settled to text

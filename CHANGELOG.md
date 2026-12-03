@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trimmer: change or remove an audio file's cover in Details.
 - Convert video to audio rebuilt: Original audio and matching formats keep the sound untouched; MP3, AAC, Opus, Vorbis, FLAC, ALAC or WAV; edit title, artist and cover; real progress with Stop; saved with audio downloads and listed in All Downloads.
 
+### Removed
+- Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
+
 ## [2.3.19] - 2026-12-03
 ### Added
 - Documentation pages draw italics, tables (swipe sideways when wide), numbered lists and plain web addresses as links.

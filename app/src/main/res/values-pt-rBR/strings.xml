@@ -1270,7 +1270,7 @@
     <string name="upd_chip_new">Novo</string>
     <string name="upd_copy_failed">Não foi possível copiar</string>
     <string name="upd_report_copied">Informações copiadas. Cole no relato.</string>
-    <string name="upd_channel_note">Beta e Nightly recebem correções antes e podem ser menos estáveis.</string>
+    <string name="upd_channel_note">Nightly recebe correções antes e pode ser menos estável.</string>
     <string name="upd_status_ok">Atualizado no %1$s</string>
     <string name="upd_section_automatic">Atualizações automáticas</string>
     <string name="upd_notify_new_title">Avisar sobre novas versões</string>

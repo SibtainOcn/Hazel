@@ -1234,7 +1234,7 @@
     <string name="upd_chip_new">新</string>
     <string name="upd_copy_failed">无法复制</string>
     <string name="upd_report_copied">已复制设备信息，请粘贴到问题中。</string>
-    <string name="upd_channel_note">Beta 和 Nightly 会更早获得修复，但可能不太稳定。</string>
+    <string name="upd_channel_note">Nightly 会更早获得修复，但可能不太稳定。</string>
     <string name="upd_status_ok">%1$s 渠道已是最新</string>
     <string name="upd_section_automatic">自动更新</string>
     <string name="upd_notify_new_title">新版本通知</string>

@@ -62,7 +62,7 @@ cannot post it, so it would block them.
    git push origin v1.2.0
    ```
 4. `release.yml` stops if the tag disagrees with `versionName`, a store changelog is missing,
-   or no keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) publishes a pre-release.
+   or no keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) is refused.
 
 To undo a bad release, revert on `main` and ship a new version. Never move or reuse a tag that
 was published.

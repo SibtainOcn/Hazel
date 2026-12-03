@@ -1234,7 +1234,7 @@
     <string name="upd_chip_new">新規</string>
     <string name="upd_copy_failed">コピーできませんでした</string>
     <string name="upd_report_copied">デバイス情報をコピーしました。報告に貼り付けてください。</string>
-    <string name="upd_channel_note">Beta と Nightly は修正が早く届きますが、安定性が低い場合があります。</string>
+    <string name="upd_channel_note">Nightly は修正が早く届きますが、安定性が低い場合があります。</string>
     <string name="upd_status_ok">%1$s で最新</string>
     <string name="upd_section_automatic">自動アップデート</string>
     <string name="upd_notify_new_title">新しいバージョンを通知</string>
