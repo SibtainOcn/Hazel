@@ -1604,6 +1604,16 @@ class DownloadViewModel : ViewModel() {
         // Run on a scope tied to the process rather than to the screen. A download the user
         // has walked away from should not end because the screen that started it did.
         val job = downloadScope.launch {
+            // Wi-Fi only is checked first, so an offline phone waits for Wi-Fi rather than
+            // failing, as gallery downloads do. Checked again before every next link (below):
+            // a transfer already going when the phone drops off Wi-Fi is left to finish.
+            // The question is which transport the default network is on, not whether it is
+            // the mobile one: tethering and other links must not pass the setting either.
+            if (WifiGate.blocked(app)) {
+                DownloadService.stop(app)
+                holdForWifi(app)
+                return@launch
+            }
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
             if (caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) != true) {
@@ -1611,21 +1621,6 @@ class DownloadViewModel : ViewModel() {
                 // wrong with what was asked for, only with the connection, so it waits.
                 DownloadService.stop(app)
                 fail(app, "No internet connection")
-                return@launch
-            }
-
-            // Checked once, as the run starts, rather than throughout. A transfer already
-            // going when the phone drops off Wi-Fi is left alone: stopping it partway
-            // wastes the data it has already spent, which is what the setting is for.
-            //
-            // The question asked is which transport the connection is on, not whether it
-            // happens to be the mobile one. A network can be neither: a phone tethered over
-            // USB or Bluetooth, or a link the system describes some other way again. Asking
-            // whether it was cellular let all of those through a setting whose entire point
-            // is that they should not be.
-            if (SettingsRepository.getWifiOnly(app).first() && !onWifiOrEthernet(caps)) {
-                DownloadService.stop(app)
-                holdForWifi(app)
                 return@launch
             }
 
@@ -1648,6 +1643,9 @@ class DownloadViewModel : ViewModel() {
 
             while (true) {
                 if (isBatchCancelled || holdRun) break
+                // Wi-Fi lost mid-queue: the download in hand finished, the rest wait. The
+                // closing below hands the queue to a new run, which holds it.
+                if (WifiGate.blocked(app)) break
                 // A paused link stays where it is and is stepped over: the user stopped it,
                 // and starting something else is not a reason to start it again. The run
                 // is let go only once it has closed, below.
@@ -1732,9 +1730,13 @@ class DownloadViewModel : ViewModel() {
                         break
                     }
 
+                    // A gallery video queued by its file link: the signed link may have expired
+                    // while it waited, so a fresh one is read from its post. The queued url stays
+                    // the item's identity (queue, card, history); only the address changes.
+                    val address = freshFileLink(app, plan.info) ?: plan.info.url
                     fun runWith(access: SiteAccess) = executeYtDlp(
                         buildRequest(
-                            plan.info.url, plan.format, options, plan.title, plan.author,
+                            address, plan.format, options, plan.title, plan.author,
                             access, limits,
                             plan.info.mergeAudioFor(plan.audioLanguage)?.selector,
                             plan.audioLanguage
@@ -2217,6 +2219,8 @@ class DownloadViewModel : ViewModel() {
         isCancelled = true
         isBatchCancelled = true
         releaseHold()
+        WifiGate.release(WifiGate.YT_DLP)
+        _state.update { it.copy(waitingForWifi = false) }
 
         _state.update { s -> s.copy(
             batch = s.batch.map {
@@ -2599,6 +2603,21 @@ class DownloadViewModel : ViewModel() {
      * is recent, and [startBatch] treats a refusal as a signal to discard it and read the
      * link again rather than as a failed download.
      */
+    private suspend fun freshFileLink(app: Context, info: MediaInfo): String? {
+        val page = info.pageUrl?.takeIf { it != info.url } ?: return null
+        if (!com.hazel.android.gallery.FileLinks.isStale(info.url)) return null
+        return try {
+            com.hazel.android.gallery.FileLinks.freshFor(
+                info.url, com.hazel.android.gallery.GalleryDlEngine.list(app, page).items
+            )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Hazel", "Queued file link refresh failed: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
     private fun buildDownloadRequest(url: String): YtDlpRequest {
         val cached = InfoCache.infoJsonFor(url) ?: return YtDlpRequest(PostItem.address(url)).apply {
             // One item of a post, which --no-playlist alone would not narrow to.
@@ -3465,18 +3484,6 @@ class DownloadViewModel : ViewModel() {
     }
 
     /**
-     * Whether a connection is one the Wi-Fi only setting permits.
-     *
-     * Ethernet counts. A device on a dock or an adapter is not on the mobile network and
-     * not spending anybody's allowance, which is the whole of what the setting is protecting.
-     * A VPN reports the transport it is carried over alongside its own, so a VPN over Wi-Fi
-     * is still Wi-Fi here.
-     */
-    private fun onWifiOrEthernet(caps: android.net.NetworkCapabilities): Boolean =
-        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
-            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
-
-    /**
      * Holds the run back for want of Wi-Fi, without calling it a failure.
      *
      * Nothing is purged and nothing is dropped: the queue is exactly as it was, and the
@@ -3494,6 +3501,12 @@ class DownloadViewModel : ViewModel() {
             waitingForWifi = true
         ) }
         DownloadNotificationHelper.showWaitingForWifi(context)
+        val app = context.applicationContext
+        WifiGate.hold(app, WifiGate.YT_DLP) {
+            val owed = synchronized(queue) { queue.any { !it.paused } }
+            if (owed && !holdRun) runQueue(app, resumed = true)
+            else _state.update { it.copy(waitingForWifi = false) }
+        }
     }
 
     private fun fail(context: Context, message: String) {

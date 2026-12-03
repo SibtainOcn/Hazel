@@ -36,4 +36,15 @@ class FileLinksTest {
 
         assertNull(old[0].ytdlPage)
     }
+
+    @Test
+    fun queuedFileLinkIsRefreshedByFileName() {
+        val listed = listOf(
+            video("p/1", "https://cdn/a.jpg", "https://cdn/a.mp4?oe=2"),
+            video("p/2", "https://cdn/b.jpg", "https://cdn/b.mp4?oe=2")
+        )
+        assertEquals("https://cdn/b.mp4?oe=2", FileLinks.freshFor("https://cdn/b.mp4?oe=1", listed))
+        assertNull(FileLinks.freshFor("https://cdn/gone.mp4?oe=1", listed))
+        assertEquals("https://cdn/a.mp4?oe=2", FileLinks.freshFor("https://cdn/x.mp4?oe=1", listed.take(1)))
+    }
 }
