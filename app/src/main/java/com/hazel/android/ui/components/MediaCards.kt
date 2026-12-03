@@ -120,6 +120,8 @@ fun MediaCard(
     isComplete: Boolean = false,
     batchItem: BatchItem? = null,
     waitingForWifi: Boolean = false,
+    /** Wi-Fi only downloads are on: a queued card says so in its corner. */
+    wifiOnly: Boolean = false,
     alreadyDownloaded: Boolean = false,
     onOpenSheet: () -> Unit = {},
     onCancel: () -> Unit = {},
@@ -447,6 +449,9 @@ fun MediaCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (wifiOnly && batchItem != null && batchItem.state != BatchState.FAILED && !isComplete) {
+                        CornerTag(text = stringResource(R.string.wifi_tag))
+                    }
                     when {
                         batchItem?.state == BatchState.FAILED -> CornerTag(
                             text = batchItem.error ?: stringResource(R.string.download_failed),

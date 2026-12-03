@@ -345,6 +345,10 @@ fun QueueScreen(
 
     val anythingInHand = running.isNotEmpty() || waiting.isNotEmpty()
 
+    val wifiOnly by com.hazel.android.ui.components.rememberWifiOnly()
+    val statusToast = com.hazel.android.ui.screens.download.rememberStatusToastState()
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         val picking = picked
         if (picking != null) Row(
@@ -387,6 +391,18 @@ fun QueueScreen(
                 modifier = Modifier.weight(1f)
             )
             com.hazel.android.ui.components.SoftIconPill(modifier = Modifier.padding(end = 12.dp)) {
+                // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
+                com.hazel.android.ui.components.SoftPillButton(
+                    onClick = { com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast) }
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_wifi),
+                        stringResource(R.string.storage_locations_wifi_only),
+                        tint = if (wifiOnly) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
                 com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
                     Icon(
                         painterResource(R.drawable.ic_temp_files),
@@ -530,7 +546,7 @@ fun QueueScreen(
                     emptyIcon = Icons.Filled.Download,
                     emptyText = stringResource(R.string.queue_empty_running)
                 ) { shrink, columns ->
-                    galleryCards(galleryRunning, shrink, context)
+                    galleryCards(galleryRunning, shrink, context, wifiOnly)
                     gridItems(running, columns, CARD_SPACING, key = { "running_${it.info.url}" }) { item ->
                         val paused = item.batchItem?.state == BatchState.PAUSED
                         val inRun = !paused && (item.isDownloading || item.info.url == state.active?.url)
@@ -569,6 +585,7 @@ fun QueueScreen(
                             eta = if (item.isDownloading) state.eta else "",
                             batchItem = item.batchItem,
                             waitingForWifi = state.waitingForWifi,
+                            wifiOnly = wifiOnly,
                             onCancel = { downloadViewModel.cancelItem(item.info.url) },
                             onPause = downloadViewModel::pauseDownload,
                             // A card's Resume is its own link's, as its Pause is.
@@ -586,11 +603,12 @@ fun QueueScreen(
                     emptyIcon = Icons.Filled.HourglassEmpty,
                     emptyText = stringResource(R.string.queue_empty_queued)
                 ) { shrink, columns ->
-                    galleryCards(galleryWaiting, shrink, context)
+                    galleryCards(galleryWaiting, shrink, context, wifiOnly)
                     gridItems(waiting, columns, CARD_SPACING, key = { "queued_${it.url}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                             QueuedCard(
                                 item = item,
+                                wifiOnly = wifiOnly,
                                 onRemove = { downloadViewModel.removeQueued(context, item.url) },
                                 onOpen = { detailsFor = item }
                             )
@@ -621,6 +639,13 @@ fun QueueScreen(
                 }
             }
         }
+    }
+    com.hazel.android.ui.screens.download.StatusToastHost(
+        statusToast,
+        Modifier
+            .align(Alignment.BottomCenter)
+            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+    )
     }
 
     detailsFor?.let { item ->
@@ -874,7 +899,8 @@ private fun QueueList(
 private fun androidx.compose.foundation.lazy.LazyListScope.galleryCards(
     jobs: List<GalleryQueue.Job>,
     shrink: ScrollShrink,
-    context: android.content.Context
+    context: android.content.Context,
+    wifiOnly: Boolean
 ) {
     items(jobs, key = { "gallery_${it.request.id}" }) { job ->
         val request = job.request
@@ -896,6 +922,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.galleryCards(
                 unmeasured = running && total == 0,
                 note = if (running && job.fetched > 0) context.getString(R.string.gallery_fetched, job.fetched) else "",
                 batchItem = if (running) null else BatchItem(request.url, request.title, BatchState.QUEUED),
+                wifiOnly = wifiOnly,
                 onCancel = { GalleryQueue.cancel(context, request.id) },
                 onPause = null
             )
