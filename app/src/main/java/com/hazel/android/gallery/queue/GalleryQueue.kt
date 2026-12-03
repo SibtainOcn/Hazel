@@ -157,6 +157,8 @@ object GalleryQueue {
             val turn = Any()
             try {
                 DownloadTurn.acquire(turn)
+                // The turn can come after a long video download; the network may have changed.
+                if (holdForWifi(app)) break
                 runOne(app, next.request)
             } finally {
                 DownloadTurn.release(turn)
