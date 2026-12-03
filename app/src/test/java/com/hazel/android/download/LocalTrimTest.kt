@@ -35,6 +35,22 @@ class LocalTrimTest {
 
 
     @Test
+    fun `long tags never hide the cover stream`() {
+        val listing = buildString {
+            append("Input #0, ogg, from 'a.opus':\r\n  Duration: 00:04:49.22, start: 0.000000\r\n")
+            append("  Stream #0:0(eng): Audio: opus, 48000 Hz, stereo, fltp\n    Metadata:\n")
+            repeat(5000) { append("      lyrics          : la la la\n") }
+            append("  Stream #0:1: Video: mjpeg (Baseline), 1280x720, 90k tbn (attached pic)\n")
+        }
+        val kept = LocalTrim.readListing(listing.reader(), budget = 64 * 1024)
+        assertTrue(kept.length < 70 * 1024)
+        assertTrue("Duration: 00:04:49.22" in kept)
+        val streams = LocalTrim.parseStreams(kept)
+        assertEquals(listOf("Audio", "Video"), streams.map { it.type })
+        assertTrue(streams[1].cover)
+    }
+
+    @Test
     fun `a trim seeks on the output side and adds the cover back in a second pass`() {
         val streams = LocalTrim.parseStreams(
             "Stream #0:0: Video: h264\nStream #0:1: Video: mjpeg (attached pic)\nStream #0:2: Audio: aac\n"

@@ -99,7 +99,6 @@ object FileTrimmer {
     }
 
     private const val TAIL_LINES = 20
-    private const val LISTING_CHARS = 64 * 1024
     private val OUT_TIME = Regex("""^out_time_(?:us|ms)=(\d+)$""")
     private val DURATION = Regex("""Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
 
@@ -376,16 +375,7 @@ object FileTrimmer {
             .apply { environment()["LD_LIBRARY_PATH"] = env }
             .start()
         process = p
-        val text = p.inputStream.bufferedReader().use { reader ->
-            val buffer = CharArray(LISTING_CHARS)
-            var length = 0
-            while (length < buffer.size) {
-                val read = reader.read(buffer, length, buffer.size - length)
-                if (read < 0) break
-                length += read
-            }
-            String(buffer, 0, length)
-        }
+        val text = p.inputStream.bufferedReader().use { LocalTrim.readListing(it) }
         if (!LocalTrim.waitFor(p, 30_000L)) p.destroy()
         process = null
         text.takeUnless { stopped }

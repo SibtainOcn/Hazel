@@ -111,6 +111,34 @@ object LocalTrim {
 
     private val STREAM_LINE = Regex("""Stream #0:(\d+)\S*: (Video|Audio|Subtitle|Attachment|Data):""")
 
+    /**
+     * `ffmpeg -i`'s report read to the end, with tag text kept up to [budget] chars; the duration
+     * and stream lines are kept past it, since long tags print before a file's cover stream.
+     */
+    internal fun readListing(reader: java.io.Reader, budget: Int = LISTING_BUDGET): String {
+        val out = StringBuilder()
+        val line = StringBuilder()
+        fun flush() {
+            val text = line.trimEnd('\r')
+            if (out.length + text.length < budget || KEEP_LINE.containsMatchIn(text)) out.append(text).append('\n')
+            line.setLength(0)
+        }
+        val buffer = CharArray(8192)
+        while (true) {
+            val read = reader.read(buffer)
+            if (read < 0) break
+            for (i in 0 until read) {
+                val c = buffer[i]
+                if (c == '\n') flush() else if (line.length < budget) line.append(c)
+            }
+        }
+        if (line.isNotEmpty()) flush()
+        return out.toString()
+    }
+
+    private const val LISTING_BUDGET = 64 * 1024
+    private val KEEP_LINE = Regex("""^\s*(?:Stream #0:|Duration:)""")
+
     /** Streams as `ffmpeg -i` lists them; an embedded cover is tagged `(attached pic)`. */
     internal fun parseStreams(listing: String): List<Stream> = listing.lines().mapNotNull { line ->
         val m = STREAM_LINE.find(line) ?: return@mapNotNull null
@@ -222,7 +250,7 @@ object LocalTrim {
             .redirectErrorStream(true)
             .apply { environment()["LD_LIBRARY_PATH"] = env }
             .start()
-        val listing = p.inputStream.bufferedReader().use { it.readText() }
+        val listing = p.inputStream.bufferedReader().use { readListing(it) }
         if (!waitFor(p, 30_000L)) p.destroy()
         parseStreams(listing)
     } catch (_: Exception) {
