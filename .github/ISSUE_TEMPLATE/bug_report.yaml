@@ -10,16 +10,6 @@ body:
         > [!TIP]
         > **Not a bug?** Most questions are answered in the [FAQ](https://sibtainocn.github.io/Hazel/hazel/faq.html).
 
-        ### Before you report
-        Hazel reads links with two engines. Most "not working" reports come from sending a link to the wrong one.
-
-        | Saving | In the app | Share menu |
-        |---|---|---|
-        | Videos, reels and audio (most sites) | **Home** (paste or search) | **Hazel Video** (pick quality) · **Instant Video** (saves at once) |
-        | Images, posts, stories, highlights and profiles | **Gallery** | **Hazel Gallery** (pick files) · **Instant Gallery** (saves at once) |
-        | Not sure | — | **Hazel Adaptive** picks the engine for you (turn it on in Preferences > Share Menu) |
-
-        A video that fails in Gallery: try Home. A post or profile that fails on Home: try Gallery.
 
   - type: checkboxes
     id: checks
@@ -30,9 +20,9 @@ body:
           required: true
         - label: I searched open and closed tickets to ensure this is not a duplicate
           required: true
-        - label: I used the right place for this link (see the table above)
+        - label: I used the right place (Home or Hazel Video for videos, Gallery or Hazel Gallery for images and posts)
           required: true
-        - label: I tried the same link in the other place, and it fails there too
+        - label: I tried the link in the other place too, and it fails there as well
           required: true
 
   - type: dropdown
