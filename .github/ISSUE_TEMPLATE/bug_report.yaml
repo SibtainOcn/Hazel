@@ -2,6 +2,7 @@ name: Bug report
 description: Report an issue or unexpected behavior in Hazel
 title: "[Bug]: "
 labels: [bug]
+type: Bug
 body:
   - type: markdown
     attributes:
