@@ -164,6 +164,7 @@ object GalleryQueue {
                 DownloadTurn.release(turn)
             }
         }
+        com.hazel.android.util.AutoClean.request(app)
     }
 
     /**

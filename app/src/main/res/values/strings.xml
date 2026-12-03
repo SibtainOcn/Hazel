@@ -451,24 +451,26 @@
     <!-- StorageCleanupScreen -->
     <string name="cleanup_back">Back</string>
     <string name="cleanup_title">Temporary Files</string>
+    <string name="cleanup_auto_clean">Auto clean</string>
+    <string name="cleanup_auto_clean_off">Off</string>
     <string name="cleanup_header_description">Working files used by the app. Your downloads are never removed here.</string>
     <string name="cleanup_action_clear_everything">Clear everything</string>
     <string name="cleanup_category_link_data_label">Link data cache</string>
-    <string name="cleanup_category_link_data_description">Player data yt-dlp keeps so a link read a second time is faster. Safe to clear.</string>
+    <string name="cleanup_category_link_data_description">Makes reading a link again faster.</string>
     <string name="cleanup_category_partial_downloads_label">Unfinished downloads</string>
-    <string name="cleanup_category_partial_downloads_description">Pieces left by downloads that were cancelled or failed.</string>
+    <string name="cleanup_category_partial_downloads_description">Pieces of cancelled or failed downloads.</string>
     <string name="cleanup_category_gallery_label">Gallery files</string>
-    <string name="cleanup_category_gallery_description">Work folders, cache and logs left by gallery downloads.</string>
+    <string name="cleanup_category_gallery_description">Gallery download leftovers and logs.</string>
     <string name="cleanup_category_conversions_label">Unfinished conversions</string>
-    <string name="cleanup_category_conversions_description">Leftover working files from the audio converter.</string>
+    <string name="cleanup_category_conversions_description">Converter leftovers.</string>
     <string name="cleanup_category_trims_label">Unfinished trims</string>
-    <string name="cleanup_category_trims_description">Working copies left by the trimmer.</string>
+    <string name="cleanup_category_trims_description">Trimmer leftovers.</string>
     <string name="cleanup_category_other_cache_label">Other cached files</string>
-    <string name="cleanup_category_other_cache_description">Thumbnails and anything else cached while browsing links.</string>
+    <string name="cleanup_category_other_cache_description">Images cached while browsing.</string>
     <string name="cleanup_category_link_reads_label">Saved link reads</string>
-    <string name="cleanup_category_link_reads_description">Formats of the last 50 links, so reopening is instant. Kept 6 hours, never in incognito.</string>
+    <string name="cleanup_category_link_reads_description">Recent link reads, for instant reopening.</string>
     <string name="cleanup_category_history_thumbs_label">Downloads artwork</string>
-    <string name="cleanup_category_history_thumbs_description">Copies of thumbnails kept for the downloads list. If cleared, they are rebuilt from the link or the saved file as rows are shown.</string>
+    <string name="cleanup_category_history_thumbs_description">Downloads list artwork. Rebuilt when shown.</string>
     <!--
          Deliberately does not name the category. The row the user just tapped is still on
          screen behind the dialog, and dropping a translated noun into a sentence slot
