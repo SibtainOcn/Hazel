@@ -11,16 +11,15 @@ body:
         > **Not a bug?** Most questions are answered in the [FAQ](https://sibtainocn.github.io/Hazel/hazel/faq.html).
 
         ### Before you report
-        Hazel has two places for links. Most "not working" reports come from using the wrong one.
+        Hazel reads links with two engines. Most "not working" reports come from sending a link to the wrong one.
 
-        | Content | In the app | Share menu |
+        | Saving | In the app | Share menu |
         |---|---|---|
-        | Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
-        | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
+        | Videos, reels and audio (most sites) | **Home** (paste or search) | **Hazel Video** (pick quality) · **Instant Video** (saves at once) |
+        | Images, posts, stories, highlights and profiles | **Gallery** | **Hazel Gallery** (pick files) · **Instant Gallery** (saves at once) |
+        | Not sure | — | **Hazel Adaptive** picks the engine for you (turn it on in Preferences > Share Menu) |
 
-        **Hazel Adaptive** (off by default, under Preferences > Share Menu) picks for you: video links go to yt-dlp, the rest to gallery-dl.
-
-        If a video fails on the Gallery tab, try it on Home first.
+        A video that fails in Gallery: try Home. A post or profile that fails on Home: try Gallery.
 
   - type: checkboxes
     id: checks
