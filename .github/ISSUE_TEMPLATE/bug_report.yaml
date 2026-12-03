@@ -18,6 +18,8 @@ body:
         | Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
         | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
 
+        **Hazel Adaptive** (off by default, under Preferences > Share Menu) picks for you: video links go to yt-dlp, the rest to gallery-dl.
+
         If a video fails on the Gallery tab, try it on Home first.
 
   - type: checkboxes
@@ -46,6 +48,7 @@ body:
         - "Share: Instant Video"
         - "Share: Hazel Gallery"
         - "Share: Instant Gallery"
+        - "Share: Hazel Adaptive"
         - Other (explain in the summary)
     validations:
       required: true
