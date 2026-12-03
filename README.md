@@ -111,11 +111,10 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
 
 <table>
   <tr>
-    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" width="100%" /><br><b>Background Play</b></td>
-    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" width="100%" /><br><b>Profile Sections</b></td>
-    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/15.jpg" width="100%" /><br><b>Tools</b></td>
-    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/16.jpg" width="100%" /><br><b>Glass Styles</b></td>
-    <td align="center" valign="top" width="20%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/17.jpg" width="100%" /><br><b>Appearance</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" width="100%" /><br><b>Trimmer</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" width="100%" /><br><b>Background Play</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/15.jpg" width="100%" /><br><b>Widgets</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/16.jpg" width="100%" /><br><b>Glass Styles</b></td>
   </tr>
 </table>
 
