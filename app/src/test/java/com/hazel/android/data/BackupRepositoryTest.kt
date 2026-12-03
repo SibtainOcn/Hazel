@@ -23,6 +23,7 @@ class BackupRepositoryTest {
         stringPreferencesKey("download_history") to """[{"id":1,"url":"a"}]""",
         stringPreferencesKey("search_history") to """["x"]""",
         stringPreferencesKey("download_tree_uri") to "content://tree",
+        stringPreferencesKey("tool_tree_uri_converter") to "content://tool",
         booleanPreferencesKey("hazel_update_available") to true
     )
 
@@ -46,6 +47,7 @@ class BackupRepositoryTest {
     fun deviceOnlyKeysAreNeverCarried() {
         val restored = roundTrip(BackupCategory.entries.toSet(), BackupCategory.entries.toSet())
         assertNull(restored[stringPreferencesKey("download_tree_uri")])
+        assertNull(restored[stringPreferencesKey("tool_tree_uri_converter")])
         assertNull(restored[booleanPreferencesKey("hazel_update_available")])
     }
 

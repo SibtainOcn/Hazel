@@ -184,6 +184,29 @@ object SdCards {
 
     fun kindFolderName(isVideo: Boolean): String = if (isVideo) "Video" else "Audio"
 
+    /**
+     * [folder] as it is, or, when it is a folder kept inside a picked tree (a card's Hazel/<kind>)
+     * that another app deleted, the same folder made again from the tree. Blocking.
+     */
+    fun ensureFolder(context: Context, folder: Uri): Uri = runCatching {
+        if (!MediaStoreHelper.isDocumentInTree(folder.pathSegments) || exists(context, folder)) return folder
+        val rootId = DocumentsContract.getTreeDocumentId(folder)
+        val docId = DocumentsContract.getDocumentId(folder)
+        if (!docId.startsWith(rootId)) return folder
+        var parentId = rootId
+        var made: Uri? = null
+        for (name in docId.removePrefix(rootId).split('/').filter { it.isNotBlank() }) {
+            made = childFolder(context, folder, parentId, name) ?: return folder
+            parentId = DocumentsContract.getDocumentId(made)
+        }
+        made ?: folder
+    }.getOrDefault(folder)
+
+    private fun exists(context: Context, document: Uri): Boolean = runCatching {
+        context.contentResolver.query(document, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+            ?.use { it.moveToFirst() } ?: false
+    }.getOrDefault(false)
+
     /** A folder named [name] under [parentId], found if it is there and made if it is not. */
     private fun childFolder(context: Context, treeUri: Uri, parentId: String, name: String): Uri? {
         val resolver = context.contentResolver

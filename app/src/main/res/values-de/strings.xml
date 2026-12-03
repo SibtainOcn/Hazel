@@ -270,6 +270,8 @@
     <string name="converter_format_sheet_title">Umwandeln in</string>
     <string name="converter_progress">Wird umgewandelt %1$d%%</string>
     <string name="converter_failed_body">Die Datei konnte nicht umgewandelt werden. Versuche ein anderes Format.</string>
+    <string name="converter_not_video_title">Kein Video</string>
+    <string name="converter_not_video_body">Wähle eine Videodatei. Dieses Werkzeug holt den Ton aus Videos.</string>
     <string name="converter_cover_video">Aus dem Video</string>
     <string name="converter_format_original">Originalton</string>
     <string name="converter_format_original_summary">Behält den Ton genau so, wie er ist, in einer passenden Datei.</string>
@@ -326,12 +328,11 @@
     <string name="preferences_converter">Video in Audio umwandeln</string>
     <string name="trimmer_title">Zuschneiden</string>
     <string name="trimmer_row_title">Zuschneiden - Video / Audio</string>
-    <string name="trimmer_description">Wähle eine Video- oder Audiodatei auf dem Gerät, behalte den gewünschten Teil und exportiere ihn. Das Ergebnis wird bei deinen Downloads gespeichert und unter Alle Downloads aufgeführt.</string>
+    <string name="trimmer_description">Behalte den gewünschten Teil einer Video- oder Audiodatei. Gespeicherte Dateien stehen unter Alle Downloads.</string>
     <string name="trimmer_pick">Datei wählen</string>
     <string name="trimmer_pick_summary">Video oder Audio vom Gerät</string>
     <string name="trimmer_saved_video">Videos gespeichert in</string>
     <string name="trimmer_saved_audio">Audio gespeichert in</string>
-    <string name="tools_saved_hint">In deinen Download-Ordnern. Wenn du einen in den Downloads-Einstellungen änderst, landen auch neue Downloads dort.</string>
     <string name="trimmer_reading">Datei wird gelesen %1$d%%</string>
     <string name="trimmer_export">Exportieren</string>
     <string name="trimmer_exporting">Export %1$d%%</string>

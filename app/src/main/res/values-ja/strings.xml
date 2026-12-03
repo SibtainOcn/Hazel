@@ -265,6 +265,8 @@
     <string name="converter_format_sheet_title">変換先形式</string>
     <string name="converter_progress">変換中 %1$d%%</string>
     <string name="converter_failed_body">ファイルを変換できませんでした。別の形式を試してください。</string>
+    <string name="converter_not_video_title">動画ではありません</string>
+    <string name="converter_not_video_body">動画ファイルを選んでください。このツールは動画から音声を取り出します。</string>
     <string name="converter_cover_video">動画から</string>
     <string name="converter_format_original">元の音声</string>
     <string name="converter_format_original_summary">音声をそのまま、合う形式のファイルに保存します。</string>
@@ -321,12 +323,11 @@
     <string name="preferences_converter">動画を音声に変換</string>
     <string name="trimmer_title">トリマー</string>
     <string name="trimmer_row_title">トリマー - 動画 / 音声</string>
-    <string name="trimmer_description">端末の動画または音声ファイルを選び、残したい部分を書き出します。結果はダウンロードと同じ場所に保存され、すべてのダウンロードに表示されます。</string>
+    <string name="trimmer_description">動画や音声ファイルから必要な部分だけを残します。保存したファイルはすべてのダウンロードに表示されます。</string>
     <string name="trimmer_pick">ファイルを選択</string>
     <string name="trimmer_pick_summary">端末の動画または音声</string>
     <string name="trimmer_saved_video">動画の保存先</string>
     <string name="trimmer_saved_audio">音声の保存先</string>
-    <string name="tools_saved_hint">ダウンロードフォルダの中に保存されます。ダウンロード設定で変えると、新しいダウンロードの保存先も変わります。</string>
     <string name="trimmer_reading">ファイルを読み込み中 %1$d%%</string>
     <string name="trimmer_export">書き出す</string>
     <string name="trimmer_exporting">書き出し中 %1$d%%</string>

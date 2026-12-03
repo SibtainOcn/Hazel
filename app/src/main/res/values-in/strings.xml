@@ -265,6 +265,8 @@
     <string name="converter_format_sheet_title">Konversi ke</string>
     <string name="converter_progress">Mengonversi %1$d%%</string>
     <string name="converter_failed_body">File tidak dapat dikonversi. Coba format lain.</string>
+    <string name="converter_not_video_title">Bukan video</string>
+    <string name="converter_not_video_body">Pilih file video. Alat ini mengambil audio dari video.</string>
     <string name="converter_cover_video">Dari video</string>
     <string name="converter_format_original">Audio asli</string>
     <string name="converter_format_original_summary">Menjaga audio persis seperti aslinya, dalam file yang sesuai.</string>
@@ -321,12 +323,11 @@
     <string name="preferences_converter">Konversi video ke audio</string>
     <string name="trimmer_title">Pemangkas</string>
     <string name="trimmer_row_title">Pemangkas - Video / Audio</string>
-    <string name="trimmer_description">Pilih file video atau audio di ponsel, simpan bagian yang diinginkan lalu ekspor. Hasilnya disimpan bersama unduhan dan tercantum di Semua Unduhan.</string>
+    <string name="trimmer_description">Simpan bagian yang Anda inginkan dari video atau audio. File tersimpan ada di Semua Unduhan.</string>
     <string name="trimmer_pick">Pilih file</string>
     <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
     <string name="trimmer_saved_video">Video disimpan ke</string>
     <string name="trimmer_saved_audio">Audio disimpan ke</string>
-    <string name="tools_saved_hint">Di dalam folder unduhan Anda. Mengubahnya di pengaturan Unduhan juga mengubah tempat unduhan baru.</string>
     <string name="trimmer_reading">Membaca file %1$d%%</string>
     <string name="trimmer_export">Ekspor</string>
     <string name="trimmer_exporting">Mengekspor %1$d%%</string>

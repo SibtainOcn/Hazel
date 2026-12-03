@@ -8,7 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Trimmer: change or remove an audio file's cover in Details.
-- Convert video to audio rebuilt: Original audio and matching formats keep the sound untouched; MP3, AAC, Opus, Vorbis, FLAC, ALAC or WAV; edit title, artist and cover; real progress with Stop; saved with audio downloads and listed in All Downloads.
+- Convert video to audio rebuilt: Original audio and matching formats keep the sound untouched; MP3, AAC, Opus, Vorbis, FLAC, ALAC or WAV; edit title, artist and cover; real progress with Stop; listed in All Downloads.
+
+### Changed
+- Trimmer and Converter save to their own folders (Download/Hazel/Video or Audio by default), set on each tool's screen apart from downloads; a deleted SD card folder is made again.
+- Trimmer and Converter open the file picker only when a file is chosen; the converter takes video files only.
 
 ### Removed
 - Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.

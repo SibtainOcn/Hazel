@@ -6,8 +6,10 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.data.ToolDir
 import com.hazel.android.download.LocalTrim
 import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.util.SdCards
 import com.hazel.android.util.StoragePaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -243,7 +245,7 @@ object FileTrimmer {
             }
             onProgress(1f)
             val size = output.length()
-            publish(context, out, prepared.hasVideo)?.let { (path, saved) ->
+            publish(context, out, ToolDir.trimmer(prepared.hasVideo))?.let { (path, saved) ->
                 Result.Saved(savedName(context, saved) ?: output.name, path, saved, prepared.hasVideo, size, end - from)
             } ?: Result.Failed("save")
         } finally {
@@ -486,26 +488,20 @@ object FileTrimmer {
 
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
 
-    /** Saves [out]'s file where downloads of its kind go; null when it could not be published. */
-    internal suspend fun publish(context: Context, out: File, isVideo: Boolean, folder: String = TRIMMED): Pair<String, Uri?>? {
-        val staged = File(out, folder).apply { mkdirs() }
-        out.listFiles()?.filter { it.isFile }?.forEach { if (!it.renameTo(File(staged, it.name))) return null }
-        val dirs = SettingsRepository.getSaveDirs(context).first()
-        val tree = (if (isVideo) dirs.video else dirs.audio).uri.takeIf { it.isNotBlank() }?.let(Uri::parse)
+    /** Saves [out]'s file to [tool]'s own folder; null when it could not be published. */
+    internal suspend fun publish(context: Context, out: File, tool: ToolDir): Pair<String, Uri?>? {
+        val isVideo = tool.isVideo
+        val tree = SettingsRepository.getToolDir(context, tool).first().uri.takeIf { it.isNotBlank() }?.let { SdCards.ensureFolder(context, Uri.parse(it)) }
         var saved: Uri? = null
-        if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree, keepFolders = true) { saved = it } }.getOrDefault(false)) {
-            return "${MediaStoreHelper.describeTree(tree)}/$folder" to saved
+        if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree) { saved = it } }.getOrDefault(false)) {
+            return MediaStoreHelper.describeTree(tree) to saved
         }
         saved = null
         val final = runCatching {
             MediaStoreHelper.moveToPublicStorage(
-                context, out, StoragePaths.downloadRelativePath(isAudio = !isVideo), isMusic = !isVideo, keepFolders = true
+                context, out, StoragePaths.downloadRelativePath(isAudio = !isVideo), isMusic = !isVideo
             ) { saved = it }
         }.getOrDefault(out)
-        return if (final != out && saved != null) "${StoragePaths.downloadsDisplay(isAudio = !isVideo)}/$folder" to saved else null
+        return if (final != out && saved != null) StoragePaths.downloadsDisplay(isAudio = !isVideo) to saved else null
     }
-
-    /** The folder inside the download folder that trimmed and converted files go to. */
-    const val TRIMMED = "Trimmed"
-    const val CONVERTED = "Converted"
 }

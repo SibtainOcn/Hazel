@@ -137,7 +137,7 @@ object BackupRepository {
     private const val PROXY_KEY = "adv_proxy"
 
     private fun isDeviceOnly(key: String) =
-        key.startsWith("backup_") || key.startsWith("download_tree_") ||
+        key.startsWith("backup_") || key.startsWith("download_tree_") || key.startsWith("tool_tree_") ||
             key.endsWith("_update_available") ||
             key in DEVICE_ONLY
 

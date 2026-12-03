@@ -34,7 +34,9 @@ data class ConverterState(
     val progress: Float? = null,
     val saved: HistoryEntry? = null,
     val failed: Boolean = false,
-    val unreadable: Boolean = false
+    val unreadable: Boolean = false,
+    /** The picked file has no video stream, so there is nothing to take the audio out of. */
+    val notVideo: Boolean = false
 )
 
 class ConverterViewModel : ViewModel() {
@@ -52,9 +54,10 @@ class ConverterViewModel : ViewModel() {
             val read = FileTrimmer.prepare(app, uri, StoragePaths.tempConverted) { p ->
                 _state.update { if (it.reading != null) it.copy(reading = p) else it }
             }
-            val prepared = read?.takeIf { AudioConvert.source(it) != null }
+            val prepared = read?.takeIf { it.hasVideo && AudioConvert.source(it) != null }
             if (read != null && prepared == null) FileTrimmer.discard(read.work)
             _state.value = when {
+                read != null && !read.hasVideo -> ConverterState(target = s.target, notVideo = true)
                 prepared != null -> ConverterState(
                     uri = uri,
                     prepared = prepared,
@@ -130,7 +133,7 @@ class ConverterViewModel : ViewModel() {
     }
 
     fun dismissMessages() {
-        _state.update { it.copy(saved = null, failed = false, unreadable = false) }
+        _state.update { it.copy(saved = null, failed = false, unreadable = false, notVideo = false) }
     }
 
     override fun onCleared() {
