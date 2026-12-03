@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Trimmer and Trim after download find a file's cover and streams even when its tags are very long.
 - Trim bar handles join the frame cleanly, rounded only on their outer side.
+- The download notification no longer stays stuck on "Starting download" after a download ends or is cancelled.
 
 ### Removed
 - Beta update channel: Hazel updates on Stable or Nightly; a saved Beta choice moves to Stable.
