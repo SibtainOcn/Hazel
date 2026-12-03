@@ -312,6 +312,8 @@
     <string name="preferences_cookies">Cookie</string>
     <string name="preferences_link_reading">リンクの読み込み</string>
     <string name="preferences_temporary_files">一時ファイル</string>
+    <string name="preferences_share_menu">共有メニュー</string>
+    <string name="share_menu_description">他のアプリからリンクを共有するときに表示する Hazel の項目を選びます。1つは常にオンのままです。</string>
     <string name="preferences_converter">動画から音声へのオフライン変換</string>
     <string name="trimmer_title">トリマー</string>
     <string name="trimmer_row_title">トリマー - 動画 / 音声</string>
@@ -1356,6 +1358,8 @@
     <string name="guide_share_gallery">画像、投稿、ストーリーズ、ハイライト、プロフィール。保存するものを選んでダウンロード</string>
     <string name="guide_share_instant">あらゆる動画や音声を、保存した設定ですぐに保存</string>
     <string name="guide_share_instant_gallery">画像、ストーリーズ、ハイライトを、保存した設定ですぐに保存</string>
+    <string name="share_tag_pick">選択</string>
+    <string name="share_tag_one_tap">ワンタップ</string>
     <string name="caption_copy">コピー</string>
     <string name="caption_save_text">テキストで保存</string>
     <string name="caption_saved">キャプションをダウンロードしました</string>

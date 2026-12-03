@@ -317,6 +317,8 @@
     <string name="preferences_cookies">Cookies</string>
     <string name="preferences_link_reading">Links lesen</string>
     <string name="preferences_temporary_files">Temporäre Dateien</string>
+    <string name="preferences_share_menu">Teilen-Menü</string>
+    <string name="share_menu_description">Wähle, welche Hazel-Einträge beim Teilen eines Links aus einer anderen App erscheinen. Einer bleibt immer an.</string>
     <string name="preferences_converter">Video offline in Audio umwandeln</string>
     <string name="trimmer_title">Zuschneiden</string>
     <string name="trimmer_row_title">Zuschneiden - Video / Audio</string>
@@ -1374,6 +1376,8 @@
     <string name="guide_share_gallery">Bilder, Beiträge, Storys, Highlights und Profile. Auswahl treffen, dann laden</string>
     <string name="guide_share_instant">Jedes Video oder Audio direkt, mit deinen gespeicherten Einstellungen</string>
     <string name="guide_share_instant_gallery">Bilder, Storys und Highlights direkt, mit deinen gespeicherten Einstellungen</string>
+    <string name="share_tag_pick">Auswählen</string>
+    <string name="share_tag_one_tap">Ein Tipp</string>
     <string name="caption_copy">Kopieren</string>
     <string name="caption_save_text">Als Text speichern</string>
     <string name="caption_saved">Beschriftung heruntergeladen</string>

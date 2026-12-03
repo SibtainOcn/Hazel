@@ -160,7 +160,7 @@ class ShareOverlayActivity : ComponentActivity() {
     /** A profile shared to Instant Gallery, while it asks once which sections to save. */
     private var instantProfile by mutableStateOf<com.hazel.android.gallery.GalleryProfile?>(null)
 
-    private fun Intent.shareMode(): ShareMode = when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
+    private fun Intent.shareMode(): ShareMode = if (getBooleanExtra(EXTRA_GALLERY, false)) ShareMode.GALLERY else when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
         INSTANT_ALIAS -> ShareMode.INSTANT_VIDEO
         GALLERY_ALIAS -> ShareMode.GALLERY
         INSTANT_GALLERY_ALIAS -> ShareMode.INSTANT_GALLERY
@@ -579,11 +579,15 @@ class ShareOverlayActivity : ComponentActivity() {
         const val INSTANT_ALIAS = com.hazel.android.util.AppIcon.INSTANT
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
+        /** Asks for the Hazel Gallery sheet without its share entry, which the user may have hidden. */
+        private const val EXTRA_GALLERY = "hazel.gallery"
+
         /** Opens the Hazel Gallery sheet on [url], as sharing it there does. */
         fun openGallery(context: Context, url: String) {
             context.startActivity(
                 Intent(Intent.ACTION_SEND)
-                    .setComponent(com.hazel.android.util.AppIcon.current(context).shareComponent(context, GALLERY_ALIAS))
+                    .setClass(context, ShareOverlayActivity::class.java)
+                    .putExtra(EXTRA_GALLERY, true)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, url)
                     .putExtra(EXTRA_RETRY_OF, url)

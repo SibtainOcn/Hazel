@@ -312,6 +312,8 @@
     <string name="preferences_cookies">Cookie</string>
     <string name="preferences_link_reading">链接读取</string>
     <string name="preferences_temporary_files">临时文件</string>
+    <string name="preferences_share_menu">分享菜单</string>
+    <string name="share_menu_description">选择从其他应用分享链接时显示哪些 Hazel 入口。至少保留一个开启。</string>
     <string name="preferences_converter">离线把视频转成音频</string>
     <string name="trimmer_title">剪辑</string>
     <string name="trimmer_row_title">剪辑 - 视频 / 音频</string>
@@ -1356,6 +1358,8 @@
     <string name="guide_share_gallery">图片、帖子、快拍、精选和主页。选择要保存的内容，然后下载</string>
     <string name="guide_share_instant">任意视频或音频直接保存，使用你已保存的设置</string>
     <string name="guide_share_instant_gallery">图片、快拍和精选直接保存，使用你已保存的设置</string>
+    <string name="share_tag_pick">选择</string>
+    <string name="share_tag_one_tap">一键</string>
     <string name="caption_copy">复制</string>
     <string name="caption_save_text">另存为文本</string>
     <string name="caption_saved">已下载说明文字</string>

@@ -11,7 +11,8 @@ import com.hazel.android.R
  * Which icon Hazel shows on the home screen and in the share menu. Each icon has its own
  * launcher entry and its own four share entries in the manifest; exactly one set is on, and
  * the package manager's own state is the only record of which one, so nothing needs saving or
- * backing up.
+ * backing up. The same holds for share entries the user hid: a hidden entry is simply off,
+ * and changing the icon carries that over.
  */
 enum class AppIcon(private val suffix: String, private val launcher: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
     CLASSIC("", "MainActivity", R.string.app_icon_classic, R.mipmap.ic_launcher),
@@ -27,6 +28,10 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
     private fun components(context: Context) =
         listOf(launcherComponent(context)) + SHARE_TARGETS.map { shareComponent(context, it) }
 
+    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off. */
+    private fun isOn(context: Context, target: String) =
+        isOn(context.packageManager.getComponentEnabledSetting(shareComponent(context, target)), this == CLASSIC)
+
     companion object {
         /** Component classes live under the code's package, which is not the app id on every build. */
         private const val NAMESPACE = "com.hazel.android"
@@ -35,7 +40,37 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
         const val INSTANT = "InstantShareActivity"
         const val GALLERY = "GalleryShareActivity"
         const val INSTANT_GALLERY = "InstantGalleryShareActivity"
-        private val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
+        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
+
+        /** A component state read as on or off; the default is what the manifest says. */
+        internal fun isOn(state: Int, onByDefault: Boolean) = when (state) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> onByDefault
+            else -> false
+        }
+
+        private fun set(context: Context, component: ComponentName, on: Boolean) =
+            context.packageManager.setComponentEnabledSetting(
+                component,
+                if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+
+        /** The share entries that show in the share menu now. */
+        fun shownTargets(context: Context): Set<String> {
+            val icon = current(context)
+            return SHARE_TARGETS.filterTo(mutableSetOf()) { icon.isOn(context, it) }
+        }
+
+        /**
+         * Shows or hides one share entry. The last shown one is never hidden, so Hazel always
+         * stays in the share menu. Returns whether the entry is now as asked.
+         */
+        fun setShown(context: Context, target: String, shown: Boolean): Boolean {
+            if (target !in SHARE_TARGETS) return false
+            if (!shown && shownTargets(context) == setOf(target)) return false
+            return runCatching { set(context, current(context).shareComponent(context, target), shown) }.isSuccess
+        }
 
         private fun component(context: Context, name: String) = ComponentName(context.packageName, "$NAMESPACE.$name")
 
@@ -50,28 +85,20 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
         fun current(context: Context): AppIcon {
             val pm = context.packageManager
             return entries.firstOrNull { icon ->
-                when (pm.getComponentEnabledSetting(icon.launcherComponent(context))) {
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == CLASSIC
-                    else -> false
-                }
+                isOn(pm.getComponentEnabledSetting(icon.launcherComponent(context)), icon == CLASSIC)
             } ?: CLASSIC
         }
 
         /**
          * Shows [icon] and hides the others. The new set is turned on before the old one is
-         * turned off, so there is never a moment without a launcher entry. The app is not
-         * stopped here; [RestartActivity] restarts it.
+         * turned off, so there is never a moment without a launcher entry; share entries the
+         * user hid stay hidden. The app is not stopped here; [RestartActivity] restarts it.
          */
         fun apply(context: Context, icon: AppIcon) {
-            val pm = context.packageManager
-            fun set(component: ComponentName, on: Boolean) = pm.setComponentEnabledSetting(
-                component,
-                if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            icon.components(context).forEach { set(it, true) }
-            entries.filter { it != icon }.forEach { other -> other.components(context).forEach { set(it, false) } }
+            val shown = shownTargets(context).ifEmpty { SHARE_TARGETS.toSet() }
+            set(context, icon.launcherComponent(context), true)
+            SHARE_TARGETS.forEach { set(context, icon.shareComponent(context, it), it in shown) }
+            entries.filter { it != icon }.forEach { other -> other.components(context).forEach { set(context, it, false) } }
         }
     }
 }

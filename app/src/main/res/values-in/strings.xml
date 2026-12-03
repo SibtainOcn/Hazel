@@ -312,6 +312,8 @@
     <string name="preferences_cookies">Cookie</string>
     <string name="preferences_link_reading">Pembacaan Tautan</string>
     <string name="preferences_temporary_files">File Sementara</string>
+    <string name="preferences_share_menu">Menu bagikan</string>
+    <string name="share_menu_description">Pilih entri Hazel yang muncul saat membagikan tautan dari aplikasi lain. Satu selalu tetap aktif.</string>
     <string name="preferences_converter">Konversi offline video ke audio</string>
     <string name="trimmer_title">Pemangkas</string>
     <string name="trimmer_row_title">Pemangkas - Video / Audio</string>
@@ -1356,6 +1358,8 @@
     <string name="guide_share_gallery">Gambar, postingan, story, sorotan, dan profil. Pilih yang disimpan, lalu unduh</string>
     <string name="guide_share_instant">Video atau audio apa pun langsung, dengan pengaturan tersimpan</string>
     <string name="guide_share_instant_gallery">Gambar, story, dan sorotan langsung, dengan pengaturan tersimpan</string>
+    <string name="share_tag_pick">Pilih</string>
+    <string name="share_tag_one_tap">Sekali ketuk</string>
     <string name="caption_copy">Salin</string>
     <string name="caption_save_text">Simpan sebagai teks</string>
     <string name="caption_saved">Keterangan diunduh</string>

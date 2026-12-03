@@ -329,6 +329,8 @@
     <string name="preferences_cookies">Cookies</string>
     <string name="preferences_link_reading">Link Reading</string>
     <string name="preferences_temporary_files">Temporary Files</string>
+    <string name="preferences_share_menu">Share Menu</string>
+    <string name="share_menu_description">Choose which Hazel entries show when you share a link from another app. One always stays on.</string>
     <string name="preferences_converter">Offline convert video to audio</string>
     <string name="trimmer_title">Trimmer</string>
     <string name="trimmer_row_title">Trimmer - Video / Audio</string>
@@ -1431,6 +1433,8 @@
     <string name="guide_share_gallery">Images, posts, stories, highlights and profiles. Pick what to save, then download</string>
     <string name="guide_share_instant">Any video or audio directly, with your saved settings</string>
     <string name="guide_share_instant_gallery">Images, stories and highlights directly, with your saved settings</string>
+    <string name="share_tag_pick">Pick</string>
+    <string name="share_tag_one_tap">One tap</string>
     <string name="caption_copy">Copy</string>
     <string name="caption_save_text">Save as text</string>
     <string name="caption_saved">Caption downloaded</string>

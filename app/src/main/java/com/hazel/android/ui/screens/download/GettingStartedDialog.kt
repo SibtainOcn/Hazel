@@ -26,6 +26,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -121,6 +122,8 @@ import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.glassBackdrop
 import com.hazel.android.update.HazelUpdater
+import com.hazel.android.ui.screens.preferences.rememberShareMenuState
+import com.hazel.android.util.AppIcon
 import com.hazel.android.util.PermissionHelper
 import kotlinx.coroutines.launch
 
@@ -618,10 +621,29 @@ internal fun UpdatesStep() {
     }
 }
 
-/** Every way to share a link into Hazel, one row each. */
+/** Every way to share a link into Hazel, one row each, with tags and a switch to show it. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun ShareStep() {
+    val menu = rememberShareMenuState()
+    val videos = stringResource(R.string.preferences_tag_videos)
+    val audio = stringResource(R.string.preferences_tag_audio)
+    val images = stringResource(R.string.preferences_tag_images)
+    val posts = stringResource(R.string.preferences_tag_posts)
+    val pick = stringResource(R.string.share_tag_pick)
+    val oneTap = stringResource(R.string.share_tag_one_tap)
+
+    @Composable
+    fun entry(target: String, name: Int, tags: List<String>, icon: Painter, shape: Shape) = ShareRow(
+        name = stringResource(name),
+        tags = tags,
+        icon = icon,
+        shape = shape,
+        checked = menu.isOn(target),
+        enabled = menu.canChange(target),
+        onChange = { menu.set(target, it) }
+    )
+
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         StepIcon(rememberVectorPainter(Icons.Rounded.Share), MaterialShapes.Sunny.toShape(), size = 64.dp)
         Spacer(modifier = Modifier.height(12.dp))
@@ -635,28 +657,34 @@ internal fun ShareStep() {
                 .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         ) {
-            ShareRow(stringResource(R.string.share_label_video), stringResource(R.string.guide_share_video), Icons.Rounded.VideoSettings, MaterialShapes.Cookie9Sided.toShape())
+            entry(AppIcon.VIDEO, R.string.share_label_video, listOf(videos, audio, pick), rememberVectorPainter(Icons.Rounded.VideoSettings), MaterialShapes.Cookie9Sided.toShape())
             RowDivider()
-            ShareRow(stringResource(R.string.instant_label), stringResource(R.string.guide_share_instant), painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie7Sided.toShape())
+            entry(AppIcon.INSTANT, R.string.instant_label, listOf(videos, audio, oneTap), painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie7Sided.toShape())
             RowDivider()
-            ShareRow(stringResource(R.string.share_label_gallery), stringResource(R.string.guide_share_gallery), Icons.Rounded.Image, MaterialShapes.Cookie6Sided.toShape())
+            entry(AppIcon.GALLERY, R.string.share_label_gallery, listOf(images, posts, pick), rememberVectorPainter(Icons.Rounded.Image), MaterialShapes.Cookie6Sided.toShape())
             RowDivider()
-            ShareRow(stringResource(R.string.instant_gallery_label), stringResource(R.string.guide_share_instant_gallery), Icons.Rounded.Bolt, MaterialShapes.Cookie4Sided.toShape())
+            entry(AppIcon.INSTANT_GALLERY, R.string.instant_gallery_label, listOf(images, posts, oneTap), rememberVectorPainter(Icons.Rounded.Bolt), MaterialShapes.Cookie4Sided.toShape())
         }
     }
 }
 
+/** A share entry: its name with short tags under it, and a switch that shows or hides it. */
 @Composable
-private fun ShareRow(name: String, hint: String, icon: ImageVector, shape: Shape) =
-    ShareRow(name, hint, rememberVectorPainter(icon), shape)
-
-@Composable
-private fun ShareRow(name: String, hint: String, icon: Painter, shape: Shape) {
+private fun ShareRow(
+    name: String,
+    tags: List<String>,
+    icon: Painter,
+    shape: Shape,
+    checked: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -672,12 +700,27 @@ private fun ShareRow(name: String, hint: String, icon: Painter, shape: Shape) {
         }
         Column(modifier = Modifier.weight(1f)) {
             RowLabel(name, Modifier)
-            Text(
-                hint,
-                style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto),
-                color = colors.onSurfaceVariant
-            )
+            Spacer(modifier = Modifier.height(4.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                tags.forEach { tag ->
+                    Text(
+                        tag,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.primary,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(colors.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
+        Spacer(modifier = Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

@@ -269,14 +269,13 @@ fun QueueScreen(
     // says so there if the read fails. The failure stays listed until a download settles it.
     // A gallery-dl failure opens the Hazel Gallery sheet, so it is read by the engine that failed.
     fun reopen(item: FailedDownload) {
-        val target = if (GalleryDownloadRequest.isGallery(item.queuedPayload)) {
-            com.hazel.android.util.AppIcon.current(context).shareComponent(context, com.hazel.android.util.AppIcon.GALLERY)
-        } else {
-            android.content.ComponentName(context, com.hazel.android.ui.share.ShareOverlayActivity::class.java)
+        if (GalleryDownloadRequest.isGallery(item.queuedPayload)) {
+            com.hazel.android.ui.share.ShareOverlayActivity.openGallery(context, item.url)
+            return
         }
         context.startActivity(
             android.content.Intent()
-                .setComponent(target)
+                .setClass(context, com.hazel.android.ui.share.ShareOverlayActivity::class.java)
                 .setAction(android.content.Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_TEXT, item.url)
