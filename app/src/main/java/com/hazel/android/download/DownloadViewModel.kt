@@ -3545,6 +3545,9 @@ class DownloadViewModel : ViewModel() {
      */
     private fun isPostProcessing(line: String): Boolean {
         val lower = line.lowercase()
+        // The thumbnail is converted before the media transfer and its original deleted;
+        // that is not the file being worked on, so it must not move the card to Merge.
+        if ("deleting original file" in lower && THUMBNAIL_FILE.containsMatchIn(lower)) return false
         return POST_PROCESS_MARKERS.any { it in lower }
     }
 
@@ -3740,6 +3743,8 @@ class DownloadViewModel : ViewModel() {
         const val FLOOR_INTERVAL_MS = 1000L
 
         const val CUT_POLL_INTERVAL_MS = 1000L
+
+        private val THUMBNAIL_FILE = Regex("""\.(webp|jpe?g|png)(\s|\(|$)""")
 
         /** Stages that run once the transfer itself has finished. */
         val POST_PROCESS_MARKERS = listOf(

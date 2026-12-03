@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Wi-Fi only: video and gallery downloads wait and resume alike, by themselves when Wi-Fi is back, the setting is turned off or the app restarts.
 - Gallery videos queued for a long time get a fresh file link before they download.
+- Downloads no longer flash the Merge stage while the thumbnail is prepared before the transfer.
+- A paused download keeps its notification when another download finishes or fails.
 - Trimmer and Trim after download find a file's cover and streams even when its tags are very long.
 - Trim bar handles join the frame cleanly, rounded only on their outer side.
 - The download notification no longer stays stuck on "Starting download" after a download ends or is cancelled.
