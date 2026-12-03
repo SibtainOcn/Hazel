@@ -896,6 +896,8 @@
     <string name="gallery_settings_network">Сеть</string>
     <string name="gallery_settings_retries">Повторы</string>
     <string name="storage_locations_wifi_only">Только по Wi-Fi</string>
+    <string name="wifi_only_toast_on">Загрузки только по Wi-Fi включены</string>
+    <string name="wifi_only_toast_off">Загрузки только по Wi-Fi выключены</string>
     <string name="storage_locations_speed_limit">Ограничение скорости</string>
 
     <string name="share_overlay_download_started">Загрузка добавлена в очередь</string>
@@ -1415,6 +1417,7 @@
     <string name="share_tag_pick">Выбор</string>
     <string name="share_tag_one_tap">Одно касание</string>
     <string name="share_tag_adaptive">Адаптивный</string>
+    <string name="share_tag_limited">Ограниченная надёжность</string>
     <string name="guide_share_adaptive">Любая ссылка: выбирает «Видео» или «Галерею» по ссылке и открывает нужное окно</string>
     <string name="caption_copy">Копировать</string>
     <string name="caption_save_text">Сохранить как текст</string>

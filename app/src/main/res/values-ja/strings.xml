@@ -848,6 +848,8 @@
     <string name="gallery_settings_network">ネットワーク</string>
     <string name="gallery_settings_retries">再試行</string>
     <string name="storage_locations_wifi_only">Wi-Fi のみ</string>
+    <string name="wifi_only_toast_on">Wi-Fi のみでダウンロード：オン</string>
+    <string name="wifi_only_toast_off">Wi-Fi のみでダウンロード：オフ</string>
     <string name="storage_locations_speed_limit">速度制限</string>
 
     <!-- Share Overlay & Instant Share -->
@@ -1362,6 +1364,7 @@
     <string name="share_tag_pick">選択</string>
     <string name="share_tag_one_tap">ワンタップ</string>
     <string name="share_tag_adaptive">アダプティブ</string>
+    <string name="share_tag_limited">信頼性は限定的</string>
     <string name="guide_share_adaptive">どのリンクでも：リンクから動画かギャラリーを選び、合うシートを開きます</string>
     <string name="caption_copy">コピー</string>
     <string name="caption_save_text">テキストで保存</string>
