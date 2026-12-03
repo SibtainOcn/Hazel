@@ -338,6 +338,13 @@
     <string name="trimmer_field_genre">Genre</string>
     <string name="trimmer_field_description">Deskripsi</string>
     <string name="trimmer_field_link">Tautan</string>
+    <string name="trimmer_cover">Sampul</string>
+    <string name="trimmer_cover_file">Dari file</string>
+    <string name="trimmer_cover_new">Gambar baru</string>
+    <string name="trimmer_cover_none">Tanpa sampul</string>
+    <string name="trimmer_cover_change">Ganti</string>
+    <string name="trimmer_cover_remove">Hapus</string>
+    <string name="trimmer_cover_restore">Pulihkan</string>
     <string name="preferences_software_update">Pembaruan perangkat lunak</string>
     <string name="preferences_support">Dukung Hazel</string>
     <string name="preferences_documentation">Dokumentasi</string>

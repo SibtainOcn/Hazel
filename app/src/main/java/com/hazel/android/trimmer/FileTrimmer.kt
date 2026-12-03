@@ -38,6 +38,8 @@ object FileTrimmer {
         val details: Details get() = Details.of(tags, vorbis)
         /** The details this container can keep; empty for one that holds no tags. */
         val fields: Set<Field> get() = fieldsFor(extension)
+        /** How an audio file takes a cover; NONE for a video or a container without one. */
+        internal val coverKind: CoverArt.Kind get() = if (hasVideo) CoverArt.Kind.NONE else CoverArt.kind(extension)
     }
 
     enum class Field { TITLE, ARTIST, ALBUM, DATE, GENRE, DESCRIPTION, LINK }
@@ -164,6 +166,8 @@ object FileTrimmer {
         start: Double,
         end: Double,
         edited: Details,
+        cover: CoverChoice = CoverChoice.Keep,
+        artwork: File? = null,
         onProgress: (Float) -> Unit
     ): Result = withContext(Dispatchers.IO) {
         stopped = false
@@ -179,9 +183,24 @@ object FileTrimmer {
             val base = edited.title.trim().takeIf { it.isNotBlank() && it != prepared.details.title } ?: prepared.name
             val output = File(out, outputName(base, prepared.extension))
             val cutFile = File(prepared.work, "cut.${prepared.extension}")
-            val covered = LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+            val kind = prepared.coverKind
+            val picture = File(prepared.work, "cover.jpg").takeIf {
+                when {
+                    cover is CoverChoice.Replace -> CoverArt.importPicture(context, cover.uri, it, kind)
+                    cover == CoverChoice.Keep && kind == CoverArt.Kind.BLOCK -> artwork != null && CoverArt.importPicture(artwork, it, kind)
+                    else -> false
+                }
+            }
+            val covered = when {
+                cover == CoverChoice.Keep && kind != CoverArt.Kind.BLOCK ->
+                    LocalTrim.coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, prepared.input.absolutePath, output.absolutePath, prepared.streams)
+                picture != null && kind == CoverArt.Kind.STREAM ->
+                    CoverArt.attachCommand(ffmpeg.absolutePath, cutFile.absolutePath, picture.absolutePath, output.absolutePath)
+                else -> null
+            }
             val first = if (covered != null) cutFile else output
-            val metadata = metadataArgs(prepared.tags, edited, prepared.extension)
+            val block = picture?.takeIf { kind == CoverArt.Kind.BLOCK }?.let(CoverArt::pictureBlock)
+            val metadata = metadataArgs(prepared.tags, edited, prepared.extension) + (block?.let(CoverArt::blockArgs) ?: emptyList())
             val keyframe = LocalTrim.videoIndex(prepared.streams)
                 ?.let { LocalTrim.keyframeBefore(ffmpeg, env, prepared.input, it, start) }
             val cut = LocalTrim.planCut(start, keyframe, prepared.extension)

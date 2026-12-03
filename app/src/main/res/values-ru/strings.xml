@@ -353,6 +353,13 @@
     <string name="trimmer_field_genre">Жанр</string>
     <string name="trimmer_field_description">Описание</string>
     <string name="trimmer_field_link">Ссылка</string>
+    <string name="trimmer_cover">Обложка</string>
+    <string name="trimmer_cover_file">Из файла</string>
+    <string name="trimmer_cover_new">Новое изображение</string>
+    <string name="trimmer_cover_none">Без обложки</string>
+    <string name="trimmer_cover_change">Изменить</string>
+    <string name="trimmer_cover_remove">Удалить</string>
+    <string name="trimmer_cover_restore">Вернуть</string>
     <string name="preferences_software_update">Обновление ПО</string>
     <string name="preferences_support">Поддержать Hazel</string>
     <string name="preferences_documentation">Документация</string>
