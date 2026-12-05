@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_history">İndirilenler</string>
+    <string name="nav_preferences">Tercihler</string>
+    <string name="nav_gallery">Galeri</string>
+    <string name="gallery_image">Resim</string>
+    <string name="gallery_video">Video</string>
+    <string name="gallery_failed">Bu gönderi okunamadı</string>
+    <string name="gallery_empty">Bu gönderide dosya yok</string>
+    <string name="nav_incognito_on">Gizli mod açık, indirilenler kaydedilmez</string>
+    <string name="nav_incognito_off">Gizli mod kapalı</string>
+
+    <!-- DownloadScreen -->
+    <string name="download_search_hint">Ara veya URL ekle</string>
+    <string name="download_clear">Temizle</string>
+    <string name="download_incognito_title">Gizli moddasınız</string>
+    <string name="download_incognito_body">İndirilenler geçmişinize eklenmez ve bağlantılar hatırlanmaz. Dosyaların kendisi ise her zamanki gibi kaydedilir.</string>
+    <string name="download_download_all">Tümünü indir</string>
+    <string name="download_saved_aside">İndirdikleriniz kaydedildi. Bunları İndirilenler sekmesinde bulabilirsiniz.</string>
+    <string name="download_options">İndirme seçenekleri</string>
+    <string name="download_pause">Duraklat</string>
+    <string name="download_resume">Devam et</string>
+    <string name="download_cancel">İptal</string>
+    <string name="download_paused">Duraklatıldı</string>
+    <string name="download_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="download_saved">Kaydedildi</string>
+    <string name="download_queued">Kuyruğa alındı</string>
+    <string name="download_reading_link">Okuma bağlantısı</string>
+    <string name="download_downloaded">İndirildi</string>
+    <string name="download_failed">Başarısız</string>
+    <string name="download_remove_link">Bağlantıyı kaldır</string>
+    <string name="download_cancel_action">İndirmeyi iptal et</string>
+
+    <!-- SearchScreen -->
+    <string name="search_hint">Ara veya URL ekle</string>
+    <string name="search_back">Geri</string>
+    <string name="search_more">Daha fazla</string>
+    <string name="search_add_link">Başka bir bağlantı ekle</string>
+    <string name="search_clear">Temizle</string>
+    <string name="search_clear_results">Sonuçları temizle</string>
+    <string name="search_clear_history">Arama geçmişini temizle</string>
+    <string name="search_empty_history">Kullandığınız bağlantılar burada görünecek</string>
+    <string name="search_no_matches">Eşleşen bağlantı yok</string>
+    <string name="search_remove">Kaldır</string>
+    <string name="search_all">Tümünü ara</string>
+    <string name="search_edit_before">Aramadan önce düzenle</string>
+    <string name="search_paste_and_fetch">Yapıştır ve getir</string>
+    <string name="search_nothing_to_paste">Yapıştırılacak bir şey yok</string>
+
+    <!-- AlreadyDownloadedDialog -->
+    <string name="already_downloaded_title">Zaten indirildi</string>
+    <string name="already_downloaded_body">Bu bağlantı zaten bu cihaza kaydedildi.</string>
+    <string name="already_downloaded_video">Video</string>
+    <string name="already_downloaded_audio">Ses</string>
+    <string name="already_downloaded_keep">Bunu sakla</string>
+    <string name="already_downloaded_play">Oynat</string>
+    <string name="already_downloaded_download_again">Tekrar indir</string>
+    <string name="already_downloaded_just_now">Az önce</string>
+    <string name="already_downloaded_yesterday">Dün</string>
+
+    <!-- NoResultsDialog -->
+    <string name="no_results_sign_in_title">Giriş yapılması gerekiyor</string>
+    <string name="no_results_error_title">Bu bağlantı okunamadı</string>
+    <string name="no_results_sign_in_body">Kaynaktan içerik alınabilmesi için hesap gerekiyor. Giriş yapmak, siteye ait çerezleri kaydeder ve tekrar dener.</string>
+    <string name="no_results_continue_body">Detaylar okunamadı, ancak indirme yine de çalışabilir. Devam etmek, mevcut en iyi kaliteyi sunar.</string>
+    <string name="no_results_refused_body">Kaynaktan gelen istek reddedildi.</string>
+    <string name="no_results_engine_report">Motorun bildirdiği</string>
+    <string name="no_results_copy_log">Günlüğü kopyala</string>
+    <string name="no_results_sign_in">Giriş yap</string>
+    <string name="no_results_try_anyway">Yine de dene</string>
+    <string name="no_results_close">Kapat</string>
+
+    <!-- UserGuideDialog -->
+    <string name="guide_step_paste_link">İndirmek için arama alanına bir bağlantı yapıştırın. Birden fazla bağlantı veya oynatma listesi ekleyebilirsiniz.</string>
+    <string name="guide_step_pick_format">Tam formatı seçmek için bir karta dokunun. Kullanılabilir tüm kalite seçenekleri boyut ve codec bilgileriyle birlikte listelenir.</string>
+    <string name="guide_step_battery_unrestricted">Pil kullanımını sınırsız olarak ayarlayın. Aksi takdirde Android, uygulamadan çıktığınızda indirmeleri durdurabilir.</string>
+
+    <!-- FormatSheet -->
+    <string name="format_sheet_title">İndir</string>
+    <string name="format_sheet_subtitle">İndirmeyi ayarla</string>
+    <string name="format_sheet_play">Oynat</string>
+    <string name="format_sheet_ok">Tamam</string>
+    <string name="format_sheet_download">İndir</string>
+    <string name="format_sheet_tab_audio">Ses</string>
+    <string name="format_sheet_tab_video">Video</string>
+    <string name="format_sheet_label_title">Başlık</string>
+    <string name="format_sheet_label_author">Yazar</string>
+    <string name="format_sheet_label_container">Kapsayıcı</string>
+    <string name="format_sheet_video_quality">Video kalitesi</string>
+    <string name="format_sheet_audio_quality">Ses kalitesi</string>
+    <string name="format_sheet_no_video_stream">Bu kaynakta ayrı bir video akışı yok.</string>
+    <string name="format_sheet_no_audio_stream">Bu kaynakta ayrı bir ses akışı yok.</string>
+    <string name="format_sheet_adjust_video">Videoyu ayarla</string>
+    <string name="format_sheet_adjust_audio">Sesi ayarla</string>
+    <string name="format_sheet_thumbnail">Küçük resim</string>
+    <string name="format_sheet_chapters">Bölümler</string>
+    <string name="format_sheet_subtitles">Altyazılar</string>
+    <string name="format_sheet_sponsorblock">Sponsor engelleme</string>
+    <string name="format_sheet_audio_language">Ses dili</string>
+    <string name="format_sheet_change_audio_language">Ses dilini değiştir</string>
+    <string name="format_sheet_filename_template">Dosya adı şablonu</string>
+    <string name="format_sheet_change_field">Değiştir</string>
+    <string name="format_sheet_save_dir">Kayıt dizini</string>
+    <string name="format_sheet_save_location">Kayıt konumu</string>
+    <string name="format_sheet_save_location_title">Kayıt konumu</string>
+    <string name="format_sheet_open_folder">Klasörü aç</string>
+    <string name="format_sheet_reset">Sıfırla</string>
+
+    <!-- ConverterScreen -->
+    <string name="converter_label_convert_to">Şuna dönüştür</string>
+    <string name="converter_label_saved_to">Şuraya kaydedildi</string>
+    <string name="converter_title">Çevrimdışı dönüştürücü</string>
+    <string name="converter_choose_video">Bir video dosyası seçin</string>
+    <string name="converter_choose_video_hint">Telefonda veya SD kartta bulunan herhangi bir dosya</string>
+    <string name="converter_convert">Dönüştür</string>
+    <string name="converter_error_title">Dönüştürülemedi</string>
+    <string name="converter_format_sheet_title">Şuna dönüştür</string>
+
+    <!-- MoreScreen -->
+
+    <!-- SponsorScreen -->
+    <string name="sponsor_back">Geri</string>
+    <string name="sponsor_title">Hazel\'ı destekle</string>
+    <string name="sponsor_hero_title">Ücretsiz ve öyle kalacak</string>
+    <string name="sponsor_hero_body">Hazel akşamları ve hafta sonları geliştiriliyor ve ücretsiz sunuluyor; çünkü indirme için ücret alan bir indirici, daha kötü bir indiricidir. Siteler sürekli değişiyor ve bunlara ayak uydurmak asıl iştir.</string>
+    <string name="sponsor_section_ways">Destek olmanın yolları</string>
+    <string name="sponsor_github_title">GitHub Sponsors</string>
+    <string name="sponsor_github_subtitle">Aylık veya tek seferlik, istediğiniz zaman iptal edebilirsiniz. Ödemeler tamamen GitHub tarafından gerçekleştirilir.</string>
+    <string name="sponsor_section_free">Hiçbir maliyeti yok, aynı ölçüde yardımcı olur</string>
+    <string name="sponsor_star_title">Projeye yıldız ver</string>
+    <string name="sponsor_star_subtitle">İnsanların bir uygulamayı denemeden önce baktığı ilk sayı.</string>
+    <string name="sponsor_share_title">Birine anlat</string>
+    <string name="sponsor_share_subtitle">Bu uygulamanın tüm pazarlaması kulaktan kulağa yayılıyor.</string>
+    <string name="sponsor_issues_title">Neyin bozulduğunu bildir</string>
+    <string name="sponsor_issues_subtitle">Çalışmayı bırakan bir site için düzeltme, başka kimsenin yazamayacağı bir çözümdür.</string>
+    <string name="sponsor_source_title">Kaynağı oku</string>
+    <string name="sponsor_source_subtitle">Her satırı herkese açıktır ve pull request\'ler memnuniyetle karşılanır.</string>
+
+    <!-- UpdateScreen -->
+
+    <!-- DownloadOptionDialogs -->
+    <string name="options_sponsorblock_title">SponsorBlock filtrelemesini seçin</string>
+    <string name="options_chapters_title">Bölümler</string>
+    <string name="options_chapters_in_videos">Videolardaki bölümler</string>
+    <string name="options_chapters_split">Bölümlere göre ayır</string>
+    <string name="options_chapters_split_body">Bölümlere ayırma, tek bir dosya yerine her bölüm için ayrı bir dosya oluşturur.</string>
+    <string name="options_chapters_dismiss">Kapat</string>
+    <string name="options_subtitles_title">Altyazılar</string>
+    <string name="options_subtitles_embed">Altyazıları göm</string>
+    <string name="options_subtitles_save">Altyazıları kaydet</string>
+    <string name="options_subtitles_save_auto">Otomatik altyazıları kaydet</string>
+    <string name="options_subtitles_languages_label">Altyazı dilleri</string>
+    <string name="options_subtitles_dismiss">Kapat</string>
+    <string name="options_subtitles_languages_title">Altyazı dilleri</string>
+    <string name="options_subtitles_languages_hint">Bir yt-dlp dil seçicisi; örneğin İngilizce ve orijinal parça için en.*,.*-orig kullanılır. Kaynağın sunduğu tüm dilleri seçmek için all kullanın.</string>
+    <string name="options_filename_title">Dosya adı şablonu</string>
+    <string name="options_text_input_save">Kaydet</string>
+    <string name="options_text_input_cancel">İptal</string>
+
+    <!-- StorageCleanupScreen -->
+    <string name="cleanup_back">Geri</string>
+    <string name="cleanup_title">Geçici Dosyalar</string>
+    <string name="cleanup_header_description">Uygulamanın kullandığı çalışma dosyaları. İndirmeleriniz bunlara dahil değildir ve buradan hiçbir zaman silinmez.</string>
+    <string name="cleanup_action_clear_everything">Her şeyi temizle</string>
+    <string name="cleanup_category_link_data_label">Bağlantı verileri önbelleği</string>
+    <string name="cleanup_category_link_data_description">yt-dlp\'nin tuttuğu oynatıcı verileri; böylece bir bağlantı ikinci kez okunduğunda daha hızlı olur. Temizlenmesi güvenlidir.</string>
+    <string name="cleanup_category_partial_downloads_label">Tamamlanmamış indirmeler</string>
+    <string name="cleanup_category_partial_downloads_description">Dosyası kaydedilmeden önce iptal edilen veya başarısız olan indirmelerin bıraktığı parçalar.</string>
+    <string name="cleanup_category_conversions_label">Tamamlanmamış dönüştürmeler</string>
+    <string name="cleanup_category_conversions_description">Ses dönüştürücüden, müzik klasörünüze hiç taşınmamış çalışma dosyaları.</string>
+    <string name="cleanup_category_other_cache_label">Diğer önbelleğe alınmış dosyalar</string>
+    <string name="cleanup_category_other_cache_description">Bağlantılara göz atarken önbelleğe alınan küçük resimler ve diğer dosyalar.</string>
+    <!--
+         Deliberately does not name the category. The row the user just tapped is still on
+         screen behind the dialog, and dropping a translated noun into a sentence slot
+         reads as broken grammar in most languages.
+    -->
+    <string name="cleanup_confirm_category_title">Bu dosyalar temizlensin mi?</string>
+    <string name="cleanup_confirm_category_safe">%1$s alan boşaltılacak. Kaydettiğiniz hiçbir şey etkilenmez.</string>
+    <string name="cleanup_confirm_category_unsafe">%1$s boşaltılacak ve bunlar yeniden açılırken bir sonraki indirme işlemi daha uzun sürecek.</string>
+    <string name="cleanup_confirm_clear">Temizle</string>
+    <string name="cleanup_confirm_cancel">İptal</string>
+    <string name="cleanup_confirm_all_title">Her şeyi temizlemek istiyor musunuz?</string>
+    <string name="cleanup_confirm_all_body">%1$s boşaltılacak. İndirmeleriniz ve kayıtlı oturum açma bilgileriniz korunur, ancak motor yeniden açılırken bir sonraki indirme daha uzun sürecek.</string>
+    <string name="cleanup_confirm_all_confirm">Her şeyi temizle</string>
+    <string name="cleanup_confirm_all_cancel">İptal</string>
+
+    <!-- HistoryScreen -->
+    <string name="history_title">İndirilenler</string>
+    <string name="history_search_action">İndirilenlerde ara</string>
+    <string name="history_menu_action">Daha fazla</string>
+    <string name="history_search_placeholder">İndirilenlerde ara</string>
+    <string name="history_search_clear">Aramayı temizle</string>
+    <string name="history_empty_initial">Henüz hiçbir şey indirilmedi</string>
+    <string name="history_empty_filtered">Bununla eşleşen hiçbir şey yok</string>
+    <string name="history_clear_dialog_title">Geçmişi temizle</string>
+    <string name="history_clear_dialog_body">Liste boşaltıldı. İndirdiğiniz dosyalar silinmedi.</string>
+    <string name="history_clear_dialog_confirm">Temizle</string>
+    <string name="history_clear_dialog_cancel">İptal</string>
+    <string name="history_delete_dialog_title">Dosyayı sil</string>
+    <string name="history_delete_dialog_body">%1$s cihazınızdan silinecek.</string>
+    <string name="history_delete_dialog_confirm">Sil</string>
+    <string name="history_delete_dialog_cancel">İptal</string>
+    <string name="history_card_options">Seçenekler</string>
+    <string name="history_card_properties">Özellikler</string>
+    <string name="history_card_remove">Listeden kaldır</string>
+    <string name="history_card_delete">Dosyayı sil</string>
+    <string name="history_tag_deleted">Silindi</string>
+    <string name="history_toast_file_gone">Bu dosya artık cihazınızda bulunmuyor</string>
+
+    <!-- DownloadPropertiesSheet -->
+    <string name="properties_kind_video">Video</string>
+    <string name="properties_kind_audio">Ses</string>
+    <string name="properties_quality">Kalite</string>
+    <string name="properties_resolution">Çözünürlük</string>
+    <string name="properties_length">Uzunluk</string>
+    <string name="properties_codec">Kodek</string>
+    <string name="properties_bitrate">Bit hızı</string>
+    <!-- The measured rate, in kilobits per second. %1$d is the number. -->
+    <string name="properties_bitrate_value">%1$d kbps</string>
+    <string name="properties_size">Boyut</string>
+    <string name="properties_container">Kapsayıcı</string>
+    <string name="properties_type">Tür</string>
+    <string name="properties_embedded">Gömülü</string>
+    <string name="properties_file">Dosya</string>
+    <string name="properties_saved_to">Kaydedildiği yer</string>
+    <string name="properties_downloaded">İndirildi</string>
+    <string name="properties_source">Kaynak</string>
+
+    <!-- CookiesScreen -->
+    <string name="cookies_back">Geri</string>
+    <string name="cookies_title">Çerezler</string>
+    <string name="cookies_menu">Daha fazla</string>
+    <string name="cookies_menu_import">Panodan içe aktar</string>
+    <string name="cookies_menu_export">Panoya aktar</string>
+    <string name="cookies_menu_delete_all">Tümünü sil</string>
+    <!-- The label given to a set of cookies pasted in from the clipboard. -->
+    <string name="cookies_imported_title">İçe aktarılan çerezler</string>
+    <string name="cookies_toast_imported">Çerezler içe aktarıldı</string>
+    <string name="cookies_toast_no_data">Panoda çerez verisi yok</string>
+    <string name="cookies_toast_exported">Panoya kopyalandı</string>
+    <string name="cookies_toast_entry_copied">Panoya kopyalandı</string>
+    <string name="cookies_use_title">Çerezleri kullan</string>
+    <string name="cookies_use_description">Kayıtlı oturum bilgilerini indirme aracına aktar</string>
+    <string name="cookies_delete_body">%1$s için kayıtlı oturum bilgileri kaldırılsın mı?</string>
+    <string name="cookies_delete_all_title">Tüm çerezleri sil</string>
+    <string name="cookies_delete_all_body">Kayıtlı tüm oturum bilgileri kaldırılacak. Bu işlem geri alınamaz.</string>
+    <string name="cookies_delete_all_confirm">Tümünü sil</string>
+    <!-- Stands in for the address on a row that has neither an address nor a label. -->
+    <string name="cookies_row_fallback_name">Çerezler</string>
+    <string name="cookies_sheet_copy">Çerezleri kopyala</string>
+    <string name="cookies_field_title">Başlık</string>
+    <string name="cookies_field_url">URL</string>
+    <string name="cookies_sheet_save">Kaydet</string>
+
+    <!-- Batch option sheets -->
+    <string name="batch_quality_best">En iyi kalite</string>
+    <!--
+         Resolution ceilings. Digits and a unit suffix, with no word in them, so they read
+         the same in every language and translating them would only introduce errors.
+    -->
+    <string name="batch_quality_2160" translatable="false">~ 2160p</string>
+    <string name="batch_quality_1440" translatable="false">~ 1440p</string>
+    <string name="batch_quality_1080" translatable="false">~ 1080p</string>
+    <string name="batch_quality_720" translatable="false">~ 720p</string>
+    <string name="batch_quality_480" translatable="false">~ 480p</string>
+    <string name="batch_quality_360" translatable="false">~ 360p</string>
+    <string name="batch_type_sheet_title">Tercih edilen indirme türü</string>
+    <string name="batch_type_sheet_subtitle">Bu bağlantıların hangi biçimde indirileceği</string>
+    <string name="batch_type_audio">Ses</string>
+    <string name="batch_type_video">Video</string>
+    <string name="batch_container_title">Kapsayıcı</string>
+
+    <!-- Batch action bar -->
+    <string name="batch_bar_thumbnail">Küçük resim</string>
+    <string name="batch_bar_chapters">Bölümler</string>
+    <string name="batch_bar_subtitles">Altyazılar</string>
+    <string name="batch_bar_sponsorblock">SponsorBlock</string>
+    <string name="batch_bar_filename_template">Dosya adı şablonu</string>
+    <string name="batch_bar_download_type">Tercih edilen indirme türü</string>
+    <!-- Spoken for an icon button. %1$s is the quality name the button currently stands for. -->
+    <string name="batch_bar_quality">Kalite: %1$s</string>
+    <string name="batch_bar_save_location">Kayıt konumu</string>
+    <string name="batch_bar_container">Kapsayıcı</string>
+
+    <!-- Batch download sheet -->
+    <string name="batch_header_title">İndir</string>
+    <string name="batch_header_subtitle">İndirmeyi ayarla</string>
+    <string name="batch_download_action">İndir</string>
+    <string name="batch_stop_selecting">Seçimi durdur</string>
+    <string name="batch_start_selecting">Bağlantıları seç</string>
+    <string name="batch_list_options">Seçenekleri listele</string>
+    <string name="batch_menu_select_links">Bağlantıları seç</string>
+    <string name="batch_menu_select_all">Tümünü seç</string>
+    <string name="batch_menu_invert">Seçimi tersine çevir</string>
+    <string name="batch_menu_remove_selected">Seçilenleri kaldır</string>
+    <string name="batch_menu_done">Tamamlandı</string>
+    <string name="batch_card_download_type">Bu bağlantı için indirme türü</string>
+    <string name="batch_card_remove">Kaldır</string>
+
+    <!-- Opening a finished file -->
+    <string name="media_open_unknown_location">Bu dosyanın konumu bilinmiyor</string>
+    <string name="media_open_chooser">Birlikte aç</string>
+    <string name="media_open_no_app">Bu cihazda onu açabilecek hiçbir şey yok</string>
+
+    <!-- Download notifications -->
+    <string name="notification_cancelled_text">İndirme iptal edildi</string>
+    <!-- Names the progress channel in the system notification settings. -->
+    <string name="notification_channel_progress_description">İndirme ilerlemesini gösterir ve durum çubuğunda simge görüntüler</string>
+    <string name="notification_channel_complete_description">İndirme tamamlandığında bildirim göster</string>
+    <string name="notification_action_pause">Duraklat</string>
+    <string name="notification_action_resume">Devam et</string>
+    <string name="notification_action_cancel">İptal</string>
+    <string name="notification_action_sign_in">Oturum aç</string>
+    <string name="notification_wifi_title">Wi-Fi bağlantısı bekleniyor</string>
+    <string name="notification_wifi_text">İndirmeler yalnızca Wi-Fi üzerinden yapılacak şekilde ayarlandı. Wi-Fi bağlantısı sağlandığında indirmeler başlayacak.</string>
+
+    <!-- Sign-in web view -->
+    <string name="cookie_webview_no_cookies">Hiçbir çerez alınmadı</string>
+    <!-- The leading spaces sit the label off the icon beside it in the button. -->
+
+    <!-- FormatSelectionSheet -->
+    <string name="format_selection_change">Biçimi değiştir</string>
+    <string name="format_selection_title">Biçim</string>
+    <string name="format_selection_subtitle">Biçim seç</string>
+    <string name="format_selection_confirm">Tamam</string>
+    <string name="format_selection_loading">Diğer biçimler okunuyor</string>
+    <string name="format_sort_quality">Kalite</string>
+    <string name="format_sort_file_size">Dosya boyutu</string>
+    <string name="format_sort_container">Kapsayıcı</string>
+
+    <!-- AudioLanguageSheet -->
+    <string name="audio_language_title">Ses dili</string>
+    <string name="audio_language_subtitle">Film müziğini seç</string>
+
+    <!-- AppearanceScreen -->
+    <string name="appearance_title">Görünüm</string>
+
+    <!-- Language picker -->
+    <string name="language_title">Uygulama dili</string>
+    <string name="language_system">Sistem varsayılanı</string>
+    <string name="language_system_description">Cihaz dilini kullan</string>
+    <!-- Under the sheet title. %1$s is the language the app is in right now. -->
+    <string name="language_current">Mevcut: %1$s</string>
+    <!-- Replaces it once a different card is picked. %1$s is that language. -->
+    <string name="language_selected">Seçili: %1$s</string>
+    <string name="language_cancel">İptal</string>
+    <string name="language_confirm">Onayla</string>
+    <string name="language_changed_title">Dil değiştirildi</string>
+    <string name="language_changed_body">Hazel artık bu dili kullanıyor. Uygulamanın henüz çevrilmemiş bölümleri İngilizce kalır.</string>
+    <string name="language_changed_ok">Tamam</string>
+    <string name="appearance_dark_theme">Koyu tema</string>
+    <string name="appearance_accent_color">Vurgu rengi</string>
+
+    <!-- AccentPickerDialog -->
+    <string name="accent_picker_title">Vurgu rengi</string>
+
+    <!-- FetchSettingsScreen -->
+    <string name="fetch_settings_title">Bağlantı okuma</string>
+    <!-- How patient one mode is. %1$d is the timeout in seconds, %2$d the retry count. -->
+    <string name="fetch_settings_reading_links">Bağlantılar okunuyor</string>
+    <string name="fetch_settings_force_ipv4_description">Yalnızca bağlantılar ağınızda takılıyorsa bunu etkinleştirin. Bozuk bir IPv6 rotasını aşmak için kullanılır; diğer tüm durumlarda bağlantı hızınızı düşürür.</string>
+    <string name="fetch_settings_force_ipv4">IPv4 Kullanımını Zorla</string>
+    <string name="fetch_mode_fast_label">Hızlı</string>
+    <string name="fetch_mode_fast_description">Hızlıca vazgeç. İyi bir ağ bağlantısında en hızlı seçenektir ancak ikinci bir deneme gerektirme olasılığı daha yüksektir.</string>
+    <string name="fetch_mode_balanced_label">Dengeli</string>
+    <string name="fetch_mode_balanced_description">Hız ile zayıf internet bağlantılarına karşı dayanıklılık arasında dengeli bir seçenektir.</string>
+    <string name="fetch_mode_thorough_label">Kapsamlı</string>
+    <string name="fetch_mode_thorough_description">Daha uzun süre bekler ve daha fazla yeniden deneme yapar. En yavaş seçenektir ancak zayıf internet bağlantılarında bile çalışmaya devam eder.</string>
+    <!-- The name of the downloader itself, so the same word in every language. -->
+    <string name="listing_source_ytdlp_label" translatable="false">yt-dlp</string>
+    <string name="listing_source_ytdlp_description">İndirme işlemini gerçekleştiren motorun aynısıdır. Desteklediği tüm sitelerde çalışır ve kendini otomatik olarak günceller. Böylece siteler değişse bile çalışmaya devam eder.</string>
+    <string name="listing_source_newpipe_description">Çalma listelerini ve kanalları tek bir istekte listeler; motoru başlatmasına gerek olmadığı için desteklediği sitelerde daha hızlı çalışır. Diğer tüm durumlarda ve bir bağlantıyı okuyamadığında yt-dlp\'ye geçiş yapar.</string>
+
+    <!-- ToolsScreen -->
+    <string name="tools_title">Araçlar</string>
+
+    <!-- DirectShareScreen -->
+    <string name="direct_share_audio_language_default">Kaynak varsayılanı</string>
+
+    <!-- StorageLocationsScreen -->
+    <string name="storage_locations_title">İndirilenler</string>
+    <string name="storage_locations_wifi_only_description">İndirmeler mobil veri üzerinden yapılmak yerine bekletilir</string>
+    <string name="storage_locations_speed_limit_description">İndirme hızının sınırı</string>
+    <string name="storage_locations_wifi_only">Yalnızca Wi-Fi</string>
+    <string name="storage_locations_speed_limit">Hız sınırı</string>
+
+</resources>
