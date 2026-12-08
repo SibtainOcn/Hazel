@@ -373,8 +373,6 @@ fun FormatSheet(
         ) {
 
             // ── Header: title block on the left, download action on the right ──
-            // Play stacks above the download action, or both move under the heading, only
-            // where the heading would otherwise have a word broken to make room for them.
             SheetHeaderLayout {
                 Column {
                     if (isReadingLink) {
@@ -405,25 +403,6 @@ fun FormatSheet(
                     }
                 }
                
-                if (onPlay != null) {
-                    val playLabel = stringResource(R.string.format_sheet_play)
-                    val gem = remember { FittedPolygonShape(MaterialShapes.Gem, rotationDegrees = 20f) }
-                    val accent = MaterialTheme.colorScheme.primary
-                    Surface(
-                        onClick = onPlay,
-                        shape = gem,
-                        color = accent.copy(alpha = 0.2f).compositeOver(MaterialTheme.colorScheme.surface),
-                        contentColor = accent,
-                        modifier = Modifier
-                            .size(width = 48.dp * gem.aspect, height = 48.dp)
-                            .semantics { contentDescription = playLabel }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            PlayTriangle(size = 20.dp, color = accent)
-                        }
-                    }
-                }
-
                 // The one filled control on the sheet, in the accent, so the thing the
                 // sheet is for is never mistaken for one of the settings around it.
                 // Live options only reach a download that can use them.
@@ -475,11 +454,28 @@ fun FormatSheet(
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                // Link and incognito as one connected pair, round at the outside.
+                // Play, link and incognito as one connected group, round at the outside.
+                val startShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+                if (onPlay != null) {
+                    val playLabel = stringResource(R.string.format_sheet_play)
+                    val accent = MaterialTheme.colorScheme.primary
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(startShape)
+                            .background(accent.copy(alpha = 0.15f))
+                            .clickable(onClick = onPlay)
+                            .semantics { contentDescription = playLabel },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayTriangle(size = 18.dp, color = accent)
+                    }
+                    Spacer(modifier = Modifier.width(3.dp))
+                }
                 SheetLinkButton(
                     enabled = info.url.isNotBlank(),
                     onClick = { openDialog = SheetDialog.LINK },
-                    shape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+                    shape = if (onPlay != null) RoundedCornerShape(8.dp) else startShape
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 com.hazel.android.ui.screens.download.LocalFailureLog.current?.let { showLog ->

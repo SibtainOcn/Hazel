@@ -81,6 +81,7 @@ internal fun SaveToHazelItem(close: () -> Unit, onSave: () -> Unit) {
         text = { Text(stringResource(R.string.save_to_hazel)) },
         icon = Icons.Filled.BookmarkAdd,
         tone = MenuTone.Info,
+        compact = true,
         onClick = {
             close()
             onSave()

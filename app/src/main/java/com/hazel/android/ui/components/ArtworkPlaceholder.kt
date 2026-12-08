@@ -37,7 +37,7 @@ fun ArtworkPlaceholder(modifier: Modifier = Modifier.fillMaxSize()) {
                 .fillMaxHeight(0.46f)
                 .heightIn(max = 84.dp)
                 .aspectRatio(1f, matchHeightConstraintsFirst = true)
-                .clip(MaterialShapes.Pentagon.toShape())
+                .clip(MaterialShapes.Cookie7Sided.toShape())
                 .background(accent.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
         ) {

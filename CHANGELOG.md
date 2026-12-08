@@ -22,8 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+- All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 
 ## [2.3.20] - 2026-12-03
