@@ -59,7 +59,7 @@ Fork the repository, clone your fork, and open it in the latest Android Studio. 
 
 ### Rules for the change
 
-- **Open the pull request against `nightly`**, not `main`. Changes are tested there first,
+- **Open the pull request against `nightly-core`**, not `main`. Changes are tested there first,
   and `main` only receives releases.
 - **One change per pull request.** A fix and an unrelated cleanup are two pull requests.
 - **Branch names:** `<type>/<short-description>`, for example `fix/queue-retry-crash`.
@@ -93,7 +93,7 @@ python tools/strings/check.py translations    # translations correct, coverage r
 Add a unit test only where a change can break quietly (arguments, parsing, queue, saved data,
 files, proxy, updates): one short test per fix. Screens are checked on a device instead. A test
 that only proves a one-off fix goes in `app/src/test/java/com/hazel/android/temp/`; it is deleted
-or moved into the core tests before nightly is merged into main, and CI holds that pull request
+or moved into the core tests before nightly-core is merged into main, and CI holds that pull request
 until it is.
 
 Then install it on a phone or emulator and try what you changed. For anything on screen,
