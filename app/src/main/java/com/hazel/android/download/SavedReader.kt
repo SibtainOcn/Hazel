@@ -36,7 +36,9 @@ object SavedReader {
                     val next = SavedRepository.load(app).firstOrNull { !it.read && it.url !in tried } ?: break
                     tried += next.url
                     val read = try {
-                        if (next.gallery) readGallery(app, next) else readMedia(app, next)
+                        if (next.gallery && next.payloads.isEmpty()) readGalleryOrMedia(app, next)
+                        else if (next.gallery) readGallery(app, next)
+                        else readMedia(app, next)
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -51,6 +53,7 @@ object SavedReader {
                             durationSeconds = current.durationSeconds.takeIf { it > 0 } ?: read.durationSeconds,
                             count = current.count.takeIf { it > 0 } ?: read.count,
                             kind = current.kind.takeUnless { it == SavedKind.LINK } ?: read.kind,
+                            gallery = if (current.payloads.isEmpty()) read.gallery else current.gallery,
                             read = true
                         )
                     }
@@ -84,6 +87,16 @@ object SavedReader {
             )
             else -> null
         }
+    }
+
+    /** A link saved without a choice that gallery-dl can't take is tried as media, as Hazel Adaptive does. */
+    private suspend fun readGalleryOrMedia(app: Context, item: SavedItem): SavedItem? = try {
+        readGallery(app, item)
+    } catch (e: com.hazel.android.gallery.GalleryDlException) {
+        if (e.kind != com.hazel.android.gallery.GalleryDlException.Kind.UNSUPPORTED &&
+            e.kind != com.hazel.android.gallery.GalleryDlException.Kind.NOTHING
+        ) throw e
+        readMedia(app, item)?.copy(gallery = false)
     }
 
     private suspend fun readGallery(app: Context, item: SavedItem): SavedItem? {

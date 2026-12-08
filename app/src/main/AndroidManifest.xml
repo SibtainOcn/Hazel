@@ -325,6 +325,47 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Save to Hazel: keeps the shared links in Saved without a sheet; off until turned on in Share Menu. -->
+        <activity-alias
+            android:name=".SaveShareActivity"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/save_to_hazel"
+            android:icon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".SaveShareActivityWhite"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/save_to_hazel"
+            android:icon="@mipmap/ic_launcher_white">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".SaveShareActivityGlass"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/save_to_hazel"
+            android:icon="@mipmap/ic_launcher_glass">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Instant Gallery: queues the shared post with the saved gallery settings. -->
         <activity-alias
             android:name=".InstantGalleryShareActivity"

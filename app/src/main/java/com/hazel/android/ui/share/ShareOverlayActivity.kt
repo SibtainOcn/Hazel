@@ -177,6 +177,22 @@ class ShareOverlayActivity : ComponentActivity() {
         return if (AdaptiveShare.startsWithVideo(url)) ShareMode.VIDEO else ShareMode.GALLERY
     }
 
+    private fun Intent.isSaveShare(): Boolean =
+        component?.className?.let(com.hazel.android.util.AppIcon::baseName) == com.hazel.android.util.AppIcon.SAVE
+
+    /** Every link in a share to Save to Hazel goes to Saved, for the engine its link suits, read later in the background. */
+    private fun saveShared(text: String?) {
+        val links = UrlExtractor.extractAll(text)
+        if (links.isEmpty()) {
+            Toast.makeText(applicationContext, getString(R.string.share_overlay_invalid_link), Toast.LENGTH_SHORT).show()
+            return
+        }
+        com.hazel.android.download.SavedDownloads.save(
+            applicationContext,
+            links.map { com.hazel.android.data.SavedItem(url = it, gallery = !AdaptiveShare.startsWithVideo(it)) }
+        )
+    }
+
     /** Hazel Adaptive's other engine, once: the link is read again there. */
     private fun switchEngine(to: ShareMode) {
         adaptiveFallback = false
@@ -210,6 +226,11 @@ class ShareOverlayActivity : ComponentActivity() {
         HazelApp.instance.startLibraryInit()
 
         val rawText = intent?.getStringExtra(Intent.EXTRA_TEXT) ?: intent?.dataString
+        if (intent?.isSaveShare() == true) {
+            saveShared(rawText)
+            finish()
+            return
+        }
         val firstUrl = UrlExtractor.extract(rawText)
 
         if (firstUrl.isNullOrBlank()) {
@@ -527,6 +548,11 @@ class ShareOverlayActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Saved without a sheet; whatever this overlay is showing stays as it was.
+        if (intent.isSaveShare()) {
+            saveShared(intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.dataString)
+            return
+        }
         setIntent(intent)
         val url = UrlExtractor.extract(intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.dataString)
         if (url.isNullOrBlank()) {
