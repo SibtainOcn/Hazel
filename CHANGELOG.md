@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - App language opens as a full screen with a banner for the current language, also from Getting started.
 - Saved tab in the Download queue: Save to Hazel from any download sheet or long-pressed card keeps a link with its choices to download later, for videos and gallery items alike.
 - Save to Hazel share entry, off by default: keeps shared links in Saved without opening a sheet.
+- Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
 
 ### Fixed
@@ -24,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
-- Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 
 ## [2.3.20] - 2026-12-03
 ### Added
