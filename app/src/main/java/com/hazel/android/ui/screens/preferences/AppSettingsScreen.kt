@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Notifications
@@ -35,7 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** How the app looks and speaks: appearance, language and the players downloads open in. */
+/** How the app looks and speaks: appearance, language and the apps downloads open in. */
 @Composable
 fun AppSettingsScreen(
     onBack: () -> Unit,
@@ -50,23 +51,23 @@ fun AppSettingsScreen(
     var languageTag by rememberSaveable { mutableStateOf(AppLocale.tag(context)) }
     val languageLabel = remember(languageTag) { AppLocale.label(context) }
     val scope = rememberCoroutineScope()
-    val audioPlayer by remember(context) { SettingsRepository.getDefaultPlayer(context, false) }.collectAsState(initial = "")
-    val videoPlayer by remember(context) { SettingsRepository.getDefaultPlayer(context, true) }.collectAsState(initial = "")
     val builtIn = stringResource(R.string.default_player_builtin)
-    val audioLabel by produceState(builtIn, audioPlayer, builtIn) {
-        value = withContext(Dispatchers.IO) { DefaultPlayers.labelOf(context, audioPlayer) } ?: builtIn
+    val players = DefaultPlayers.Kind.entries.associateWith { kind ->
+        val chosen by remember(context, kind) { SettingsRepository.getDefaultPlayer(context, kind) }.collectAsState(initial = "")
+        val label by produceState(builtIn, chosen, builtIn) {
+            value = withContext(Dispatchers.IO) { DefaultPlayers.labelOf(context, chosen) } ?: builtIn
+        }
+        chosen to label
     }
-    val videoLabel by produceState(builtIn, videoPlayer, builtIn) {
-        value = withContext(Dispatchers.IO) { DefaultPlayers.labelOf(context, videoPlayer) } ?: builtIn
-    }
-    var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var picking by rememberSaveable { mutableStateOf<DefaultPlayers.Kind?>(null) }
 
     SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
         ConnectedRows(listOf(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
-            { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), audioLabel, onClick = { picking = false }) },
-            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), videoLabel, onClick = { picking = true }) },
+            { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), players.getValue(DefaultPlayers.Kind.AUDIO).second, onClick = { picking = DefaultPlayers.Kind.AUDIO }) },
+            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }) },
+            { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }) },
             { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) }
         ))
     }
@@ -94,24 +95,30 @@ fun AppSettingsScreen(
             }
         )
     }
-    picking?.let { video ->
+    picking?.let { kind ->
         // Hazel is listed at once; the installed players and the icons join once they are read.
         val iconPx = with(LocalDensity.current) { PLAYER_ICON.roundToPx() }
         val ownIcon by produceState<ImageBitmap?>(null, iconPx) {
             value = withContext(Dispatchers.IO) { DefaultPlayers.iconOf(context, context.packageName, iconPx)?.asImageBitmap() }
         }
-        val apps by produceState(emptyList<DefaultPlayers.App>(), video, iconPx) {
-            value = withContext(Dispatchers.IO) { DefaultPlayers.installed(context, video, iconPx) }
+        val apps by produceState(emptyList<DefaultPlayers.App>(), kind, iconPx) {
+            value = withContext(Dispatchers.IO) { DefaultPlayers.installed(context, kind, iconPx) }
         }
         val icons = remember(apps) { apps.associate { it.packageName to it.icon?.asImageBitmap() } }
-        val current = if (video) videoPlayer else audioPlayer
+        val current = players.getValue(kind).first
         SingleChoiceDialog(
-            title = stringResource(if (video) R.string.default_player_video else R.string.default_player_audio),
+            title = stringResource(
+                when (kind) {
+                    DefaultPlayers.Kind.AUDIO -> R.string.default_player_audio
+                    DefaultPlayers.Kind.VIDEO -> R.string.default_player_video
+                    DefaultPlayers.Kind.IMAGE -> R.string.default_player_image
+                }
+            ),
             choices = listOf("" to builtIn) + apps.map { it.packageName to it.label },
             selected = current.takeIf { pkg -> pkg.isEmpty() || apps.any { it.packageName == pkg } } ?: "",
             onSelect = { pkg ->
                 picking = null
-                scope.launch { SettingsRepository.setDefaultPlayer(context, video, pkg) }
+                scope.launch { SettingsRepository.setDefaultPlayer(context, kind, pkg) }
             },
             onDismiss = { picking = null },
             leading = { pkg ->

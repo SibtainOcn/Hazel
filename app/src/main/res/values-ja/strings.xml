@@ -293,6 +293,8 @@
     <string name="preferences_app_settings">アプリの設定</string>
     <string name="default_player_audio">音声プレーヤー</string>
     <string name="default_player_video">動画プレーヤー</string>
+    <string name="default_player_image">画像ビューアー</string>
+    <string name="image_viewer_failed">この画像を開けませんでした</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
     <string name="preferences_notifications">通知</string>
     <string name="notifications_section_downloads">ダウンロード</string>

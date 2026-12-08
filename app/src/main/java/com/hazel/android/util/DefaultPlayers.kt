@@ -12,29 +12,41 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * The player a downloaded file opens in: Hazel's own unless the user picked another app for
- * that kind. A picked app that is gone or refuses the file falls back to Hazel's player.
+ * The app a downloaded file opens in: Hazel's own unless the user picked another app for
+ * that kind. A picked app that is gone or refuses the file falls back to Hazel's own.
  */
 object DefaultPlayers {
-    @Volatile private var audio = ""
-    @Volatile private var video = ""
+    enum class Kind(val wildcard: String) {
+        AUDIO("audio/*"), VIDEO("video/*"), IMAGE("image/*");
+
+        companion object {
+            fun of(mimeType: String): Kind = when {
+                mimeType.startsWith("video/") -> VIDEO
+                mimeType.startsWith("image/") -> IMAGE
+                else -> AUDIO
+            }
+        }
+    }
+
+    private val chosen = java.util.concurrent.ConcurrentHashMap<Kind, String>()
 
     /** Keeps the choices in memory for the app's lifetime, so a tap never waits on a disk read. */
     fun watch(context: Context, scope: CoroutineScope) {
-        scope.launch { SettingsRepository.getDefaultPlayer(context, false).collect { audio = it } }
-        scope.launch { SettingsRepository.getDefaultPlayer(context, true).collect { video = it } }
+        Kind.entries.forEach { kind ->
+            scope.launch { SettingsRepository.getDefaultPlayer(context, kind).collect { chosen[kind] = it } }
+        }
     }
 
-    fun chosen(isVideo: Boolean): String = if (isVideo) video else audio
+    fun chosen(kind: Kind): String = chosen[kind].orEmpty()
 
     /**
      * Hands the file to [packageName]: with its exact type first, then the kind's wildcard for
-     * an app that only claims any video or any audio. False when it is empty, gone or refuses.
+     * an app that only claims any video, audio or image. False when it is empty, gone or refuses.
      */
     fun handOff(context: Context, fileUri: String, mimeType: String, packageName: String): Boolean {
         if (packageName.isBlank() || fileUri.isBlank()) return false
         val uri = Uri.parse(fileUri)
-        val wildcard = mimeType.substringBefore('/', "").takeIf { it == "video" || it == "audio" }?.let { "$it/*" }
+        val wildcard = mimeType.substringBefore('/', "").takeIf { it == "video" || it == "audio" || it == "image" }?.let { "$it/*" }
         return listOfNotNull(mimeType.takeIf { it.isNotBlank() }, wildcard).distinct().any { type ->
             val intent = Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, type)
@@ -44,17 +56,17 @@ object DefaultPlayers {
         }
     }
 
-    /** Opens [fileUri] in the chosen app for its kind; false means Hazel should play it. */
-    fun open(context: Context, fileUri: String, mimeType: String, isVideo: Boolean): Boolean =
-        handOff(context, fileUri, mimeType, chosen(isVideo))
+    /** Opens [fileUri] in the chosen app for its kind; false means Hazel should show it. */
+    fun open(context: Context, fileUri: String, mimeType: String): Boolean =
+        handOff(context, fileUri, mimeType, chosen(Kind.of(mimeType)))
 
     class App(val packageName: String, val label: String, val icon: Bitmap?)
 
-    /** Apps that play this kind of file, by name, each with its icon at [iconPx]; Hazel itself left out. Call off the main thread. */
-    fun installed(context: Context, isVideo: Boolean, iconPx: Int): List<App> {
+    /** Apps that open this kind of file, by name, each with its icon at [iconPx]; Hazel itself left out. Call off the main thread. */
+    fun installed(context: Context, kind: Kind, iconPx: Int): List<App> {
         val pm = context.packageManager
         val probe = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(Uri.parse("content://media/external/file/1"), if (isVideo) "video/*" else "audio/*")
+            .setDataAndType(Uri.parse("content://media/external/file/1"), kind.wildcard)
         val found = runCatching {
             if (Build.VERSION.SDK_INT >= 33) {
                 pm.queryIntentActivities(probe, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
