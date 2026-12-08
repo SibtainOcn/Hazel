@@ -556,7 +556,6 @@
     <string name="history_menu_remove_deleted">削除済みを除去</string>
     <string name="history_menu_remove_duplicates">重複を除去</string>
     <string name="no_results_add_cookies">Cookie を追加</string>
-    <string name="download_open_queue">ダウンロードキューを開く</string>
     <string name="fetch_invalid_url">無効なリンクです。http:// または https:// で始まる必要があります</string>
     <string name="history_empty_failed">失敗したダウンロードはありません</string>
     <string name="history_failed_error_log">エラーログ</string>

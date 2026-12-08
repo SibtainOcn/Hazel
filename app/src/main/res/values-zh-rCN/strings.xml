@@ -556,7 +556,6 @@
     <string name="history_menu_remove_deleted">移除已删除</string>
     <string name="history_menu_remove_duplicates">移除重复项</string>
     <string name="no_results_add_cookies">添加 Cookie</string>
-    <string name="download_open_queue">打开下载队列</string>
     <string name="fetch_invalid_url">链接无效：必须以 http:// 或 https:// 开头</string>
     <string name="history_empty_failed">没有失败的下载</string>
     <string name="history_failed_error_log">错误日志</string>

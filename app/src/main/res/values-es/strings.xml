@@ -582,7 +582,6 @@
     <string name="history_menu_remove_deleted">Quitar eliminados</string>
     <string name="history_menu_remove_duplicates">Quitar duplicados</string>
     <string name="no_results_add_cookies">Añadir cookies</string>
-    <string name="download_open_queue">Abrir la cola de descargas</string>
     <string name="fetch_invalid_url">Enlace no válido: debe empezar por http:// o https://</string>
     <string name="history_empty_failed">No hay descargas fallidas</string>
     <string name="history_failed_error_log">Registro de errores</string>

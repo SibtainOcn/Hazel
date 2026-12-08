@@ -595,7 +595,6 @@
     <string name="history_menu_remove_deleted">Удалить удалённые</string>
     <string name="history_menu_remove_duplicates">Удалить дубликаты</string>
     <string name="no_results_add_cookies">Добавить cookie</string>
-    <string name="download_open_queue">Открыть очередь загрузок</string>
     <string name="fetch_invalid_url">Недопустимая ссылка: она должна начинаться с http:// или https://</string>
     <string name="history_empty_failed">Нет загрузок с ошибками</string>
     <string name="history_failed_error_log">Журнал ошибок</string>

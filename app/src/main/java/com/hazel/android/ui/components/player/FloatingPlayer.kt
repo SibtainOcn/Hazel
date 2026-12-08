@@ -163,11 +163,6 @@ class PlayerDock {
         if (place == PlayerPlace.CARD && !fullscreen) place = PlayerPlace.MINI
     }
 
-    /** The card is taken over by a download. */
-    fun toMini(link: String) {
-        if (link == url && place == PlayerPlace.CARD) place = PlayerPlace.MINI
-    }
-
     /**
      * True once the large view has drawn and taken the video. Until then the mini player
      * stays on screen holding it, so opening never shows an empty frame.

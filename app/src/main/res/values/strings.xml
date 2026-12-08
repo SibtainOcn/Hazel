@@ -587,7 +587,6 @@
     <string name="history_menu_remove_deleted">Remove deleted</string>
     <string name="history_menu_remove_duplicates">Remove duplicates</string>
     <string name="no_results_add_cookies">Add cookies</string>
-    <string name="download_open_queue">Open the download queue</string>
     <string name="fetch_invalid_url">Invalid link: it must start with http:// or https://</string>
     <string name="history_empty_failed">No failed downloads</string>
     <string name="history_failed_error_log">Error Log</string>

@@ -569,7 +569,6 @@
     <string name="history_menu_remove_deleted">हटाए गए को हटाएँ</string>
     <string name="history_menu_remove_duplicates">डुप्लिकेट हटाएँ</string>
     <string name="no_results_add_cookies">कुकीज़ जोड़ें</string>
-    <string name="download_open_queue">डाउनलोड कतार खोलें</string>
     <string name="fetch_invalid_url">अमान्य लिंक: यह http:// या https:// से शुरू होना चाहिए</string>
     <string name="history_empty_failed">कोई विफल डाउनलोड नहीं है</string>
     <string name="history_failed_error_log">त्रुटि लॉग</string>

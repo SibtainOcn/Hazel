@@ -568,7 +568,6 @@
     <string name="history_menu_remove_deleted">حذف شدہ ہٹائیں</string>
     <string name="history_menu_remove_duplicates">ڈپلیکیٹس ہٹائیں</string>
     <string name="no_results_add_cookies">کوکیز شامل کریں</string>
-    <string name="download_open_queue">ڈاؤن لوڈ قطار کھولیں</string>
     <string name="fetch_invalid_url">غلط لنک: اسے http:// یا https:// سے شروع ہونا چاہیے</string>
     <string name="history_empty_failed">کوئی ناکام ڈاؤن لوڈ نہیں</string>
     <string name="history_failed_error_log">خرابی کا لاگ</string>
