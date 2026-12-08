@@ -147,6 +147,6 @@ private val INDICATOR_SIZE = 46.dp
 
 /** Two shapes in turn along the bar, so neighbouring tabs never share one. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private val TabShapes = listOf(MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf)
+private val TabShapes = listOf(MaterialShapes.Cookie6Sided, MaterialShapes.Cookie4Sided)
 private const val TAB_PRESSED = 0.86f
 private const val UNSELECTED_ALPHA = 0.55f

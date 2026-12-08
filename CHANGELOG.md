@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads scrolls up to a new download when it lands at the top of the list.
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Reopened saved pins no longer show or tag "directlink" as their site or author.
-- The full search screen's search bar has the same height and icon size as the one on Home.
+- The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
