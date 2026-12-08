@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.CollapsingHeaderState
+import com.hazel.android.ui.components.collapsingHeader
 import android.app.Application
 import kotlinx.coroutines.Dispatchers
 import com.hazel.android.data.SearchHistoryKind
@@ -97,7 +99,7 @@ import com.hazel.android.ui.screens.download.SearchScreen
 import com.hazel.android.ui.screens.download.UrlSearchBar
 import com.hazel.android.ui.screens.download.rememberClipStamp
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
-import com.hazel.android.ui.screens.queue.FailureLogSheet
+import com.hazel.android.ui.screens.activity.FailureLogSheet
 import com.hazel.android.util.copyToClipboard
 import com.hazel.android.util.siteRootOf
 import kotlinx.coroutines.CancellationException
@@ -406,6 +408,8 @@ fun GalleryScreen(
     onVideoLinks: (List<String>) -> Unit,
     onOpenImageSettings: () -> Unit = {},
     onVideoSearch: (String, SearchSource) -> Unit,
+    /** The app bar's collapsing block, which this screen's search bar joins. */
+    header: CollapsingHeaderState? = null,
     viewModel: GalleryViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -502,7 +506,20 @@ fun GalleryScreen(
     val links = viewModel.linkCount
     val reading by GalleryReading.progress.collectAsState()
     Box(modifier = Modifier.fillMaxSize()) {
+        val galleryList = androidx.compose.foundation.lazy.rememberLazyListState()
+        if (header != null) {
+            val hasPosts = viewModel.posts.isNotEmpty()
+            androidx.compose.runtime.SideEffect {
+                header.canCollapse = { hasPosts && (galleryList.canScrollForward || galleryList.canScrollBackward) }
+            }
+            LaunchedEffect(hasPosts) { if (!hasPosts) header.show() }
+            LaunchedEffect(header, galleryList) {
+                androidx.compose.runtime.snapshotFlow { galleryList.canScrollForward || galleryList.canScrollBackward }
+                    .collect { if (!it) header.show() }
+            }
+        }
         Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = if (header != null) Modifier.collapsingHeader(header, 1) else Modifier) {
             Spacer(modifier = Modifier.height(8.dp))
             UrlSearchBar(
                 url = if (links > 1) pluralStringResource(R.plurals.batch_links, links, links) else viewModel.query,
@@ -513,6 +530,7 @@ fun GalleryScreen(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
             Spacer(modifier = Modifier.height(12.dp))
+            }
 
             val shrink = rememberScrollShrink()
             when {
@@ -543,6 +561,7 @@ fun GalleryScreen(
                 else -> BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val columns = gridColumns(maxWidth - 40.dp)
                 LazyColumn(
+                    state = galleryList,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(SkeletonSpacing)
@@ -775,7 +794,18 @@ fun GalleryScreen(
                 sheetFor = null
                 viewModel.download(listOf(item.index), options, post, title, author, save)
             },
-            onDismiss = { sheetFor = null }
+            onDismiss = { sheetFor = null },
+            onSave = { options, title, author ->
+                sheetFor = null
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.postItem(
+                            post.source, listOf(post.request(listOf(item.index), options, title, author)), emptyList()
+                        )
+                    )
+                )
+            }
         )
     }
 
@@ -800,7 +830,20 @@ fun GalleryScreen(
                 postSheetFor = null
                 picks.forEach { viewModel.download(it.indexes, it.options, post, it.title, it.author) }
             },
-            onDismiss = { postSheetFor = null }
+            onDismiss = { postSheetFor = null },
+            onSave = { picks, videos ->
+                postSheetFor = null
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.postItem(
+                            post.source,
+                            picks.map { post.request(it.indexes, it.options, it.title, it.author) },
+                            videos
+                        )
+                    )
+                )
+            }
         )
     }
 

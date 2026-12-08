@@ -3,46 +3,6 @@
 </p>
 
 <div align="center">
-English
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-es.md">Español</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-zh_Hans.md">简体中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-zh_Hant.md">繁體中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ar.md">العربية</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-pt_BR.md">Português (Brasil)</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-fr.md">Français</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-de.md">Deutsch</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ru.md">Русский</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ja.md">日本語</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-id.md">Bahasa Indonesia</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-hi.md">हिंदी</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ur.md">اردو</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-uk.md">Українська</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-th.md">ภาษาไทย</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-fa.md">فارسی</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-it.md">Italiano</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-az.md">Azərbaycanca</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-sr.md">Српски</a>
-</div>
-<br> <!-- Adds vertical space here -->
-<div align="center">
 
 [![Android](https://img.shields.io/badge/Android-004242?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
 [![F-Droid](https://img.shields.io/badge/F--Droid-0A0A0A?style=for-the-badge&logo=fdroid&logoColor=1976D2)](https://f-droid.org/packages/com.hazel.android/)
@@ -100,7 +60,7 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" width="100%" /><br><b>Format Picker</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" width="100%" /><br><b>Audio Tracks</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" width="100%" /><br><b>Audio Language</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" width="100%" /><br><b>Download Queue</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" width="100%" /><br><b>Download Activity</b></td>
   </tr>
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" width="100%" /><br><b>Multiple Links</b></td>
@@ -137,8 +97,8 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
   <tr><th width="50%" align="left">⚙️ Processing & Downloads</th><th width="50%" align="left">🔒 Privacy & Customisation</th></tr>
   <tr><td><b>SponsorBlock:</b> cut sponsors, intros and other segments.</td><td><b>No tracking:</b> no accounts, no analytics. Incognito and HTTP / SOCKS5 proxy built in.</td></tr>
   <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
-  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.</td><td><b>Updates:</b> Hazel on Stable or Nightly, with an optional notice and background download. yt-dlp updates on its own.</td></tr>
-  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 10+ app languages, offline audio converter, scheduled backups, settings search.</td></tr>
+  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, with an optional notice and background download. yt-dlp updates on its own.</td></tr>
+  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline audio converter, scheduled backups, settings search.</td></tr>
 </table>
 
 ## 🧭 Where each link goes
@@ -150,11 +110,13 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 
 If a link fails in one place, try the other before opening an issue.
 
+**Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
+
 ---
 <a id="video-audio-downloads"></a>
 ## 🎬 Video & audio downloads
 
-Paste a link on **Home**, or share it to **Hazel Video**. The download sheet offers:
+Paste a link on **Home**, or share it to **Hazel Video**. The download options let you choose:
 
 | Option | What it does |
 |---|---|

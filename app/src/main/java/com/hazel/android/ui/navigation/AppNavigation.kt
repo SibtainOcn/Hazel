@@ -1,5 +1,8 @@
 package com.hazel.android.ui.navigation
 
+import com.hazel.android.ui.components.collapsingHeader
+import com.hazel.android.ui.components.rememberCollapsingHeader
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -78,7 +81,7 @@ import com.hazel.android.R
 import com.hazel.android.download.BatchState
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadQueueRepository
-import com.hazel.android.ui.screens.queue.QueueScreen
+import com.hazel.android.ui.screens.activity.DownloadActivityScreen
 import com.hazel.android.ui.components.HazelBottomBar
 import com.hazel.android.ui.components.BottomBarItem
 import com.hazel.android.update.HazelUpdater
@@ -115,7 +118,8 @@ sealed class Screen(
     data object Download : Screen("download", R.string.nav_home, R.drawable.home)
     data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab)
     data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab)
-    data object Queue : Screen("queue", R.string.nav_queue, R.drawable.queue_tab)
+    // Route and icons keep the old "queue" names: shortcuts, widgets and notification routes open it by them.
+    data object DownloadActivity : Screen("queue", R.string.nav_activity, R.drawable.queue_tab)
     data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab)
 }
 
@@ -123,7 +127,7 @@ private val bottomNavItems = listOf(
     Screen.Download,
     Screen.Gallery,
     Screen.History,
-    Screen.Queue,
+    Screen.DownloadActivity,
     Screen.Preferences,
 )
 
@@ -226,9 +230,18 @@ fun AppNavigation(
         .collectAsState(initial = false)
     val playback = playerSession.playingUrl?.let { url ->
         rememberPlaybackController(url, background = playInBackground, metadata = {
-            downloadViewModel.state.value.results.firstOrNull { it.url == url }
+            (downloadViewModel.state.value.results.firstOrNull { it.url == url }
+                ?: playerSession.external?.takeIf { it.url == url })
                 ?.let(com.hazel.android.download.playback.BackgroundPlayback::metadataOf)
         })
+    }
+    LaunchedEffect(playerSession) {
+        com.hazel.android.ui.components.player.PlayRequests.next.collect { info ->
+            if (info != null) {
+                playerSession.playLarge(info)
+                com.hazel.android.ui.components.player.PlayRequests.consumed()
+            }
+        }
     }
 
     // A download that could not reach its folder (an SD card taken out, full or no longer
@@ -400,7 +413,7 @@ fun AppNavigation(
                             icon = screen.icon,
                             label = screen.titleRes,
                             showDot = currentDestination?.route != screen.route && when (screen) {
-                                Screen.Queue -> queueBusy
+                                Screen.DownloadActivity -> queueBusy
                                 Screen.History -> historyUnseen
                                 else -> false
                             }
@@ -446,14 +459,16 @@ fun AppNavigation(
             popExitTransition = { if (isTabSwitch()) M3Motion.tabExit() else M3Motion.backExit() }
         ) {
             screen(Screen.Download.route) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    homeTopBar()
+                val header = rememberCollapsingHeader()
+                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
+                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
                     Box(modifier = Modifier.weight(1f)) {
                         DownloadScreen(
                             pendingShares = pendingShares,
                             pendingFailure = pendingFailure,
                             onPendingFailureConsumed = onPendingFailureConsumed,
                             onSharesConsumed = onSharesConsumed,
+                            header = header,
                             downloadViewModel = downloadViewModel,
                             playerSession = playerSession,
                             playback = playback,
@@ -461,7 +476,7 @@ fun AppNavigation(
                             onOpenShareMenu = { navController.navigate("share_menu") },
                             onOpenNotifications = { navController.navigate("notifications") },
                             onOpenQueue = {
-                                navController.navigate(Screen.Queue.route) {
+                                navController.navigate(Screen.DownloadActivity.route) {
                                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
@@ -484,7 +499,7 @@ fun AppNavigation(
                     },
                     onOpenRunning = {
                         queueTab = "running"
-                        openTab(Screen.Queue.route)
+                        openTab(Screen.DownloadActivity.route)
                     },
                     onDownloadAgain = { entry ->
                         if (entry.isGallery) {
@@ -519,10 +534,12 @@ fun AppNavigation(
                 )
             }
             screen(Screen.Gallery.route) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    homeTopBar()
+                val header = rememberCollapsingHeader()
+                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
+                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
                     Box(modifier = Modifier.weight(1f)) {
                         com.hazel.android.ui.screens.gallery.GalleryScreen(
+                            header = header,
                             onOpenImageSettings = { navController.navigate("gallery_settings") { launchSingleTop = true } },
                             onVideoLinks = { links ->
                                 downloadViewModel.fetchAll(links)
@@ -536,13 +553,12 @@ fun AppNavigation(
                     }
                 }
             }
-            screen(Screen.Queue.route) {
-                QueueScreen(
+            screen(Screen.DownloadActivity.route) {
+                DownloadActivityScreen(
                     downloadViewModel = downloadViewModel,
                     openTab = queueTab,
                     onTabOpened = { queueTab = null },
-                    onOpenCookies = { navController.navigate("cookies") },
-                    onOpenTempFiles = { navController.navigate("storage_cleanup") }
+                    onOpenCookies = { navController.navigate("cookies") }
                 )
             }
             screen(Screen.Preferences.route) {
@@ -741,6 +757,15 @@ fun AppNavigation(
                     bottom = navBarBottom + if (isSubScreen) 0.dp else HazelBottomBarHeight
                 )
             )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarHeight) + 16.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            com.hazel.android.ui.screens.download.AppToastHost()
         }
     }
 

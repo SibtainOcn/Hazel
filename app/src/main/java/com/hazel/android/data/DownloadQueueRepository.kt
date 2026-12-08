@@ -76,6 +76,8 @@ data class QueuedDownload(
  * Stored as JSON in the same preferences the rest of the app uses rather than in a database
  * of its own. It is a short list, read once at startup and rewritten when an item finishes,
  * with no queries to answer and nothing to migrate, which is not what a database is for.
+ *
+ * Shown as the Waiting tab of Download Activity; stored keys keep the "queue" names.
  */
 object DownloadQueueRepository {
 

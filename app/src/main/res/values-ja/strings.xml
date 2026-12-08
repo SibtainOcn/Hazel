@@ -293,6 +293,8 @@
     <string name="preferences_app_settings">アプリの設定</string>
     <string name="default_player_audio">音声プレーヤー</string>
     <string name="default_player_video">動画プレーヤー</string>
+    <string name="default_player_image">画像ビューアー</string>
+    <string name="image_viewer_failed">この画像を開けませんでした</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
     <string name="preferences_notifications">通知</string>
     <string name="notifications_section_downloads">ダウンロード</string>
@@ -516,13 +518,33 @@
     <string name="history_tag_deleted">削除済み</string>
     <string name="history_toast_file_gone">このファイルは端末上に見つかりません</string>
     <string name="history_tab_failed">失敗</string>
-    <string name="nav_queue">キュー</string>
-    <string name="queue_title">ダウンロードキュー</string>
-    <string name="queue_tab_running">実行中</string>
-    <string name="queue_tab_queued">待機中</string>
-    <string name="queue_empty_running">ダウンロード中の項目はありません</string>
-    <string name="queue_empty_queued">待機中の項目はありません</string>
-    <string name="queue_header_eta">残り %1$s</string>
+    <string name="nav_activity">アクティビティ</string>
+    <string name="activity_title">ダウンロードアクティビティ</string>
+    <string name="activity_tab_running">実行中</string>
+    <string name="activity_tab_waiting">待機中</string>
+    <string name="activity_empty_running">ダウンロード中の項目はありません</string>
+    <string name="activity_empty_waiting">待機中の項目はありません</string>
+    <string name="activity_tab_saved">保存済み</string>
+    <string name="activity_empty_saved">保存したものはまだありません</string>
+    <string name="toast_saved_pick">Hazel が選択を保存しました</string>
+    <string name="toast_download_secured">Hazel がダウンロードを引き受けました。</string>
+    <string name="toast_download_standby">Hazel は待機中です。</string>
+    <string name="toast_saved_incognito">シークレット中は保存されません</string>
+    <string name="save_to_hazel">Hazel に保存</string>
+    <string name="guide_share_save">リンクを「保存済み」に置いて後でダウンロード</string>
+    <string name="saved_download_now">今すぐダウンロード</string>
+    <string name="saved_adjust">調整してダウンロード</string>
+    <string name="saved_copy_link">リンクをコピー</string>
+    <string name="saved_share_link">リンクを共有</string>
+    <string name="saved_open_link">リンクを開く</string>
+    <string name="saved_copy_links">リンクをコピー</string>
+    <string name="saved_copy_all">すべてのリンクをコピー</string>
+    <string name="saved_remove_all_title">保存したリンクをすべて削除しますか？</string>
+    <string name="saved_remove_all_body">「保存済み」から外れます。端末上のものには触れません。</string>
+    <plurals name="saved_files">
+        <item quantity="other">%1$d 件のファイル</item>
+    </plurals>
+    <string name="activity_header_eta">残り %1$s</string>
     <string name="history_sort_date">追加日</string>
     <string name="history_sort_title">タイトル</string>
     <string name="history_sort_size">ファイルサイズ</string>
@@ -537,7 +559,6 @@
     <string name="history_menu_remove_deleted">削除済みを除去</string>
     <string name="history_menu_remove_duplicates">重複を除去</string>
     <string name="no_results_add_cookies">Cookie を追加</string>
-    <string name="download_open_queue">ダウンロードキューを開く</string>
     <string name="fetch_invalid_url">無効なリンクです。http:// または https:// で始まる必要があります</string>
     <string name="history_empty_failed">失敗したダウンロードはありません</string>
     <string name="history_failed_error_log">エラーログ</string>
@@ -545,20 +566,20 @@
     <string name="history_failed_copy_log">ログをコピー</string>
     <string name="history_failed_log_copied">エラーログをクリップボードにコピーしました</string>
     <string name="history_failed_retry">再試行</string>
-    <string name="queue_failed_choose_again">別の方法でダウンロード</string>
-    <string name="queue_failed_retry_all">失敗したものをすべて再試行</string>
-    <string name="queue_failed_select">失敗を選択</string>
-    <string name="queue_failed_remove">削除</string>
-    <string name="queue_failed_remove_body">ログとともにリストから消えます。ダウンロード済みのファイルはそのままです。</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">別の方法でダウンロード</string>
+    <string name="activity_failed_retry_all">失敗したものをすべて再試行</string>
+    <string name="activity_failed_select">失敗を選択</string>
+    <string name="activity_failed_remove">削除</string>
+    <string name="activity_failed_remove_body">ログとともにリストから消えます。ダウンロード済みのファイルはそのままです。</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="other">失敗した %d 件を削除しますか？</item>
     </plurals>
-    <string name="queue_failed_retrying">再試行中</string>
+    <string name="activity_failed_retrying">再試行中</string>
     <string name="failed_stopped_at">停止した段階: %1$s · %2$d%% ダウンロード済み</string>
     <string name="failed_copy_url">URLをコピー</string>
     <string name="history_failed_dismiss">閉じる</string>
     <string name="history_failed_clear_all">失敗した項目をすべて消去</string>
-    <string name="history_queue_clear_all">キューを消去</string>
+    <string name="activity_clear_waiting">待機中を消去</string>
     <string name="history_retrying_toast">ダウンロードを再試行しています…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -713,9 +734,9 @@
     <string name="notification_run_finished_title">ダウンロードが終了しました</string>
     <string name="notification_run_summary">完了: %1$d · 失敗: %2$d · キャンセル: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% ダウンロード済み</string>
-    <string name="queue_adjust_restart_title">最初からやり直しますか？</string>
-    <string name="queue_adjust_restart_body">この変更でダウンロードは最初からやり直しになります。これまでに取得した分は破棄されます。</string>
-    <string name="queue_adjust_restart_confirm">やり直す</string>
+    <string name="activity_adjust_restart_title">最初からやり直しますか？</string>
+    <string name="activity_adjust_restart_body">この変更でダウンロードは最初からやり直しになります。これまでに取得した分は破棄されます。</string>
+    <string name="activity_adjust_restart_confirm">やり直す</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Cookie は取得されませんでした</string>
@@ -765,12 +786,10 @@
     <string name="appearance_title">外観</string>
 
     <!-- Language picker -->
-    <string name="language_title">アプリの言語</string>
+    <string name="language_banner_current">現在の言語</string>
+    <string name="language_banner_selected">選択中</string>
     <string name="language_system">システムのデフォルト</string>
     <string name="language_system_description">端末の設定に従う</string>
-    <string name="language_current">現在: %1$s</string>
-    <string name="language_selected">選択中: %1$s</string>
-    <string name="language_cancel">キャンセル</string>
     <string name="language_confirm">確認</string>
     <string name="language_changed_title">言語が変更されました</string>
     <string name="language_changed_body">Hazel の言語が変更されました。まだ翻訳されていない部分は英語のまま表示されます。</string>
@@ -801,22 +820,10 @@
     <string name="whats_new_glass_title">新しいガラスの見た目</string>
     <string name="whats_new_glass_desc">ガラス効果、新しいスタイルとアクセントカラー。</string>
     <string name="whats_new_highlights_title">このアップデートの内容</string>
-    <string name="whats_new_tools_title">オフライン変換とメディアツール</string>
-    <string name="whats_new_tools_desc">動画や音声をカット、または動画を音声に変換。すべてオフラインで。</string>
-    <string name="whats_new_runtimes_title">コアランタイムを更新</string>
-    <string name="whats_new_runtimes_desc">Hazel 向けにビルドした最新の Python、ffmpeg、QuickJS。</string>
-    <string name="whats_new_fetch_title">取得がより高速に</string>
-    <string name="whats_new_fetch_desc">GitHub 64 ビット版は取得時間を短縮する高性能なランタイムを搭載。F-Droid 版と 32 ビット版は軽量なランタイムを使用します。</string>
-    <string name="whats_new_share_menu_title">新しい設定：共有メニュー</string>
-    <string name="whats_new_share_menu_desc">Hazel の各共有項目を必要に応じてオン・オフ。</string>
-    <string name="whats_new_adaptive_title">Hazel アダプティブ</string>
-    <string name="whats_new_adaptive_desc">動画とギャラリーをひとつの共有項目で。不安定で、一部のサイトでは動作しないことがあります。</string>
-    <string name="whats_new_settings_title">整理された設定</string>
-    <string name="whats_new_settings_desc">設定をわかりやすいカテゴリに整理。</string>
-    <string name="whats_new_player_title">既定のメディアプレーヤー</string>
-    <string name="whats_new_player_desc">アプリの設定で音声・動画プレーヤーを選択。</string>
-    <string name="whats_new_fixes_title">修正と改善</string>
-    <string name="whats_new_fixes_desc">不具合の修正、新しいアプリショートカット、細かな改善を多数。</string>
+    <string name="whats_new_saved_title">保存済みタブと Hazel に保存</string>
+    <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
+    <string name="whats_new_languages_title">新しい言語</string>
+    <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>
@@ -883,7 +890,6 @@
     <string name="storage_locations_speed_limit">速度制限</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">ダウンロードをキューに追加しました</string>
     <string name="share_overlay_invalid_link">共有されたコンテンツに有効なウェブリンクが見つかりません</string>
 
     <string name="format_sheet_fetching">取得中…</string>
@@ -1009,7 +1015,7 @@
     <string name="advanced_po_token_test_failed">動作しませんでした: %1$s</string>
     <string name="preferences_backup">バックアップ</string>
     <string name="backup_title">バックアップと復元</string>
-    <string name="backup_description">設定、履歴、キュー、Cookie、検索をファイルに保存し、どこでも復元できます。</string>
+    <string name="backup_description">設定、履歴、ダウンロードアクティビティ、Cookie、検索をファイルに保存し、どこでも復元できます。</string>
     <string name="backup_backup">バックアップ</string>
     <string name="backup_restore">復元</string>
     <string name="backup_section_where">自動</string>
@@ -1019,10 +1025,10 @@
     <string name="backup_saved">%1$s を保存しました</string>
     <string name="backup_failed">バックアップを保存できませんでした</string>
     <string name="backup_not_a_backup">このファイルはHazelのバックアップではありません</string>
-    <string name="backup_restored">復元しました。キューのダウンロードは再開するまで一時停止のままです。</string>
+    <string name="backup_restored">復元しました。待機中のダウンロードは再開するまで一時停止のままです。</string>
     <string name="backup_category_settings">設定</string>
     <string name="backup_category_history">ダウンロード</string>
-    <string name="backup_category_queue">キュー</string>
+    <string name="backup_category_queue">ダウンロードアクティビティ</string>
     <string name="backup_category_failed">失敗</string>
     <string name="backup_category_cookies">Cookie とトークン</string>
     <string name="backup_category_search">検索履歴</string>
@@ -1148,14 +1154,9 @@
     <string name="share_label_video">Hazel 動画</string>
     <string name="share_label_gallery">Hazel ギャラリー</string>
     <string name="share_label_adaptive">Hazel アダプティブ</string>
-    <string name="gallery_instant_settings">ギャラリーの設定</string>
     <string name="shortcut_search">検索</string>
     <string name="shortcut_converter">変換</string>
-    <string name="instant_started">ダウンロードを開始しました</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">合成の設定</string>
     <string name="guide_step_share_title">Hazel に共有</string>
-    <string name="instant_closing">%1$d 秒後に閉じます</string>
     <string name="ytdlp_update_channel_name">エンジンの更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp エンジンの更新通知</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s が利用可能です</string>

@@ -1,10 +1,9 @@
 name: CI
 
-# Runs on every pull request and on every push to main. Nightly gathers changes for testing
-# before they reach main, and every change reaches it through a pull request, which is checked
-# here against the merged result and built as debug. A push to nightly is not checked again:
-# nightly is also the head of the release pull request into main, so it would run every job a
-# second time on the same commit.
+# Runs on every pull request and on every push to main and nightly-core. nightly-core gathers
+# changes for testing before they reach main, and every change reaches it through a pull request,
+# checked here against the merged result and built as debug. Push runs write the Gradle cache
+# that pull requests read.
 #
 # The two jobs are independent and start together, so the whole check finishes in about the
 # time the slower of the two takes. Tests never wait on a packaging step, and a compile
@@ -15,12 +14,12 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, nightly, "feat/**"]
+    branches: [main, nightly-core, "feat/**"]
   push:
-    branches: [main, nightly]
+    branches: [main, nightly-core]
   workflow_dispatch:
 
-# A new push to a pull request replaces its run still going. Runs on main and nightly queue
+# A new push to a pull request replaces its run still going. Runs on main and nightly-core queue
 # instead: they write the Gradle cache, and a job cancelled mid-restore still saves what it
 # had, which left pull requests a cache whose jars were missing.
 concurrency:
@@ -99,7 +98,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # Temporary tests prove a fix while it is worked on and never reach main: each is
-      # deleted, or moved into the core tests, before nightly is merged.
+      # deleted, or moved into the core tests, before nightly-core is merged.
       - name: No temporary tests on the way to main
         if: github.base_ref == 'main'
         run: |
@@ -119,9 +118,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # A pull request reads the cache main or nightly wrote and does not write one of its
+          # A pull request reads the cache main or nightly-core wrote and does not write one of its
           # own, so the caches stay small and one branch cannot poison another.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
       # The unit tests run on the JVM: no emulator, no device.
       - name: Run unit tests
@@ -187,7 +186,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
       - name: Lint for crashes
         run: ./gradlew :app:lintGithubDebug -PcrashLint --stacktrace
@@ -227,7 +226,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
       # Release only from main. Anywhere else a debug APK proves the same thing about the
       # code and costs a fraction of the time, since it skips minification and signing.

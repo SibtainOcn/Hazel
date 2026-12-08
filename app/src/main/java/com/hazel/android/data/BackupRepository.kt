@@ -40,7 +40,8 @@ import java.util.concurrent.TimeUnit
 enum class BackupCategory(val id: String, @param:StringRes val label: Int, val keys: Set<String>) {
     SETTINGS("settings", R.string.backup_category_settings, emptySet()),
     HISTORY("history", R.string.backup_category_history, setOf("download_history")),
-    QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue")),
+    // Shown as Download Activity; the "queue" id and keys are written in existing backup files.
+    QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue", SavedRepository.KEY_NAME)),
     FAILED("failed", R.string.backup_category_failed, setOf("failed_downloads")),
     COOKIES("cookies", R.string.backup_category_cookies, setOf("cookie_entries", "use_cookies", "cookie_user_agent", "adv_po_tokens", "adv_visitor_data")),
     SEARCH("search", R.string.backup_category_search, SearchHistoryKind.entries.map { it.key }.toSet());
@@ -153,6 +154,7 @@ object BackupRepository {
         "download_queue" to "url",
         "gallery_queue" to "id",
         "failed_downloads" to "url",
+        SavedRepository.KEY_NAME to "url",
         "cookie_entries" to "url",
         "search_history" to null,
         "gallery_search_history" to null
@@ -497,8 +499,11 @@ object BackupRepository {
                 }
                 "s" -> {
                     val key = stringPreferencesKey(name)
-                    val incoming = if (name == "download_queue") waitingForResume(entry.optString("v"))
-                    else entry.optString("v")
+                    val incoming = when (name) {
+                        "download_queue" -> waitingForResume(entry.optString("v"))
+                        SavedRepository.KEY_NAME -> SavedRepository.withoutFolders(entry.optString("v"))
+                        else -> entry.optString("v")
+                    }
                     prefs[key] = if (name in IDENTITY) mergeLists(prefs[key], incoming, IDENTITY[name]) else incoming
                 }
             }

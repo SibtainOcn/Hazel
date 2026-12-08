@@ -159,7 +159,7 @@ fun rememberIncognitoSwitch(onFeedback: (String) -> Unit): IncognitoSwitch {
 internal fun FeedbackToast(
     message: String,
     modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    icon: androidx.compose.ui.graphics.painter.Painter? = null,
     iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary
 ) {
     // Sized to its words, like a system toast, so a one-word message is not a banner.

@@ -43,10 +43,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -85,13 +83,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -116,7 +111,6 @@ import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
-import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaPresence
 import kotlinx.coroutines.launch
 import android.app.Activity
@@ -406,7 +400,7 @@ fun HistoryScreen(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            SearchField(
+            com.hazel.android.ui.components.HeaderSearchField(
                 query = query,
                 onQueryChange = { query = it },
                 onClose = { dismissSearch() }
@@ -525,6 +519,19 @@ fun HistoryScreen(
             }
         } else {
             val listState = rememberLazyListState()
+            val newestId = history.maxOfOrNull { it.id }
+            var seenNewest by remember { mutableStateOf(newestId) }
+            LaunchedEffect(newestId) {
+                val previous = seenNewest
+                seenNewest = newestId
+                // A download that lands on top of the list scrolls the list up to it.
+                if (previous != null && newestId != null && newestId > previous && !selecting &&
+                    visible.firstOrNull()?.id == newestId
+                ) {
+                    if (listState.firstVisibleItemIndex > 20) listState.scrollToItem(0)
+                    else listState.animateScrollToItem(0)
+                }
+            }
             val shrink = rememberScrollShrink()
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val spacing = if (listLayout) 10.dp else 12.dp
@@ -896,61 +903,6 @@ private fun KindChip(
     onClick: () -> Unit
 ) {
     FlatChip(label = label, onClick = onClick, icon = icon, selected = selected)
-}
-
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .height(52.dp),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Filled.Search,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Box(modifier = Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(
-                        stringResource(R.string.history_search_placeholder),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                )
-            }
-            IconButton(onClick = { if (query.isNotEmpty()) onQueryChange("") else onClose() }) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.history_search_clear),
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
 }
 
 /** The entry's options, anchored to whatever opened them. */

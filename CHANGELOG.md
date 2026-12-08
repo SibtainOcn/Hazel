@@ -6,6 +6,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Turkish translation, offered in the app language picker and in Android's per-app language settings.
+- Urdu translation, offered in the app language picker and in Android's per-app language settings.
+- Korean translation, offered in the app language picker and in Android's per-app language settings.
+- App language opens as a full screen with a banner for the current language, also from Getting started.
+- Saved tab in the Download queue: Save to Hazel from any download sheet or long-pressed card keeps a link with its choices to download later, for videos and gallery items alike.
+- Save to Hazel share entry, off by default: keeps shared links in Saved without opening a sheet.
+- Download sheets opened from Download Activity (Running, Waiting, Saved, Failed) have Play, which opens the video in Hazel's player.
+- Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
+- Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
+- Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
+- Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
+
+### Fixed
+- Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
+- Cut times read back correctly on devices whose language writes digits in its own script.
+- A finished download no longer leaves a stale "Starting download" notification behind (#369).
+- Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
+- All Downloads scrolls up to a new download when it lands at the top of the list.
+- Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
+- Reopened saved pins no longer show or tag "directlink" as their site or author.
+- The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
+- Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+- Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
+- All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
+
+### Changed
+- What's new for 2.3.21 shows two rows: the Saved tab with Save to Hazel, and the new languages.
+- Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
+- Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.
+- Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
+- Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
+- Saved cards show Download first and the menu button after it.
+- Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
+- Home and Gallery headers slide away while scrolling down and come back on any scroll up.
+- The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.
 
 ## [2.3.20] - 2026-12-03
 ### Added

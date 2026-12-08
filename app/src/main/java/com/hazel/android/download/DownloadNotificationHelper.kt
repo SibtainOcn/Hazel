@@ -119,8 +119,9 @@ object DownloadNotificationHelper {
     }
 
     /**
-     * Opens the finished file in the player chosen for its kind (Hazel's player decides when
-     * tapped, so an app removed since still falls back), or the app when no location is known.
+     * Opens the finished file in the app chosen for its kind, a picture in Hazel's viewer unless
+     * another was picked (decided when tapped, so an app removed since still falls back), or
+     * the app when no location is known.
      */
     private fun openFileIntent(context: Context, fileUri: Uri?, mimeType: String): PendingIntent {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)

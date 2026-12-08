@@ -88,6 +88,7 @@ import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.ui.components.ArtworkPlaceholder
+import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import com.hazel.android.util.FileTagReader
@@ -134,14 +135,11 @@ object OfflinePlayback {
         _media.value = media
     }
 
-    /**
-     * Plays [entry] in the player chosen for its kind, Hazel's own unless another app was picked;
-     * an image goes to the device's viewer instead.
-     */
+    /** Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was picked. */
     fun play(context: Context, entry: HistoryEntry) {
         when {
-            entry.isImage -> MediaOpener.play(context, entry.fileUri, entry.mimeType)
-            com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType, entry.isVideo) -> Unit
+            com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
+            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(context, entry.fileUri, entry.mimeType)
             else -> play(OfflineMedia.of(entry))
         }
     }
@@ -347,52 +345,54 @@ private fun MusicSheet(
                     track = scheme.onSurface.copy(alpha = 0.16f),
                     loaded = scheme.onSurface.copy(alpha = 0.16f)
                 )
-                Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
-                    val played = scrub.played(controller)
-                    Text(
-                        formatClock((played * controller.durationMs).toLong()),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        formatClock(controller.durationMs),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp)
-                ) {
-                    SkipButton(forward = false) { skipBy(-1) }
-                    when (controller.phase) {
-                        com.hazel.android.download.playback.PlaybackController.Phase.FAILED -> Text(
-                            stringResource(R.string.player_failed),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.width(PLAY_SIZE)
+                LeftToRight {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+                        val played = scrub.played(controller)
+                        Text(
+                            formatClock((played * controller.durationMs).toLong()),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant
                         )
-                        else -> MorphingPlayButton(
-                            playing = controller.wantsToPlay,
-                            onClick = controller::toggle,
-                            color = scheme.primary,
-                            size = PLAY_SIZE
-                        ) {
-                            Icon(
-                                if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = stringResource(
-                                    if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
-                                ),
-                                tint = scheme.onPrimary,
-                                modifier = Modifier.size(34.dp)
-                            )
-                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            formatClock(controller.durationMs),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant
+                        )
                     }
-                    SkipButton(forward = true) { skipBy(1) }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp)
+                    ) {
+                        SkipButton(forward = false) { skipBy(-1) }
+                        when (controller.phase) {
+                            com.hazel.android.download.playback.PlaybackController.Phase.FAILED -> Text(
+                                stringResource(R.string.player_failed),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = scheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(PLAY_SIZE)
+                            )
+                            else -> MorphingPlayButton(
+                                playing = controller.wantsToPlay,
+                                onClick = controller::toggle,
+                                color = scheme.primary,
+                                size = PLAY_SIZE
+                            ) {
+                                Icon(
+                                    if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                    contentDescription = stringResource(
+                                        if (controller.wantsToPlay) R.string.player_pause else R.string.player_play
+                                    ),
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(34.dp)
+                                )
+                            }
+                        }
+                        SkipButton(forward = true) { skipBy(1) }
+                    }
                 }
 
                 FileActionGroup(media, onProperties, onPicture = false)
@@ -512,32 +512,34 @@ private fun SkipFeedback(seconds: Int) {
     val run = rememberInfiniteTransition(label = "skipRun")
     val phase by run.animateFloat(0f, 3f, infiniteRepeatable(tween(SKIP_RUN_MS), RepeatMode.Restart), label = "skipPhase")
     Surface(shape = RoundedCornerShape(50), color = Color.Black.copy(alpha = 0.6f), contentColor = Color.White) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            val arrows = @Composable {
-                Row {
-                    repeat(3) { i ->
-                        // Lit one after another, the way the skip went.
-                        val lit = if (forward) i else 2 - i
-                        val alpha = (1f - ((phase - lit + 3f) % 3f) / 3f).coerceIn(0.25f, 1f)
-                        Icon(
-                            if (forward) Icons.Rounded.KeyboardArrowRight else Icons.Rounded.KeyboardArrowLeft,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp).graphicsLayer { this.alpha = alpha }
-                        )
+        LeftToRight {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                val arrows = @Composable {
+                    Row {
+                        repeat(3) { i ->
+                            // Lit one after another, the way the skip went.
+                            val lit = if (forward) i else 2 - i
+                            val alpha = (1f - ((phase - lit + 3f) % 3f) / 3f).coerceIn(0.25f, 1f)
+                            Icon(
+                                if (forward) Icons.Rounded.KeyboardArrowRight else Icons.Rounded.KeyboardArrowLeft,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp).graphicsLayer { this.alpha = alpha }
+                            )
+                        }
                     }
                 }
+                if (!forward) arrows()
+                Text(
+                    pluralStringResource(R.plurals.player_skip_seconds, kotlin.math.abs(seconds), kotlin.math.abs(seconds)),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 6.dp)
+                )
+                if (forward) arrows()
             }
-            if (!forward) arrows()
-            Text(
-                pluralStringResource(R.plurals.player_skip_seconds, kotlin.math.abs(seconds), kotlin.math.abs(seconds)),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 6.dp)
-            )
-            if (forward) arrows()
         }
     }
 }

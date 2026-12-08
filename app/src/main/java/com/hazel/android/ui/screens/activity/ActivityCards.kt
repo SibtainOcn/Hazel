@@ -1,5 +1,7 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.ui.layout.Layout
@@ -37,9 +39,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -74,6 +73,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Download
 import com.hazel.android.R
 import com.hazel.android.data.FailedDownload
 import com.hazel.android.data.QueuedDownload
@@ -98,6 +99,157 @@ private val FailedScrim = Brush.verticalGradient(
     1f to Color.Black.copy(alpha = 0.8f)
 )
 
+/** What a saved link's card does, one entry per action. */
+class SavedCardActions(
+    val onOpen: () -> Unit,
+    val onDownload: () -> Unit,
+    val onCopyLink: () -> Unit,
+    val onShareLink: () -> Unit,
+    val onOpenInBrowser: () -> Unit,
+    val onRemove: () -> Unit,
+    val onLongPress: () -> Unit,
+    /** Starts picking with this card picked. */
+    val onSelect: () -> Unit = onLongPress
+)
+
+/**
+ * A link saved to download later, drawn as the other queue cards: artwork with the title over it.
+ * A tap opens its sheet with the saved choice, Download queues it as saved, and the menu holds
+ * the rest. While picking, [selected] says whether this one is picked and a tap picks it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SavedCard(
+    item: com.hazel.android.data.SavedItem,
+    actions: SavedCardActions,
+    selected: Boolean? = null
+) {
+    val picking = selected != null
+    val title = item.title.ifBlank { item.url }
+    val author = remember(item.author, item.url, item.savedAt) {
+        listOf(item.author.ifBlank { hostOf(item.url) }, formatDateTime(item.savedAt))
+            .filter { it.isNotBlank() }.joinToString(" · ")
+    }
+    val thumbnail = item.thumbnail ?: remember(item.url) { youtubeThumbnail(item.url) }
+    var menuOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = tonalFill(0.35f)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    onClickLabel = if (picking) null else stringResource(R.string.saved_adjust),
+                    onLongClick = if (picking) actions.onLongPress else { { menuOpen = true } },
+                    onClick = actions.onOpen
+                )
+        ) {
+            Box(modifier = Modifier.matchParentSize()) { Artwork(thumbnail) }
+            Box(modifier = Modifier.matchParentSize().background(ArtworkScrim))
+            if (selected == true) {
+                val accent = MaterialTheme.colorScheme.primary
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .background(Brush.verticalGradient(0f to accent.copy(alpha = 0.34f), 1f to accent.copy(alpha = 0.16f)))
+                )
+            }
+            CardFrame(
+                top = {
+                    Column(modifier = Modifier.padding(start = 14.dp, top = 12.dp, end = 50.dp)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (author.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    author,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.82f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                if (item.gallery) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    CardTag(text = stringResource(R.string.engine_gallery_dl), background = Color.White.copy(alpha = 0.2f))
+                                }
+                            }
+                        }
+                    }
+                },
+                bottom = {
+                    ActionsRow(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        spacing = 2.dp,
+                        start = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                KindIcon(
+                                    hasVideo = item.kind != com.hazel.android.data.SavedKind.AUDIO,
+                                    image = item.gallery && item.kind != com.hazel.android.data.SavedKind.VIDEO
+                                )
+                                formatDuration(item.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
+                                if (item.count > 1) CardTag(androidx.compose.ui.res.pluralStringResource(R.plurals.saved_files, item.count, item.count))
+                            }
+                        }
+                    ) {
+                        if (!picking) {
+                            CardPill(
+                                icon = Icons.Filled.Download,
+                                label = stringResource(R.string.format_sheet_download),
+                                onClick = actions.onDownload,
+                                background = MaterialTheme.colorScheme.primary,
+                                foreground = MaterialTheme.colorScheme.onPrimary,
+                                shape = groupShape(0, 2)
+                            )
+                            CardPill(
+                                icon = Icons.Filled.MoreVert,
+                                label = null,
+                                description = stringResource(R.string.history_menu_action),
+                                onClick = { menuOpen = true },
+                                shape = groupShape(1, 2)
+                            )
+                        }
+                    }
+                }
+            )
+            if (selected != null) SelectMark(selected, modifier = Modifier.align(Alignment.TopEnd))
+        }
+    }
+    if (menuOpen && !picking) SavedCardDialog(title, author, thumbnail, actions) { menuOpen = false }
+}
+
+/** What a saved card offers, from its menu button or a long press, centred on the screen. */
+@Composable
+private fun SavedCardDialog(title: String, subtitle: String, thumbnail: String?, actions: SavedCardActions, onDismiss: () -> Unit) {
+    fun item(label: Int, action: () -> Unit) = com.hazel.android.ui.screens.download.HoldItem(label) { onDismiss(); action() }
+    com.hazel.android.ui.screens.download.HoldMenuDialog(
+        title = title,
+        subtitle = subtitle,
+        thumbnail = thumbnail,
+        onDismiss = onDismiss,
+        main = item(R.string.saved_download_now, actions.onDownload),
+        items = listOf(
+            item(R.string.saved_adjust, actions.onOpen),
+            item(R.string.history_menu_select, actions.onSelect),
+            item(R.string.saved_copy_link, actions.onCopyLink),
+            item(R.string.saved_share_link, actions.onShareLink),
+            item(R.string.saved_open_link, actions.onOpenInBrowser),
+            item(R.string.activity_failed_remove, actions.onRemove)
+        )
+    )
+}
+
 /** Three buttons share a row under the log, so each keeps its words rather than its margins. */
 private val LogButtonPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
 
@@ -106,7 +258,7 @@ private val ErrorOnArtwork = Color(0xFFFF5A52)
 
 /** A link waiting its turn, with the choice it will download as. Tapping it shows its details. */
 @Composable
-fun QueuedCard(
+fun WaitingCard(
     item: QueuedDownload,
     onRemove: () -> Unit,
     onOpen: () -> Unit = {},
@@ -206,7 +358,7 @@ fun FailedCard(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
-                    onClickLabel = if (picking) null else stringResource(R.string.queue_failed_choose_again),
+                    onClickLabel = if (picking) null else stringResource(R.string.activity_failed_choose_again),
                     onLongClick = onLongPress,
                     onClick = onOpen
                 )
@@ -312,7 +464,7 @@ fun FailedCard(
                             ) {
                                 KindIcon(item.isVideo, image = gallery)
                                 if (retrying) CardTag(
-                                    text = stringResource(R.string.queue_failed_retrying),
+                                    text = stringResource(R.string.activity_failed_retrying),
                                     background = MaterialTheme.colorScheme.primary,
                                     foreground = MaterialTheme.colorScheme.onPrimary
                                 ) else CardTag(
@@ -697,8 +849,8 @@ private fun KindIcon(hasVideo: Boolean, image: Boolean = false) {
 
 /**
  * [top] at the top and [bottom] at the bottom of a frame as wide as the card and 16:9 at
- * least. Where the two need more height than that between them, the frame grows to hold
- * both, so they never overlap.
+ * least. Only [bottom] (the buttons) can make it taller; [top] gets the height left above
+ * it and its texts shorten with an ellipsis, so cards keep one height.
  */
 @Composable
 private fun CardFrame(top: @Composable () -> Unit, bottom: @Composable () -> Unit) {
@@ -708,12 +860,10 @@ private fun CardFrame(top: @Composable () -> Unit, bottom: @Composable () -> Uni
 /** Made once; reads no state. Each child is measured once. */
 private val CardFramePolicy = MultiContentMeasurePolicy { (tops, bottoms), constraints ->
     val width = constraints.maxWidth
-    val loose = Constraints(maxWidth = width)
-    val top = tops.map { it.measure(loose) }
-    val bottom = bottoms.map { it.measure(loose) }
-    val topHeight = top.maxOfOrNull { it.height } ?: 0
+    val bottom = bottoms.map { it.measure(Constraints(maxWidth = width)) }
     val bottomHeight = bottom.maxOfOrNull { it.height } ?: 0
-    val height = maxOf(width * 9 / 16, topHeight + bottomHeight)
+    val height = maxOf(width * 9 / 16, bottomHeight)
+    val top = tops.map { it.measure(Constraints(maxWidth = width, maxHeight = height - bottomHeight)) }
     layout(width, height) {
         top.forEach { it.placeRelative(0, 0) }
         bottom.forEach { it.placeRelative(0, height - it.height) }

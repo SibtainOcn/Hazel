@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
+import com.hazel.android.gallery.queue.request
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.gallery.GalleryItem
@@ -74,7 +75,19 @@ internal fun GalleryHoldDialog(
         onOpen = saved?.takeIf { it.second }?.first?.let { entry ->
             { onDismiss(); MediaOpener.play(context, entry.fileUri, entry.mimeType) }
         },
-        onProperties = saved?.let { found -> { properties = found } }
+        onProperties = saved?.let { found -> { properties = found } },
+        // This file alone, with the gallery settings as they are when it is downloaded.
+        onSave = {
+            onDismiss()
+            com.hazel.android.download.SavedDownloads.save(
+                context,
+                listOf(
+                    com.hazel.android.download.SavedDownloads.postItem(
+                        post.source, listOf(post.request(listOf(item.index), null)), emptyList()
+                    )
+                )
+            )
+        }
     )
 }
 

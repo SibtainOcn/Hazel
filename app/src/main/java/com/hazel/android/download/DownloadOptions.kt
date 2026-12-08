@@ -2,6 +2,7 @@ package com.hazel.android.download
 
 import androidx.annotation.StringRes
 import com.hazel.android.R
+import java.util.Locale
 
 /**
  * Everything the download sheet can adjust before a download starts.
@@ -183,8 +184,8 @@ fun formatTimestamp(seconds: Double): String {
     val m = (totalMillis % 3_600_000) / 60_000
     val s = (totalMillis % 60_000) / 1000
     val ms = totalMillis % 1000
-    val clock = if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-    return if (ms > 0) "%s.%03d".format(clock, ms) else clock
+    val clock = if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
+    return if (ms > 0) "%s.%03d".format(Locale.ROOT, clock, ms) else clock
 }
 
 /**

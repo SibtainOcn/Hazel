@@ -125,7 +125,7 @@
     <string name="download_pause_all">Alle pausieren</string>
     <string name="download_resume_all">Alle fortsetzen</string>
     <string name="download_cancel_all">Alle abbrechen</string>
-    <string name="download_cancel_dialog_body">Möchten Sie wirklich alle laufenden und in der Warteschlange befindlichen Downloads abbrechen?</string>
+    <string name="download_cancel_dialog_body">Möchten Sie wirklich alle laufenden und wartenden Downloads abbrechen?</string>
     <string name="download_cancel_single_dialog_body">Möchten Sie diesen Download wirklich abbrechen?</string>
     <string name="download_cancel_dialog_dismiss">Weiter herunterladen</string>
     <string name="download_clear_confirm_title">Ergebnisse löschen?</string>
@@ -298,6 +298,8 @@
     <string name="preferences_app_settings">App-Einstellungen</string>
     <string name="default_player_audio">Audio-Player</string>
     <string name="default_player_video">Video-Player</string>
+    <string name="default_player_image">Bildbetrachter</string>
+    <string name="image_viewer_failed">Dieses Bild konnte nicht geöffnet werden</string>
     <string name="default_player_builtin">Hazel (integriert)</string>
     <string name="preferences_notifications">Benachrichtigungen</string>
     <string name="notifications_section_downloads">Downloads</string>
@@ -528,13 +530,34 @@
     <string name="history_tag_deleted">Gelöscht</string>
     <string name="history_toast_file_gone">Diese Datei ist nicht mehr auf deinem Gerät</string>
     <string name="history_tab_failed">Fehlgeschlagen</string>
-    <string name="nav_queue">Warteschlange</string>
-    <string name="queue_title">Download-Warteschlange</string>
-    <string name="queue_tab_running">Läuft</string>
-    <string name="queue_tab_queued">Wartend</string>
-    <string name="queue_empty_running">Es wird nichts heruntergeladen</string>
-    <string name="queue_empty_queued">Nichts wartet</string>
-    <string name="queue_header_eta">Noch %1$s</string>
+    <string name="nav_activity">Aktivität</string>
+    <string name="activity_title">Download-Aktivität</string>
+    <string name="activity_tab_running">Läuft</string>
+    <string name="activity_tab_waiting">Wartend</string>
+    <string name="activity_empty_running">Es wird nichts heruntergeladen</string>
+    <string name="activity_empty_waiting">Nichts wartet</string>
+    <string name="activity_tab_saved">Gespeichert</string>
+    <string name="activity_empty_saved">Noch nichts gespeichert</string>
+    <string name="toast_saved_pick">Hazel hat deine Auswahl gespeichert</string>
+    <string name="toast_download_secured">Hazel hat deinen Download übernommen.</string>
+    <string name="toast_download_standby">Hazel steht bereit.</string>
+    <string name="toast_saved_incognito">Im Inkognito-Modus wird nichts gespeichert</string>
+    <string name="save_to_hazel">In Hazel speichern</string>
+    <string name="guide_share_save">Legt den Link unter Gespeichert ab, für später</string>
+    <string name="saved_download_now">Jetzt herunterladen</string>
+    <string name="saved_adjust">Anpassen und herunterladen</string>
+    <string name="saved_copy_link">Link kopieren</string>
+    <string name="saved_share_link">Link teilen</string>
+    <string name="saved_open_link">Link öffnen</string>
+    <string name="saved_copy_links">Links kopieren</string>
+    <string name="saved_copy_all">Alle Links kopieren</string>
+    <string name="saved_remove_all_title">Alle gespeicherten Links entfernen?</string>
+    <string name="saved_remove_all_body">Sie verlassen die Liste Gespeichert. Auf dem Gerät ändert sich nichts.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <string name="activity_header_eta">Noch %1$s</string>
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>
     <string name="history_sort_size">Dateigröße</string>
@@ -549,7 +572,6 @@
     <string name="history_menu_remove_deleted">Gelöschte entfernen</string>
     <string name="history_menu_remove_duplicates">Duplikate entfernen</string>
     <string name="no_results_add_cookies">Cookies hinzufügen</string>
-    <string name="download_open_queue">Download-Warteschlange öffnen</string>
     <string name="fetch_invalid_url">Ungültiger Link: Er muss mit http:// oder https:// beginnen</string>
     <string name="history_empty_failed">Keine fehlgeschlagenen Downloads</string>
     <string name="history_failed_error_log">Fehlerprotokoll</string>
@@ -557,21 +579,21 @@
     <string name="history_failed_copy_log">Protokoll kopieren</string>
     <string name="history_failed_log_copied">Fehlerprotokoll in Zwischenablage kopiert</string>
     <string name="history_failed_retry">Wiederholen</string>
-    <string name="queue_failed_choose_again">Anders herunterladen</string>
-    <string name="queue_failed_retry_all">Alle fehlgeschlagenen wiederholen</string>
-    <string name="queue_failed_select">Fehlgeschlagene auswählen</string>
-    <string name="queue_failed_remove">Entfernen</string>
-    <string name="queue_failed_remove_body">Sie verschwinden mit ihren Protokollen aus der Liste. Deine heruntergeladenen Dateien bleiben unberührt.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Anders herunterladen</string>
+    <string name="activity_failed_retry_all">Alle fehlgeschlagenen wiederholen</string>
+    <string name="activity_failed_select">Fehlgeschlagene auswählen</string>
+    <string name="activity_failed_remove">Entfernen</string>
+    <string name="activity_failed_remove_body">Sie verschwinden mit ihren Protokollen aus der Liste. Deine heruntergeladenen Dateien bleiben unberührt.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">%d fehlgeschlagenen Download entfernen?</item>
         <item quantity="other">%d fehlgeschlagene Downloads entfernen?</item>
     </plurals>
-    <string name="queue_failed_retrying">Neuer Versuch</string>
+    <string name="activity_failed_retrying">Neuer Versuch</string>
     <string name="failed_stopped_at">Abgebrochen bei: %1$s · %2$d%% heruntergeladen</string>
     <string name="failed_copy_url">URL kopieren</string>
     <string name="history_failed_dismiss">Verwerfen</string>
     <string name="history_failed_clear_all">Alle fehlgeschlagenen löschen</string>
-    <string name="history_queue_clear_all">Warteschlange leeren</string>
+    <string name="activity_clear_waiting">Wartende leeren</string>
     <string name="history_retrying_toast">Download wird wiederholt…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -728,9 +750,9 @@
     <string name="notification_run_finished_title">Downloads beendet</string>
     <string name="notification_run_summary">Heruntergeladen: %1$d · Fehlgeschlagen: %2$d · Abgebrochen: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% heruntergeladen</string>
-    <string name="queue_adjust_restart_title">Neu starten?</string>
-    <string name="queue_adjust_restart_body">Diese Änderung startet den Download von vorn. Was bisher geladen wurde, wird verworfen.</string>
-    <string name="queue_adjust_restart_confirm">Neu starten</string>
+    <string name="activity_adjust_restart_title">Neu starten?</string>
+    <string name="activity_adjust_restart_body">Diese Änderung startet den Download von vorn. Was bisher geladen wurde, wird verworfen.</string>
+    <string name="activity_adjust_restart_confirm">Neu starten</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Es wurden keine Cookies gesammelt</string>
@@ -780,12 +802,10 @@
     <string name="appearance_title">Erscheinungsbild</string>
 
     <!-- Language picker -->
-    <string name="language_title">App-Sprache</string>
+    <string name="language_banner_current">Aktuelle Sprache</string>
+    <string name="language_banner_selected">Ausgewählt</string>
     <string name="language_system">Systemsprache</string>
     <string name="language_system_description">Dem Gerät folgen</string>
-    <string name="language_current">Aktuell: %1$s</string>
-    <string name="language_selected">Gewählt: %1$s</string>
-    <string name="language_cancel">Abbrechen</string>
     <string name="language_confirm">Bestätigen</string>
     <string name="language_changed_title">Sprache geändert</string>
     <string name="language_changed_body">Hazel ist jetzt in dieser Sprache. Was noch nicht übersetzt ist, bleibt auf Englisch.</string>
@@ -816,22 +836,10 @@
     <string name="whats_new_glass_title">Der neue Glas-Look</string>
     <string name="whats_new_glass_desc">Glaseffekt, neue Stile und Akzentfarben.</string>
     <string name="whats_new_highlights_title">In diesem Update</string>
-    <string name="whats_new_tools_title">Offline-Konverter und Medien-Tools</string>
-    <string name="whats_new_tools_desc">Schneide jedes Video oder Audio oder wandle Videos in Audio um, offline.</string>
-    <string name="whats_new_runtimes_title">Kern-Laufzeiten aktualisiert</string>
-    <string name="whats_new_runtimes_desc">Neueste Python-, ffmpeg- und QuickJS-Versionen, für Hazel gebaut.</string>
-    <string name="whats_new_fetch_title">Schnelleres Abrufen</string>
-    <string name="whats_new_fetch_desc">GitHub-64-Bit-Builds erhalten eine stärkere Laufzeit, die das Abrufen verkürzt. F-Droid- und 32-Bit-Builds nutzen eine leichtere.</string>
-    <string name="whats_new_share_menu_title">Neue Einstellung: Teilen-Menü</string>
-    <string name="whats_new_share_menu_desc">Schalte jeden Hazel-Teilen-Eintrag nach Bedarf ein oder aus.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptiv</string>
-    <string name="whats_new_adaptive_desc">Ein Teilen-Eintrag für Videos und Galerien. Instabil, kann auf manchen Seiten scheitern.</string>
-    <string name="whats_new_settings_title">Aufgeräumte Einstellungen</string>
-    <string name="whats_new_settings_desc">Einstellungen in klare Kategorien gruppiert.</string>
-    <string name="whats_new_player_title">Standard-Mediaplayer</string>
-    <string name="whats_new_player_desc">Wähle deinen Audio- und Videoplayer in den App-Einstellungen.</string>
-    <string name="whats_new_fixes_title">Korrekturen und Feinschliff</string>
-    <string name="whats_new_fixes_desc">Fehlerbehebungen, neue App-Verknüpfungen und viele kleine Details.</string>
+    <string name="whats_new_saved_title">Tab Gespeichert und In Hazel speichern</string>
+    <string name="whats_new_saved_desc">Neuer Teilen-Eintrag: Links jetzt behalten, später im Tab Gespeichert herunterladen.</string>
+    <string name="whats_new_languages_title">Neue Sprachen</string>
+    <string name="whats_new_languages_desc">Türkisch, Urdu und Koreanisch hinzugefügt.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>
@@ -899,7 +907,6 @@
     <string name="storage_locations_speed_limit">Geschwindigkeitsgrenze</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Download zur Warteschlange hinzugefügt</string>
     <string name="share_overlay_invalid_link">Kein gültiger Weblink im geteilten Inhalt gefunden</string>
 
     <string name="format_sheet_fetching">Wird abgerufen…</string>
@@ -1025,7 +1032,7 @@
     <string name="advanced_po_token_test_failed">Hat nicht geklappt: %1$s</string>
     <string name="preferences_backup">Sicherung</string>
     <string name="backup_title">Sichern und wiederherstellen</string>
-    <string name="backup_description">Einstellungen, Verlauf, Warteschlange, Cookies und Suchen sichern und überall wiederherstellen.</string>
+    <string name="backup_description">Einstellungen, Verlauf, Download-Aktivität, Cookies und Suchen sichern und überall wiederherstellen.</string>
     <string name="backup_backup">Sichern</string>
     <string name="backup_restore">Wiederherstellen</string>
     <string name="backup_section_where">Automatisch</string>
@@ -1035,10 +1042,10 @@
     <string name="backup_saved">%1$s gespeichert</string>
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_not_a_backup">Diese Datei ist keine Hazel-Sicherung</string>
-    <string name="backup_restored">Wiederhergestellt. Downloads aus der Warteschlange bleiben pausiert, bis du sie fortsetzt.</string>
+    <string name="backup_restored">Wiederhergestellt. Wartende Downloads bleiben pausiert, bis du sie fortsetzt.</string>
     <string name="backup_category_settings">Einstellungen</string>
     <string name="backup_category_history">Downloads</string>
-    <string name="backup_category_queue">In der Warteschlange</string>
+    <string name="backup_category_queue">Download-Aktivität</string>
     <string name="backup_category_failed">Fehlgeschlagen</string>
     <string name="backup_category_cookies">Cookies und Tokens</string>
     <string name="backup_category_search">Suchverlauf</string>
@@ -1165,14 +1172,9 @@
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galerie</string>
     <string name="share_label_adaptive">Hazel Adaptiv</string>
-    <string name="gallery_instant_settings">Galerie-Einstellungen</string>
     <string name="shortcut_search">Suchen</string>
     <string name="shortcut_converter">Konverter</string>
-    <string name="instant_started">Download gestartet</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">Synthese-Einstellungen</string>
     <string name="guide_step_share_title">An Hazel teilen</string>
-    <string name="instant_closing">Schließt in %1$d s</string>
     <string name="ytdlp_update_channel_name">Engine-Updates</string>
     <string name="ytdlp_update_channel_description">Hinweise zu Updates der yt-dlp-Engine</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s ist verfügbar</string>

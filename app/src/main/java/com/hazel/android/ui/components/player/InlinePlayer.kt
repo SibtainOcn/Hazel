@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Close
@@ -81,6 +82,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -91,6 +93,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -336,7 +339,7 @@ private fun PlayerArea(
                 forward = skipSide > 0,
                 seconds = skipSeconds,
                 modifier = Modifier
-                    .align(if (skipSide > 0) Alignment.CenterEnd else Alignment.CenterStart)
+                    .align(if (skipSide > 0) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
                     .fillMaxHeight()
                     .fillMaxWidth(0.38f)
             )
@@ -487,7 +490,7 @@ private fun SeekBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${formatClock((played * duration).toLong())} / ${formatClock(duration)}",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
                 fontWeight = FontWeight.Medium,
                 color = Color.White
             )
@@ -787,9 +790,9 @@ internal fun DrawScope.drawSeekLine(y: Float, stroke: Float, fraction: Float, co
 @Composable
 private fun SkipFlash(forward: Boolean, seconds: Int, modifier: Modifier = Modifier) {
     val shape = if (forward) {
-        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
+        AbsoluteRoundedCornerShape(topLeftPercent = 50, bottomLeftPercent = 50)
     } else {
-        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
+        AbsoluteRoundedCornerShape(topRightPercent = 50, bottomRightPercent = 50)
     }
     Box(
         modifier = modifier

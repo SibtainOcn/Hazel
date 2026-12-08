@@ -124,7 +124,7 @@ import android.app.Activity
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.text.style.TextOverflow
-import com.hazel.android.ui.screens.preferences.LanguageSheet
+import com.hazel.android.ui.screens.preferences.LanguageScreen
 import com.hazel.android.util.AppLocale
 import kotlinx.coroutines.launch
 
@@ -132,7 +132,7 @@ import kotlinx.coroutines.launch
  * Getting-started onboarding stepper carousel, shown on first app launch.
  *
  * 8 slides introduce core capabilities:
- * 1. App language, picked in the language sheet without leaving the guide
+ * 1. App language, picked in the language screen without leaving the guide
  * 2. Paste and Download
  * 3. Appearance (theme, accent, glass), saved as soon as it is picked
  * 4. Updates (notify, auto yt-dlp, auto Hazel, Wi-Fi only), saved as soon as switched
@@ -647,7 +647,7 @@ internal fun ShareStep(onOpenShareMenu: () -> Unit) {
     }
 }
 
-/** The welcome step: what Hazel is for, the language in use, and the language sheet opened on top of the guide. */
+/** The welcome step: what Hazel is for, the language in use, and the language screen opened on top of the guide. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun LanguageStep() {
@@ -667,7 +667,7 @@ internal fun LanguageStep() {
     }
 
     if (open) {
-        LanguageSheet(
+        LanguageScreen(
             current = tag,
             onConfirm = { picked ->
                 open = false

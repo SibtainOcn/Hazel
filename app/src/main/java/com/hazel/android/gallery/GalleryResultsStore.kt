@@ -78,7 +78,7 @@ object GalleryResultsStore {
                 val url = o.optString("url").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 GalleryItem(
                     index = o.optInt("index"), url = url, extension = o.optString("extension"),
-                    title = o.optString("title"), author = o.optString("author"), site = o.optString("site"),
+                    title = o.optString("title"), author = o.optString("author"), site = GalleryListing.siteOf(o.optString("site")),
                     width = o.optInt("width"), height = o.optInt("height"),
                     thumbnail = o.optString("thumbnail").takeIf { it.isNotBlank() },
                     postKey = o.optString("postKey"),

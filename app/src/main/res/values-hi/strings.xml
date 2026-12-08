@@ -125,7 +125,7 @@
     <string name="download_pause_all">सभी रोकें</string>
     <string name="download_resume_all">सभी जारी रखें</string>
     <string name="download_cancel_all">सभी रद्द करें</string>
-    <string name="download_cancel_dialog_body">क्या आप वाकई सभी चालू और कतारबद्ध डाउनलोड रद्द करना चाहते हैं?</string>
+    <string name="download_cancel_dialog_body">क्या आप वाकई सभी चालू और प्रतीक्षा वाले डाउनलोड रद्द करना चाहते हैं?</string>
     <string name="download_cancel_single_dialog_body">क्या आप वाकई यह डाउनलोड रद्द करना चाहते हैं?</string>
     <string name="download_cancel_dialog_dismiss">डाउनलोड जारी रखें</string>
     <string name="download_clear_confirm_title">परिणाम साफ़ करें?</string>
@@ -298,6 +298,8 @@
     <string name="preferences_app_settings">ऐप सेटिंग्स</string>
     <string name="default_player_audio">ऑडियो प्लेयर</string>
     <string name="default_player_video">वीडियो प्लेयर</string>
+    <string name="default_player_image">इमेज व्यूअर</string>
+    <string name="image_viewer_failed">यह इमेज नहीं खुल सकी</string>
     <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
     <string name="preferences_notifications">सूचनाएँ</string>
     <string name="notifications_section_downloads">डाउनलोड</string>
@@ -528,13 +530,34 @@
     <string name="history_tag_deleted">हटाई गई</string>
     <string name="history_toast_file_gone">यह फ़ाइल अब आपके डिवाइस पर नहीं है</string>
     <string name="history_tab_failed">विफल</string>
-    <string name="nav_queue">कतार</string>
-    <string name="queue_title">डाउनलोड कतार</string>
-    <string name="queue_tab_running">चल रहे</string>
-    <string name="queue_tab_queued">कतार में</string>
-    <string name="queue_empty_running">कुछ भी डाउनलोड नहीं हो रहा</string>
-    <string name="queue_empty_queued">कुछ भी प्रतीक्षा में नहीं</string>
-    <string name="queue_header_eta">शेष %1$s</string>
+    <string name="nav_activity">गतिविधि</string>
+    <string name="activity_title">डाउनलोड गतिविधि</string>
+    <string name="activity_tab_running">चल रहे</string>
+    <string name="activity_tab_waiting">प्रतीक्षा में</string>
+    <string name="activity_empty_running">कुछ भी डाउनलोड नहीं हो रहा</string>
+    <string name="activity_empty_waiting">कुछ भी प्रतीक्षा में नहीं</string>
+    <string name="activity_tab_saved">सहेजे गए</string>
+    <string name="activity_empty_saved">अभी कुछ सहेजा नहीं गया</string>
+    <string name="toast_saved_pick">Hazel ने आपकी पसंद सहेज ली</string>
+    <string name="toast_download_secured">Hazel ने आपका डाउनलोड पक्का कर लिया।</string>
+    <string name="toast_download_standby">Hazel तैयार खड़ा है।</string>
+    <string name="toast_saved_incognito">इनकॉग्निटो चालू होने पर सहेजा नहीं जाता</string>
+    <string name="save_to_hazel">Hazel में सहेजें</string>
+    <string name="guide_share_save">लिंक को सहेजे गए में रखता है, बाद में डाउनलोड के लिए</string>
+    <string name="saved_download_now">अभी डाउनलोड करें</string>
+    <string name="saved_adjust">बदलें और डाउनलोड करें</string>
+    <string name="saved_copy_link">लिंक कॉपी करें</string>
+    <string name="saved_share_link">लिंक शेयर करें</string>
+    <string name="saved_open_link">लिंक खोलें</string>
+    <string name="saved_copy_links">लिंक कॉपी करें</string>
+    <string name="saved_copy_all">सभी लिंक कॉपी करें</string>
+    <string name="saved_remove_all_title">सभी सहेजे गए लिंक हटाएँ?</string>
+    <string name="saved_remove_all_body">ये सहेजे गए सूची से हटेंगे। डिवाइस पर कुछ नहीं बदलेगा।</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d फ़ाइल</item>
+        <item quantity="other">%1$d फ़ाइलें</item>
+    </plurals>
+    <string name="activity_header_eta">शेष %1$s</string>
     <string name="history_sort_date">जोड़ने की तारीख</string>
     <string name="history_sort_title">शीर्षक</string>
     <string name="history_sort_size">फ़ाइल आकार</string>
@@ -549,7 +572,6 @@
     <string name="history_menu_remove_deleted">हटाए गए को हटाएँ</string>
     <string name="history_menu_remove_duplicates">डुप्लिकेट हटाएँ</string>
     <string name="no_results_add_cookies">कुकीज़ जोड़ें</string>
-    <string name="download_open_queue">डाउनलोड कतार खोलें</string>
     <string name="fetch_invalid_url">अमान्य लिंक: यह http:// या https:// से शुरू होना चाहिए</string>
     <string name="history_empty_failed">कोई विफल डाउनलोड नहीं है</string>
     <string name="history_failed_error_log">त्रुटि लॉग</string>
@@ -557,21 +579,21 @@
     <string name="history_failed_copy_log">लॉग कॉपी करें</string>
     <string name="history_failed_log_copied">त्रुटि लॉग क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="history_failed_retry">पुनः प्रयास करें</string>
-    <string name="queue_failed_choose_again">दूसरे तरीके से डाउनलोड करें</string>
-    <string name="queue_failed_retry_all">सभी विफल फिर से आज़माएँ</string>
-    <string name="queue_failed_select">विफल चुनें</string>
-    <string name="queue_failed_remove">हटाएँ</string>
-    <string name="queue_failed_remove_body">वे अपने लॉग के साथ सूची से हट जाते हैं। आपकी डाउनलोड की गई फ़ाइलें नहीं छुई जातीं।</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">दूसरे तरीके से डाउनलोड करें</string>
+    <string name="activity_failed_retry_all">सभी विफल फिर से आज़माएँ</string>
+    <string name="activity_failed_select">विफल चुनें</string>
+    <string name="activity_failed_remove">हटाएँ</string>
+    <string name="activity_failed_remove_body">वे अपने लॉग के साथ सूची से हट जाते हैं। आपकी डाउनलोड की गई फ़ाइलें नहीं छुई जातीं।</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">%d विफल डाउनलोड हटाएँ?</item>
         <item quantity="other">%d विफल डाउनलोड हटाएँ?</item>
     </plurals>
-    <string name="queue_failed_retrying">फिर से कोशिश</string>
+    <string name="activity_failed_retrying">फिर से कोशिश</string>
     <string name="failed_stopped_at">यहाँ रुका: %1$s · %2$d%% डाउनलोड हुआ</string>
     <string name="failed_copy_url">URL कॉपी करें</string>
     <string name="history_failed_dismiss">खारिज करें</string>
     <string name="history_failed_clear_all">सभी विफल हटाएँ</string>
-    <string name="history_queue_clear_all">कतार साफ़ करें</string>
+    <string name="activity_clear_waiting">प्रतीक्षा वाले साफ़ करें</string>
     <string name="history_retrying_toast">डाउनलोड का पुनः प्रयास किया जा रहा है…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -728,9 +750,9 @@
     <string name="notification_run_finished_title">डाउनलोड पूरे हुए</string>
     <string name="notification_run_summary">डाउनलोड हुए: %1$d · विफल: %2$d · रद्द: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% डाउनलोड हुआ</string>
-    <string name="queue_adjust_restart_title">फिर से शुरू करें?</string>
-    <string name="queue_adjust_restart_body">इस बदलाव से डाउनलोड शुरू से फिर शुरू होगा। अब तक जो डाउनलोड हुआ है, वह हटा दिया जाएगा।</string>
-    <string name="queue_adjust_restart_confirm">फिर से शुरू करें</string>
+    <string name="activity_adjust_restart_title">फिर से शुरू करें?</string>
+    <string name="activity_adjust_restart_body">इस बदलाव से डाउनलोड शुरू से फिर शुरू होगा। अब तक जो डाउनलोड हुआ है, वह हटा दिया जाएगा।</string>
+    <string name="activity_adjust_restart_confirm">फिर से शुरू करें</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">कोई कुकी नहीं मिली</string>
@@ -780,12 +802,10 @@
     <string name="appearance_title">दिखावट</string>
 
     <!-- Language picker -->
-    <string name="language_title">ऐप की भाषा</string>
+    <string name="language_banner_current">वर्तमान भाषा</string>
+    <string name="language_banner_selected">चुनी गई</string>
     <string name="language_system">सिस्टम की भाषा</string>
     <string name="language_system_description">डिवाइस के अनुसार</string>
-    <string name="language_current">अभी: %1$s</string>
-    <string name="language_selected">चुनी गई: %1$s</string>
-    <string name="language_cancel">रद्द करें</string>
     <string name="language_confirm">पक्का करें</string>
     <string name="language_changed_title">भाषा बदल गई</string>
     <string name="language_changed_body">Hazel अब इस भाषा में है। ऐप का जो हिस्सा अनूदित नहीं है, वह अंग्रेज़ी में ही रहेगा।</string>
@@ -816,22 +836,10 @@
     <string name="whats_new_glass_title">नया ग्लास लुक</string>
     <string name="whats_new_glass_desc">ग्लास इफ़ेक्ट, नए स्टाइल और एक्सेंट रंग।</string>
     <string name="whats_new_highlights_title">इस अपडेट में</string>
-    <string name="whats_new_tools_title">ऑफ़लाइन कन्वर्टर और मीडिया टूल</string>
-    <string name="whats_new_tools_desc">कोई भी वीडियो या ऑडियो ट्रिम करें, या वीडियो को ऑडियो में बदलें, ऑफ़लाइन।</string>
-    <string name="whats_new_runtimes_title">मुख्य रनटाइम अपडेट हुए</string>
-    <string name="whats_new_runtimes_desc">Hazel के लिए बने नवीनतम Python, ffmpeg और QuickJS।</string>
-    <string name="whats_new_fetch_title">तेज़ फ़ेचिंग</string>
-    <string name="whats_new_fetch_desc">GitHub 64-बिट बिल्ड में ज़्यादा शक्तिशाली रनटाइम है जो फ़ेच समय घटाता है। F-Droid और 32-बिट बिल्ड हल्का रनटाइम इस्तेमाल करते हैं।</string>
-    <string name="whats_new_share_menu_title">नई सेटिंग: शेयर मेनू</string>
-    <string name="whats_new_share_menu_desc">ज़रूरत के हिसाब से हर Hazel शेयर एंट्री चालू या बंद करें।</string>
-    <string name="whats_new_adaptive_title">Hazel अनुकूल</string>
-    <string name="whats_new_adaptive_desc">वीडियो और गैलरी के लिए एक शेयर एंट्री। अस्थिर, कुछ साइटों पर काम नहीं कर सकती।</string>
-    <string name="whats_new_settings_title">साफ़ सेटिंग्स</string>
-    <string name="whats_new_settings_desc">सेटिंग्स साफ़ श्रेणियों में बँटी हैं।</string>
-    <string name="whats_new_player_title">डिफ़ॉल्ट मीडिया प्लेयर</string>
-    <string name="whats_new_player_desc">ऐप सेटिंग्स में अपना ऑडियो और वीडियो प्लेयर चुनें।</string>
-    <string name="whats_new_fixes_title">सुधार और निखार</string>
-    <string name="whats_new_fixes_desc">बग सुधार, नए ऐप शॉर्टकट और कई छोटे बदलाव।</string>
+    <string name="whats_new_saved_title">सहेजे गए टैब और Hazel में सहेजें</string>
+    <string name="whats_new_saved_desc">नई शेयर एंट्री: लिंक अभी रखें, बाद में सहेजे गए टैब से डाउनलोड करें।</string>
+    <string name="whats_new_languages_title">नई भाषाएँ</string>
+    <string name="whats_new_languages_desc">तुर्की, उर्दू और कोरियाई जोड़ी गईं।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>
@@ -899,7 +907,6 @@
     <string name="storage_locations_speed_limit">गति सीमा</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">डाउनलोड कतार में जोड़ा गया</string>
     <string name="share_overlay_invalid_link">साझा की गई सामग्री में कोई मान्य वेब लिंक नहीं मिला</string>
 
     <string name="format_sheet_fetching">प्राप्त किया जा रहा है…</string>
@@ -1025,7 +1032,7 @@
     <string name="advanced_po_token_test_failed">काम नहीं किया: %1$s</string>
     <string name="preferences_backup">बैकअप</string>
     <string name="backup_title">बैकअप और रीस्टोर</string>
-    <string name="backup_description">सेटिंग, इतिहास, कतार, कुकी और खोजें एक फ़ाइल में सहेजें और कहीं भी वापस लाएँ।</string>
+    <string name="backup_description">सेटिंग, इतिहास, डाउनलोड गतिविधि, कुकी और खोजें एक फ़ाइल में सहेजें और कहीं भी वापस लाएँ।</string>
     <string name="backup_backup">बैकअप लें</string>
     <string name="backup_restore">रीस्टोर करें</string>
     <string name="backup_section_where">स्वचालित</string>
@@ -1035,10 +1042,10 @@
     <string name="backup_saved">%1$s सहेजा गया</string>
     <string name="backup_failed">बैकअप सहेजा नहीं जा सका</string>
     <string name="backup_not_a_backup">यह फ़ाइल Hazel बैकअप नहीं है</string>
-    <string name="backup_restored">रीस्टोर हो गया। कतार के डाउनलोड तब तक रुके रहेंगे जब तक आप उन्हें फिर से शुरू न करें।</string>
+    <string name="backup_restored">रीस्टोर हो गया। प्रतीक्षा वाले डाउनलोड तब तक रुके रहेंगे जब तक आप उन्हें फिर से शुरू न करें।</string>
     <string name="backup_category_settings">सेटिंग्स</string>
     <string name="backup_category_history">डाउनलोड</string>
-    <string name="backup_category_queue">कतार में</string>
+    <string name="backup_category_queue">डाउनलोड गतिविधि</string>
     <string name="backup_category_failed">विफल</string>
     <string name="backup_category_cookies">कुकीज़ और टोकन</string>
     <string name="backup_category_search">खोज इतिहास</string>
@@ -1165,14 +1172,9 @@
     <string name="share_label_video">Hazel वीडियो</string>
     <string name="share_label_gallery">Hazel गैलरी</string>
     <string name="share_label_adaptive">Hazel अनुकूल</string>
-    <string name="gallery_instant_settings">गैलरी सेटिंग्स</string>
     <string name="shortcut_search">खोजें</string>
     <string name="shortcut_converter">कन्वर्टर</string>
-    <string name="instant_started">डाउनलोड शुरू हुआ</string>
-    <string name="instant_ok">ठीक है</string>
-    <string name="instant_settings">सिंथेसाइज़िंग सेटिंग्स</string>
     <string name="guide_step_share_title">Hazel पर शेयर करें</string>
-    <string name="instant_closing">%1$d से. में बंद होगा</string>
     <string name="ytdlp_update_channel_name">इंजन अपडेट</string>
     <string name="ytdlp_update_channel_description">yt-dlp इंजन अपडेट की सूचनाएं</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s उपलब्ध है</string>

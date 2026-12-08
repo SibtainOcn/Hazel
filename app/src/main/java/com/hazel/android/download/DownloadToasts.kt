@@ -1,0 +1,63 @@
+package com.hazel.android.download
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.annotation.StringRes
+import com.hazel.android.R
+import com.hazel.android.gallery.queue.GalleryQueue
+
+/**
+ * The one word Hazel says when a link is saved or handed to the queue. Shown in the app's own
+ * pill while the app is in front, else as a system toast (a share over another app).
+ */
+object DownloadToasts {
+
+    enum class Kind(@StringRes val text: Int) {
+        SAVED(R.string.toast_saved_pick),
+        SECURED(R.string.toast_download_secured),
+        STANDBY(R.string.toast_download_standby),
+        NOT_SAVED_INCOGNITO(R.string.toast_saved_incognito)
+    }
+
+    /** A run of adds (a profile's sections, a mixed post) says it once. */
+    private const val QUIET_MS = 1500L
+
+    private val main = Handler(Looper.getMainLooper())
+
+    @Volatile
+    private var host: ((String) -> Unit)? = null
+
+    /** Download Activity is on screen: what was queued shows up there, so it is not said again. */
+    @Volatile
+    var activityInFront = false
+    private var lastShownAt = 0L
+
+    fun attach(show: (String) -> Unit) {
+        host = show
+    }
+
+    fun detach(show: (String) -> Unit) {
+        if (host === show) host = null
+    }
+
+    /** Whether a download added now would wait behind another, in either engine. */
+    fun anythingInHand(): Boolean = DownloadTurn.busy || GalleryQueue.jobs.value.isNotEmpty()
+
+    fun queued(context: Context, waits: Boolean) = show(context, if (waits) Kind.STANDBY else Kind.SECURED)
+
+    fun show(context: Context, kind: Kind) {
+        val app = context.applicationContext
+        main.post {
+            val queued = kind == Kind.SECURED || kind == Kind.STANDBY
+            if (queued && activityInFront && host != null) return@post
+            val now = SystemClock.elapsedRealtime()
+            if (kind != Kind.NOT_SAVED_INCOGNITO && now - lastShownAt < QUIET_MS) return@post
+            lastShownAt = now
+            val text = app.getString(kind.text)
+            host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
+        }
+    }
+}

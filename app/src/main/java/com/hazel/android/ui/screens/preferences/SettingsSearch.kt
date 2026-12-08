@@ -83,7 +83,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(prefs, "app_settings", R.string.preferences_app_settings to null)
     on(app, "appearance", R.string.preferences_appearance to null)
     add(SettingEntry(R.string.preferences_language, null, app, action = SettingAction.LANGUAGE))
-    on(app, "app_settings", R.string.default_player_audio to null, R.string.default_player_video to null)
+    on(app, "app_settings", R.string.default_player_audio to null, R.string.default_player_video to null, R.string.default_player_image to null)
     on(app, "notifications", R.string.preferences_notifications to null)
     on(
         R.string.preferences_notifications, "notifications",
@@ -107,7 +107,8 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
-        R.string.share_label_adaptive to R.string.guide_share_adaptive
+        R.string.share_label_adaptive to R.string.guide_share_adaptive,
+        R.string.save_to_hazel to R.string.guide_share_save
     )
     on(prefs, "software_update", R.string.preferences_software_update to null)
     on(prefs, "sponsor", R.string.preferences_support to null)
@@ -413,7 +414,7 @@ fun SettingsSearchScreen(
     }
 
     if (languageOpen) {
-        LanguageSheet(
+        LanguageScreen(
             current = languageTag,
             onConfirm = { tag ->
                 languageOpen = false

@@ -44,7 +44,9 @@ import com.hazel.android.gallery.queue.GalleryQueue
 import androidx.compose.ui.graphics.Color
 
 /** What is downloading now, from either engine: its title and share done, null while unknown. */
-internal data class ActiveDownload(val title: String, val progress: Float?)
+internal data class ActiveDownload(val title: String, val progress: Float?, val bar: Float = progress ?: UNKNOWN_FLOOR)
+
+private const val UNKNOWN_FLOOR = 0.04f
 
 /**
  * The download in progress, at the top of the Downloads screen; a tap opens the Queue's
@@ -59,14 +61,13 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
         ActiveDownload(it.title.ifBlank { it.url }, state.progress.takeUnless { state.unmeasured })
     } ?: jobs.firstOrNull { it.state == GalleryQueue.State.RUNNING }?.let { job ->
         val total = job.request.files?.size ?: job.request.indexes?.size ?: 0
-        ActiveDownload(
-            job.request.title.ifBlank { job.request.url },
-            if (total > 0) job.fetched.toFloat() / total else null
-        )
+        val title = job.request.title.ifBlank { job.request.url }
+        if (total > 0) ActiveDownload(title, job.fetched.toFloat() / total)
+        else ActiveDownload(title, null, (job.fetched.toFloat() / (job.fetched + 1)).coerceAtLeast(UNKNOWN_FLOOR))
     } ?: return
     val accent = MaterialTheme.colorScheme.primary
     val progress = active.progress?.coerceIn(0f, 1f)
-    val shown by animateFloatAsState(progress ?: 0f, tween(600), label = "activeProgress")
+    val shown by animateFloatAsState(active.bar.coerceIn(0f, 1f), tween(600), label = "activeProgress")
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -84,12 +85,13 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
                     .background(accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (progress != null) CircularWavyProgressIndicator(
+                CircularWavyProgressIndicator(
                     progress = { shown },
                     modifier = Modifier.size(38.dp),
                     color = accent,
-                    trackColor = accent.copy(alpha = 0.2f)
-                ) else CircularWavyProgressIndicator(modifier = Modifier.size(38.dp), color = accent, trackColor = accent.copy(alpha = 0.2f))
+                    trackColor = accent.copy(alpha = 0.2f),
+                    amplitude = { if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it) }
+                )
                 Icon(Icons.Filled.Download, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(14.dp))
@@ -113,15 +115,15 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
                     )
                 }
                 val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                if (progress != null) LinearWavyProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { shown },
                     modifier = Modifier.fillMaxWidth(),
                     color = accent,
                     trackColor = track,
-                    amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * 0.6f },
+                    amplitude = { (if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it)) * 0.6f },
                     wavelength = 48.dp,
                     waveSpeed = 12.dp
-                ) else LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth(), color = accent, trackColor = track)
+                )
             }
         }
     }

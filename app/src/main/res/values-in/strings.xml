@@ -124,7 +124,7 @@
     <string name="download_pause_all">Jeda semua</string>
     <string name="download_resume_all">Lanjutkan semua</string>
     <string name="download_cancel_all">Batalkan semua</string>
-    <string name="download_cancel_dialog_body">Apakah Anda yakin ingin membatalkan semua unduhan yang sedang berjalan dan dalam antrean?</string>
+    <string name="download_cancel_dialog_body">Apakah Anda yakin ingin membatalkan semua unduhan yang sedang berjalan dan menunggu?</string>
     <string name="download_cancel_single_dialog_body">Apakah Anda yakin ingin membatalkan unduhan ini?</string>
     <string name="download_cancel_dialog_dismiss">Lanjutkan mengunduh</string>
     <string name="download_clear_confirm_title">Hapus hasil?</string>
@@ -293,6 +293,8 @@
     <string name="preferences_app_settings">Setelan aplikasi</string>
     <string name="default_player_audio">Pemutar audio</string>
     <string name="default_player_video">Pemutar video</string>
+    <string name="default_player_image">Penampil gambar</string>
+    <string name="image_viewer_failed">Gambar ini tidak bisa dibuka</string>
     <string name="default_player_builtin">Hazel (bawaan)</string>
     <string name="preferences_notifications">Notifikasi</string>
     <string name="notifications_section_downloads">Unduhan</string>
@@ -516,13 +518,33 @@
     <string name="history_tag_deleted">Dihapus</string>
     <string name="history_toast_file_gone">File ini sudah tidak ada di perangkat Anda</string>
     <string name="history_tab_failed">Gagal</string>
-    <string name="nav_queue">Antrean</string>
-    <string name="queue_title">Antrean unduhan</string>
-    <string name="queue_tab_running">Berjalan</string>
-    <string name="queue_tab_queued">Dalam antrean</string>
-    <string name="queue_empty_running">Tidak ada yang diunduh</string>
-    <string name="queue_empty_queued">Tidak ada yang menunggu</string>
-    <string name="queue_header_eta">Sisa %1$s</string>
+    <string name="nav_activity">Aktivitas</string>
+    <string name="activity_title">Aktivitas unduhan</string>
+    <string name="activity_tab_running">Berjalan</string>
+    <string name="activity_tab_waiting">Menunggu</string>
+    <string name="activity_empty_running">Tidak ada yang diunduh</string>
+    <string name="activity_empty_waiting">Tidak ada yang menunggu</string>
+    <string name="activity_tab_saved">Disimpan</string>
+    <string name="activity_empty_saved">Belum ada yang disimpan</string>
+    <string name="toast_saved_pick">Hazel menyimpan pilihanmu</string>
+    <string name="toast_download_secured">Hazel mengamankan unduhanmu.</string>
+    <string name="toast_download_standby">Hazel sedang bersiaga.</string>
+    <string name="toast_saved_incognito">Tidak disimpan saat mode penyamaran aktif</string>
+    <string name="save_to_hazel">Simpan ke Hazel</string>
+    <string name="guide_share_save">Menyimpan tautan di Tersimpan untuk diunduh nanti</string>
+    <string name="saved_download_now">Unduh sekarang</string>
+    <string name="saved_adjust">Atur lalu unduh</string>
+    <string name="saved_copy_link">Salin tautan</string>
+    <string name="saved_share_link">Bagikan tautan</string>
+    <string name="saved_open_link">Buka tautan</string>
+    <string name="saved_copy_links">Salin tautan</string>
+    <string name="saved_copy_all">Salin semua tautan</string>
+    <string name="saved_remove_all_title">Hapus semua tautan tersimpan?</string>
+    <string name="saved_remove_all_body">Tautan keluar dari daftar Tersimpan. Isi perangkat tidak disentuh.</string>
+    <plurals name="saved_files">
+        <item quantity="other">%1$d file</item>
+    </plurals>
+    <string name="activity_header_eta">Sisa %1$s</string>
     <string name="history_sort_date">Tanggal ditambahkan</string>
     <string name="history_sort_title">Judul</string>
     <string name="history_sort_size">Ukuran file</string>
@@ -537,7 +559,6 @@
     <string name="history_menu_remove_deleted">Hapus yang terhapus</string>
     <string name="history_menu_remove_duplicates">Hapus duplikat</string>
     <string name="no_results_add_cookies">Tambahkan cookie</string>
-    <string name="download_open_queue">Buka antrean unduhan</string>
     <string name="fetch_invalid_url">Tautan tidak valid: harus diawali http:// atau https://</string>
     <string name="history_empty_failed">Tidak ada unduhan yang gagal</string>
     <string name="history_failed_error_log">Catatan Kesalahan</string>
@@ -545,20 +566,20 @@
     <string name="history_failed_copy_log">Salin Catatan</string>
     <string name="history_failed_log_copied">Catatan kesalahan disalin ke papan klip</string>
     <string name="history_failed_retry">Coba lagi</string>
-    <string name="queue_failed_choose_again">Unduh dengan cara lain</string>
-    <string name="queue_failed_retry_all">Coba lagi semua yang gagal</string>
-    <string name="queue_failed_select">Pilih yang gagal</string>
-    <string name="queue_failed_remove">Hapus</string>
-    <string name="queue_failed_remove_body">Unduhan ini keluar dari daftar beserta lognya. File yang sudah diunduh tidak tersentuh.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Unduh dengan cara lain</string>
+    <string name="activity_failed_retry_all">Coba lagi semua yang gagal</string>
+    <string name="activity_failed_select">Pilih yang gagal</string>
+    <string name="activity_failed_remove">Hapus</string>
+    <string name="activity_failed_remove_body">Unduhan ini keluar dari daftar beserta lognya. File yang sudah diunduh tidak tersentuh.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="other">Hapus %d unduhan gagal?</item>
     </plurals>
-    <string name="queue_failed_retrying">Mencoba lagi</string>
+    <string name="activity_failed_retrying">Mencoba lagi</string>
     <string name="failed_stopped_at">Berhenti di: %1$s · %2$d%% terunduh</string>
     <string name="failed_copy_url">Salin URL</string>
     <string name="history_failed_dismiss">Tutup</string>
     <string name="history_failed_clear_all">Hapus semua yang gagal</string>
-    <string name="history_queue_clear_all">Hapus antrean</string>
+    <string name="activity_clear_waiting">Hapus yang menunggu</string>
     <string name="history_retrying_toast">Mencoba mengunduh lagi…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -713,9 +734,9 @@
     <string name="notification_run_finished_title">Unduhan selesai</string>
     <string name="notification_run_summary">Terunduh: %1$d · Gagal: %2$d · Dibatalkan: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% terunduh</string>
-    <string name="queue_adjust_restart_title">Mulai lagi?</string>
-    <string name="queue_adjust_restart_body">Perubahan ini memulai unduhan lagi dari awal. Yang sudah terunduh akan dibuang.</string>
-    <string name="queue_adjust_restart_confirm">Mulai lagi</string>
+    <string name="activity_adjust_restart_title">Mulai lagi?</string>
+    <string name="activity_adjust_restart_body">Perubahan ini memulai unduhan lagi dari awal. Yang sudah terunduh akan dibuang.</string>
+    <string name="activity_adjust_restart_confirm">Mulai lagi</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Tidak ada cookie yang dikumpulkan</string>
@@ -765,12 +786,10 @@
     <string name="appearance_title">Tampilan</string>
 
     <!-- Language picker -->
-    <string name="language_title">Bahasa aplikasi</string>
+    <string name="language_banner_current">Bahasa saat ini</string>
+    <string name="language_banner_selected">Dipilih</string>
     <string name="language_system">Default sistem</string>
     <string name="language_system_description">Ikuti perangkat</string>
-    <string name="language_current">Saat ini: %1$s</string>
-    <string name="language_selected">Dipilih: %1$s</string>
-    <string name="language_cancel">Batal</string>
     <string name="language_confirm">Konfirmasi</string>
     <string name="language_changed_title">Bahasa diubah</string>
     <string name="language_changed_body">Hazel sekarang menggunakan bahasa ini. Bagian yang belum diterjemahkan akan tetap menggunakan bahasa Inggris.</string>
@@ -801,22 +820,10 @@
     <string name="whats_new_glass_title">Tampilan kaca baru</string>
     <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_tools_title">Konverter offline dan alat media</string>
-    <string name="whats_new_tools_desc">Potong video atau audio apa pun, atau ubah video menjadi audio, secara offline.</string>
-    <string name="whats_new_runtimes_title">Runtime inti diperbarui</string>
-    <string name="whats_new_runtimes_desc">Python, ffmpeg, dan QuickJS terbaru, dibuat untuk Hazel.</string>
-    <string name="whats_new_fetch_title">Pengambilan lebih cepat</string>
-    <string name="whats_new_fetch_desc">Build GitHub 64-bit mendapat runtime yang lebih kuat sehingga pengambilan lebih singkat. Build F-Droid dan 32-bit memakai yang lebih ringan.</string>
-    <string name="whats_new_share_menu_title">Setelan baru: Menu bagikan</string>
-    <string name="whats_new_share_menu_desc">Nyalakan atau matikan setiap entri bagikan Hazel sesuai kebutuhan.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptif</string>
-    <string name="whats_new_adaptive_desc">Satu entri bagikan untuk video dan galeri. Tidak stabil, bisa gagal di beberapa situs.</string>
-    <string name="whats_new_settings_title">Setelan lebih rapi</string>
-    <string name="whats_new_settings_desc">Setelan dikelompokkan ke kategori yang jelas.</string>
-    <string name="whats_new_player_title">Pemutar media default</string>
-    <string name="whats_new_player_desc">Pilih pemutar audio dan video di Setelan aplikasi.</string>
-    <string name="whats_new_fixes_title">Perbaikan dan penyempurnaan</string>
-    <string name="whats_new_fixes_desc">Perbaikan bug, pintasan aplikasi baru, dan banyak sentuhan kecil.</string>
+    <string name="whats_new_saved_title">Tab Disimpan dan Simpan ke Hazel</string>
+    <string name="whats_new_saved_desc">Entri bagikan baru: simpan tautan sekarang, unduh nanti dari tab Disimpan.</string>
+    <string name="whats_new_languages_title">Bahasa baru</string>
+    <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -883,7 +890,6 @@
     <string name="storage_locations_speed_limit">Batas kecepatan</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Unduhan ditambahkan ke antrean</string>
     <string name="share_overlay_invalid_link">Tidak ada tautan web valid yang ditemukan dalam konten bersama</string>
 
     <string name="format_sheet_fetching">Mengambil…</string>
@@ -1009,7 +1015,7 @@
     <string name="advanced_po_token_test_failed">Tidak berhasil: %1$s</string>
     <string name="preferences_backup">Cadangan</string>
     <string name="backup_title">Cadangkan dan pulihkan</string>
-    <string name="backup_description">Simpan pengaturan, riwayat, antrean, cookie, dan pencarian ke file, lalu pulihkan di mana saja.</string>
+    <string name="backup_description">Simpan pengaturan, riwayat, aktivitas unduhan, cookie, dan pencarian ke file, lalu pulihkan di mana saja.</string>
     <string name="backup_backup">Cadangkan</string>
     <string name="backup_restore">Pulihkan</string>
     <string name="backup_section_where">Otomatis</string>
@@ -1019,10 +1025,10 @@
     <string name="backup_saved">%1$s disimpan</string>
     <string name="backup_failed">Cadangan tidak dapat disimpan</string>
     <string name="backup_not_a_backup">File itu bukan cadangan Hazel</string>
-    <string name="backup_restored">Dipulihkan. Unduhan dari antrean dijeda sampai Anda melanjutkannya.</string>
+    <string name="backup_restored">Dipulihkan. Unduhan yang menunggu dijeda sampai Anda melanjutkannya.</string>
     <string name="backup_category_settings">Setelan</string>
     <string name="backup_category_history">Unduhan</string>
-    <string name="backup_category_queue">Dalam antrean</string>
+    <string name="backup_category_queue">Aktivitas unduhan</string>
     <string name="backup_category_failed">Gagal</string>
     <string name="backup_category_cookies">Cookie dan token</string>
     <string name="backup_category_search">Riwayat pencarian</string>
@@ -1148,14 +1154,9 @@
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
     <string name="share_label_adaptive">Hazel Adaptif</string>
-    <string name="gallery_instant_settings">Setelan Galeri</string>
     <string name="shortcut_search">Cari</string>
     <string name="shortcut_converter">Konverter</string>
-    <string name="instant_started">Unduhan dimulai</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">Pengaturan sintesis</string>
     <string name="guide_step_share_title">Bagikan ke Hazel</string>
-    <string name="instant_closing">Ditutup dalam %1$d dtk</string>
     <string name="ytdlp_update_channel_name">Pembaruan mesin</string>
     <string name="ytdlp_update_channel_description">Pemberitahuan pembaruan mesin yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s tersedia</string>

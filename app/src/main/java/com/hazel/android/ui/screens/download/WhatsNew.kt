@@ -26,13 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -76,7 +71,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.3.20"
+    const val RELEASE_ID = "2.3.21"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -234,14 +229,8 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 @Composable
 private fun HighlightsStep() {
     val items = listOf(
-        Highlight(Icons.Outlined.ContentCut, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_tools_title, R.string.whats_new_tools_desc),
-        Highlight(Icons.Outlined.Bolt, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_runtimes_title, R.string.whats_new_runtimes_desc),
-        Highlight(Icons.Outlined.Speed, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_fetch_title, R.string.whats_new_fetch_desc),
-        Highlight(Icons.Outlined.Share, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_share_menu_title, R.string.whats_new_share_menu_desc),
-        Highlight(Icons.Outlined.AutoAwesome, MaterialShapes.Clover4Leaf.toShape(), R.string.whats_new_adaptive_title, R.string.whats_new_adaptive_desc),
-        Highlight(Icons.Outlined.Tune, MaterialShapes.Pentagon.toShape(), R.string.whats_new_settings_title, R.string.whats_new_settings_desc),
-        Highlight(Icons.Outlined.PlayCircle, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_player_title, R.string.whats_new_player_desc),
-        Highlight(Icons.Outlined.BugReport, MaterialShapes.Sunny.toShape(), R.string.whats_new_fixes_title, R.string.whats_new_fixes_desc)
+        Highlight(Icons.Outlined.BookmarkAdd, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_saved_title, R.string.whats_new_saved_desc),
+        Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
         StepTitle(stringResource(R.string.whats_new_highlights_title))

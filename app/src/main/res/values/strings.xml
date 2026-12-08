@@ -137,7 +137,7 @@
     <string name="download_pause_all">Pause all</string>
     <string name="download_resume_all">Resume all</string>
     <string name="download_cancel_all">Cancel all</string>
-    <string name="download_cancel_dialog_body">Are you sure you want to cancel all downloads in progress and in the queue?</string>
+    <string name="download_cancel_dialog_body">Are you sure you want to cancel all running and waiting downloads?</string>
     <string name="download_cancel_single_dialog_body">Are you sure you want to cancel this download?</string>
     <string name="download_cancel_dialog_dismiss">Keep downloading</string>
     <string name="download_clear_confirm_title">Clear results?</string>
@@ -310,6 +310,8 @@
     <string name="preferences_app_settings">App settings</string>
     <string name="default_player_audio">Audio player</string>
     <string name="default_player_video">Video player</string>
+    <string name="default_player_image">Image viewer</string>
+    <string name="image_viewer_failed">Couldn\'t open this image</string>
     <string name="default_player_builtin">Hazel (built-in)</string>
     <string name="preferences_notifications">Notifications</string>
     <string name="notifications_section_downloads">Downloads</string>
@@ -546,13 +548,34 @@
     <string name="history_tag_deleted">Deleted</string>
     <string name="history_toast_file_gone">This file is no longer on your device</string>
     <string name="history_tab_failed">Failed</string>
-    <string name="nav_queue">Queue</string>
-    <string name="queue_title">Download queue</string>
-    <string name="queue_tab_running">Running</string>
-    <string name="queue_tab_queued">In queue</string>
-    <string name="queue_empty_running">Nothing is downloading</string>
-    <string name="queue_empty_queued">Nothing is waiting</string>
-    <string name="queue_header_eta">ETA %1$s</string>
+    <string name="nav_activity">Activity</string>
+    <string name="activity_title">Download Activity</string>
+    <string name="activity_tab_running">Running</string>
+    <string name="activity_tab_waiting">Waiting</string>
+    <string name="activity_empty_running">Nothing is downloading</string>
+    <string name="activity_empty_waiting">Nothing is waiting</string>
+    <string name="activity_tab_saved">Saved</string>
+    <string name="activity_empty_saved">Nothing saved yet</string>
+    <string name="toast_saved_pick">Hazel saved your pick</string>
+    <string name="toast_download_secured">Hazel secured your download.</string>
+    <string name="toast_download_standby">Hazel is on standby.</string>
+    <string name="toast_saved_incognito">Not saved while incognito is on</string>
+    <string name="save_to_hazel">Save to Hazel</string>
+    <string name="guide_share_save">Keeps the link in Saved to download later</string>
+    <string name="saved_download_now">Download now</string>
+    <string name="saved_adjust">Adjust and download</string>
+    <string name="saved_copy_link">Copy link</string>
+    <string name="saved_share_link">Share link</string>
+    <string name="saved_open_link">Open link</string>
+    <string name="saved_copy_links">Copy links</string>
+    <string name="saved_copy_all">Copy all links</string>
+    <string name="saved_remove_all_title">Remove all saved links?</string>
+    <string name="saved_remove_all_body">They leave the Saved list. Nothing on your device is touched.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="activity_header_eta">ETA %1$s</string>
     <string name="history_sort_date">Date added</string>
     <string name="history_sort_title">Title</string>
     <string name="history_sort_size">File size</string>
@@ -567,7 +590,6 @@
     <string name="history_menu_remove_deleted">Remove deleted</string>
     <string name="history_menu_remove_duplicates">Remove duplicates</string>
     <string name="no_results_add_cookies">Add cookies</string>
-    <string name="download_open_queue">Open the download queue</string>
     <string name="fetch_invalid_url">Invalid link: it must start with http:// or https://</string>
     <string name="history_empty_failed">No failed downloads</string>
     <string name="history_failed_error_log">Error Log</string>
@@ -575,21 +597,21 @@
     <string name="history_failed_copy_log">Copy Log</string>
     <string name="history_failed_log_copied">Error log copied to clipboard</string>
     <string name="history_failed_retry">Retry</string>
-    <string name="queue_failed_choose_again">Download another way</string>
-    <string name="queue_failed_retry_all">Retry all failed</string>
-    <string name="queue_failed_select">Select failed</string>
-    <string name="queue_failed_remove">Remove</string>
-    <string name="queue_failed_remove_body">They leave the list with their logs. Your downloaded files are not touched.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Download another way</string>
+    <string name="activity_failed_retry_all">Retry all failed</string>
+    <string name="activity_failed_select">Select failed</string>
+    <string name="activity_failed_remove">Remove</string>
+    <string name="activity_failed_remove_body">They leave the list with their logs. Your downloaded files are not touched.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">Remove %d failed download?</item>
         <item quantity="other">Remove %d failed downloads?</item>
     </plurals>
-    <string name="queue_failed_retrying">Retrying</string>
+    <string name="activity_failed_retrying">Retrying</string>
     <string name="failed_stopped_at">Stopped at: %1$s · %2$d%% downloaded</string>
     <string name="failed_copy_url">Copy URL</string>
     <string name="history_failed_dismiss">Dismiss</string>
     <string name="history_failed_clear_all">Clear all failed</string>
-    <string name="history_queue_clear_all">Clear queue</string>
+    <string name="activity_clear_waiting">Clear waiting</string>
     <string name="history_retrying_toast">Retrying download…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -796,9 +818,9 @@
     <string name="notification_run_finished_title">Downloads finished</string>
     <string name="notification_run_summary">Downloaded: %1$d · Failed: %2$d · Cancelled: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% downloaded</string>
-    <string name="queue_adjust_restart_title">Start again?</string>
-    <string name="queue_adjust_restart_body">This change starts the download again from the beginning. What it has fetched so far is discarded.</string>
-    <string name="queue_adjust_restart_confirm">Start again</string>
+    <string name="activity_adjust_restart_title">Start again?</string>
+    <string name="activity_adjust_restart_body">This change starts the download again from the beginning. What it has fetched so far is discarded.</string>
+    <string name="activity_adjust_restart_confirm">Start again</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">No cookies were collected</string>
@@ -849,14 +871,12 @@
     <string name="appearance_title">Appearance</string>
 
     <!-- Language picker -->
-    <string name="language_title">App language</string>
+    <string name="language_banner_current">Current language</string>
+    <string name="language_banner_selected">Selected</string>
     <string name="language_system">System default</string>
     <string name="language_system_description">Follow the device</string>
     <!-- Under the sheet title. %1$s is the language the app is in right now. -->
-    <string name="language_current">Current: %1$s</string>
     <!-- Replaces it once a different card is picked. %1$s is that language. -->
-    <string name="language_selected">Selected: %1$s</string>
-    <string name="language_cancel">Cancel</string>
     <string name="language_confirm">Confirm</string>
     <string name="language_changed_title">Language changed</string>
     <string name="language_changed_body">Hazel is now in this language. Anything the app has not been translated into stays in English.</string>
@@ -887,22 +907,10 @@
     <string name="whats_new_glass_title">A new glass look</string>
     <string name="whats_new_glass_desc">Glass effect, new styles and accents.</string>
     <string name="whats_new_highlights_title">In this update</string>
-    <string name="whats_new_tools_title">Offline converter and media tools</string>
-    <string name="whats_new_tools_desc">Trim any video or audio, or turn videos into audio, offline.</string>
-    <string name="whats_new_runtimes_title">Core runtimes updated</string>
-    <string name="whats_new_runtimes_desc">Latest Python, ffmpeg and QuickJS, built for Hazel.</string>
-    <string name="whats_new_fetch_title">Faster fetching</string>
-    <string name="whats_new_fetch_desc">GitHub 64-bit builds get a more powerful runtime that cuts fetch time. F-Droid and 32-bit builds use a lighter one.</string>
-    <string name="whats_new_share_menu_title">New setting: Share Menu</string>
-    <string name="whats_new_share_menu_desc">Turn each Hazel share entry on or off as you need.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptive</string>
-    <string name="whats_new_adaptive_desc">One share entry for videos and galleries. Unstable, may break on some sites.</string>
-    <string name="whats_new_settings_title">Cleaner settings</string>
-    <string name="whats_new_settings_desc">Settings rows grouped into clear categories.</string>
-    <string name="whats_new_player_title">Default media player</string>
-    <string name="whats_new_player_desc">Choose your audio and video player in App settings.</string>
-    <string name="whats_new_fixes_title">Fixes and polish</string>
-    <string name="whats_new_fixes_desc">Bug fixes, new app shortcuts and many small touches.</string>
+    <string name="whats_new_saved_title">Saved tab and Save to Hazel</string>
+    <string name="whats_new_saved_desc">New share entry: keep links now, download them later from the Saved tab.</string>
+    <string name="whats_new_languages_title">New languages</string>
+    <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>
@@ -977,7 +985,6 @@
     <string name="storage_locations_speed_limit">Speed limit</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Download added to queue</string>
     <string name="share_overlay_invalid_link">No valid web link found in shared content</string>
 
     <string name="format_sheet_fetching">Fetching…</string>
@@ -1103,7 +1110,7 @@
     <string name="advanced_po_token_test_failed">Did not work: %1$s</string>
     <string name="preferences_backup">Backup</string>
     <string name="backup_title">Backup and restore</string>
-    <string name="backup_description">Save settings, history, queue, cookies and searches to a file, then restore anywhere.</string>
+    <string name="backup_description">Save settings, history, download activity, cookies and searches to a file, then restore anywhere.</string>
     <string name="backup_backup">Back up</string>
     <string name="backup_restore">Restore</string>
     <string name="backup_section_where">Automatic</string>
@@ -1113,10 +1120,10 @@
     <string name="backup_saved">Saved %1$s</string>
     <string name="backup_failed">The backup could not be saved</string>
     <string name="backup_not_a_backup">That file is not a Hazel backup</string>
-    <string name="backup_restored">Restored. Downloads from the queue are paused until you resume them.</string>
+    <string name="backup_restored">Restored. Waiting downloads stay paused until you resume them.</string>
     <string name="backup_category_settings">Settings</string>
     <string name="backup_category_history">Downloads</string>
-    <string name="backup_category_queue">In queue</string>
+    <string name="backup_category_queue">Download Activity</string>
     <string name="backup_category_failed">Failed</string>
     <string name="backup_category_cookies">Cookies and tokens</string>
     <string name="backup_category_search">Search history</string>
@@ -1248,14 +1255,9 @@
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Gallery</string>
     <string name="share_label_adaptive">Hazel Adaptive</string>
-    <string name="gallery_instant_settings">Gallery settings</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_converter">Converter</string>
-    <string name="instant_started">Download started</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">Synthesizing settings</string>
     <string name="guide_step_share_title">Share to Hazel</string>
-    <string name="instant_closing">Closing in %1$d s</string>
     <string name="advanced_section_network">Network</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Could not connect through the proxy set in Advanced. Check that it is running and its address is right.</string>

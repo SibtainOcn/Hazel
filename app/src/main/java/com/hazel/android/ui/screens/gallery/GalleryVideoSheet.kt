@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.player.canStream
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
+import com.hazel.android.data.toQueued
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.BatchAudioFormats
@@ -82,7 +84,8 @@ internal fun GalleryVideoSheet(
      * of starting it, and [initial] is the choice made there before.
      */
     onApply: ((VideoDownload) -> Unit)? = null,
-    initial: VideoDownload? = null
+    initial: VideoDownload? = null,
+    onPlay: ((MediaInfo) -> Unit)? = null
 ) {
     if (items.isEmpty()) return
     val context = LocalContext.current
@@ -133,6 +136,7 @@ internal fun GalleryVideoSheet(
         val key = videoKey(item)
         FormatSheet(
             info = shown(item),
+            onPlay = onPlay?.let { play -> resolved[key]?.takeIf { it.canStream }?.let { read -> { play(read) } } },
             options = options,
             onOptionsChange = changeOptions,
             saveDirs = saveDirs,
@@ -152,7 +156,20 @@ internal fun GalleryVideoSheet(
                 )
                 if (onApply != null) onApply(pick) else onQueued(links.download(listOf(pick), saveDirs, onMissed))
             },
-            onDismiss = onDismiss
+            onDismiss = onDismiss,
+            onSave = { format, audioLanguage, title, author, oneOff ->
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.mediaItem(
+                            DownloadPlan(shown(item), format, title, author, audioLanguage),
+                            options.with(oneOff),
+                            saveDirs.of(format.hasVideo).uri
+                        )
+                    )
+                )
+                onDismiss()
+            }
         )
         return
     }
@@ -180,6 +197,19 @@ internal fun GalleryVideoSheet(
             reads.values.filter { it !in picked }.forEach { it.cancel() }
             onQueued(links.download(picks, saveDirs, onMissed))
         },
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onSave = { plans ->
+            val page = post.items.firstNotNullOfOrNull { it.postUrl } ?: post.source
+            com.hazel.android.download.SavedDownloads.save(context) {
+                listOf(
+                    com.hazel.android.download.SavedDownloads.postItem(
+                        page,
+                        requests = emptyList(),
+                        videos = plans.map { it.toQueued(options, saveDirs.of(it.format.hasVideo).uri) }
+                    )
+                )
+            }
+            onDismiss()
+        }
     )
 }

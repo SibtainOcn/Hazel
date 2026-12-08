@@ -108,6 +108,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import com.hazel.android.R
 import com.hazel.android.ui.components.SheetHeaderLayout
 import com.hazel.android.download.DownloadOptions
@@ -191,7 +193,9 @@ fun BatchDownloadSheet(
     onRefreshFormats: (List<MediaInfo>, ListingSource?, Boolean) -> Unit = { _, _, _ -> },
     onRemove: (MediaInfo) -> Unit,
     onDownload: (List<DownloadPlan>) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Keeps the links in Saved with what each row is set to, from the arrow beside Download; null hides it. */
+    onSave: ((List<DownloadPlan>) -> Unit)? = null
 ) {
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
@@ -304,7 +308,12 @@ fun BatchDownloadSheet(
         }
 
         val downloadButton: @Composable (Modifier) -> Unit = { modifier ->
-            BatchDownloadButton(enabled = plans.isNotEmpty(), onClick = { onDownload(plans) }, modifier = modifier)
+            BatchDownloadButton(
+                enabled = plans.isNotEmpty(),
+                onClick = { onDownload(plans) },
+                modifier = modifier,
+                onSave = onSave?.let { save -> { save(plans) } }
+            )
         }
 
         // ── What the list holds, and the controls that act on the list itself ──
@@ -1154,13 +1163,56 @@ internal fun Modifier.endsSearchOnTouchOutside(searchOpen: Boolean, bounds: Sear
             }
         }
 
-/** The set's Download: a tonal accent button, quieter than the single sheet's pill. */
+/**
+ * The set's Download: a tonal accent button, quieter than the single sheet's pill. With [onSave]
+ * it is a split button whose arrow offers Save to Hazel.
+ */
 @Composable
-internal fun BatchDownloadButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BatchDownloadButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSave: (() -> Unit)? = null
+) {
+    if (onSave == null) {
+        BatchDownloadFace(enabled, onClick, RoundedCornerShape(20.dp), modifier)
+        return
+    }
+    val fill = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.15f else 0.06f)
+    var open by remember { mutableStateOf(false) }
+    Row(modifier = modifier.width(IntrinsicSize.Max), verticalAlignment = Alignment.CenterVertically) {
+        BatchDownloadFace(
+            enabled, onClick,
+            RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
+            Modifier.weight(1f).fillMaxHeight()
+        )
+        Spacer(modifier = Modifier.width(3.dp))
+        Box(modifier = Modifier.fillMaxHeight()) {
+            Surface(
+                onClick = { open = true },
+                enabled = enabled,
+                shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+                color = fill,
+                contentColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxHeight().width(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.save_to_hazel))
+                }
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                com.hazel.android.ui.screens.download.SaveToHazelItem(close = { open = false }, onSave = onSave)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BatchDownloadFace(enabled: Boolean, onClick: () -> Unit, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier) {
     Surface(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.15f else 0.06f),
         modifier = modifier
     ) {
