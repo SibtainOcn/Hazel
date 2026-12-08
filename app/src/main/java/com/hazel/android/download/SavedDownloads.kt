@@ -8,8 +8,12 @@ import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.data.QueuedDownload
 import com.hazel.android.data.SavedItem
 import com.hazel.android.data.SavedKind
+import com.hazel.android.data.SavedRepository
+import com.hazel.android.data.toQueued
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.data.toPlan
+import com.hazel.android.gallery.FileLinks
+import com.hazel.android.gallery.GalleryDlEngine
 import com.hazel.android.gallery.GalleryProfiles
 import com.hazel.android.gallery.ProfileSection
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
@@ -55,6 +59,38 @@ object SavedDownloads {
         return Plan(media.distinctBy { it.url }, gallery, instantMedia.distinct(), instantGallery, sheets)
     }
 
+    /** Saves [items] for later and says so; incognito refuses with its own toast. */
+    fun save(context: Context, items: List<SavedItem>) {
+        if (items.isEmpty()) return
+        val app = context.applicationContext
+        HazelApp.instance.applicationScope.launch {
+            val saved = try {
+                SavedRepository.add(app, items)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("HazelSaved", "Could not save links: ${e.javaClass.simpleName}")
+                return@launch
+            }
+            DownloadToasts.show(app, if (saved) DownloadToasts.Kind.SAVED else DownloadToasts.Kind.NOT_SAVED_INCOGNITO)
+            if (saved) SavedReader.kick(app)
+        }
+    }
+
+    /** A media download as the sheet chose it, kept under its page link when it was a file of a post. */
+    fun mediaItem(plan: DownloadPlan, options: DownloadOptions, treeUri: String, kind: SavedKind? = null): SavedItem =
+        SavedItem(
+            url = plan.info.pageUrl?.takeIf { it.startsWith("http") } ?: plan.info.url,
+            gallery = false,
+            title = plan.title,
+            author = plan.author,
+            thumbnail = plan.info.thumbnail,
+            durationSeconds = plan.info.durationSeconds,
+            kind = kind ?: if (plan.format.hasVideo) SavedKind.VIDEO else SavedKind.AUDIO,
+            payloads = listOf(DownloadQueueRepository.encodeItem(plan.toQueued(options, treeUri))),
+            read = true
+        )
+
     /** Queues [items]; each leaves Saved as it is queued. A playlist opens its sheet instead (the first one, when several). */
     fun download(context: Context, items: List<SavedItem>) {
         if (items.isEmpty()) return
@@ -68,7 +104,7 @@ object SavedDownloads {
         if (plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
             HazelApp.instance.applicationScope.launch {
                 plan.gallery.forEach { request ->
-                    runCatching { GalleryQueue.add(app, request.copy(id = GalleryDownloadRequest.nextId())) }
+                    runCatching { GalleryQueue.add(app, withFreshFiles(app, request).copy(id = GalleryDownloadRequest.nextId())) }
                         .onFailure { Log.w("HazelSaved", "Could not queue a saved gallery file", it) }
                 }
                 plan.instantGallery.forEach { item ->
@@ -78,6 +114,26 @@ object SavedDownloads {
             }
         }
         plan.sheets.firstOrNull()?.let { openMediaSheet(context, it.url) }
+    }
+
+    /** Signed file links that expired while saved, read again from their post once; a file not found keeps its old link. */
+    private suspend fun withFreshFiles(app: Context, request: GalleryDownloadRequest): GalleryDownloadRequest {
+        val files = request.files ?: return request
+        if (files.none { FileLinks.isStale(it) }) return request
+        val listed = try {
+            GalleryDlEngine.list(app, request.url).items
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("HazelSaved", "Saved file links could not be read again: ${e.javaClass.simpleName}")
+            return request
+        }
+        return request.copy(files = files.map { old ->
+            val key = FileLinks.fileKey(old)?.takeIf { FileLinks.isStale(old) } ?: return@map old
+            listed.firstNotNullOfOrNull { item ->
+                item.url.takeIf { FileLinks.fileKey(it) == key } ?: item.playUrl?.takeIf { FileLinks.fileKey(it) == key }
+            } ?: old
+        })
     }
 
     private suspend fun queueGallery(app: Context, item: SavedItem) {

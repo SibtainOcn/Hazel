@@ -1110,6 +1110,20 @@ class DownloadViewModel : ViewModel() {
         }
     }
 
+    /** What a saved link holds, read with the same settings and cache as any read, a few at a time. */
+    suspend fun readSaved(app: Context, url: String): List<MediaInfo> = instantReadSlots.withPermit {
+        withContext(Dispatchers.IO) {
+            expand(
+                url,
+                CookieRepository.accessFor(app, url),
+                SettingsRepository.getFetchMode(app).first(),
+                SettingsRepository.getForceIpv4(app).first(),
+                SettingsRepository.getListingSource(app).first(),
+                "${MediaProbe.PROBE_PROCESS_ID}_saved_${LinkKey.digest(url)}"
+            )
+        }
+    }
+
     /**
      * Turns one pasted link into the cards it stands for.
      *
