@@ -521,6 +521,8 @@
     <string name="queue_tab_queued">대기 중</string>
     <string name="queue_empty_running">다운로드 중인 항목이 없어요</string>
     <string name="queue_empty_queued">대기 중인 항목이 없어요</string>
+    <string name="queue_tab_saved">저장됨</string>
+    <string name="queue_empty_saved">아직 저장한 항목이 없어요</string>
     <string name="queue_header_eta">남은 시간 %1$s</string>
     <string name="history_sort_date">추가된 날짜</string>
     <string name="history_sort_title">제목</string>

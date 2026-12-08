@@ -522,6 +522,8 @@
     <string name="queue_tab_queued">排队中</string>
     <string name="queue_empty_running">没有正在下载的内容</string>
     <string name="queue_empty_queued">没有等待中的内容</string>
+    <string name="queue_tab_saved">已保存</string>
+    <string name="queue_empty_saved">还没有保存的内容</string>
     <string name="queue_header_eta">剩余 %1$s</string>
     <string name="history_sort_date">添加日期</string>
     <string name="history_sort_title">标题</string>

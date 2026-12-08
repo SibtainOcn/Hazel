@@ -522,6 +522,8 @@
     <string name="queue_tab_queued">待機中</string>
     <string name="queue_empty_running">ダウンロード中の項目はありません</string>
     <string name="queue_empty_queued">待機中の項目はありません</string>
+    <string name="queue_tab_saved">保存済み</string>
+    <string name="queue_empty_saved">保存したものはまだありません</string>
     <string name="queue_header_eta">残り %1$s</string>
     <string name="history_sort_date">追加日</string>
     <string name="history_sort_title">タイトル</string>

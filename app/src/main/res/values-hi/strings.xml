@@ -534,6 +534,8 @@
     <string name="queue_tab_queued">कतार में</string>
     <string name="queue_empty_running">कुछ भी डाउनलोड नहीं हो रहा</string>
     <string name="queue_empty_queued">कुछ भी प्रतीक्षा में नहीं</string>
+    <string name="queue_tab_saved">सहेजे गए</string>
+    <string name="queue_empty_saved">अभी कुछ सहेजा नहीं गया</string>
     <string name="queue_header_eta">शेष %1$s</string>
     <string name="history_sort_date">जोड़ने की तारीख</string>
     <string name="history_sort_title">शीर्षक</string>

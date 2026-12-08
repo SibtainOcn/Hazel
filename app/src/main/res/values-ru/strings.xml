@@ -558,6 +558,8 @@
     <string name="queue_tab_queued">В очереди</string>
     <string name="queue_empty_running">Ничего не загружается</string>
     <string name="queue_empty_queued">Ничего не ожидает</string>
+    <string name="queue_tab_saved">Сохранённые</string>
+    <string name="queue_empty_saved">Пока ничего не сохранено</string>
     <string name="queue_header_eta">Осталось %1$s</string>
     <string name="history_sort_date">Дата добавления</string>
     <string name="history_sort_title">Название</string>

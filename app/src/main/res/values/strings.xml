@@ -552,6 +552,8 @@
     <string name="queue_tab_queued">In queue</string>
     <string name="queue_empty_running">Nothing is downloading</string>
     <string name="queue_empty_queued">Nothing is waiting</string>
+    <string name="queue_tab_saved">Saved</string>
+    <string name="queue_empty_saved">Nothing saved yet</string>
     <string name="queue_header_eta">ETA %1$s</string>
     <string name="history_sort_date">Date added</string>
     <string name="history_sort_title">Title</string>
