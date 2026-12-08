@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -52,8 +53,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -462,13 +461,13 @@ fun SearchScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
             Surface(
-                modifier = Modifier.weight(1f),
-                // The corners of the app's dialogs and cards, rather than a full pill.
+                // The home bar's height and cookie, so opening search does not change its size.
+                modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Row(
-                    modifier = Modifier.padding(start = 8.dp, end = 6.dp),
+                    modifier = Modifier.fillMaxHeight().padding(start = 8.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // The same accent cookie the home bar leads with; here it also runs the search.
@@ -476,7 +475,7 @@ fun SearchScreen(
                     Box(
                         modifier = Modifier
                             .pressScale(cookiePress, pressed = 0.9f)
-                            .size(40.dp)
+                            .size(38.dp)
                             .clip(MaterialShapes.Cookie7Sided.toShape())
                             .background(MaterialTheme.colorScheme.primary)
                             .clickable(
@@ -494,22 +493,30 @@ fun SearchScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
-                    TextField(
+                    Spacer(modifier = Modifier.width(12.dp))
+                    androidx.compose.foundation.text.BasicTextField(
                         value = text,
                         onValueChange = { text = it },
-                        placeholder = { Text(stringResource(R.string.search_hint)) },
                         singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .weight(1f)
                             .focusRequester(focusRequester),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent
-                        ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { submit() })
+                        keyboardActions = KeyboardActions(onSearch = { submit() }),
+                        decorationBox = { field ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (text.isEmpty()) Text(
+                                    stringResource(R.string.search_hint),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                                field()
+                            }
+                        }
                     )
 
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides FIELD_ACTION_SIZE) {
