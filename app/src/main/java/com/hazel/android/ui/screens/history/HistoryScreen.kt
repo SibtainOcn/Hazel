@@ -525,6 +525,19 @@ fun HistoryScreen(
             }
         } else {
             val listState = rememberLazyListState()
+            val newestId = history.maxOfOrNull { it.id }
+            var seenNewest by remember { mutableStateOf(newestId) }
+            LaunchedEffect(newestId) {
+                val previous = seenNewest
+                seenNewest = newestId
+                // A download that lands on top of the list scrolls the list up to it.
+                if (previous != null && newestId != null && newestId > previous && !selecting &&
+                    visible.firstOrNull()?.id == newestId
+                ) {
+                    if (listState.firstVisibleItemIndex > 20) listState.scrollToItem(0)
+                    else listState.animateScrollToItem(0)
+                }
+            }
             val shrink = rememberScrollShrink()
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val spacing = if (listLayout) 10.dp else 12.dp
