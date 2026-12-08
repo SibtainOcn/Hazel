@@ -668,7 +668,9 @@ class DownloadViewModel : ViewModel() {
         sharedUrl: String,
         audioOnlyOverride: Boolean? = null,
         /** False for a saved link: Home and search history stay as they are. */
-        asShared: Boolean = true
+        asShared: Boolean = true,
+        /** False when the caller says it once for several. */
+        announce: Boolean = true
     ) {
         val app = context.applicationContext
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
@@ -676,6 +678,7 @@ class DownloadViewModel : ViewModel() {
         val url = UrlExtractor.youTubeVideoOnly(sharedUrl)
         val first = synchronized(instantReads) { instantReads.add(url) }
         if (!first) return
+        if (announce) announceQueued(app)
         DownloadService.start(app, url)
 
         // On the Running tab as being read, so the queue screen shows it from the moment it
@@ -741,7 +744,7 @@ class DownloadViewModel : ViewModel() {
                         results = items,
                         savedAside = false
                     ) }
-                    startBatch(app, plans, options, saveDirs = dirs)
+                    startBatch(app, plans, options, saveDirs = dirs, announce = false)
                 }
             } catch (e: CancellationException) {
                 cancelled = true
@@ -864,13 +867,15 @@ class DownloadViewModel : ViewModel() {
                     author = author.ifBlank { read.uploader },
                     audioLanguage = audioLanguage,
                     info = read,
-                    saveDirs = saveDirs
+                    saveDirs = saveDirs,
+                    announce = false
                 )
             } finally {
                 dropWaiting()
             }
         }
         if (instantJobs.putIfAbsent(info.url, job) != null) return
+        announceQueued(app)
         _state.update { it.copy(batch = it.batch + waiting) }
         job.start()
     }
@@ -1480,7 +1485,8 @@ class DownloadViewModel : ViewModel() {
         treeUri: String = "",
         info: MediaInfo? = null,
         /** Where each kind is saved; when given, it decides over [treeUri]. */
-        saveDirs: com.hazel.android.data.SaveDirs? = null
+        saveDirs: com.hazel.android.data.SaveDirs? = null,
+        announce: Boolean = true
     ) {
         val targetInfo = info ?: _state.value.info ?: _state.value.results.firstOrNull() ?: return
         if (_state.value.info == null) {
@@ -1491,8 +1497,15 @@ class DownloadViewModel : ViewModel() {
             plans = listOf(DownloadPlan(targetInfo, format, title, author, audioLanguage)),
             options = options,
             treeUri = treeUri,
-            saveDirs = saveDirs
+            saveDirs = saveDirs,
+            announce = announce
         )
+    }
+
+    /** The queue toast, said when Download is pressed, even while the link is still being read. */
+    fun announceQueued(context: Context) {
+        val waits = synchronized(queue) { runOwner != null } || DownloadToasts.anythingInHand()
+        DownloadToasts.queued(context, waits)
     }
 
     /**
@@ -1523,10 +1536,7 @@ class DownloadViewModel : ViewModel() {
         sourceUrl: String? = null
     ) {
         if (plans.isEmpty()) return
-        if (announce) {
-            val waits = synchronized(queue) { runOwner != null } || DownloadToasts.anythingInHand()
-            DownloadToasts.queued(context, waits)
-        }
+        if (announce) announceQueued(context)
 
         // Asking for a download is asking for the queue to move again.
         releaseHold()
@@ -2644,7 +2654,7 @@ class DownloadViewModel : ViewModel() {
         if (!com.hazel.android.gallery.FileLinks.isStale(info.url)) return null
         return try {
             com.hazel.android.gallery.FileLinks.freshFor(
-                info.url, com.hazel.android.gallery.GalleryDlEngine.list(app, page).items
+                info.url, com.hazel.android.gallery.GalleryDlEngine.list(app, page, postLimit = com.hazel.android.gallery.GalleryDlEngine.FIRST_POST_LIMIT).items
             )
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

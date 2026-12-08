@@ -114,7 +114,7 @@ object SavedDownloads {
         val firstVideo = videos.firstOrNull()
         val files = requests.sumOf { it.files?.size ?: it.indexes?.size ?: 1 } + videos.size
         return SavedItem(
-            url = url,
+            url = ownFileLink(requests).takeIf { videos.isEmpty() } ?: url,
             gallery = true,
             title = firstRequest?.title?.takeIf { it.isNotBlank() } ?: firstVideo?.title?.takeUnless { it == firstVideo.url }.orEmpty(),
             author = firstRequest?.author?.takeIf { it.isNotBlank() } ?: firstVideo?.author.orEmpty(),
@@ -155,15 +155,21 @@ object SavedDownloads {
         val app = context.applicationContext
         val plan = plan(items)
         val downloads = DownloadViewModelHolder.get()
+        // One toast for the whole action, however many links it queues and however long their reads take.
+        if (plan.media.isNotEmpty() || plan.instantMedia.isNotEmpty() || plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
+            downloads.announceQueued(app)
+        }
         plan.media.groupBy { it.options to it.treeUri }.forEach { (key, queued) ->
-            downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second)
+            downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second, announce = false)
         }
         // Video unless it was saved as audio, whatever Instant Video is set to.
-        plan.instantMedia.forEach { downloads.instantDownload(app, it.url, audioOnlyOverride = it.kind == SavedKind.AUDIO, asShared = false) }
+        plan.instantMedia.forEach {
+            downloads.instantDownload(app, it.url, audioOnlyOverride = it.kind == SavedKind.AUDIO, asShared = false, announce = false)
+        }
         if (plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
             HazelApp.instance.applicationScope.launch {
                 plan.gallery.forEach { request ->
-                    runCatching { GalleryQueue.add(app, withFreshFiles(app, request).copy(id = GalleryDownloadRequest.nextId())) }
+                    runCatching { GalleryQueue.add(app, withFreshFiles(app, request).copy(id = GalleryDownloadRequest.nextId()), announce = false) }
                         .onFailure { Log.w("HazelSaved", "Could not queue a saved gallery file", it) }
                 }
                 plan.instantGallery.forEach { item ->
@@ -201,7 +207,7 @@ object SavedDownloads {
         val files = request.files ?: return request
         if (files.none { FileLinks.isStale(it) }) return request
         val listed = try {
-            GalleryDlEngine.list(app, request.url).items
+            GalleryDlEngine.list(app, request.url, postLimit = GalleryDlEngine.FIRST_POST_LIMIT).items
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -217,20 +223,28 @@ object SavedDownloads {
     }
 
     private suspend fun queueGallery(app: Context, item: SavedItem) {
-        val profile = GalleryProfiles.detect(item.url) ?: return InstantGallery.queuePost(app, item.url)
+        val profile = GalleryProfiles.detect(item.url) ?: return InstantGallery.queuePost(app, item.url, announce = false)
         val sections = item.sections.mapNotNull { name -> ProfileSection.entries.firstOrNull { it.name == name } }
             .filter { it.site == profile.site }
             .ifEmpty { SettingsRepository.getGalleryProfileSections(app, profile.site).first() }
-        if (InstantGallery.queueProfile(app, item.url, profile, sections) > 0) SavedRepository.remove(app, listOf(item.url))
+        if (InstantGallery.queueProfile(app, item.url, profile, sections, announce = false) > 0) SavedRepository.remove(app, listOf(item.url))
     }
 
     /** The gallery sheet on a saved gallery link, with the files it was saved with ticked. */
     fun openGallery(context: Context, item: SavedItem) {
-        val picks = item.payloads.mapNotNull(GalleryDownloadRequest::fromPayload)
-            .flatMap { it.indexes.orEmpty() }
-            .distinct()
+        val requests = item.payloads.mapNotNull(GalleryDownloadRequest::fromPayload)
+        ownFileLink(requests)?.let { return ShareOverlayActivity.openGallery(context, it) }
+        val picks = requests.flatMap { it.indexes.orEmpty() }.distinct()
         ShareOverlayActivity.openGallery(context, item.url, picks.ifEmpty { null })
     }
+
+    /**
+     * The file a post without a link of its own (a search or board pin) is kept and opened by:
+     * the feed it was listed in moves, so reading it again finds other posts.
+     */
+    internal fun ownFileLink(requests: List<GalleryDownloadRequest>): String? =
+        requests.takeIf { it.isNotEmpty() && it.all { request -> request.files != null } }
+            ?.firstNotNullOfOrNull { request -> request.files?.firstOrNull { it.startsWith("http") } }
 
     /** The link's media sheet over the app, read afresh, as the share entry opens it. */
     fun openMediaSheet(context: Context, url: String, chained: Boolean = false) {

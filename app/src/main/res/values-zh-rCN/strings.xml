@@ -1166,14 +1166,9 @@
     <string name="share_label_video">Hazel 视频</string>
     <string name="share_label_gallery">Hazel 图库</string>
     <string name="share_label_adaptive">Hazel 自适应</string>
-    <string name="gallery_instant_settings">图库设置</string>
     <string name="shortcut_search">搜索</string>
     <string name="shortcut_converter">转换器</string>
-    <string name="instant_started">已开始下载</string>
-    <string name="instant_ok">确定</string>
-    <string name="instant_settings">合成设置</string>
     <string name="guide_step_share_title">分享到 Hazel</string>
-    <string name="instant_closing">%1$d 秒后关闭</string>
     <string name="ytdlp_update_channel_name">引擎更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp 引擎更新提醒</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s 可用</string>

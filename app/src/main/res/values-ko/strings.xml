@@ -1188,14 +1188,9 @@
     <string name="share_label_video">Hazel 동영상</string>
     <string name="share_label_gallery">Hazel 갤러리</string>
     <string name="share_label_adaptive">Hazel Adaptive</string>
-    <string name="gallery_instant_settings">갤러리 설정</string>
     <string name="shortcut_search">검색</string>
     <string name="shortcut_converter">변환기</string>
-    <string name="instant_started">다운로드 시작됨</string>
-    <string name="instant_ok">확인</string>
-    <string name="instant_settings">합성 및 처리 설정</string>
     <string name="guide_step_share_title">Hazel로 공유하기</string>
-    <string name="instant_closing">%1$d초 후 닫힘</string>
     <string name="advanced_section_network">네트워크</string>
     <string name="advanced_proxy">프록시</string>
     <string name="proxy_error_unreachable">고급 설정에 지정된 프록시로 연결할 수 없어요. 프록시가 실행 중이고 주소가 올바른지 확인해 주세요.</string>

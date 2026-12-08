@@ -1166,14 +1166,9 @@
     <string name="share_label_video">Hazel 動画</string>
     <string name="share_label_gallery">Hazel ギャラリー</string>
     <string name="share_label_adaptive">Hazel アダプティブ</string>
-    <string name="gallery_instant_settings">ギャラリーの設定</string>
     <string name="shortcut_search">検索</string>
     <string name="shortcut_converter">変換</string>
-    <string name="instant_started">ダウンロードを開始しました</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">合成の設定</string>
     <string name="guide_step_share_title">Hazel に共有</string>
-    <string name="instant_closing">%1$d 秒後に閉じます</string>
     <string name="ytdlp_update_channel_name">エンジンの更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp エンジンの更新通知</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s が利用可能です</string>

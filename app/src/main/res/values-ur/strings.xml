@@ -1206,14 +1206,9 @@
     <string name="share_label_video">Hazel ویڈیو</string>
     <string name="share_label_gallery">Hazel گیلری</string>
     <string name="share_label_adaptive">Hazel ایڈاپٹیو</string>
-    <string name="gallery_instant_settings">گیلری کی ترتیبات</string>
     <string name="shortcut_search">تلاش</string>
     <string name="shortcut_converter">کنورٹر</string>
-    <string name="instant_started">ڈاؤن لوڈ شروع ہو گیا</string>
-    <string name="instant_ok">ٹھیک ہے</string>
-    <string name="instant_settings">پروسیسنگ کی ترتیبات</string>
     <string name="guide_step_share_title">Hazel پر شیئر کریں</string>
-    <string name="instant_closing">%1$d سیکنڈ میں بند ہو رہا ہے</string>
     <string name="advanced_section_network">نیٹ ورک</string>
     <string name="advanced_proxy">پراکسی</string>
     <string name="proxy_error_unreachable">جدید ترتیبات میں سیٹ کردہ پراکسی کے ذریعے کنیکٹ نہیں ہو سکا۔ چیک کریں کہ آیا یہ چل رہی ہے اور اس کا پتہ درست ہے۔</string>

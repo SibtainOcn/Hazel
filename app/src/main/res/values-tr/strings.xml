@@ -1206,14 +1206,9 @@
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
     <string name="share_label_adaptive">Hazel Adaptive</string>
-    <string name="gallery_instant_settings">Galeri ayarları</string>
     <string name="shortcut_search">Ara</string>
     <string name="shortcut_converter">Dönüştürücü</string>
-    <string name="instant_started">İndirme başladı</string>
-    <string name="instant_ok">Tamam</string>
-    <string name="instant_settings">İşleme ayarları</string>
     <string name="guide_step_share_title">Hazel ile paylaş</string>
-    <string name="instant_closing">%1$d sn içinde kapanıyor</string>
     <string name="advanced_section_network">Ağ</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Gelişmiş ayarlarda belirlenen proxy üzerinden bağlanılamadı. Çalıştığından ve adresinin doğru olduğundan emin olun.</string>
