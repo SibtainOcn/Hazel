@@ -205,18 +205,18 @@ fun SavedCard(
                     ) {
                         if (!picking) {
                             CardPill(
-                                icon = Icons.Filled.MoreVert,
-                                label = null,
-                                description = stringResource(R.string.history_menu_action),
-                                onClick = { menuOpen = true },
-                                shape = groupShape(0, 2)
-                            )
-                            CardPill(
                                 icon = Icons.Filled.Download,
                                 label = stringResource(R.string.format_sheet_download),
                                 onClick = actions.onDownload,
                                 background = MaterialTheme.colorScheme.primary,
                                 foreground = MaterialTheme.colorScheme.onPrimary,
+                                shape = groupShape(0, 2)
+                            )
+                            CardPill(
+                                icon = Icons.Filled.MoreVert,
+                                label = null,
+                                description = stringResource(R.string.history_menu_action),
+                                onClick = { menuOpen = true },
                                 shape = groupShape(1, 2)
                             )
                         }
