@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - A finished download no longer leaves a stale "Starting download" notification behind (#369).
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
+- Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
 
 ### Changed
