@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.queue
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.ui.layout.Layout
@@ -37,9 +39,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -76,14 +75,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import com.hazel.android.R
 import com.hazel.android.data.FailedDownload
 import com.hazel.android.data.QueuedDownload
@@ -239,25 +230,22 @@ fun SavedCard(
 }
 
 /** What a saved card offers, from its menu button or a long press, centred on the screen. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SavedCardDialog(title: String, subtitle: String, thumbnail: String?, actions: SavedCardActions, onDismiss: () -> Unit) {
-    fun item(shape: androidx.graphics.shapes.RoundedPolygon, icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, action: () -> Unit) =
-        com.hazel.android.ui.screens.download.HoldItem(shape, icon, label) { onDismiss(); action() }
-    val shapes = androidx.compose.material3.MaterialShapes
+    fun item(label: Int, action: () -> Unit) = com.hazel.android.ui.screens.download.HoldItem(label) { onDismiss(); action() }
     com.hazel.android.ui.screens.download.HoldMenuDialog(
         title = title,
         subtitle = subtitle,
         thumbnail = thumbnail,
         onDismiss = onDismiss,
-        main = item(shapes.Cookie9Sided, Icons.Filled.Download, R.string.saved_download_now, actions.onDownload),
-        wide = listOf(item(shapes.Pentagon, Icons.Filled.Tune, R.string.saved_adjust, actions.onOpen)),
-        tiles = listOf(
-            item(shapes.Clover4Leaf, Icons.Filled.CheckCircle, R.string.history_menu_select, actions.onSelect),
-            item(shapes.Cookie4Sided, Icons.Filled.ContentCopy, R.string.saved_copy_link, actions.onCopyLink),
-            item(shapes.Sunny, Icons.Filled.Share, R.string.saved_share_link, actions.onShareLink),
-            item(shapes.Cookie6Sided, Icons.Filled.OpenInBrowser, R.string.saved_open_link, actions.onOpenInBrowser),
-            item(shapes.Cookie12Sided, Icons.Filled.Delete, R.string.queue_failed_remove, actions.onRemove)
+        main = item(R.string.saved_download_now, actions.onDownload),
+        items = listOf(
+            item(R.string.saved_adjust, actions.onOpen),
+            item(R.string.history_menu_select, actions.onSelect),
+            item(R.string.saved_copy_link, actions.onCopyLink),
+            item(R.string.saved_share_link, actions.onShareLink),
+            item(R.string.saved_open_link, actions.onOpenInBrowser),
+            item(R.string.queue_failed_remove, actions.onRemove)
         )
     )
 }
