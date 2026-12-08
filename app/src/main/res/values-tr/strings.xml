@@ -860,22 +860,10 @@
     <string name="whats_new_glass_title">Yeni bir cam görünümü</string>
     <string name="whats_new_glass_desc">Cam efekti, yeni stiller ve vurgu renkleri.</string>
     <string name="whats_new_highlights_title">Bu güncellemede</string>
-    <string name="whats_new_tools_title">Çevrimdışı dönüştürücü ve medya araçları</string>
-    <string name="whats_new_tools_desc">Herhangi bir video veya sesi kırpın ya da videoları çevrimdışı olarak sese dönüştürün.</string>
-    <string name="whats_new_runtimes_title">Çekirdek çalışma zamanları güncellendi</string>
-    <string name="whats_new_runtimes_desc">Hazel için derlenmiş en güncel Python, ffmpeg ve QuickJS.</string>
-    <string name="whats_new_fetch_title">Daha hızlı getirme</string>
-    <string name="whats_new_fetch_desc">GitHub 64 bit derlemeleri, getirme süresini kısaltan daha güçlü bir çalışma zamanı kullanır. F-Droid ve 32 bit derlemeleri daha hafif bir sürüm kullanır.</string>
-    <string name="whats_new_share_menu_title">Yeni ayar: Paylaşım menüsü</string>
-    <string name="whats_new_share_menu_desc">Her Hazel paylaşım girişini ihtiyacınıza göre açın veya kapatın.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptive</string>
-    <string name="whats_new_adaptive_desc">Videolar ve galeriler için tek paylaşım girişi. Kararsızdır, bazı sitelerde çalışmayabilir.</string>
-    <string name="whats_new_settings_title">Daha düzenli ayarlar</string>
-    <string name="whats_new_settings_desc">Ayar satırları net kategoriler altında gruplandı.</string>
-    <string name="whats_new_player_title">Varsayılan medya oynatıcı</string>
-    <string name="whats_new_player_desc">Uygulama ayarlarından ses ve video oynatıcınızı seçin.</string>
-    <string name="whats_new_fixes_title">Düzeltmeler ve iyileştirmeler</string>
-    <string name="whats_new_fixes_desc">Hata düzeltmeleri, yeni uygulama kısayolları ve birçok küçük dokunuş.</string>
+    <string name="whats_new_saved_title">Kaydedilenler sekmesi ve Hazel\'e kaydet</string>
+    <string name="whats_new_saved_desc">Yeni paylaşım girişi: bağlantıları şimdi saklayın, sonra Kaydedilenler sekmesinden indirin.</string>
+    <string name="whats_new_languages_title">Yeni diller</string>
+    <string name="whats_new_languages_desc">Türkçe, Urduca ve Korece eklendi.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>

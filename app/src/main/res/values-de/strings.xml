@@ -836,22 +836,10 @@
     <string name="whats_new_glass_title">Der neue Glas-Look</string>
     <string name="whats_new_glass_desc">Glaseffekt, neue Stile und Akzentfarben.</string>
     <string name="whats_new_highlights_title">In diesem Update</string>
-    <string name="whats_new_tools_title">Offline-Konverter und Medien-Tools</string>
-    <string name="whats_new_tools_desc">Schneide jedes Video oder Audio oder wandle Videos in Audio um, offline.</string>
-    <string name="whats_new_runtimes_title">Kern-Laufzeiten aktualisiert</string>
-    <string name="whats_new_runtimes_desc">Neueste Python-, ffmpeg- und QuickJS-Versionen, für Hazel gebaut.</string>
-    <string name="whats_new_fetch_title">Schnelleres Abrufen</string>
-    <string name="whats_new_fetch_desc">GitHub-64-Bit-Builds erhalten eine stärkere Laufzeit, die das Abrufen verkürzt. F-Droid- und 32-Bit-Builds nutzen eine leichtere.</string>
-    <string name="whats_new_share_menu_title">Neue Einstellung: Teilen-Menü</string>
-    <string name="whats_new_share_menu_desc">Schalte jeden Hazel-Teilen-Eintrag nach Bedarf ein oder aus.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptiv</string>
-    <string name="whats_new_adaptive_desc">Ein Teilen-Eintrag für Videos und Galerien. Instabil, kann auf manchen Seiten scheitern.</string>
-    <string name="whats_new_settings_title">Aufgeräumte Einstellungen</string>
-    <string name="whats_new_settings_desc">Einstellungen in klare Kategorien gruppiert.</string>
-    <string name="whats_new_player_title">Standard-Mediaplayer</string>
-    <string name="whats_new_player_desc">Wähle deinen Audio- und Videoplayer in den App-Einstellungen.</string>
-    <string name="whats_new_fixes_title">Korrekturen und Feinschliff</string>
-    <string name="whats_new_fixes_desc">Fehlerbehebungen, neue App-Verknüpfungen und viele kleine Details.</string>
+    <string name="whats_new_saved_title">Tab Gespeichert und In Hazel speichern</string>
+    <string name="whats_new_saved_desc">Neuer Teilen-Eintrag: Links jetzt behalten, später im Tab Gespeichert herunterladen.</string>
+    <string name="whats_new_languages_title">Neue Sprachen</string>
+    <string name="whats_new_languages_desc">Türkisch, Urdu und Koreanisch hinzugefügt.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>

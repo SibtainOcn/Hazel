@@ -820,22 +820,10 @@
     <string name="whats_new_glass_title">Tampilan kaca baru</string>
     <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_tools_title">Konverter offline dan alat media</string>
-    <string name="whats_new_tools_desc">Potong video atau audio apa pun, atau ubah video menjadi audio, secara offline.</string>
-    <string name="whats_new_runtimes_title">Runtime inti diperbarui</string>
-    <string name="whats_new_runtimes_desc">Python, ffmpeg, dan QuickJS terbaru, dibuat untuk Hazel.</string>
-    <string name="whats_new_fetch_title">Pengambilan lebih cepat</string>
-    <string name="whats_new_fetch_desc">Build GitHub 64-bit mendapat runtime yang lebih kuat sehingga pengambilan lebih singkat. Build F-Droid dan 32-bit memakai yang lebih ringan.</string>
-    <string name="whats_new_share_menu_title">Setelan baru: Menu bagikan</string>
-    <string name="whats_new_share_menu_desc">Nyalakan atau matikan setiap entri bagikan Hazel sesuai kebutuhan.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptif</string>
-    <string name="whats_new_adaptive_desc">Satu entri bagikan untuk video dan galeri. Tidak stabil, bisa gagal di beberapa situs.</string>
-    <string name="whats_new_settings_title">Setelan lebih rapi</string>
-    <string name="whats_new_settings_desc">Setelan dikelompokkan ke kategori yang jelas.</string>
-    <string name="whats_new_player_title">Pemutar media default</string>
-    <string name="whats_new_player_desc">Pilih pemutar audio dan video di Setelan aplikasi.</string>
-    <string name="whats_new_fixes_title">Perbaikan dan penyempurnaan</string>
-    <string name="whats_new_fixes_desc">Perbaikan bug, pintasan aplikasi baru, dan banyak sentuhan kecil.</string>
+    <string name="whats_new_saved_title">Tab Disimpan dan Simpan ke Hazel</string>
+    <string name="whats_new_saved_desc">Entri bagikan baru: simpan tautan sekarang, unduh nanti dari tab Disimpan.</string>
+    <string name="whats_new_languages_title">Bahasa baru</string>
+    <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

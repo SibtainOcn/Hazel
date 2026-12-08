@@ -852,22 +852,10 @@
     <string name="whats_new_glass_title">Un nuevo aspecto de cristal</string>
     <string name="whats_new_glass_desc">Efecto cristal, nuevos estilos y colores de acento.</string>
     <string name="whats_new_highlights_title">En esta actualización</string>
-    <string name="whats_new_tools_title">Conversor sin conexión y herramientas multimedia</string>
-    <string name="whats_new_tools_desc">Recorta cualquier video o audio, o convierte videos en audio, sin conexión.</string>
-    <string name="whats_new_runtimes_title">Entornos de ejecución actualizados</string>
-    <string name="whats_new_runtimes_desc">Las últimas versiones de Python, ffmpeg y QuickJS, compiladas para Hazel.</string>
-    <string name="whats_new_fetch_title">Obtención más rápida</string>
-    <string name="whats_new_fetch_desc">Las versiones de GitHub de 64 bits incluyen un entorno más potente que reduce el tiempo de obtención. Las de F-Droid y 32 bits usan uno más ligero.</string>
-    <string name="whats_new_share_menu_title">Nuevo ajuste: Menú compartir</string>
-    <string name="whats_new_share_menu_desc">Activa o desactiva cada entrada de Hazel para compartir según lo necesites.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptativo</string>
-    <string name="whats_new_adaptive_desc">Una sola entrada para videos y galerías. Inestable, puede fallar en algunos sitios.</string>
-    <string name="whats_new_settings_title">Ajustes más ordenados</string>
-    <string name="whats_new_settings_desc">Ajustes agrupados en categorías claras.</string>
-    <string name="whats_new_player_title">Reproductor predeterminado</string>
-    <string name="whats_new_player_desc">Elige tu reproductor de audio y video en Ajustes de la app.</string>
-    <string name="whats_new_fixes_title">Correcciones y pulido</string>
-    <string name="whats_new_fixes_desc">Correcciones de errores, nuevos accesos directos y muchos pequeños detalles.</string>
+    <string name="whats_new_saved_title">Pestaña Guardados y Guardar en Hazel</string>
+    <string name="whats_new_saved_desc">Nueva entrada para compartir: guarda enlaces ahora y descárgalos luego desde Guardados.</string>
+    <string name="whats_new_languages_title">Nuevos idiomas</string>
+    <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

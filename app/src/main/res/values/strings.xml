@@ -907,22 +907,10 @@
     <string name="whats_new_glass_title">A new glass look</string>
     <string name="whats_new_glass_desc">Glass effect, new styles and accents.</string>
     <string name="whats_new_highlights_title">In this update</string>
-    <string name="whats_new_tools_title">Offline converter and media tools</string>
-    <string name="whats_new_tools_desc">Trim any video or audio, or turn videos into audio, offline.</string>
-    <string name="whats_new_runtimes_title">Core runtimes updated</string>
-    <string name="whats_new_runtimes_desc">Latest Python, ffmpeg and QuickJS, built for Hazel.</string>
-    <string name="whats_new_fetch_title">Faster fetching</string>
-    <string name="whats_new_fetch_desc">GitHub 64-bit builds get a more powerful runtime that cuts fetch time. F-Droid and 32-bit builds use a lighter one.</string>
-    <string name="whats_new_share_menu_title">New setting: Share Menu</string>
-    <string name="whats_new_share_menu_desc">Turn each Hazel share entry on or off as you need.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptive</string>
-    <string name="whats_new_adaptive_desc">One share entry for videos and galleries. Unstable, may break on some sites.</string>
-    <string name="whats_new_settings_title">Cleaner settings</string>
-    <string name="whats_new_settings_desc">Settings rows grouped into clear categories.</string>
-    <string name="whats_new_player_title">Default media player</string>
-    <string name="whats_new_player_desc">Choose your audio and video player in App settings.</string>
-    <string name="whats_new_fixes_title">Fixes and polish</string>
-    <string name="whats_new_fixes_desc">Bug fixes, new app shortcuts and many small touches.</string>
+    <string name="whats_new_saved_title">Saved tab and Save to Hazel</string>
+    <string name="whats_new_saved_desc">New share entry: keep links now, download them later from the Saved tab.</string>
+    <string name="whats_new_languages_title">New languages</string>
+    <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>

@@ -852,22 +852,10 @@
     <string name="whats_new_glass_title">Um novo visual de vidro</string>
     <string name="whats_new_glass_desc">Efeito de vidro, novos estilos e cores de destaque.</string>
     <string name="whats_new_highlights_title">Nesta atualização</string>
-    <string name="whats_new_tools_title">Conversor offline e ferramentas de mídia</string>
-    <string name="whats_new_tools_desc">Corte qualquer vídeo ou áudio, ou converta vídeos em áudio, offline.</string>
-    <string name="whats_new_runtimes_title">Runtimes principais atualizados</string>
-    <string name="whats_new_runtimes_desc">Python, ffmpeg e QuickJS mais recentes, compilados para o Hazel.</string>
-    <string name="whats_new_fetch_title">Busca mais rápida</string>
-    <string name="whats_new_fetch_desc">As versões GitHub de 64 bits têm um runtime mais potente que reduz o tempo de busca. As versões F-Droid e de 32 bits usam um mais leve.</string>
-    <string name="whats_new_share_menu_title">Nova configuração: Menu de compartilhar</string>
-    <string name="whats_new_share_menu_desc">Ative ou desative cada entrada de compartilhamento do Hazel como precisar.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptativo</string>
-    <string name="whats_new_adaptive_desc">Uma entrada para vídeos e galerias. Instável, pode falhar em alguns sites.</string>
-    <string name="whats_new_settings_title">Configurações mais organizadas</string>
-    <string name="whats_new_settings_desc">Configurações agrupadas em categorias claras.</string>
-    <string name="whats_new_player_title">Player padrão</string>
-    <string name="whats_new_player_desc">Escolha seu player de áudio e vídeo em Configurações do app.</string>
-    <string name="whats_new_fixes_title">Correções e refinamentos</string>
-    <string name="whats_new_fixes_desc">Correções de bugs, novos atalhos do app e muitos pequenos detalhes.</string>
+    <string name="whats_new_saved_title">Aba Salvos e Salvar no Hazel</string>
+    <string name="whats_new_saved_desc">Nova entrada de compartilhamento: guarde links agora e baixe depois na aba Salvos.</string>
+    <string name="whats_new_languages_title">Novos idiomas</string>
+    <string name="whats_new_languages_desc">Turco, urdu e coreano adicionados.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>

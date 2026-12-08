@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- What's new for 2.3.21 shows two rows: the Saved tab with Save to Hazel, and the new languages.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.

@@ -836,22 +836,10 @@
     <string name="whats_new_glass_title">नया ग्लास लुक</string>
     <string name="whats_new_glass_desc">ग्लास इफ़ेक्ट, नए स्टाइल और एक्सेंट रंग।</string>
     <string name="whats_new_highlights_title">इस अपडेट में</string>
-    <string name="whats_new_tools_title">ऑफ़लाइन कन्वर्टर और मीडिया टूल</string>
-    <string name="whats_new_tools_desc">कोई भी वीडियो या ऑडियो ट्रिम करें, या वीडियो को ऑडियो में बदलें, ऑफ़लाइन।</string>
-    <string name="whats_new_runtimes_title">मुख्य रनटाइम अपडेट हुए</string>
-    <string name="whats_new_runtimes_desc">Hazel के लिए बने नवीनतम Python, ffmpeg और QuickJS।</string>
-    <string name="whats_new_fetch_title">तेज़ फ़ेचिंग</string>
-    <string name="whats_new_fetch_desc">GitHub 64-बिट बिल्ड में ज़्यादा शक्तिशाली रनटाइम है जो फ़ेच समय घटाता है। F-Droid और 32-बिट बिल्ड हल्का रनटाइम इस्तेमाल करते हैं।</string>
-    <string name="whats_new_share_menu_title">नई सेटिंग: शेयर मेनू</string>
-    <string name="whats_new_share_menu_desc">ज़रूरत के हिसाब से हर Hazel शेयर एंट्री चालू या बंद करें।</string>
-    <string name="whats_new_adaptive_title">Hazel अनुकूल</string>
-    <string name="whats_new_adaptive_desc">वीडियो और गैलरी के लिए एक शेयर एंट्री। अस्थिर, कुछ साइटों पर काम नहीं कर सकती।</string>
-    <string name="whats_new_settings_title">साफ़ सेटिंग्स</string>
-    <string name="whats_new_settings_desc">सेटिंग्स साफ़ श्रेणियों में बँटी हैं।</string>
-    <string name="whats_new_player_title">डिफ़ॉल्ट मीडिया प्लेयर</string>
-    <string name="whats_new_player_desc">ऐप सेटिंग्स में अपना ऑडियो और वीडियो प्लेयर चुनें।</string>
-    <string name="whats_new_fixes_title">सुधार और निखार</string>
-    <string name="whats_new_fixes_desc">बग सुधार, नए ऐप शॉर्टकट और कई छोटे बदलाव।</string>
+    <string name="whats_new_saved_title">सहेजे गए टैब और Hazel में सहेजें</string>
+    <string name="whats_new_saved_desc">नई शेयर एंट्री: लिंक अभी रखें, बाद में सहेजे गए टैब से डाउनलोड करें।</string>
+    <string name="whats_new_languages_title">नई भाषाएँ</string>
+    <string name="whats_new_languages_desc">तुर्की, उर्दू और कोरियाई जोड़ी गईं।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>

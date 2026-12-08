@@ -860,22 +860,10 @@
     <string name="whats_new_glass_title">نیا گلاس لُک</string>
     <string name="whats_new_glass_desc">گلاس ایفیکٹ، نئے اسٹائلز اور ایکسینٹ رنگ۔</string>
     <string name="whats_new_highlights_title">اس اپ ڈیٹ میں</string>
-    <string name="whats_new_tools_title">آف لائن کنورٹر اور میڈیا ٹولز</string>
-    <string name="whats_new_tools_desc">کسی بھی ویڈیو یا آڈیو کو ٹرم کریں، یا ویڈیوز کو آف لائن آڈیو میں تبدیل کریں۔</string>
-    <string name="whats_new_runtimes_title">بنیادی رن ٹائمز اپ ڈیٹ ہو گئے</string>
-    <string name="whats_new_runtimes_desc">تازہ ترین Python، ffmpeg اور QuickJS، خاص Hazel کے لیے تیار کردہ۔</string>
-    <string name="whats_new_fetch_title">تیز تر فیچنگ</string>
-    <string name="whats_new_fetch_desc">GitHub 64-bit بلڈز میں زیادہ طاقتور رن ٹائم شامل ہے جو فیچ کا وقت کم کرتا ہے۔ F-Droid اور 32-bit بلڈز ہلکا ورژن استعمال کرتے ہیں۔</string>
-    <string name="whats_new_share_menu_title">نئی ترتیب: شیئر مینو</string>
-    <string name="whats_new_share_menu_desc">اپنی ضرورت کے مطابق Hazel کے ہر شیئر آپشن کو آن یا آف کریں۔</string>
-    <string name="whats_new_adaptive_title">Hazel ایڈاپٹیو</string>
-    <string name="whats_new_adaptive_desc">ویڈیوز اور گیلریز کے لیے ایک ہی شیئر آپشن۔ غیر مستحکم، کچھ سائٹس پر کام کرنا بند کر سکتا ہے۔</string>
-    <string name="whats_new_settings_title">صاف ستھری ترتیبات</string>
-    <string name="whats_new_settings_desc">ترتیبات کی قطاریں واضح زمروں میں ترتیب دی گئی ہیں۔</string>
-    <string name="whats_new_player_title">ڈیفالٹ میڈیا پلیئر</string>
-    <string name="whats_new_player_desc">ایپ کی ترتیبات میں اپنا آڈیو اور ویڈیو پلیئر منتخب کریں۔</string>
-    <string name="whats_new_fixes_title">اصلاحات اور بہتری</string>
-    <string name="whats_new_fixes_desc">بگ فکسز، نئے ایپ شارٹ کٹس اور کئی چھوٹی بہتریاں۔</string>
+    <string name="whats_new_saved_title">محفوظ شدہ ٹیب اور Hazel میں محفوظ کریں</string>
+    <string name="whats_new_saved_desc">نیا شیئر آپشن: لنکس ابھی محفوظ کریں، بعد میں محفوظ شدہ ٹیب سے ڈاؤن لوڈ کریں۔</string>
+    <string name="whats_new_languages_title">نئی زبانیں</string>
+    <string name="whats_new_languages_desc">ترکی، اردو اور کوریائی شامل کی گئیں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

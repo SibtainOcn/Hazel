@@ -852,22 +852,10 @@
     <string name="whats_new_glass_title">Un nouvel effet verre</string>
     <string name="whats_new_glass_desc">Effet verre, nouveaux styles et couleurs d\'accent.</string>
     <string name="whats_new_highlights_title">Dans cette mise à jour</string>
-    <string name="whats_new_tools_title">Convertisseur hors ligne et outils média</string>
-    <string name="whats_new_tools_desc">Découpez n\'importe quelle vidéo ou audio, ou convertissez des vidéos en audio, hors ligne.</string>
-    <string name="whats_new_runtimes_title">Environnements d\'exécution mis à jour</string>
-    <string name="whats_new_runtimes_desc">Les dernières versions de Python, ffmpeg et QuickJS, compilées pour Hazel.</string>
-    <string name="whats_new_fetch_title">Récupération plus rapide</string>
-    <string name="whats_new_fetch_desc">Les versions GitHub 64 bits ont un environnement plus puissant qui réduit le temps de récupération. Les versions F-Droid et 32 bits en utilisent un plus léger.</string>
-    <string name="whats_new_share_menu_title">Nouveau réglage : Menu de partage</string>
-    <string name="whats_new_share_menu_desc">Activez ou désactivez chaque entrée de partage Hazel selon vos besoins.</string>
-    <string name="whats_new_adaptive_title">Hazel Adaptatif</string>
-    <string name="whats_new_adaptive_desc">Une seule entrée pour les vidéos et les galeries. Instable, peut échouer sur certains sites.</string>
-    <string name="whats_new_settings_title">Paramètres plus clairs</string>
-    <string name="whats_new_settings_desc">Paramètres regroupés en catégories claires.</string>
-    <string name="whats_new_player_title">Lecteur par défaut</string>
-    <string name="whats_new_player_desc">Choisissez votre lecteur audio et vidéo dans Paramètres de l\'app.</string>
-    <string name="whats_new_fixes_title">Corrections et finitions</string>
-    <string name="whats_new_fixes_desc">Corrections de bugs, nouveaux raccourcis et de nombreux petits détails.</string>
+    <string name="whats_new_saved_title">Onglet Enregistrés et Garder dans Hazel</string>
+    <string name="whats_new_saved_desc">Nouvelle entrée de partage : gardez des liens maintenant, téléchargez-les plus tard depuis Enregistrés.</string>
+    <string name="whats_new_languages_title">Nouvelles langues</string>
+    <string name="whats_new_languages_desc">Turc, ourdou et coréen ajoutés.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>

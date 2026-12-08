@@ -820,22 +820,10 @@
     <string name="whats_new_glass_title">新しいガラスの見た目</string>
     <string name="whats_new_glass_desc">ガラス効果、新しいスタイルとアクセントカラー。</string>
     <string name="whats_new_highlights_title">このアップデートの内容</string>
-    <string name="whats_new_tools_title">オフライン変換とメディアツール</string>
-    <string name="whats_new_tools_desc">動画や音声をカット、または動画を音声に変換。すべてオフラインで。</string>
-    <string name="whats_new_runtimes_title">コアランタイムを更新</string>
-    <string name="whats_new_runtimes_desc">Hazel 向けにビルドした最新の Python、ffmpeg、QuickJS。</string>
-    <string name="whats_new_fetch_title">取得がより高速に</string>
-    <string name="whats_new_fetch_desc">GitHub 64 ビット版は取得時間を短縮する高性能なランタイムを搭載。F-Droid 版と 32 ビット版は軽量なランタイムを使用します。</string>
-    <string name="whats_new_share_menu_title">新しい設定：共有メニュー</string>
-    <string name="whats_new_share_menu_desc">Hazel の各共有項目を必要に応じてオン・オフ。</string>
-    <string name="whats_new_adaptive_title">Hazel アダプティブ</string>
-    <string name="whats_new_adaptive_desc">動画とギャラリーをひとつの共有項目で。不安定で、一部のサイトでは動作しないことがあります。</string>
-    <string name="whats_new_settings_title">整理された設定</string>
-    <string name="whats_new_settings_desc">設定をわかりやすいカテゴリに整理。</string>
-    <string name="whats_new_player_title">既定のメディアプレーヤー</string>
-    <string name="whats_new_player_desc">アプリの設定で音声・動画プレーヤーを選択。</string>
-    <string name="whats_new_fixes_title">修正と改善</string>
-    <string name="whats_new_fixes_desc">不具合の修正、新しいアプリショートカット、細かな改善を多数。</string>
+    <string name="whats_new_saved_title">保存済みタブと Hazel に保存</string>
+    <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
+    <string name="whats_new_languages_title">新しい言語</string>
+    <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

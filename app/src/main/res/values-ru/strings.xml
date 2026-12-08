@@ -868,22 +868,10 @@
     <string name="whats_new_glass_title">Новый стеклянный вид</string>
     <string name="whats_new_glass_desc">Эффект стекла, новые стили и акцентные цвета.</string>
     <string name="whats_new_highlights_title">В этом обновлении</string>
-    <string name="whats_new_tools_title">Офлайн-конвертер и медиаинструменты</string>
-    <string name="whats_new_tools_desc">Обрезайте любое видео или аудио или превращайте видео в аудио, без сети.</string>
-    <string name="whats_new_runtimes_title">Основные среды выполнения обновлены</string>
-    <string name="whats_new_runtimes_desc">Новейшие Python, ffmpeg и QuickJS, собранные для Hazel.</string>
-    <string name="whats_new_fetch_title">Более быстрое получение</string>
-    <string name="whats_new_fetch_desc">Сборки GitHub для 64 бит получают более мощную среду, которая ускоряет получение. Сборки F-Droid и 32-битные используют более лёгкую.</string>
-    <string name="whats_new_share_menu_title">Новая настройка: меню «Поделиться»</string>
-    <string name="whats_new_share_menu_desc">Включайте и выключайте каждый пункт Hazel в меню «Поделиться» по необходимости.</string>
-    <string name="whats_new_adaptive_title">Hazel Адаптивный</string>
-    <string name="whats_new_adaptive_desc">Один пункт для видео и галерей. Нестабилен, может не работать на некоторых сайтах.</string>
-    <string name="whats_new_settings_title">Аккуратные настройки</string>
-    <string name="whats_new_settings_desc">Настройки сгруппированы по понятным категориям.</string>
-    <string name="whats_new_player_title">Плеер по умолчанию</string>
-    <string name="whats_new_player_desc">Выберите аудио- и видеоплеер в настройках приложения.</string>
-    <string name="whats_new_fixes_title">Исправления и доработки</string>
-    <string name="whats_new_fixes_desc">Исправления ошибок, новые ярлыки приложения и много мелких улучшений.</string>
+    <string name="whats_new_saved_title">Вкладка «Сохранённые» и «Сохранить в Hazel»</string>
+    <string name="whats_new_saved_desc">Новый пункт в меню «Поделиться»: сохраняйте ссылки сейчас, скачивайте позже во вкладке «Сохранённые».</string>
+    <string name="whats_new_languages_title">Новые языки</string>
+    <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>
