@@ -107,17 +107,16 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 |---|---|---|
 | Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
-| Anything to download later | **Save to Hazel** in a download sheet's Download ▾ menu or on a long-pressed card | **Save to Hazel** (off by default; turn it on in Preferences → Share Menu) |
-
-Saved links wait in **Download queue → Saved** with the choices you made. Tap one to change them, or Download to queue it.
 
 If a link fails in one place, try the other before opening an issue.
+
+**Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**, or press and hold a result card. The link waits in the **Saved** tab of the Download queue with the choices you made, ready to download whenever you like. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
 
 ---
 <a id="video-audio-downloads"></a>
 ## 🎬 Video & audio downloads
 
-Paste a link on **Home**, or share it to **Hazel Video**. The download sheet offers:
+Paste a link on **Home**, or share it to **Hazel Video**. The download options let you choose:
 
 | Option | What it does |
 |---|---|
