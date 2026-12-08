@@ -1496,9 +1496,15 @@ class DownloadViewModel : ViewModel() {
          * Where each kind is saved. When given, every link goes to the folder for its own
          * kind, so a set mixing audio and video sends each to its place.
          */
-        saveDirs: com.hazel.android.data.SaveDirs? = null
+        saveDirs: com.hazel.android.data.SaveDirs? = null,
+        /** False for a retry, which says so itself. */
+        announce: Boolean = true
     ) {
         if (plans.isEmpty()) return
+        if (announce) {
+            val waits = synchronized(queue) { runOwner != null } || DownloadToasts.anythingInHand()
+            DownloadToasts.queued(context, waits)
+        }
 
         // Asking for a download is asking for the queue to move again.
         releaseHold()
@@ -1521,7 +1527,14 @@ class DownloadViewModel : ViewModel() {
 
         // Written down before anything starts, so a queue interrupted a second later is
         // still a queue that can be picked up.
-        downloadScope.launch { DownloadQueueRepository.add(HazelApp.instance, queued) }
+        downloadScope.launch {
+            DownloadQueueRepository.add(HazelApp.instance, queued)
+            runCatching {
+                com.hazel.android.data.SavedRepository.forgetQueued(
+                    HazelApp.instance, queued.flatMap { listOfNotNull(it.url, it.pageUrl) }
+                )
+            }.onFailure { Log.w("Hazel", "Could not update the saved list", it) }
+        }
 
         if (alreadyRunning) {
             // The run in flight picks these up on its own. Only the list the screen shows
@@ -2555,12 +2568,12 @@ class DownloadViewModel : ViewModel() {
             return
         }
         com.hazel.android.gallery.queue.GalleryDownloadRequest.fromPayload(failed.queuedPayload)?.let { request ->
-            viewModelScope.launch { com.hazel.android.gallery.queue.GalleryQueue.add(context, request.copy(id = com.hazel.android.gallery.queue.GalleryDownloadRequest.nextId(), retryOf = failed.url)) }
+            viewModelScope.launch { com.hazel.android.gallery.queue.GalleryQueue.add(context, request.copy(id = com.hazel.android.gallery.queue.GalleryDownloadRequest.nextId(), retryOf = failed.url), announce = false) }
             return
         }
         val queued = DownloadQueueRepository.decodeItem(failed.queuedPayload)
         if (queued != null) {
-            startBatch(context, listOf(queued.toPlan()), queued.options, queued.treeUri)
+            startBatch(context, listOf(queued.toPlan()), queued.options, queued.treeUri, announce = false)
         } else {
             instantDownload(context, failed.url)
         }
@@ -2581,7 +2594,7 @@ class DownloadViewModel : ViewModel() {
         val queued = failed.mapNotNull { DownloadQueueRepository.decodeItem(it.queuedPayload) }
             .distinctBy { it.url }
         queued.groupBy { it.options to it.treeUri }.forEach { (key, items) ->
-            startBatch(context, items.map { it.toPlan() }, key.first, key.second)
+            startBatch(context, items.map { it.toPlan() }, key.first, key.second, announce = false)
         }
         val withChoice = queued.mapTo(HashSet()) { it.url }
         failed.filter { it.queuedPayload == null || it.url !in withChoice }

@@ -535,6 +535,24 @@
     <string name="queue_empty_queued">کچھ انتظار میں نہیں ہے</string>
     <string name="queue_tab_saved">محفوظ شدہ</string>
     <string name="queue_empty_saved">ابھی کچھ محفوظ نہیں کیا گیا</string>
+    <string name="toast_saved_pick">Hazel نے آپ کا انتخاب محفوظ کر لیا</string>
+    <string name="toast_download_secured">Hazel نے آپ کا ڈاؤن لوڈ سنبھال لیا۔</string>
+    <string name="toast_download_standby">Hazel انتظار میں ہے۔</string>
+    <string name="toast_saved_incognito">انکوگنیٹو آن ہو تو محفوظ نہیں ہوتا</string>
+    <string name="save_to_hazel">Hazel میں محفوظ کریں</string>
+    <string name="guide_share_save">لنک کو محفوظ شدہ میں رکھتا ہے تاکہ بعد میں ڈاؤن لوڈ ہو</string>
+    <string name="saved_download_now">ابھی ڈاؤن لوڈ کریں</string>
+    <string name="saved_adjust">تبدیل کر کے ڈاؤن لوڈ کریں</string>
+    <string name="saved_copy_link">لنک کاپی کریں</string>
+    <string name="saved_share_link">لنک شیئر کریں</string>
+    <string name="saved_copy_links">لنکس کاپی کریں</string>
+    <string name="saved_copy_all">تمام لنکس کاپی کریں</string>
+    <string name="saved_remove_all_title">تمام محفوظ لنکس ہٹا دیں؟</string>
+    <string name="saved_remove_all_body">یہ محفوظ شدہ فہرست سے ہٹ جائیں گے۔ ڈیوائس پر کچھ نہیں بدلے گا۔</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d فائل</item>
+        <item quantity="other">%1$d فائلیں</item>
+    </plurals>
     <string name="queue_header_eta">باقی وقت %1$s</string>
     <string name="history_sort_date">شامل کرنے کی تاریخ</string>
     <string name="history_sort_title">عنوان</string>
@@ -922,7 +940,6 @@
     <string name="storage_locations_speed_limit">رفتار کی حد</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">ڈاؤن لوڈ قطار میں شامل ہو گیا</string>
     <string name="share_overlay_invalid_link">شیئر کردہ مواد میں کوئی درست ویب لنک نہیں ملا</string>
     <string name="format_sheet_fetching">حاصل کیا جا رہا ہے…</string>
     <string name="options_thumbnail_title">تھمب نیل</string>

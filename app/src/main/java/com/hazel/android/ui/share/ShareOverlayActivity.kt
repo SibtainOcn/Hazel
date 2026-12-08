@@ -68,10 +68,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.gallery.queue.GalleryQueue
-import com.hazel.android.gallery.queue.request
-import com.hazel.android.gallery.queue.instantRequest
-import com.hazel.android.gallery.GalleryDlEngine
-import com.hazel.android.gallery.GalleryPost
 
 /** The share targets, told apart by the component they were launched through. */
 private enum class ShareMode { VIDEO, INSTANT_VIDEO, GALLERY, INSTANT_GALLERY }
@@ -337,7 +333,6 @@ class ShareOverlayActivity : ComponentActivity() {
                                     // Kept open until the videos are queued, so their download starts in the foreground.
                                     scope.launch {
                                         videos?.join()
-                                        announceStarted()
                                         closeOverlay()
                                     }
                                 },
@@ -419,7 +414,6 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onRemove = downloadViewModel::removeResult,
                                 onDownload = { plans ->
                                     downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs)
-                                    announceStarted()
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() }
@@ -476,7 +470,6 @@ class ShareOverlayActivity : ComponentActivity() {
                                                 treeUri = saveDirs.of(format.hasVideo).uri
                                             )
                                         }
-                                        announceStarted()
                                         closeOverlay()
                                     },
                                     onDismiss = { closeOverlay() }
@@ -540,13 +533,10 @@ class ShareOverlayActivity : ComponentActivity() {
                 recordLink(url)
                 instantProfile = com.hazel.android.gallery.GalleryProfiles.detect(url)
                 if (instantProfile != null) return
-                queueGallery { app ->
-                    val options = SettingsRepository.getGalleryOptions(app).first()
-                    // A link that can't be read is still queued, so its failure shows in the Failed tab.
-                    val posts = runCatching { GalleryPost.group(url, GalleryDlEngine.list(app, url).items) }
-                        .onFailure { android.util.Log.w("HazelShare", "Could not read the shared post", it) }
-                        .getOrDefault(emptyList())
-                    instantRequest(url, posts, options)
+                val app = applicationContext
+                HazelApp.instance.applicationScope.launch {
+                    runCatching { com.hazel.android.gallery.queue.InstantGallery.queuePost(app, url) }
+                        .onFailure { android.util.Log.w("HazelShare", "Could not queue the shared post", it) }
                 }
             }
         }
@@ -568,18 +558,8 @@ class ShareOverlayActivity : ComponentActivity() {
     private fun queueProfile(url: String, profile: com.hazel.android.gallery.GalleryProfile, sections: List<com.hazel.android.gallery.ProfileSection>) {
         val app = applicationContext
         HazelApp.instance.applicationScope.launch {
-            val options = SettingsRepository.getGalleryOptions(app).first()
-            val posts = runCatching { readProfileSections(app, profile, sections) }
-                .onFailure { e ->
-                    android.util.Log.w("HazelShare", "Could not read the shared profile: ${e.javaClass.simpleName}")
-                    recordGalleryRead(app, url, profile.user, e)
-                }
-                .getOrDefault(emptyList())
-            posts.forEach { post ->
-                runCatching { GalleryQueue.add(app, post.request(post.items.map { it.index }, options, author = profile.user)) }
-                    .onFailure { android.util.Log.w("HazelShare", "Could not queue a profile section", it) }
-            }
-            if (posts.size < sections.size) {
+            val read = com.hazel.android.gallery.queue.InstantGallery.queueProfile(app, url, profile, sections)
+            if (read < sections.size) {
                 kotlinx.coroutines.withContext(Dispatchers.Main) {
                     Toast.makeText(app, R.string.gallery_links_skipped, Toast.LENGTH_SHORT).show()
                 }
@@ -602,10 +582,6 @@ class ShareOverlayActivity : ComponentActivity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
         closeOverlay()
-    }
-
-    private fun announceStarted() {
-        Toast.makeText(applicationContext, getString(R.string.share_overlay_download_started), Toast.LENGTH_SHORT).show()
     }
 
     companion object {

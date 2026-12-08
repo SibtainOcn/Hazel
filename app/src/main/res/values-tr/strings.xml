@@ -535,6 +535,24 @@
     <string name="queue_empty_queued">Bekleyen hiçbir şey yok</string>
     <string name="queue_tab_saved">Kaydedilenler</string>
     <string name="queue_empty_saved">Henüz kaydedilen bir şey yok</string>
+    <string name="toast_saved_pick">Hazel seçimini kaydetti</string>
+    <string name="toast_download_secured">Hazel indirmeni güvenceye aldı.</string>
+    <string name="toast_download_standby">Hazel beklemede.</string>
+    <string name="toast_saved_incognito">Gizli mod açıkken kaydedilmez</string>
+    <string name="save_to_hazel">Hazel\'e kaydet</string>
+    <string name="guide_share_save">Bağlantıyı sonra indirmek için Kaydedilenler\'de tutar</string>
+    <string name="saved_download_now">Şimdi indir</string>
+    <string name="saved_adjust">Ayarla ve indir</string>
+    <string name="saved_copy_link">Bağlantıyı kopyala</string>
+    <string name="saved_share_link">Bağlantıyı paylaş</string>
+    <string name="saved_copy_links">Bağlantıları kopyala</string>
+    <string name="saved_copy_all">Tüm bağlantıları kopyala</string>
+    <string name="saved_remove_all_title">Kaydedilen tüm bağlantılar kaldırılsın mı?</string>
+    <string name="saved_remove_all_body">Kaydedilenler listesinden çıkarlar. Cihazındaki hiçbir şeye dokunulmaz.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d dosya</item>
+        <item quantity="other">%1$d dosya</item>
+    </plurals>
     <string name="queue_header_eta">Kalan: %1$s</string>
     <string name="history_sort_date">Eklenme tarihi</string>
     <string name="history_sort_title">Başlık</string>
@@ -922,7 +940,6 @@
     <string name="storage_locations_speed_limit">Hız sınırı</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">İndirme kuyruğa eklendi</string>
     <string name="share_overlay_invalid_link">Paylaşılan içerikte geçerli bir web bağlantısı bulunamadı</string>
     <string name="format_sheet_fetching">Getiriliyor…</string>
     <string name="options_thumbnail_title">Küçük resim</string>

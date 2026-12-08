@@ -554,6 +554,24 @@
     <string name="queue_empty_queued">Nothing is waiting</string>
     <string name="queue_tab_saved">Saved</string>
     <string name="queue_empty_saved">Nothing saved yet</string>
+    <string name="toast_saved_pick">Hazel saved your pick</string>
+    <string name="toast_download_secured">Hazel secured your download.</string>
+    <string name="toast_download_standby">Hazel is on standby.</string>
+    <string name="toast_saved_incognito">Not saved while incognito is on</string>
+    <string name="save_to_hazel">Save to Hazel</string>
+    <string name="guide_share_save">Keeps the link in Saved to download later</string>
+    <string name="saved_download_now">Download now</string>
+    <string name="saved_adjust">Adjust and download</string>
+    <string name="saved_copy_link">Copy link</string>
+    <string name="saved_share_link">Share link</string>
+    <string name="saved_copy_links">Copy links</string>
+    <string name="saved_copy_all">Copy all links</string>
+    <string name="saved_remove_all_title">Remove all saved links?</string>
+    <string name="saved_remove_all_body">They leave the Saved list. Nothing on your device is touched.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="queue_header_eta">ETA %1$s</string>
     <string name="history_sort_date">Date added</string>
     <string name="history_sort_title">Title</string>
@@ -977,7 +995,6 @@
     <string name="storage_locations_speed_limit">Speed limit</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Download added to queue</string>
     <string name="share_overlay_invalid_link">No valid web link found in shared content</string>
 
     <string name="format_sheet_fetching">Fetching…</string>

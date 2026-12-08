@@ -560,6 +560,26 @@
     <string name="queue_empty_queued">Ничего не ожидает</string>
     <string name="queue_tab_saved">Сохранённые</string>
     <string name="queue_empty_saved">Пока ничего не сохранено</string>
+    <string name="toast_saved_pick">Hazel сохранил ваш выбор</string>
+    <string name="toast_download_secured">Hazel принял вашу загрузку.</string>
+    <string name="toast_download_standby">Hazel ждёт своей очереди.</string>
+    <string name="toast_saved_incognito">В режиме инкогнито не сохраняется</string>
+    <string name="save_to_hazel">Сохранить в Hazel</string>
+    <string name="guide_share_save">Оставляет ссылку в «Сохранённых», чтобы скачать позже</string>
+    <string name="saved_download_now">Скачать сейчас</string>
+    <string name="saved_adjust">Настроить и скачать</string>
+    <string name="saved_copy_link">Копировать ссылку</string>
+    <string name="saved_share_link">Поделиться ссылкой</string>
+    <string name="saved_copy_links">Копировать ссылки</string>
+    <string name="saved_copy_all">Копировать все ссылки</string>
+    <string name="saved_remove_all_title">Убрать все сохранённые ссылки?</string>
+    <string name="saved_remove_all_body">Они уйдут из списка «Сохранённые». Файлы на устройстве не затронуты.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файла</item>
+        <item quantity="many">%1$d файлов</item>
+        <item quantity="other">%1$d файла</item>
+    </plurals>
     <string name="queue_header_eta">Осталось %1$s</string>
     <string name="history_sort_date">Дата добавления</string>
     <string name="history_sort_title">Название</string>
@@ -930,7 +950,6 @@
     <string name="wifi_only_toast_off">Загрузки только по Wi-Fi выключены</string>
     <string name="storage_locations_speed_limit">Ограничение скорости</string>
 
-    <string name="share_overlay_download_started">Загрузка добавлена в очередь</string>
     <string name="share_overlay_invalid_link">В общем содержимом не найдено допустимой веб-ссылки</string>
 
     <string name="format_sheet_fetching">Получение…</string>
