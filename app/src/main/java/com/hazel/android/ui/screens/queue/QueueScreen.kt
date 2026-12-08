@@ -4,22 +4,22 @@ import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Close
@@ -58,10 +59,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.material3.toShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -110,100 +107,59 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * One segment of the queue's tab group. Its outer edge is always round; its inner corners are
- * tight until it is chosen, when it rounds out into an accent pill. Pressed, it squeezes. A
- * count shows in a small badge, red for failures.
+ * One tab of the queue as a chip: its name and exact count in one label. The chosen one takes
+ * the accent fill. Tall text grows the chip, and a very long name shortens before the count does.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun badgeShape(): Shape = MaterialShapes.Cookie6Sided.toShape()
-
-@Composable
-private fun QueueTabSegment(
-    label: String,
-    count: Int,
-    alarm: Boolean,
-    selected: Boolean,
-    first: Boolean,
-    last: Boolean,
-    badgeShape: Shape,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun QueueTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    // Fixed joins on every segment, so the group keeps its symmetry whichever tab is chosen.
-    val outer = 25.dp
-    val inner = 8.dp
     val fill by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else accentTint(),
-        label = "segmentFill"
+        label = "chipFill"
     )
-    val ink = if (selected) MaterialTheme.colorScheme.onPrimary else accentInk()
-    val start = if (first) outer else inner
-    val end = if (last) outer else inner
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
+        shape = RoundedCornerShape(14.dp),
         color = fill,
-        contentColor = ink,
-        modifier = modifier
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else accentInk(),
+        modifier = Modifier
             .pressScale(interaction)
-            .height(50.dp)
+            .heightIn(min = 44.dp)
+            .widthIn(max = 280.dp)
             .semantics {
                 this.selected = selected
                 role = Role.Tab
             }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val weight = if (selected) FontWeight.Bold else FontWeight.SemiBold
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                fontWeight = weight,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
             )
-            if (count > 0) {
-                Spacer(Modifier.width(6.dp))
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .background(
-                            when {
-                                alarm -> MaterialTheme.colorScheme.error
-                                selected -> MaterialTheme.colorScheme.onPrimary
-                                else -> MaterialTheme.colorScheme.primary
-                            },
-                            badgeShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        if (count > 99) "99+" else count.toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = when {
-                            alarm -> MaterialTheme.colorScheme.onError
-                            selected -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.onPrimary
-                        }
-                    )
-                }
-            }
+            Text(
+                " · " + remember(count) { java.text.NumberFormat.getIntegerInstance().format(count) },
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = weight,
+                maxLines = 1
+            )
         }
     }
 }
 
-/** The queue screen's tabs, in the order a download passes through them. */
 private enum class QueueTab(val labelRes: Int) {
     RUNNING(R.string.queue_tab_running),
     QUEUED(R.string.queue_tab_queued),
-    FAILED(R.string.history_tab_failed)
+    FAILED(R.string.history_tab_failed),
+    SAVED(R.string.queue_tab_saved)
 }
 
 /**
@@ -503,32 +459,35 @@ fun QueueScreen(
             }
         }
 
-        // The tabs as one connected group: round on the outside, tight between segments, and
-        // the chosen one rounds out into an accent pill.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        // One row of chips that scrolls sideways when the names and counts outgrow the screen,
+        // and brings the chosen one into view.
+        val tabRow = rememberLazyListState()
+        LaunchedEffect(pagerState.currentPage) {
+            val page = pagerState.currentPage
+            val shown = tabRow.layoutInfo.visibleItemsInfo.firstOrNull { it.index == page }
+            val fits = shown != null && shown.offset >= tabRow.layoutInfo.viewportStartOffset &&
+                shown.offset + shown.size <= tabRow.layoutInfo.viewportEndOffset
+            if (!fits) tabRow.animateScrollToItem(page)
+        }
+        LazyRow(
+            state = tabRow,
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            val last = QueueTab.entries.lastIndex
-            QueueTab.entries.forEachIndexed { index, tab ->
+            itemsIndexed(QueueTab.entries, key = { _, tab -> tab.name }) { index, tab ->
                 val count = when (tab) {
                     QueueTab.RUNNING -> running.size + galleryRunning.size
                     QueueTab.QUEUED -> waiting.size + galleryWaiting.size
                     QueueTab.FAILED -> failed.size
+                    QueueTab.SAVED -> 0
                 }
-                QueueTabSegment(
+                QueueTabChip(
                     label = stringResource(tab.labelRes),
                     count = count,
-                    alarm = tab == QueueTab.FAILED,
                     selected = pagerState.currentPage == index,
-                    first = index == 0,
-                    last = index == last,
-                    badgeShape = badgeShape(),
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                    modifier = Modifier.weight(1f)
+                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } }
                 )
             }
         }
@@ -637,6 +596,11 @@ fun QueueScreen(
                         }
                     }
                 }
+                QueueTab.SAVED -> QueueList(
+                    isEmpty = true,
+                    emptyIcon = Icons.Filled.BookmarkBorder,
+                    emptyText = stringResource(R.string.queue_empty_saved)
+                ) { _, _ -> }
             }
         }
     }

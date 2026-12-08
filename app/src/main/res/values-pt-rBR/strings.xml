@@ -546,6 +546,8 @@
     <string name="queue_tab_queued">Na fila</string>
     <string name="queue_empty_running">Nada sendo baixado</string>
     <string name="queue_empty_queued">Nada aguardando</string>
+    <string name="queue_tab_saved">Salvos</string>
+    <string name="queue_empty_saved">Nada salvo ainda</string>
     <string name="queue_header_eta">Restam %1$s</string>
     <string name="history_sort_date">Data de adição</string>
     <string name="history_sort_title">Título</string>

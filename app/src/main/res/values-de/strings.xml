@@ -534,6 +534,8 @@
     <string name="queue_tab_queued">Wartend</string>
     <string name="queue_empty_running">Es wird nichts heruntergeladen</string>
     <string name="queue_empty_queued">Nichts wartet</string>
+    <string name="queue_tab_saved">Gespeichert</string>
+    <string name="queue_empty_saved">Noch nichts gespeichert</string>
     <string name="queue_header_eta">Noch %1$s</string>
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>

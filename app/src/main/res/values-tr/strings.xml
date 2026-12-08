@@ -533,6 +533,8 @@
     <string name="queue_tab_queued">Kuyrukta</string>
     <string name="queue_empty_running">İndirilen hiçbir şey yok</string>
     <string name="queue_empty_queued">Bekleyen hiçbir şey yok</string>
+    <string name="queue_tab_saved">Kaydedilenler</string>
+    <string name="queue_empty_saved">Henüz kaydedilen bir şey yok</string>
     <string name="queue_header_eta">Kalan: %1$s</string>
     <string name="history_sort_date">Eklenme tarihi</string>
     <string name="history_sort_title">Başlık</string>

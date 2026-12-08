@@ -546,6 +546,8 @@
     <string name="queue_tab_queued">En attente</string>
     <string name="queue_empty_running">Aucun téléchargement en cours</string>
     <string name="queue_empty_queued">Rien en attente</string>
+    <string name="queue_tab_saved">Enregistrés</string>
+    <string name="queue_empty_saved">Rien d\'enregistré pour l\'instant</string>
     <string name="queue_header_eta">Reste %1$s</string>
     <string name="history_sort_date">Date d’ajout</string>
     <string name="history_sort_title">Titre</string>

@@ -522,6 +522,8 @@
     <string name="queue_tab_queued">Dalam antrean</string>
     <string name="queue_empty_running">Tidak ada yang diunduh</string>
     <string name="queue_empty_queued">Tidak ada yang menunggu</string>
+    <string name="queue_tab_saved">Disimpan</string>
+    <string name="queue_empty_saved">Belum ada yang disimpan</string>
     <string name="queue_header_eta">Sisa %1$s</string>
     <string name="history_sort_date">Tanggal ditambahkan</string>
     <string name="history_sort_title">Judul</string>
