@@ -144,6 +144,14 @@ object SavedDownloads {
         InstantGallery.queueProfile(app, item.url, profile, sections)
     }
 
+    /** The gallery sheet on a saved gallery link, with the files it was saved with ticked. */
+    fun openGallery(context: Context, item: SavedItem) {
+        val picks = item.payloads.mapNotNull(GalleryDownloadRequest::fromPayload)
+            .flatMap { it.indexes.orEmpty() }
+            .distinct()
+        ShareOverlayActivity.openGallery(context, item.url, picks.ifEmpty { null })
+    }
+
     /** The link's media sheet over the app, read afresh, as the share entry opens it. */
     fun openMediaSheet(context: Context, url: String) {
         context.startActivity(

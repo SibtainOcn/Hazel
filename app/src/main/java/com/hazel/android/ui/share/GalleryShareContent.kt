@@ -71,6 +71,8 @@ internal fun GalleryShareContent(
     url: String,
     /** Raised after a sign-in made outside this sheet, so the link is read again with the new cookies. */
     reread: Int = 0,
+    /** The files a saved post was kept with, ticked when the sheet opens. */
+    picks: Set<Int>? = null,
     /**
      * Files for gallery-dl's queue, and the job handing videos to yt-dlp's, which ends once
      * each is queued or found missing.
@@ -216,6 +218,7 @@ internal fun GalleryShareContent(
                             )
                             else -> GalleryPostSheet(
                                 items = shown.items,
+                                initialPicks = picks,
                                 postUrl = shown.posts.first().source,
                                 postVideos = PostVideos(shown::originOf, links, onMissed),
                                 onDownload = { picks, job ->

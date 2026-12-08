@@ -152,6 +152,8 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
+    /** The files a saved post was kept with, ticked when its sheet opens. */
+    private var savedPicks by mutableStateOf<Set<Int>?>(null)
 
     /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
     private var adaptiveFallback by mutableStateOf(false)
@@ -219,6 +221,7 @@ class ShareOverlayActivity : ComponentActivity() {
         sharedUrl = firstUrl
         mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
+        savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
@@ -328,6 +331,7 @@ class ShareOverlayActivity : ComponentActivity() {
                             mode == ShareMode.GALLERY -> GalleryShareContent(
                                 url = url,
                                 reread = galleryReread,
+                                picks = savedPicks,
                                 onQueued = { requests, videos ->
                                     requests.forEach { request -> queueGallery { request.copy(retryOf = retryOf ?: request.retryOf) } }
                                     // Kept open until the videos are queued, so their download starts in the foreground.
@@ -515,6 +519,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
         mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
+        savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         warmEngine()
         startShare(url, intent)
         sharedUrl = url
@@ -591,12 +596,15 @@ class ShareOverlayActivity : ComponentActivity() {
         /** Asks for the Hazel Gallery sheet without its share entry, which the user may have hidden. */
         private const val EXTRA_GALLERY = "hazel.gallery"
 
-        /** Opens the Hazel Gallery sheet on [url], as sharing it there does. */
-        fun openGallery(context: Context, url: String) {
+        private const val EXTRA_SAVED_PICKS = "hazel.saved_picks"
+
+        /** Opens the Hazel Gallery sheet on [url], as sharing it there does; [picks] are the files to start with. */
+        fun openGallery(context: Context, url: String, picks: List<Int>? = null) {
             context.startActivity(
                 Intent(Intent.ACTION_SEND)
                     .setClass(context, ShareOverlayActivity::class.java)
                     .putExtra(EXTRA_GALLERY, true)
+                    .apply { picks?.takeIf { it.isNotEmpty() }?.let { putExtra(EXTRA_SAVED_PICKS, it.toIntArray()) } }
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, url)
                     .putExtra(EXTRA_RETRY_OF, url)

@@ -164,7 +164,9 @@ internal fun GalleryPostSheet(
     /** The files for gallery-dl, and the job handing the videos adjusted on yt-dlp's sheet to its queue. */
     onDownload: (picks: List<GalleryPick>, videos: Job?) -> Unit,
     onDismiss: () -> Unit,
-    postVideos: PostVideos? = null
+    postVideos: PostVideos? = null,
+    /** The files to start with, by index, for a post saved with some of its files; null keeps them all. */
+    initialPicks: Set<Int>? = null
 ) {
     val context = LocalContext.current
     // Expanded to its content, as the set-of-links sheet is: the list is held to a few rows,
@@ -182,7 +184,7 @@ internal fun GalleryPostSheet(
         saveGalleryOptions(context, it)
     }
 
-    var kept by remember(items) { mutableStateOf(items) }
+    var kept by remember(items) { mutableStateOf(initialPicks?.let { wanted -> items.filter { it.index in wanted }.ifEmpty { null } } ?: items) }
     var filter by remember { mutableStateOf(GalleryFilter.ALL) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember(items) { mutableStateOf(emptySet<Int>()) }

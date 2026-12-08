@@ -74,6 +74,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.hazel.android.R
 import com.hazel.android.data.FailedDownload
 import com.hazel.android.data.QueuedDownload
@@ -97,6 +106,161 @@ private val FailedScrim = Brush.verticalGradient(
     0.65f to Color.Black.copy(alpha = 0.15f),
     1f to Color.Black.copy(alpha = 0.8f)
 )
+
+/** What a saved link's card does, one entry per action. */
+class SavedCardActions(
+    val onOpen: () -> Unit,
+    val onDownload: () -> Unit,
+    val onCopyLink: () -> Unit,
+    val onShareLink: () -> Unit,
+    val onOpenInBrowser: () -> Unit,
+    val onRemove: () -> Unit,
+    val onLongPress: () -> Unit
+)
+
+/**
+ * A link saved to download later, drawn as the other queue cards: artwork with the title over it.
+ * A tap opens its sheet with the saved choice, Download queues it as saved, and the menu holds
+ * the rest. While picking, [selected] says whether this one is picked and a tap picks it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SavedCard(
+    item: com.hazel.android.data.SavedItem,
+    actions: SavedCardActions,
+    selected: Boolean? = null
+) {
+    val picking = selected != null
+    val title = item.title.ifBlank { item.url }
+    val author = remember(item.author, item.url, item.savedAt) {
+        listOf(item.author.ifBlank { hostOf(item.url) }, formatDateTime(item.savedAt))
+            .filter { it.isNotBlank() }.joinToString(" · ")
+    }
+    val thumbnail = item.thumbnail ?: remember(item.url) { youtubeThumbnail(item.url) }
+    var menuOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = tonalFill(0.35f)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    onClickLabel = if (picking) null else stringResource(R.string.saved_adjust),
+                    onLongClick = actions.onLongPress,
+                    onClick = actions.onOpen
+                )
+        ) {
+            Box(modifier = Modifier.matchParentSize()) { Artwork(thumbnail) }
+            Box(modifier = Modifier.matchParentSize().background(ArtworkScrim))
+            if (selected == true) {
+                val accent = MaterialTheme.colorScheme.primary
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .background(Brush.verticalGradient(0f to accent.copy(alpha = 0.34f), 1f to accent.copy(alpha = 0.16f)))
+                )
+            }
+            CardFrame(
+                top = {
+                    Column(modifier = Modifier.padding(start = 14.dp, top = 12.dp, end = 50.dp)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (author.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    author,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.82f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                if (item.gallery) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    CardTag(text = stringResource(R.string.engine_gallery_dl), background = Color.White.copy(alpha = 0.2f))
+                                }
+                            }
+                        }
+                    }
+                },
+                bottom = {
+                    ActionsRow(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        spacing = 2.dp,
+                        start = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                KindIcon(
+                                    hasVideo = item.kind != com.hazel.android.data.SavedKind.AUDIO,
+                                    image = item.gallery && item.kind != com.hazel.android.data.SavedKind.VIDEO
+                                )
+                                formatDuration(item.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
+                                if (item.count > 1) CardTag(androidx.compose.ui.res.pluralStringResource(R.plurals.saved_files, item.count, item.count))
+                            }
+                        }
+                    ) {
+                        if (!picking) {
+                            Box {
+                                CardPill(
+                                    icon = Icons.Filled.MoreVert,
+                                    label = null,
+                                    description = stringResource(R.string.history_menu_action),
+                                    onClick = { menuOpen = true },
+                                    shape = groupShape(0, 2)
+                                )
+                                SavedCardMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, actions = actions)
+                            }
+                            CardPill(
+                                icon = Icons.Filled.Download,
+                                label = stringResource(R.string.format_sheet_download),
+                                onClick = actions.onDownload,
+                                background = MaterialTheme.colorScheme.primary,
+                                foreground = MaterialTheme.colorScheme.onPrimary,
+                                shape = groupShape(1, 2)
+                            )
+                        }
+                    }
+                }
+            )
+            if (selected != null) SelectMark(selected, modifier = Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun SavedCardMenu(expanded: Boolean, onDismiss: () -> Unit, actions: SavedCardActions) {
+    com.hazel.android.ui.components.DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        listOf(
+            Triple(R.string.saved_download_now, Icons.Filled.Download, com.hazel.android.ui.components.MenuTone.Accent) to actions.onDownload,
+            Triple(R.string.saved_adjust, Icons.Filled.Tune, com.hazel.android.ui.components.MenuTone.Info) to actions.onOpen,
+            Triple(R.string.saved_copy_link, Icons.Filled.ContentCopy, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onCopyLink,
+            Triple(R.string.saved_share_link, Icons.Filled.Share, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onShareLink,
+            Triple(R.string.docs_open_in_browser, Icons.Filled.OpenInBrowser, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onOpenInBrowser,
+            Triple(R.string.queue_failed_remove, Icons.Filled.Delete, com.hazel.android.ui.components.MenuTone.Danger) to actions.onRemove
+        ).forEach { (entry, action) ->
+            val (label, icon, tone) = entry
+            com.hazel.android.ui.components.DropdownMenuItem(
+                text = { Text(stringResource(label)) },
+                icon = icon,
+                tone = tone,
+                onClick = {
+                    onDismiss()
+                    action()
+                }
+            )
+        }
+    }
+}
 
 /** Three buttons share a row under the log, so each keeps its words rather than its margins. */
 private val LogButtonPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
