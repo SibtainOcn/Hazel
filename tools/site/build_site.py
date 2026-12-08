@@ -118,7 +118,8 @@ FOOTER = f'''<footer>
 
 NATIVE = {'en': 'English', 'es': 'Español', 'hi': 'हिन्दी', 'zh-rCN': '简体中文', 'pt-rBR': 'Português (Brasil)',
           'fr': 'Français', 'de': 'Deutsch', 'ru': 'Русский', 'ja': '日本語', 'in': 'Bahasa Indonesia',
-          'it': 'Italiano', 'ar': 'العربية', 'uk': 'Українська', 'tr': 'Türkçe', 'ko': '한국어', 'pl': 'Polski'}
+          'it': 'Italiano', 'ar': 'العربية', 'uk': 'Українська', 'tr': 'Türkçe', 'ko': '한국어', 'pl': 'Polski',
+          'ur': 'اردو'}
 WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
          'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
 

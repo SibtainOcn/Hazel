@@ -67,6 +67,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
+import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
@@ -229,18 +230,20 @@ fun CutSheet(
                             endPreviewSeconds = END_PREVIEW_SECONDS,
                             description = stringResource(R.string.trimmer_title)
                         )
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                formatTimestamp(0.0),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                formatTimestamp(duration),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                            )
+                        LeftToRight {
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    formatTimestamp(0.0),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    formatTimestamp(duration),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     } else {
@@ -497,7 +500,7 @@ private fun PreviewControls(
     controller: PlaybackController,
     onJumpStart: () -> Unit,
     onJumpEnd: () -> Unit
-) {
+) = LeftToRight {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onJumpStart) {
             Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.options_cut_jump_start))
