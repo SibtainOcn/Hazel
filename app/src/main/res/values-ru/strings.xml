@@ -1218,14 +1218,9 @@
     <string name="share_label_video">Hazel Видео</string>
     <string name="share_label_gallery">Hazel Галерея</string>
     <string name="share_label_adaptive">Hazel Адаптивный</string>
-    <string name="gallery_instant_settings">Настройки галереи</string>
     <string name="shortcut_search">Поиск</string>
     <string name="shortcut_converter">Конвертер</string>
-    <string name="instant_started">Загрузка началась</string>
-    <string name="instant_ok">ОК</string>
-    <string name="instant_settings">Настройки обработки</string>
     <string name="guide_step_share_title">Поделиться в Hazel</string>
-    <string name="instant_closing">Закроется через %1$d с</string>
     <string name="ytdlp_update_channel_name">Обновления движка</string>
     <string name="ytdlp_update_channel_description">Уведомления об обновлениях движка yt-dlp</string>
     <string name="ytdlp_update_available_title">Доступна версия yt-dlp %1$s</string>

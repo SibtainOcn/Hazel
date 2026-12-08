@@ -1165,14 +1165,9 @@
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
     <string name="share_label_adaptive">Hazel Adaptif</string>
-    <string name="gallery_instant_settings">Setelan Galeri</string>
     <string name="shortcut_search">Cari</string>
     <string name="shortcut_converter">Konverter</string>
-    <string name="instant_started">Unduhan dimulai</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">Pengaturan sintesis</string>
     <string name="guide_step_share_title">Bagikan ke Hazel</string>
-    <string name="instant_closing">Ditutup dalam %1$d dtk</string>
     <string name="ytdlp_update_channel_name">Pembaruan mesin</string>
     <string name="ytdlp_update_channel_description">Pemberitahuan pembaruan mesin yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s tersedia</string>

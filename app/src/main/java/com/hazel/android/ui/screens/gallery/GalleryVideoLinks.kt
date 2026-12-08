@@ -90,6 +90,7 @@ internal class GalleryVideoLinks(private val scope: CoroutineScope, context: Con
      */
     fun download(picks: List<VideoDownload>, saveDirs: SaveDirs, onMissed: (Int) -> Unit): Job =
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (picks.isNotEmpty()) DownloadViewModelHolder.get().announceQueued(app)
             val ready = picks.mapNotNull { pick ->
                 val info = try {
                     pick.read.await()
@@ -102,7 +103,7 @@ internal class GalleryVideoLinks(private val scope: CoroutineScope, context: Con
             if (ready.size < picks.size) onMissed(picks.size - ready.size)
             // One run of the queue takes one set of settings, so picks are grouped by theirs.
             ready.groupBy({ it.second }, { it.first }).forEach { (options, plans) ->
-                DownloadViewModelHolder.get().startBatch(app, plans, options, saveDirs = saveDirs)
+                DownloadViewModelHolder.get().startBatch(app, plans, options, saveDirs = saveDirs, announce = false)
             }
         }
 

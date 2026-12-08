@@ -1201,14 +1201,9 @@
     <string name="share_label_video">Hazel Vídeo</string>
     <string name="share_label_gallery">Hazel Galeria</string>
     <string name="share_label_adaptive">Hazel Adaptativo</string>
-    <string name="gallery_instant_settings">Configurações da Galeria</string>
     <string name="shortcut_search">Pesquisar</string>
     <string name="shortcut_converter">Conversor</string>
-    <string name="instant_started">Download iniciado</string>
-    <string name="instant_ok">OK</string>
-    <string name="instant_settings">Configurações de síntese</string>
     <string name="guide_step_share_title">Compartilhar com o Hazel</string>
-    <string name="instant_closing">Fecha em %1$d s</string>
     <string name="ytdlp_update_channel_name">Atualizações do mecanismo</string>
     <string name="ytdlp_update_channel_description">Alertas de atualização do mecanismo yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s está disponível</string>

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
+- Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
 
 ## [2.3.20] - 2026-12-03
 ### Added

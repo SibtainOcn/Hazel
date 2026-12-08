@@ -1183,14 +1183,9 @@
     <string name="share_label_video">Hazel वीडियो</string>
     <string name="share_label_gallery">Hazel गैलरी</string>
     <string name="share_label_adaptive">Hazel अनुकूल</string>
-    <string name="gallery_instant_settings">गैलरी सेटिंग्स</string>
     <string name="shortcut_search">खोजें</string>
     <string name="shortcut_converter">कन्वर्टर</string>
-    <string name="instant_started">डाउनलोड शुरू हुआ</string>
-    <string name="instant_ok">ठीक है</string>
-    <string name="instant_settings">सिंथेसाइज़िंग सेटिंग्स</string>
     <string name="guide_step_share_title">Hazel पर शेयर करें</string>
-    <string name="instant_closing">%1$d से. में बंद होगा</string>
     <string name="ytdlp_update_channel_name">इंजन अपडेट</string>
     <string name="ytdlp_update_channel_description">yt-dlp इंजन अपडेट की सूचनाएं</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s उपलब्ध है</string>
