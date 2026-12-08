@@ -38,6 +38,13 @@ class GalleryListingTest {
 
 
     @Test
+    fun `a bare file link has no site name`() {
+        val listing = GalleryListing.parse("""[[3, "https://i.example/a.jpg", {"category": "directlink", "extension": "jpg"}]]""")
+
+        assertEquals("", listing.items.single().site)
+    }
+
+    @Test
     fun `a video handed to yt-dlp plays from the site's own file`() {
         val output = """
             [[3, "ytdl:https://www.instagram.com/stories/user/1.mp4",
