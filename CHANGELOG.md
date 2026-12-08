@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turkish translation, offered in the app language picker and in Android's per-app language settings.
 - Urdu translation, offered in the app language picker and in Android's per-app language settings.
 - Korean translation, offered in the app language picker and in Android's per-app language settings.
+- App language opens as a full screen with a banner for the current language, also from Getting started.
 
 ### Fixed
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.

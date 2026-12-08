@@ -413,7 +413,7 @@ fun SettingsSearchScreen(
     }
 
     if (languageOpen) {
-        LanguageSheet(
+        LanguageScreen(
             current = languageTag,
             onConfirm = { tag ->
                 languageOpen = false

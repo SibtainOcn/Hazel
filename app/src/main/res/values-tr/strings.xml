@@ -804,12 +804,10 @@
     <string name="appearance_title">Görünüm</string>
 
     <!-- Language picker -->
-    <string name="language_title">Uygulama dili</string>
+    <string name="language_banner_current">Geçerli dil</string>
+    <string name="language_banner_selected">Seçilen</string>
     <string name="language_system">Sistem varsayılanı</string>
     <string name="language_system_description">Cihazı takip et</string>
-    <string name="language_current">Mevcut: %1$s</string>
-    <string name="language_selected">Seçilen: %1$s</string>
-    <string name="language_cancel">İptal</string>
     <string name="language_confirm">Onayla</string>
     <string name="language_changed_title">Dil değiştirildi</string>
     <string name="language_changed_body">Hazel artık bu dilde. Henüz çevrilmemiş kısımlar İngilizce kalır.</string>
