@@ -1,7 +1,7 @@
 # Welcome to the official Hazel documentation!
 
-- The art of saving media 🍂✨ -> A simple way to save videos, music, playlists, images, stories and highlights from 1500+ sites with zero ads, tracking, or account setups. Built on yt-dlp and gallery-dl.
-- **[Explore everything Hazel can do >>>](https://sibtainocn.github.io/Hazel/hazel/index.html#features)**
+- **The art of saving media** 🍂✨ Hazel is a simple way to save videos, music, playlists, images, stories and highlights from 1500+ sites with zero ads, tracking, or account setups. Built on yt-dlp and gallery-dl.
+- **[Explore everything Hazel can do](https://sibtainocn.github.io/Hazel/hazel/index.html#features)**
 
 ## 🧭 Where each link goes
 Hazel has two places for links. Use the one that fits what you want to save.
@@ -10,12 +10,11 @@ Hazel has two places for links. Use the one that fits what you want to save.
 |---|---|---|
 | Videos, reels and audio (most sites) | **Home** tab (yt-dlp) | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab (gallery-dl) | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
-| Anything to download later | **Save to Hazel** in a download sheet's Download ▾ menu or on a long-pressed card | **Save to Hazel** (off by default; Preferences → Share Menu) |
 
 - A profile link on the Gallery tab asks which sections to fetch (for example stories, highlights, posts, reels or tagged on Instagram; media or likes on X).
-- Videos found in a gallery post open the video download sheet, so you can save them as video or audio.
-- Saved links wait in Download queue → Saved with the choices you made; tap one to change them, or Download to queue it. A link leaves Saved once it is queued.
-- Stories, highlights and private posts need you signed in to that site (Preferences → Cookies).
+- Videos found in a gallery post open the video download options, so you can save them as video or audio.
+- **Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**, or press and hold a result card. The link waits in the **Saved** tab of the Download queue with the choices you made, ready to download whenever you like. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
+- Stories, highlights and private posts need you signed in to that site, in Preferences under Cookies.
 - If a link fails in one place, try the other before [opening an issue](https://github.com/SibtainOcn/Hazel/issues/new/choose).
 
 ## 📚 Quick Links

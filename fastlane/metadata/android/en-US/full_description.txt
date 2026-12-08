@@ -8,7 +8,7 @@ Downloading
 * Paste one link, several at once, or a whole playlist or channel and queue them together
 * Hazel Instant: share a link from any other app and the download starts straight away, at a quality you set once
 * Downloads keep going in the background, and can be paused, resumed or cancelled from the download queue or the notification
-* Save to Hazel: keep a link with your choices in the Saved tab and download it later, from a download sheet, a result card or the share menu
+* Save to Hazel: keep a link and your choices in the Saved tab to download later, from the Download button, a result card or the share menu
 * Wi-Fi only mode, checked when a download starts so a transfer already running is never cut off
 
 Images
