@@ -3,6 +3,7 @@ package com.hazel.android.download
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import java.util.Locale
 
 /** Extra arguments never take over the file name or where the file lands. */
 class DownloadArgumentsTest {
@@ -167,5 +168,16 @@ class DownloadArgumentsTest {
     fun `an option where a value should be is read as the option it is`() {
         assertEquals(listOf("--retries", "5"), args("-P --retries 5"))
         assertEquals(listOf("--retries", "5"), args("--print-to-file %(id)s --retries 5"))
+    }
+
+    @Test
+    fun `a cut time reads back the same under a language with its own digits`() {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ur-IN"))
+            assertEquals(3723.25, parseTimestamp(formatTimestamp(3723.25)))
+        } finally {
+            Locale.setDefault(saved)
+        }
     }
 }

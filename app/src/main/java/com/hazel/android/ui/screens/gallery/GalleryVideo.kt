@@ -60,6 +60,7 @@ import com.hazel.android.download.playback.PlayableStream
 import com.hazel.android.download.playback.PlayerFactory
 import com.hazel.android.download.playback.StreamResolver
 import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.PlayerSurface
 import com.hazel.android.ui.components.player.ScrubTime
@@ -320,51 +321,53 @@ internal fun VideoSeekRow(player: ExoPlayer, modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxWidth()) {
         scrub?.let { ScrubTime(text = formatClock((it * duration).toLong()), fraction = it, modifier = Modifier.fillMaxWidth()) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                formatClock((played * duration).toLong()),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Canvas(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(28.dp)
-                    .pointerInput(enabled, player) {
-                        if (!enabled) return@pointerInput
-                        detectTapGestures { offset -> seek(offset.x / size.width) }
-                    }
-                    .pointerInput(enabled, player) {
-                        if (!enabled) return@pointerInput
-                        detectHorizontalDragGestures(
-                            onDragStart = { offset -> scrub = (offset.x / size.width).coerceIn(0f, 1f) },
-                            onDragEnd = {
-                                scrub?.let(seek)
-                                scrub = null
-                            },
-                            onDragCancel = { scrub = null }
-                        ) { change, _ ->
-                            change.consume()
-                            scrub = (change.position.x / size.width).coerceIn(0f, 1f)
+        LeftToRight {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    formatClock((played * duration).toLong()),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Canvas(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(28.dp)
+                        .pointerInput(enabled, player) {
+                            if (!enabled) return@pointerInput
+                            detectTapGestures { offset -> seek(offset.x / size.width) }
                         }
-                    }
-            ) {
-                val y = size.height / 2f
-                val stroke = if (scrub != null) 4.dp.toPx() else 3.dp.toPx()
-                drawSeekLine(y, stroke, 1f, Color.White.copy(alpha = 0.25f), from = played)
-                drawSeekLine(y, stroke, loaded, Color.White.copy(alpha = 0.45f), from = played)
-                drawWavyLine(y, stroke, played, accent, wave.value, wavePhase.value)
-                drawPillThumb(size.width * played, y, accent, height = thumb.toPx(), width = 5.dp.toPx())
+                        .pointerInput(enabled, player) {
+                            if (!enabled) return@pointerInput
+                            detectHorizontalDragGestures(
+                                onDragStart = { offset -> scrub = (offset.x / size.width).coerceIn(0f, 1f) },
+                                onDragEnd = {
+                                    scrub?.let(seek)
+                                    scrub = null
+                                },
+                                onDragCancel = { scrub = null }
+                            ) { change, _ ->
+                                change.consume()
+                                scrub = (change.position.x / size.width).coerceIn(0f, 1f)
+                            }
+                        }
+                ) {
+                    val y = size.height / 2f
+                    val stroke = if (scrub != null) 4.dp.toPx() else 3.dp.toPx()
+                    drawSeekLine(y, stroke, 1f, Color.White.copy(alpha = 0.25f), from = played)
+                    drawSeekLine(y, stroke, loaded, Color.White.copy(alpha = 0.45f), from = played)
+                    drawWavyLine(y, stroke, played, accent, wave.value, wavePhase.value)
+                    drawPillThumb(size.width * played, y, accent, height = thumb.toPx(), width = 5.dp.toPx())
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    formatClock(duration),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White.copy(alpha = 0.75f)
+                )
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                formatClock(duration),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.75f)
-            )
         }
     }
 }
