@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.activity
 
+import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
 import android.widget.Toast
@@ -341,6 +342,22 @@ fun DownloadActivityScreen(
 
     val anythingInHand = running.isNotEmpty() || waiting.isNotEmpty()
 
+    // One query filters every tab, so each tab's count says where the matches are.
+    var searchOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val q = query.trim()
+    val shownRunning = remember(running, q) { running.filter { matches(q, it.info.title, it.info.uploader, it.info.url) } }
+    val shownWaiting = remember(waiting, q) { waiting.filter { matches(q, it.title, it.author, it.url) } }
+    val shownGalleryRunning = remember(galleryRunning, q) { galleryRunning.filter { matches(q, it.request.title, it.request.author, it.request.url) } }
+    val shownGalleryWaiting = remember(galleryWaiting, q) { galleryWaiting.filter { matches(q, it.request.title, it.request.author, it.request.url) } }
+    val shownFailed = remember(failed, q) { failed.filter { matches(q, it.title, it.author, it.url) } }
+    val shownSaved = remember(savedList, q) { savedList.filter { matches(q, it.title, it.author, it.url) } }
+    fun closeSearch() {
+        searchOpen = false
+        query = ""
+    }
+    androidx.activity.compose.BackHandler(enabled = searchOpen) { closeSearch() }
+
     val wifiOnly by com.hazel.android.ui.components.rememberWifiOnly()
     val statusToast = com.hazel.android.ui.screens.download.rememberStatusToastState()
 
@@ -353,7 +370,7 @@ fun DownloadActivityScreen(
             all = savedList,
             onClose = { savedPicked = null },
             onPickAll = {
-                val all = savedList.mapTo(mutableSetOf()) { it.url }
+                val all = shownSaved.mapTo(mutableSetOf()) { it.url }
                 savedPicked = if (savedPicking.size == all.size) emptySet() else all
             },
             onDownload = {
@@ -381,7 +398,7 @@ fun DownloadActivityScreen(
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = {
-                val all = failed.mapTo(mutableSetOf()) { it.id }
+                val all = shownFailed.mapTo(mutableSetOf()) { it.id }
                 picked = if (picking.size == all.size) emptySet() else all
             }) {
                 Icon(Icons.Filled.SelectAll, stringResource(R.string.batch_menu_select_all))
@@ -405,6 +422,14 @@ fun DownloadActivityScreen(
                 modifier = Modifier.weight(1f)
             )
             com.hazel.android.ui.components.SoftIconPill(modifier = Modifier.padding(end = 12.dp)) {
+                com.hazel.android.ui.components.SoftPillButton(onClick = { if (searchOpen) closeSearch() else searchOpen = true }) {
+                    Icon(
+                        Icons.Filled.Search,
+                        stringResource(R.string.history_search_action),
+                        tint = if (searchOpen) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
                 // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
                 com.hazel.android.ui.components.SoftPillButton(
                     onClick = { com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast) }
@@ -562,6 +587,14 @@ fun DownloadActivityScreen(
 
         // One row of chips that scrolls sideways when the names and counts outgrow the screen,
         // and brings the chosen one into view.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = searchOpen && picking == null && savedPicking == null,
+            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+        ) {
+            com.hazel.android.ui.components.HeaderSearchField(query = query, onQueryChange = { query = it }, onClose = { closeSearch() })
+        }
+
         val tabRow = rememberLazyListState()
         LaunchedEffect(pagerState.currentPage) {
             val page = pagerState.currentPage
@@ -579,10 +612,10 @@ fun DownloadActivityScreen(
         ) {
             itemsIndexed(ActivityTab.entries, key = { _, tab -> tab.name }) { index, tab ->
                 val count = when (tab) {
-                    ActivityTab.RUNNING -> running.size + galleryRunning.size
-                    ActivityTab.WAITING -> waiting.size + galleryWaiting.size
-                    ActivityTab.FAILED -> failed.size
-                    ActivityTab.SAVED -> savedList.size
+                    ActivityTab.RUNNING -> shownRunning.size + shownGalleryRunning.size
+                    ActivityTab.WAITING -> shownWaiting.size + shownGalleryWaiting.size
+                    ActivityTab.FAILED -> shownFailed.size
+                    ActivityTab.SAVED -> shownSaved.size
                 }
                 ActivityTabChip(
                     label = stringResource(tab.labelRes),
@@ -602,12 +635,12 @@ fun DownloadActivityScreen(
         ) { page ->
             when (ActivityTab.entries[page]) {
                 ActivityTab.RUNNING -> ActivityList(
-                    isEmpty = running.isEmpty() && galleryRunning.isEmpty(),
+                    isEmpty = shownRunning.isEmpty() && shownGalleryRunning.isEmpty(),
                     emptyIcon = Icons.Filled.Download,
-                    emptyText = stringResource(R.string.activity_empty_running)
+                    emptyText = stringResource(if (q.isEmpty()) R.string.activity_empty_running else R.string.history_empty_filtered)
                 ) { shrink, columns ->
-                    galleryCards(galleryRunning, shrink, context, wifiOnly)
-                    gridItems(running, columns, CARD_SPACING, key = { "running_${it.info.url}" }) { item ->
+                    galleryCards(shownGalleryRunning, shrink, context, wifiOnly)
+                    gridItems(shownRunning, columns, CARD_SPACING, key = { "running_${it.info.url}" }) { item ->
                         val paused = item.batchItem?.state == BatchState.PAUSED
                         val inRun = !paused && (item.isDownloading || item.info.url == state.active?.url)
                         // A paused link is measured by its folder, whole, rather than by the
@@ -659,12 +692,12 @@ fun DownloadActivityScreen(
                 }
 
                 ActivityTab.WAITING -> ActivityList(
-                    isEmpty = waiting.isEmpty() && galleryWaiting.isEmpty(),
+                    isEmpty = shownWaiting.isEmpty() && shownGalleryWaiting.isEmpty(),
                     emptyIcon = Icons.Filled.HourglassEmpty,
-                    emptyText = stringResource(R.string.activity_empty_waiting)
+                    emptyText = stringResource(if (q.isEmpty()) R.string.activity_empty_waiting else R.string.history_empty_filtered)
                 ) { shrink, columns ->
-                    galleryCards(galleryWaiting, shrink, context, wifiOnly)
-                    gridItems(waiting, columns, CARD_SPACING, key = { "queued_${it.url}" }) { item ->
+                    galleryCards(shownGalleryWaiting, shrink, context, wifiOnly)
+                    gridItems(shownWaiting, columns, CARD_SPACING, key = { "queued_${it.url}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                             WaitingCard(
                                 item = item,
@@ -677,11 +710,11 @@ fun DownloadActivityScreen(
                 }
 
                 ActivityTab.FAILED -> ActivityList(
-                    isEmpty = failed.isEmpty(),
+                    isEmpty = shownFailed.isEmpty(),
                     emptyIcon = Icons.Filled.ErrorOutline,
-                    emptyText = stringResource(R.string.history_empty_failed)
+                    emptyText = stringResource(if (q.isEmpty()) R.string.history_empty_failed else R.string.history_empty_filtered)
                 ) { shrink, columns ->
-                    gridItems(failed, columns, CARD_SPACING, key = { "failed_${it.id}" }) { item ->
+                    gridItems(shownFailed, columns, CARD_SPACING, key = { "failed_${it.id}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                         FailedCard(
                             item = item,
@@ -698,11 +731,11 @@ fun DownloadActivityScreen(
                     }
                 }
                 ActivityTab.SAVED -> ActivityList(
-                    isEmpty = savedList.isEmpty(),
+                    isEmpty = shownSaved.isEmpty(),
                     emptyIcon = Icons.Filled.BookmarkBorder,
-                    emptyText = stringResource(R.string.activity_empty_saved)
+                    emptyText = stringResource(if (q.isEmpty()) R.string.activity_empty_saved else R.string.history_empty_filtered)
                 ) { shrink, columns ->
-                    gridItems(savedList, columns, CARD_SPACING, key = { "saved_${it.url}" }) { item ->
+                    gridItems(shownSaved, columns, CARD_SPACING, key = { "saved_${it.url}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                             SavedCard(
                                 item = item,
@@ -1051,3 +1084,7 @@ private fun ConfirmDialog(
         }
     )
 }
+
+/** True when [query] is blank or found in any of [fields], case ignored. */
+private fun matches(query: String, vararg fields: String): Boolean =
+    query.isEmpty() || fields.any { it.contains(query, ignoreCase = true) }
