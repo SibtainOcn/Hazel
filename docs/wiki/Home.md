@@ -10,9 +10,11 @@ Hazel has two places for links. Use the one that fits what you want to save.
 |---|---|---|
 | Videos, reels and audio (most sites) | **Home** tab (yt-dlp) | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab (gallery-dl) | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
+| Anything to download later | **Save to Hazel** in a download sheet's Download ▾ menu or on a long-pressed card | **Save to Hazel** (off by default; Preferences → Share Menu) |
 
 - A profile link on the Gallery tab asks which sections to fetch (for example stories, highlights, posts, reels or tagged on Instagram; media or likes on X).
 - Videos found in a gallery post open the video download sheet, so you can save them as video or audio.
+- Saved links wait in Download queue → Saved with the choices you made; tap one to change them, or Download to queue it. A link leaves Saved once it is queued.
 - Stories, highlights and private posts need you signed in to that site (Preferences → Cookies).
 - If a link fails in one place, try the other before [opening an issue](https://github.com/SibtainOcn/Hazel/issues/new/choose).
 

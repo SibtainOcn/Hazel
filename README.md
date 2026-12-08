@@ -3,46 +3,6 @@
 </p>
 
 <div align="center">
-English
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-es.md">Español</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-zh_Hans.md">简体中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-zh_Hant.md">繁體中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ar.md">العربية</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-pt_BR.md">Português (Brasil)</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-fr.md">Français</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-de.md">Deutsch</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ru.md">Русский</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ja.md">日本語</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-id.md">Bahasa Indonesia</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-hi.md">हिंदी</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-ur.md">اردو</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-uk.md">Українська</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-th.md">ภาษาไทย</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-fa.md">فارسی</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-it.md">Italiano</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-az.md">Azərbaycanca</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="assets/TRANSLATIONS/README-sr.md">Српски</a>
-</div>
-<br> <!-- Adds vertical space here -->
-<div align="center">
 
 [![Android](https://img.shields.io/badge/Android-004242?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
 [![F-Droid](https://img.shields.io/badge/F--Droid-0A0A0A?style=for-the-badge&logo=fdroid&logoColor=1976D2)](https://f-droid.org/packages/com.hazel.android/)
@@ -137,8 +97,8 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
   <tr><th width="50%" align="left">⚙️ Processing & Downloads</th><th width="50%" align="left">🔒 Privacy & Customisation</th></tr>
   <tr><td><b>SponsorBlock:</b> cut sponsors, intros and other segments.</td><td><b>No tracking:</b> no accounts, no analytics. Incognito and HTTP / SOCKS5 proxy built in.</td></tr>
   <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
-  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.</td><td><b>Updates:</b> Hazel on Stable or Nightly, with an optional notice and background download. yt-dlp updates on its own.</td></tr>
-  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 10+ app languages, offline audio converter, scheduled backups, settings search.</td></tr>
+  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, with an optional notice and background download. yt-dlp updates on its own.</td></tr>
+  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline audio converter, scheduled backups, settings search.</td></tr>
 </table>
 
 ## 🧭 Where each link goes
@@ -147,6 +107,9 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 |---|---|---|
 | Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
+| Anything to download later | **Save to Hazel** in a download sheet's Download ▾ menu or on a long-pressed card | **Save to Hazel** (off by default; turn it on in Preferences → Share Menu) |
+
+Saved links wait in **Download queue → Saved** with the choices you made. Tap one to change them, or Download to queue it.
 
 If a link fails in one place, try the other before opening an issue.
 
