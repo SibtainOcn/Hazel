@@ -638,6 +638,8 @@ class ShareOverlayActivity : ComponentActivity() {
         private const val EXTRA_GALLERY = "hazel.gallery"
 
         private const val EXTRA_SAVED_PICKS = "hazel.saved_picks"
+        /** A saved playlist's sheet with more to follow from the same bulk download. */
+        internal const val EXTRA_SAVED_CHAIN = "hazel.saved_chain"
 
         /** Opens the Hazel Gallery sheet on [url], as sharing it there does; [picks] are the files to start with. */
         fun openGallery(context: Context, url: String, picks: List<Int>? = null) {
@@ -670,7 +672,9 @@ class ShareOverlayActivity : ComponentActivity() {
         if (hasExtra(EXTRA_AUDIO_ONLY)) getBooleanExtra(EXTRA_AUDIO_ONLY, false) else null
 
     private fun closeOverlay() {
+        val chained = intent?.getBooleanExtra(EXTRA_SAVED_CHAIN, false) == true
         finishAndRemoveTask()
+        if (chained) com.hazel.android.download.SavedDownloads.openNextSheet(applicationContext)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
         } else {

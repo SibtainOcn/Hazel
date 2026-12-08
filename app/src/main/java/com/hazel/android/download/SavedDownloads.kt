@@ -172,8 +172,29 @@ object SavedDownloads {
                 }
             }
         }
-        plan.sheets.firstOrNull()?.let { openMediaSheet(context, it.url) }
+        val sheets = plan.sheets.map { it.url }
+        synchronized(nextSheets) {
+            nextSheets.clear()
+            nextSheets.addAll(sheets.drop(1))
+        }
+        sheets.firstOrNull()?.let { openMediaSheet(context, it, chained = sheets.size > 1) }
     }
+
+    /** Playlists of one bulk download still to show, each sheet opening when the one before closes. */
+    private val nextSheets = ArrayDeque<String>()
+
+    /** Opens the next waiting playlist's sheet, once the closing one is gone. */
+    fun openNextSheet(context: Context) {
+        val app = context.applicationContext
+        val next = synchronized(nextSheets) { nextSheets.removeFirstOrNull() ?: return }
+        val more = synchronized(nextSheets) { nextSheets.isNotEmpty() }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            runCatching { openMediaSheet(app, next, chained = more) }
+                .onFailure { Log.w("HazelSaved", "Could not open the next saved playlist", it) }
+        }, NEXT_SHEET_DELAY_MS)
+    }
+
+    private const val NEXT_SHEET_DELAY_MS = 300L
 
     /** Signed file links that expired while saved, read again from their post once; a file not found keeps its old link. */
     private suspend fun withFreshFiles(app: Context, request: GalleryDownloadRequest): GalleryDownloadRequest {
@@ -212,12 +233,13 @@ object SavedDownloads {
     }
 
     /** The link's media sheet over the app, read afresh, as the share entry opens it. */
-    fun openMediaSheet(context: Context, url: String) {
+    fun openMediaSheet(context: Context, url: String, chained: Boolean = false) {
         context.startActivity(
             Intent(Intent.ACTION_SEND)
                 .setClass(context, ShareOverlayActivity::class.java)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, url)
+                .putExtra(ShareOverlayActivity.EXTRA_SAVED_CHAIN, chained)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }
