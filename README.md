@@ -110,7 +110,7 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 
 If a link fails in one place, try the other before opening an issue.
 
-**Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**, or press and hold a result card. The link waits in the **Saved** tab of the Download queue with the choices you made, ready to download whenever you like. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
+**Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
 
 ---
 <a id="video-audio-downloads"></a>
