@@ -53,7 +53,9 @@ object AppLocale {
         Language("de", "Deutsch", "German"),
         Language("ja", "日本語", "Japanese"),
         Language("in", "Bahasa Indonesia", "Indonesian"),
-        Language("tr", "Türkçe", "Turkish")
+        Language("tr", "Türkçe", "Turkish"),
+        Language("ur", "اردو", "Urdu"),
+        Language("ko", "한국어", "Korean")
     )
 
     /** The stored tag, or [SYSTEM] when the device is deciding. */

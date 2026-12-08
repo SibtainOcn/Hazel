@@ -22,4 +22,6 @@
     <locale android:name="ja" />
     <locale android:name="in" />
     <locale android:name="tr" />
+    <locale android:name="ur" />
+    <locale android:name="ko" />
 </locale-config>
