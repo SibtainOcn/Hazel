@@ -282,10 +282,10 @@ internal fun videosOnly(post: GalleryPost): List<GalleryItem>? =
 /** The first post the link holds; a profile or tag page is followed to its first post. */
 private suspend fun readFirstPost(context: Context, url: String): GalleryPost {
     com.hazel.android.runtime.EngineSpares.warm(context, com.hazel.android.gallery.GalleryDlEngine.SPARE)
-    val listing = GalleryDlEngine.list(context, url)
+    val listing = GalleryDlEngine.list(context, url, postLimit = GalleryDlEngine.FIRST_POST_LIMIT)
     val post = GalleryPost.group(url, listing.items).firstOrNull()
         ?: listing.posts.firstOrNull()?.let { link ->
-            GalleryPost.group(link, GalleryDlEngine.list(context, link).items).firstOrNull()
+            GalleryPost.group(link, GalleryDlEngine.list(context, link, postLimit = GalleryDlEngine.FIRST_POST_LIMIT).items).firstOrNull()
         }
     return post ?: throw GalleryDlException(GalleryDlException.Kind.NOTHING, "no files")
 }

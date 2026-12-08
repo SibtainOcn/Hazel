@@ -114,7 +114,7 @@ object SavedDownloads {
         val firstVideo = videos.firstOrNull()
         val files = requests.sumOf { it.files?.size ?: it.indexes?.size ?: 1 } + videos.size
         return SavedItem(
-            url = url,
+            url = ownFileLink(requests).takeIf { videos.isEmpty() } ?: url,
             gallery = true,
             title = firstRequest?.title?.takeIf { it.isNotBlank() } ?: firstVideo?.title?.takeUnless { it == firstVideo.url }.orEmpty(),
             author = firstRequest?.author?.takeIf { it.isNotBlank() } ?: firstVideo?.author.orEmpty(),
@@ -207,7 +207,7 @@ object SavedDownloads {
         val files = request.files ?: return request
         if (files.none { FileLinks.isStale(it) }) return request
         val listed = try {
-            GalleryDlEngine.list(app, request.url).items
+            GalleryDlEngine.list(app, request.url, postLimit = GalleryDlEngine.FIRST_POST_LIMIT).items
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -232,11 +232,19 @@ object SavedDownloads {
 
     /** The gallery sheet on a saved gallery link, with the files it was saved with ticked. */
     fun openGallery(context: Context, item: SavedItem) {
-        val picks = item.payloads.mapNotNull(GalleryDownloadRequest::fromPayload)
-            .flatMap { it.indexes.orEmpty() }
-            .distinct()
+        val requests = item.payloads.mapNotNull(GalleryDownloadRequest::fromPayload)
+        ownFileLink(requests)?.let { return ShareOverlayActivity.openGallery(context, it) }
+        val picks = requests.flatMap { it.indexes.orEmpty() }.distinct()
         ShareOverlayActivity.openGallery(context, item.url, picks.ifEmpty { null })
     }
+
+    /**
+     * The file a post without a link of its own (a search or board pin) is kept and opened by:
+     * the feed it was listed in moves, so reading it again finds other posts.
+     */
+    internal fun ownFileLink(requests: List<GalleryDownloadRequest>): String? =
+        requests.takeIf { it.isNotEmpty() && it.all { request -> request.files != null } }
+            ?.firstNotNullOfOrNull { request -> request.files?.firstOrNull { it.startsWith("http") } }
 
     /** The link's media sheet over the app, read afresh, as the share entry opens it. */
     fun openMediaSheet(context: Context, url: String, chained: Boolean = false) {

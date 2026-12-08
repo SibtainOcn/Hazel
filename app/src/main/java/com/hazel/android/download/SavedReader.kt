@@ -107,15 +107,16 @@ object SavedReader {
     private suspend fun readGallery(app: Context, item: SavedItem): SavedItem? {
         // A profile is never listed whole here: its sections are read when it is downloaded.
         GalleryProfiles.detect(item.url)?.let { return item.copy(title = "@${it.user}", author = it.user, kind = SavedKind.PROFILE) }
-        val files = withContext(Dispatchers.IO) { GalleryDlEngine.list(app, item.url) }.items
-        val first = files.firstOrNull() ?: return null
+        val listed = withContext(Dispatchers.IO) { GalleryDlEngine.list(app, item.url, postLimit = GalleryDlEngine.FIRST_POST_LIMIT) }.items
+        val first = listed.firstOrNull() ?: return null
+        val files = listed.filter { it.postKey == first.postKey }
         return item.copy(
             title = first.title,
             author = first.author,
             thumbnail = first.thumbnail ?: first.url.takeUnless { first.isVideo },
             count = files.size,
             kind = when {
-                files.size > 1 -> SavedKind.POST
+                files.size > 1 || files.size < listed.size -> SavedKind.POST
                 first.isVideo -> SavedKind.VIDEO
                 else -> SavedKind.IMAGE
             }

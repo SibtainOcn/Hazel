@@ -95,4 +95,14 @@ class SavedRepositoryTest {
         val whole = SavedRepository.merge(two, listOf(SavedItem(post, gallery = true, payloads = listOf(GalleryDownloadRequest(post).toPayload())))).single()
         assertEquals(1, whole.payloads.size)
     }
+
+    @Test
+    fun pinsOfOneSearchAreKeptByTheirOwnFiles() {
+        val search = "https://www.pinterest.com/search/pins/?q=alps"
+        fun pin(file: String) = SavedDownloads.postItem(search, listOf(GalleryDownloadRequest(search, files = listOf(file))), emptyList())
+        val saved = SavedRepository.merge(emptyList(), listOf(pin("https://i.pinimg.com/originals/a.jpg"), pin("https://i.pinimg.com/originals/b.jpg")))
+        assertEquals(setOf("https://i.pinimg.com/originals/a.jpg", "https://i.pinimg.com/originals/b.jpg"), saved.map { it.url }.toSet())
+        val post = "https://www.instagram.com/p/x/"
+        assertEquals(post, SavedDownloads.postItem(post, listOf(GalleryDownloadRequest(post, indexes = listOf(1))), emptyList()).url)
+    }
 }

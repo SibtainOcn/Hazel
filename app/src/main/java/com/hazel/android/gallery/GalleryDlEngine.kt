@@ -40,6 +40,12 @@ object GalleryDlEngine {
     private const val LOG_TAIL_CHARS = 16_000
     private const val LISTING_MAX_CHARS = 16 * 1024 * 1024
     private const val SKIPPED_PREFIX = "# "
+
+    /**
+     * Posts read when only a link's first post is used: two still tell a feed (search, board,
+     * tag) from a single post, and the rest of the feed is never fetched.
+     */
+    const val FIRST_POST_LIMIT = 2
     private const val ARCHIVE_FILE = "gallery-dl-archive.sqlite3"
 
     /** The record of posts already saved, used by Skip already downloaded. */

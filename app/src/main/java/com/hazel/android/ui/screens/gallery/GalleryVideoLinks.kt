@@ -50,7 +50,7 @@ internal class GalleryVideoLinks(private val scope: CoroutineScope, context: Con
         val read = linkReads[post.source]?.takeIf { it.isActive } ?: scope.async {
             val fresh = try {
                 withContext(Dispatchers.IO) {
-                    FileLinks.freshLinks(post.items, GalleryDlEngine.list(app, post.source).items)
+                    FileLinks.freshLinks(post.items, GalleryDlEngine.list(app, post.source, postLimit = GalleryDlEngine.FIRST_POST_LIMIT).items)
                 }
             } catch (e: CancellationException) {
                 throw e

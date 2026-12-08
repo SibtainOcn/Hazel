@@ -14,14 +14,22 @@ import kotlinx.coroutines.flow.first
 /** Gallery downloads with the saved gallery settings and no sheet, as Instant Gallery queues them. */
 internal object InstantGallery {
 
-    /** Queues [url] as one post; a link that can't be read is still queued, so its failure shows in the Failed tab. */
+    /**
+     * Queues [url] as one post, or a feed (board, tag, search) as its first posts per search, each
+     * on its own; a link that can't be read is still queued, so its failure shows in the Failed tab.
+     */
     suspend fun queuePost(context: Context, url: String, announce: Boolean = true) {
         val app = context.applicationContext
         val options = SettingsRepository.getGalleryOptions(app).first()
-        val posts = runCatching { GalleryPost.group(url, GalleryDlEngine.list(app, url).items) }
+        val limit = SettingsRepository.getGalleryPostsPerSearch(app).first()
+        val posts = runCatching { GalleryPost.group(url, GalleryDlEngine.list(app, url, postLimit = limit).items) }
             .onFailure { Log.w("HazelGallery", "Could not read the post: ${it.javaClass.simpleName}") }
             .getOrDefault(emptyList())
-        GalleryQueue.add(app, instantRequest(url, posts, options), announce)
+        if (posts.size <= 1) return GalleryQueue.add(app, instantRequest(url, posts, options), announce)
+        posts.forEachIndexed { i, post ->
+            runCatching { GalleryQueue.add(app, post.request(null, options), announce = announce && i == 0) }
+                .onFailure { Log.w("HazelGallery", "Could not queue a post of the feed", it) }
+        }
     }
 
     /**

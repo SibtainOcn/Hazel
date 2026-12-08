@@ -110,7 +110,7 @@ object GalleryQueue {
     }
 
     private suspend fun forgetSaved(app: Context, request: GalleryDownloadRequest) {
-        runCatching { com.hazel.android.data.SavedRepository.forgetQueued(app, listOf(request.url)) }
+        runCatching { com.hazel.android.data.SavedRepository.forgetQueued(app, listOf(request.url) + request.files.orEmpty()) }
             .onFailure { android.util.Log.w("HazelGallery", "Could not update the saved list", it) }
     }
 
