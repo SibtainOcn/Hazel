@@ -849,8 +849,8 @@ private fun KindIcon(hasVideo: Boolean, image: Boolean = false) {
 
 /**
  * [top] at the top and [bottom] at the bottom of a frame as wide as the card and 16:9 at
- * least. Where the two need more height than that between them, the frame grows to hold
- * both, so they never overlap.
+ * least. Only [bottom] (the buttons) can make it taller; [top] gets the height left above
+ * it and its texts shorten with an ellipsis, so cards keep one height.
  */
 @Composable
 private fun CardFrame(top: @Composable () -> Unit, bottom: @Composable () -> Unit) {
@@ -860,12 +860,10 @@ private fun CardFrame(top: @Composable () -> Unit, bottom: @Composable () -> Uni
 /** Made once; reads no state. Each child is measured once. */
 private val CardFramePolicy = MultiContentMeasurePolicy { (tops, bottoms), constraints ->
     val width = constraints.maxWidth
-    val loose = Constraints(maxWidth = width)
-    val top = tops.map { it.measure(loose) }
-    val bottom = bottoms.map { it.measure(loose) }
-    val topHeight = top.maxOfOrNull { it.height } ?: 0
+    val bottom = bottoms.map { it.measure(Constraints(maxWidth = width)) }
     val bottomHeight = bottom.maxOfOrNull { it.height } ?: 0
-    val height = maxOf(width * 9 / 16, topHeight + bottomHeight)
+    val height = maxOf(width * 9 / 16, bottomHeight)
+    val top = tops.map { it.measure(Constraints(maxWidth = width, maxHeight = height - bottomHeight)) }
     layout(width, height) {
         top.forEach { it.placeRelative(0, 0) }
         bottom.forEach { it.placeRelative(0, height - it.height) }
