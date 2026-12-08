@@ -20,7 +20,8 @@ object AppShortcuts {
     private val jumps = listOf(
         Jump("search", "download", R.string.shortcut_search, R.drawable.shortcut_search),
         Jump("downloads", "history", R.string.nav_history, R.drawable.shortcut_downloads),
-        Jump("queue", "queue", R.string.nav_queue, R.drawable.shortcut_queue),
+        // Download Activity; id and route stay "queue" so pinned shortcuts keep working.
+        Jump("queue", "queue", R.string.nav_activity, R.drawable.shortcut_queue),
         Jump("settings", "preferences", R.string.nav_preferences, R.drawable.shortcut_settings),
         Jump("converter", "converter", R.string.shortcut_converter, R.drawable.shortcut_converter),
         Jump("trimmer", "trimmer", R.string.trimmer_title, R.drawable.shortcut_trimmer)

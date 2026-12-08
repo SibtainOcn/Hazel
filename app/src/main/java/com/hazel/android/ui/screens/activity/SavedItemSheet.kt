@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

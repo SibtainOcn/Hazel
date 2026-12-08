@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 - Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.

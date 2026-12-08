@@ -517,14 +517,14 @@
     <string name="history_tag_deleted">삭제됨</string>
     <string name="history_toast_file_gone">이 파일은 더 이상 기기에 없어요</string>
     <string name="history_tab_failed">실패</string>
-    <string name="nav_queue">대기열</string>
-    <string name="queue_title">다운로드 대기열</string>
-    <string name="queue_tab_running">진행 중</string>
-    <string name="queue_tab_queued">대기 중</string>
-    <string name="queue_empty_running">다운로드 중인 항목이 없어요</string>
-    <string name="queue_empty_queued">대기 중인 항목이 없어요</string>
-    <string name="queue_tab_saved">저장됨</string>
-    <string name="queue_empty_saved">아직 저장한 항목이 없어요</string>
+    <string name="nav_activity">활동</string>
+    <string name="activity_title">다운로드 활동</string>
+    <string name="activity_tab_running">진행 중</string>
+    <string name="activity_tab_waiting">대기 중</string>
+    <string name="activity_empty_running">다운로드 중인 항목이 없어요</string>
+    <string name="activity_empty_waiting">대기 중인 항목이 없어요</string>
+    <string name="activity_tab_saved">저장됨</string>
+    <string name="activity_empty_saved">아직 저장한 항목이 없어요</string>
     <string name="toast_saved_pick">Hazel이 선택을 저장했어요</string>
     <string name="toast_download_secured">Hazel이 다운로드를 맡았어요.</string>
     <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
@@ -543,7 +543,7 @@
     <plurals name="saved_files">
         <item quantity="other">파일 %1$d개</item>
     </plurals>
-    <string name="queue_header_eta">남은 시간 %1$s</string>
+    <string name="activity_header_eta">남은 시간 %1$s</string>
     <string name="history_sort_date">추가된 날짜</string>
     <string name="history_sort_title">제목</string>
     <string name="history_sort_size">파일 크기</string>
@@ -565,20 +565,20 @@
     <string name="history_failed_copy_log">로그 복사</string>
     <string name="history_failed_log_copied">오류 로그가 클립보드에 복사되었어요</string>
     <string name="history_failed_retry">다시 시도</string>
-    <string name="queue_failed_choose_again">다른 방법으로 다운로드</string>
-    <string name="queue_failed_retry_all">실패한 항목 모두 다시 시도</string>
-    <string name="queue_failed_select">실패한 항목 선택</string>
-    <string name="queue_failed_remove">제거</string>
-    <string name="queue_failed_remove_body">로그와 함께 목록에서 제거돼요. 다운로드한 파일은 그대로 유지돼요.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">다른 방법으로 다운로드</string>
+    <string name="activity_failed_retry_all">실패한 항목 모두 다시 시도</string>
+    <string name="activity_failed_select">실패한 항목 선택</string>
+    <string name="activity_failed_remove">제거</string>
+    <string name="activity_failed_remove_body">로그와 함께 목록에서 제거돼요. 다운로드한 파일은 그대로 유지돼요.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="other">실패한 다운로드 %d개를 제거할까요?</item>
     </plurals>
-    <string name="queue_failed_retrying">다시 시도 중</string>
+    <string name="activity_failed_retrying">다시 시도 중</string>
     <string name="failed_stopped_at">중단 지점: %1$s · %2$d%% 다운로드됨</string>
     <string name="failed_copy_url">URL 복사</string>
     <string name="history_failed_dismiss">닫기</string>
     <string name="history_failed_clear_all">실패한 항목 모두 지우기</string>
-    <string name="history_queue_clear_all">대기열 비우기</string>
+    <string name="activity_clear_waiting">대기 중 비우기</string>
     <string name="history_retrying_toast">다운로드 다시 시도 중…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -757,9 +757,9 @@
     <string name="notification_run_finished_title">다운로드 완료</string>
     <string name="notification_run_summary">완료: %1$d · 실패: %2$d · 취소: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% 다운로드됨</string>
-    <string name="queue_adjust_restart_title">처음부터 다시 시작할까요?</string>
-    <string name="queue_adjust_restart_body">이 변경 사항을 적용하면 다운로드가 처음부터 다시 시작되며, 지금까지 받은 내용은 삭제돼요.</string>
-    <string name="queue_adjust_restart_confirm">다시 시작</string>
+    <string name="activity_adjust_restart_title">처음부터 다시 시작할까요?</string>
+    <string name="activity_adjust_restart_body">이 변경 사항을 적용하면 다운로드가 처음부터 다시 시작되며, 지금까지 받은 내용은 삭제돼요.</string>
+    <string name="activity_adjust_restart_confirm">다시 시작</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">수집된 쿠키가 없어요</string>
@@ -1049,7 +1049,7 @@
     <string name="advanced_po_token_test_failed">작동하지 않음: %1$s</string>
     <string name="preferences_backup">백업</string>
     <string name="backup_title">백업 및 복원</string>
-    <string name="backup_description">설정, 기록, 대기열, 쿠키, 검색 기록을 파일로 저장해 어디서든 복원할 수 있어요.</string>
+    <string name="backup_description">설정, 기록, 다운로드 활동, 쿠키, 검색 기록을 파일로 저장해 어디서든 복원할 수 있어요.</string>
     <string name="backup_backup">백업</string>
     <string name="backup_restore">복원</string>
     <string name="backup_section_where">자동</string>
@@ -1059,10 +1059,10 @@
     <string name="backup_saved">%1$s 저장됨</string>
     <string name="backup_failed">백업을 저장할 수 없어요</string>
     <string name="backup_not_a_backup">Hazel 백업 파일이 아니에요</string>
-    <string name="backup_restored">복원되었어요. 대기열의 다운로드는 재개할 때까지 일시정지 상태예요.</string>
+    <string name="backup_restored">복원되었어요. 대기 중인 다운로드는 재개할 때까지 일시정지 상태예요.</string>
     <string name="backup_category_settings">설정</string>
     <string name="backup_category_history">다운로드</string>
-    <string name="backup_category_queue">대기 중</string>
+    <string name="backup_category_queue">다운로드 활동</string>
     <string name="backup_category_failed">실패</string>
     <string name="backup_category_cookies">쿠키 및 토큰</string>
     <string name="backup_category_search">검색 기록</string>

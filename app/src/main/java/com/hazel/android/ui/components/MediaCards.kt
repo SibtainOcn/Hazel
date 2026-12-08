@@ -357,7 +357,7 @@ fun MediaCard(
                         add("${formatFileSize(done)} / ${formatFileSize(totalBytes)}")
                     }
                     if (note.isNotBlank()) add(note)
-                    if (transferring && eta.isNotBlank()) add(stringResource(R.string.queue_header_eta, eta))
+                    if (transferring && eta.isNotBlank()) add(stringResource(R.string.activity_header_eta, eta))
                 }
                 if (figures.isNotEmpty()) {
                     Surface(

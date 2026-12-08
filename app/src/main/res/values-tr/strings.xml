@@ -125,7 +125,7 @@
     <string name="download_pause_all">Tümünü duraklat</string>
     <string name="download_resume_all">Tümünü sürdür</string>
     <string name="download_cancel_all">Tümünü iptal et</string>
-    <string name="download_cancel_dialog_body">Devam eden ve kuyruktaki tüm indirmeleri iptal etmek istediğinizden emin misiniz?</string>
+    <string name="download_cancel_dialog_body">Devam eden ve bekleyen tüm indirmeleri iptal etmek istediğinizden emin misiniz?</string>
     <string name="download_cancel_single_dialog_body">Bu indirmeyi iptal etmek istediğinizden emin misiniz?</string>
     <string name="download_cancel_dialog_dismiss">İndirmeye devam et</string>
     <string name="download_clear_confirm_title">Sonuçlar temizlensin mi?</string>
@@ -529,14 +529,14 @@
     <string name="history_tag_deleted">Silindi</string>
     <string name="history_toast_file_gone">Bu dosya artık cihazınızda yok</string>
     <string name="history_tab_failed">Başarısız</string>
-    <string name="nav_queue">Kuyruk</string>
-    <string name="queue_title">İndirme kuyruğu</string>
-    <string name="queue_tab_running">Çalışıyor</string>
-    <string name="queue_tab_queued">Kuyrukta</string>
-    <string name="queue_empty_running">İndirilen hiçbir şey yok</string>
-    <string name="queue_empty_queued">Bekleyen hiçbir şey yok</string>
-    <string name="queue_tab_saved">Kaydedilenler</string>
-    <string name="queue_empty_saved">Henüz kaydedilen bir şey yok</string>
+    <string name="nav_activity">Etkinlik</string>
+    <string name="activity_title">İndirme etkinliği</string>
+    <string name="activity_tab_running">Çalışıyor</string>
+    <string name="activity_tab_waiting">Bekleyen</string>
+    <string name="activity_empty_running">İndirilen hiçbir şey yok</string>
+    <string name="activity_empty_waiting">Bekleyen hiçbir şey yok</string>
+    <string name="activity_tab_saved">Kaydedilenler</string>
+    <string name="activity_empty_saved">Henüz kaydedilen bir şey yok</string>
     <string name="toast_saved_pick">Hazel seçimini kaydetti</string>
     <string name="toast_download_secured">Hazel indirmeni güvenceye aldı.</string>
     <string name="toast_download_standby">Hazel beklemede.</string>
@@ -556,7 +556,7 @@
         <item quantity="one">%1$d dosya</item>
         <item quantity="other">%1$d dosya</item>
     </plurals>
-    <string name="queue_header_eta">Kalan: %1$s</string>
+    <string name="activity_header_eta">Kalan: %1$s</string>
     <string name="history_sort_date">Eklenme tarihi</string>
     <string name="history_sort_title">Başlık</string>
     <string name="history_sort_size">Dosya boyutu</string>
@@ -578,21 +578,21 @@
     <string name="history_failed_copy_log">Günlüğü kopyala</string>
     <string name="history_failed_log_copied">Hata günlüğü panoya kopyalandı</string>
     <string name="history_failed_retry">Tekrar dene</string>
-    <string name="queue_failed_choose_again">Başka yolla indir</string>
-    <string name="queue_failed_retry_all">Tüm başarısızları tekrar dene</string>
-    <string name="queue_failed_select">Başarısızları seç</string>
-    <string name="queue_failed_remove">Kaldır</string>
-    <string name="queue_failed_remove_body">Günlükleriyle birlikte listeden çıkarılırlar. İndirdiğiniz dosyalara dokunulmaz.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Başka yolla indir</string>
+    <string name="activity_failed_retry_all">Tüm başarısızları tekrar dene</string>
+    <string name="activity_failed_select">Başarısızları seç</string>
+    <string name="activity_failed_remove">Kaldır</string>
+    <string name="activity_failed_remove_body">Günlükleriyle birlikte listeden çıkarılırlar. İndirdiğiniz dosyalara dokunulmaz.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">%d başarısız indirme kaldırılsın mı?</item>
         <item quantity="other">%d başarısız indirme kaldırılsın mı?</item>
     </plurals>
-    <string name="queue_failed_retrying">Tekrar deneniyor</string>
+    <string name="activity_failed_retrying">Tekrar deneniyor</string>
     <string name="failed_stopped_at">Durduğu yer: %1$s · %%%2$d indirildi</string>
     <string name="failed_copy_url">URL\'yi kopyala</string>
     <string name="history_failed_dismiss">Kapat</string>
     <string name="history_failed_clear_all">Tüm başarısızları temizle</string>
-    <string name="history_queue_clear_all">Kuyruğu temizle</string>
+    <string name="activity_clear_waiting">Bekleyenleri temizle</string>
     <string name="history_retrying_toast">İndirme tekrar deneniyor…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -774,9 +774,9 @@
     <string name="notification_run_finished_title">İndirmeler tamamlandı</string>
     <string name="notification_run_summary">İndirilen: %1$d · Başarısız: %2$d · İptal edilen: %3$d</string>
     <string name="download_percent_downloaded">%%%1$d indirildi</string>
-    <string name="queue_adjust_restart_title">Baştan başlasın mı?</string>
-    <string name="queue_adjust_restart_body">Bu değişiklik indirmeyi en baştan başlatır. Şu ana kadar getirilenler silinir.</string>
-    <string name="queue_adjust_restart_confirm">Baştan başlat</string>
+    <string name="activity_adjust_restart_title">Baştan başlasın mı?</string>
+    <string name="activity_adjust_restart_body">Bu değişiklik indirmeyi en baştan başlatır. Şu ana kadar getirilenler silinir.</string>
+    <string name="activity_adjust_restart_confirm">Baştan başlat</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Hiç çerez toplanmadı</string>
@@ -1066,7 +1066,7 @@
     <string name="advanced_po_token_test_failed">Çalışmadı: %1$s</string>
     <string name="preferences_backup">Yedekleme</string>
     <string name="backup_title">Yedekle ve geri yükle</string>
-    <string name="backup_description">Ayarları, geçmişi, kuyruğu, çerezleri ve aramaları bir dosyaya kaydedin, ardından istediğiniz yerde geri yükleyin.</string>
+    <string name="backup_description">Ayarları, geçmişi, indirme etkinliğini, çerezleri ve aramaları bir dosyaya kaydedin, ardından istediğiniz yerde geri yükleyin.</string>
     <string name="backup_backup">Yedekle</string>
     <string name="backup_restore">Geri yükle</string>
     <string name="backup_section_where">Otomatik</string>
@@ -1076,10 +1076,10 @@
     <string name="backup_saved">%1$s kaydedildi</string>
     <string name="backup_failed">Yedek kaydedilemedi</string>
     <string name="backup_not_a_backup">Bu dosya bir Hazel yedeği değil</string>
-    <string name="backup_restored">Geri yüklendi. Kuyruktaki indirmeler siz sürdürene kadar duraklatıldı.</string>
+    <string name="backup_restored">Geri yüklendi. Bekleyen indirmeler siz sürdürene kadar duraklatıldı.</string>
     <string name="backup_category_settings">Ayarlar</string>
     <string name="backup_category_history">İndirilenler</string>
-    <string name="backup_category_queue">Kuyrukta</string>
+    <string name="backup_category_queue">İndirme etkinliği</string>
     <string name="backup_category_failed">Başarısız</string>
     <string name="backup_category_cookies">Çerezler ve belirteçler</string>
     <string name="backup_category_search">Arama geçmişi</string>

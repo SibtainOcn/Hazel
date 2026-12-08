@@ -542,14 +542,14 @@
     <string name="history_tag_deleted">Supprimé</string>
     <string name="history_toast_file_gone">Ce fichier n\'est plus sur votre appareil</string>
     <string name="history_tab_failed">Échecs</string>
-    <string name="nav_queue">File</string>
-    <string name="queue_title">File de téléchargement</string>
-    <string name="queue_tab_running">En cours</string>
-    <string name="queue_tab_queued">En attente</string>
-    <string name="queue_empty_running">Aucun téléchargement en cours</string>
-    <string name="queue_empty_queued">Rien en attente</string>
-    <string name="queue_tab_saved">Enregistrés</string>
-    <string name="queue_empty_saved">Rien d\'enregistré pour l\'instant</string>
+    <string name="nav_activity">Activité</string>
+    <string name="activity_title">Activité des téléchargements</string>
+    <string name="activity_tab_running">En cours</string>
+    <string name="activity_tab_waiting">En attente</string>
+    <string name="activity_empty_running">Aucun téléchargement en cours</string>
+    <string name="activity_empty_waiting">Rien en attente</string>
+    <string name="activity_tab_saved">Enregistrés</string>
+    <string name="activity_empty_saved">Rien d\'enregistré pour l\'instant</string>
     <string name="toast_saved_pick">Hazel a gardé votre choix</string>
     <string name="toast_download_secured">Hazel a pris en charge votre téléchargement.</string>
     <string name="toast_download_standby">Hazel est en attente.</string>
@@ -570,7 +570,7 @@
         <item quantity="many">%1$d fichiers</item>
         <item quantity="other">%1$d fichiers</item>
     </plurals>
-    <string name="queue_header_eta">Reste %1$s</string>
+    <string name="activity_header_eta">Reste %1$s</string>
     <string name="history_sort_date">Date d’ajout</string>
     <string name="history_sort_title">Titre</string>
     <string name="history_sort_size">Taille</string>
@@ -592,22 +592,22 @@
     <string name="history_failed_copy_log">Copier le journal</string>
     <string name="history_failed_log_copied">Journal d\'erreurs copié dans le presse-papiers</string>
     <string name="history_failed_retry">Réessayer</string>
-    <string name="queue_failed_choose_again">Télécharger autrement</string>
-    <string name="queue_failed_retry_all">Réessayer tous les échecs</string>
-    <string name="queue_failed_select">Sélectionner les échecs</string>
-    <string name="queue_failed_remove">Retirer</string>
-    <string name="queue_failed_remove_body">Ils quittent la liste avec leurs journaux. Vos fichiers téléchargés ne sont pas touchés.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Télécharger autrement</string>
+    <string name="activity_failed_retry_all">Réessayer tous les échecs</string>
+    <string name="activity_failed_select">Sélectionner les échecs</string>
+    <string name="activity_failed_remove">Retirer</string>
+    <string name="activity_failed_remove_body">Ils quittent la liste avec leurs journaux. Vos fichiers téléchargés ne sont pas touchés.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">Retirer %d téléchargement échoué ?</item>
         <item quantity="many">Retirer %d de téléchargements échoués ?</item>
         <item quantity="other">Retirer %d téléchargements échoués ?</item>
     </plurals>
-    <string name="queue_failed_retrying">Nouvel essai</string>
+    <string name="activity_failed_retrying">Nouvel essai</string>
     <string name="failed_stopped_at">Arrêté à : %1$s · %2$d%% téléchargé</string>
     <string name="failed_copy_url">Copier l’URL</string>
     <string name="history_failed_dismiss">Ignorer</string>
     <string name="history_failed_clear_all">Tout effacer</string>
-    <string name="history_queue_clear_all">Vider la file d\'attente</string>
+    <string name="activity_clear_waiting">Vider les téléchargements en attente</string>
     <string name="history_retrying_toast">Nouvelle tentative de téléchargement…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -766,9 +766,9 @@
     <string name="notification_run_finished_title">Téléchargements terminés</string>
     <string name="notification_run_summary">Téléchargés : %1$d · Échoués : %2$d · Annulés : %3$d</string>
     <string name="download_percent_downloaded">%1$d%% téléchargé</string>
-    <string name="queue_adjust_restart_title">Recommencer ?</string>
-    <string name="queue_adjust_restart_body">Ce changement relance le téléchargement depuis le début. Ce qui a déjà été récupéré est supprimé.</string>
-    <string name="queue_adjust_restart_confirm">Recommencer</string>
+    <string name="activity_adjust_restart_title">Recommencer ?</string>
+    <string name="activity_adjust_restart_body">Ce changement relance le téléchargement depuis le début. Ce qui a déjà été récupéré est supprimé.</string>
+    <string name="activity_adjust_restart_confirm">Recommencer</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Aucun cookie n\'a été récupéré</string>
@@ -1061,7 +1061,7 @@
     <string name="advanced_po_token_test_failed">N\'a pas fonctionné : %1$s</string>
     <string name="preferences_backup">Sauvegarde</string>
     <string name="backup_title">Sauvegarde et restauration</string>
-    <string name="backup_description">Enregistrez réglages, historique, file, cookies et recherches dans un fichier, à restaurer partout.</string>
+    <string name="backup_description">Enregistrez réglages, historique, activité des téléchargements, cookies et recherches dans un fichier, à restaurer partout.</string>
     <string name="backup_backup">Sauvegarder</string>
     <string name="backup_restore">Restaurer</string>
     <string name="backup_section_where">Automatique</string>
@@ -1071,10 +1071,10 @@
     <string name="backup_saved">%1$s enregistré</string>
     <string name="backup_failed">La sauvegarde n\'a pas pu être enregistrée</string>
     <string name="backup_not_a_backup">Ce fichier n\'est pas une sauvegarde Hazel</string>
-    <string name="backup_restored">Restauré. Les téléchargements de la file restent en pause jusqu\'à leur reprise.</string>
+    <string name="backup_restored">Restauré. Les téléchargements en attente restent en pause jusqu\'à leur reprise.</string>
     <string name="backup_category_settings">Réglages</string>
     <string name="backup_category_history">Téléchargements</string>
-    <string name="backup_category_queue">En file d\'attente</string>
+    <string name="backup_category_queue">Activité des téléchargements</string>
     <string name="backup_category_failed">Échoués</string>
     <string name="backup_category_cookies">Cookies et jetons</string>
     <string name="backup_category_search">Historique de recherche</string>

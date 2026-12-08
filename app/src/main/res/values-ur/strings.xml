@@ -125,7 +125,7 @@
     <string name="download_pause_all">سب روکیں</string>
     <string name="download_resume_all">سب جاری رکھیں</string>
     <string name="download_cancel_all">سب منسوخ کریں</string>
-    <string name="download_cancel_dialog_body">کیا آپ واقعی جاری اور قطار میں موجود تمام ڈاؤن لوڈز منسوخ کرنا چاہتے ہیں؟</string>
+    <string name="download_cancel_dialog_body">کیا آپ واقعی جاری اور منتظر تمام ڈاؤن لوڈز منسوخ کرنا چاہتے ہیں؟</string>
     <string name="download_cancel_single_dialog_body">کیا آپ واقعی یہ ڈاؤن لوڈ منسوخ کرنا چاہتے ہیں؟</string>
     <string name="download_cancel_dialog_dismiss">ڈاؤن لوڈ جاری رکھیں</string>
     <string name="download_clear_confirm_title">نتائج صاف کریں؟</string>
@@ -529,14 +529,14 @@
     <string name="history_tag_deleted">حذف شدہ</string>
     <string name="history_toast_file_gone">یہ فائل اب آپ کی ڈیوائس پر موجود نہیں ہے</string>
     <string name="history_tab_failed">ناکام</string>
-    <string name="nav_queue">قطار</string>
-    <string name="queue_title">ڈاؤن لوڈ قطار</string>
-    <string name="queue_tab_running">جاری</string>
-    <string name="queue_tab_queued">قطار میں</string>
-    <string name="queue_empty_running">کچھ ڈاؤن لوڈ نہیں ہو رہا</string>
-    <string name="queue_empty_queued">کچھ انتظار میں نہیں ہے</string>
-    <string name="queue_tab_saved">محفوظ شدہ</string>
-    <string name="queue_empty_saved">ابھی کچھ محفوظ نہیں کیا گیا</string>
+    <string name="nav_activity">سرگرمی</string>
+    <string name="activity_title">ڈاؤن لوڈ سرگرمی</string>
+    <string name="activity_tab_running">جاری</string>
+    <string name="activity_tab_waiting">منتظر</string>
+    <string name="activity_empty_running">کچھ ڈاؤن لوڈ نہیں ہو رہا</string>
+    <string name="activity_empty_waiting">کچھ انتظار میں نہیں ہے</string>
+    <string name="activity_tab_saved">محفوظ شدہ</string>
+    <string name="activity_empty_saved">ابھی کچھ محفوظ نہیں کیا گیا</string>
     <string name="toast_saved_pick">Hazel نے آپ کا انتخاب محفوظ کر لیا</string>
     <string name="toast_download_secured">Hazel نے آپ کا ڈاؤن لوڈ سنبھال لیا۔</string>
     <string name="toast_download_standby">Hazel انتظار میں ہے۔</string>
@@ -556,7 +556,7 @@
         <item quantity="one">%1$d فائل</item>
         <item quantity="other">%1$d فائلیں</item>
     </plurals>
-    <string name="queue_header_eta">باقی وقت %1$s</string>
+    <string name="activity_header_eta">باقی وقت %1$s</string>
     <string name="history_sort_date">شامل کرنے کی تاریخ</string>
     <string name="history_sort_title">عنوان</string>
     <string name="history_sort_size">فائل کا سائز</string>
@@ -578,21 +578,21 @@
     <string name="history_failed_copy_log">لاگ کاپی کریں</string>
     <string name="history_failed_log_copied">خرابی کا لاگ کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="history_failed_retry">دوبارہ کوشش کریں</string>
-    <string name="queue_failed_choose_again">دوسرے طریقے سے ڈاؤن لوڈ کریں</string>
-    <string name="queue_failed_retry_all">تمام ناکام دوبارہ آزمائیں</string>
-    <string name="queue_failed_select">ناکام منتخب کریں</string>
-    <string name="queue_failed_remove">ہٹائیں</string>
-    <string name="queue_failed_remove_body">یہ اپنے لاگز کے ساتھ فہرست سے ہٹ جائیں گے۔ آپ کی ڈاؤن لوڈ شدہ فائلوں کو ہاتھ نہیں لگایا جائے گا۔</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">دوسرے طریقے سے ڈاؤن لوڈ کریں</string>
+    <string name="activity_failed_retry_all">تمام ناکام دوبارہ آزمائیں</string>
+    <string name="activity_failed_select">ناکام منتخب کریں</string>
+    <string name="activity_failed_remove">ہٹائیں</string>
+    <string name="activity_failed_remove_body">یہ اپنے لاگز کے ساتھ فہرست سے ہٹ جائیں گے۔ آپ کی ڈاؤن لوڈ شدہ فائلوں کو ہاتھ نہیں لگایا جائے گا۔</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">%d ناکام ڈاؤن لوڈ ہٹائیں؟</item>
         <item quantity="other">%d ناکام ڈاؤن لوڈز ہٹائیں؟</item>
     </plurals>
-    <string name="queue_failed_retrying">دوبارہ کوشش ہو رہی ہے</string>
+    <string name="activity_failed_retrying">دوبارہ کوشش ہو رہی ہے</string>
     <string name="failed_stopped_at">رکاوٹ کا مقام: %1$s · %2$d%% ڈاؤن لوڈ ہوا</string>
     <string name="failed_copy_url">URL کاپی کریں</string>
     <string name="history_failed_dismiss">بند کریں</string>
     <string name="history_failed_clear_all">تمام ناکام صاف کریں</string>
-    <string name="history_queue_clear_all">قطار صاف کریں</string>
+    <string name="activity_clear_waiting">منتظر صاف کریں</string>
     <string name="history_retrying_toast">ڈاؤن لوڈ کی دوبارہ کوشش ہو رہی ہے…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -774,9 +774,9 @@
     <string name="notification_run_finished_title">ڈاؤن لوڈز مکمل ہو گئے</string>
     <string name="notification_run_summary">ڈاؤن لوڈ: %1$d · ناکام: %2$d · منسوخ: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% ڈاؤن لوڈ ہوا</string>
-    <string name="queue_adjust_restart_title">دوبارہ شروع کریں؟</string>
-    <string name="queue_adjust_restart_body">یہ تبدیلی ڈاؤن لوڈ کو شروع سے دوبارہ شروع کرتی ہے۔ اب تک جو حاصل ہوا ہے وہ ضائع ہو جائے گا۔</string>
-    <string name="queue_adjust_restart_confirm">دوبارہ شروع کریں</string>
+    <string name="activity_adjust_restart_title">دوبارہ شروع کریں؟</string>
+    <string name="activity_adjust_restart_body">یہ تبدیلی ڈاؤن لوڈ کو شروع سے دوبارہ شروع کرتی ہے۔ اب تک جو حاصل ہوا ہے وہ ضائع ہو جائے گا۔</string>
+    <string name="activity_adjust_restart_confirm">دوبارہ شروع کریں</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">کوئی کوکیز جمع نہیں ہوئیں</string>
@@ -1066,7 +1066,7 @@
     <string name="advanced_po_token_test_failed">کام نہیں کیا: %1$s</string>
     <string name="preferences_backup">بیک اپ</string>
     <string name="backup_title">بیک اپ اور بحالی</string>
-    <string name="backup_description">ترتیبات، سرگزشت، قطار، کوکیز اور تلاشوں کو ایک فائل میں محفوظ کریں، پھر کہیں بھی بحال کریں۔</string>
+    <string name="backup_description">ترتیبات، سرگزشت، ڈاؤن لوڈ سرگرمی، کوکیز اور تلاشوں کو ایک فائل میں محفوظ کریں، پھر کہیں بھی بحال کریں۔</string>
     <string name="backup_backup">بیک اپ بنائیں</string>
     <string name="backup_restore">بحال کریں</string>
     <string name="backup_section_where">خودکار</string>
@@ -1076,10 +1076,10 @@
     <string name="backup_saved">%1$s محفوظ ہو گیا</string>
     <string name="backup_failed">بیک اپ محفوظ نہیں کیا جا سکا</string>
     <string name="backup_not_a_backup">یہ فائل Hazel کا بیک اپ نہیں ہے</string>
-    <string name="backup_restored">بحال ہو گیا۔ قطار میں موجود ڈاؤن لوڈز آپ کے دوبارہ شروع کرنے تک رکے ہوئے ہیں۔</string>
+    <string name="backup_restored">بحال ہو گیا۔ منتظر ڈاؤن لوڈز آپ کے دوبارہ شروع کرنے تک رکے ہوئے ہیں۔</string>
     <string name="backup_category_settings">ترتیبات</string>
     <string name="backup_category_history">ڈاؤن لوڈز</string>
-    <string name="backup_category_queue">قطار میں</string>
+    <string name="backup_category_queue">ڈاؤن لوڈ سرگرمی</string>
     <string name="backup_category_failed">ناکام</string>
     <string name="backup_category_cookies">کوکیز اور ٹوکنز</string>
     <string name="backup_category_search">تلاش کی سرگزشت</string>

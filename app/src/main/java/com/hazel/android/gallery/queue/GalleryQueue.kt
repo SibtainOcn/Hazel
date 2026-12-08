@@ -43,6 +43,7 @@ import org.json.JSONArray
  * shared [DownloadTurn], so they never overlap a yt-dlp run. Each file saved goes to History,
  * a failure to the Failed tab with its log, and progress to the usual download notification.
  * The list is kept on disk, except in incognito, so a killed app picks it up again.
+ * Shown in Download Activity (Running, Waiting, Failed); persisted as "gallery_queue".
  */
 object GalleryQueue {
 

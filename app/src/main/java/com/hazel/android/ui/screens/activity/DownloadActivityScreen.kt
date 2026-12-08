@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
@@ -116,7 +116,7 @@ import kotlinx.coroutines.withContext
  * the accent fill. Tall text grows the chip, and a very long name shortens before the count does.
  */
 @Composable
-private fun QueueTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
+private fun ActivityTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val fill by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else accentTint(),
@@ -160,11 +160,13 @@ private fun QueueTabChip(label: String, count: Int, selected: Boolean, onClick: 
     }
 }
 
-private enum class QueueTab(val labelRes: Int) {
-    RUNNING(R.string.queue_tab_running),
-    QUEUED(R.string.queue_tab_queued),
-    FAILED(R.string.history_tab_failed),
-    SAVED(R.string.queue_tab_saved)
+// Names are matched by notification routes ("queue#running", "queue#failed" in
+// DownloadNotificationHelper); keep RUNNING and FAILED when renaming.
+private enum class ActivityTab(val labelRes: Int) {
+    RUNNING(R.string.activity_tab_running),
+    WAITING(R.string.activity_tab_waiting),
+    SAVED(R.string.activity_tab_saved),
+    FAILED(R.string.history_tab_failed)
 }
 
 /**
@@ -176,7 +178,7 @@ private enum class QueueTab(val labelRes: Int) {
  * holds, so a failure is visible without opening it.
  */
 @Composable
-fun QueueScreen(
+fun DownloadActivityScreen(
     downloadViewModel: DownloadViewModel,
     /** A tab to open on, by name, as a notification tap asks; [onTabOpened] once it has. */
     openTab: String? = null,
@@ -188,8 +190,8 @@ fun QueueScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.DisposableEffect(Unit) {
-        com.hazel.android.download.DownloadToasts.queueInFront = true
-        onDispose { com.hazel.android.download.DownloadToasts.queueInFront = false }
+        com.hazel.android.download.DownloadToasts.activityInFront = true
+        onDispose { com.hazel.android.download.DownloadToasts.activityInFront = false }
     }
 
     val state by downloadViewModel.state.collectAsState()
@@ -281,10 +283,10 @@ fun QueueScreen(
         downloadViewModel.retryAllFailed(context, due)
     }
 
-    val pagerState = rememberPagerState(pageCount = { QueueTab.entries.size })
+    val pagerState = rememberPagerState(pageCount = { ActivityTab.entries.size })
     LaunchedEffect(openTab) {
         openTab ?: return@LaunchedEffect
-        QueueTab.entries.firstOrNull { it.name.equals(openTab, ignoreCase = true) }
+        ActivityTab.entries.firstOrNull { it.name.equals(openTab, ignoreCase = true) }
             ?.let { pagerState.scrollToPage(it.ordinal) }
         onTabOpened()
     }
@@ -303,7 +305,7 @@ fun QueueScreen(
     // Failed tab or with Back, and drops failures that have gone from the list meanwhile.
     var picked by remember { mutableStateOf<Set<Long>?>(null) }
     LaunchedEffect(pagerState.currentPage) {
-        if (QueueTab.entries[pagerState.currentPage] != QueueTab.FAILED) picked = null
+        if (ActivityTab.entries[pagerState.currentPage] != ActivityTab.FAILED) picked = null
     }
     LaunchedEffect(failed) {
         picked = picked?.let { ids -> ids intersect failed.mapTo(mutableSetOf()) { it.id } }
@@ -313,7 +315,7 @@ fun QueueScreen(
     // Saved links picked, by link; null while not picking. Ends on leaving the Saved tab or with Back.
     var savedPicked by remember { mutableStateOf<Set<String>?>(null) }
     LaunchedEffect(pagerState.currentPage) {
-        if (QueueTab.entries[pagerState.currentPage] != QueueTab.SAVED) savedPicked = null
+        if (ActivityTab.entries[pagerState.currentPage] != ActivityTab.SAVED) savedPicked = null
     }
     LaunchedEffect(savedList) {
         savedPicked = savedPicked?.let { urls -> urls intersect savedList.mapTo(mutableSetOf()) { it.url } }
@@ -332,7 +334,7 @@ fun QueueScreen(
             else -> SavedDownloads.openMediaSheet(context, item.url)
         }
     }
-    val onSavedTab = QueueTab.entries[pagerState.currentPage] == QueueTab.SAVED
+    val onSavedTab = ActivityTab.entries[pagerState.currentPage] == ActivityTab.SAVED
     fun toggle(id: Long) {
         picked = picked?.let { if (id in it) it - id else it + id } ?: setOf(id)
     }
@@ -397,7 +399,7 @@ fun QueueScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                stringResource(R.string.queue_title),
+                stringResource(R.string.activity_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -512,7 +514,7 @@ fun QueueScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.history_queue_clear_all)) },
+                            text = { Text(stringResource(R.string.activity_clear_waiting)) },
                             icon = Icons.Filled.ClearAll,
                             tone = MenuTone.Neutral,
                             enabled = waiting.isNotEmpty(),
@@ -522,7 +524,7 @@ fun QueueScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.queue_failed_retry_all)) },
+                            text = { Text(stringResource(R.string.activity_failed_retry_all)) },
                             icon = Icons.Filled.Refresh,
                             tone = MenuTone.Accent,
                             enabled = failed.any { it.id !in retryingIds },
@@ -532,14 +534,14 @@ fun QueueScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.queue_failed_select)) },
+                            text = { Text(stringResource(R.string.activity_failed_select)) },
                             icon = Icons.Filled.Checklist,
                             tone = MenuTone.Info,
                             enabled = failed.isNotEmpty(),
                             onClick = {
                                 menuOpen = false
                                 picked = emptySet()
-                                scope.launch { pagerState.animateScrollToPage(QueueTab.FAILED.ordinal) }
+                                scope.launch { pagerState.animateScrollToPage(ActivityTab.FAILED.ordinal) }
                             }
                         )
                         DropdownMenuItem(
@@ -575,14 +577,14 @@ fun QueueScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            itemsIndexed(QueueTab.entries, key = { _, tab -> tab.name }) { index, tab ->
+            itemsIndexed(ActivityTab.entries, key = { _, tab -> tab.name }) { index, tab ->
                 val count = when (tab) {
-                    QueueTab.RUNNING -> running.size + galleryRunning.size
-                    QueueTab.QUEUED -> waiting.size + galleryWaiting.size
-                    QueueTab.FAILED -> failed.size
-                    QueueTab.SAVED -> savedList.size
+                    ActivityTab.RUNNING -> running.size + galleryRunning.size
+                    ActivityTab.WAITING -> waiting.size + galleryWaiting.size
+                    ActivityTab.FAILED -> failed.size
+                    ActivityTab.SAVED -> savedList.size
                 }
-                QueueTabChip(
+                ActivityTabChip(
                     label = stringResource(tab.labelRes),
                     count = count,
                     selected = pagerState.currentPage == index,
@@ -598,11 +600,11 @@ fun QueueScreen(
             beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize()
         ) { page ->
-            when (QueueTab.entries[page]) {
-                QueueTab.RUNNING -> QueueList(
+            when (ActivityTab.entries[page]) {
+                ActivityTab.RUNNING -> ActivityList(
                     isEmpty = running.isEmpty() && galleryRunning.isEmpty(),
                     emptyIcon = Icons.Filled.Download,
-                    emptyText = stringResource(R.string.queue_empty_running)
+                    emptyText = stringResource(R.string.activity_empty_running)
                 ) { shrink, columns ->
                     galleryCards(galleryRunning, shrink, context, wifiOnly)
                     gridItems(running, columns, CARD_SPACING, key = { "running_${it.info.url}" }) { item ->
@@ -656,15 +658,15 @@ fun QueueScreen(
                     }
                 }
 
-                QueueTab.QUEUED -> QueueList(
+                ActivityTab.WAITING -> ActivityList(
                     isEmpty = waiting.isEmpty() && galleryWaiting.isEmpty(),
                     emptyIcon = Icons.Filled.HourglassEmpty,
-                    emptyText = stringResource(R.string.queue_empty_queued)
+                    emptyText = stringResource(R.string.activity_empty_waiting)
                 ) { shrink, columns ->
                     galleryCards(galleryWaiting, shrink, context, wifiOnly)
                     gridItems(waiting, columns, CARD_SPACING, key = { "queued_${it.url}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
-                            QueuedCard(
+                            WaitingCard(
                                 item = item,
                                 wifiOnly = wifiOnly,
                                 onRemove = { downloadViewModel.removeQueued(context, item.url) },
@@ -674,7 +676,7 @@ fun QueueScreen(
                     }
                 }
 
-                QueueTab.FAILED -> QueueList(
+                ActivityTab.FAILED -> ActivityList(
                     isEmpty = failed.isEmpty(),
                     emptyIcon = Icons.Filled.ErrorOutline,
                     emptyText = stringResource(R.string.history_empty_failed)
@@ -695,10 +697,10 @@ fun QueueScreen(
                         }
                     }
                 }
-                QueueTab.SAVED -> QueueList(
+                ActivityTab.SAVED -> ActivityList(
                     isEmpty = savedList.isEmpty(),
                     emptyIcon = Icons.Filled.BookmarkBorder,
-                    emptyText = stringResource(R.string.queue_empty_saved)
+                    emptyText = stringResource(R.string.activity_empty_saved)
                 ) { shrink, columns ->
                     gridItems(savedList, columns, CARD_SPACING, key = { "saved_${it.url}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
@@ -744,7 +746,7 @@ fun QueueScreen(
     )
 
     detailsFor?.let { item ->
-        QueuedItemSheet(
+        WaitingItemSheet(
             item = item,
             downloadViewModel = downloadViewModel,
             onDismiss = { detailsFor = null }
@@ -809,7 +811,7 @@ fun QueueScreen(
     }
     if (confirmClearQueue) {
         ConfirmDialog(
-            title = stringResource(R.string.history_queue_clear_all),
+            title = stringResource(R.string.activity_clear_waiting),
             body = stringResource(R.string.history_clear_dialog_body),
             confirm = stringResource(R.string.history_clear_dialog_confirm),
             onConfirm = {
@@ -821,9 +823,9 @@ fun QueueScreen(
     }
     confirmRemovePicked?.let { ids ->
         ConfirmDialog(
-            title = pluralStringResource(R.plurals.queue_failed_remove_title, ids.size, ids.size),
-            body = stringResource(R.string.queue_failed_remove_body),
-            confirm = stringResource(R.string.queue_failed_remove),
+            title = pluralStringResource(R.plurals.activity_failed_remove_title, ids.size, ids.size),
+            body = stringResource(R.string.activity_failed_remove_body),
+            confirm = stringResource(R.string.activity_failed_remove),
             dismiss = stringResource(R.string.history_clear_dialog_cancel),
             onConfirm = {
                 confirmRemovePicked = null
@@ -961,7 +963,7 @@ internal fun failuresInHand(failed: List<FailedDownload>, inHand: Collection<Str
 }
 
 @Composable
-private fun QueueList(
+private fun ActivityList(
     isEmpty: Boolean,
     emptyIcon: ImageVector,
     emptyText: String,
