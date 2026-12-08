@@ -119,18 +119,17 @@ object DownloadNotificationHelper {
     }
 
     /**
-     * Opens the finished file in the player chosen for its kind (Hazel's player decides when
-     * tapped, so an app removed since still falls back), or the app when no location is known.
+     * Opens the finished file in the app chosen for its kind, a picture in Hazel's viewer unless
+     * another was picked (decided when tapped, so an app removed since still falls back), or
+     * the app when no location is known.
      */
     private fun openFileIntent(context: Context, fileUri: Uri?, mimeType: String): PendingIntent {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)
 
-        // Pictures go to the device's viewer, as All Downloads opens them; Hazel's player only plays.
-        val image = mimeType.startsWith("image/")
         val view = Intent(Intent.ACTION_VIEW).apply {
-            if (!image) setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
+            setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
             setDataAndType(fileUri, mimeType)
-            if (!image) putExtra(com.hazel.android.ui.player.PlayerActivity.EXTRA_DOWNLOAD, true)
+            putExtra(com.hazel.android.ui.player.PlayerActivity.EXTRA_DOWNLOAD, true)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

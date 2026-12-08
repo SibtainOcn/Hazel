@@ -298,6 +298,8 @@
     <string name="preferences_app_settings">ایپ کی ترتیبات</string>
     <string name="default_player_audio">آڈیو پلیئر</string>
     <string name="default_player_video">ویڈیو پلیئر</string>
+    <string name="default_player_image">تصویر ویور</string>
+    <string name="image_viewer_failed">یہ تصویر نہیں کھل سکی</string>
     <string name="default_player_builtin">Hazel (بلٹ ان)</string>
     <string name="preferences_notifications">اطلاعات</string>
     <string name="notifications_section_downloads">ڈاؤن لوڈز</string>

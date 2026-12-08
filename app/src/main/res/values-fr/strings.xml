@@ -303,6 +303,8 @@
     <string name="preferences_app_settings">Paramètres de l\'app</string>
     <string name="default_player_audio">Lecteur audio</string>
     <string name="default_player_video">Lecteur vidéo</string>
+    <string name="default_player_image">Visionneuse d\'images</string>
+    <string name="image_viewer_failed">Impossible d\'ouvrir cette image</string>
     <string name="default_player_builtin">Hazel (intégré)</string>
     <string name="preferences_notifications">Notifications</string>
     <string name="notifications_section_downloads">Téléchargements</string>

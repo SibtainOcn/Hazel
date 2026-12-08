@@ -14,6 +14,7 @@ import com.hazel.android.download.FetchMode
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.SearchSource
+import com.hazel.android.util.DefaultPlayers
 import com.hazel.android.util.NotificationSwitches
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -349,6 +350,7 @@ object SettingsRepository {
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
     private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
     private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
+    private val IMAGE_VIEWER_KEY = stringPreferencesKey("default_image_viewer")
     private val SEARCH_SUGGESTIONS_KEY = booleanPreferencesKey("search_suggestions")
 
     val SEARCH_RESULT_COUNTS = listOf(10, 25, 50)
@@ -540,12 +542,18 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[PLAY_BACKGROUND_KEY] = enabled }
     }
 
-    /** The app a downloaded file of this kind opens in: a package name, or empty for Hazel's own player. */
-    fun getDefaultPlayer(context: Context, video: Boolean): Flow<String> =
-        context.dataStore.data.map { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY].orEmpty() }
+    /** The app a downloaded file of this kind opens in: a package name, or empty for Hazel's own. */
+    fun getDefaultPlayer(context: Context, kind: DefaultPlayers.Kind): Flow<String> =
+        context.dataStore.data.map { prefs -> prefs[playerKey(kind)].orEmpty() }.distinctUntilChanged()
 
-    suspend fun setDefaultPlayer(context: Context, video: Boolean, packageName: String) {
-        context.dataStore.edit { prefs -> prefs[if (video) VIDEO_PLAYER_KEY else AUDIO_PLAYER_KEY] = packageName }
+    suspend fun setDefaultPlayer(context: Context, kind: DefaultPlayers.Kind, packageName: String) {
+        context.dataStore.edit { prefs -> prefs[playerKey(kind)] = packageName }
+    }
+
+    private fun playerKey(kind: DefaultPlayers.Kind) = when (kind) {
+        DefaultPlayers.Kind.AUDIO -> AUDIO_PLAYER_KEY
+        DefaultPlayers.Kind.VIDEO -> VIDEO_PLAYER_KEY
+        DefaultPlayers.Kind.IMAGE -> IMAGE_VIEWER_KEY
     }
 
     /** Download notification kinds the user turned off; each is on until turned off. */

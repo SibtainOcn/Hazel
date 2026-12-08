@@ -293,6 +293,8 @@
     <string name="preferences_app_settings">앱 설정</string>
     <string name="default_player_audio">오디오 플레이어</string>
     <string name="default_player_video">동영상 플레이어</string>
+    <string name="default_player_image">이미지 뷰어</string>
+    <string name="image_viewer_failed">이 이미지를 열 수 없습니다</string>
     <string name="default_player_builtin">Hazel (기본 내장)</string>
     <string name="preferences_notifications">알림</string>
     <string name="notifications_section_downloads">다운로드</string>

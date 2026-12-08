@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
@@ -34,15 +35,33 @@ import kotlinx.coroutines.withContext
 /**
  * Hazel in the system's "Open with" list for audio and video files: sound plays in the music
  * sheet over the app it came from, a video full screen. Closing the player closes this too.
+ * Hazel's own downloaded pictures open here as well, in [ImageViewer].
  */
 class PlayerActivity : ComponentActivity() {
 
     companion object {
-        /** Set by Hazel's download notification, so the player chosen for the file's kind is used. */
+        /** Set by Hazel's download notification, so the app chosen for the file's kind is used. */
         const val EXTRA_DOWNLOAD = "hazel.player.download"
+
+        /** Shows a downloaded picture in Hazel's viewer; the caller has already offered it to a chosen app. */
+        fun viewImage(context: android.content.Context, fileUri: String, mimeType: String) {
+            if (fileUri.isBlank()) {
+                Toast.makeText(context, R.string.media_open_unknown_location, Toast.LENGTH_SHORT).show()
+                return
+            }
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setClass(context, PlayerActivity::class.java)
+                .setDataAndType(Uri.parse(fileUri), mimeType)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }
+                .onFailure { Toast.makeText(context, R.string.image_viewer_failed, Toast.LENGTH_SHORT).show() }
+        }
     }
 
+    private class Picture(val uri: String, val mimeType: String, val title: String)
+
     private var media by mutableStateOf<OfflineMedia?>(null)
+    private var picture by mutableStateOf<Picture?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,15 +75,20 @@ class PlayerActivity : ComponentActivity() {
             val glass by remember(this) { SettingsRepository.isGlassEnabled(this) }.collectAsState(initial = null)
             val style by remember(this) { SettingsRepository.getGlassStyle(this) }.collectAsState(initial = null)
             val current = media
+            val image = picture
             // Drawn once the saved look is known, so it never shows in the wrong colours first.
-            if (accent == null || glass == null || style == null || current == null) return@setContent
+            if (accent == null || glass == null || style == null || (current == null && image == null)) return@setContent
             HazelTheme(
                 darkTheme = dark ?: true,
                 accentName = accent!!,
                 glass = glass!!,
                 glassStyle = GlassStyle.fromKey(style!!)
             ) {
-                key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
+                if (image != null) {
+                    key(image.uri) { ImageViewer(image.uri, image.mimeType, image.title, onClose = ::close) }
+                } else if (current != null) {
+                    key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
+                }
             }
         }
     }
@@ -80,7 +104,8 @@ class PlayerActivity : ComponentActivity() {
         val uri = intent?.data
         val type = intent?.type ?: uri?.let { runCatching { contentResolver.getType(it) }.getOrNull() }.orEmpty()
         val video = type.startsWith("video/")
-        if (uri == null || (!video && !type.startsWith("audio/"))) {
+        val image = type.startsWith("image/")
+        if (uri == null || (!video && !image && !type.startsWith("audio/"))) {
             Toast.makeText(this, R.string.media_open_no_app_here, Toast.LENGTH_SHORT).show()
             close()
             return false
@@ -98,11 +123,17 @@ class PlayerActivity : ComponentActivity() {
             // A finished download's notification: the player chosen for its kind takes it, and
             // Hazel plays it when none is chosen or that app is gone.
             if (fromDownload) {
-                val chosen = withContext(Dispatchers.IO) { SettingsRepository.getDefaultPlayer(this@PlayerActivity, video).first() }
+                val chosen = withContext(Dispatchers.IO) {
+                    SettingsRepository.getDefaultPlayer(this@PlayerActivity, DefaultPlayers.Kind.of(type)).first()
+                }
                 if (DefaultPlayers.handOff(this@PlayerActivity, file.uri, type, chosen)) {
                     close()
                     return@launch
                 }
+            }
+            if (image) {
+                showImage(file.uri, type, uri)
+                return@launch
             }
             // Hazel's own download keeps its record, so Show file and Properties are offered.
             val entry = withContext(Dispatchers.IO) {
@@ -112,9 +143,22 @@ class PlayerActivity : ComponentActivity() {
                         .maxByOrNull { it.completedAt }
                 }.getOrNull()
             }
+            picture = null
             if (entry != null) media = OfflineMedia.of(entry) else show(file, uri)
         }
         return true
+    }
+
+    private suspend fun showImage(fileUri: String, type: String, uri: Uri) {
+        // Light bar icons over the black viewer, whatever the system theme.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
+        media = null
+        picture = Picture(fileUri, type, "")
+        val name = withContext(Dispatchers.IO) { displayName(uri) }
+        if (picture?.uri == fileUri && name.isNotBlank()) picture = Picture(fileUri, type, name)
     }
 
     private fun show(file: OfflineMedia, uri: Uri) {
