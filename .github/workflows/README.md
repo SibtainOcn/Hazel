@@ -7,10 +7,12 @@ Contributors only need [CONTRIBUTING.md](../../CONTRIBUTING.md).
 ## Branches
 
 ```
-feat/xyz  --(PR, squash)-->  nightly-core  --(PR, merge commit)-->  main  --(tag vX.Y.Z)-->  release
+feat/xyz  --(PR, merge commit)-->  nightly-core  --(PR, merge commit)-->  main  --(tag vX.Y.Z)-->  release
 ```
 
 - `main` and `nightly-core` take changes through pull requests only.
+- Merge every pull request with a merge commit, never squash: squashing a stacked pull request
+  makes every branch after it conflict.
 - Required checks: **Unit tests** and **String resources**.
 - Merge `nightly-core` into `main` with a merge commit, never squash or rebase, so the two keep
   one history and a release can be reverted as one commit: `git revert -m 1 <merge-sha>`.
@@ -19,14 +21,14 @@ feat/xyz  --(PR, squash)-->  nightly-core  --(PR, merge commit)-->  main  --(tag
 
 | File | Runs on | Does |
 |---|---|---|
-| [ci.yml](ci.yml) | Pull requests into `main`, `nightly-core`, `feat/**`; pushes to `main`; manual | String checks, Kotlin unit tests, APK build |
+| [ci.yml](ci.yml) | Pull requests into `main`, `nightly-core`, `feat/**`; pushes to `main` and `nightly-core`; manual | String checks, Kotlin unit tests, APK build |
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
 | [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly-core`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 
-A push to `nightly-core` does not run CI by itself. Every change reaches it through a pull request,
-which is checked, and `nightly-core` is the head of the release pull request, so a push run would
-check the same commit twice.
+Pushes to `main` and `nightly-core` run CI too: those runs write the Gradle cache that pull
+requests read. They queue instead of cancelling each other, because a run cancelled mid-restore
+still saves a cache with missing jars.
 
 ### CI jobs
 
@@ -52,17 +54,13 @@ cannot post it, so it would block them.
 
 ## Cutting a release
 
-1. Bump `versionName` and `versionCode` in `app/build.gradle.kts`, and move the changelog's
-   Unreleased section under the new version.
-2. Write the five store changelogs by hand in `fastlane/metadata/android/en-US/changelogs/`,
-   one per APK version code (`versionCode` + 0 to 4), each under 500 characters.
-3. Merge into `main`, then tag that commit:
-   ```bash
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
-4. `release.yml` stops if the tag disagrees with `versionName`, a store changelog is missing,
-   or no keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) is refused.
+Follow [tools/release/README.md](../../tools/release/README.md): `release.ps1` bumps the version,
+renames the changelog's Unreleased section, commits, tags and pushes. The five store changelogs
+(`<versionCode>0` to `4`, e.g. `10217990.txt` to `10217994.txt`) are written by hand and committed
+first, and the release notes go in `docs/release-notes/v<version>.md`.
+
+`release.yml` stops if the tag disagrees with `versionName`, a store changelog is missing, or no
+keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) is refused.
 
 To undo a bad release, revert on `main` and ship a new version. Never move or reuse a tag that
 was published.

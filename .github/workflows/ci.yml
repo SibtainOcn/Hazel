@@ -1,10 +1,9 @@
 name: CI
 
-# Runs on every pull request and on every push to main. Nightly gathers changes for testing
-# before they reach main, and every change reaches it through a pull request, which is checked
-# here against the merged result and built as debug. A push to nightly-core is not checked again:
-# nightly-core is also the head of the release pull request into main, so it would run every job a
-# second time on the same commit.
+# Runs on every pull request and on every push to main and nightly-core. nightly-core gathers
+# changes for testing before they reach main, and every change reaches it through a pull request,
+# checked here against the merged result and built as debug. Push runs write the Gradle cache
+# that pull requests read.
 #
 # The two jobs are independent and start together, so the whole check finishes in about the
 # time the slower of the two takes. Tests never wait on a packaging step, and a compile
