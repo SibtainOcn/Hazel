@@ -105,7 +105,7 @@ $oldCode = [int]$Matches[1]
 $parts = $Version.Split('.') | ForEach-Object { [int]$_ }
 if ($parts[0] -gt 200 -or $parts[1] -gt 99 -or $parts[2] -gt 99) { Die "Version $Version is out of range (major up to 200, minor and patch up to 99)." }
 $newCode = (($parts[0] * 10000 + $parts[1] * 100 + $parts[2]) * 1000) + 990
-# Equal means the version was already bumped on nightly ahead of the release; lower is a mistake.
+# Equal means the version was already bumped on nightly-core ahead of the release; lower is a mistake.
 if ($newCode -lt $oldCode) { Die "Version code $newCode for $Version is below the current $oldCode. Pick a higher version." }
 
 if ($buildText -notmatch '(?m)^\s*versionName\s*=\s*"(.+?)"\s*$') {

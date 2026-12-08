@@ -1,6 +1,6 @@
 name: Nightly
 
-# A daily build of the nightly branch, published to one rolling GitHub release tagged
+# A daily build of the nightly-core branch, published to one rolling GitHub release tagged
 # "nightly". It replaces the previous nightly instead of adding a release per build, so the
 # releases list stays short: Hazel 1.1.17 and older read only the first page of releases to
 # find the stable one.
@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: nightly
+          ref: refs/heads/nightly-core
           fetch-depth: 0
 
       - name: Decide the build

@@ -7,25 +7,25 @@ Contributors only need [CONTRIBUTING.md](../../CONTRIBUTING.md).
 ## Branches
 
 ```
-feat/xyz  --(PR, squash)-->  nightly  --(PR, merge commit)-->  main  --(tag vX.Y.Z)-->  release
+feat/xyz  --(PR, squash)-->  nightly-core  --(PR, merge commit)-->  main  --(tag vX.Y.Z)-->  release
 ```
 
-- `main` and `nightly` take changes through pull requests only.
+- `main` and `nightly-core` take changes through pull requests only.
 - Required checks: **Unit tests** and **String resources**.
-- Merge `nightly` into `main` with a merge commit, never squash or rebase, so the two keep
+- Merge `nightly-core` into `main` with a merge commit, never squash or rebase, so the two keep
   one history and a release can be reverted as one commit: `git revert -m 1 <merge-sha>`.
 
 ## Workflows
 
 | File | Runs on | Does |
 |---|---|---|
-| [ci.yml](ci.yml) | Pull requests into `main`, `nightly`, `feat/**`; pushes to `main`; manual | String checks, Kotlin unit tests, APK build |
+| [ci.yml](ci.yml) | Pull requests into `main`, `nightly-core`, `feat/**`; pushes to `main`; manual | String checks, Kotlin unit tests, APK build |
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
-| [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
+| [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly-core`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 
-A push to `nightly` does not run CI by itself. Every change reaches it through a pull request,
-which is checked, and `nightly` is the head of the release pull request, so a push run would
+A push to `nightly-core` does not run CI by itself. Every change reaches it through a pull request,
+which is checked, and `nightly-core` is the head of the release pull request, so a push run would
 check the same commit twice.
 
 ### CI jobs
