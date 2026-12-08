@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Text
@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
  * link and not the defaults every other download starts from.
  */
 @Composable
-fun QueuedItemSheet(
+fun WaitingItemSheet(
     item: QueuedDownload,
     downloadViewModel: DownloadViewModel,
     onDismiss: () -> Unit
@@ -113,8 +113,8 @@ fun QueuedItemSheet(
     pending?.let { adjust ->
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text(stringResource(R.string.queue_adjust_restart_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.queue_adjust_restart_body)) },
+            title = { Text(stringResource(R.string.activity_adjust_restart_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.activity_adjust_restart_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     pending = null
@@ -122,7 +122,7 @@ fun QueuedItemSheet(
                         downloadViewModel.adjustQueued(item.url, adjust.plan, adjust.options, adjust.treeUri, confirmed = true)
                         onDismiss()
                     }
-                }) { Text(stringResource(R.string.queue_adjust_restart_confirm)) }
+                }) { Text(stringResource(R.string.activity_adjust_restart_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { pending = null }) {

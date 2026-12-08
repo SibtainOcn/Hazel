@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
 import android.content.Context
 import android.content.Intent
@@ -114,7 +114,7 @@ internal fun SavedSelectionBar(
             Icon(Icons.Filled.ContentCopy, stringResource(R.string.saved_copy_links))
         }
         IconButton(onClick = onRemove, enabled = picked.isNotEmpty()) {
-            Icon(Icons.Filled.Delete, stringResource(R.string.queue_failed_remove))
+            Icon(Icons.Filled.Delete, stringResource(R.string.activity_failed_remove))
         }
     }
 }

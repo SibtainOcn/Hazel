@@ -554,14 +554,14 @@
     <string name="history_tag_deleted">Удалено</string>
     <string name="history_toast_file_gone">Этот файл больше не найден на устройстве</string>
     <string name="history_tab_failed">С ошибкой</string>
-    <string name="nav_queue">Очередь</string>
-    <string name="queue_title">Очередь загрузок</string>
-    <string name="queue_tab_running">Выполняются</string>
-    <string name="queue_tab_queued">В очереди</string>
-    <string name="queue_empty_running">Ничего не загружается</string>
-    <string name="queue_empty_queued">Ничего не ожидает</string>
-    <string name="queue_tab_saved">Сохранённые</string>
-    <string name="queue_empty_saved">Пока ничего не сохранено</string>
+    <string name="nav_activity">Активность</string>
+    <string name="activity_title">Активность загрузок</string>
+    <string name="activity_tab_running">Выполняются</string>
+    <string name="activity_tab_waiting">Ожидают</string>
+    <string name="activity_empty_running">Ничего не загружается</string>
+    <string name="activity_empty_waiting">Ничего не ожидает</string>
+    <string name="activity_tab_saved">Сохранённые</string>
+    <string name="activity_empty_saved">Пока ничего не сохранено</string>
     <string name="toast_saved_pick">Hazel сохранил ваш выбор</string>
     <string name="toast_download_secured">Hazel принял вашу загрузку.</string>
     <string name="toast_download_standby">Hazel ждёт своей очереди.</string>
@@ -583,7 +583,7 @@
         <item quantity="many">%1$d файлов</item>
         <item quantity="other">%1$d файла</item>
     </plurals>
-    <string name="queue_header_eta">Осталось %1$s</string>
+    <string name="activity_header_eta">Осталось %1$s</string>
     <string name="history_sort_date">Дата добавления</string>
     <string name="history_sort_title">Название</string>
     <string name="history_sort_size">Размер файла</string>
@@ -605,23 +605,23 @@
     <string name="history_failed_copy_log">Копировать журнал</string>
     <string name="history_failed_log_copied">Журнал ошибок скопирован в буфер обмена</string>
     <string name="history_failed_retry">Повторить</string>
-    <string name="queue_failed_choose_again">Скачать иначе</string>
-    <string name="queue_failed_retry_all">Повторить все неудачные</string>
-    <string name="queue_failed_select">Выбрать неудачные</string>
-    <string name="queue_failed_remove">Убрать</string>
-    <string name="queue_failed_remove_body">Они исчезнут из списка вместе с журналами. Скачанные файлы не затрагиваются.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Скачать иначе</string>
+    <string name="activity_failed_retry_all">Повторить все неудачные</string>
+    <string name="activity_failed_select">Выбрать неудачные</string>
+    <string name="activity_failed_remove">Убрать</string>
+    <string name="activity_failed_remove_body">Они исчезнут из списка вместе с журналами. Скачанные файлы не затрагиваются.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">Убрать %d неудачную загрузку?</item>
         <item quantity="few">Убрать %d неудачные загрузки?</item>
         <item quantity="many">Убрать %d неудачных загрузок?</item>
         <item quantity="other">Убрать %d неудачной загрузки?</item>
     </plurals>
-    <string name="queue_failed_retrying">Повтор</string>
+    <string name="activity_failed_retrying">Повтор</string>
     <string name="failed_stopped_at">Остановлено на этапе: %1$s · загружено %2$d%%</string>
     <string name="failed_copy_url">Копировать URL</string>
     <string name="history_failed_dismiss">Закрыть</string>
     <string name="history_failed_clear_all">Очистить все ошибки</string>
-    <string name="history_queue_clear_all">Очистить очередь</string>
+    <string name="activity_clear_waiting">Очистить ожидающие</string>
     <string name="history_retrying_toast">Повторная попытка загрузки…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -782,9 +782,9 @@
     <string name="notification_run_finished_title">Загрузки завершены</string>
     <string name="notification_run_summary">Загружено: %1$d · Ошибки: %2$d · Отменено: %3$d</string>
     <string name="download_percent_downloaded">Загружено %1$d%%</string>
-    <string name="queue_adjust_restart_title">Начать заново?</string>
-    <string name="queue_adjust_restart_body">Это изменение запустит загрузку с самого начала. Уже загруженное будет удалено.</string>
-    <string name="queue_adjust_restart_confirm">Начать заново</string>
+    <string name="activity_adjust_restart_title">Начать заново?</string>
+    <string name="activity_adjust_restart_body">Это изменение запустит загрузку с самого начала. Уже загруженное будет удалено.</string>
+    <string name="activity_adjust_restart_confirm">Начать заново</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Файлы cookie не были получены</string>
@@ -1077,7 +1077,7 @@
     <string name="advanced_po_token_test_failed">Не сработало: %1$s</string>
     <string name="preferences_backup">Резервная копия</string>
     <string name="backup_title">Резервное копирование и восстановление</string>
-    <string name="backup_description">Сохраните настройки, историю, очередь, куки и поиски в файл и восстановите где угодно.</string>
+    <string name="backup_description">Сохраните настройки, историю, активность загрузок, куки и поиски в файл и восстановите где угодно.</string>
     <string name="backup_backup">Создать копию</string>
     <string name="backup_restore">Восстановить</string>
     <string name="backup_section_where">Автоматически</string>
@@ -1087,10 +1087,10 @@
     <string name="backup_saved">Сохранено: %1$s</string>
     <string name="backup_failed">Не удалось сохранить резервную копию</string>
     <string name="backup_not_a_backup">Этот файл не является резервной копией Hazel</string>
-    <string name="backup_restored">Восстановлено. Загрузки из очереди на паузе, пока вы их не возобновите.</string>
+    <string name="backup_restored">Восстановлено. Ожидающие загрузки на паузе, пока вы их не возобновите.</string>
     <string name="backup_category_settings">Настройки</string>
     <string name="backup_category_history">Загрузки</string>
-    <string name="backup_category_queue">В очереди</string>
+    <string name="backup_category_queue">Активность загрузок</string>
     <string name="backup_category_failed">С ошибкой</string>
     <string name="backup_category_cookies">Cookie и токены</string>
     <string name="backup_category_search">История поиска</string>

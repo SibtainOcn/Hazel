@@ -1,4 +1,4 @@
-package com.hazel.android.ui.screens.queue
+package com.hazel.android.ui.screens.activity
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -245,7 +245,7 @@ private fun SavedCardDialog(title: String, subtitle: String, thumbnail: String?,
             item(R.string.saved_copy_link, actions.onCopyLink),
             item(R.string.saved_share_link, actions.onShareLink),
             item(R.string.saved_open_link, actions.onOpenInBrowser),
-            item(R.string.queue_failed_remove, actions.onRemove)
+            item(R.string.activity_failed_remove, actions.onRemove)
         )
     )
 }
@@ -258,7 +258,7 @@ private val ErrorOnArtwork = Color(0xFFFF5A52)
 
 /** A link waiting its turn, with the choice it will download as. Tapping it shows its details. */
 @Composable
-fun QueuedCard(
+fun WaitingCard(
     item: QueuedDownload,
     onRemove: () -> Unit,
     onOpen: () -> Unit = {},
@@ -358,7 +358,7 @@ fun FailedCard(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
-                    onClickLabel = if (picking) null else stringResource(R.string.queue_failed_choose_again),
+                    onClickLabel = if (picking) null else stringResource(R.string.activity_failed_choose_again),
                     onLongClick = onLongPress,
                     onClick = onOpen
                 )
@@ -464,7 +464,7 @@ fun FailedCard(
                             ) {
                                 KindIcon(item.isVideo, image = gallery)
                                 if (retrying) CardTag(
-                                    text = stringResource(R.string.queue_failed_retrying),
+                                    text = stringResource(R.string.activity_failed_retrying),
                                     background = MaterialTheme.colorScheme.primary,
                                     foreground = MaterialTheme.colorScheme.onPrimary
                                 ) else CardTag(

@@ -507,7 +507,7 @@ class ShareOverlayActivity : ComponentActivity() {
                             }
                         }
                         failedEntry?.takeIf { showLog }?.let { item ->
-                            com.hazel.android.ui.screens.queue.FailureLogSheet(
+                            com.hazel.android.ui.screens.activity.FailureLogSheet(
                                 item = item,
                                 onCopy = {
                                     copyToClipboard(this@ShareOverlayActivity, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))

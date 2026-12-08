@@ -125,7 +125,7 @@
     <string name="download_pause_all">Alle pausieren</string>
     <string name="download_resume_all">Alle fortsetzen</string>
     <string name="download_cancel_all">Alle abbrechen</string>
-    <string name="download_cancel_dialog_body">Möchten Sie wirklich alle laufenden und in der Warteschlange befindlichen Downloads abbrechen?</string>
+    <string name="download_cancel_dialog_body">Möchten Sie wirklich alle laufenden und wartenden Downloads abbrechen?</string>
     <string name="download_cancel_single_dialog_body">Möchten Sie diesen Download wirklich abbrechen?</string>
     <string name="download_cancel_dialog_dismiss">Weiter herunterladen</string>
     <string name="download_clear_confirm_title">Ergebnisse löschen?</string>
@@ -530,14 +530,14 @@
     <string name="history_tag_deleted">Gelöscht</string>
     <string name="history_toast_file_gone">Diese Datei ist nicht mehr auf deinem Gerät</string>
     <string name="history_tab_failed">Fehlgeschlagen</string>
-    <string name="nav_queue">Warteschlange</string>
-    <string name="queue_title">Download-Warteschlange</string>
-    <string name="queue_tab_running">Läuft</string>
-    <string name="queue_tab_queued">Wartend</string>
-    <string name="queue_empty_running">Es wird nichts heruntergeladen</string>
-    <string name="queue_empty_queued">Nichts wartet</string>
-    <string name="queue_tab_saved">Gespeichert</string>
-    <string name="queue_empty_saved">Noch nichts gespeichert</string>
+    <string name="nav_activity">Aktivität</string>
+    <string name="activity_title">Download-Aktivität</string>
+    <string name="activity_tab_running">Läuft</string>
+    <string name="activity_tab_waiting">Wartend</string>
+    <string name="activity_empty_running">Es wird nichts heruntergeladen</string>
+    <string name="activity_empty_waiting">Nichts wartet</string>
+    <string name="activity_tab_saved">Gespeichert</string>
+    <string name="activity_empty_saved">Noch nichts gespeichert</string>
     <string name="toast_saved_pick">Hazel hat deine Auswahl gespeichert</string>
     <string name="toast_download_secured">Hazel hat deinen Download übernommen.</string>
     <string name="toast_download_standby">Hazel steht bereit.</string>
@@ -557,7 +557,7 @@
         <item quantity="one">%1$d Datei</item>
         <item quantity="other">%1$d Dateien</item>
     </plurals>
-    <string name="queue_header_eta">Noch %1$s</string>
+    <string name="activity_header_eta">Noch %1$s</string>
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>
     <string name="history_sort_size">Dateigröße</string>
@@ -579,21 +579,21 @@
     <string name="history_failed_copy_log">Protokoll kopieren</string>
     <string name="history_failed_log_copied">Fehlerprotokoll in Zwischenablage kopiert</string>
     <string name="history_failed_retry">Wiederholen</string>
-    <string name="queue_failed_choose_again">Anders herunterladen</string>
-    <string name="queue_failed_retry_all">Alle fehlgeschlagenen wiederholen</string>
-    <string name="queue_failed_select">Fehlgeschlagene auswählen</string>
-    <string name="queue_failed_remove">Entfernen</string>
-    <string name="queue_failed_remove_body">Sie verschwinden mit ihren Protokollen aus der Liste. Deine heruntergeladenen Dateien bleiben unberührt.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Anders herunterladen</string>
+    <string name="activity_failed_retry_all">Alle fehlgeschlagenen wiederholen</string>
+    <string name="activity_failed_select">Fehlgeschlagene auswählen</string>
+    <string name="activity_failed_remove">Entfernen</string>
+    <string name="activity_failed_remove_body">Sie verschwinden mit ihren Protokollen aus der Liste. Deine heruntergeladenen Dateien bleiben unberührt.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">%d fehlgeschlagenen Download entfernen?</item>
         <item quantity="other">%d fehlgeschlagene Downloads entfernen?</item>
     </plurals>
-    <string name="queue_failed_retrying">Neuer Versuch</string>
+    <string name="activity_failed_retrying">Neuer Versuch</string>
     <string name="failed_stopped_at">Abgebrochen bei: %1$s · %2$d%% heruntergeladen</string>
     <string name="failed_copy_url">URL kopieren</string>
     <string name="history_failed_dismiss">Verwerfen</string>
     <string name="history_failed_clear_all">Alle fehlgeschlagenen löschen</string>
-    <string name="history_queue_clear_all">Warteschlange leeren</string>
+    <string name="activity_clear_waiting">Wartende leeren</string>
     <string name="history_retrying_toast">Download wird wiederholt…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -750,9 +750,9 @@
     <string name="notification_run_finished_title">Downloads beendet</string>
     <string name="notification_run_summary">Heruntergeladen: %1$d · Fehlgeschlagen: %2$d · Abgebrochen: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% heruntergeladen</string>
-    <string name="queue_adjust_restart_title">Neu starten?</string>
-    <string name="queue_adjust_restart_body">Diese Änderung startet den Download von vorn. Was bisher geladen wurde, wird verworfen.</string>
-    <string name="queue_adjust_restart_confirm">Neu starten</string>
+    <string name="activity_adjust_restart_title">Neu starten?</string>
+    <string name="activity_adjust_restart_body">Diese Änderung startet den Download von vorn. Was bisher geladen wurde, wird verworfen.</string>
+    <string name="activity_adjust_restart_confirm">Neu starten</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Es wurden keine Cookies gesammelt</string>
@@ -1044,7 +1044,7 @@
     <string name="advanced_po_token_test_failed">Hat nicht geklappt: %1$s</string>
     <string name="preferences_backup">Sicherung</string>
     <string name="backup_title">Sichern und wiederherstellen</string>
-    <string name="backup_description">Einstellungen, Verlauf, Warteschlange, Cookies und Suchen sichern und überall wiederherstellen.</string>
+    <string name="backup_description">Einstellungen, Verlauf, Download-Aktivität, Cookies und Suchen sichern und überall wiederherstellen.</string>
     <string name="backup_backup">Sichern</string>
     <string name="backup_restore">Wiederherstellen</string>
     <string name="backup_section_where">Automatisch</string>
@@ -1054,10 +1054,10 @@
     <string name="backup_saved">%1$s gespeichert</string>
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_not_a_backup">Diese Datei ist keine Hazel-Sicherung</string>
-    <string name="backup_restored">Wiederhergestellt. Downloads aus der Warteschlange bleiben pausiert, bis du sie fortsetzt.</string>
+    <string name="backup_restored">Wiederhergestellt. Wartende Downloads bleiben pausiert, bis du sie fortsetzt.</string>
     <string name="backup_category_settings">Einstellungen</string>
     <string name="backup_category_history">Downloads</string>
-    <string name="backup_category_queue">In der Warteschlange</string>
+    <string name="backup_category_queue">Download-Aktivität</string>
     <string name="backup_category_failed">Fehlgeschlagen</string>
     <string name="backup_category_cookies">Cookies und Tokens</string>
     <string name="backup_category_search">Suchverlauf</string>

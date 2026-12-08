@@ -126,7 +126,7 @@
     <string name="download_pause_all">Pausar tudo</string>
     <string name="download_resume_all">Retomar tudo</string>
     <string name="download_cancel_all">Cancelar tudo</string>
-    <string name="download_cancel_dialog_body">Tem certeza de que deseja cancelar todos os downloads em andamento e na fila?</string>
+    <string name="download_cancel_dialog_body">Tem certeza de que deseja cancelar todos os downloads em andamento e aguardando?</string>
     <string name="download_cancel_single_dialog_body">Tem certeza de que deseja cancelar este download?</string>
     <string name="download_cancel_dialog_dismiss">Continuar baixando</string>
     <string name="download_clear_confirm_title">Limpar resultados?</string>
@@ -542,14 +542,14 @@
     <string name="history_tag_deleted">Excluído</string>
     <string name="history_toast_file_gone">Este arquivo não está mais no seu aparelho</string>
     <string name="history_tab_failed">Com falha</string>
-    <string name="nav_queue">Fila</string>
-    <string name="queue_title">Fila de downloads</string>
-    <string name="queue_tab_running">Em andamento</string>
-    <string name="queue_tab_queued">Na fila</string>
-    <string name="queue_empty_running">Nada sendo baixado</string>
-    <string name="queue_empty_queued">Nada aguardando</string>
-    <string name="queue_tab_saved">Salvos</string>
-    <string name="queue_empty_saved">Nada salvo ainda</string>
+    <string name="nav_activity">Atividade</string>
+    <string name="activity_title">Atividade de downloads</string>
+    <string name="activity_tab_running">Em andamento</string>
+    <string name="activity_tab_waiting">Aguardando</string>
+    <string name="activity_empty_running">Nada sendo baixado</string>
+    <string name="activity_empty_waiting">Nada aguardando</string>
+    <string name="activity_tab_saved">Salvos</string>
+    <string name="activity_empty_saved">Nada salvo ainda</string>
     <string name="toast_saved_pick">O Hazel salvou sua escolha</string>
     <string name="toast_download_secured">O Hazel garantiu seu download.</string>
     <string name="toast_download_standby">O Hazel está de prontidão.</string>
@@ -570,7 +570,7 @@
         <item quantity="many">%1$d arquivos</item>
         <item quantity="other">%1$d arquivos</item>
     </plurals>
-    <string name="queue_header_eta">Restam %1$s</string>
+    <string name="activity_header_eta">Restam %1$s</string>
     <string name="history_sort_date">Data de adição</string>
     <string name="history_sort_title">Título</string>
     <string name="history_sort_size">Tamanho do arquivo</string>
@@ -592,22 +592,22 @@
     <string name="history_failed_copy_log">Copiar registro</string>
     <string name="history_failed_log_copied">Registro de erros copiado para a área de transferência</string>
     <string name="history_failed_retry">Tentar novamente</string>
-    <string name="queue_failed_choose_again">Baixar de outro jeito</string>
-    <string name="queue_failed_retry_all">Tentar novamente todas as falhas</string>
-    <string name="queue_failed_select">Selecionar falhas</string>
-    <string name="queue_failed_remove">Remover</string>
-    <string name="queue_failed_remove_body">Eles saem da lista com seus registros. Seus arquivos baixados não são afetados.</string>
-    <plurals name="queue_failed_remove_title">
+    <string name="activity_failed_choose_again">Baixar de outro jeito</string>
+    <string name="activity_failed_retry_all">Tentar novamente todas as falhas</string>
+    <string name="activity_failed_select">Selecionar falhas</string>
+    <string name="activity_failed_remove">Remover</string>
+    <string name="activity_failed_remove_body">Eles saem da lista com seus registros. Seus arquivos baixados não são afetados.</string>
+    <plurals name="activity_failed_remove_title">
         <item quantity="one">Remover %d download com falha?</item>
         <item quantity="many">Remover %d de downloads com falha?</item>
         <item quantity="other">Remover %d downloads com falha?</item>
     </plurals>
-    <string name="queue_failed_retrying">Tentando de novo</string>
+    <string name="activity_failed_retrying">Tentando de novo</string>
     <string name="failed_stopped_at">Parou em: %1$s · %2$d%% baixado</string>
     <string name="failed_copy_url">Copiar URL</string>
     <string name="history_failed_dismiss">Dispensar</string>
     <string name="history_failed_clear_all">Limpar todos os que falharam</string>
-    <string name="history_queue_clear_all">Limpar fila</string>
+    <string name="activity_clear_waiting">Limpar aguardando</string>
     <string name="history_retrying_toast">Tentando baixar novamente…</string>
 
     <!-- DownloadPropertiesSheet -->
@@ -766,9 +766,9 @@
     <string name="notification_run_finished_title">Downloads concluídos</string>
     <string name="notification_run_summary">Baixados: %1$d · Com falha: %2$d · Cancelados: %3$d</string>
     <string name="download_percent_downloaded">%1$d%% baixado</string>
-    <string name="queue_adjust_restart_title">Começar de novo?</string>
-    <string name="queue_adjust_restart_body">Esta mudança recomeça o download do início. O que já foi baixado é descartado.</string>
-    <string name="queue_adjust_restart_confirm">Começar de novo</string>
+    <string name="activity_adjust_restart_title">Começar de novo?</string>
+    <string name="activity_adjust_restart_body">Esta mudança recomeça o download do início. O que já foi baixado é descartado.</string>
+    <string name="activity_adjust_restart_confirm">Começar de novo</string>
 
     <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">Nenhum cookie foi coletado</string>
@@ -1061,7 +1061,7 @@
     <string name="advanced_po_token_test_failed">Não funcionou: %1$s</string>
     <string name="preferences_backup">Backup</string>
     <string name="backup_title">Backup e restauração</string>
-    <string name="backup_description">Salve ajustes, histórico, fila, cookies e buscas num arquivo e restaure onde quiser.</string>
+    <string name="backup_description">Salve ajustes, histórico, atividade de downloads, cookies e buscas num arquivo e restaure onde quiser.</string>
     <string name="backup_backup">Fazer backup</string>
     <string name="backup_restore">Restaurar</string>
     <string name="backup_section_where">Automático</string>
@@ -1071,10 +1071,10 @@
     <string name="backup_saved">%1$s salvo</string>
     <string name="backup_failed">Não foi possível salvar o backup</string>
     <string name="backup_not_a_backup">Esse arquivo não é um backup do Hazel</string>
-    <string name="backup_restored">Restaurado. Os downloads da fila ficam pausados até você retomá-los.</string>
+    <string name="backup_restored">Restaurado. Os downloads aguardando ficam pausados até você retomá-los.</string>
     <string name="backup_category_settings">Configurações</string>
     <string name="backup_category_history">Downloads</string>
-    <string name="backup_category_queue">Na fila</string>
+    <string name="backup_category_queue">Atividade de downloads</string>
     <string name="backup_category_failed">Com falha</string>
     <string name="backup_category_cookies">Cookies e tokens</string>
     <string name="backup_category_search">Histórico de pesquisa</string>

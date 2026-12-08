@@ -97,7 +97,7 @@ import com.hazel.android.ui.screens.download.SearchScreen
 import com.hazel.android.ui.screens.download.UrlSearchBar
 import com.hazel.android.ui.screens.download.rememberClipStamp
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
-import com.hazel.android.ui.screens.queue.FailureLogSheet
+import com.hazel.android.ui.screens.activity.FailureLogSheet
 import com.hazel.android.util.copyToClipboard
 import com.hazel.android.util.siteRootOf
 import kotlinx.coroutines.CancellationException
