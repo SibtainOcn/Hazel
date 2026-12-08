@@ -1,5 +1,8 @@
 package com.hazel.android.ui.screens.download
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
 import com.hazel.android.data.SettingsRepository
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialShapes
@@ -468,7 +471,7 @@ fun FormatSheet(
                             .semantics { contentDescription = playLabel },
                         contentAlignment = Alignment.Center
                     ) {
-                        PlayTriangle(size = 18.dp, color = accent)
+                        PlayBadge(size = 26.dp, color = accent)
                     }
                     Spacer(modifier = Modifier.width(3.dp))
                 }
@@ -972,21 +975,28 @@ private fun qualitySummary(format: MediaFormat, language: String?, mergeAudio: M
  * recomposing the header. A closed section composes nothing below its header.
  */
 /**
- * A play triangle with softly rounded corners, [size] tall, centred in its box. Filled and
- * stroked in one colour so the corners round off without the triangle losing its point.
+ * A seven-sided cookie in [color] with a rounded play triangle cut out of it.
  */
 @Composable
-private fun PlayTriangle(size: Dp, color: Color) {
-    Canvas(Modifier.size(size)) {
-        val s = this.size.minDimension
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private fun PlayBadge(size: Dp, color: Color) {
+    val cookie = MaterialShapes.Cookie7Sided.toShape()
+    Canvas(
+        Modifier
+            .size(size)
+            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+            .clip(cookie)
+            .background(color)
+    ) {
+        val s = this.size.minDimension * 0.32f
         val triangle = Path().apply {
             moveTo(center.x - 0.32f * s, center.y - 0.5f * s)
             lineTo(center.x + 0.56f * s, center.y)
             lineTo(center.x - 0.32f * s, center.y + 0.5f * s)
             close()
         }
-        drawPath(triangle, color)
-        drawPath(triangle, color, style = Stroke(width = 0.16f * s, join = StrokeJoin.Round))
+        drawPath(triangle, Color.Black, blendMode = BlendMode.Clear)
+        drawPath(triangle, Color.Black, style = Stroke(width = 0.16f * s, join = StrokeJoin.Round), blendMode = BlendMode.Clear)
     }
 }
 
