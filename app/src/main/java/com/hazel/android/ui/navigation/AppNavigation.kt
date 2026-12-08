@@ -549,8 +549,7 @@ fun AppNavigation(
                     downloadViewModel = downloadViewModel,
                     openTab = queueTab,
                     onTabOpened = { queueTab = null },
-                    onOpenCookies = { navController.navigate("cookies") },
-                    onOpenTempFiles = { navController.navigate("storage_cleanup") }
+                    onOpenCookies = { navController.navigate("cookies") }
                 )
             }
             screen(Screen.Preferences.route) {

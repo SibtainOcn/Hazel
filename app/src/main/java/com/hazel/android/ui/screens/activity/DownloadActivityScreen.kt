@@ -184,8 +184,7 @@ fun DownloadActivityScreen(
     /** A tab to open on, by name, as a notification tap asks; [onTabOpened] once it has. */
     openTab: String? = null,
     onTabOpened: () -> Unit = {},
-    onOpenCookies: () -> Unit = {},
-    onOpenTempFiles: () -> Unit = {}
+    onOpenCookies: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -439,13 +438,6 @@ fun DownloadActivityScreen(
                         stringResource(R.string.storage_locations_wifi_only),
                         tint = if (wifiOnly) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
-                    Icon(
-                        painterResource(R.drawable.ic_temp_files),
-                        stringResource(R.string.cleanup_title),
                         modifier = Modifier.size(22.dp)
                     )
                 }
