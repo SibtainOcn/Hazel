@@ -98,12 +98,20 @@ object GalleryQueue {
     @Volatile private var restored = false
 
     /** Adds [request] to the end of the queue and starts the queue if it is idle. */
-    suspend fun add(context: Context, request: GalleryDownloadRequest) {
+    suspend fun add(context: Context, request: GalleryDownloadRequest, announce: Boolean = true) {
         val app = context.applicationContext
         restore(app)
+        if (announce) com.hazel.android.download.DownloadToasts.queued(app, com.hazel.android.download.DownloadToasts.anythingInHand())
         _jobs.update { list -> if (list.any { it.request.id == request.id }) list else list + Job(request) }
         persist(app)
+        // An incognito queue is never written down, so a saved link stays saved until its run starts.
+        if (!SettingsRepository.getIncognito(app).first()) forgetSaved(app, request)
         start(app)
+    }
+
+    private suspend fun forgetSaved(app: Context, request: GalleryDownloadRequest) {
+        runCatching { com.hazel.android.data.SavedRepository.forgetQueued(app, listOf(request.url)) }
+            .onFailure { android.util.Log.w("HazelGallery", "Could not update the saved list", it) }
     }
 
     /** Puts back what an earlier session left queued and runs it. Once per process. */
@@ -186,6 +194,7 @@ object GalleryQueue {
         val savedPath = SettingsRepository.getSaveDirs(app).first().of(SaveKind.GALLERY)
             .let { if (it.isCustom) it.label else SaveKind.GALLERY.display }
         setState(request.id, State.RUNNING)
+        forgetSaved(app, request)
         DownloadService.start(app, title)
         DownloadNotificationHelper.showProgress(app, -1, mediaTitle = title, canPause = false)
 

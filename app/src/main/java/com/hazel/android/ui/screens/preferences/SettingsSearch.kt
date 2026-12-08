@@ -107,7 +107,8 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
-        R.string.share_label_adaptive to R.string.guide_share_adaptive
+        R.string.share_label_adaptive to R.string.guide_share_adaptive,
+        R.string.save_to_hazel to R.string.guide_share_save
     )
     on(prefs, "software_update", R.string.preferences_software_update to null)
     on(prefs, "sponsor", R.string.preferences_support to null)

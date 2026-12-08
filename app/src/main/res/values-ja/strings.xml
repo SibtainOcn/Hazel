@@ -526,6 +526,23 @@
     <string name="queue_empty_queued">待機中の項目はありません</string>
     <string name="queue_tab_saved">保存済み</string>
     <string name="queue_empty_saved">保存したものはまだありません</string>
+    <string name="toast_saved_pick">Hazel が選択を保存しました</string>
+    <string name="toast_download_secured">Hazel がダウンロードを引き受けました。</string>
+    <string name="toast_download_standby">Hazel は待機中です。</string>
+    <string name="toast_saved_incognito">シークレット中は保存されません</string>
+    <string name="save_to_hazel">Hazel に保存</string>
+    <string name="guide_share_save">リンクを「保存済み」に置いて後でダウンロード</string>
+    <string name="saved_download_now">今すぐダウンロード</string>
+    <string name="saved_adjust">調整してダウンロード</string>
+    <string name="saved_copy_link">リンクをコピー</string>
+    <string name="saved_share_link">リンクを共有</string>
+    <string name="saved_copy_links">リンクをコピー</string>
+    <string name="saved_copy_all">すべてのリンクをコピー</string>
+    <string name="saved_remove_all_title">保存したリンクをすべて削除しますか？</string>
+    <string name="saved_remove_all_body">「保存済み」から外れます。端末上のものには触れません。</string>
+    <plurals name="saved_files">
+        <item quantity="other">%1$d 件のファイル</item>
+    </plurals>
     <string name="queue_header_eta">残り %1$s</string>
     <string name="history_sort_date">追加日</string>
     <string name="history_sort_title">タイトル</string>
@@ -541,7 +558,6 @@
     <string name="history_menu_remove_deleted">削除済みを除去</string>
     <string name="history_menu_remove_duplicates">重複を除去</string>
     <string name="no_results_add_cookies">Cookie を追加</string>
-    <string name="download_open_queue">ダウンロードキューを開く</string>
     <string name="fetch_invalid_url">無効なリンクです。http:// または https:// で始まる必要があります</string>
     <string name="history_empty_failed">失敗したダウンロードはありません</string>
     <string name="history_failed_error_log">エラーログ</string>
@@ -885,7 +901,6 @@
     <string name="storage_locations_speed_limit">速度制限</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">ダウンロードをキューに追加しました</string>
     <string name="share_overlay_invalid_link">共有されたコンテンツに有効なウェブリンクが見つかりません</string>
 
     <string name="format_sheet_fetching">取得中…</string>

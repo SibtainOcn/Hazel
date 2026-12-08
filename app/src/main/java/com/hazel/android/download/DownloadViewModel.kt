@@ -663,7 +663,13 @@ class DownloadViewModel : ViewModel() {
      * site asked for one.
      */
     /** [audioOnlyOverride] keeps a download taken again the kind it was, whatever Instant is set to. */
-    fun instantDownload(context: Context, sharedUrl: String, audioOnlyOverride: Boolean? = null) {
+    fun instantDownload(
+        context: Context,
+        sharedUrl: String,
+        audioOnlyOverride: Boolean? = null,
+        /** False for a saved link: Home and search history stay as they are. */
+        asShared: Boolean = true
+    ) {
         val app = context.applicationContext
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
         // choose from the list, and a Mix never ends.
@@ -684,7 +690,7 @@ class DownloadViewModel : ViewModel() {
             // Read before anything can fail, so a failure is filed under the kind it was.
             val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
             try {
-                if (!SettingsRepository.getIncognito(app).first()) {
+                if (asShared && !SettingsRepository.getIncognito(app).first()) {
                     withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
                 }
                 val options = SettingsRepository.getDownloadOptions(app).first()
@@ -728,7 +734,7 @@ class DownloadViewModel : ViewModel() {
                     // does: the last results, search words and message go, and the shared
                     // link stands in the bar. A read running on the home screen is left to
                     // finish; it is what the user is looking at.
-                    _state.update { s -> if (s.isFetching) s else s.copy(
+                    if (asShared) _state.update { s -> if (s.isFetching) s else s.copy(
                         url = url,
                         searchQuery = "",
                         error = null,
@@ -1107,6 +1113,20 @@ class DownloadViewModel : ViewModel() {
                     )
                 }
             }
+        }
+    }
+
+    /** What a saved link holds, read with the same settings and cache as any read, a few at a time. */
+    suspend fun readSaved(app: Context, url: String): List<MediaInfo> = instantReadSlots.withPermit {
+        withContext(Dispatchers.IO) {
+            expand(
+                url,
+                CookieRepository.accessFor(app, url),
+                SettingsRepository.getFetchMode(app).first(),
+                SettingsRepository.getForceIpv4(app).first(),
+                SettingsRepository.getListingSource(app).first(),
+                "${MediaProbe.PROBE_PROCESS_ID}_saved_${LinkKey.digest(url)}"
+            )
         }
     }
 
@@ -1496,9 +1516,17 @@ class DownloadViewModel : ViewModel() {
          * Where each kind is saved. When given, every link goes to the folder for its own
          * kind, so a set mixing audio and video sends each to its place.
          */
-        saveDirs: com.hazel.android.data.SaveDirs? = null
+        saveDirs: com.hazel.android.data.SaveDirs? = null,
+        /** False for a retry, which says so itself. */
+        announce: Boolean = true,
+        /** The playlist or channel the set was listed from, which leaves Saved with it. */
+        sourceUrl: String? = null
     ) {
         if (plans.isEmpty()) return
+        if (announce) {
+            val waits = synchronized(queue) { runOwner != null } || DownloadToasts.anythingInHand()
+            DownloadToasts.queued(context, waits)
+        }
 
         // Asking for a download is asking for the queue to move again.
         releaseHold()
@@ -1521,7 +1549,14 @@ class DownloadViewModel : ViewModel() {
 
         // Written down before anything starts, so a queue interrupted a second later is
         // still a queue that can be picked up.
-        downloadScope.launch { DownloadQueueRepository.add(HazelApp.instance, queued) }
+        downloadScope.launch {
+            DownloadQueueRepository.add(HazelApp.instance, queued)
+            runCatching {
+                com.hazel.android.data.SavedRepository.forgetQueued(
+                    HazelApp.instance, queued.flatMap { listOfNotNull(it.url, it.pageUrl) } + listOfNotNull(sourceUrl)
+                )
+            }.onFailure { Log.w("Hazel", "Could not update the saved list", it) }
+        }
 
         if (alreadyRunning) {
             // The run in flight picks these up on its own. Only the list the screen shows
@@ -2555,12 +2590,12 @@ class DownloadViewModel : ViewModel() {
             return
         }
         com.hazel.android.gallery.queue.GalleryDownloadRequest.fromPayload(failed.queuedPayload)?.let { request ->
-            viewModelScope.launch { com.hazel.android.gallery.queue.GalleryQueue.add(context, request.copy(id = com.hazel.android.gallery.queue.GalleryDownloadRequest.nextId(), retryOf = failed.url)) }
+            viewModelScope.launch { com.hazel.android.gallery.queue.GalleryQueue.add(context, request.copy(id = com.hazel.android.gallery.queue.GalleryDownloadRequest.nextId(), retryOf = failed.url), announce = false) }
             return
         }
         val queued = DownloadQueueRepository.decodeItem(failed.queuedPayload)
         if (queued != null) {
-            startBatch(context, listOf(queued.toPlan()), queued.options, queued.treeUri)
+            startBatch(context, listOf(queued.toPlan()), queued.options, queued.treeUri, announce = false)
         } else {
             instantDownload(context, failed.url)
         }
@@ -2581,7 +2616,7 @@ class DownloadViewModel : ViewModel() {
         val queued = failed.mapNotNull { DownloadQueueRepository.decodeItem(it.queuedPayload) }
             .distinctBy { it.url }
         queued.groupBy { it.options to it.treeUri }.forEach { (key, items) ->
-            startBatch(context, items.map { it.toPlan() }, key.first, key.second)
+            startBatch(context, items.map { it.toPlan() }, key.first, key.second, announce = false)
         }
         val withChoice = queued.mapTo(HashSet()) { it.url }
         failed.filter { it.queuedPayload == null || it.url !in withChoice }

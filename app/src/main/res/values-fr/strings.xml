@@ -550,6 +550,25 @@
     <string name="queue_empty_queued">Rien en attente</string>
     <string name="queue_tab_saved">Enregistrés</string>
     <string name="queue_empty_saved">Rien d\'enregistré pour l\'instant</string>
+    <string name="toast_saved_pick">Hazel a gardé votre choix</string>
+    <string name="toast_download_secured">Hazel a pris en charge votre téléchargement.</string>
+    <string name="toast_download_standby">Hazel est en attente.</string>
+    <string name="toast_saved_incognito">Rien n\'est gardé en mode navigation privée</string>
+    <string name="save_to_hazel">Garder dans Hazel</string>
+    <string name="guide_share_save">Garde le lien dans Gardés pour plus tard</string>
+    <string name="saved_download_now">Télécharger maintenant</string>
+    <string name="saved_adjust">Ajuster et télécharger</string>
+    <string name="saved_copy_link">Copier le lien</string>
+    <string name="saved_share_link">Partager le lien</string>
+    <string name="saved_copy_links">Copier les liens</string>
+    <string name="saved_copy_all">Copier tous les liens</string>
+    <string name="saved_remove_all_title">Retirer tous les liens gardés ?</string>
+    <string name="saved_remove_all_body">Ils quittent la liste Gardés. Rien n\'est touché sur l\'appareil.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d fichier</item>
+        <item quantity="many">%1$d fichiers</item>
+        <item quantity="other">%1$d fichiers</item>
+    </plurals>
     <string name="queue_header_eta">Reste %1$s</string>
     <string name="history_sort_date">Date d’ajout</string>
     <string name="history_sort_title">Titre</string>
@@ -565,7 +584,6 @@
     <string name="history_menu_remove_deleted">Retirer les supprimés</string>
     <string name="history_menu_remove_duplicates">Retirer les doublons</string>
     <string name="no_results_add_cookies">Ajouter des cookies</string>
-    <string name="download_open_queue">Ouvrir la file de téléchargement</string>
     <string name="fetch_invalid_url">Lien non valide : il doit commencer par http:// ou https://</string>
     <string name="history_empty_failed">Aucun téléchargement échoué</string>
     <string name="history_failed_error_log">Journal d\'erreurs</string>
@@ -917,7 +935,6 @@
     <string name="storage_locations_speed_limit">Limite de vitesse</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Téléchargement ajouté à la file d\'attente</string>
     <string name="share_overlay_invalid_link">Aucun lien web valide trouvé dans le contenu partagé</string>
 
     <string name="format_sheet_fetching">Récupération…</string>

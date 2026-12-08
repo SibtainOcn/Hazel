@@ -28,7 +28,7 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
     private fun components(context: Context) =
         listOf(launcherComponent(context)) + SHARE_TARGETS.map { shareComponent(context, it) }
 
-    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off, except Adaptive. */
+    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off, except Adaptive and Save to Hazel. */
     private fun isOn(context: Context, target: String) =
         isOn(context.packageManager.getComponentEnabledSetting(shareComponent(context, target)), this == CLASSIC && target in DEFAULT_SHOWN)
 
@@ -41,9 +41,10 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
         const val GALLERY = "GalleryShareActivity"
         const val INSTANT_GALLERY = "InstantGalleryShareActivity"
         const val ADAPTIVE = "AdaptiveShareActivity"
-        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY, ADAPTIVE)
+        const val SAVE = "SaveShareActivity"
+        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY, ADAPTIVE, SAVE)
 
-        /** What shows on a fresh install: every entry but Adaptive, which is turned on by hand. */
+        /** What shows on a fresh install: every entry but Adaptive and Save to Hazel, which are turned on by hand. */
         private val DEFAULT_SHOWN = setOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
 
         /** A component state read as on or off; the default is what the manifest says. */

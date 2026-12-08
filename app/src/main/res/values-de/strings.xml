@@ -538,6 +538,24 @@
     <string name="queue_empty_queued">Nichts wartet</string>
     <string name="queue_tab_saved">Gespeichert</string>
     <string name="queue_empty_saved">Noch nichts gespeichert</string>
+    <string name="toast_saved_pick">Hazel hat deine Auswahl gespeichert</string>
+    <string name="toast_download_secured">Hazel hat deinen Download übernommen.</string>
+    <string name="toast_download_standby">Hazel steht bereit.</string>
+    <string name="toast_saved_incognito">Im Inkognito-Modus wird nichts gespeichert</string>
+    <string name="save_to_hazel">In Hazel speichern</string>
+    <string name="guide_share_save">Legt den Link unter Gespeichert ab, für später</string>
+    <string name="saved_download_now">Jetzt herunterladen</string>
+    <string name="saved_adjust">Anpassen und herunterladen</string>
+    <string name="saved_copy_link">Link kopieren</string>
+    <string name="saved_share_link">Link teilen</string>
+    <string name="saved_copy_links">Links kopieren</string>
+    <string name="saved_copy_all">Alle Links kopieren</string>
+    <string name="saved_remove_all_title">Alle gespeicherten Links entfernen?</string>
+    <string name="saved_remove_all_body">Sie verlassen die Liste Gespeichert. Auf dem Gerät ändert sich nichts.</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
     <string name="queue_header_eta">Noch %1$s</string>
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>
@@ -553,7 +571,6 @@
     <string name="history_menu_remove_deleted">Gelöschte entfernen</string>
     <string name="history_menu_remove_duplicates">Duplikate entfernen</string>
     <string name="no_results_add_cookies">Cookies hinzufügen</string>
-    <string name="download_open_queue">Download-Warteschlange öffnen</string>
     <string name="fetch_invalid_url">Ungültiger Link: Er muss mit http:// oder https:// beginnen</string>
     <string name="history_empty_failed">Keine fehlgeschlagenen Downloads</string>
     <string name="history_failed_error_log">Fehlerprotokoll</string>
@@ -901,7 +918,6 @@
     <string name="storage_locations_speed_limit">Geschwindigkeitsgrenze</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">Download zur Warteschlange hinzugefügt</string>
     <string name="share_overlay_invalid_link">Kein gültiger Weblink im geteilten Inhalt gefunden</string>
 
     <string name="format_sheet_fetching">Wird abgerufen…</string>

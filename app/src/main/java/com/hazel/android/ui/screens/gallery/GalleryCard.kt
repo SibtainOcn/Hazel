@@ -40,7 +40,6 @@ import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.queue.GalleryQueue
-import com.hazel.android.ui.components.FillingDownloadIcon
 import com.hazel.android.ui.components.ArtworkPlaceholder
 import com.hazel.android.ui.screens.download.CornerTag
 import com.hazel.android.ui.theme.tonalFill
@@ -93,17 +92,6 @@ fun GalleryCard(
                         )
                     )
             )
-            // In hand: the artwork darkens and the download glyph fills, as on Home's video cards.
-            if (status is GalleryQueue.ItemStatus.Running || status == GalleryQueue.ItemStatus.Waiting) {
-                Box(modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.35f)))
-                val running = status as? GalleryQueue.ItemStatus.Running
-                FillingDownloadIcon(
-                    progress = running?.let { it.progress ?: 0.35f } ?: 0f,
-                    flowing = running != null,
-                    tint = if (running != null) Color.White else Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier.align(Alignment.Center).size(40.dp)
-                )
-            }
             Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -136,20 +124,12 @@ fun GalleryCard(
             ) {
                 CornerTag(text = if (total > 1) "${item.extension.uppercase()} · ${item.index} / $total" else item.extension.uppercase())
                 section?.let { CornerTag(text = it) }
-                when (status) {
-                    GalleryQueue.ItemStatus.Saved -> CornerTag(
-                        text = stringResource(R.string.download_saved),
-                        background = MaterialTheme.colorScheme.primary,
-                        foreground = MaterialTheme.colorScheme.onPrimary
-                    )
-                    GalleryQueue.ItemStatus.Failed -> CornerTag(
-                        text = stringResource(R.string.download_failed),
-                        background = MaterialTheme.colorScheme.error,
-                        foreground = MaterialTheme.colorScheme.onError
-                    )
-                    GalleryQueue.ItemStatus.Waiting -> CornerTag(text = stringResource(R.string.download_queued))
-                    else -> Unit
-                }
+                // A download in hand is followed in the queue; the card says only that it was saved.
+                if (status == GalleryQueue.ItemStatus.Saved) CornerTag(
+                    text = stringResource(R.string.download_saved),
+                    background = MaterialTheme.colorScheme.primary,
+                    foreground = MaterialTheme.colorScheme.onPrimary
+                )
             }
             val action = stringResource(if (item.isVideo) R.string.player_play else R.string.gallery_view)
             Box(

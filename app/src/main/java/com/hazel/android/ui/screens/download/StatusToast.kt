@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -57,8 +56,32 @@ fun StatusToastHost(state: StatusToastState, modifier: Modifier = Modifier) {
     ) {
         FeedbackToast(
             shown.text,
-            icon = if (shown.ok) Icons.Filled.CheckCircle else Icons.Filled.ErrorOutline,
+            icon = if (shown.ok) androidx.compose.ui.res.painterResource(com.hazel.android.R.drawable.ic_hazel_bolt)
+            else androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.ErrorOutline),
             iconTint = if (shown.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
         )
     }
+}
+
+/** The app's own pill for [com.hazel.android.download.DownloadToasts], in use while the app is in front. */
+@Composable
+fun AppToastHost(modifier: Modifier = Modifier) {
+    val state = rememberStatusToastState()
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner, state) {
+        val show: (String) -> Unit = { state.show(it) }
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> com.hazel.android.download.DownloadToasts.attach(show)
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> com.hazel.android.download.DownloadToasts.detach(show)
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            com.hazel.android.download.DownloadToasts.detach(show)
+        }
+    }
+    StatusToastHost(state, modifier)
 }

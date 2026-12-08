@@ -40,6 +40,17 @@ object UrlExtractor {
         return trimmed.takeIf { it.isNotBlank() }
     }
 
+    /** Every web address in [text], in order and once each; the one [extract] finds when none is spelled out. */
+    fun extractAll(text: String?): List<String> {
+        if (text.isNullOrBlank()) return emptyList()
+        val found = HTTP_URL_REGEX.findAll(text)
+            .map { it.value.trimEnd('.', ',', ';', ':', ')', ']', '}', '>', '"', '\'') }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .toList()
+        return found.ifEmpty { listOfNotNull(extract(text)?.takeIf { it.startsWith("http") }) }
+    }
+
     /**
      * Extracts the 11-character YouTube video ID from any watch, short, embed, or youtu.be link.
      */

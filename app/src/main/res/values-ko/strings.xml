@@ -525,6 +525,23 @@
     <string name="queue_empty_queued">대기 중인 항목이 없어요</string>
     <string name="queue_tab_saved">저장됨</string>
     <string name="queue_empty_saved">아직 저장한 항목이 없어요</string>
+    <string name="toast_saved_pick">Hazel이 선택을 저장했어요</string>
+    <string name="toast_download_secured">Hazel이 다운로드를 맡았어요.</string>
+    <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
+    <string name="toast_saved_incognito">시크릿 모드에서는 저장되지 않아요</string>
+    <string name="save_to_hazel">Hazel에 저장</string>
+    <string name="guide_share_save">링크를 저장됨에 두고 나중에 다운로드해요</string>
+    <string name="saved_download_now">지금 다운로드</string>
+    <string name="saved_adjust">조정 후 다운로드</string>
+    <string name="saved_copy_link">링크 복사</string>
+    <string name="saved_share_link">링크 공유</string>
+    <string name="saved_copy_links">링크 복사</string>
+    <string name="saved_copy_all">모든 링크 복사</string>
+    <string name="saved_remove_all_title">저장한 링크를 모두 지울까요?</string>
+    <string name="saved_remove_all_body">저장됨 목록에서 빠져요. 기기의 파일은 그대로예요.</string>
+    <plurals name="saved_files">
+        <item quantity="other">파일 %1$d개</item>
+    </plurals>
     <string name="queue_header_eta">남은 시간 %1$s</string>
     <string name="history_sort_date">추가된 날짜</string>
     <string name="history_sort_title">제목</string>
@@ -540,7 +557,6 @@
     <string name="history_menu_remove_deleted">삭제된 항목 제거</string>
     <string name="history_menu_remove_duplicates">중복 항목 제거</string>
     <string name="no_results_add_cookies">쿠키 추가</string>
-    <string name="download_open_queue">다운로드 대기열 열기</string>
     <string name="fetch_invalid_url">잘못된 링크: http:// 또는 https:// 형식으로 시작해야 해요</string>
     <string name="history_empty_failed">실패한 다운로드가 없어요</string>
     <string name="history_failed_error_log">오류 로그</string>
@@ -907,7 +923,6 @@
     <string name="storage_locations_speed_limit">속도 제한</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">대기열에 다운로드가 추가되었어요</string>
     <string name="share_overlay_invalid_link">공유된 내용에서 유효한 웹 링크를 찾을 수 없어요</string>
 
     <string name="format_sheet_fetching">가져오는 중…</string>

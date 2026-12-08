@@ -75,6 +75,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hazel.android.data.SavedItem
+import com.hazel.android.data.SavedRepository
+import com.hazel.android.download.SavedDownloads
+import com.hazel.android.download.SavedReader
+import androidx.compose.material.icons.filled.ContentCopy
 import com.hazel.android.R
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.data.FailedDownload
@@ -190,6 +195,11 @@ fun QueueScreen(
         .collectAsState(initial = emptyList())
     val failedList by remember(context) { FailedDownloadRepository.getFailed(context) }
         .collectAsState(initial = emptyList())
+    val savedList by remember(context) { SavedRepository.items(context) }
+        .collectAsState(initial = emptyList())
+    LaunchedEffect(savedList) {
+        if (savedList.any { !it.read }) SavedReader.kick(context)
+    }
 
     // The state changes many times a second while bytes arrive, but the lists only when a link
     // moves along, so each is built again only when what it is made of changes. A queue of
@@ -295,6 +305,30 @@ fun QueueScreen(
         picked = picked?.let { ids -> ids intersect failed.mapTo(mutableSetOf()) { it.id } }
     }
     BackHandler(enabled = picked != null) { picked = null }
+
+    // Saved links picked, by link; null while not picking. Ends on leaving the Saved tab or with Back.
+    var savedPicked by remember { mutableStateOf<Set<String>?>(null) }
+    LaunchedEffect(pagerState.currentPage) {
+        if (QueueTab.entries[pagerState.currentPage] != QueueTab.SAVED) savedPicked = null
+    }
+    LaunchedEffect(savedList) {
+        savedPicked = savedPicked?.let { urls -> urls intersect savedList.mapTo(mutableSetOf()) { it.url } }
+    }
+    BackHandler(enabled = savedPicked != null) { savedPicked = null }
+    fun toggleSaved(url: String) {
+        savedPicked = savedPicked?.let { if (url in it) it - url else it + url } ?: setOf(url)
+    }
+    var savedSheet by remember { mutableStateOf<Pair<SavedItem, QueuedDownload>?>(null) }
+    var confirmRemoveSaved by remember { mutableStateOf(false) }
+    fun openSaved(item: SavedItem) {
+        val choice = item.singleMediaChoice()
+        when {
+            choice != null -> savedSheet = item to choice
+            item.gallery -> SavedDownloads.openGallery(context, item)
+            else -> SavedDownloads.openMediaSheet(context, item.url)
+        }
+    }
+    val onSavedTab = QueueTab.entries[pagerState.currentPage] == QueueTab.SAVED
     fun toggle(id: Long) {
         picked = picked?.let { if (id in it) it - id else it + id } ?: setOf(id)
     }
@@ -307,7 +341,25 @@ fun QueueScreen(
     Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         val picking = picked
-        if (picking != null) Row(
+        val savedPicking = savedPicked
+        if (savedPicking != null) SavedSelectionBar(
+            picked = savedPicking,
+            all = savedList,
+            onClose = { savedPicked = null },
+            onPickAll = {
+                val all = savedList.mapTo(mutableSetOf()) { it.url }
+                savedPicked = if (savedPicking.size == all.size) emptySet() else all
+            },
+            onDownload = {
+                SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())
+                savedPicked = null
+            },
+            onCopy = { copySavedLinks(context, savedList.filter { it.url in savedPicking }.map { it.url }) },
+            onRemove = {
+                removeSaved(context, savedPicking)
+                savedPicked = null
+            }
+        ) else if (picking != null) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
@@ -375,6 +427,48 @@ fun QueueScreen(
                         )
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        if (onSavedTab) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.download_download_all)) },
+                                icon = Icons.Filled.Download,
+                                tone = MenuTone.Accent,
+                                enabled = savedList.isNotEmpty(),
+                                onClick = {
+                                    menuOpen = false
+                                    SavedDownloads.download(context, savedList.reversed())
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.history_menu_select)) },
+                                icon = Icons.Filled.Checklist,
+                                tone = MenuTone.Info,
+                                enabled = savedList.isNotEmpty(),
+                                onClick = {
+                                    menuOpen = false
+                                    savedPicked = emptySet()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.saved_copy_all)) },
+                                icon = Icons.Filled.ContentCopy,
+                                tone = MenuTone.Neutral,
+                                enabled = savedList.isNotEmpty(),
+                                onClick = {
+                                    menuOpen = false
+                                    copySavedLinks(context, savedList.map { it.url })
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.history_menu_remove_all)) },
+                                icon = Icons.Filled.DeleteSweep,
+                                tone = MenuTone.Danger,
+                                enabled = savedList.isNotEmpty(),
+                                onClick = {
+                                    menuOpen = false
+                                    confirmRemoveSaved = true
+                                }
+                            )
+                        } else {
                         val isMulti = running.size + waiting.size > 1
                         if (state.isDownloading) {
                             DropdownMenuItem(
@@ -454,6 +548,7 @@ fun QueueScreen(
                                 confirmClearFailed = true
                             }
                         )
+                        }
                     }
                 }
             }
@@ -481,7 +576,7 @@ fun QueueScreen(
                     QueueTab.RUNNING -> running.size + galleryRunning.size
                     QueueTab.QUEUED -> waiting.size + galleryWaiting.size
                     QueueTab.FAILED -> failed.size
-                    QueueTab.SAVED -> 0
+                    QueueTab.SAVED -> savedList.size
                 }
                 QueueTabChip(
                     label = stringResource(tab.labelRes),
@@ -597,10 +692,24 @@ fun QueueScreen(
                     }
                 }
                 QueueTab.SAVED -> QueueList(
-                    isEmpty = true,
+                    isEmpty = savedList.isEmpty(),
                     emptyIcon = Icons.Filled.BookmarkBorder,
                     emptyText = stringResource(R.string.queue_empty_saved)
-                ) { _, _ -> }
+                ) { shrink, columns ->
+                    gridItems(savedList, columns, CARD_SPACING, key = { "saved_${it.url}" }) { item ->
+                        Box(modifier = Modifier.scrollShrink(shrink)) {
+                            SavedCard(
+                                item = item,
+                                selected = savedPicked?.let { item.url in it },
+                                actions = savedCardActions(
+                                    context, item, picking = savedPicked != null,
+                                    onOpen = { openSaved(item) },
+                                    onPick = { toggleSaved(item.url) }
+                                )
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -611,6 +720,24 @@ fun QueueScreen(
             .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
     )
     }
+
+    savedSheet?.let { (item, choice) ->
+        SavedItemSheet(
+            item = item,
+            queued = choice,
+            downloadViewModel = downloadViewModel,
+            onDismiss = { savedSheet = null }
+        )
+    }
+    if (confirmRemoveSaved) SavedRemoveAllDialog(
+        onConfirm = {
+            scope.launch {
+                runCatching { SavedRepository.clear(context) }
+                    .onFailure { android.util.Log.w("HazelSaved", "Could not clear saved links", it) }
+            }
+        },
+        onDismiss = { confirmRemoveSaved = false }
+    )
 
     detailsFor?.let { item ->
         QueuedItemSheet(

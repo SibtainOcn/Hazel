@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.R
+import com.hazel.android.data.toQueued
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.BatchAudioFormats
@@ -152,7 +153,20 @@ internal fun GalleryVideoSheet(
                 )
                 if (onApply != null) onApply(pick) else onQueued(links.download(listOf(pick), saveDirs, onMissed))
             },
-            onDismiss = onDismiss
+            onDismiss = onDismiss,
+            onSave = { format, audioLanguage, title, author, oneOff ->
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.mediaItem(
+                            DownloadPlan(shown(item), format, title, author, audioLanguage),
+                            options.with(oneOff),
+                            saveDirs.of(format.hasVideo).uri
+                        )
+                    )
+                )
+                onDismiss()
+            }
         )
         return
     }
@@ -180,6 +194,19 @@ internal fun GalleryVideoSheet(
             reads.values.filter { it !in picked }.forEach { it.cancel() }
             onQueued(links.download(picks, saveDirs, onMissed))
         },
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onSave = { plans ->
+            val page = post.items.firstNotNullOfOrNull { it.postUrl } ?: post.source
+            com.hazel.android.download.SavedDownloads.save(context) {
+                listOf(
+                    com.hazel.android.download.SavedDownloads.postItem(
+                        page,
+                        requests = emptyList(),
+                        videos = plans.map { it.toQueued(options, saveDirs.of(it.format.hasVideo).uri) }
+                    )
+                )
+            }
+            onDismiss()
+        }
     )
 }
