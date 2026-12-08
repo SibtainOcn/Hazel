@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
 - All Downloads scrolls up to a new download when it lands at the top of the list.
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
+- Reopened saved pins no longer show or tag "directlink" as their site or author.
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 

@@ -62,6 +62,11 @@ data class GalleryListing(
         private val CAPTION_KEYS = listOf("description", "content", "caption", "title")
         private val POST_KEYS = listOf("post_url", "post_id", "tweet_id", "post_shortcode", "shortcode")
 
+        /** gallery-dl's category for a bare file link; it names no site, so it is never shown. */
+        private const val DIRECT_LINK = "directlink"
+
+        internal fun siteOf(category: String): String = if (category == DIRECT_LINK) "" else category
+
         /** Reads the output of `gallery-dl -j`. */
         fun parse(output: String): GalleryListing {
             val messages = runCatching { JSONArray(output.trim()) }.getOrElse {
@@ -89,7 +94,7 @@ data class GalleryListing(
                 extension = extension,
                 title = titleOf(info),
                 author = authorOf(info),
-                site = info.optString("category"),
+                site = siteOf(info.optString("category")),
                 width = info.optInt("width"),
                 height = info.optInt("height"),
                 thumbnail = thumbnailOf(url, extension, info),
