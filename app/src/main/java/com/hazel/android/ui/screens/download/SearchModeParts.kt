@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.download
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,15 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -34,9 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
@@ -54,40 +48,29 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.hazel.android.ui.components.pressScale
 
 /**
- * Which engine the search screen talks to, as one connected pair (the picked one keeps its
- * tight inner corner, as the Queue tabs do): Media (yt-dlp, video and
- * audio, results on Home) or Gallery (gallery-dl, posts and profiles, results on the Gallery tab).
+ * Which engine the search screen talks to, as the download sheet's Audio / Video tabs:
+ * Media (yt-dlp, video and audio, results on Home) or Gallery (gallery-dl, posts and
+ * profiles, results on the Gallery tab).
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MediaGallerySwitch(gallery: Boolean, onGallery: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+        // The words, not their touch targets, line up just inside the field above.
+        modifier = modifier.fillMaxWidth().offset(x = 4.dp - SHEET_TAB_PADDING).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // The unpicked side takes the same tint as the Queue tabs; M3's own is opaque on glass.
-        val colors = ToggleButtonDefaults.colors(
-            containerColor = com.hazel.android.ui.theme.accentTint(),
-            contentColor = com.hazel.android.ui.theme.accentInk()
+        SheetTab(
+            label = stringResource(R.string.search_mode_media),
+            selected = !gallery,
+            enabled = true,
+            onClick = { if (gallery) onGallery(false) }
         )
-        ToggleButton(
-            checked = !gallery,
-            onCheckedChange = { if (gallery) onGallery(false) },
-            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes().let { ToggleButtonShapes(it.shape, it.pressedShape, it.shape) },
-            colors = colors,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { role = Role.RadioButton }
-        ) {
-            Text(stringResource(R.string.search_mode_media), fontWeight = FontWeight.Bold, maxLines = 1)
-        }
-        ToggleButton(
-            checked = gallery,
-            onCheckedChange = { if (!gallery) onGallery(true) },
-            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes().let { ToggleButtonShapes(it.shape, it.pressedShape, it.shape) },
-            colors = colors,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { role = Role.RadioButton }
-        ) {
-            Text(stringResource(R.string.nav_gallery), fontWeight = FontWeight.Bold, maxLines = 1)
-        }
+        SheetTab(
+            label = stringResource(R.string.nav_gallery),
+            selected = gallery,
+            enabled = true,
+            onClick = { if (!gallery) onGallery(true) }
+        )
     }
 }
 
