@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.CollapsingHeaderState
+import com.hazel.android.ui.components.collapsingHeader
 import android.app.Application
 import kotlinx.coroutines.Dispatchers
 import com.hazel.android.data.SearchHistoryKind
@@ -406,6 +408,8 @@ fun GalleryScreen(
     onVideoLinks: (List<String>) -> Unit,
     onOpenImageSettings: () -> Unit = {},
     onVideoSearch: (String, SearchSource) -> Unit,
+    /** The app bar's collapsing block, which this screen's search bar joins. */
+    header: CollapsingHeaderState? = null,
     viewModel: GalleryViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -502,7 +506,20 @@ fun GalleryScreen(
     val links = viewModel.linkCount
     val reading by GalleryReading.progress.collectAsState()
     Box(modifier = Modifier.fillMaxSize()) {
+        val galleryList = androidx.compose.foundation.lazy.rememberLazyListState()
+        if (header != null) {
+            val hasPosts = viewModel.posts.isNotEmpty()
+            androidx.compose.runtime.SideEffect {
+                header.canCollapse = { hasPosts && (galleryList.canScrollForward || galleryList.canScrollBackward) }
+            }
+            LaunchedEffect(hasPosts) { if (!hasPosts) header.show() }
+            LaunchedEffect(header, galleryList) {
+                androidx.compose.runtime.snapshotFlow { galleryList.canScrollForward || galleryList.canScrollBackward }
+                    .collect { if (!it) header.show() }
+            }
+        }
         Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = if (header != null) Modifier.collapsingHeader(header, 1) else Modifier) {
             Spacer(modifier = Modifier.height(8.dp))
             UrlSearchBar(
                 url = if (links > 1) pluralStringResource(R.plurals.batch_links, links, links) else viewModel.query,
@@ -513,6 +530,7 @@ fun GalleryScreen(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
             Spacer(modifier = Modifier.height(12.dp))
+            }
 
             val shrink = rememberScrollShrink()
             when {
@@ -543,6 +561,7 @@ fun GalleryScreen(
                 else -> BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val columns = gridColumns(maxWidth - 40.dp)
                 LazyColumn(
+                    state = galleryList,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(SkeletonSpacing)

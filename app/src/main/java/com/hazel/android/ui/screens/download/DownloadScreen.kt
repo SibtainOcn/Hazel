@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.CollapsingHeaderState
+import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.player.miniWidth
 import com.hazel.android.ui.components.player.PlayerPlace
 import com.hazel.android.ui.components.player.PlayerSession
@@ -154,6 +156,8 @@ fun DownloadScreen(
     pendingFailure: com.hazel.android.download.FailureNotice? = null,
     onPendingFailureConsumed: () -> Unit = {},
     onSharesConsumed: () -> Unit = {},
+    /** The app bar's collapsing block, which this screen's search bar joins. */
+    header: CollapsingHeaderState? = null,
     downloadViewModel: DownloadViewModel = viewModel(),
     /** Opens the queue screen, where a download in hand is paused, resumed or cancelled. */
     onOpenQueue: () -> Unit = {},
@@ -191,6 +195,16 @@ fun DownloadScreen(
     // rather than animated into place: a card sliding around under a moving progress bar
     // is harder to read than one that is simply where it belongs.
     val listState = rememberLazyListState()
+    if (header != null) {
+        androidx.compose.runtime.SideEffect {
+            header.canCollapse = { state.results.isNotEmpty() && (listState.canScrollForward || listState.canScrollBackward) }
+        }
+        LaunchedEffect(state.results.isEmpty()) { if (state.results.isEmpty()) header.show() }
+        LaunchedEffect(header, listState) {
+            androidx.compose.runtime.snapshotFlow { listState.canScrollForward || listState.canScrollBackward }
+                .collect { if (!it) header.show() }
+        }
+    }
 
     // A new read empties the list and the skeleton takes its place, but the list's scroll
     // position outlives it: the next results opened where the last ones were left, which
@@ -432,9 +446,9 @@ fun DownloadScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
 
-            // The field stays where it is while the results move under it. It is what the
-            // screen is for, and a set of a hundred links used to carry it off the top of
-            // the screen on the first flick.
+            // The field slides away with the app bar while the results scroll down and comes
+            // back on any scroll up, so it is never more than a small flick away.
+            Column(modifier = if (header != null) Modifier.collapsingHeader(header, 1) else Modifier) {
             Spacer(modifier = Modifier.height(8.dp))
 
             // Home screen search bar. Its 3-dot opens the same search options sheet the full
@@ -464,6 +478,7 @@ fun DownloadScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+            }
 
             // Drawn only once there is something underneath it to separate from, so a
             // short list keeps the plain unbroken background it looks better on.

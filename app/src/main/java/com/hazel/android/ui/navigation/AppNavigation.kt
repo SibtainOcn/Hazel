@@ -1,5 +1,8 @@
 package com.hazel.android.ui.navigation
 
+import com.hazel.android.ui.components.collapsingHeader
+import com.hazel.android.ui.components.rememberCollapsingHeader
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -447,14 +450,16 @@ fun AppNavigation(
             popExitTransition = { if (isTabSwitch()) M3Motion.tabExit() else M3Motion.backExit() }
         ) {
             screen(Screen.Download.route) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    homeTopBar()
+                val header = rememberCollapsingHeader()
+                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
+                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
                     Box(modifier = Modifier.weight(1f)) {
                         DownloadScreen(
                             pendingShares = pendingShares,
                             pendingFailure = pendingFailure,
                             onPendingFailureConsumed = onPendingFailureConsumed,
                             onSharesConsumed = onSharesConsumed,
+                            header = header,
                             downloadViewModel = downloadViewModel,
                             playerSession = playerSession,
                             playback = playback,
@@ -520,10 +525,12 @@ fun AppNavigation(
                 )
             }
             screen(Screen.Gallery.route) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    homeTopBar()
+                val header = rememberCollapsingHeader()
+                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
+                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
                     Box(modifier = Modifier.weight(1f)) {
                         com.hazel.android.ui.screens.gallery.GalleryScreen(
+                            header = header,
                             onOpenImageSettings = { navController.navigate("gallery_settings") { launchSingleTop = true } },
                             onVideoLinks = { links ->
                                 downloadViewModel.fetchAll(links)
