@@ -1,7 +1,6 @@
 name: Feature request
 description: Propose an enhancement or new capability for Hazel
 title: "[Feature]: "
-labels: [enhancement]
 type: Feature
 body:
   - type: markdown
