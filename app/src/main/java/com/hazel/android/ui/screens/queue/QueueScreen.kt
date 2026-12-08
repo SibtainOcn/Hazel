@@ -187,6 +187,10 @@ fun QueueScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        com.hazel.android.download.DownloadToasts.queueInFront = true
+        onDispose { com.hazel.android.download.DownloadToasts.queueInFront = false }
+    }
 
     val state by downloadViewModel.state.collectAsState()
     // Each flow is made once: a new one on every redraw would be collected afresh, and the

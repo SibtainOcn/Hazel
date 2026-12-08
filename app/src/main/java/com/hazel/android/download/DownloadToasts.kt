@@ -29,6 +29,10 @@ object DownloadToasts {
 
     @Volatile
     private var host: ((String) -> Unit)? = null
+
+    /** The Download queue is on screen: what was queued shows up there, so it is not said again. */
+    @Volatile
+    var queueInFront = false
     private var lastShownAt = 0L
 
     fun attach(show: (String) -> Unit) {
@@ -47,6 +51,8 @@ object DownloadToasts {
     fun show(context: Context, kind: Kind) {
         val app = context.applicationContext
         main.post {
+            val queued = kind == Kind.SECURED || kind == Kind.STANDBY
+            if (queued && queueInFront && host != null) return@post
             val now = SystemClock.elapsedRealtime()
             if (kind != Kind.NOT_SAVED_INCOGNITO && now - lastShownAt < QUIET_MS) return@post
             lastShownAt = now

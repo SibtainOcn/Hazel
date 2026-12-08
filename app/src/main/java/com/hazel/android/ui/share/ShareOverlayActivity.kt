@@ -380,20 +380,10 @@ class ShareOverlayActivity : ComponentActivity() {
                                 )
                             }
 
-                            mode == ShareMode.INSTANT_GALLERY -> InstantDialog(
-                                glass = glass,
-                                tuneLabel = R.string.gallery_instant_settings,
-                                onConfirm = { closeOverlay() },
-                                onTune = { openInApp("gallery_settings") }
-                            )
-
-                            // A failed read is reported by a notification, as any download
-                            // that fails in the background is.
-                            mode == ShareMode.INSTANT_VIDEO -> InstantDialog(
-                                glass = glass,
-                                onConfirm = { closeOverlay() },
-                                onTune = { openInApp("processing") }
-                            )
+                            // Said by the queue toast; a failure lands in Failed and, for a
+                            // video, in a notification, as any background download's does.
+                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO ->
+                                LaunchedEffect(Unit) { closeOverlay() }
 
                             failure != null -> NoResultsDialog(
                                 message = failure,
@@ -580,8 +570,9 @@ class ShareOverlayActivity : ComponentActivity() {
                 instantProfile = com.hazel.android.gallery.GalleryProfiles.detect(url)
                 if (instantProfile != null) return
                 val app = applicationContext
+                DownloadViewModelHolder.get().announceQueued(app)
                 HazelApp.instance.applicationScope.launch {
-                    runCatching { com.hazel.android.gallery.queue.InstantGallery.queuePost(app, url) }
+                    runCatching { com.hazel.android.gallery.queue.InstantGallery.queuePost(app, url, announce = false) }
                         .onFailure { android.util.Log.w("HazelShare", "Could not queue the shared post", it) }
                 }
             }
@@ -603,8 +594,9 @@ class ShareOverlayActivity : ComponentActivity() {
      */
     private fun queueProfile(url: String, profile: com.hazel.android.gallery.GalleryProfile, sections: List<com.hazel.android.gallery.ProfileSection>) {
         val app = applicationContext
+        DownloadViewModelHolder.get().announceQueued(app)
         HazelApp.instance.applicationScope.launch {
-            val read = com.hazel.android.gallery.queue.InstantGallery.queueProfile(app, url, profile, sections)
+            val read = com.hazel.android.gallery.queue.InstantGallery.queueProfile(app, url, profile, sections, announce = false)
             if (read < sections.size) {
                 kotlinx.coroutines.withContext(Dispatchers.Main) {
                     Toast.makeText(app, R.string.gallery_links_skipped, Toast.LENGTH_SHORT).show()

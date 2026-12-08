@@ -15,20 +15,26 @@ import kotlinx.coroutines.flow.first
 internal object InstantGallery {
 
     /** Queues [url] as one post; a link that can't be read is still queued, so its failure shows in the Failed tab. */
-    suspend fun queuePost(context: Context, url: String) {
+    suspend fun queuePost(context: Context, url: String, announce: Boolean = true) {
         val app = context.applicationContext
         val options = SettingsRepository.getGalleryOptions(app).first()
         val posts = runCatching { GalleryPost.group(url, GalleryDlEngine.list(app, url).items) }
             .onFailure { Log.w("HazelGallery", "Could not read the post: ${it.javaClass.simpleName}") }
             .getOrDefault(emptyList())
-        GalleryQueue.add(app, instantRequest(url, posts, options))
+        GalleryQueue.add(app, instantRequest(url, posts, options), announce)
     }
 
     /**
      * Queues exactly the listed files of [profile]'s chosen [sections], never its whole history.
      * Returns how many sections could be read; an unreadable profile is listed in the Failed tab.
      */
-    suspend fun queueProfile(context: Context, url: String, profile: GalleryProfile, sections: List<ProfileSection>): Int {
+    suspend fun queueProfile(
+        context: Context,
+        url: String,
+        profile: GalleryProfile,
+        sections: List<ProfileSection>,
+        announce: Boolean = true
+    ): Int {
         val app = context.applicationContext
         val options = SettingsRepository.getGalleryOptions(app).first()
         val posts = runCatching { readProfileSections(app, profile, sections) }
@@ -37,8 +43,8 @@ internal object InstantGallery {
                 recordGalleryRead(app, url, profile.user, e)
             }
             .getOrDefault(emptyList())
-        posts.forEach { post ->
-            runCatching { GalleryQueue.add(app, post.request(post.items.map { it.index }, options, author = profile.user)) }
+        posts.forEachIndexed { i, post ->
+            runCatching { GalleryQueue.add(app, post.request(post.items.map { it.index }, options, author = profile.user), announce && i == 0) }
                 .onFailure { Log.w("HazelGallery", "Could not queue a profile section", it) }
         }
         return posts.size

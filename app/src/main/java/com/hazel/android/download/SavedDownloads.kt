@@ -155,15 +155,21 @@ object SavedDownloads {
         val app = context.applicationContext
         val plan = plan(items)
         val downloads = DownloadViewModelHolder.get()
+        // One toast for the whole action, however many links it queues and however long their reads take.
+        if (plan.media.isNotEmpty() || plan.instantMedia.isNotEmpty() || plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
+            downloads.announceQueued(app)
+        }
         plan.media.groupBy { it.options to it.treeUri }.forEach { (key, queued) ->
-            downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second)
+            downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second, announce = false)
         }
         // Video unless it was saved as audio, whatever Instant Video is set to.
-        plan.instantMedia.forEach { downloads.instantDownload(app, it.url, audioOnlyOverride = it.kind == SavedKind.AUDIO, asShared = false) }
+        plan.instantMedia.forEach {
+            downloads.instantDownload(app, it.url, audioOnlyOverride = it.kind == SavedKind.AUDIO, asShared = false, announce = false)
+        }
         if (plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
             HazelApp.instance.applicationScope.launch {
                 plan.gallery.forEach { request ->
-                    runCatching { GalleryQueue.add(app, withFreshFiles(app, request).copy(id = GalleryDownloadRequest.nextId())) }
+                    runCatching { GalleryQueue.add(app, withFreshFiles(app, request).copy(id = GalleryDownloadRequest.nextId()), announce = false) }
                         .onFailure { Log.w("HazelSaved", "Could not queue a saved gallery file", it) }
                 }
                 plan.instantGallery.forEach { item ->
@@ -217,11 +223,11 @@ object SavedDownloads {
     }
 
     private suspend fun queueGallery(app: Context, item: SavedItem) {
-        val profile = GalleryProfiles.detect(item.url) ?: return InstantGallery.queuePost(app, item.url)
+        val profile = GalleryProfiles.detect(item.url) ?: return InstantGallery.queuePost(app, item.url, announce = false)
         val sections = item.sections.mapNotNull { name -> ProfileSection.entries.firstOrNull { it.name == name } }
             .filter { it.site == profile.site }
             .ifEmpty { SettingsRepository.getGalleryProfileSections(app, profile.site).first() }
-        if (InstantGallery.queueProfile(app, item.url, profile, sections) > 0) SavedRepository.remove(app, listOf(item.url))
+        if (InstantGallery.queueProfile(app, item.url, profile, sections, announce = false) > 0) SavedRepository.remove(app, listOf(item.url))
     }
 
     /** The gallery sheet on a saved gallery link, with the files it was saved with ticked. */
