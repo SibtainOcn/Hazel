@@ -566,6 +566,7 @@
     <string name="saved_adjust">Adjust and download</string>
     <string name="saved_copy_link">Copy link</string>
     <string name="saved_share_link">Share link</string>
+    <string name="saved_open_link">Open link</string>
     <string name="saved_copy_links">Copy links</string>
     <string name="saved_copy_all">Copy all links</string>
     <string name="saved_remove_all_title">Remove all saved links?</string>

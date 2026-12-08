@@ -536,6 +536,7 @@
     <string name="saved_adjust">調整してダウンロード</string>
     <string name="saved_copy_link">リンクをコピー</string>
     <string name="saved_share_link">リンクを共有</string>
+    <string name="saved_open_link">リンクを開く</string>
     <string name="saved_copy_links">リンクをコピー</string>
     <string name="saved_copy_all">すべてのリンクをコピー</string>
     <string name="saved_remove_all_title">保存したリンクをすべて削除しますか？</string>

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
+- Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 
 ## [2.3.20] - 2026-12-03
 ### Added

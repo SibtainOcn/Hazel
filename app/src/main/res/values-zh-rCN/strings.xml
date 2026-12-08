@@ -536,6 +536,7 @@
     <string name="saved_adjust">调整后下载</string>
     <string name="saved_copy_link">复制链接</string>
     <string name="saved_share_link">分享链接</string>
+    <string name="saved_open_link">打开链接</string>
     <string name="saved_copy_links">复制链接</string>
     <string name="saved_copy_all">复制全部链接</string>
     <string name="saved_remove_all_title">移除所有已保存的链接？</string>

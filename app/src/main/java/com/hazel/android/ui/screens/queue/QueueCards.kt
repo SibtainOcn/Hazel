@@ -81,6 +81,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.hazel.android.R
@@ -115,7 +116,9 @@ class SavedCardActions(
     val onShareLink: () -> Unit,
     val onOpenInBrowser: () -> Unit,
     val onRemove: () -> Unit,
-    val onLongPress: () -> Unit
+    val onLongPress: () -> Unit,
+    /** Starts picking with this card picked. */
+    val onSelect: () -> Unit = onLongPress
 )
 
 /**
@@ -149,7 +152,7 @@ fun SavedCard(
                 .fillMaxWidth()
                 .combinedClickable(
                     onClickLabel = if (picking) null else stringResource(R.string.saved_adjust),
-                    onLongClick = actions.onLongPress,
+                    onLongClick = if (picking) actions.onLongPress else { { menuOpen = true } },
                     onClick = actions.onOpen
                 )
         ) {
@@ -210,16 +213,13 @@ fun SavedCard(
                         }
                     ) {
                         if (!picking) {
-                            Box {
-                                CardPill(
-                                    icon = Icons.Filled.MoreVert,
-                                    label = null,
-                                    description = stringResource(R.string.history_menu_action),
-                                    onClick = { menuOpen = true },
-                                    shape = groupShape(0, 2)
-                                )
-                                SavedCardMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, actions = actions)
-                            }
+                            CardPill(
+                                icon = Icons.Filled.MoreVert,
+                                label = null,
+                                description = stringResource(R.string.history_menu_action),
+                                onClick = { menuOpen = true },
+                                shape = groupShape(0, 2)
+                            )
                             CardPill(
                                 icon = Icons.Filled.Download,
                                 label = stringResource(R.string.format_sheet_download),
@@ -235,31 +235,31 @@ fun SavedCard(
             if (selected != null) SelectMark(selected, modifier = Modifier.align(Alignment.TopEnd))
         }
     }
+    if (menuOpen && !picking) SavedCardDialog(title, author, thumbnail, actions) { menuOpen = false }
 }
 
+/** What a saved card offers, from its menu button or a long press, centred on the screen. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SavedCardMenu(expanded: Boolean, onDismiss: () -> Unit, actions: SavedCardActions) {
-    com.hazel.android.ui.components.DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        listOf(
-            Triple(R.string.saved_download_now, Icons.Filled.Download, com.hazel.android.ui.components.MenuTone.Accent) to actions.onDownload,
-            Triple(R.string.saved_adjust, Icons.Filled.Tune, com.hazel.android.ui.components.MenuTone.Info) to actions.onOpen,
-            Triple(R.string.saved_copy_link, Icons.Filled.ContentCopy, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onCopyLink,
-            Triple(R.string.saved_share_link, Icons.Filled.Share, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onShareLink,
-            Triple(R.string.docs_open_in_browser, Icons.Filled.OpenInBrowser, com.hazel.android.ui.components.MenuTone.Neutral) to actions.onOpenInBrowser,
-            Triple(R.string.queue_failed_remove, Icons.Filled.Delete, com.hazel.android.ui.components.MenuTone.Danger) to actions.onRemove
-        ).forEach { (entry, action) ->
-            val (label, icon, tone) = entry
-            com.hazel.android.ui.components.DropdownMenuItem(
-                text = { Text(stringResource(label)) },
-                icon = icon,
-                tone = tone,
-                onClick = {
-                    onDismiss()
-                    action()
-                }
-            )
-        }
-    }
+private fun SavedCardDialog(title: String, subtitle: String, thumbnail: String?, actions: SavedCardActions, onDismiss: () -> Unit) {
+    fun item(shape: androidx.graphics.shapes.RoundedPolygon, icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, action: () -> Unit) =
+        com.hazel.android.ui.screens.download.HoldItem(shape, icon, label) { onDismiss(); action() }
+    val shapes = androidx.compose.material3.MaterialShapes
+    com.hazel.android.ui.screens.download.HoldMenuDialog(
+        title = title,
+        subtitle = subtitle,
+        thumbnail = thumbnail,
+        onDismiss = onDismiss,
+        main = item(shapes.Cookie9Sided, Icons.Filled.Download, R.string.saved_download_now, actions.onDownload),
+        wide = listOf(item(shapes.Pentagon, Icons.Filled.Tune, R.string.saved_adjust, actions.onOpen)),
+        tiles = listOf(
+            item(shapes.Clover4Leaf, Icons.Filled.CheckCircle, R.string.history_menu_select, actions.onSelect),
+            item(shapes.Cookie4Sided, Icons.Filled.ContentCopy, R.string.saved_copy_link, actions.onCopyLink),
+            item(shapes.Sunny, Icons.Filled.Share, R.string.saved_share_link, actions.onShareLink),
+            item(shapes.Cookie6Sided, Icons.Filled.OpenInBrowser, R.string.saved_open_link, actions.onOpenInBrowser),
+            item(shapes.Cookie12Sided, Icons.Filled.Delete, R.string.queue_failed_remove, actions.onRemove)
+        )
+    )
 }
 
 /** Three buttons share a row under the log, so each keeps its words rather than its margins. */

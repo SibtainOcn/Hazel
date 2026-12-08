@@ -572,6 +572,7 @@
     <string name="saved_adjust">Настроить и скачать</string>
     <string name="saved_copy_link">Копировать ссылку</string>
     <string name="saved_share_link">Поделиться ссылкой</string>
+    <string name="saved_open_link">Открыть ссылку</string>
     <string name="saved_copy_links">Копировать ссылки</string>
     <string name="saved_copy_all">Копировать все ссылки</string>
     <string name="saved_remove_all_title">Убрать все сохранённые ссылки?</string>

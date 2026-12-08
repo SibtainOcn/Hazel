@@ -548,6 +548,7 @@
     <string name="saved_adjust">Anpassen und herunterladen</string>
     <string name="saved_copy_link">Link kopieren</string>
     <string name="saved_share_link">Link teilen</string>
+    <string name="saved_open_link">Link öffnen</string>
     <string name="saved_copy_links">Links kopieren</string>
     <string name="saved_copy_all">Alle Links kopieren</string>
     <string name="saved_remove_all_title">Alle gespeicherten Links entfernen?</string>

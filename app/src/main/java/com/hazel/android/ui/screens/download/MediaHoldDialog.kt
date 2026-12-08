@@ -122,6 +122,14 @@ internal fun MediaHoldCard(
     onProperties: (() -> Unit)?,
     onSave: (() -> Unit)? = null
 ) {
+    HoldSurface(title, subtitle, thumbnail) {
+        HoldActions(fullScreen, onPlay, onDownload, onOpen, onProperties, onSave)
+    }
+}
+
+/** The hold card's frame: artwork, title and subtitle above [actions]. */
+@Composable
+private fun HoldSurface(title: String, subtitle: String, thumbnail: String?, actions: @Composable () -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     Surface(
         shape = shape,
@@ -166,7 +174,72 @@ internal fun MediaHoldCard(
                 )
             }
             Spacer(Modifier.height(20.dp))
-            HoldActions(fullScreen, onPlay, onDownload, onOpen, onProperties, onSave)
+            actions()
+        }
+    }
+}
+
+/**
+ * A hold card that is a menu: [main] on the accent, each of [wide] full width under it, then
+ * [tiles] side by side, three to a row while their labels fit, else two, else one.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HoldMenuDialog(
+    title: String,
+    subtitle: String,
+    thumbnail: String?,
+    onDismiss: () -> Unit,
+    main: HoldItem,
+    wide: List<HoldItem>,
+    tiles: List<HoldItem>
+) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        HoldSurface(title, subtitle, thumbnail) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val measurer = rememberTextMeasurer()
+                val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)
+                val labels = tiles.map { stringResource(it.label) }
+                val density = LocalDensity.current
+                val perRow = listOf(3, 2).firstOrNull { n ->
+                    val tileWidth = (maxWidth - GROUP_GAP * (n - 1)) / n - TILE_PADDING * 2
+                    with(density) { labels.all { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width.toDp() <= tileWidth } }
+                } ?: 1
+                val rows = listOf(listOf(main)) + wide.map { listOf(it) } + tiles.chunked(perRow)
+                val scheme = MaterialTheme.colorScheme
+                val tone = scheme.primary.copy(alpha = 0.16f).compositeOver(scheme.surfaceContainerHigh)
+                Column(verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
+                    rows.forEachIndexed { r, row ->
+                        val tiled = r > wide.size && perRow > 1
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(GROUP_GAP),
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                        ) {
+                            row.forEachIndexed { i, item ->
+                                HoldButton(
+                                    item = item,
+                                    corners = Corners(
+                                        if (r == 0 && i == 0) OUTER else INNER,
+                                        if (r == 0 && i == row.lastIndex) OUTER else INNER,
+                                        if (r == rows.lastIndex && i == 0) OUTER else INNER,
+                                        if (r == rows.lastIndex && i == row.lastIndex) OUTER else INNER
+                                    ),
+                                    color = if (r == 0) scheme.primary else tone,
+                                    contentColor = if (r == 0) scheme.onPrimary else scheme.onSurface,
+                                    wide = !tiled,
+                                    main = r == 0,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .heightIn(min = if (r == 0) 64.dp else 52.dp)
+                                )
+                            }
+                            // A short last row keeps its tiles the width of the rows above.
+                            if (tiled) repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -266,7 +339,7 @@ private fun HoldActions(
     }
 }
 
-private class HoldItem(val shape: RoundedPolygon, val icon: ImageVector, @StringRes val label: Int, val onClick: () -> Unit)
+class HoldItem(val shape: RoundedPolygon, val icon: ImageVector, @StringRes val label: Int, val onClick: () -> Unit)
 
 private class Corners(val topStart: Dp, val topEnd: Dp, val bottomStart: Dp, val bottomEnd: Dp)
 
