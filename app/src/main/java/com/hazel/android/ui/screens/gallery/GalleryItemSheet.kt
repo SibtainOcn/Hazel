@@ -5,10 +5,8 @@ import androidx.compose.material3.Surface
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material3.Icon
-import com.hazel.android.ui.components.DropdownMenu
 import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import com.hazel.android.ui.components.CaptionSheet
 import com.hazel.android.gallery.GallerySave
 import androidx.compose.animation.fadeIn
@@ -97,7 +95,6 @@ import com.hazel.android.ui.screens.download.LinkOptionsDialog
 import com.hazel.android.ui.screens.download.OptionChip
 import com.hazel.android.ui.screens.download.SHEET_TAB_PADDING
 import com.hazel.android.ui.screens.download.SaveDirField
-import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.screens.download.SheetLinkButton
 import com.hazel.android.ui.screens.download.SheetSection
 import com.hazel.android.ui.screens.download.SheetTab

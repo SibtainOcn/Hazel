@@ -23,14 +23,18 @@ import java.util.concurrent.atomic.AtomicBoolean
 object SavedReader {
 
     private val running = AtomicBoolean(false)
+    /** Set by a kick that came while a pass was running, so a link saved at its very end is still read. */
+    private val again = AtomicBoolean(false)
     private val tried = java.util.Collections.synchronizedSet(HashSet<String>())
 
     fun kick(context: Context) {
+        again.set(true)
         if (!running.compareAndSet(false, true)) return
         val app = context.applicationContext
         HazelApp.instance.applicationScope.launch {
             try {
                 while (true) {
+                    again.set(false)
                     // Nothing read while incognito, and nothing over mobile data that Wi-Fi only keeps for Wi-Fi.
                     if (SettingsRepository.getIncognito(app).first() || WifiGate.blocked(app)) break
                     val next = SavedRepository.load(app).firstOrNull { !it.read && it.url !in tried } ?: break
@@ -64,6 +68,7 @@ object SavedReader {
                 Log.w("HazelSaved", "Saved links reading stopped: ${e.javaClass.simpleName}")
             } finally {
                 running.set(false)
+                if (again.get()) kick(app)
             }
         }
     }

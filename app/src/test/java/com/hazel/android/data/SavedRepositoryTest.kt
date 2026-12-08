@@ -74,7 +74,7 @@ class SavedRepositoryTest {
         )
         assertEquals(listOf(queued), plan.media)
         assertEquals(listOf(2, 3), plan.gallery.single().indexes)
-        assertEquals(listOf("https://example.com/plain"), plan.instantMedia)
+        assertEquals(listOf("https://example.com/plain"), plan.instantMedia.map { it.url })
         assertEquals(SavedKind.PROFILE, plan.instantGallery.single().kind)
         assertEquals(SavedKind.PLAYLIST, plan.sheets.single().kind)
     }

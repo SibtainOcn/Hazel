@@ -219,10 +219,6 @@ class ShareOverlayActivity : ComponentActivity() {
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         com.hazel.android.util.PermissionHelper.register(this)
-        if (Build.VERSION.SDK_INT >= 33) {
-            com.hazel.android.util.PermissionHelper.ensureNotificationPermission(this)
-        }
-
         HazelApp.instance.startLibraryInit()
 
         val rawText = intent?.getStringExtra(Intent.EXTRA_TEXT) ?: intent?.dataString
@@ -230,6 +226,9 @@ class ShareOverlayActivity : ComponentActivity() {
             saveShared(rawText)
             finish()
             return
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            com.hazel.android.util.PermissionHelper.ensureNotificationPermission(this)
         }
         val firstUrl = UrlExtractor.extract(rawText)
 
@@ -438,7 +437,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onRefreshFormats = downloadViewModel::refreshFormats,
                                 onRemove = downloadViewModel::removeResult,
                                 onDownload = { plans ->
-                                    downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs)
+                                    downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs, sourceUrl = url)
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() },

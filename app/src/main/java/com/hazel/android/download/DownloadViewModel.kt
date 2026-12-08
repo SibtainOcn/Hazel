@@ -663,7 +663,13 @@ class DownloadViewModel : ViewModel() {
      * site asked for one.
      */
     /** [audioOnlyOverride] keeps a download taken again the kind it was, whatever Instant is set to. */
-    fun instantDownload(context: Context, sharedUrl: String, audioOnlyOverride: Boolean? = null) {
+    fun instantDownload(
+        context: Context,
+        sharedUrl: String,
+        audioOnlyOverride: Boolean? = null,
+        /** False for a saved link: Home and search history stay as they are. */
+        asShared: Boolean = true
+    ) {
         val app = context.applicationContext
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
         // choose from the list, and a Mix never ends.
@@ -684,7 +690,7 @@ class DownloadViewModel : ViewModel() {
             // Read before anything can fail, so a failure is filed under the kind it was.
             val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
             try {
-                if (!SettingsRepository.getIncognito(app).first()) {
+                if (asShared && !SettingsRepository.getIncognito(app).first()) {
                     withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
                 }
                 val options = SettingsRepository.getDownloadOptions(app).first()
@@ -728,7 +734,7 @@ class DownloadViewModel : ViewModel() {
                     // does: the last results, search words and message go, and the shared
                     // link stands in the bar. A read running on the home screen is left to
                     // finish; it is what the user is looking at.
-                    _state.update { s -> if (s.isFetching) s else s.copy(
+                    if (asShared) _state.update { s -> if (s.isFetching) s else s.copy(
                         url = url,
                         searchQuery = "",
                         error = null,
@@ -1512,7 +1518,9 @@ class DownloadViewModel : ViewModel() {
          */
         saveDirs: com.hazel.android.data.SaveDirs? = null,
         /** False for a retry, which says so itself. */
-        announce: Boolean = true
+        announce: Boolean = true,
+        /** The playlist or channel the set was listed from, which leaves Saved with it. */
+        sourceUrl: String? = null
     ) {
         if (plans.isEmpty()) return
         if (announce) {
@@ -1545,7 +1553,7 @@ class DownloadViewModel : ViewModel() {
             DownloadQueueRepository.add(HazelApp.instance, queued)
             runCatching {
                 com.hazel.android.data.SavedRepository.forgetQueued(
-                    HazelApp.instance, queued.flatMap { listOfNotNull(it.url, it.pageUrl) }
+                    HazelApp.instance, queued.flatMap { listOfNotNull(it.url, it.pageUrl) } + listOfNotNull(sourceUrl)
                 )
             }.onFailure { Log.w("Hazel", "Could not update the saved list", it) }
         }

@@ -1016,7 +1016,7 @@ fun DownloadScreen(
             onRemove = downloadViewModel::removeResult,
             onDownload = { plans ->
                 batchSheetVisible = false
-                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs)
+                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs, sourceUrl = state.url)
             },
             onDismiss = { batchSheetVisible = false },
             onSave = { plans ->

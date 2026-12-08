@@ -31,7 +31,7 @@ object SavedDownloads {
         val media: List<QueuedDownload>,
         val gallery: List<GalleryDownloadRequest>,
         /** Media links downloaded with the default settings. */
-        val instantMedia: List<String>,
+        val instantMedia: List<SavedItem>,
         /** Gallery links (posts, profiles) downloaded with the default settings. */
         val instantGallery: List<SavedItem>,
         /** Links that need their sheet first: playlists and channels. */
@@ -41,7 +41,7 @@ object SavedDownloads {
     internal fun plan(items: List<SavedItem>): Plan {
         val media = mutableListOf<QueuedDownload>()
         val gallery = mutableListOf<GalleryDownloadRequest>()
-        val instantMedia = mutableListOf<String>()
+        val instantMedia = mutableListOf<SavedItem>()
         val instantGallery = mutableListOf<SavedItem>()
         val sheets = mutableListOf<SavedItem>()
         items.forEach { item ->
@@ -53,10 +53,10 @@ object SavedDownloads {
                 chosen.isNotEmpty() -> Unit
                 item.kind == SavedKind.PLAYLIST -> sheets += item
                 item.gallery -> instantGallery += item
-                else -> instantMedia += item.url
+                else -> instantMedia += item
             }
         }
-        return Plan(media.distinctBy { it.url }, gallery, instantMedia.distinct(), instantGallery, sheets)
+        return Plan(media.distinctBy { it.url }, gallery, instantMedia.distinctBy { it.url }, instantGallery, sheets)
     }
 
     /** Saves [items] for later and says so; incognito refuses with its own toast. */
@@ -158,7 +158,8 @@ object SavedDownloads {
         plan.media.groupBy { it.options to it.treeUri }.forEach { (key, queued) ->
             downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second)
         }
-        plan.instantMedia.forEach { downloads.instantDownload(app, it) }
+        // Video unless it was saved as audio, whatever Instant Video is set to.
+        plan.instantMedia.forEach { downloads.instantDownload(app, it.url, audioOnlyOverride = it.kind == SavedKind.AUDIO, asShared = false) }
         if (plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
             HazelApp.instance.applicationScope.launch {
                 plan.gallery.forEach { request ->
@@ -199,7 +200,7 @@ object SavedDownloads {
         val sections = item.sections.mapNotNull { name -> ProfileSection.entries.firstOrNull { it.name == name } }
             .filter { it.site == profile.site }
             .ifEmpty { SettingsRepository.getGalleryProfileSections(app, profile.site).first() }
-        InstantGallery.queueProfile(app, item.url, profile, sections)
+        if (InstantGallery.queueProfile(app, item.url, profile, sections) > 0) SavedRepository.remove(app, listOf(item.url))
     }
 
     /** The gallery sheet on a saved gallery link, with the files it was saved with ticked. */
