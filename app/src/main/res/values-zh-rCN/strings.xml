@@ -293,6 +293,8 @@
     <string name="preferences_app_settings">应用设置</string>
     <string name="default_player_audio">音频播放器</string>
     <string name="default_player_video">视频播放器</string>
+    <string name="default_player_image">图片查看器</string>
+    <string name="image_viewer_failed">无法打开此图片</string>
     <string name="default_player_builtin">Hazel（内置）</string>
     <string name="preferences_notifications">通知</string>
     <string name="notifications_section_downloads">下载</string>

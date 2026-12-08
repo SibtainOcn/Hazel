@@ -298,6 +298,8 @@
     <string name="preferences_app_settings">ऐप सेटिंग्स</string>
     <string name="default_player_audio">ऑडियो प्लेयर</string>
     <string name="default_player_video">वीडियो प्लेयर</string>
+    <string name="default_player_image">इमेज व्यूअर</string>
+    <string name="image_viewer_failed">यह इमेज नहीं खुल सकी</string>
     <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
     <string name="preferences_notifications">सूचनाएँ</string>
     <string name="notifications_section_downloads">डाउनलोड</string>

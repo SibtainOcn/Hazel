@@ -135,14 +135,11 @@ object OfflinePlayback {
         _media.value = media
     }
 
-    /**
-     * Plays [entry] in the player chosen for its kind, Hazel's own unless another app was picked;
-     * an image goes to the device's viewer instead.
-     */
+    /** Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was picked. */
     fun play(context: Context, entry: HistoryEntry) {
         when {
-            entry.isImage -> MediaOpener.play(context, entry.fileUri, entry.mimeType)
-            com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType, entry.isVideo) -> Unit
+            com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
+            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(context, entry.fileUri, entry.mimeType)
             else -> play(OfflineMedia.of(entry))
         }
     }
