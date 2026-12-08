@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Turkish translation, offered in the app language picker and in Android's per-app language settings.
 
 ## [2.3.20] - 2026-12-03
 ### Added
