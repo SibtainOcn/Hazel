@@ -78,4 +78,21 @@ class SavedRepositoryTest {
         assertEquals(SavedKind.PROFILE, plan.instantGallery.single().kind)
         assertEquals(SavedKind.PLAYLIST, plan.sheets.single().kind)
     }
+
+    @Test
+    fun filesOfOnePostSavedOneByOneAddUp() {
+        val post = "https://www.instagram.com/p/x/"
+        fun file(i: Int, changed: Boolean = false) = SavedItem(
+            post, gallery = true, count = 1, kind = SavedKind.IMAGE,
+            payloads = listOf(GalleryDownloadRequest(post, indexes = listOf(i), title = if (changed) "again" else "").toPayload())
+        )
+        val two = SavedRepository.merge(SavedRepository.merge(emptyList(), listOf(file(2))), listOf(file(5)))
+        assertEquals(2, two.single().payloads.size)
+        assertEquals(2, two.single().count)
+        assertEquals(SavedKind.POST, two.single().kind)
+        val again = SavedRepository.merge(two, listOf(file(2, changed = true))).single()
+        assertEquals(listOf(5, 2), again.payloads.mapNotNull { GalleryDownloadRequest.fromPayload(it)?.indexes?.single() })
+        val whole = SavedRepository.merge(two, listOf(SavedItem(post, gallery = true, payloads = listOf(GalleryDownloadRequest(post).toPayload())))).single()
+        assertEquals(1, whole.payloads.size)
+    }
 }

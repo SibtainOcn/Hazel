@@ -3,6 +3,7 @@ package com.hazel.android.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.util.LinkKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -110,19 +111,50 @@ object SavedRepository {
         incoming.forEach { item ->
             if (fresh.any { same(it.url, item.url) }) return@forEach
             val old = saved.firstOrNull { same(it.url, item.url) }
+            // Files of one post saved one by one add up; a file saved again takes its new choice.
+            val joined = old != null && item.gallery && old.gallery && item.payloads.isNotEmpty() && old.payloads.isNotEmpty()
+            val picks = if (joined) joinPicks(old!!.payloads, item.payloads) else item.payloads
             fresh += if (old == null) item else item.copy(
                 title = item.title.ifBlank { old.title },
                 author = item.author.ifBlank { old.author },
                 thumbnail = item.thumbnail ?: old.thumbnail,
                 durationSeconds = item.durationSeconds.takeIf { it > 0 } ?: old.durationSeconds,
-                count = item.count.takeIf { it > 0 } ?: old.count,
-                kind = item.kind.takeUnless { it == SavedKind.LINK } ?: old.kind,
-                payloads = item.payloads.ifEmpty { old.payloads },
+                count = fileCount(picks).takeIf { joined && picks != item.payloads } ?: item.count.takeIf { it > 0 } ?: old.count,
+                kind = SavedKind.POST.takeIf { joined && picks != item.payloads && fileCount(picks) > 1 }
+                    ?: item.kind.takeUnless { it == SavedKind.LINK } ?: old.kind,
+                payloads = picks.ifEmpty { old.payloads },
                 sections = item.sections.ifEmpty { old.sections },
                 read = item.read || old.read
             )
         }
         return fresh + saved.filterNot { old -> fresh.any { same(it.url, old.url) } }
+    }
+
+    /** [old] choices of one post with [new] ones added; an old one covering any of the same files goes. */
+    private fun joinPicks(old: List<String>, new: List<String>): List<String> {
+        val incoming = new.map(::pickOf)
+        if (incoming.any { it == null || it.whole }) return new
+        val kept = old.filter { payload ->
+            val pick = pickOf(payload) ?: return@filter false
+            !pick.whole && incoming.none { it!!.overlaps(pick) }
+        }
+        return kept + new
+    }
+
+    private class Pick(val video: String?, val indexes: Set<Int>, val files: Set<String>, val whole: Boolean) {
+        fun overlaps(other: Pick) = (video != null && video == other.video) ||
+            indexes.any { it in other.indexes } || files.any { it in other.files }
+    }
+
+    private fun pickOf(payload: String): Pick? {
+        GalleryDownloadRequest.fromPayload(payload)?.let { r ->
+            return Pick(null, r.indexes.orEmpty().toSet(), r.files.orEmpty().toSet(), r.indexes == null && r.files == null)
+        }
+        return DownloadQueueRepository.decodeItem(payload)?.let { Pick(it.url, emptySet(), emptySet(), false) }
+    }
+
+    private fun fileCount(payloads: List<String>): Int = payloads.sumOf { payload ->
+        GalleryDownloadRequest.fromPayload(payload)?.let { it.files?.size ?: it.indexes?.size ?: 1 } ?: 1
     }
 
     internal fun encode(items: List<SavedItem>): String = JSONArray().apply {
