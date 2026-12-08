@@ -742,6 +742,15 @@ fun AppNavigation(
                 )
             )
         }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarHeight) + 16.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            com.hazel.android.ui.screens.download.AppToastHost()
+        }
     }
 
     // A saved file playing in Hazel; Home's player stops, so only one plays at a time.

@@ -3,6 +3,7 @@ package com.hazel.android.ui.screens.preferences
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -87,7 +88,8 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             { entry(AppIcon.INSTANT, Icons.Filled.Bolt, R.string.instant_label, R.string.guide_share_instant) },
             { entry(AppIcon.GALLERY, Icons.Filled.PhotoLibrary, R.string.share_label_gallery, R.string.guide_share_gallery) },
             { entry(AppIcon.INSTANT_GALLERY, Icons.Filled.FlashOn, R.string.instant_gallery_label, R.string.guide_share_instant_gallery) },
-            { entry(AppIcon.ADAPTIVE, Icons.Filled.AutoAwesome, R.string.share_label_adaptive, R.string.guide_share_adaptive, R.string.share_adaptive_note) }
+            { entry(AppIcon.ADAPTIVE, Icons.Filled.AutoAwesome, R.string.share_label_adaptive, R.string.guide_share_adaptive, R.string.share_adaptive_note) },
+            { entry(AppIcon.SAVE, Icons.Filled.BookmarkAdd, R.string.save_to_hazel, R.string.guide_share_save) }
         ))
     }
 }

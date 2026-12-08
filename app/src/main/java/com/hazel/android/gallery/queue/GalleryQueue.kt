@@ -98,11 +98,14 @@ object GalleryQueue {
     @Volatile private var restored = false
 
     /** Adds [request] to the end of the queue and starts the queue if it is idle. */
-    suspend fun add(context: Context, request: GalleryDownloadRequest) {
+    suspend fun add(context: Context, request: GalleryDownloadRequest, announce: Boolean = true) {
         val app = context.applicationContext
         restore(app)
+        if (announce) com.hazel.android.download.DownloadToasts.queued(app, com.hazel.android.download.DownloadToasts.anythingInHand())
         _jobs.update { list -> if (list.any { it.request.id == request.id }) list else list + Job(request) }
         persist(app)
+        runCatching { com.hazel.android.data.SavedRepository.forgetQueued(app, listOf(request.url)) }
+            .onFailure { android.util.Log.w("HazelGallery", "Could not update the saved list", it) }
         start(app)
     }
 

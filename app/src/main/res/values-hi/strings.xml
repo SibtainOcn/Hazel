@@ -536,6 +536,24 @@
     <string name="queue_empty_queued">कुछ भी प्रतीक्षा में नहीं</string>
     <string name="queue_tab_saved">सहेजे गए</string>
     <string name="queue_empty_saved">अभी कुछ सहेजा नहीं गया</string>
+    <string name="toast_saved_pick">Hazel ने आपकी पसंद सहेज ली</string>
+    <string name="toast_download_secured">Hazel ने आपका डाउनलोड पक्का कर लिया।</string>
+    <string name="toast_download_standby">Hazel तैयार खड़ा है।</string>
+    <string name="toast_saved_incognito">इनकॉग्निटो चालू होने पर सहेजा नहीं जाता</string>
+    <string name="save_to_hazel">Hazel में सहेजें</string>
+    <string name="guide_share_save">लिंक को सहेजे गए में रखता है, बाद में डाउनलोड के लिए</string>
+    <string name="saved_download_now">अभी डाउनलोड करें</string>
+    <string name="saved_adjust">बदलें और डाउनलोड करें</string>
+    <string name="saved_copy_link">लिंक कॉपी करें</string>
+    <string name="saved_share_link">लिंक शेयर करें</string>
+    <string name="saved_copy_links">लिंक कॉपी करें</string>
+    <string name="saved_copy_all">सभी लिंक कॉपी करें</string>
+    <string name="saved_remove_all_title">सभी सहेजे गए लिंक हटाएँ?</string>
+    <string name="saved_remove_all_body">ये सहेजे गए सूची से हटेंगे। डिवाइस पर कुछ नहीं बदलेगा।</string>
+    <plurals name="saved_files">
+        <item quantity="one">%1$d फ़ाइल</item>
+        <item quantity="other">%1$d फ़ाइलें</item>
+    </plurals>
     <string name="queue_header_eta">शेष %1$s</string>
     <string name="history_sort_date">जोड़ने की तारीख</string>
     <string name="history_sort_title">शीर्षक</string>
@@ -551,7 +569,6 @@
     <string name="history_menu_remove_deleted">हटाए गए को हटाएँ</string>
     <string name="history_menu_remove_duplicates">डुप्लिकेट हटाएँ</string>
     <string name="no_results_add_cookies">कुकीज़ जोड़ें</string>
-    <string name="download_open_queue">डाउनलोड कतार खोलें</string>
     <string name="fetch_invalid_url">अमान्य लिंक: यह http:// या https:// से शुरू होना चाहिए</string>
     <string name="history_empty_failed">कोई विफल डाउनलोड नहीं है</string>
     <string name="history_failed_error_log">त्रुटि लॉग</string>
@@ -899,7 +916,6 @@
     <string name="storage_locations_speed_limit">गति सीमा</string>
 
     <!-- Share Overlay & Instant Share -->
-    <string name="share_overlay_download_started">डाउनलोड कतार में जोड़ा गया</string>
     <string name="share_overlay_invalid_link">साझा की गई सामग्री में कोई मान्य वेब लिंक नहीं मिला</string>
 
     <string name="format_sheet_fetching">प्राप्त किया जा रहा है…</string>

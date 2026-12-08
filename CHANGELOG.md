@@ -11,11 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Urdu translation, offered in the app language picker and in Android's per-app language settings.
 - Korean translation, offered in the app language picker and in Android's per-app language settings.
 - App language opens as a full screen with a banner for the current language, also from Getting started.
+- Saved tab in the Download queue: Save to Hazel from any download sheet or long-pressed card keeps a link with its choices to download later, for videos and gallery items alike.
+- Save to Hazel share entry, off by default: keeps shared links in Saved without opening a sheet.
 
 ### Fixed
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+
+### Changed
+- Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 
 ## [2.3.20] - 2026-12-03
 ### Added

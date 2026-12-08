@@ -29,7 +29,7 @@ class AppIconTest {
     fun `hidden share entries stay hidden across icon changes, and the last one never hides`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         // Hazel Adaptive is off until turned on.
-        assertEquals(AppIcon.SHARE_TARGETS.toSet() - AppIcon.ADAPTIVE, AppIcon.shownTargets(context))
+        assertEquals(AppIcon.SHARE_TARGETS.toSet() - AppIcon.ADAPTIVE - AppIcon.SAVE, AppIcon.shownTargets(context))
 
         AppIcon.setShown(context, AppIcon.GALLERY, false)
         AppIcon.setShown(context, AppIcon.INSTANT_GALLERY, false)

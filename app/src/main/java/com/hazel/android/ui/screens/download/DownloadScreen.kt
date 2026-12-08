@@ -65,7 +65,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.CheckCircle
@@ -92,7 +91,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboard
@@ -109,17 +107,12 @@ import com.hazel.android.R
 import com.hazel.android.ui.components.FastScrollbar
 import com.hazel.android.ui.components.gridColumns
 import com.hazel.android.ui.components.gridItems
-import com.hazel.android.ui.components.FillingDownloadIcon
-import com.hazel.android.ui.components.LiveProgressLine
-import com.hazel.android.ui.components.ProcessingTracker
-import com.hazel.android.download.ProcessingStep
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
-import com.hazel.android.download.BatchItem
 import com.hazel.android.download.BatchState
 import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModel
@@ -198,21 +191,6 @@ fun DownloadScreen(
     // rather than animated into place: a card sliding around under a moving progress bar
     // is harder to read than one that is simply where it belongs.
     val listState = rememberLazyListState()
-    val orderedResults = remember(state.results, state.active?.url, state.isDownloading) {
-        val active = state.active?.url?.takeIf { state.isDownloading }
-        // The list anchors its scroll to the first visible card's key, so when a finished
-        // download dropped back from the top to its own place the viewport followed it,
-        // often to the end of the list. Pinning the position by index keeps the user where
-        // they were; read without observation so scrolling does not recompose this.
-        Snapshot.withoutReadObservation {
-            listState.requestScrollToItem(
-                listState.firstVisibleItemIndex,
-                listState.firstVisibleItemScrollOffset
-            )
-        }
-        if (active == null) state.results
-        else state.results.sortedByDescending { it.url == active }
-    }
 
     // A new read empties the list and the skeleton takes its place, but the list's scroll
     // position outlives it: the next results opened where the last ones were left, which
@@ -288,21 +266,6 @@ fun DownloadScreen(
         }
     }
 
-    // When the active download switches (e.g. current item finishes, next starts),
-    // scroll the list so the new active card is visible at the top. Without this the
-    // viewport stays anchored on the old completed card and the user has to scroll
-    // manually to find the one that is running now.
-    val activeUrl = state.active?.url
-    val isDownloading = state.isDownloading
-    LaunchedEffect(activeUrl, isDownloading) {
-        if (isDownloading && activeUrl != null && (state.isMultiple || state.batch.size > 1)) {
-            // The results come first in the list, before the loading and footer items.
-            // orderedResults places the active URL first, so scrolling to index 0
-            // brings the currently-downloading card into view without jumping past
-            // the header or controls.
-            listState.animateScrollToItem(0)
-        }
-    }
 
     // Links already downloaded, so a repeat can be pointed out before it is started again.
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }
@@ -523,7 +486,7 @@ fun DownloadScreen(
                     )
             )
 
-            if (orderedResults.isEmpty() && state.isFetching) {
+            if (state.results.isEmpty() && state.isFetching) {
                 ResultsSkeleton(modifier = Modifier.fillMaxWidth().weight(1f))
             } else {
                 // A lazy list rather than a scrolling column: a column composes every card it
@@ -552,20 +515,12 @@ fun DownloadScreen(
                             // Kept only while there are cards: on an empty screen it made the
                             // list taller than its space, and the hint sat that much above the
                             // middle.
-                            bottom = if (orderedResults.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
+                            bottom = if (state.results.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
                         )
                     ) {
-                        gridItems(orderedResults, columns, SkeletonSpacing, key = { it.url }) { info ->
+                        gridItems(state.results, columns, SkeletonSpacing, key = { it.url }) { info ->
                             Spacer(modifier = Modifier.height(20.dp))
 
-
-                            val batchItem = state.batch.firstOrNull { it.url == info.url }
-                            // The item's own state says which card is running; the shared pointer
-                            // only stands in for a link the run has no list entry for.
-                            val isActive = state.isDownloading && when (batchItem) {
-                                null -> state.active?.url == info.url
-                                else -> batchItem.state == BatchState.DOWNLOADING
-                            }
 
                             // A card that came from a listing carries no formats yet. Reading them
                             // starts with the sheet, so the wait happens against an open sheet
@@ -579,17 +534,6 @@ fun DownloadScreen(
                             ArrivingCard(info.url, shrink) {
                                 MediaCard(
                                     info = info,
-                                    isDownloading = isActive,
-                                    isProcessing = isActive && state.isProcessing,
-                                    processingSteps = if (isActive) state.processingSteps else emptyList(),
-                                    processingStep = state.processingStep,
-                                    stageStartedAt = state.stageStartedAt,
-                                    progress = state.progress,
-                                    unmeasured = isActive && state.unmeasured,
-                                    isComplete = batchItem?.state == BatchState.DONE ||
-                                            (!state.isMultiple && state.isComplete),
-                                    batchItem = batchItem,
-                                    waitingForWifi = state.waitingForWifi && batchItem?.state == BatchState.QUEUED,
                                     alreadyDownloaded = info.url in savedUrls,
                                     player = playback?.takeIf { playingUrl == info.url },
                                     playerFullscreen = playerFullscreen,
@@ -601,9 +545,7 @@ fun DownloadScreen(
                                         dock.onCardMoved(info.url, bounds, canDock, playerFullscreen)
                                     },
                                     onPlayerGone = { dock.onCardGone(info.url, playerFullscreen) },
-                                    onPlayerTakenOver = { dock.toMini(info.url) },
                                     onOpenSheet = openSheet,
-                                    onOpenQueue = onOpenQueue,
                                     onHold = { heldInfo = info }
                                 )
                             }
@@ -611,7 +553,7 @@ fun DownloadScreen(
 
                         // While playlist/multi links continue reading remaining items, 2 skeleton cards
                         // stand in below the loaded results to smoothly indicate incoming entries.
-                        if (state.isFetching && orderedResults.isNotEmpty()) {
+                        if (state.isFetching && state.results.isNotEmpty()) {
                             item(key = "fetching") {
                                 Column {
                                     ShimmerHost(modifier = Modifier.fillMaxWidth()) {
@@ -726,7 +668,7 @@ fun DownloadScreen(
                         }
                     }
                     // Nothing to move through on an empty screen, so no bar over it.
-                    if (orderedResults.isNotEmpty()) {
+                    if (state.results.isNotEmpty()) {
                         FastScrollbar(
                             listState,
                             Modifier.align(Alignment.TopEnd),
@@ -877,7 +819,26 @@ fun DownloadScreen(
                 sheetVisible = true
             },
             onOpen = onDevice?.let { saved -> { heldInfo = null; MediaOpener.play(context, saved.fileUri, saved.isVideo) } },
-            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } }
+            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } },
+            // The link alone: what to download is decided when it is, with the settings then.
+            onSave = {
+                heldInfo = null
+                val title = info.title.takeUnless { it.isBlank() || it == info.url }.orEmpty()
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.data.SavedItem(
+                            url = info.url,
+                            gallery = false,
+                            title = title,
+                            author = info.uploader,
+                            thumbnail = info.thumbnail,
+                            durationSeconds = info.durationSeconds,
+                            read = title.isNotEmpty() && info.thumbnail != null
+                        )
+                    )
+                )
+            }
         )
     }
 
@@ -1020,7 +981,20 @@ fun DownloadScreen(
                         )
                     }
                 },
-                onDismiss = { sheetVisible = false }
+                onDismiss = { sheetVisible = false },
+                onSave = { format, audioLanguage, title, author, oneOff ->
+                    sheetVisible = false
+                    com.hazel.android.download.SavedDownloads.save(
+                        context,
+                        listOf(
+                            com.hazel.android.download.SavedDownloads.mediaItem(
+                                com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
+                                options.with(oneOff),
+                                saveDirs.of(format.hasVideo).uri
+                            )
+                        )
+                    )
+                }
             )
         }
     }
@@ -1042,9 +1016,13 @@ fun DownloadScreen(
             onRemove = downloadViewModel::removeResult,
             onDownload = { plans ->
                 batchSheetVisible = false
-                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs)
+                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs, sourceUrl = state.url)
             },
-            onDismiss = { batchSheetVisible = false }
+            onDismiss = { batchSheetVisible = false },
+            onSave = { plans ->
+                batchSheetVisible = false
+                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options, saveDirs, state.url)
+            }
         )
     }
 }
@@ -1248,28 +1226,14 @@ internal fun DownloadAllButton(onClick: () -> Unit, modifier: Modifier = Modifie
 /**
  * Thumbnail, title and author for a resolved link.
  *
- * The whole card is the download control: tapping anywhere on it opens the format sheet,
- * so there is no separate button competing with it. While this card's download runs it
- * carries the progress readout, and its centre a download glyph that fills along with it.
- *
- * Once the transfer finishes and the streams are being merged and tagged, the filling glyph
- * goes and the stage track takes the artwork over, so the card still reads as busy and says
- * which stage the file is at.
+ * The whole card is the download control: tapping anywhere on it opens the format sheet, so
+ * there is no separate button competing with it. A download it starts is followed in the
+ * queue, which says so with a toast; the card itself stays a result.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MediaCard(
     info: MediaInfo,
-    isDownloading: Boolean,
-    isProcessing: Boolean = false,
-    processingSteps: List<ProcessingStep> = emptyList(),
-    processingStep: Int = 0,
-    stageStartedAt: Long = 0L,
-    progress: Float,
-    unmeasured: Boolean = false,
-    isComplete: Boolean,
-    batchItem: BatchItem?,
-    waitingForWifi: Boolean = false,
     alreadyDownloaded: Boolean = false,
     /** The player, when this card is the one playing. */
     player: PlaybackController? = null,
@@ -1282,16 +1246,9 @@ private fun MediaCard(
     /** Where the playing card's picture is in the window, and whether it can hold the video. */
     onPlayerMoved: (Rect, Boolean) -> Unit = { _, _ -> },
     onPlayerGone: () -> Unit = {},
-    onPlayerTakenOver: () -> Unit = {},
     onOpenSheet: () -> Unit,
-    onOpenQueue: () -> Unit,
     onHold: () -> Unit = {}
 ) {
-    val isPaused = batchItem?.state == BatchState.PAUSED
-    val isQueued = batchItem?.state == BatchState.QUEUED
-    // A download in hand is managed from the queue, so the card leads there instead of back
-    // to the sheet that started it.
-    val inHand = isDownloading || isPaused || isQueued
     val haptics = LocalHapticFeedback.current
 
     Surface(
@@ -1305,17 +1262,16 @@ private fun MediaCard(
                 .aspectRatio(16f / 9f)
                 .then(
                     if (player != null) {
-                        Modifier.onGloballyPositioned { onPlayerMoved(it.boundsInWindow(), !inHand) }
+                        Modifier.onGloballyPositioned { onPlayerMoved(it.boundsInWindow(), true) }
                     } else Modifier
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
-                    onClickLabel = if (inHand) stringResource(R.string.download_open_queue) else null,
                     onLongClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onHold()
                     },
-                    onClick = if (inHand) onOpenQueue else onOpenSheet
+                    onClick = onOpenSheet
                 )
         ) {
             // Under the picture, so it shows while it loads, when it fails and when there is none.
@@ -1342,27 +1298,6 @@ private fun MediaCard(
                         )
                     )
             )
-
-            if (isDownloading || isPaused) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.35f))
-                )
-            }
-
-            // The stage track goes under the title and the readouts, so its shade dims the
-            // artwork and not the words laid over it.
-            if (unmeasured && !isPaused) {
-                LiveProgressLine(modifier = Modifier.fillMaxSize())
-            } else if (isProcessing && !isPaused && processingSteps.isNotEmpty()) {
-                ProcessingTracker(
-                    steps = processingSteps,
-                    current = processingStep,
-                    stageStartedAt = stageStartedAt,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
 
             // Title and author directly overlaid on top of the thumbnail
             Column(
@@ -1395,79 +1330,7 @@ private fun MediaCard(
                 }
             }
 
-            // A paused download is still a download in hand, so the artwork keeps the
-            // treatment that says so. The glyph in the middle holds where it stopped.
-            if (isDownloading || isPaused) {
-                if ((!isProcessing && !unmeasured) || isPaused) {
-                    // The download glyph fills as the download does, straight on the artwork.
-                    // Stopping or pausing it is done from the queue, which a tap on the card
-                    // opens.
-                    FillingDownloadIcon(
-                        progress = progress,
-                        flowing = !isPaused,
-                        tint = if (isPaused) Color.White.copy(alpha = 0.7f) else Color.White,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(40.dp)
-                    )
-                }
-            }
-
-            // Waiting its turn: the same glyph, empty and still.
-            if (isQueued && !isDownloading && !waitingForWifi) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.35f))
-                )
-                FillingDownloadIcon(
-                    progress = 0f,
-                    flowing = false,
-                    tint = Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(40.dp)
-                )
-            }
-
-            // Held back for want of Wi-Fi. The artwork is darkened exactly as a
-            // running download darkens it, because the card is in hand either way, and
-            // the middle says what it is waiting for.
-            if (waitingForWifi && !isDownloading && !isPaused) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.35f))
-                )
-
-                Surface(
-                    modifier = Modifier.align(Alignment.Center),
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.Black.copy(alpha = 0.6f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.WifiOff,
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp),
-                            tint = Color.White
-                        )
-                        Text(
-                            stringResource(R.string.download_waiting_wifi),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            // Bottom left corner carries the duration with this link's state beside it:
-            // paused, failed, saved, queued or downloaded. It stays while the download runs.
+            // Bottom left corner carries the duration, and Downloaded for a link already saved.
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -1477,55 +1340,37 @@ private fun MediaCard(
             ) {
                 val duration = formatDuration(info.durationSeconds)
                 if (duration.isNotBlank()) CornerTag(text = duration)
-                when {
-                    isPaused -> CornerTag(text = stringResource(R.string.download_paused))
-                    isDownloading -> Unit
-                    batchItem?.state == BatchState.FAILED -> CornerTag(
-                        text = batchItem.error ?: stringResource(R.string.download_failed),
-                        background = MaterialTheme.colorScheme.error,
-                        foreground = MaterialTheme.colorScheme.onError
-                    )
-                    isComplete -> CornerTag(
-                        text = stringResource(R.string.download_saved),
-                        background = MaterialTheme.colorScheme.primary,
-                        foreground = MaterialTheme.colorScheme.onPrimary
-                    )
-                    batchItem?.state == BatchState.QUEUED -> CornerTag(text = stringResource(R.string.download_queued))
-                    alreadyDownloaded -> CornerTag(text = stringResource(R.string.download_downloaded))
-                }
+                if (alreadyDownloaded) CornerTag(text = stringResource(R.string.download_downloaded))
             }
 
-            // Bottom right corner plays the link, for one not in hand, on a flat accent cookie.
-            if (!inHand) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(10.dp)
-                        .size(44.dp)
-                        .clip(MaterialShapes.Cookie6Sided.toShape())
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(
-                            onClickLabel = stringResource(R.string.player_play),
-                            onClick = onPlay
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.PlayArrow,
-                        contentDescription = stringResource(R.string.player_play),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+            // Bottom right corner plays the link on a flat accent cookie.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(10.dp)
+                    .size(44.dp)
+                    .clip(MaterialShapes.Cookie6Sided.toShape())
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.player_play),
+                        onClick = onPlay
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.PlayArrow,
+                    contentDescription = stringResource(R.string.player_play),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
             }
 
-            // Playing covers the artwork with the player while it is here. Scrolled away or
-            // taken over by a download, the video moves to the mini player and carries on.
+            // Playing covers the artwork with the player while it is here. Scrolled away,
+            // the video moves to the mini player and carries on.
             if (player != null) {
                 DisposableEffect(info.url) { onDispose { onPlayerGone() } }
-                LaunchedEffect(inHand) { if (inHand) onPlayerTakenOver() }
             }
-            if (player != null && !inHand && playerInCard) {
+            if (player != null && playerInCard) {
                 InlinePlayer(
                     controller = player,
                     thumbnail = info.thumbnail,

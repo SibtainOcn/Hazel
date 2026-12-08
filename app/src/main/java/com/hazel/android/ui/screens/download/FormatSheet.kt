@@ -182,6 +182,8 @@ fun FormatSheet(
     initialFormat: MediaFormat? = null,
     /** The soundtrack this link is already set to, for a link being adjusted again. */
     initialAudioLanguage: String? = null,
+    /** The cut and live settings a saved link was kept with. */
+    initialOneOff: OneOffOptions = OneOffOptions(),
     confirmAsApply: Boolean = false,
     /**
      * Set when this media can be streamed, in which case the header offers to play it
@@ -200,7 +202,9 @@ fun FormatSheet(
         /** Set for this download alone: a part to keep, how to take a live stream. */
         oneOff: OneOffOptions
     ) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
+    onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null
 ) {
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
@@ -297,7 +301,7 @@ fun FormatSheet(
     val advancedScope = rememberCoroutineScope()
     // A cut and the live options belong to this download, so they start empty for every
     // link and are never written to the saved settings.
-    var oneOff by remember(info.url) { mutableStateOf(OneOffOptions()) }
+    var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
 
@@ -422,16 +426,20 @@ fun FormatSheet(
 
                 // The one filled control on the sheet, in the accent, so the thing the
                 // sheet is for is never mistaken for one of the settings around it.
-                SheetDownloadPill(
+                // Live options only reach a download that can use them.
+                val sentOneOff = if (info.isLive || info.isUpcoming) oneOff
+                else oneOff.copy(liveFromStart = false, waitForVideo = false)
+                SheetDownloadSplit(
                     label = if (confirmAsApply) stringResource(R.string.format_sheet_ok) else stringResource(R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = selected != null,
-                    onClick = {
-                        selected?.let {
-                            // Live options only reach a download that can use them.
-                            val sent = if (info.isLive || info.isUpcoming) oneOff
-                            else oneOff.copy(liveFromStart = false, waitForVideo = false)
-                            onDownload(it, audioLanguage, title.trim(), author.trim(), sent)
+                    onClick = { selected?.let { onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff) } },
+                    menuDescription = stringResource(R.string.save_to_hazel),
+                    menu = onSave?.takeUnless { confirmAsApply }?.let { save ->
+                        { close ->
+                            SaveToHazelItem(close) {
+                                selected?.let { save(it, audioLanguage, title.trim(), author.trim(), sentOneOff) }
+                            }
                         }
                     }
                 )

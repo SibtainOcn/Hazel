@@ -71,6 +71,8 @@ internal fun GalleryShareContent(
     url: String,
     /** Raised after a sign-in made outside this sheet, so the link is read again with the new cookies. */
     reread: Int = 0,
+    /** The files a saved post was kept with, ticked when the sheet opens. */
+    picks: Set<Int>? = null,
     /**
      * Files for gallery-dl's queue, and the job handing videos to yt-dlp's, which ends once
      * each is queued or found missing.
@@ -212,10 +214,24 @@ internal fun GalleryShareContent(
                                 onDownload = { options, title, author, save ->
                                     onQueued(listOf(single.first.request(listOf(single.second.index), options, title, author, save)), null)
                                 },
-                                onDismiss = onClose
+                                onDismiss = onClose,
+                                onSave = { options, title, author ->
+                                    com.hazel.android.download.SavedDownloads.save(
+                                        context,
+                                        listOf(
+                                            com.hazel.android.download.SavedDownloads.postItem(
+                                                single.first.source,
+                                                listOf(single.first.request(listOf(single.second.index), options, title, author)),
+                                                emptyList()
+                                            )
+                                        )
+                                    )
+                                    onClose()
+                                }
                             )
                             else -> GalleryPostSheet(
                                 items = shown.items,
+                                initialPicks = picks,
                                 postUrl = shown.posts.first().source,
                                 postVideos = PostVideos(shown::originOf, links, onMissed),
                                 onDownload = { picks, job ->
@@ -224,7 +240,30 @@ internal fun GalleryShareContent(
                                     }
                                     onQueued(requests, job)
                                 },
-                                onDismiss = onClose
+                                onDismiss = onClose,
+                                onSave = { picks, videos ->
+                                    val profile = com.hazel.android.gallery.GalleryProfiles.detect(url)
+                                    val chosen = sections
+                                    // A profile is kept with its sections and read again when downloaded,
+                                    // as Instant Gallery reads it; a post keeps the files and choices shown.
+                                    val item = if (profile != null && chosen != null) com.hazel.android.data.SavedItem(
+                                        url = url,
+                                        gallery = true,
+                                        title = "@${profile.user}",
+                                        author = profile.user,
+                                        thumbnail = shown.items.firstNotNullOfOrNull { it.thumbnail },
+                                        count = shown.items.size,
+                                        kind = com.hazel.android.data.SavedKind.PROFILE,
+                                        sections = chosen.map { it.name },
+                                        read = true
+                                    ) else com.hazel.android.download.SavedDownloads.postItem(
+                                        shown.posts.first().source,
+                                        shown.split(picks) { post, indexes, pick -> post.request(indexes, pick.options, pick.title, pick.author) },
+                                        videos
+                                    )
+                                    com.hazel.android.download.SavedDownloads.save(context, listOf(item))
+                                    onClose()
+                                }
                             )
                         }
                     }
