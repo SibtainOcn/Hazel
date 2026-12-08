@@ -2644,7 +2644,7 @@ class DownloadViewModel : ViewModel() {
         if (!com.hazel.android.gallery.FileLinks.isStale(info.url)) return null
         return try {
             com.hazel.android.gallery.FileLinks.freshFor(
-                info.url, com.hazel.android.gallery.GalleryDlEngine.list(app, page).items
+                info.url, com.hazel.android.gallery.GalleryDlEngine.list(app, page, postLimit = com.hazel.android.gallery.GalleryDlEngine.FIRST_POST_LIMIT).items
             )
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
