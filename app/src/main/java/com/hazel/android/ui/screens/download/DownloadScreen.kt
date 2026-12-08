@@ -5,6 +5,7 @@ import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.player.miniWidth
 import com.hazel.android.ui.components.player.PlayerPlace
 import com.hazel.android.ui.components.player.PlayerSession
+import com.hazel.android.ui.components.player.canStream
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.platform.LocalDensity
@@ -1446,9 +1447,6 @@ internal fun CornerTag(
     }
 }
 
-/** A video the player can stream: not a premiere yet to start, and not read as audio only. */
-private val MediaInfo.canStream: Boolean
-    get() = !isUpcoming && (!hasResolvedFormats || videoFormats.isNotEmpty())
 
 /**
  * The site's front page, which is where a sign-in starts. Cookies are stored per site, so

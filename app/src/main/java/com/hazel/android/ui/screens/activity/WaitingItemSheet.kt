@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.player.PlayRequests
+import com.hazel.android.ui.components.player.canStream
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,6 +81,7 @@ fun WaitingItemSheet(
 
     FormatSheet(
         info = cached,
+        onPlay = if (cached.canStream) { { onDismiss(); PlayRequests.play(cached) } } else null,
         options = options,
         onOptionsChange = { options = it },
         saveDirs = saveDirs,

@@ -24,20 +24,31 @@ class PlayerSession {
     /** Set when the large or full screen view asks for the download sheet; Home opens it. */
     var sheetRequested by mutableStateOf(false)
 
+    var external by mutableStateOf<MediaInfo?>(null)
+        private set
+
     /** A card starts playing in place. */
     fun play(url: String) {
+        external = null
         playingUrl = url
         dock.start(url)
     }
 
     /** A link starts straight in the large view. */
     fun playLarge(url: String) {
+        external = null
         fullscreen = false
         playingUrl = url
         dock.startLarge(url)
     }
 
+    fun playLarge(info: MediaInfo) {
+        playLarge(info.url)
+        external = info
+    }
+
     fun stop() {
+        external = null
         playingUrl = null
         fullscreen = false
         dock.start(null)
@@ -60,11 +71,13 @@ fun PlayerOverlay(
     modifier: Modifier = Modifier
 ) {
     val url = session.playingUrl
-    LaunchedEffect(results, url) {
-        if (url != null && results.none { it.url == url }) session.stop()
+    val external = session.external?.takeIf { it.url == url }
+    LaunchedEffect(results, url, external) {
+        if (url != null && external == null && results.none { it.url == url }) session.stop()
     }
     if (playback == null) return
-    val info = results.firstOrNull { it.url == url }
+    val result = results.firstOrNull { it.url == url }
+    val info = result ?: external
     val dock = session.dock
 
     MiniPlayer(
@@ -86,7 +99,7 @@ fun PlayerOverlay(
             fullscreen = session.fullscreen,
             onFullscreen = { session.fullscreen = true },
             onClose = session::stop,
-            onDownload = info?.let { { dock.collapse(); onDownload(it) } }
+            onDownload = result?.let { { dock.collapse(); onDownload(it) } }
         )
     }
 
@@ -95,7 +108,7 @@ fun PlayerOverlay(
             controller = playback,
             thumbnail = info?.thumbnail,
             onExit = { session.fullscreen = false },
-            onDownload = info?.let { { session.fullscreen = false; onDownload(it) } }
+            onDownload = result?.let { { session.fullscreen = false; onDownload(it) } }
         )
     }
 }
