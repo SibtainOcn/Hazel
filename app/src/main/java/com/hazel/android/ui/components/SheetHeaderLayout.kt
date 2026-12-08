@@ -15,14 +15,12 @@ private val ActionGap = 10.dp
 private val StackGap = 8.dp
 
 /**
- * A sheet's header: the heading first, then its actions, always at the end. On the download
- * sheet those are Play, when the media is already on the device, and the download action.
+ * A sheet's header: the heading first, then its actions, always at the end.
  *
  * The actions sit in a row beside the heading while every word of the heading still fits
- * whole beside them, exactly as the header has always looked. When a word would not, as with
- * a long translation of Play and a large font, the actions stack, Play above the download
- * action. Only when even the stack leaves no room do they move under the heading. No word of
- * the heading is ever broken to make room for a button.
+ * whole beside them. When a word would not, the actions stack; only when even the stack
+ * leaves no room do they move under the heading. No word of the heading is ever broken to
+ * make room for a button.
  */
 @Composable
 fun SheetHeaderLayout(
