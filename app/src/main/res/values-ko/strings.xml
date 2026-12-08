@@ -535,6 +535,7 @@
     <string name="saved_adjust">조정 후 다운로드</string>
     <string name="saved_copy_link">링크 복사</string>
     <string name="saved_share_link">링크 공유</string>
+    <string name="saved_open_link">링크 열기</string>
     <string name="saved_copy_links">링크 복사</string>
     <string name="saved_copy_all">모든 링크 복사</string>
     <string name="saved_remove_all_title">저장한 링크를 모두 지울까요?</string>

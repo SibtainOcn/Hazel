@@ -547,6 +547,7 @@
     <string name="saved_adjust">Ayarla ve indir</string>
     <string name="saved_copy_link">Bağlantıyı kopyala</string>
     <string name="saved_share_link">Bağlantıyı paylaş</string>
+    <string name="saved_open_link">Bağlantıyı aç</string>
     <string name="saved_copy_links">Bağlantıları kopyala</string>
     <string name="saved_copy_all">Tüm bağlantıları kopyala</string>
     <string name="saved_remove_all_title">Kaydedilen tüm bağlantılar kaldırılsın mı?</string>

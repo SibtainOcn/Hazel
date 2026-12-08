@@ -560,6 +560,7 @@
     <string name="saved_adjust">Ajuster et télécharger</string>
     <string name="saved_copy_link">Copier le lien</string>
     <string name="saved_share_link">Partager le lien</string>
+    <string name="saved_open_link">Ouvrir le lien</string>
     <string name="saved_copy_links">Copier les liens</string>
     <string name="saved_copy_all">Copier tous les liens</string>
     <string name="saved_remove_all_title">Retirer tous les liens gardés ?</string>

@@ -548,6 +548,7 @@
     <string name="saved_adjust">बदलें और डाउनलोड करें</string>
     <string name="saved_copy_link">लिंक कॉपी करें</string>
     <string name="saved_share_link">लिंक शेयर करें</string>
+    <string name="saved_open_link">लिंक खोलें</string>
     <string name="saved_copy_links">लिंक कॉपी करें</string>
     <string name="saved_copy_all">सभी लिंक कॉपी करें</string>
     <string name="saved_remove_all_title">सभी सहेजे गए लिंक हटाएँ?</string>
