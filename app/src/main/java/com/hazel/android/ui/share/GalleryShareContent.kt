@@ -73,6 +73,7 @@ internal fun GalleryShareContent(
     reread: Int = 0,
     /** The files a saved post was kept with, ticked when the sheet opens. */
     picks: Set<Int>? = null,
+    onPlay: ((com.hazel.android.download.MediaInfo) -> Unit)? = null,
     /**
      * Files for gallery-dl's queue, and the job handing videos to yt-dlp's, which ends once
      * each is queued or found missing.
@@ -182,7 +183,8 @@ internal fun GalleryShareContent(
             links = links,
             onQueued = { job -> onQueued(emptyList(), job) },
             onMissed = onMissed,
-            onDismiss = onClose
+            onDismiss = onClose,
+            onPlay = onPlay
         )
         ready != null && videos != null && videos.size > 1 -> GalleryVideoSheet(
             post = ready.posts.single(),

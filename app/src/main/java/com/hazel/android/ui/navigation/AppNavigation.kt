@@ -230,9 +230,18 @@ fun AppNavigation(
         .collectAsState(initial = false)
     val playback = playerSession.playingUrl?.let { url ->
         rememberPlaybackController(url, background = playInBackground, metadata = {
-            downloadViewModel.state.value.results.firstOrNull { it.url == url }
+            (downloadViewModel.state.value.results.firstOrNull { it.url == url }
+                ?: playerSession.external?.takeIf { it.url == url })
                 ?.let(com.hazel.android.download.playback.BackgroundPlayback::metadataOf)
         })
+    }
+    LaunchedEffect(playerSession) {
+        com.hazel.android.ui.components.player.PlayRequests.next.collect { info ->
+            if (info != null) {
+                playerSession.playLarge(info)
+                com.hazel.android.ui.components.player.PlayRequests.consumed()
+            }
+        }
     }
 
     // A download that could not reach its folder (an SD card taken out, full or no longer

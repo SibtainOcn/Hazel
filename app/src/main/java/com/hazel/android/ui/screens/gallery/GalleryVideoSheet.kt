@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.player.canStream
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +84,8 @@ internal fun GalleryVideoSheet(
      * of starting it, and [initial] is the choice made there before.
      */
     onApply: ((VideoDownload) -> Unit)? = null,
-    initial: VideoDownload? = null
+    initial: VideoDownload? = null,
+    onPlay: ((MediaInfo) -> Unit)? = null
 ) {
     if (items.isEmpty()) return
     val context = LocalContext.current
@@ -134,6 +136,7 @@ internal fun GalleryVideoSheet(
         val key = videoKey(item)
         FormatSheet(
             info = shown(item),
+            onPlay = onPlay?.let { play -> resolved[key]?.takeIf { it.canStream }?.let { read -> { play(read) } } },
             options = options,
             onOptionsChange = changeOptions,
             saveDirs = saveDirs,

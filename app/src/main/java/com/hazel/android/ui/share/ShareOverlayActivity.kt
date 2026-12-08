@@ -1,5 +1,7 @@
 package com.hazel.android.ui.share
 
+import com.hazel.android.ui.components.player.PlayRequests
+import com.hazel.android.ui.components.player.canStream
 import com.hazel.android.ui.theme.toGlass
 import com.hazel.android.ui.theme.glassPalette
 import com.hazel.android.ui.theme.LocalGlassPalette
@@ -155,6 +157,8 @@ class ShareOverlayActivity : ComponentActivity() {
     /** The files a saved post was kept with, ticked when its sheet opens. */
     private var savedPicks by mutableStateOf<Set<Int>?>(null)
 
+    private var fromApp by mutableStateOf(false)
+
     /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
     private var adaptiveFallback by mutableStateOf(false)
 
@@ -242,6 +246,7 @@ class ShareOverlayActivity : ComponentActivity() {
         mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
+        fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
@@ -352,6 +357,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 url = url,
                                 reread = galleryReread,
                                 picks = savedPicks,
+                                onPlay = if (fromApp) { { item -> PlayRequests.play(item); closeOverlay() } } else null,
                                 onQueued = { requests, videos ->
                                     requests.forEach { request -> queueGallery { request.copy(retryOf = retryOf ?: request.retryOf) } }
                                     // Kept open until the videos are queued, so their download starts in the foreground.
@@ -447,6 +453,9 @@ class ShareOverlayActivity : ComponentActivity() {
                                 }
                                 FormatSheet(
                                     info = info,
+                                    onPlay = resolved?.takeIf { fromApp && it.canStream }?.let { item ->
+                                        { PlayRequests.play(item); closeOverlay() }
+                                    },
                                     options = options,
                                     onOptionsChange = { changed ->
                                         scope.launch { SettingsRepository.setDownloadOptions(this@ShareOverlayActivity, changed) }
@@ -551,6 +560,7 @@ class ShareOverlayActivity : ComponentActivity() {
         mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
+        fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
         startShare(url, intent)
         sharedUrl = url

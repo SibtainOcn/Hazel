@@ -1,5 +1,7 @@
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.player.PlayRequests
+import com.hazel.android.ui.components.player.canStream
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -92,6 +94,7 @@ fun SavedItemSheet(
 
     FormatSheet(
         info = cached,
+        onPlay = if (cached.canStream) { { onDismiss(); PlayRequests.play(cached) } } else null,
         options = options,
         onOptionsChange = { options = it },
         saveDirs = saveDirs,
