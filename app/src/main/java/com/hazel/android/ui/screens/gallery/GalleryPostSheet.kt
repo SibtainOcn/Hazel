@@ -76,6 +76,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hazel.android.data.toQueued
 import com.hazel.android.R
 import com.hazel.android.ui.components.SheetHeaderLayout
 import com.hazel.android.data.SaveDirs
@@ -166,7 +167,9 @@ internal fun GalleryPostSheet(
     onDismiss: () -> Unit,
     postVideos: PostVideos? = null,
     /** The files to start with, by index, for a post saved with some of its files; null keeps them all. */
-    initialPicks: Set<Int>? = null
+    initialPicks: Set<Int>? = null,
+    /** Keeps the post in Saved with the files and choices shown, from the arrow beside Download; null hides it. */
+    onSave: ((picks: List<GalleryPick>, videos: List<com.hazel.android.data.QueuedDownload>) -> Unit)? = null
 ) {
     val context = LocalContext.current
     // Expanded to its content, as the set-of-links sheet is: the list is held to a few rows,
@@ -297,7 +300,17 @@ internal fun GalleryPostSheet(
                         onDownload(picks(base), job)
                     }
                 },
-                modifier = modifier
+                modifier = modifier,
+                onSave = onSave?.let { save ->
+                    {
+                        options?.let { base ->
+                            val videos = targets.mapNotNull { videoPicks[it.index] }.map {
+                                it.plan.toQueued(it.options, saveDirs.of(it.plan.format.hasVideo).uri)
+                            }
+                            save(picks(base), videos)
+                        }
+                    }
+                }
             )
         }
         val listBar: @Composable () -> Unit = {

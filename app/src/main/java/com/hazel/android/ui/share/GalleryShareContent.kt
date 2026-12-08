@@ -214,7 +214,20 @@ internal fun GalleryShareContent(
                                 onDownload = { options, title, author, save ->
                                     onQueued(listOf(single.first.request(listOf(single.second.index), options, title, author, save)), null)
                                 },
-                                onDismiss = onClose
+                                onDismiss = onClose,
+                                onSave = { options, title, author ->
+                                    com.hazel.android.download.SavedDownloads.save(
+                                        context,
+                                        listOf(
+                                            com.hazel.android.download.SavedDownloads.postItem(
+                                                single.first.source,
+                                                listOf(single.first.request(listOf(single.second.index), options, title, author)),
+                                                emptyList()
+                                            )
+                                        )
+                                    )
+                                    onClose()
+                                }
                             )
                             else -> GalleryPostSheet(
                                 items = shown.items,
@@ -227,7 +240,30 @@ internal fun GalleryShareContent(
                                     }
                                     onQueued(requests, job)
                                 },
-                                onDismiss = onClose
+                                onDismiss = onClose,
+                                onSave = { picks, videos ->
+                                    val profile = com.hazel.android.gallery.GalleryProfiles.detect(url)
+                                    val chosen = sections
+                                    // A profile is kept with its sections and read again when downloaded,
+                                    // as Instant Gallery reads it; a post keeps the files and choices shown.
+                                    val item = if (profile != null && chosen != null) com.hazel.android.data.SavedItem(
+                                        url = url,
+                                        gallery = true,
+                                        title = "@${profile.user}",
+                                        author = profile.user,
+                                        thumbnail = shown.items.firstNotNullOfOrNull { it.thumbnail },
+                                        count = shown.items.size,
+                                        kind = com.hazel.android.data.SavedKind.PROFILE,
+                                        sections = chosen.map { it.name },
+                                        read = true
+                                    ) else com.hazel.android.download.SavedDownloads.postItem(
+                                        shown.posts.first().source,
+                                        shown.split(picks) { post, indexes, pick -> post.request(indexes, pick.options, pick.title, pick.author) },
+                                        videos
+                                    )
+                                    com.hazel.android.download.SavedDownloads.save(context, listOf(item))
+                                    onClose()
+                                }
                             )
                         }
                     }

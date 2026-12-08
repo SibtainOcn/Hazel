@@ -420,7 +420,11 @@ class ShareOverlayActivity : ComponentActivity() {
                                     downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs)
                                     closeOverlay()
                                 },
-                                onDismiss = { closeOverlay() }
+                                onDismiss = { closeOverlay() },
+                                onSave = { plans ->
+                                    com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options, saveDirs, url)
+                                    closeOverlay()
+                                }
                             )
 
                             else -> {
@@ -476,7 +480,19 @@ class ShareOverlayActivity : ComponentActivity() {
                                         }
                                         closeOverlay()
                                     },
-                                    onDismiss = { closeOverlay() }
+                                    onDismiss = { closeOverlay() },
+                                    onSave = { format, audioLanguage, title, author, oneOff ->
+                                        // Not read yet: kept as the link alone, read later in the background.
+                                        val item = resolved?.let {
+                                            com.hazel.android.download.SavedDownloads.mediaItem(
+                                                com.hazel.android.download.DownloadPlan(it, format, title, author, audioLanguage),
+                                                options.with(oneOff),
+                                                saveDirs.of(format.hasVideo).uri
+                                            )
+                                        } ?: com.hazel.android.data.SavedItem(url = url, gallery = false)
+                                        com.hazel.android.download.SavedDownloads.save(applicationContext, listOf(item))
+                                        closeOverlay()
+                                    }
                                 )
                             }
                         }

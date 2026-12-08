@@ -61,10 +61,16 @@ object SavedDownloads {
 
     /** Saves [items] for later and says so; incognito refuses with its own toast. */
     fun save(context: Context, items: List<SavedItem>) {
-        if (items.isEmpty()) return
+        if (items.isNotEmpty()) save(context) { items }
+    }
+
+    /** As [save], with the items worked out off the main thread. */
+    fun save(context: Context, build: suspend () -> List<SavedItem>) {
         val app = context.applicationContext
         HazelApp.instance.applicationScope.launch {
             val saved = try {
+                val items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { build() }
+                if (items.isEmpty()) return@launch
                 SavedRepository.add(app, items)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -78,18 +84,70 @@ object SavedDownloads {
     }
 
     /** A media download as the sheet chose it, kept under its page link when it was a file of a post. */
-    fun mediaItem(plan: DownloadPlan, options: DownloadOptions, treeUri: String, kind: SavedKind? = null): SavedItem =
-        SavedItem(
+    fun mediaItem(plan: DownloadPlan, options: DownloadOptions, treeUri: String, kind: SavedKind? = null): SavedItem {
+        // A link chosen before it was read is named by its own address: the reader names it later.
+        val title = plan.title.takeUnless { it.isBlank() || it == plan.info.url }.orEmpty()
+        return SavedItem(
             url = plan.info.pageUrl?.takeIf { it.startsWith("http") } ?: plan.info.url,
             gallery = false,
-            title = plan.title,
+            title = title,
             author = plan.author,
             thumbnail = plan.info.thumbnail,
             durationSeconds = plan.info.durationSeconds,
             kind = kind ?: if (plan.format.hasVideo) SavedKind.VIDEO else SavedKind.AUDIO,
             payloads = listOf(DownloadQueueRepository.encodeItem(plan.toQueued(options, treeUri))),
+            read = title.isNotEmpty() && plan.info.thumbnail != null
+        )
+    }
+
+    /**
+     * One saved post holding several files exactly as chosen: gallery requests and videos'
+     * media choices together, kept under the post's page link.
+     */
+    fun postItem(
+        url: String,
+        requests: List<GalleryDownloadRequest>,
+        videos: List<QueuedDownload>,
+        kind: SavedKind = SavedKind.POST
+    ): SavedItem {
+        val firstRequest = requests.firstOrNull()
+        val firstVideo = videos.firstOrNull()
+        val files = requests.sumOf { it.files?.size ?: it.indexes?.size ?: 1 } + videos.size
+        return SavedItem(
+            url = url,
+            gallery = true,
+            title = firstRequest?.title?.takeIf { it.isNotBlank() } ?: firstVideo?.title?.takeUnless { it == firstVideo.url }.orEmpty(),
+            author = firstRequest?.author?.takeIf { it.isNotBlank() } ?: firstVideo?.author.orEmpty(),
+            thumbnail = firstRequest?.thumbnail ?: firstVideo?.thumbnail,
+            count = files,
+            kind = if (files == 1 && kind == SavedKind.POST) (if (videos.isNotEmpty()) SavedKind.VIDEO else SavedKind.IMAGE) else kind,
+            payloads = requests.map { it.toPayload() } + videos.map(DownloadQueueRepository::encodeItem),
             read = true
         )
+    }
+
+    /**
+     * A set's links as saved items: the playlist or channel [sourceUrl] as one item, with no
+     * choice, when the set was listed from it; otherwise one item per link with its own row's choice.
+     */
+    fun saveSet(context: Context, plans: List<DownloadPlan>, options: DownloadOptions, saveDirs: com.hazel.android.data.SaveDirs, sourceUrl: String?) {
+        if (plans.isEmpty()) return
+        save(context) {
+            val listing = sourceUrl?.takeIf { it.startsWith("http") }?.let { InfoCache.listingFor(it) }
+            if (sourceUrl != null && listing != null) listOf(
+                SavedItem(
+                    url = sourceUrl,
+                    gallery = false,
+                    title = listing.title,
+                    author = plans.map { it.author }.distinct().singleOrNull().orEmpty(),
+                    thumbnail = plans.firstNotNullOfOrNull { it.info.thumbnail },
+                    count = listing.entries.size,
+                    kind = SavedKind.PLAYLIST,
+                    read = listing.title.isNotBlank()
+                )
+            ) else plans.map { mediaItem(it, options, saveDirs.of(it.format.hasVideo).uri) }
+        }
+    }
 
     /** Queues [items]; each leaves Saved as it is queued. A playlist opens its sheet instead (the first one, when several). */
     fun download(context: Context, items: List<SavedItem>) {

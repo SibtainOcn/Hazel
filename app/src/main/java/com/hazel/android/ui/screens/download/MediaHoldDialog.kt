@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import com.hazel.android.R
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.ui.components.ArtworkPlaceholder
@@ -78,9 +79,10 @@ fun MediaHoldDialog(
     onPlay: (() -> Unit)?,
     onDownload: () -> Unit,
     onOpen: (() -> Unit)?,
-    onProperties: (() -> Unit)?
+    onProperties: (() -> Unit)?,
+    onSave: (() -> Unit)? = null
 ) {
-    HoldDialog(info.title.ifBlank { info.url }, info.uploader, info.thumbnail, false, onDismiss, onPlay, onDownload, onOpen, onProperties)
+    HoldDialog(info.title.ifBlank { info.url }, info.uploader, info.thumbnail, false, onDismiss, onPlay, onDownload, onOpen, onProperties, onSave)
 }
 
 /**
@@ -98,10 +100,12 @@ fun HoldDialog(
     onPlay: (() -> Unit)?,
     onDownload: () -> Unit,
     onOpen: (() -> Unit)?,
-    onProperties: (() -> Unit)?
+    onProperties: (() -> Unit)?,
+    /** Keeps the link in Saved to download later. */
+    onSave: (() -> Unit)? = null
 ) {
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        MediaHoldCard(title, subtitle, thumbnail, fullScreen, onPlay, onDownload, onOpen, onProperties)
+        MediaHoldCard(title, subtitle, thumbnail, fullScreen, onPlay, onDownload, onOpen, onProperties, onSave)
     }
 }
 
@@ -115,7 +119,8 @@ internal fun MediaHoldCard(
     onPlay: (() -> Unit)?,
     onDownload: () -> Unit,
     onOpen: (() -> Unit)?,
-    onProperties: (() -> Unit)?
+    onProperties: (() -> Unit)?,
+    onSave: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(28.dp)
     Surface(
@@ -161,7 +166,7 @@ internal fun MediaHoldCard(
                 )
             }
             Spacer(Modifier.height(20.dp))
-            HoldActions(fullScreen, onPlay, onDownload, onOpen, onProperties)
+            HoldActions(fullScreen, onPlay, onDownload, onOpen, onProperties, onSave)
         }
     }
 }
@@ -178,7 +183,8 @@ private fun HoldActions(
     onPlay: (() -> Unit)?,
     onDownload: () -> Unit,
     onOpen: (() -> Unit)?,
-    onProperties: (() -> Unit)?
+    onProperties: (() -> Unit)?,
+    onSave: (() -> Unit)?
 ) {
     // Without a player the download is the main action, so the card always leads with one.
     val download = HoldItem(MaterialShapes.Cookie9Sided, Icons.Rounded.Download, R.string.format_sheet_download, onDownload)
@@ -188,6 +194,7 @@ private fun HoldActions(
     } ?: download
     val tiles = listOfNotNull(
         download.takeIf { onPlay != null },
+        onSave?.let { HoldItem(MaterialShapes.Clover4Leaf, Icons.Rounded.BookmarkAdd, R.string.save_to_hazel, it) },
         onOpen?.let { HoldItem(MaterialShapes.Sunny, androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_open_app), R.string.sheet_link_open, it) },
         onProperties?.let { HoldItem(MaterialShapes.Cookie6Sided, Icons.Rounded.Info, R.string.history_card_properties, it) }
     )

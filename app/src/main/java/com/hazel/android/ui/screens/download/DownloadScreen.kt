@@ -877,7 +877,26 @@ fun DownloadScreen(
                 sheetVisible = true
             },
             onOpen = onDevice?.let { saved -> { heldInfo = null; MediaOpener.play(context, saved.fileUri, saved.isVideo) } },
-            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } }
+            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } },
+            // The link alone: what to download is decided when it is, with the settings then.
+            onSave = {
+                heldInfo = null
+                val title = info.title.takeUnless { it.isBlank() || it == info.url }.orEmpty()
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.data.SavedItem(
+                            url = info.url,
+                            gallery = false,
+                            title = title,
+                            author = info.uploader,
+                            thumbnail = info.thumbnail,
+                            durationSeconds = info.durationSeconds,
+                            read = title.isNotEmpty() && info.thumbnail != null
+                        )
+                    )
+                )
+            }
         )
     }
 
@@ -1020,7 +1039,20 @@ fun DownloadScreen(
                         )
                     }
                 },
-                onDismiss = { sheetVisible = false }
+                onDismiss = { sheetVisible = false },
+                onSave = { format, audioLanguage, title, author, oneOff ->
+                    sheetVisible = false
+                    com.hazel.android.download.SavedDownloads.save(
+                        context,
+                        listOf(
+                            com.hazel.android.download.SavedDownloads.mediaItem(
+                                com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
+                                options.with(oneOff),
+                                saveDirs.of(format.hasVideo).uri
+                            )
+                        )
+                    )
+                }
             )
         }
     }
@@ -1044,7 +1076,11 @@ fun DownloadScreen(
                 batchSheetVisible = false
                 downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs)
             },
-            onDismiss = { batchSheetVisible = false }
+            onDismiss = { batchSheetVisible = false },
+            onSave = { plans ->
+                batchSheetVisible = false
+                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options, saveDirs, state.url)
+            }
         )
     }
 }

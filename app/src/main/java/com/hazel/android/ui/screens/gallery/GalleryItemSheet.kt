@@ -68,6 +68,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.hazel.android.ui.screens.download.SheetDownloadSplit
+import com.hazel.android.ui.screens.download.SaveToHazelItem
 import com.hazel.android.R
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
@@ -127,7 +129,9 @@ internal fun GalleryItemSheet(
     onDownload: (options: GalleryOptions, title: String, author: String, save: GallerySave) -> Unit,
     onDismiss: () -> Unit,
     /** Opened from a set: the action reads OK and hands the choice back instead of downloading. */
-    confirmAsApply: Boolean = false
+    confirmAsApply: Boolean = false,
+    /** Keeps the file in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
+    onSave: ((options: GalleryOptions, title: String, author: String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var options by rememberGalleryOptions()
@@ -145,7 +149,6 @@ internal fun GalleryItemSheet(
 
     var title by rememberSaveable(item.url) { mutableStateOf(defaultTitle(item)) }
     var captionOpen by remember { mutableStateOf(false) }
-    var saveMenu by remember { mutableStateOf(false) }
     val hasCaption = item.caption.isNotBlank()
     var author by rememberSaveable(item.url) { mutableStateOf(defaultAuthor(item)) }
 
@@ -193,50 +196,37 @@ internal fun GalleryItemSheet(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SheetDownloadPill(
-                        label = stringResource(if (confirmAsApply) R.string.format_sheet_ok else R.string.format_sheet_download),
-                        icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
-                        enabled = options != null,
-                        onClick = { options?.let { onDownload(it, title.trim(), author.trim(), GallerySave.MEDIA) } },
-                        joinedEnd = 8.dp.takeIf { hasCaption && !confirmAsApply }
-                    )
-                    // With a caption, the arrow beside Download chooses what is saved: one split button.
-                    if (hasCaption && !confirmAsApply) {
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Box {
-                            Surface(
-                                onClick = { saveMenu = true },
-                                enabled = options != null,
-                                shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 24.dp, bottomEnd = 24.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(width = 40.dp, height = 48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.caption_save_choices))
-                                }
-                            }
-                            DropdownMenu(expanded = saveMenu, onDismissRequest = { saveMenu = false }) {
-                                listOf(
-                                    Triple(GallerySave.MEDIA, if (item.isVideo) R.string.format_sheet_tab_video else R.string.gallery_image, Icons.Filled.Image),
-                                    Triple(GallerySave.CAPTION, R.string.caption_only, Icons.Filled.FormatQuote),
-                                    Triple(GallerySave.BOTH, R.string.caption_with_file, Icons.Filled.LibraryAdd)
-                                ).forEachIndexed { index, (save, label, icon) ->
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(label)) },
-                                        icon = icon,
-                                        tone = listOf(MenuTone.Accent, MenuTone.Info, MenuTone.Neutral)[index],
-                                        onClick = {
-                                            saveMenu = false
-                                            options?.let { onDownload(it, title.trim(), author.trim(), save) }
-                                        }
-                                    )
-                                }
+                val menuEntries = !confirmAsApply && (hasCaption || onSave != null)
+                SheetDownloadSplit(
+                    label = stringResource(if (confirmAsApply) R.string.format_sheet_ok else R.string.format_sheet_download),
+                    icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
+                    enabled = options != null,
+                    onClick = { options?.let { onDownload(it, title.trim(), author.trim(), GallerySave.MEDIA) } },
+                    menuDescription = stringResource(if (hasCaption) R.string.caption_save_choices else R.string.save_to_hazel),
+                    menu = if (!menuEntries) null else { close ->
+                        // With a caption, the arrow also chooses what is saved.
+                        if (hasCaption) {
+                            listOf(
+                                Triple(GallerySave.MEDIA, if (item.isVideo) R.string.format_sheet_tab_video else R.string.gallery_image, Icons.Filled.Image),
+                                Triple(GallerySave.CAPTION, R.string.caption_only, Icons.Filled.FormatQuote),
+                                Triple(GallerySave.BOTH, R.string.caption_with_file, Icons.Filled.LibraryAdd)
+                            ).forEachIndexed { index, (save, label, icon) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(label)) },
+                                    icon = icon,
+                                    tone = listOf(MenuTone.Accent, MenuTone.Info, MenuTone.Neutral)[index],
+                                    onClick = {
+                                        close()
+                                        options?.let { onDownload(it, title.trim(), author.trim(), save) }
+                                    }
+                                )
                             }
                         }
+                        onSave?.let { save ->
+                            SaveToHazelItem(close) { options?.let { save(it, title.trim(), author.trim()) } }
+                        }
                     }
-                }
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))

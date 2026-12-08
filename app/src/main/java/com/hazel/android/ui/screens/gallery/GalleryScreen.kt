@@ -775,7 +775,18 @@ fun GalleryScreen(
                 sheetFor = null
                 viewModel.download(listOf(item.index), options, post, title, author, save)
             },
-            onDismiss = { sheetFor = null }
+            onDismiss = { sheetFor = null },
+            onSave = { options, title, author ->
+                sheetFor = null
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.postItem(
+                            post.source, listOf(post.request(listOf(item.index), options, title, author)), emptyList()
+                        )
+                    )
+                )
+            }
         )
     }
 
@@ -800,7 +811,20 @@ fun GalleryScreen(
                 postSheetFor = null
                 picks.forEach { viewModel.download(it.indexes, it.options, post, it.title, it.author) }
             },
-            onDismiss = { postSheetFor = null }
+            onDismiss = { postSheetFor = null },
+            onSave = { picks, videos ->
+                postSheetFor = null
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.postItem(
+                            post.source,
+                            picks.map { post.request(it.indexes, it.options, it.title, it.author) },
+                            videos
+                        )
+                    )
+                )
+            }
         )
     }
 
