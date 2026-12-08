@@ -18,34 +18,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Translate
 import com.hazel.android.ui.components.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import com.hazel.android.ui.components.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,162 +54,150 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.ui.components.EqualWidthActions
-import com.hazel.android.ui.components.keepFlingInSheet
+import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.util.AppLocale
 
 /**
- * The language picker.
+ * The language picker, as a full screen.
  *
- * A sheet rather than a dialog, and a grid of cards rather than a list of rows, because ten
- * languages in one column is a scroll for something that fits on one screen in two. Each
- * card names the language in itself with the English underneath: somebody hunting for their
- * own language is looking for the word they would write, and a list of English names is no
- * use to exactly the person who most needs this screen.
+ * A grid of cards rather than a list of rows, so every language is on one screen. Each card
+ * names the language in itself with the English underneath: somebody hunting for their own
+ * language looks for the word they would write.
  *
- * Choosing a card does not change anything. The heading says what the app is in now, and
- * switches to what has been picked, and only Confirm applies it. A language is the one
- * setting where a mis-tap leaves you unable to read the screen you would use to undo it, so
- * it is worth the extra tap. Confirm sits at the bottom, full size, under the thumb, and is
- * only enabled once something other than the current language is picked.
+ * Choosing a card does not change anything. The line under the title says what the app is in
+ * now, then what has been picked, and only Confirm in the top bar applies it, enabled once
+ * something other than the current language is picked. A mis-tap here can leave you unable to
+ * read the screen you would use to undo it, so the extra tap is worth it. Back leaves unchanged.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun LanguageSheet(
+fun LanguageScreen(
     current: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-
-    // What is picked but not yet applied. It starts on whatever is in force, so opening the
-    // sheet and confirming without touching anything changes nothing.
+    // What is picked but not yet applied. It starts on whatever is in force.
     var draft by remember(current) { mutableStateOf(current) }
     val changed = !draft.equals(current, ignoreCase = true)
 
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        Column {
-            // ── Heading: the icon, the title, and what is in force or picked ──
-            Row(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center
+        Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        Icons.Outlined.Translate,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                    SoftIconButton(onClick = onDismiss) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBackIos,
+                            contentDescription = stringResource(R.string.settings_back),
+                            modifier = Modifier.size(20.dp).padding(start = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    SheetDownloadPill(
+                        label = stringResource(R.string.language_confirm),
+                        icon = Icons.Filled.Check,
+                        enabled = changed,
+                        onClick = { onConfirm(draft) }
                     )
                 }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.language_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    AnimatedContent(
-                        targetState = changed,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "languageSubtitle"
-                    ) { isChanged ->
-                        Text(
-                            if (isChanged) {
-                                stringResource(R.string.language_selected, labelFor(draft))
-                            } else {
-                                stringResource(R.string.language_current, labelFor(current))
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isChanged) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+
+                LanguageBanner(
+                    changed = changed,
+                    name = if (changed) labelFor(draft) else labelFor(current),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+                )
+
+                // Opens on the language in use, a row above it left in view.
+                val chosen = remember(current) {
+                    AppLocale.LANGUAGES.indexOfFirst { it.tag.equals(current, ignoreCase = true) } + 1
+                }
+                val grid = rememberLazyGridState(initialFirstVisibleItemIndex = (chosen - 2).coerceAtLeast(0))
+                LazyVerticalGrid(
+                    state = grid,
+                    // One column once the font is large enough that two would cut most names short.
+                    columns = GridCells.Fixed(if (LocalDensity.current.fontScale >= 1.7f) 1 else 2),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item(key = AppLocale.SYSTEM) {
+                        LanguageCard(
+                            native = stringResource(R.string.language_system),
+                            english = stringResource(R.string.language_system_description),
+                            selected = draft.isBlank(),
+                            onClick = { draft = AppLocale.SYSTEM }
+                        )
+                    }
+                    items(AppLocale.LANGUAGES, key = { it.tag }) { language ->
+                        LanguageCard(
+                            native = language.endonym,
+                            english = language.english,
+                            selected = draft.equals(language.tag, ignoreCase = true),
+                            onClick = { draft = language.tag }
                         )
                     }
                 }
             }
+        }
+    }
+}
 
-            // ── The languages, two to a row ──
-            // Opens on the language in use, a row above it left in view.
-            val chosen = remember(current) {
-                AppLocale.LANGUAGES.indexOfFirst { it.tag.equals(current, ignoreCase = true) } + 1
-            }
-            val grid = rememberLazyGridState(initialFirstVisibleItemIndex = (chosen - 2).coerceAtLeast(0))
-            LazyVerticalGrid(
-                state = grid,
-                // One column once the font is large enough that two would cut most names short.
-                columns = GridCells.Fixed(if (LocalDensity.current.fontScale >= 1.7f) 1 else 2),
+/** The language in force, or the one picked, large on an accent card with the translate mark. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LanguageBanner(changed: Boolean, name: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = scheme.primaryContainer,
+        contentColor = scheme.onPrimaryContainer,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 20.dp)) {
+            Box(
                 modifier = Modifier
-                    .heightIn(max = 440.dp)
-                    .keepFlingInSheet(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .align(Alignment.TopEnd)
+                    .size(48.dp)
+                    .clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(scheme.primary),
+                contentAlignment = Alignment.Center
             ) {
-                item(key = AppLocale.SYSTEM) {
-                    LanguageCard(
-                        native = stringResource(R.string.language_system),
-                        english = stringResource(R.string.language_system_description),
-                        selected = draft.isBlank(),
-                        onClick = { draft = AppLocale.SYSTEM }
-                    )
-                }
-                items(AppLocale.LANGUAGES, key = { it.tag }) { language ->
-                    LanguageCard(
-                        native = language.endonym,
-                        english = language.english,
-                        selected = draft.equals(language.tag, ignoreCase = true),
-                        onClick = { draft = language.tag }
-                    )
-                }
+                Icon(Icons.Outlined.Translate, contentDescription = null, tint = scheme.onPrimary)
             }
-
-            // ── Actions, full width under the thumb ──
-            // Half the width each while both labels fit; one above the other when not.
-            EqualWidthActions(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-                spacing = 10.dp
-            ) {
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.heightIn(min = 52.dp),
-                    shapes = ButtonDefaults.shapes(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) {
+            AnimatedContent(
+                targetState = changed to name,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "languageBanner",
+                modifier = Modifier.padding(end = 56.dp)
+            ) { (isChanged, shown) ->
+                Column {
                     Text(
-                        stringResource(R.string.language_cancel),
-                        style = MaterialTheme.typography.titleSmall
+                        stringResource(if (isChanged) R.string.language_banner_selected else R.string.language_banner_current),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                }
-                Button(
-                    onClick = { onConfirm(draft) },
-                    enabled = changed,
-                    modifier = Modifier.heightIn(min = 52.dp),
-                    shapes = ButtonDefaults.shapes()
-                ) {
+                    Spacer(modifier = Modifier.height(20.dp))
                     Text(
-                        stringResource(R.string.language_confirm),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
+                        shown,
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -265,8 +250,9 @@ private fun LanguageCard(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Blank when the English name is the same word, so "English" is not said twice.
                 Text(
-                    english,
+                    if (english.equals(native, ignoreCase = true)) "" else english,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

@@ -806,12 +806,10 @@
     <string name="appearance_title">ظاہری شکل</string>
 
     <!-- Language picker -->
-    <string name="language_title">ایپ کی زبان</string>
+    <string name="language_banner_current">موجودہ زبان</string>
+    <string name="language_banner_selected">منتخب کردہ</string>
     <string name="language_system">سسٹم ڈیفالٹ</string>
     <string name="language_system_description">ڈیوائس کی پیروی کریں</string>
-    <string name="language_current">موجودہ: %1$s</string>
-    <string name="language_selected">منتخب کردہ: %1$s</string>
-    <string name="language_cancel">منسوخ کریں</string>
     <string name="language_confirm">تصدیق کریں</string>
     <string name="language_changed_title">زبان تبدیل ہو گئی</string>
     <string name="language_changed_body">Hazel اب اس زبان میں ہے۔ جو حصے ابھی ترجمہ نہیں ہوئے وہ انگریزی میں رہیں گے۔</string>

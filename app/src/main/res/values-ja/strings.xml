@@ -767,12 +767,10 @@
     <string name="appearance_title">外観</string>
 
     <!-- Language picker -->
-    <string name="language_title">アプリの言語</string>
+    <string name="language_banner_current">現在の言語</string>
+    <string name="language_banner_selected">選択中</string>
     <string name="language_system">システムのデフォルト</string>
     <string name="language_system_description">端末の設定に従う</string>
-    <string name="language_current">現在: %1$s</string>
-    <string name="language_selected">選択中: %1$s</string>
-    <string name="language_cancel">キャンセル</string>
     <string name="language_confirm">確認</string>
     <string name="language_changed_title">言語が変更されました</string>
     <string name="language_changed_body">Hazel の言語が変更されました。まだ翻訳されていない部分は英語のまま表示されます。</string>

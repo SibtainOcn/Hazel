@@ -812,12 +812,10 @@
     <string name="appearance_title">Внешний вид</string>
 
     <!-- Language picker -->
-    <string name="language_title">Язык приложения</string>
+    <string name="language_banner_current">Текущий язык</string>
+    <string name="language_banner_selected">Выбран</string>
     <string name="language_system">Системный по умолчанию</string>
     <string name="language_system_description">Как на устройстве</string>
-    <string name="language_current">Текущий: %1$s</string>
-    <string name="language_selected">Выбран: %1$s</string>
-    <string name="language_cancel">Отмена</string>
     <string name="language_confirm">Подтвердить</string>
     <string name="language_changed_title">Язык изменён</string>
     <string name="language_changed_body">Язык Hazel изменён. Всё, что ещё не переведено, останется на английском.</string>

@@ -767,12 +767,10 @@
     <string name="appearance_title">Tampilan</string>
 
     <!-- Language picker -->
-    <string name="language_title">Bahasa aplikasi</string>
+    <string name="language_banner_current">Bahasa saat ini</string>
+    <string name="language_banner_selected">Dipilih</string>
     <string name="language_system">Default sistem</string>
     <string name="language_system_description">Ikuti perangkat</string>
-    <string name="language_current">Saat ini: %1$s</string>
-    <string name="language_selected">Dipilih: %1$s</string>
-    <string name="language_cancel">Batal</string>
     <string name="language_confirm">Konfirmasi</string>
     <string name="language_changed_title">Bahasa diubah</string>
     <string name="language_changed_body">Hazel sekarang menggunakan bahasa ini. Bagian yang belum diterjemahkan akan tetap menggunakan bahasa Inggris.</string>
