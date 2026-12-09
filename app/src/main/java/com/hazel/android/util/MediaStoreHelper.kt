@@ -165,7 +165,6 @@ object MediaStoreHelper {
         }
 
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, sourceFile.name)
             put(MediaStore.MediaColumns.MIME_TYPE, getMimeType(sourceFile))
             put(MediaStore.MediaColumns.SIZE, sourceFile.length())
             if (Build.VERSION.SDK_INT >= 29) {
@@ -174,10 +173,14 @@ object MediaStoreHelper {
             }
         }
 
-        val uri = resolver.insert(collection, values) ?: run {
-            Log.w(TAG, "MediaStore insert returned null for ${sourceFile.name}")
-            return null
-        }
+        val name = sourceFile.name
+        val uri = insertNamed(resolver, collection, values, name)
+            ?: freeNameIn(resolver, collection, relativePath, name)?.let { insertNamed(resolver, collection, values, it) }
+            ?: insertNamed(resolver, collection, values, stampedName(name))
+            ?: run {
+                Log.w(TAG, "MediaStore refused every name for $name")
+                return null
+            }
 
         // Stream copy (ContentResolver URIs don't support FileChannel output)
         try {
@@ -191,12 +194,12 @@ object MediaStoreHelper {
                 }
             } ?: throw Exception("Could not open output stream")
 
-            // Mark as complete
+            // The name is settled here, when the entry stops being pending.
             if (Build.VERSION.SDK_INT >= 29) {
-                val updateValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.IS_PENDING, 0)
-                }
-                resolver.update(uri, updateValues, null, null)
+                completed(resolver, uri, null)
+                    ?: freeNameIn(resolver, collection, relativePath, name)?.let { completed(resolver, uri, it) }
+                    ?: completed(resolver, uri, stampedName(name))
+                    ?: throw Exception("MediaStore refused every name for $name")
             }
 
             // Delete source after successful move
@@ -209,6 +212,48 @@ object MediaStoreHelper {
             resolver.delete(uri, null, null)
             throw e
         }
+    }
+
+    /** A new entry named [name]; null when MediaStore refuses it, as it does past "name (32)". */
+    private fun insertNamed(
+        resolver: android.content.ContentResolver,
+        collection: Uri,
+        values: ContentValues,
+        name: String
+    ): Uri? = runCatching {
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+        resolver.insert(collection, values)
+    }.onFailure { Log.w(TAG, "MediaStore refused $name: ${it.message}") }.getOrNull()
+
+    /** Ends the pending state, under [rename] when given; null when MediaStore refuses the name. */
+    private fun completed(resolver: android.content.ContentResolver, uri: Uri, rename: String?): Unit? = runCatching {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.IS_PENDING, 0)
+            if (rename != null) put(MediaStore.MediaColumns.DISPLAY_NAME, rename)
+        }
+        resolver.update(uri, values, null, null)
+        Unit
+    }.onFailure { Log.w(TAG, "MediaStore refused ${rename ?: "the name"}: ${it.message}") }.getOrNull()
+
+    /** The first "base (n).ext" free among the names Hazel can see in [relativePath]; null when none are seen. */
+    private fun freeNameIn(
+        resolver: android.content.ContentResolver,
+        collection: Uri,
+        relativePath: String,
+        name: String
+    ): String? {
+        if (Build.VERSION.SDK_INT < 29) return null
+        val taken = HashSet<String>()
+        runCatching {
+            resolver.query(
+                collection,
+                arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
+                "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+                arrayOf(relativePath.trimEnd('/') + "/", nameParts(name).first + "%"),
+                null
+            )?.use { cursor -> while (cursor.moveToNext()) cursor.getString(0)?.let { taken += it.lowercase() } }
+        }.onFailure { Log.w(TAG, "Could not list names in $relativePath: ${it.message}") }
+        return freeName(name) { it.lowercase() in taken }.takeIf { it != name }
     }
 
     /**
@@ -292,13 +337,13 @@ object MediaStoreHelper {
         val published = ArrayList<File>(files.size)
         for (staged in files) {
             val file = staged.file
+            var target: Uri? = null
             try {
                 val folder = treeFolder(
                     resolver, treeUri, parent, StagedFiles.publishSubPath(staged.subPath), folders
                 )
-                val target = DocumentsContract.createDocument(
-                    resolver, folder, getMimeType(file), file.name
-                ) ?: throw Exception("Provider refused to create ${file.name}")
+                target = createFreeDocument(resolver, treeUri, folder, getMimeType(file), file.name)
+                    ?: throw Exception("Provider refused to create ${file.name}")
 
                 resolver.openOutputStream(target)?.use { os ->
                     file.inputStream().use { it.copyTo(os, DEFAULT_BUFFER_SIZE) }
@@ -311,6 +356,11 @@ object MediaStoreHelper {
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to move ${file.name} to picked folder: ${e.message}")
                 allMoved = false
+                // A half-written copy would sit in the user's folder as a broken file beside the one saved elsewhere.
+                if (target != null && file.exists()) {
+                    runCatching { DocumentsContract.deleteDocument(resolver, target) }
+                        .onFailure { Log.w(TAG, "Could not remove the partial ${file.name}") }
+                }
             }
         }
         // A file written through a document provider is not indexed by itself, so galleries would not list it.
@@ -326,6 +376,34 @@ object MediaStoreHelper {
         }
         return allMoved
     }
+
+    /** [name] in [folder], or a free name when the provider refuses it, as it does past "name (32)". */
+    private fun createFreeDocument(
+        resolver: android.content.ContentResolver,
+        treeUri: Uri,
+        folder: Uri,
+        mime: String,
+        name: String
+    ): Uri? {
+        fun create(asName: String): Uri? = runCatching { DocumentsContract.createDocument(resolver, folder, mime, asName) }
+            .onFailure { Log.w(TAG, "Provider refused $asName: ${it.message}") }
+            .getOrNull()
+        create(name)?.let { return it }
+        val taken = childNames(resolver, treeUri, folder)
+        val free = freeName(name) { it.lowercase() in taken }
+        if (free != name) create(free)?.let { return it }
+        return create(stampedName(name))
+    }
+
+    /** Names in [folder], lowercased; empty when it cannot be listed. */
+    private fun childNames(resolver: android.content.ContentResolver, treeUri: Uri, folder: Uri): Set<String> =
+        runCatching {
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, DocumentsContract.getDocumentId(folder))
+            val names = HashSet<String>()
+            resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                ?.use { cursor -> while (cursor.moveToNext()) cursor.getString(0)?.let { names += it.lowercase() } }
+            names
+        }.onFailure { Log.w(TAG, "Could not list the picked folder: ${it.message}") }.getOrDefault(emptySet())
 
     /** The file path of a document made in a picked tree, or null when its provider has none to give. */
     private fun treeFilePath(document: Uri): File? = runCatching {
@@ -492,12 +570,21 @@ object MediaStoreHelper {
     /** [name], or "base (n).ext" with the first n that [taken] does not report. */
     internal fun freeName(name: String, taken: (String) -> Boolean): String {
         if (!taken(name)) return name
-        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
-        val base = name.substring(0, dot)
-        val ext = name.substring(dot)
+        val (base, ext) = nameParts(name)
         var n = 1
         while (taken("$base ($n)$ext")) n++
         return "$base ($n)$ext"
+    }
+
+    /** [name] with the time added, for when every numbered name is refused or out of sight. */
+    internal fun stampedName(name: String, now: java.util.Date = java.util.Date()): String {
+        val (base, ext) = nameParts(name)
+        return "$base " + java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", java.util.Locale.ROOT).format(now) + ext
+    }
+
+    private fun nameParts(name: String): Pair<String, String> {
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        return name.substring(0, dot) to name.substring(dot)
     }
 
     internal fun mimeTypeOf(name: String): String {
