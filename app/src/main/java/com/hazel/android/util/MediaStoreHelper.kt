@@ -284,11 +284,12 @@ object MediaStoreHelper {
         val published = ArrayList<File>(files.size)
         for (staged in files) {
             val file = staged.file
+            var target: Uri? = null
             try {
                 val folder = treeFolder(
                     resolver, treeUri, parent, StagedFiles.publishSubPath(staged.subPath), folders
                 )
-                val target = DocumentsContract.createDocument(
+                target = DocumentsContract.createDocument(
                     resolver, folder, getMimeType(file), file.name
                 ) ?: throw Exception("Provider refused to create ${file.name}")
 
@@ -303,6 +304,11 @@ object MediaStoreHelper {
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to move ${file.name} to picked folder: ${e.message}")
                 allMoved = false
+                // A half-written copy would sit in the user's folder as a broken file beside the one saved elsewhere.
+                if (target != null && file.exists()) {
+                    runCatching { DocumentsContract.deleteDocument(resolver, target) }
+                        .onFailure { Log.w(TAG, "Could not remove the partial ${file.name}") }
+                }
             }
         }
         // A file written through a document provider is not indexed by itself, so galleries would not list it.
