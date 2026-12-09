@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A finished download no longer leaves a stale "Starting download" notification behind (#369).
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
 - All Downloads scrolls up to a new download when it lands at the top of the list.
+- A save to a picked folder that fails part way no longer leaves a broken file in that folder.
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Reopened saved pins no longer show or tag "directlink" as their site or author.
 - The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
