@@ -36,6 +36,13 @@ class StagedFilesTest {
 
 
     @Test
+    fun `the download is published after its subtitles`() {
+        file("Clip.ru.vtt").setLastModified(1_000_000L)
+        file("Clip.mp4").setLastModified(2_000_000L)
+        assertEquals("Clip.mp4", StagedFiles.newestLast(StagedFiles.list(root)).last().file.name)
+    }
+
+    @Test
     fun `depth is capped`() {
         file("a/b/c/d.mp4")
         assertEquals(listOf("a/b/c" to "d.mp4"), StagedFiles.list(root, maxDepth = 3).map { it.subPath to it.file.name })
