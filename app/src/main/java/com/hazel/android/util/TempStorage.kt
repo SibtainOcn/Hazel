@@ -149,6 +149,19 @@ object TempStorage {
      */
     suspend fun moveKept(context: Context): Int = withContext(Dispatchers.IO) {
         val (moved, failed) = KeptDownloads.publishAll(context)
+        relocate(context, moved)
+        failed
+    }
+
+    /** Moves the one kept download at [fileUri] into Downloads, as [moveKept] does; false when it stays kept. */
+    suspend fun moveKept(context: Context, fileUri: String): Boolean = withContext(Dispatchers.IO) {
+        val file = KeptDownloads.keptFileOf(context, android.net.Uri.parse(fileUri)) ?: return@withContext false
+        val moved = KeptDownloads.publish(context, file) ?: return@withContext false
+        relocate(context, listOf(moved.copy(oldUri = fileUri)))
+        true
+    }
+
+    private suspend fun relocate(context: Context, moved: List<KeptDownloads.Moved>) {
         com.hazel.android.data.DownloadHistoryRepository.relocate(
             context,
             moved.associate {
@@ -156,7 +169,6 @@ object TempStorage {
             }
         )
         MediaPresence.forget()
-        failed
     }
 
     /** Total across every category, for the summary shown on the settings row. */

@@ -520,6 +520,8 @@
     <string name="history_card_delete">Delete file</string>
     <string name="history_card_trim">Trim</string>
     <string name="history_card_convert">Convert to audio</string>
+    <string name="history_card_move_downloads">Move to Downloads</string>
+    <string name="history_toast_move_failed">Couldn\'t move it. It stays in Hazel.</string>
     <string name="history_menu_select">Select</string>
     <string name="history_menu_select_all">Select all</string>
     <string name="history_select_none">Deselect all</string>

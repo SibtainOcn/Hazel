@@ -508,6 +508,8 @@
     <string name="history_card_delete">Eliminar el archivo</string>
     <string name="history_card_trim">Recortar</string>
     <string name="history_card_convert">Convertir a audio</string>
+    <string name="history_card_move_downloads">Mover a Descargas</string>
+    <string name="history_toast_move_failed">No se pudo mover. Se queda en Hazel.</string>
     <string name="history_menu_select">Seleccionar</string>
     <string name="history_menu_select_all">Seleccionar todo</string>
     <string name="history_select_none">Deseleccionar todo</string>

@@ -501,6 +501,8 @@
     <string name="history_card_delete">Dosyayı sil</string>
     <string name="history_card_trim">Kırp</string>
     <string name="history_card_convert">Sese dönüştür</string>
+    <string name="history_card_move_downloads">İndirilenler\'e taşı</string>
+    <string name="history_toast_move_failed">Taşınamadı. Hazel\'da kalıyor.</string>
     <string name="history_menu_select">Seç</string>
     <string name="history_menu_select_all">Tümünü seç</string>
     <string name="history_select_none">Seçimi kaldır</string>

@@ -502,6 +502,8 @@
     <string name="history_card_delete">फ़ाइल हटाएँ</string>
     <string name="history_card_trim">ट्रिम करें</string>
     <string name="history_card_convert">ऑडियो में बदलें</string>
+    <string name="history_card_move_downloads">Downloads में ले जाएँ</string>
+    <string name="history_toast_move_failed">इसे ले जाया नहीं जा सका। यह Hazel में ही रहेगा।</string>
     <string name="history_menu_select">चुनें</string>
     <string name="history_menu_select_all">सभी चुनें</string>
     <string name="history_select_none">सभी का चयन हटाएँ</string>

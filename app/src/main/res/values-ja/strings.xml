@@ -496,6 +496,8 @@
     <string name="history_card_delete">ファイルを削除</string>
     <string name="history_card_trim">トリミング</string>
     <string name="history_card_convert">音声に変換</string>
+    <string name="history_card_move_downloads">ダウンロードに移動</string>
+    <string name="history_toast_move_failed">移動できませんでした。Hazel 内に残ります。</string>
     <string name="history_menu_select">選択</string>
     <string name="history_menu_select_all">すべて選択</string>
     <string name="history_select_none">すべての選択を解除</string>

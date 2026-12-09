@@ -495,6 +495,8 @@
     <string name="history_card_delete">파일 삭제</string>
     <string name="history_card_trim">자르기</string>
     <string name="history_card_convert">오디오로 변환</string>
+    <string name="history_card_move_downloads">다운로드로 옮기기</string>
+    <string name="history_toast_move_failed">옮기지 못했어요. Hazel 안에 그대로 있어요.</string>
     <string name="history_menu_select">선택</string>
     <string name="history_menu_select_all">모두 선택</string>
     <string name="history_select_none">선택 해제</string>
