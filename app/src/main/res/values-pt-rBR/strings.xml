@@ -463,6 +463,13 @@
     <string name="cleanup_category_conversions_description">Restos do conversor.</string>
     <string name="cleanup_category_trims_label">Cortes inacabados</string>
     <string name="cleanup_category_trims_description">Restos do cortador.</string>
+    <string name="cleanup_category_kept_label">Mantido dentro do Hazel</string>
+    <string name="cleanup_category_kept_description">Downloads que não puderam ser salvos em Downloads. Toque para movê-los para lá.</string>
+    <string name="cleanup_kept_move_title">Mover para Downloads?</string>
+    <string name="cleanup_kept_move_body">%1$s de downloads vão para Download/Hazel, onde Arquivos e Galeria podem vê-los.</string>
+    <string name="cleanup_kept_move_confirm">Mover</string>
+    <string name="cleanup_kept_moved">Movido para Downloads</string>
+    <string name="cleanup_kept_not_moved">Alguns não puderam ser movidos. Eles ficam no Hazel.</string>
     <string name="cleanup_category_other_cache_label">Outros arquivos em cache</string>
     <string name="cleanup_category_other_cache_description">Imagens salvas ao navegar.</string>
     <string name="cleanup_category_link_reads_label">Leituras de links salvas</string>
@@ -1183,7 +1190,7 @@
     <string name="save_fallback_title">Salvo em outro lugar</string>
     <string name="save_fallback_body">Não foi possível gravar em %1$s. O cartão pode ter sido removido, estar cheio ou não permitir mais o acesso. Os arquivos foram salvos em %2$s.</string>
     <string name="save_fallback_in_app_title">Mantido dentro do Hazel</string>
-    <string name="save_fallback_in_app_body">Não foi possível salvar em %1$s. O Hazel os manteve no próprio armazenamento: eles tocam em Todos os downloads, mas não aparecem em Arquivos nem na Galeria.</string>
+    <string name="save_fallback_in_app_body">Não foi possível salvar em %1$s. O Hazel os manteve no próprio armazenamento: eles tocam em Todos os downloads, mas não aparecem em Arquivos nem na Galeria. Você pode movê-los para Downloads depois em Arquivos temporários.</string>
     <string name="home_empty_title">Salve vídeos e músicas</string>
     <string name="home_empty_hint">Cole um link do YouTube, SoundCloud, Instagram Reels e de mais 1.700 sites</string>
     <string name="preferences_getting_started">Primeiros passos</string>

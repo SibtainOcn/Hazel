@@ -451,6 +451,13 @@
     <string name="cleanup_category_conversions_description">转换器残留。</string>
     <string name="cleanup_category_trims_label">未完成的剪辑</string>
     <string name="cleanup_category_trims_description">剪辑器残留。</string>
+    <string name="cleanup_category_kept_label">已保留在 Hazel 中</string>
+    <string name="cleanup_category_kept_description">无法保存到“下载”的文件。点按即可移到那里。</string>
+    <string name="cleanup_kept_move_title">移到“下载”？</string>
+    <string name="cleanup_kept_move_body">%1$s 的下载内容将移到 Download/Hazel，“文件”和“图库”可以看到它们。</string>
+    <string name="cleanup_kept_move_confirm">移动</string>
+    <string name="cleanup_kept_moved">已移到“下载”</string>
+    <string name="cleanup_kept_not_moved">部分文件无法移动，仍保留在 Hazel 中。</string>
     <string name="cleanup_category_other_cache_label">其他缓存文件</string>
     <string name="cleanup_category_other_cache_description">浏览时缓存的图片。</string>
     <string name="cleanup_category_link_reads_label">已保存的链接读取结果</string>
@@ -1147,7 +1154,7 @@
     <string name="save_fallback_title">已保存到其他位置</string>
     <string name="save_fallback_body">无法写入 %1$s。存储卡可能已被移除、已满或不再允许访问。文件已改为保存到 %2$s。</string>
     <string name="save_fallback_in_app_title">已保留在 Hazel 中</string>
-    <string name="save_fallback_in_app_body">无法保存到 %1$s。Hazel 已将它们保留在自己的存储中：可在“全部下载”中播放，但不会显示在“文件”或“图库”中。</string>
+    <string name="save_fallback_in_app_body">无法保存到 %1$s。Hazel 已将它们保留在自己的存储中：可在“全部下载”中播放，但不会显示在“文件”或“图库”中。之后可在“临时文件”中将它们移到“下载”。</string>
     <string name="home_empty_title">保存视频和音乐</string>
     <string name="home_empty_hint">粘贴来自 YouTube、SoundCloud、Instagram Reels 等 1,700 多个网站的链接</string>
     <string name="preferences_getting_started">入门指南</string>

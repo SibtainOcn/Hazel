@@ -3251,7 +3251,7 @@ class DownloadViewModel : ViewModel() {
             onSkipped = { Log.w("Hazel", "Not saved, it is a link: ${it.name}") }
         ).maxByOrNull { it.file.lastModified() }
         val latestFile = latest?.file
-        val fileName = latestFile?.name ?: "File saved"
+        var fileName = latestFile?.name ?: "File saved"
         // Folders from the output template, as the save names them, so "Saved to" points at the file's own folder.
         val subFolders = latest?.subPath?.let(com.hazel.android.util.StagedFiles::publishSubPath).orEmpty()
         fun withSubFolders(base: String) = if (subFolders.isEmpty()) base else "$base/$subFolders"
@@ -3306,8 +3306,22 @@ class DownloadViewModel : ViewModel() {
                 downloadDir
             }
             val publicPath = withSubFolders(StoragePaths.downloadsDisplay(isAudio = isMusic))
-            val keptInApp = latestFile != null && finalDir == downloadDir
-            savedPath = if (keptInApp) StoragePaths.displayOf(downloadDir.absolutePath) else publicPath
+            // Only the download itself left behind makes it kept; a refused subtitle beside a saved video does not.
+            val keptInApp = latestFile != null && finalDir == downloadDir && latestFile.exists()
+            // Whatever was refused leaves the work folder, which cancels and cleanups empty, for the kept one.
+            val keptDir = com.hazel.android.util.KeptDownloads.dirBeside(downloadDir.parentFile ?: downloadDir)
+            val newest = if (finalDir != downloadDir) null else com.hazel.android.util.StagedFiles.list(downloadDir)
+                .mapNotNull { staged ->
+                    com.hazel.android.util.KeptDownloads.keep(staged.file, keptDir)?.takeIf { staged.file == latestFile }
+                }
+                .firstOrNull()
+            savedPath = if (keptInApp) {
+                if (newest != null) {
+                    fileName = newest.name
+                    savedUri = com.hazel.android.util.KeptDownloads.uriOf(context, newest)
+                }
+                StoragePaths.displayOf((if (newest != null) keptDir else downloadDir).absolutePath)
+            } else publicPath
 
             // The picked folder or Downloads refused the file. It was kept rather than lost,
             // and the user is told where, once per run however many downloads it happened to.

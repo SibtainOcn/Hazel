@@ -457,6 +457,13 @@
     <string name="cleanup_category_conversions_description">Reste des Konverters.</string>
     <string name="cleanup_category_trims_label">Unfertige Zuschnitte</string>
     <string name="cleanup_category_trims_description">Reste des Trimmers.</string>
+    <string name="cleanup_category_kept_label">In Hazel behalten</string>
+    <string name="cleanup_category_kept_description">Downloads, die nicht in Downloads gespeichert werden konnten. Tippen, um sie dorthin zu verschieben.</string>
+    <string name="cleanup_kept_move_title">In Downloads verschieben?</string>
+    <string name="cleanup_kept_move_body">%1$s an Downloads kommen nach Download/Hazel, wo Dateien und Galerie sie sehen.</string>
+    <string name="cleanup_kept_move_confirm">Verschieben</string>
+    <string name="cleanup_kept_moved">In Downloads verschoben</string>
+    <string name="cleanup_kept_not_moved">Einige konnten nicht verschoben werden. Sie bleiben in Hazel.</string>
     <string name="cleanup_category_other_cache_label">Andere zwischengespeicherte Dateien</string>
     <string name="cleanup_category_other_cache_description">Beim Stöbern zwischengespeicherte Bilder.</string>
     <string name="cleanup_category_link_reads_label">Gespeicherte Link-Abfragen</string>
@@ -1165,7 +1172,7 @@
     <string name="save_fallback_title">An anderem Ort gespeichert</string>
     <string name="save_fallback_body">Diese Dateien konnten nicht in %1$s geschrieben werden. Die Karte wurde vielleicht entfernt, ist voll oder erlaubt keinen Zugriff mehr. Sie wurden stattdessen in %2$s gespeichert.</string>
     <string name="save_fallback_in_app_title">In Hazel behalten</string>
-    <string name="save_fallback_in_app_body">Diese Dateien konnten nicht in %1$s gespeichert werden. Hazel hat sie im eigenen Speicher behalten: Sie lassen sich unter Alle Downloads abspielen, erscheinen aber nicht in Dateien oder Galerie.</string>
+    <string name="save_fallback_in_app_body">Diese Dateien konnten nicht in %1$s gespeichert werden. Hazel hat sie im eigenen Speicher behalten: Sie lassen sich unter Alle Downloads abspielen, erscheinen aber nicht in Dateien oder Galerie. Du kannst sie später unter Temporäre Dateien nach Downloads verschieben.</string>
     <string name="home_empty_title">Videos und Musik speichern</string>
     <string name="home_empty_hint">Füge einen Link von YouTube, SoundCloud, Instagram Reels und 1.700 weiteren Seiten ein</string>
     <string name="preferences_getting_started">Erste Schritte</string>

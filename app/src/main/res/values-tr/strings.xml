@@ -456,6 +456,13 @@
     <string name="cleanup_category_conversions_description">Dönüştürücü artıkları.</string>
     <string name="cleanup_category_trims_label">Tamamlanmamış kırpmalar</string>
     <string name="cleanup_category_trims_description">Kırpıcı artıkları.</string>
+    <string name="cleanup_category_kept_label">Hazel içinde tutuldu</string>
+    <string name="cleanup_category_kept_description">İndirilenler\'e kaydedilemeyen indirmeler. Oraya taşımak için dokunun.</string>
+    <string name="cleanup_kept_move_title">İndirilenler\'e taşınsın mı?</string>
+    <string name="cleanup_kept_move_body">%1$s indirme Download/Hazel klasörüne taşınır; Dosyalar ve Galeri onları görebilir.</string>
+    <string name="cleanup_kept_move_confirm">Taşı</string>
+    <string name="cleanup_kept_moved">İndirilenler\'e taşındı</string>
+    <string name="cleanup_kept_not_moved">Bazıları taşınamadı. Hazel içinde kalıyorlar.</string>
     <string name="cleanup_category_other_cache_label">Diğer önbellek dosyaları</string>
     <string name="cleanup_category_other_cache_description">Gezinirken önbelleğe alınan görseller.</string>
     <string name="cleanup_category_link_reads_label">Kayıtlı bağlantı okumaları</string>
@@ -1187,7 +1194,7 @@
     <string name="save_fallback_title">Başka bir yere kaydedildi</string>
     <string name="save_fallback_body">Bunlar %1$s konumuna yazılamadı. Kart çıkarılmış, dolu veya artık erişime kapalı olabilir. Bunun yerine %2$s konumuna kaydedildiler.</string>
     <string name="save_fallback_in_app_title">Hazel içinde tutuldu</string>
-    <string name="save_fallback_in_app_body">Bunlar %1$s konumuna kaydedilemedi. Hazel bunları kendi depolama alanında tuttu: Tüm indirilenler\'den oynatılabilir ancak Dosyalar veya Galeri\'de görünmez.</string>
+    <string name="save_fallback_in_app_body">Bunlar %1$s konumuna kaydedilemedi. Hazel bunları kendi depolama alanında tuttu: Tüm indirilenler\'den oynatılabilir ancak Dosyalar veya Galeri\'de görünmez. Bunları daha sonra Geçici dosyalar\'dan İndirilenler\'e taşıyabilirsiniz.</string>
     <string name="home_empty_title">Videoları ve müzikleri kaydedin</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels ve 1.700\'den fazla siteden bağlantı yapıştırın</string>
     <string name="preferences_getting_started">Başlarken</string>

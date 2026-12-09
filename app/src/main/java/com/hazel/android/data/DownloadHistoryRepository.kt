@@ -185,6 +185,24 @@ object DownloadHistoryRepository {
         Unit
     }
 
+    /** Where a file recorded under an old address now is. */
+    data class Relocation(val fileUri: String, val savedPath: String, val fileName: String)
+
+    /** Points the entries of files that moved, keyed by their old address, at where they are now. */
+    suspend fun relocate(context: Context, moves: Map<String, Relocation>) = withContext(Dispatchers.IO) {
+        if (moves.isEmpty()) return@withContext
+        context.dataStore.edit { prefs ->
+            val existing = decode(prefs[HISTORY_KEY])
+            if (existing.none { it.fileUri in moves }) return@edit
+            prefs[HISTORY_KEY] = encode(relocated(existing, moves))
+        }
+    }
+
+    internal fun relocated(entries: List<HistoryEntry>, moves: Map<String, Relocation>): List<HistoryEntry> =
+        entries.map { entry ->
+            moves[entry.fileUri]?.let { entry.copy(fileUri = it.fileUri, savedPath = it.savedPath, fileName = it.fileName) } ?: entry
+        }
+
     suspend fun remove(context: Context, id: Long) = removeAll(context, setOf(id))
 
     /** Drops several entries in one write, leaving their files where they are. */

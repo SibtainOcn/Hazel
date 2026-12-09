@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
 - Opus and Ogg files trimmed after download keep their cover art, unchanged.
+- Downloads that could not be saved are kept in their own place, safe from cleanups, and Temporary Files moves them to Downloads; Unfinished downloads is no longer cleared while a download runs.
 - A finished download no longer leaves a stale "Starting download" notification behind (#369).
 - Cancelling downloads removes only their own unfinished files, no longer a gallery download running beside them.
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).

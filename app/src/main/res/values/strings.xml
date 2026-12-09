@@ -470,6 +470,13 @@
     <string name="cleanup_category_conversions_description">Converter leftovers.</string>
     <string name="cleanup_category_trims_label">Unfinished trims</string>
     <string name="cleanup_category_trims_description">Trimmer leftovers.</string>
+    <string name="cleanup_category_kept_label">Kept inside Hazel</string>
+    <string name="cleanup_category_kept_description">Downloads that couldn\'t be saved to Downloads. Tap to move them there.</string>
+    <string name="cleanup_kept_move_title">Move to Downloads?</string>
+    <string name="cleanup_kept_move_body">%1$s of downloads go to Download/Hazel, where Files and Gallery can see them.</string>
+    <string name="cleanup_kept_move_confirm">Move</string>
+    <string name="cleanup_kept_moved">Moved to Downloads</string>
+    <string name="cleanup_kept_not_moved">Some couldn\'t be moved. They stay in Hazel.</string>
     <string name="cleanup_category_other_cache_label">Other cached files</string>
     <string name="cleanup_category_other_cache_description">Images cached while browsing.</string>
     <string name="cleanup_category_link_reads_label">Saved link reads</string>
@@ -1248,7 +1255,7 @@
     <string name="save_fallback_title">Saved somewhere else</string>
     <string name="save_fallback_body">These couldn\'t be written to %1$s. The card may have been removed, be full or no longer allow access. They were saved to %2$s instead.</string>
     <string name="save_fallback_in_app_title">Kept inside Hazel</string>
-    <string name="save_fallback_in_app_body">These couldn\'t be saved to %1$s. Hazel kept them in its own storage: they play from All Downloads but don\'t show in Files or Gallery.</string>
+    <string name="save_fallback_in_app_body">These couldn\'t be saved to %1$s. Hazel kept them in its own storage: they play from All Downloads but don\'t show in Files or Gallery. Move them to Downloads later from Temporary Files.</string>
     <string name="home_empty_title">Save videos and music</string>
     <string name="home_empty_hint">Paste a link from YouTube, SoundCloud, Instagram Reels and 1,700 more sites</string>
     <string name="preferences_getting_started">Getting started</string>

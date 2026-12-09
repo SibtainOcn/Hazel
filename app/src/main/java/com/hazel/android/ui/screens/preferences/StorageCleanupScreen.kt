@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Downloading
+import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
@@ -117,6 +118,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     var categories by remember { mutableStateOf(sample ?: emptyList()) }
     var confirming by remember { mutableStateOf<TempCategory?>(null) }
     var confirmingAll by remember { mutableStateOf(false) }
+    var confirmingMove by remember { mutableStateOf<TempCategory?>(null) }
     var choosingAutoClean by remember { mutableStateOf(false) }
     val autoCleanMb by remember(context) { SettingsRepository.getAutoCleanMb(context) }.collectAsState(initial = 0)
 
@@ -126,7 +128,9 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
 
     LaunchedEffect(Unit) { if (sample == null) refresh() }
 
-    val total = categories.sumOf { it.bytes }
+    // Kept downloads are the user's media, so they are moved rather than cleared and stay out of the totals.
+    val clearable = categories.filterNot { it.id == TempStorage.KEPT }
+    val total = clearable.sumOf { it.bytes }
     val busy = stringResource(R.string.gallery_settings_clear_record_busy)
     val toastBusy = { Toast.makeText(context, busy, Toast.LENGTH_SHORT).show() }
 
@@ -175,7 +179,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
         }
 
         Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
-            SummaryCard(categories = categories, total = total)
+            SummaryCard(categories = clearable, total = total)
         }
 
         Column(
@@ -194,7 +198,9 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                         category = category,
                         first = index == 0,
                         last = index == categories.lastIndex,
-                        onClick = { confirming = category }
+                        onClick = {
+                            if (category.id == TempStorage.KEPT) confirmingMove = category else confirming = category
+                        }
                     )
                 }
             }
@@ -249,6 +255,30 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
         )
     }
 
+    confirmingMove?.let { category ->
+        val movedText = stringResource(R.string.cleanup_kept_moved)
+        val notMovedText = stringResource(R.string.cleanup_kept_not_moved)
+        AlertDialog(
+            onDismissRequest = { confirmingMove = null },
+            icon = { Icon(categoryIcon(category.id), contentDescription = null, tint = categoryColor(category.id)) },
+            title = { Text(stringResource(R.string.cleanup_kept_move_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.cleanup_kept_move_body, formatFileSize(category.bytes))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmingMove = null
+                    scope.launch {
+                        val failed = TempStorage.moveKept(context)
+                        Toast.makeText(context, if (failed > 0) notMovedText else movedText, Toast.LENGTH_SHORT).show()
+                        refresh()
+                    }
+                }) { Text(stringResource(R.string.cleanup_kept_move_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingMove = null }) { Text(stringResource(R.string.cleanup_confirm_cancel)) }
+            }
+        )
+    }
+
     if (confirmingAll) {
         AlertDialog(
             onDismissRequest = { confirmingAll = false },
@@ -264,7 +294,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val ids = categories.map { it.id }
+                    val ids = clearable.map { it.id }
                     confirmingAll = false
                     scope.launch {
                         val cleared = ids.map { TempStorage.clear(context, it) }
@@ -410,7 +440,7 @@ private fun CategoryTile(
             ) {
                 CategoryBadge(category.id, accent, hasFiles)
                 Spacer(modifier = Modifier.height(6.dp))
-                SizeChip(bytes = category.bytes, accent = accent)
+                SizeChip(bytes = category.bytes, accent = accent, clearable = category.id != TempStorage.KEPT)
             }
             Spacer(modifier = Modifier.width(10.dp))
             CategoryText(category, modifier = Modifier.weight(1f))
@@ -423,6 +453,7 @@ private fun CategoryTile(
                 SizeChip(
                     bytes = category.bytes,
                     accent = accent,
+                    clearable = category.id != TempStorage.KEPT,
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
@@ -476,8 +507,9 @@ private fun CategoryText(category: TempCategory, modifier: Modifier = Modifier) 
  * wider than its slot: a size too long for it ends in an ellipsis rather than wrapping.
  */
 @Composable
-private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) {
+private fun SizeChip(bytes: Long, accent: Color, clearable: Boolean = true, modifier: Modifier = Modifier) {
     val hasFiles = bytes > 0
+    val marked = hasFiles && clearable
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -486,14 +518,14 @@ private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) 
     ) {
         Row(
             modifier = Modifier.padding(
-                start = if (hasFiles) 5.dp else 8.dp,
+                start = if (marked) 5.dp else 8.dp,
                 end = 7.dp,
                 top = 2.dp,
                 bottom = 2.dp
             ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (hasFiles) {
+            if (marked) {
                 Icon(
                     Icons.Outlined.Delete,
                     contentDescription = null,
@@ -596,11 +628,13 @@ private fun categoryColor(id: String): Color = when (id) {
     "partial_downloads" -> WarningAmber
     "converted" -> SuccessGreen
     TempStorage.GALLERY -> GalleryPink
+    TempStorage.KEPT -> KeptTeal
     else -> OtherCacheViolet
 }
 
 private val OtherCacheViolet = Color(0xFFB388FF)
 private val GalleryPink = Color(0xFFF48FB1)
+private val KeptTeal = Color(0xFF80CBC4)
 
 private fun categoryIcon(id: String): ImageVector = when (id) {
     "ytdlp_cache" -> Icons.Outlined.Link
@@ -609,6 +643,7 @@ private fun categoryIcon(id: String): ImageVector = when (id) {
     "partial_downloads" -> Icons.Outlined.Downloading
     "converted" -> Icons.Outlined.GraphicEq
     TempStorage.GALLERY -> Icons.Outlined.Collections
+    TempStorage.KEPT -> Icons.Outlined.SaveAlt
     "other_cache" -> Icons.Outlined.Image
     else -> Icons.Outlined.FolderOpen
 }
