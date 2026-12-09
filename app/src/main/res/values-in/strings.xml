@@ -537,6 +537,7 @@
     <string name="toast_download_secured">Hazel mengamankan unduhanmu.</string>
     <string name="toast_download_standby">Hazel sedang bersiaga.</string>
     <string name="toast_saved_incognito">Tidak disimpan saat mode penyamaran aktif</string>
+    <string name="toast_files_kept">Beberapa file disimpan di dalam Hazel. Pindahkan dari File Sementara.</string>
     <string name="save_to_hazel">Simpan ke Hazel</string>
     <string name="guide_share_save">Menyimpan tautan di Tersimpan untuk diunduh nanti</string>
     <string name="saved_download_now">Unduh sekarang</string>

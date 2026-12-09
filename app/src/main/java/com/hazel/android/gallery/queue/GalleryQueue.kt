@@ -201,6 +201,7 @@ object GalleryQueue {
 
         val entries = mutableListOf<HistoryEntry>()
         var firstFile: Pair<Uri, String>? = null
+        var toldKept = false
         var lastShown = 0L
         try {
             coroutineScope {
@@ -224,8 +225,14 @@ object GalleryQueue {
                             }
                         },
                         onSaved = { uri ->
+                            val kept = com.hazel.android.util.KeptDownloads.isKept(app, uri)
+                            if (kept && !toldKept) {
+                                toldKept = true
+                                com.hazel.android.download.DownloadToasts.show(app, com.hazel.android.download.DownloadToasts.Kind.KEPT)
+                            }
+                            val where = if (kept) com.hazel.android.util.KeptDownloads.displayPath(uri) else savedPath
                             // Sidecar text and metadata files are saved but are not downloads of their own.
-                            historyEntry(app, request, uri, savedPath)?.let { entry ->
+                            historyEntry(app, request, uri, where)?.let { entry ->
                                 if (firstFile == null) firstFile = uri to entry.mimeType
                                 entries += entry
                             }

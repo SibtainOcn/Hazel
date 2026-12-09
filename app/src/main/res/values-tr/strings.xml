@@ -548,6 +548,7 @@
     <string name="toast_download_secured">Hazel indirmeni güvenceye aldı.</string>
     <string name="toast_download_standby">Hazel beklemede.</string>
     <string name="toast_saved_incognito">Gizli mod açıkken kaydedilmez</string>
+    <string name="toast_files_kept">Bazı dosyalar Hazel içinde tutuldu. Geçici dosyalar\'dan taşıyın.</string>
     <string name="save_to_hazel">Hazel\'e kaydet</string>
     <string name="guide_share_save">Bağlantıyı sonra indirmek için Kaydedilenler\'de tutar</string>
     <string name="saved_download_now">Şimdi indir</string>

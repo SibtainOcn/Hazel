@@ -35,6 +35,8 @@ object MediaStoreHelper {
      * @param relativePath  MediaStore relative path (e.g., "Download/Hazel" or "Download/Hazel/PlaylistName")
      * @param isMusic    true for audio files (uses MediaStore.Audio), false for downloads
      * @param keepFolders also publish subfolders of [tempDir]; off for the converter and backup
+     * @param keepTo where a file that could not be published is kept, for a caller that deletes [tempDir];
+     *               such a file is handed to [onMoved] only once it is kept there
      * @return the final public directory where files were moved
      */
     fun moveToPublicStorage(
@@ -43,6 +45,7 @@ object MediaStoreHelper {
         relativePath: String,
         isMusic: Boolean = false,
         keepFolders: Boolean = false,
+        keepTo: File? = null,
         onMoved: (Uri) -> Unit = {}
     ): File {
         if (!tempDir.isDirectory) return tempDir
@@ -72,7 +75,8 @@ object MediaStoreHelper {
             // as a download that produced nothing.
             leftBehind = true
             Log.w(TAG, "Kept ${file.name} in app storage: public move failed")
-            shareableUri(context, file)?.let(onMoved)
+            if (keepTo == null) shareableUri(context, file)?.let(onMoved)
+            else KeptDownloads.keep(file, keepTo)?.let { onMoved(KeptDownloads.uriOf(context, it)) }
         }
 
         // A run that could not publish everything says where the files actually are, since

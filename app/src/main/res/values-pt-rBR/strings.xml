@@ -561,6 +561,7 @@
     <string name="toast_download_secured">O Hazel garantiu seu download.</string>
     <string name="toast_download_standby">O Hazel está de prontidão.</string>
     <string name="toast_saved_incognito">Não é salvo com o modo anônimo ligado</string>
+    <string name="toast_files_kept">Alguns arquivos foram mantidos no Hazel. Mova-os em Arquivos temporários.</string>
     <string name="save_to_hazel">Salvar no Hazel</string>
     <string name="guide_share_save">Guarda o link em Salvos para baixar depois</string>
     <string name="saved_download_now">Baixar agora</string>

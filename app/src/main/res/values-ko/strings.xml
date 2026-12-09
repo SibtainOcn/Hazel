@@ -536,6 +536,7 @@
     <string name="toast_download_secured">Hazel이 다운로드를 맡았어요.</string>
     <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
     <string name="toast_saved_incognito">시크릿 모드에서는 저장되지 않아요</string>
+    <string name="toast_files_kept">일부 파일을 Hazel 안에 보관했습니다. 임시 파일에서 옮기세요.</string>
     <string name="save_to_hazel">Hazel에 저장</string>
     <string name="guide_share_save">링크를 저장됨에 두고 나중에 다운로드해요</string>
     <string name="saved_download_now">지금 다운로드</string>

@@ -549,6 +549,7 @@
     <string name="toast_download_secured">Hazel ने आपका डाउनलोड पक्का कर लिया।</string>
     <string name="toast_download_standby">Hazel तैयार खड़ा है।</string>
     <string name="toast_saved_incognito">इनकॉग्निटो चालू होने पर सहेजा नहीं जाता</string>
+    <string name="toast_files_kept">कुछ फ़ाइलें Hazel में ही रखी गईं। उन्हें अस्थायी फ़ाइलें से ले जाएँ।</string>
     <string name="save_to_hazel">Hazel में सहेजें</string>
     <string name="guide_share_save">लिंक को सहेजे गए में रखता है, बाद में डाउनलोड के लिए</string>
     <string name="saved_download_now">अभी डाउनलोड करें</string>
