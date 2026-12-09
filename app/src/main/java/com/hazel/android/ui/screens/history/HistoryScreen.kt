@@ -127,7 +127,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Deselect
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -560,6 +562,8 @@ fun HistoryScreen(
                             onOpen = if (selecting) toggle else open,
                             onHold = if (selecting) toggle else { { actionFor = listOf(entry) } },
                             onProperties = { properties = entry },
+                            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage) },
+                            onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
                             onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
                             onDeleteFile = { confirmDelete = listOf(entry) },
                             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
@@ -883,6 +887,8 @@ private class EntryActions(
     val onOpen: () -> Unit,
     val onHold: () -> Unit,
     val onProperties: () -> Unit,
+    val onShowFile: () -> Unit,
+    val onShare: () -> Unit,
     val onRemove: () -> Unit,
     val onDeleteFile: () -> Unit,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
@@ -921,6 +927,25 @@ private fun EntryMenu(
             onClick = {
                 onDismiss()
                 actions.onProperties()
+            }
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.properties_show_file)) },
+            icon = Icons.Filled.FolderOpen,
+            tone = MenuTone.Neutral,
+            onClick = {
+                onDismiss()
+                actions.onShowFile()
+            }
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.properties_share)) },
+            icon = Icons.Filled.Share,
+            tone = MenuTone.Neutral,
+            enabled = present,
+            onClick = {
+                onDismiss()
+                actions.onShare()
             }
         )
         actions.onTrim?.let { trim ->
