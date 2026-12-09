@@ -129,6 +129,7 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
@@ -564,6 +565,12 @@ fun HistoryScreen(
                             onProperties = { properties = entry },
                             onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage) },
                             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
+                            onMoveToDownloads = fun() {
+                                scope.launch {
+                                    val moved = com.hazel.android.util.TempStorage.moveKept(context, entry.fileUri)
+                                    toast(resources.getString(if (moved) R.string.cleanup_kept_moved else R.string.history_toast_move_failed), ok = moved)
+                                }
+                            }.takeIf { present && com.hazel.android.util.KeptDownloads.isKept(context, android.net.Uri.parse(entry.fileUri)) },
                             onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
                             onDeleteFile = { confirmDelete = listOf(entry) },
                             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
@@ -889,6 +896,8 @@ private class EntryActions(
     val onProperties: () -> Unit,
     val onShowFile: () -> Unit,
     val onShare: () -> Unit,
+    /** Only for a file kept inside Hazel because Downloads refused it. */
+    val onMoveToDownloads: (() -> Unit)?,
     val onRemove: () -> Unit,
     val onDeleteFile: () -> Unit,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
@@ -948,6 +957,17 @@ private fun EntryMenu(
                 actions.onShare()
             }
         )
+        actions.onMoveToDownloads?.let { move ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_card_move_downloads)) },
+                icon = Icons.Filled.SaveAlt,
+                tone = MenuTone.Accent,
+                onClick = {
+                    onDismiss()
+                    move()
+                }
+            )
+        }
         actions.onTrim?.let { trim ->
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.history_card_trim)) },

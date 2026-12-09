@@ -496,6 +496,8 @@
     <string name="history_card_delete">删除文件</string>
     <string name="history_card_trim">剪辑</string>
     <string name="history_card_convert">转换为音频</string>
+    <string name="history_card_move_downloads">移到“下载”</string>
+    <string name="history_toast_move_failed">无法移动，文件仍保留在 Hazel 中。</string>
     <string name="history_menu_select">选择</string>
     <string name="history_menu_select_all">全选</string>
     <string name="history_select_none">取消全选</string>

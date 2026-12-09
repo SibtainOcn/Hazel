@@ -502,6 +502,8 @@
     <string name="history_card_delete">Datei löschen</string>
     <string name="history_card_trim">Zuschneiden</string>
     <string name="history_card_convert">In Audio umwandeln</string>
+    <string name="history_card_move_downloads">In Downloads verschieben</string>
+    <string name="history_toast_move_failed">Konnte nicht verschoben werden. Die Datei bleibt in Hazel.</string>
     <string name="history_menu_select">Auswählen</string>
     <string name="history_menu_select_all">Alle auswählen</string>
     <string name="history_select_none">Auswahl aufheben</string>

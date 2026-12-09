@@ -496,6 +496,8 @@
     <string name="history_card_delete">Hapus file</string>
     <string name="history_card_trim">Pangkas</string>
     <string name="history_card_convert">Ubah ke audio</string>
+    <string name="history_card_move_downloads">Pindahkan ke Unduhan</string>
+    <string name="history_toast_move_failed">Tidak bisa dipindahkan. File tetap di Hazel.</string>
     <string name="history_menu_select">Pilih</string>
     <string name="history_menu_select_all">Pilih semua</string>
     <string name="history_select_none">Batalkan semua pilihan</string>

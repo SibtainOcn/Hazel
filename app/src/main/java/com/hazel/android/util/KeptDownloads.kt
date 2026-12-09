@@ -96,12 +96,25 @@ object KeptDownloads {
         val moved = ArrayList<Moved>()
         var failed = 0
         for (file in files(context)) {
-            val oldUri = uriOf(context, file).toString()
-            val path = relativePathFor(file.name)
-            val uri = MediaStoreHelper.publishFile(context, file, path)
-            if (uri != null) moved += Moved(oldUri, uri.toString(), path, displayName(context, uri) ?: file.name) else failed++
+            publish(context, file)?.let(moved::add) ?: failed++
         }
         dirs(context).forEach { dir -> if (dir.listFiles().isNullOrEmpty()) dir.delete() }
         return moved to failed
+    }
+
+    /** Moves one kept [file] into Downloads; null when it could not be, and it stays kept. */
+    fun publish(context: Context, file: File): Moved? {
+        val oldUri = uriOf(context, file).toString()
+        val path = relativePathFor(file.name)
+        val uri = MediaStoreHelper.publishFile(context, file, path) ?: return null
+        return Moved(oldUri, uri.toString(), path, displayName(context, uri) ?: file.name)
+    }
+
+    /** The kept file [uri] points at, or null when it is not a kept file that exists. */
+    fun keptFileOf(context: Context, uri: Uri): File? {
+        if (!isKept(context, uri)) return null
+        val file = if (uri.scheme == android.content.ContentResolver.SCHEME_FILE) uri.path?.let(::File)
+        else File(dirBeside(StoragePaths.tempDownloads), uri.pathSegments.drop(1).joinToString("/"))
+        return file?.normalize()?.takeIf { it.parentFile?.name == DIR && it.isFile }
     }
 }
