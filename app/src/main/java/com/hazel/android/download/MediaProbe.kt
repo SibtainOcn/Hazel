@@ -485,12 +485,7 @@ object MediaProbe {
                     .thenByDescending { it.fileSizeBytes }
             )
 
-        val audio = parsed
-            .filter { it.hasAudio && !it.hasVideo }
-            .sortedWith(
-                compareByDescending<MediaFormat> { it.bitrateKbps }
-                    .thenByDescending { it.fileSizeBytes }
-            )
+        val audio = sortAudio(parsed.filter { it.hasAudio && !it.hasVideo })
 
         return MediaInfo(
             url = firstNonBlank(media.optString("webpage_url"), root.optString("webpage_url"), url),
@@ -544,6 +539,14 @@ object MediaProbe {
      * Reads the `formats` array, or synthesises a single entry from the top-level fields
      * when the extractor describes the media as one direct stream (common on Instagram).
      */
+    /** Best first in yt-dlp's own order: original track, then non-DRC, then bitrate. */
+    internal fun sortAudio(audio: List<MediaFormat>): List<MediaFormat> = audio.sortedWith(
+        compareByDescending<MediaFormat> { it.languagePreference }
+            .thenByDescending { it.sourceQuality }
+            .thenByDescending { it.bitrateKbps }
+            .thenByDescending { it.fileSizeBytes }
+    )
+
     private fun readFormats(media: JSONObject, durationSeconds: Int): List<MediaFormat> {
         val array = media.optJSONArray("formats") ?: JSONArray()
         val formats = buildList {
@@ -648,7 +651,9 @@ object MediaProbe {
             isEstimatedSize = exactSize == null,
             hasVideo = hasVideo,
             hasAudio = hasAudio,
-            hls = json.optString("protocol").startsWith("m3u8")
+            hls = json.optString("protocol").startsWith("m3u8"),
+            languagePreference = json.optInt("language_preference", -1),
+            sourceQuality = json.optDouble("quality", -1.0).takeIf { !it.isNaN() } ?: -1.0
         )
     }
 

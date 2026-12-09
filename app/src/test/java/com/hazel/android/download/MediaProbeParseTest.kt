@@ -21,6 +21,22 @@ class MediaProbeParseTest {
 
     private fun parse(json: String) = MediaProbe.parse("https://example.com/x", JSONObject(json))
 
+    @Test
+    fun `best audio is the original non-DRC track, not the highest bitrate`() {
+        fun audio(id: String, abr: Double, lang: String, pref: Int, quality: Double) =
+            """{"format_id": "$id", "ext": "webm", "vcodec": "none", "acodec": "opus", "abr": $abr, "url": "https://cdn/$id",
+               "language": "$lang", "language_preference": $pref, "quality": $quality}"""
+        val info = parse(
+            """{"title": "Dubbed", "formats": [
+                ${audio("251-drc", 107.5, "en-US", 10, 2.5)}, ${audio("251-20", 106.9, "en-US", 10, 3.0)},
+                ${audio("251-0", 130.0, "ar", -1, 3.0)}, ${audio("250-20", 60.2, "en-US", 10, 1.0)}]}"""
+        )
+        assertEquals(listOf("251-20", "251-drc", "250-20", "251-0"), info.audioFormats.map { it.formatId })
+        assertEquals("251-20", info.bestAudioFor(null)?.formatId)
+        assertEquals("251-0", info.bestAudioFor("ar")?.formatId)
+        assertEquals("en-US", info.audioLanguages.first())
+    }
+
     // A full payload, of the shape a well described source returns.
     private val complete = """
         {
