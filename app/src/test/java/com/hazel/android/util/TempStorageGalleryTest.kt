@@ -59,4 +59,14 @@ class TempStorageGalleryTest {
         assertEquals(listOf("u1"), TempStorage.oldestOver(units, 100L).map { it.file.name })
         assertEquals(listOf("u1", "u2"), TempStorage.oldestOver(units, 60L).map { it.file.name })
     }
+
+    @Test
+    fun autoCleanLeavesAPendingUpdateAndALiveBackupAlone() {
+        val now = 10 * 60 * 60 * 1000L
+        val staging = com.hazel.android.data.BackupRepository.STAGING_PREFIX + "1"
+        kotlin.test.assertTrue(TempStorage.heldElsewhere("updates", 0L, now))
+        kotlin.test.assertTrue(TempStorage.heldElsewhere(staging, now - 60_000L, now))
+        kotlin.test.assertFalse(TempStorage.heldElsewhere(staging, now - 2 * 60 * 60 * 1000L, now))
+        kotlin.test.assertFalse(TempStorage.heldElsewhere("some_library_cache", now, now))
+    }
 }

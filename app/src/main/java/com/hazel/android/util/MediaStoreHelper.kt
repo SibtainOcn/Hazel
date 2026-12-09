@@ -55,7 +55,7 @@ object MediaStoreHelper {
             tempDir,
             maxDepth = if (keepFolders) StagedFiles.MAX_DEPTH else 0,
             onSkipped = { skipped = true; Log.w(TAG, "Not published, it is a link: ${it.name}") }
-        )
+        ).let(StagedFiles::newestLast)
 
         // A skipped link stays in the work folder, so the run is not clean.
         var leftBehind = skipped
@@ -326,7 +326,7 @@ object MediaStoreHelper {
             tempDir,
             maxDepth = if (keepFolders) StagedFiles.MAX_DEPTH else 0,
             onSkipped = { skipped = true; Log.w(TAG, "Not published, it is a link: ${it.name}") }
-        )
+        ).let(StagedFiles::newestLast)
         val resolver = context.contentResolver
         val parent = folderDocument(treeUri)
         // Folders found or made in this run, by path below the picked folder.
