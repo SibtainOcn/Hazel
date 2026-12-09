@@ -3298,16 +3298,17 @@ class DownloadViewModel : ViewModel() {
                 // MediaStore move failed; the files stay in app storage and remain accessible.
                 downloadDir
             }
-            savedPath = withSubFolders(StoragePaths.downloadsDisplay(isAudio = isMusic))
+            val publicPath = withSubFolders(StoragePaths.downloadsDisplay(isAudio = isMusic))
+            val keptInApp = latestFile != null && finalDir == downloadDir
+            savedPath = if (keptInApp) StoragePaths.displayOf(downloadDir.absolutePath) else publicPath
 
-            // The picked folder refused the file. It was kept rather than lost, and the
-            // user is told where, once per run however many downloads it happened to.
-            if (tree != null) {
-                val wanted = com.hazel.android.util.MediaStoreHelper.describeTree(tree)
-                val savedTo = if (finalDir == downloadDir) finalDir.absolutePath else savedPath
+            // The picked folder or Downloads refused the file. It was kept rather than lost,
+            // and the user is told where, once per run however many downloads it happened to.
+            if (tree != null || keptInApp) {
+                val wanted = tree?.let(com.hazel.android.util.MediaStoreHelper::describeTree) ?: publicPath
                 val title = plan.title.ifBlank { fileName }
                 _state.update { s -> s.copy(
-                    saveFallback = SaveFallback.adding(s.saveFallback, wanted, savedTo, title)
+                    saveFallback = SaveFallback.adding(s.saveFallback, wanted, savedPath, title, inApp = keptInApp)
                 ) }
             }
         }
@@ -3858,18 +3859,32 @@ class DownloadViewModel : ViewModel() {
 data class SignInNeeded(val info: MediaInfo, val log: String)
 
 /** Downloads that were saved somewhere other than the folder they were meant for. */
-data class SaveFallback(val wanted: String, val savedTo: String, val titles: List<String>) {
+data class SaveFallback(
+    val wanted: String,
+    val savedTo: String,
+    val titles: List<String>,
+    /** Kept in Hazel's own folder, which Files and Gallery cannot see. */
+    val inApp: Boolean = false
+) {
     companion object {
         /**
          * [previous] with one more download, so a batch that hit the same problem is told
          * once with every title rather than with a dialog per file. A different folder or
          * destination starts a fresh notice.
          */
-        fun adding(previous: SaveFallback?, wanted: String, savedTo: String, title: String): SaveFallback =
-            if (previous != null && previous.wanted == wanted && previous.savedTo == savedTo) {
+        fun adding(
+            previous: SaveFallback?,
+            wanted: String,
+            savedTo: String,
+            title: String,
+            inApp: Boolean = false
+        ): SaveFallback =
+            if (previous != null && previous.wanted == wanted && previous.inApp == inApp &&
+                (inApp || previous.savedTo == savedTo)
+            ) {
                 previous.copy(titles = previous.titles + title)
             } else {
-                SaveFallback(wanted = wanted, savedTo = savedTo, titles = listOf(title))
+                SaveFallback(wanted = wanted, savedTo = savedTo, titles = listOf(title), inApp = inApp)
             }
     }
 }

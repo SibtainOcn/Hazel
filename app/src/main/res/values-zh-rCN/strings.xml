@@ -1146,6 +1146,8 @@
     <string name="save_location_error_card_folder">无法在存储卡上创建 %1$s，下载内容将保存到你选择的文件夹。</string>
     <string name="save_fallback_title">已保存到其他位置</string>
     <string name="save_fallback_body">无法写入 %1$s。存储卡可能已被移除、已满或不再允许访问。文件已改为保存到 %2$s。</string>
+    <string name="save_fallback_in_app_title">已保留在 Hazel 中</string>
+    <string name="save_fallback_in_app_body">无法保存到 %1$s。Hazel 已将它们保留在自己的存储中：可在“全部下载”中播放，但不会显示在“文件”或“图库”中。</string>
     <string name="home_empty_title">保存视频和音乐</string>
     <string name="home_empty_hint">粘贴来自 YouTube、SoundCloud、Instagram Reels 等 1,700 多个网站的链接</string>
     <string name="preferences_getting_started">入门指南</string>

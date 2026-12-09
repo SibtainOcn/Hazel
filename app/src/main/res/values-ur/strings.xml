@@ -1186,6 +1186,8 @@
     <string name="save_location_error_card_folder">کارڈ پر %1$s نہیں بن سکا، اس لیے ڈاؤن لوڈز آپ کے منتخب کردہ فولڈر میں محفوظ ہوں گے۔</string>
     <string name="save_fallback_title">کہیں اور محفوظ ہو گیا</string>
     <string name="save_fallback_body">انہیں %1$s میں نہیں لکھا جا سکا۔ ہو سکتا ہے کارڈ نکال لیا گیا ہو، بھر گیا ہو یا اب رسائی کی اجازت نہ دیتا ہو۔ اس کے بجائے انہیں %2$s میں محفوظ کیا گیا ہے۔</string>
+    <string name="save_fallback_in_app_title">Hazel کے اندر رکھا گیا</string>
+    <string name="save_fallback_in_app_body">انہیں %1$s میں محفوظ نہیں کیا جا سکا۔ Hazel نے انہیں اپنی اسٹوریج میں رکھ لیا ہے: یہ تمام ڈاؤن لوڈز سے چلتی ہیں لیکن Files یا Gallery میں نظر نہیں آتیں۔</string>
     <string name="home_empty_title">ویڈیوز اور موسیقی محفوظ کریں</string>
     <string name="home_empty_hint">YouTube، SoundCloud، Instagram Reels اور 1,700 سے زیادہ سائٹس سے لنک پیسٹ کریں</string>
     <string name="preferences_getting_started">شروع کریں</string>

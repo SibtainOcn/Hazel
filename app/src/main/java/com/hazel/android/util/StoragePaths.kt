@@ -69,6 +69,12 @@ object StoragePaths {
     const val DOWNLOADS_AUDIO_DISPLAY = "Download/Hazel/Audio"
     const val DOWNLOADS_GALLERY_DISPLAY = "Download/Hazel/Gallery"
 
+    /** [path] without its storage volume, e.g. "Android/data/…" rather than "/storage/emulated/0/Android/data/…". */
+    fun displayOf(path: String): String =
+        path.replace(VOLUME_ROOT, "").ifBlank { path }
+
+    private val VOLUME_ROOT = Regex("^/storage/(emulated/\\d+|[^/]+)/")
+
     // ── MediaStore relative paths (used for ContentValues) ──
 
     /** Relative path for MediaStore.Downloads: "Download/Hazel" */

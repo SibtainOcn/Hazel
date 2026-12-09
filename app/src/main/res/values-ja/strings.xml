@@ -1146,6 +1146,8 @@
     <string name="save_location_error_card_folder">カードに %1$s を作成できなかったため、選択したフォルダに保存します。</string>
     <string name="save_fallback_title">別の場所に保存しました</string>
     <string name="save_fallback_body">%1$s に書き込めませんでした。カードが取り外されたか、容量不足か、アクセスが許可されていない可能性があります。代わりに %2$s に保存しました。</string>
+    <string name="save_fallback_in_app_title">Hazel 内に保管しました</string>
+    <string name="save_fallback_in_app_body">%1$s に保存できませんでした。Hazel が自身のストレージに保管しています。すべてのダウンロードから再生できますが、ファイルやギャラリーには表示されません。</string>
     <string name="home_empty_title">動画と音楽を保存</string>
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
     <string name="preferences_getting_started">はじめに</string>

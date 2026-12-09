@@ -258,6 +258,7 @@ fun AppNavigation(
             wanted = fallback.wanted,
             savedTo = fallback.savedTo,
             titles = fallback.titles,
+            inApp = fallback.inApp,
             onDismiss = downloadViewModel::clearSaveFallback
         )
     }

@@ -1186,6 +1186,8 @@
     <string name="save_location_error_card_folder">Kartta %1$s oluşturulamadı, bu yüzden indirmeler seçtiğiniz klasöre kaydedilecek.</string>
     <string name="save_fallback_title">Başka bir yere kaydedildi</string>
     <string name="save_fallback_body">Bunlar %1$s konumuna yazılamadı. Kart çıkarılmış, dolu veya artık erişime kapalı olabilir. Bunun yerine %2$s konumuna kaydedildiler.</string>
+    <string name="save_fallback_in_app_title">Hazel içinde tutuldu</string>
+    <string name="save_fallback_in_app_body">Bunlar %1$s konumuna kaydedilemedi. Hazel bunları kendi depolama alanında tuttu: Tüm indirilenler\'den oynatılabilir ancak Dosyalar veya Galeri\'de görünmez.</string>
     <string name="home_empty_title">Videoları ve müzikleri kaydedin</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels ve 1.700\'den fazla siteden bağlantı yapıştırın</string>
     <string name="preferences_getting_started">Başlarken</string>
