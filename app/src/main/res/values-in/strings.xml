@@ -451,6 +451,13 @@
     <string name="cleanup_category_conversions_description">Sisa konverter.</string>
     <string name="cleanup_category_trims_label">Pangkasan belum selesai</string>
     <string name="cleanup_category_trims_description">Sisa pemangkas.</string>
+    <string name="cleanup_category_kept_label">Disimpan di dalam Hazel</string>
+    <string name="cleanup_category_kept_description">Unduhan yang tidak dapat disimpan ke Unduhan. Ketuk untuk memindahkannya ke sana.</string>
+    <string name="cleanup_kept_move_title">Pindahkan ke Unduhan?</string>
+    <string name="cleanup_kept_move_body">%1$s unduhan dipindahkan ke Download/Hazel, tempat File dan Galeri dapat melihatnya.</string>
+    <string name="cleanup_kept_move_confirm">Pindahkan</string>
+    <string name="cleanup_kept_moved">Dipindahkan ke Unduhan</string>
+    <string name="cleanup_kept_not_moved">Beberapa tidak dapat dipindahkan. File tetap di Hazel.</string>
     <string name="cleanup_category_other_cache_label">File cache lainnya</string>
     <string name="cleanup_category_other_cache_description">Gambar yang disimpan saat menjelajah.</string>
     <string name="cleanup_category_link_reads_label">Bacaan tautan tersimpan</string>
@@ -1147,7 +1154,7 @@
     <string name="save_fallback_title">Disimpan di tempat lain</string>
     <string name="save_fallback_body">File ini tidak bisa ditulis ke %1$s. Kartu mungkin dilepas, penuh, atau tidak lagi mengizinkan akses. File disimpan ke %2$s.</string>
     <string name="save_fallback_in_app_title">Disimpan di dalam Hazel</string>
-    <string name="save_fallback_in_app_body">File ini tidak dapat disimpan ke %1$s. Hazel menyimpannya di penyimpanannya sendiri: file dapat diputar dari Semua Unduhan, tetapi tidak muncul di File atau Galeri.</string>
+    <string name="save_fallback_in_app_body">File ini tidak dapat disimpan ke %1$s. Hazel menyimpannya di penyimpanannya sendiri: file dapat diputar dari Semua Unduhan, tetapi tidak muncul di File atau Galeri. Anda bisa memindahkannya ke Unduhan nanti dari File Sementara.</string>
     <string name="home_empty_title">Simpan video dan musik</string>
     <string name="home_empty_hint">Tempel tautan dari YouTube, SoundCloud, Instagram Reels, dan 1.700 situs lainnya</string>
     <string name="preferences_getting_started">Memulai</string>

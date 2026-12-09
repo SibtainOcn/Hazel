@@ -451,6 +451,13 @@
     <string name="cleanup_category_conversions_description">コンバーターの残り。</string>
     <string name="cleanup_category_trims_label">未完了のトリミング</string>
     <string name="cleanup_category_trims_description">トリマーの残り。</string>
+    <string name="cleanup_category_kept_label">Hazel 内に保管</string>
+    <string name="cleanup_category_kept_description">ダウンロードフォルダに保存できなかったファイルです。タップして移動します。</string>
+    <string name="cleanup_kept_move_title">ダウンロードに移動しますか？</string>
+    <string name="cleanup_kept_move_body">%1$s のダウンロードを Download/Hazel に移動します。ファイルやギャラリーに表示されます。</string>
+    <string name="cleanup_kept_move_confirm">移動</string>
+    <string name="cleanup_kept_moved">ダウンロードに移動しました</string>
+    <string name="cleanup_kept_not_moved">一部は移動できませんでした。Hazel 内に残ります。</string>
     <string name="cleanup_category_other_cache_label">その他のキャッシュファイル</string>
     <string name="cleanup_category_other_cache_description">閲覧中にキャッシュされた画像。</string>
     <string name="cleanup_category_link_reads_label">保存済みのリンク情報</string>
@@ -1147,7 +1154,7 @@
     <string name="save_fallback_title">別の場所に保存しました</string>
     <string name="save_fallback_body">%1$s に書き込めませんでした。カードが取り外されたか、容量不足か、アクセスが許可されていない可能性があります。代わりに %2$s に保存しました。</string>
     <string name="save_fallback_in_app_title">Hazel 内に保管しました</string>
-    <string name="save_fallback_in_app_body">%1$s に保存できませんでした。Hazel が自身のストレージに保管しています。すべてのダウンロードから再生できますが、ファイルやギャラリーには表示されません。</string>
+    <string name="save_fallback_in_app_body">%1$s に保存できませんでした。Hazel が自身のストレージに保管しています。すべてのダウンロードから再生できますが、ファイルやギャラリーには表示されません。後で一時ファイルからダウンロードに移動できます。</string>
     <string name="home_empty_title">動画と音楽を保存</string>
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
     <string name="preferences_getting_started">はじめに</string>

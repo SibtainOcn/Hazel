@@ -104,6 +104,10 @@ object MediaStoreHelper {
      * it does not work, MediaStore does the same job through the index instead, which needs
      * no permission at all. Returns null when neither route worked.
      */
+    /** Publishes one [file] into [relativePath], moving it; null when it could not be. */
+    fun publishFile(context: Context, file: File, relativePath: String): Uri? =
+        movedUri(context, file, relativePath, isMusic = relativePath.startsWith("Music/"))
+
     private fun movedUri(
         context: Context,
         file: File,

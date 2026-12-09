@@ -3244,7 +3244,7 @@ class DownloadViewModel : ViewModel() {
             onSkipped = { Log.w("Hazel", "Not saved, it is a link: ${it.name}") }
         ).maxByOrNull { it.file.lastModified() }
         val latestFile = latest?.file
-        val fileName = latestFile?.name ?: "File saved"
+        var fileName = latestFile?.name ?: "File saved"
         // Folders from the output template, as the save names them, so "Saved to" points at the file's own folder.
         val subFolders = latest?.subPath?.let(com.hazel.android.util.StagedFiles::publishSubPath).orEmpty()
         fun withSubFolders(base: String) = if (subFolders.isEmpty()) base else "$base/$subFolders"
@@ -3300,7 +3300,20 @@ class DownloadViewModel : ViewModel() {
             }
             val publicPath = withSubFolders(StoragePaths.downloadsDisplay(isAudio = isMusic))
             val keptInApp = latestFile != null && finalDir == downloadDir
-            savedPath = if (keptInApp) StoragePaths.displayOf(downloadDir.absolutePath) else publicPath
+            savedPath = if (keptInApp) {
+                // Out of the work folder, which cancels and cleanups empty, into the kept one.
+                val keptDir = com.hazel.android.util.KeptDownloads.dirBeside(downloadDir.parentFile ?: downloadDir)
+                val newest = com.hazel.android.util.StagedFiles.list(downloadDir)
+                    .mapNotNull { staged ->
+                        com.hazel.android.util.KeptDownloads.keep(staged.file, keptDir)?.takeIf { staged.file == latestFile }
+                    }
+                    .firstOrNull()
+                if (newest != null) {
+                    fileName = newest.name
+                    savedUri = com.hazel.android.util.KeptDownloads.uriOf(context, newest)
+                }
+                StoragePaths.displayOf((if (newest != null) keptDir else downloadDir).absolutePath)
+            } else publicPath
 
             // The picked folder or Downloads refused the file. It was kept rather than lost,
             // and the user is told where, once per run however many downloads it happened to.

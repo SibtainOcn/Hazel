@@ -450,6 +450,13 @@
     <string name="cleanup_category_conversions_description">변환기 잔여 파일이에요.</string>
     <string name="cleanup_category_trims_label">완료되지 않은 자르기</string>
     <string name="cleanup_category_trims_description">자르기 도구 잔여 파일이에요.</string>
+    <string name="cleanup_category_kept_label">Hazel 안에 보관됨</string>
+    <string name="cleanup_category_kept_description">다운로드에 저장하지 못한 파일입니다. 탭하여 그곳으로 옮기세요.</string>
+    <string name="cleanup_kept_move_title">다운로드로 옮길까요?</string>
+    <string name="cleanup_kept_move_body">%1$s의 다운로드를 Download/Hazel로 옮깁니다. 파일과 갤러리에서 볼 수 있습니다.</string>
+    <string name="cleanup_kept_move_confirm">옮기기</string>
+    <string name="cleanup_kept_moved">다운로드로 옮김</string>
+    <string name="cleanup_kept_not_moved">일부를 옮기지 못했습니다. Hazel에 남아 있습니다.</string>
     <string name="cleanup_category_other_cache_label">기타 캐시 파일</string>
     <string name="cleanup_category_other_cache_description">탐색 중 캐시된 이미지예요.</string>
     <string name="cleanup_category_link_reads_label">저장된 링크 읽기 기록</string>
@@ -1169,7 +1176,7 @@
     <string name="save_fallback_title">다른 위치에 저장됨</string>
     <string name="save_fallback_body">%1$s에 저장할 수 없었어요. SD 카드가 제거되었거나 용량이 가득 찼거나 접근 권한이 없을 수 있어요. 대신 %2$s에 저장되었어요.</string>
     <string name="save_fallback_in_app_title">Hazel 안에 보관됨</string>
-    <string name="save_fallback_in_app_body">%1$s에 저장할 수 없었습니다. Hazel이 자체 저장공간에 보관했습니다. 모든 다운로드에서 재생할 수 있지만 파일이나 갤러리에는 표시되지 않습니다.</string>
+    <string name="save_fallback_in_app_body">%1$s에 저장할 수 없었습니다. Hazel이 자체 저장공간에 보관했습니다. 모든 다운로드에서 재생할 수 있지만 파일이나 갤러리에는 표시되지 않습니다. 나중에 임시 파일에서 다운로드로 옮길 수 있습니다.</string>
     <string name="home_empty_title">동영상과 음악 저장</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram 릴스 등 1,700개 이상 사이트의 링크를 붙여넣으세요</string>
     <string name="preferences_getting_started">시작 가이드</string>

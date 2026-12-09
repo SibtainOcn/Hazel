@@ -7,6 +7,9 @@
     <external-files-path
         name="hazel_music"
         path="Music/" />
+    <external-files-path
+        name="hazel_kept"
+        path="Kept/" />
     <!-- Public Downloads: /storage/emulated/0/Download/Hazel/ -->
     <external-path
         name="public_downloads"

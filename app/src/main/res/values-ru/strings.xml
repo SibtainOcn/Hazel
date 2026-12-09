@@ -469,6 +469,13 @@
     <string name="cleanup_category_conversions_description">Остатки конвертера.</string>
     <string name="cleanup_category_trims_label">Незавершённые обрезки</string>
     <string name="cleanup_category_trims_description">Остатки обрезки.</string>
+    <string name="cleanup_category_kept_label">Оставлено в Hazel</string>
+    <string name="cleanup_category_kept_description">Загрузки, которые не удалось сохранить в «Загрузки». Нажмите, чтобы переместить их туда.</string>
+    <string name="cleanup_kept_move_title">Переместить в «Загрузки»?</string>
+    <string name="cleanup_kept_move_body">%1$s загрузок будут перемещены в Download/Hazel, где их видят «Файлы» и «Галерея».</string>
+    <string name="cleanup_kept_move_confirm">Переместить</string>
+    <string name="cleanup_kept_moved">Перемещено в «Загрузки»</string>
+    <string name="cleanup_kept_not_moved">Некоторые не удалось переместить. Они остаются в Hazel.</string>
     <string name="cleanup_category_other_cache_label">Прочий кэш</string>
     <string name="cleanup_category_other_cache_description">Изображения, кэшированные при просмотре.</string>
     <string name="cleanup_category_link_reads_label">Сохранённые данные ссылок</string>
@@ -1200,7 +1207,7 @@
     <string name="save_fallback_title">Сохранено в другом месте</string>
     <string name="save_fallback_body">Не удалось записать в %1$s. Возможно, карту извлекли, она заполнена или больше не даёт доступа. Файлы сохранены в %2$s.</string>
     <string name="save_fallback_in_app_title">Оставлено в Hazel</string>
-    <string name="save_fallback_in_app_body">Не удалось сохранить в %1$s. Hazel оставил файлы в своём хранилище: они воспроизводятся из раздела «Все загрузки», но не видны в «Файлах» и «Галерее».</string>
+    <string name="save_fallback_in_app_body">Не удалось сохранить в %1$s. Hazel оставил файлы в своём хранилище: они воспроизводятся из раздела «Все загрузки», но не видны в «Файлах» и «Галерее». Позже их можно переместить в «Загрузки» из раздела «Временные файлы».</string>
     <string name="home_empty_title">Сохраняйте видео и музыку</string>
     <string name="home_empty_hint">Вставьте ссылку с YouTube, SoundCloud, Instagram Reels и ещё 1700 сайтов</string>
     <string name="preferences_getting_started">Начало работы</string>

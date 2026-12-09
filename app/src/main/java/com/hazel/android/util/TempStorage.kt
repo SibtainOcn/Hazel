@@ -59,6 +59,9 @@ object TempStorage {
     /** The trimmer's working copies; kept while an export runs. */
     const val TRIMS = "trims"
 
+    /** Finished downloads Hazel could not save to the user's folders; moved, never cleared. */
+    const val KEPT = "kept"
+
     private const val GALLERY_WORK_PREFIX = "gallery-"
     private const val GALLERY_CACHE = "gallery-dl.sqlite3"
 
@@ -122,7 +125,38 @@ object TempStorage {
                 descriptionRes = R.string.cleanup_category_trims_description,
                 bytes = sizeOf(StoragePaths.tempTrims)
             )
+        ) + keptCategory(context)
+    }
+
+    /** Listed only while something is kept, so the row never shows for most users. */
+    private fun keptCategory(context: Context): List<TempCategory> {
+        val bytes = KeptDownloads.files(context).sumOf { it.length() }
+        if (bytes <= 0L) return emptyList()
+        return listOf(
+            TempCategory(
+                id = KEPT,
+                labelRes = R.string.cleanup_category_kept_label,
+                descriptionRes = R.string.cleanup_category_kept_description,
+                bytes = bytes,
+                safeToClear = false
+            )
         )
+    }
+
+    /**
+     * Moves every kept download into Downloads and points its History entry there.
+     * Returns how many could not be moved; those stay kept.
+     */
+    suspend fun moveKept(context: Context): Int = withContext(Dispatchers.IO) {
+        val (moved, failed) = KeptDownloads.publishAll(context)
+        com.hazel.android.data.DownloadHistoryRepository.relocate(
+            context,
+            moved.associate {
+                it.oldUri to com.hazel.android.data.DownloadHistoryRepository.Relocation(it.newUri, it.relativePath, it.name)
+            }
+        )
+        MediaPresence.forget()
+        failed
     }
 
     /** Total across every category, for the summary shown on the settings row. */
@@ -150,9 +184,15 @@ object TempStorage {
             // Through the cache itself, so what it holds in memory goes with the files.
             LINK_READS -> InfoCache.clear()
             HISTORY_THUMBS -> HistoryThumbnails.clearAll(context)
-            "partial_downloads" -> SdCards.workRoots(context).forEach { root ->
-                root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
-            }
+            // A run holds the turn from its first file to its save, and its files must not go from under it.
+            "partial_downloads" -> return@withContext YtDlpEngine.whenIdle {
+                if (com.hazel.android.download.DownloadTurn.busy) return@whenIdle null
+                SdCards.workRoots(context).forEach { root ->
+                    root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
+                }
+            } != null
+            // The user's own downloads: moved by [moveKept], never deleted as a cleanup.
+            KEPT -> return@withContext false
             "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {

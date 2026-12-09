@@ -457,6 +457,13 @@
     <string name="cleanup_category_conversions_description">कन्वर्टर के बचे हिस्से।</string>
     <string name="cleanup_category_trims_label">अधूरे ट्रिम</string>
     <string name="cleanup_category_trims_description">ट्रिमर के बचे हिस्से।</string>
+    <string name="cleanup_category_kept_label">Hazel में ही रखा गया</string>
+    <string name="cleanup_category_kept_description">वे डाउनलोड जो Downloads में सहेजे नहीं जा सके। उन्हें वहाँ ले जाने के लिए टैप करें।</string>
+    <string name="cleanup_kept_move_title">Downloads में ले जाएँ?</string>
+    <string name="cleanup_kept_move_body">%1$s डाउनलोड Download/Hazel में जाएँगे, जहाँ Files और Gallery उन्हें देख सकते हैं।</string>
+    <string name="cleanup_kept_move_confirm">ले जाएँ</string>
+    <string name="cleanup_kept_moved">Downloads में ले जाया गया</string>
+    <string name="cleanup_kept_not_moved">कुछ ले जाए नहीं जा सके। वे Hazel में ही रहेंगे।</string>
     <string name="cleanup_category_other_cache_label">अन्य कैश की गई फ़ाइलें</string>
     <string name="cleanup_category_other_cache_description">ब्राउज़ करते समय कैश की गई तस्वीरें।</string>
     <string name="cleanup_category_link_reads_label">सहेजी गई लिंक जानकारी</string>
@@ -1165,7 +1172,7 @@
     <string name="save_fallback_title">दूसरी जगह सहेजा गया</string>
     <string name="save_fallback_body">ये %1$s में नहीं लिखे जा सके। हो सकता है कार्ड निकाल दिया गया हो, भर गया हो या अब पहुँच न देता हो। इन्हें %2$s में सहेजा गया।</string>
     <string name="save_fallback_in_app_title">Hazel में ही रखा गया</string>
-    <string name="save_fallback_in_app_body">इन्हें %1$s में सहेजा नहीं जा सका। Hazel ने इन्हें अपनी स्टोरेज में रखा है: ये सभी डाउनलोड से चलती हैं, लेकिन Files या Gallery में नहीं दिखतीं।</string>
+    <string name="save_fallback_in_app_body">इन्हें %1$s में सहेजा नहीं जा सका। Hazel ने इन्हें अपनी स्टोरेज में रखा है: ये सभी डाउनलोड से चलती हैं, लेकिन Files या Gallery में नहीं दिखतीं। बाद में इन्हें अस्थायी फ़ाइलें से Downloads में ले जा सकते हैं।</string>
     <string name="home_empty_title">वीडियो और संगीत सेव करें</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels और 1,700 अन्य साइटों से लिंक पेस्ट करें</string>
     <string name="preferences_getting_started">शुरुआत करें</string>

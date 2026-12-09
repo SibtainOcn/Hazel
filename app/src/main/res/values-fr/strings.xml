@@ -463,6 +463,13 @@
     <string name="cleanup_category_conversions_description">Restes du convertisseur.</string>
     <string name="cleanup_category_trims_label">Découpes inachevées</string>
     <string name="cleanup_category_trims_description">Restes du découpeur.</string>
+    <string name="cleanup_category_kept_label">Gardé dans Hazel</string>
+    <string name="cleanup_category_kept_description">Téléchargements qui n\'ont pas pu être enregistrés dans Téléchargements. Touchez pour les y déplacer.</string>
+    <string name="cleanup_kept_move_title">Déplacer vers Téléchargements ?</string>
+    <string name="cleanup_kept_move_body">%1$s de téléchargements vont dans Download/Hazel, où Fichiers et Galerie les voient.</string>
+    <string name="cleanup_kept_move_confirm">Déplacer</string>
+    <string name="cleanup_kept_moved">Déplacé vers Téléchargements</string>
+    <string name="cleanup_kept_not_moved">Certains n\'ont pas pu être déplacés. Ils restent dans Hazel.</string>
     <string name="cleanup_category_other_cache_label">Autres fichiers en cache</string>
     <string name="cleanup_category_other_cache_description">Images mises en cache pendant la navigation.</string>
     <string name="cleanup_category_link_reads_label">Lectures de liens enregistrées</string>
@@ -1183,7 +1190,7 @@
     <string name="save_fallback_title">Enregistré ailleurs</string>
     <string name="save_fallback_body">Impossible d\'écrire ces fichiers dans %1$s. La carte a peut-être été retirée, est pleine ou n\'autorise plus l\'accès. Ils ont été enregistrés dans %2$s.</string>
     <string name="save_fallback_in_app_title">Gardé dans Hazel</string>
-    <string name="save_fallback_in_app_body">Impossible de les enregistrer dans %1$s. Hazel les a gardés dans son propre stockage : ils se lisent depuis Tous les téléchargements, mais n\'apparaissent pas dans Fichiers ni Galerie.</string>
+    <string name="save_fallback_in_app_body">Impossible de les enregistrer dans %1$s. Hazel les a gardés dans son propre stockage : ils se lisent depuis Tous les téléchargements, mais n\'apparaissent pas dans Fichiers ni Galerie. Vous pourrez les déplacer vers Téléchargements plus tard depuis Fichiers temporaires.</string>
     <string name="home_empty_title">Enregistrez vidéos et musique</string>
     <string name="home_empty_hint">Collez un lien de YouTube, SoundCloud, Instagram Reels et 1 700 autres sites</string>
     <string name="preferences_getting_started">Prise en main</string>

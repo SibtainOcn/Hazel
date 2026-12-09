@@ -463,6 +463,13 @@
     <string name="cleanup_category_conversions_description">Restos del conversor.</string>
     <string name="cleanup_category_trims_label">Recortes sin terminar</string>
     <string name="cleanup_category_trims_description">Restos del recortador.</string>
+    <string name="cleanup_category_kept_label">Guardado dentro de Hazel</string>
+    <string name="cleanup_category_kept_description">Descargas que no se pudieron guardar en Descargas. Toca para moverlas allí.</string>
+    <string name="cleanup_kept_move_title">¿Mover a Descargas?</string>
+    <string name="cleanup_kept_move_body">%1$s de descargas van a Download/Hazel, donde Archivos y Galería pueden verlas.</string>
+    <string name="cleanup_kept_move_confirm">Mover</string>
+    <string name="cleanup_kept_moved">Movido a Descargas</string>
+    <string name="cleanup_kept_not_moved">Algunas no se pudieron mover. Se quedan en Hazel.</string>
     <string name="cleanup_category_other_cache_label">Otros archivos en caché</string>
     <string name="cleanup_category_other_cache_description">Imágenes guardadas al navegar.</string>
     <string name="cleanup_category_link_reads_label">Lecturas de enlaces guardadas</string>
@@ -1183,7 +1190,7 @@
     <string name="save_fallback_title">Guardado en otro lugar</string>
     <string name="save_fallback_body">No se pudieron escribir en %1$s. Puede que la tarjeta se haya quitado, esté llena o ya no permita el acceso. Se guardaron en %2$s.</string>
     <string name="save_fallback_in_app_title">Guardado dentro de Hazel</string>
-    <string name="save_fallback_in_app_body">No se pudieron guardar en %1$s. Hazel los guardó en su propio almacenamiento: se reproducen desde Todas las descargas, pero no aparecen en Archivos ni en Galería.</string>
+    <string name="save_fallback_in_app_body">No se pudieron guardar en %1$s. Hazel los guardó en su propio almacenamiento: se reproducen desde Todas las descargas, pero no aparecen en Archivos ni en Galería. Puedes moverlas a Descargas más tarde desde Archivos temporales.</string>
     <string name="home_empty_title">Guarda vídeos y música</string>
     <string name="home_empty_hint">Pega un enlace de YouTube, SoundCloud, Instagram Reels y 1700 sitios más</string>
     <string name="preferences_getting_started">Primeros pasos</string>
