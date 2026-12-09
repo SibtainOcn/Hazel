@@ -206,6 +206,18 @@ object TempStorage {
         }
     }
 
+    /**
+     * Cache entries auto clean leaves to their owner: a downloaded app update waiting to be
+     * installed (the updater removes it once it is not ahead), and a backup being written.
+     * A backup folder an hour old was left by one that never finished, and may go.
+     */
+    internal fun heldElsewhere(name: String, modified: Long, now: Long): Boolean =
+        name == UPDATES_DIR ||
+            (name.startsWith(com.hazel.android.data.BackupRepository.STAGING_PREFIX) && now - modified < STALE_STAGING_MS)
+
+    private const val UPDATES_DIR = "updates"
+    private const val STALE_STAGING_MS = 60 * 60 * 1000L
+
     private fun cacheUnits(context: Context): List<CacheUnit> {
         val cache = context.cacheDir
         val files = listOf(
@@ -216,7 +228,10 @@ object TempStorage {
         }
         // Other cache entries go whole, so a library's cache folder is never left half removed.
         val other = cache.listFiles().orEmpty()
-            .filterNot { it.name in OWN_CATEGORY || it.name == EngineRuntime.TEMP_DIR || it.isCookieFile() }
+            .filterNot {
+                it.name in OWN_CATEGORY || it.name == EngineRuntime.TEMP_DIR || it.isCookieFile() ||
+                    heldElsewhere(it.name, it.lastModified(), System.currentTimeMillis())
+            }
             .map { entry ->
                 val inside = entry.walkBottomUp().filter { it.isFile }.toList()
                 CacheUnit(entry, inside.sumOf { it.length() }, inside.maxOfOrNull { it.lastModified() } ?: entry.lastModified())
