@@ -106,6 +106,9 @@ data class BackupSettings(
  */
 object BackupRepository {
 
+    /** Each backup is built in its own cache folder named with this, then the folder goes. */
+    const val STAGING_PREFIX = "backup-staging-"
+
     private const val FORMAT = "hazel-backup"
     internal const val FORMAT_VERSION = 1
     private const val DEFAULT_FOLDER = "Download/Hazel/Backups"
@@ -217,7 +220,7 @@ object BackupRepository {
         if (categories.isEmpty()) return@withContext null
         // Its own folder per backup, so one made at launch and one asked for at the same
         // moment never clear each other's file.
-        val staging = File(context.cacheDir, "backup-staging-${System.nanoTime()}")
+        val staging = File(context.cacheDir, "$STAGING_PREFIX${System.nanoTime()}")
         runCatching {
             if (BackupCategory.SETTINGS in categories) ShareMenuBackup.save(context)
             val prefs = context.dataStore.data.first()
