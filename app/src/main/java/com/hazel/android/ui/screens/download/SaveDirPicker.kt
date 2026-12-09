@@ -184,15 +184,22 @@ fun SaveFallbackDialog(
     wanted: String,
     savedTo: String,
     titles: List<String>,
+    inApp: Boolean = false,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.ErrorOutline, null) },
-        title = { Text(stringResource(R.string.save_fallback_title), fontWeight = FontWeight.Bold) },
+        title = {
+            Text(
+                stringResource(if (inApp) R.string.save_fallback_in_app_title else R.string.save_fallback_title),
+                fontWeight = FontWeight.Bold
+            )
+        },
         text = {
             Text(
-                stringResource(R.string.save_fallback_body, wanted, savedTo) +
+                (if (inApp) stringResource(R.string.save_fallback_in_app_body, wanted)
+                else stringResource(R.string.save_fallback_body, wanted, savedTo)) +
                     "\n\n" + titles.take(MAX_LISTED).joinToString("\n") { "• $it" } +
                     if (titles.size > MAX_LISTED) "\n…" else ""
             )

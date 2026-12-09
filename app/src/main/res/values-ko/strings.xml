@@ -1168,6 +1168,8 @@
     <string name="save_location_error_card_folder">SD 카드에 %1$s 폴더를 만들 수 없어 선택한 폴더에 바로 저장돼요.</string>
     <string name="save_fallback_title">다른 위치에 저장됨</string>
     <string name="save_fallback_body">%1$s에 저장할 수 없었어요. SD 카드가 제거되었거나 용량이 가득 찼거나 접근 권한이 없을 수 있어요. 대신 %2$s에 저장되었어요.</string>
+    <string name="save_fallback_in_app_title">Hazel 안에 보관됨</string>
+    <string name="save_fallback_in_app_body">%1$s에 저장할 수 없었습니다. Hazel이 자체 저장공간에 보관했습니다. 모든 다운로드에서 재생할 수 있지만 파일이나 갤러리에는 표시되지 않습니다.</string>
     <string name="home_empty_title">동영상과 음악 저장</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram 릴스 등 1,700개 이상 사이트의 링크를 붙여넣으세요</string>
     <string name="preferences_getting_started">시작 가이드</string>

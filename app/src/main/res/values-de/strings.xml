@@ -1164,6 +1164,8 @@
     <string name="save_location_error_card_folder">%1$s konnte auf der Karte nicht erstellt werden, daher wird im gewählten Ordner gespeichert.</string>
     <string name="save_fallback_title">An anderem Ort gespeichert</string>
     <string name="save_fallback_body">Diese Dateien konnten nicht in %1$s geschrieben werden. Die Karte wurde vielleicht entfernt, ist voll oder erlaubt keinen Zugriff mehr. Sie wurden stattdessen in %2$s gespeichert.</string>
+    <string name="save_fallback_in_app_title">In Hazel behalten</string>
+    <string name="save_fallback_in_app_body">Diese Dateien konnten nicht in %1$s gespeichert werden. Hazel hat sie im eigenen Speicher behalten: Sie lassen sich unter Alle Downloads abspielen, erscheinen aber nicht in Dateien oder Galerie.</string>
     <string name="home_empty_title">Videos und Musik speichern</string>
     <string name="home_empty_hint">Füge einen Link von YouTube, SoundCloud, Instagram Reels und 1.700 weiteren Seiten ein</string>
     <string name="preferences_getting_started">Erste Schritte</string>

@@ -150,4 +150,17 @@ class SdCardsTest {
         assertEquals(null, MediaStoreHelper.documentIdPath("raw:relative", root))
         assertEquals(null, MediaStoreHelper.documentIdPath("1234", root))
     }
+
+    @Test
+    fun `downloads kept in app storage are told once with their real place`() {
+        val wanted = StoragePaths.DOWNLOADS_VIDEO_DISPLAY
+        val first = SaveFallback.adding(null, wanted, "Android/data/a/files/Hazel/dl_1", "One", inApp = true)
+        val both = SaveFallback.adding(first, wanted, "Android/data/a/files/Hazel/dl_2", "Two", inApp = true)
+        assertEquals(listOf("One", "Two"), both.titles)
+        assertTrue(both.inApp)
+        assertFalse(SaveFallback.adding(both, wanted, "Download/Hazel/Video", "Three").inApp)
+
+        assertEquals("Android/data/a/files/Hazel/dl_1", StoragePaths.displayOf("/storage/emulated/0/Android/data/a/files/Hazel/dl_1"))
+        assertEquals("Android/data/a/files", StoragePaths.displayOf("/storage/1A2B-3C4D/Android/data/a/files"))
+    }
 }

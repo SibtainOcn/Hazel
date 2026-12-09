@@ -1146,6 +1146,8 @@
     <string name="save_location_error_card_folder">Tidak bisa membuat %1$s di kartu, jadi unduhan akan disimpan di folder yang Anda pilih.</string>
     <string name="save_fallback_title">Disimpan di tempat lain</string>
     <string name="save_fallback_body">File ini tidak bisa ditulis ke %1$s. Kartu mungkin dilepas, penuh, atau tidak lagi mengizinkan akses. File disimpan ke %2$s.</string>
+    <string name="save_fallback_in_app_title">Disimpan di dalam Hazel</string>
+    <string name="save_fallback_in_app_body">File ini tidak dapat disimpan ke %1$s. Hazel menyimpannya di penyimpanannya sendiri: file dapat diputar dari Semua Unduhan, tetapi tidak muncul di File atau Galeri.</string>
     <string name="home_empty_title">Simpan video dan musik</string>
     <string name="home_empty_hint">Tempel tautan dari YouTube, SoundCloud, Instagram Reels, dan 1.700 situs lainnya</string>
     <string name="preferences_getting_started">Memulai</string>

@@ -1164,6 +1164,8 @@
     <string name="save_location_error_card_folder">कार्ड पर %1$s नहीं बन सका, इसलिए डाउनलोड आपके चुने फ़ोल्डर में सहेजे जाएँगे।</string>
     <string name="save_fallback_title">दूसरी जगह सहेजा गया</string>
     <string name="save_fallback_body">ये %1$s में नहीं लिखे जा सके। हो सकता है कार्ड निकाल दिया गया हो, भर गया हो या अब पहुँच न देता हो। इन्हें %2$s में सहेजा गया।</string>
+    <string name="save_fallback_in_app_title">Hazel में ही रखा गया</string>
+    <string name="save_fallback_in_app_body">इन्हें %1$s में सहेजा नहीं जा सका। Hazel ने इन्हें अपनी स्टोरेज में रखा है: ये सभी डाउनलोड से चलती हैं, लेकिन Files या Gallery में नहीं दिखतीं।</string>
     <string name="home_empty_title">वीडियो और संगीत सेव करें</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels और 1,700 अन्य साइटों से लिंक पेस्ट करें</string>
     <string name="preferences_getting_started">शुरुआत करें</string>
