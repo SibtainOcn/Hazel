@@ -4,11 +4,11 @@
 
 <div align="center">
 
-[![Android](https://img.shields.io/badge/Android-004242?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
-[![F-Droid](https://img.shields.io/badge/F--Droid-0A0A0A?style=for-the-badge&logo=fdroid&logoColor=1976D2)](https://f-droid.org/packages/com.hazel.android/)
-![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
-![Python](https://img.shields.io/badge/Python-0374ff?style=for-the-badge&logo=python&logoColor=white)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-0A0A0A?style=for-the-badge&logo=jetpackcompose&logoColor=4285F4)](https://developer.android.com/jetpack/compose)
+[![Android](https://img.shields.io/badge/Android-E8D6B6?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/SibtainOcn/Hazel/releases/latest)
+[![F-Droid](https://img.shields.io/badge/F--Droid-004242?style=for-the-badge&logo=fdroid&logoColor=1976D2)](https://f-droid.org/packages/com.hazel.android/)
+![Kotlin](https://img.shields.io/badge/Kotlin-A000C8?style=for-the-badge&logo=kotlin&logoColor=white)
+![Python](https://img.shields.io/badge/Python-0080FE?style=for-the-badge&logo=python&logoColor=white)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-1A1A1A?style=for-the-badge&logo=jetpackcompose&logoColor=4285F4)](https://developer.android.com/jetpack/compose)
 
 [![Stars](https://img.shields.io/github/stars/SibtainOcn/Hazel?style=flat-square&color=FFC107)](https://github.com/SibtainOcn/Hazel)
 ![API](https://img.shields.io/badge/API-24%2B-brightgreen?style=flat-square)
@@ -153,7 +153,7 @@ Paste a post, story or profile link on the **Gallery** tab, or share it to **Haz
 
 Choose your preferred source to get the latest version of Hazel:
 
-> **System Requirements:** Android 7.0+ (API 24) • 2GB RAM (3GB+ recommended) • ~75MB download, ~300MB free storage once set up
+> **System Requirements:** Android 7.0+ (API 24) • 2GB RAM (3GB+ recommended) • ~75 or 110 MB download, ~300MB free storage once set up
 
 <table align="center">
   <tr><th>Source</th><th>Badge</th><th>Details</th></tr>
