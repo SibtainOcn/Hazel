@@ -228,7 +228,11 @@ object GalleryDlEngine {
             }.onFailure { Log.w(TAG, "Picked gallery folder failed, using the built-in one", it) }
                 .getOrDefault(false)
             if (!inTree) {
-                MediaStoreHelper.moveToPublicStorage(context, work, StoragePaths.DOWNLOAD_GALLERY_RELATIVE_PATH, onMoved = count)
+                // The work folder is deleted after this, so whatever Downloads refuses is kept, not lost.
+                val kept = com.hazel.android.util.KeptDownloads.dirBeside(work.parentFile ?: StoragePaths.tempDownloads)
+                MediaStoreHelper.moveToPublicStorage(
+                    context, work, StoragePaths.DOWNLOAD_GALLERY_RELATIVE_PATH, keepTo = kept, onMoved = count
+                )
             }
             saved
         }

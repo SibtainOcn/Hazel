@@ -548,6 +548,7 @@
     <string name="toast_download_secured">Hazel نے آپ کا ڈاؤن لوڈ سنبھال لیا۔</string>
     <string name="toast_download_standby">Hazel انتظار میں ہے۔</string>
     <string name="toast_saved_incognito">انکوگنیٹو آن ہو تو محفوظ نہیں ہوتا</string>
+    <string name="toast_files_kept">کچھ فائلیں Hazel کے اندر رکھی گئیں۔ انہیں عارضی فائلیں سے منتقل کریں۔</string>
     <string name="save_to_hazel">Hazel میں محفوظ کریں</string>
     <string name="guide_share_save">لنک کو محفوظ شدہ میں رکھتا ہے تاکہ بعد میں ڈاؤن لوڈ ہو</string>
     <string name="saved_download_now">ابھی ڈاؤن لوڈ کریں</string>

@@ -573,6 +573,7 @@
     <string name="toast_download_secured">Hazel принял вашу загрузку.</string>
     <string name="toast_download_standby">Hazel ждёт своей очереди.</string>
     <string name="toast_saved_incognito">В режиме инкогнито не сохраняется</string>
+    <string name="toast_files_kept">Некоторые файлы оставлены в Hazel. Переместите их в разделе «Временные файлы».</string>
     <string name="save_to_hazel">Сохранить в Hazel</string>
     <string name="guide_share_save">Оставляет ссылку в «Сохранённых», чтобы скачать позже</string>
     <string name="saved_download_now">Скачать сейчас</string>

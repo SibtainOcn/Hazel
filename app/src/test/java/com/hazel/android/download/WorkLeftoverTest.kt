@@ -18,4 +18,12 @@ class WorkLeftoverTest {
         listOf("...And Justice for All.mp4", ".clip.webm", "clip.mp4", "clip.en.vtt", "Part 2.mp4")
             .forEach { assertFalse(isWorkLeftover(it), it) }
     }
+
+    @Test
+    fun `only a link's own working folder may be thrown away`() {
+        assertTrue(isDownloadWorkDir(java.io.File("/w/Hazel", workDirName("https://a.example/v"))))
+        listOf("Hazel", "gallery-1b2c", "Kept", "dl_", "dl_12").forEach {
+            assertFalse(isDownloadWorkDir(java.io.File("/w", it)), it)
+        }
+    }
 }

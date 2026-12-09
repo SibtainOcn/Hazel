@@ -25,6 +25,22 @@ object KeptDownloads {
             .map { File(it, DIR) }
             .filter { it.isDirectory }
 
+    /** Whether [uri] is a kept file's address, as [uriOf] gives it. */
+    fun isKept(context: Context, uri: Uri): Boolean = when (uri.scheme) {
+        android.content.ContentResolver.SCHEME_FILE -> uri.path?.let { File(it).parentFile?.name } == DIR
+        else -> uri.authority == "${context.packageName}.fileprovider" && uri.pathSegments.firstOrNull() == PROVIDER_PATH
+    }
+
+    /** The kept folder a kept file's [uri] is in, as the History shows it. */
+    fun displayPath(uri: Uri): String {
+        val dir = uri.path?.takeIf { uri.scheme == android.content.ContentResolver.SCHEME_FILE }?.let { File(it).parentFile }
+            ?: dirBeside(StoragePaths.tempDownloads)
+        return StoragePaths.displayOf(dir.absolutePath)
+    }
+
+    /** The name file_paths.xml gives the kept folder. */
+    private const val PROVIDER_PATH = "hazel_kept"
+
     fun files(context: Context): List<File> =
         dirs(context).flatMap { dir -> dir.listFiles()?.filter { it.isFile }.orEmpty() }
 

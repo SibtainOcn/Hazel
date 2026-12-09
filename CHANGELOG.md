@@ -27,14 +27,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opus and Ogg files trimmed after download keep their cover art, unchanged.
 - Downloads that could not be saved are kept in their own place, safe from cleanups, and Temporary Files moves them to Downloads; Unfinished downloads is no longer cleared while a download runs.
 - A finished download no longer leaves a stale "Starting download" notification behind (#369).
+- Cancelling downloads removes only their own unfinished files, no longer a gallery download running beside them.
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
+- Gallery files that could not be saved to Downloads are kept inside Hazel instead of being lost, with a notice.
 - All Downloads scrolls up to a new download when it lands at the top of the list.
 - A save to a picked folder that fails part way no longer leaves a broken file in that folder.
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Reopened saved pins no longer show or tag "directlink" as their site or author.
+- Auto clean no longer removes a downloaded app update waiting to be installed or a backup being written.
 - The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
 - Downloads with a repeated title, like Facebook reels, keep saving after Android stops numbering the name at 32; ones an older version left inside Hazel move to Kept (#408).
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+- All Downloads opens and shares the video itself, not a subtitle file saved beside it.
 - Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 

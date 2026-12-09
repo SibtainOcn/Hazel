@@ -549,6 +549,7 @@
     <string name="toast_download_secured">Hazel hat deinen Download übernommen.</string>
     <string name="toast_download_standby">Hazel steht bereit.</string>
     <string name="toast_saved_incognito">Im Inkognito-Modus wird nichts gespeichert</string>
+    <string name="toast_files_kept">Einige Dateien wurden in Hazel behalten. Verschiebe sie unter Temporäre Dateien.</string>
     <string name="save_to_hazel">In Hazel speichern</string>
     <string name="guide_share_save">Legt den Link unter Gespeichert ab, für später</string>
     <string name="saved_download_now">Jetzt herunterladen</string>
