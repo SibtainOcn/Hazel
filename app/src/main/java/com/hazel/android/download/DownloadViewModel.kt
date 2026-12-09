@@ -3299,15 +3299,16 @@ class DownloadViewModel : ViewModel() {
                 downloadDir
             }
             val publicPath = withSubFolders(StoragePaths.downloadsDisplay(isAudio = isMusic))
-            val keptInApp = latestFile != null && finalDir == downloadDir
+            // Only the download itself left behind makes it kept; a refused subtitle beside a saved video does not.
+            val keptInApp = latestFile != null && finalDir == downloadDir && latestFile.exists()
+            // Whatever was refused leaves the work folder, which cancels and cleanups empty, for the kept one.
+            val keptDir = com.hazel.android.util.KeptDownloads.dirBeside(downloadDir.parentFile ?: downloadDir)
+            val newest = if (finalDir != downloadDir) null else com.hazel.android.util.StagedFiles.list(downloadDir)
+                .mapNotNull { staged ->
+                    com.hazel.android.util.KeptDownloads.keep(staged.file, keptDir)?.takeIf { staged.file == latestFile }
+                }
+                .firstOrNull()
             savedPath = if (keptInApp) {
-                // Out of the work folder, which cancels and cleanups empty, into the kept one.
-                val keptDir = com.hazel.android.util.KeptDownloads.dirBeside(downloadDir.parentFile ?: downloadDir)
-                val newest = com.hazel.android.util.StagedFiles.list(downloadDir)
-                    .mapNotNull { staged ->
-                        com.hazel.android.util.KeptDownloads.keep(staged.file, keptDir)?.takeIf { staged.file == latestFile }
-                    }
-                    .firstOrNull()
                 if (newest != null) {
                     fileName = newest.name
                     savedUri = com.hazel.android.util.KeptDownloads.uriOf(context, newest)
