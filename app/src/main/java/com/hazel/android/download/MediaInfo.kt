@@ -234,7 +234,11 @@ data class MediaFormat(
      * Served as an HLS playlist, fetched in many small pieces. Slower to download than a
      * direct stream of the same picture, so picks take a direct one where there is one.
      */
-    val hls: Boolean = false
+    val hls: Boolean = false,
+    /** yt-dlp's `language_preference`: the original soundtrack ranks above dubbed ones. */
+    val languagePreference: Int = -1,
+    /** yt-dlp's `quality`: ranks a DRC ("stable volume") track below the plain one. */
+    val sourceQuality: Double = -1.0
 ) {
     /**
      * The headline without the measured resolution after it.

@@ -18,6 +18,7 @@ import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo
+import org.schabi.newpipe.extractor.stream.AudioTrackType
 import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -169,7 +170,8 @@ internal object NewPipeLister {
                         isEstimatedSize = exactSize == null,
                         hasVideo = false,
                         hasAudio = true,
-                        hls = stream.deliveryMethod == DeliveryMethod.HLS
+                        hls = stream.deliveryMethod == DeliveryMethod.HLS,
+                        languagePreference = if (stream.audioTrackType == AudioTrackType.ORIGINAL) 10 else -1
                     )
                 )
             }
@@ -179,9 +181,7 @@ internal object NewPipeLister {
                 .map { (_, list) -> list.maxByOrNull { it.bitrateKbps }!! }
                 .sortedWith(compareByDescending<MediaFormat> { it.height }.thenByDescending { it.bitrateKbps })
 
-            val uniqueAudio = audioList.groupBy { it.formatId }
-                .map { (_, list) -> list.maxByOrNull { it.bitrateKbps }!! }
-                .sortedWith(compareByDescending<MediaFormat> { it.bitrateKbps }.thenByDescending { it.fileSizeBytes })
+            val uniqueAudio = MediaProbe.sortAudio(audioList).distinctBy { it.formatId }
 
             val finalVideo = (listOf(MediaProbe.BEST_VIDEO) + uniqueVideo).distinctBy { it.formatId }
             val finalAudio = (listOf(MediaProbe.BEST_AUDIO) + uniqueAudio).distinctBy { it.formatId }

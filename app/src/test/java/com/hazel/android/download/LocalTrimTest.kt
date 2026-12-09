@@ -1,5 +1,6 @@
 package com.hazel.android.download
 
+import com.hazel.android.trimmer.CoverArt
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -74,6 +75,14 @@ class LocalTrimTest {
             LocalTrim.coverCommand("ffmpeg", "cut.mp4", "in.mp4", "out.mp4", streams)
         )
         assertEquals(null, LocalTrim.coverCommand("ffmpeg", "cut.mp4", "in.mp4", "out.mp4", streams.filterNot { it.cover }))
+        assertEquals(
+            listOf(
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", "cut.opus", "-f", "ffmetadata", "-i", "cover.txt",
+                "-map", "0", "-map_metadata", "0", "-map_metadata:s:a:0", "0:s:a:0", "-map_metadata:s:a:0", "1:s:0",
+                "-map_chapters", "0", "-c", "copy", "out.opus"
+            ),
+            CoverArt.blockCommand("ffmpeg", "cut.opus", "cover.txt", "out.opus")
+        )
     }
 
     @Test
