@@ -3,6 +3,7 @@ package com.hazel.android.download
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.util.StagedFiles
 import java.io.File
 import java.io.IOException
@@ -61,7 +62,12 @@ object LocalTrim {
         if (streams.isEmpty()) return Result(false, false, "the downloaded file could not be read")
         val output = File(dir, TRIM_PREFIX + source.extension)
         val cutFile = File(dir, TRIM_PREFIX + "cut." + source.extension)
-        val covered = coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, source.absolutePath, output.absolutePath, streams)
+        val covered = if (CoverArt.kind(source.extension) == CoverArt.Kind.BLOCK) {
+            blockCover(context, ffmpeg, env, dir, source, streams)
+                ?.let { CoverArt.blockCommand(ffmpeg.absolutePath, cutFile.absolutePath, it.absolutePath, output.absolutePath) }
+        } else {
+            coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, source.absolutePath, output.absolutePath, streams)
+        }
         val first = if (covered != null) cutFile else output
         val keyframe = videoIndex(streams)?.let { keyframeBefore(ffmpeg, env, source, it, startSeconds) }
         val cut = planCut(startSeconds, keyframe, source.extension)
@@ -90,6 +96,7 @@ object LocalTrim {
             }
         }
         cutFile.delete()
+        dir.listFiles()?.filter { it.name.startsWith(TRIM_PREFIX + "cover") }?.forEach { it.delete() }
         if (!result.ok || output.length() <= 0L) {
             output.delete()
             return if (result.ok) Result(false, false, "ffmpeg wrote nothing") else result
@@ -104,6 +111,28 @@ object LocalTrim {
         source.setLastModified(System.currentTimeMillis())
         return Result(true, false)
     }
+
+    /**
+     * An Ogg or Opus cover is a tag, not a stream the muxer can copy back, so it is written as a
+     * picture tag through an ffmetadata file. The picture keeps its own bytes; only one over
+     * [EXACT_COVER_BYTES] is made a 1200 px JPEG. Null when there is no cover or it cannot be read.
+     */
+    private fun blockCover(context: Context, ffmpeg: File, env: String, dir: File, source: File, streams: List<Stream>): File? {
+        val cover = streams.firstOrNull { it.cover } ?: return null
+        val raw = File(dir, TRIM_PREFIX + "cover.img")
+        val extract = listOf(
+            ffmpeg.absolutePath, "-y", "-hide_banner", "-loglevel", "error", "-i", source.absolutePath,
+            "-map", "0:${cover.index}", "-c", "copy", "-frames:v", "1", "-f", "image2", raw.absolutePath
+        )
+        if (!run(context, extract, env, raw).ok || raw.length() <= 0L) return null
+        val block = raw.takeIf { it.length() <= EXACT_COVER_BYTES }?.let(CoverArt::exactBlock)
+            ?: File(dir, TRIM_PREFIX + "cover.jpg").takeIf { CoverArt.importPicture(raw, it, CoverArt.Kind.STREAM) }
+                ?.let(CoverArt::exactBlock)
+            ?: return null
+        return File(dir, TRIM_PREFIX + "cover.txt").takeIf { CoverArt.writeBlockMetadata(block, it) }
+    }
+
+    private const val EXACT_COVER_BYTES = 2L * 1024 * 1024
 
     private fun rangeKey(start: Double, end: Double) = "%.3f-%.3f".format(Locale.ROOT, start, end)
 
