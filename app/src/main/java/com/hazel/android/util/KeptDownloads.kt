@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import java.io.File
+import kotlinx.coroutines.flow.first
 
 /**
  * Finished downloads that could not be saved to the user's folders, kept in Hazel's own
@@ -88,4 +89,64 @@ object KeptDownloads {
         dirs(context).forEach { dir -> if (dir.listFiles().isNullOrEmpty()) dir.delete() }
         return moved to failed
     }
+
+    /**
+     * Finished downloads an older version left in a work folder, where cancels and cleanups
+     * delete them, go to the kept folder and their History entries follow. Nothing is moved
+     * while a download runs; the next start tries again.
+     */
+    suspend fun rescueStuck(context: Context) {
+        val roots = SdCards.workRoots(context)
+        val stuck = com.hazel.android.data.DownloadHistoryRepository.getHistory(context).first()
+            .map { it.fileUri }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .mapNotNull { old ->
+                val file = fileOf(context, Uri.parse(old)) ?: return@mapNotNull null
+                val root = workRootOf(file, roots) ?: return@mapNotNull null
+                if (file.isFile) Triple(old, file, root) else null
+            }
+        if (stuck.isEmpty()) return
+        val moves = com.hazel.android.download.YtDlpEngine.whenIdle {
+            if (com.hazel.android.download.DownloadTurn.busy) return@whenIdle null
+            stuck.mapNotNull { (old, file, root) ->
+                val kept = keep(file, dirBeside(root)) ?: return@mapNotNull null
+                file.parentFile?.takeIf { it != root && it.listFiles().isNullOrEmpty() }?.delete()
+                old to com.hazel.android.data.DownloadHistoryRepository.Relocation(
+                    uriOf(context, kept).toString(),
+                    StoragePaths.displayOf(kept.parentFile?.absolutePath ?: kept.absolutePath),
+                    kept.name
+                )
+            }.toMap()
+        } ?: run {
+            Log.i(TAG, "A download is running; stuck downloads are kept on the next start")
+            return
+        }
+        if (moves.isEmpty()) return
+        com.hazel.android.data.DownloadHistoryRepository.relocate(context, moves)
+        MediaPresence.forget()
+        Log.i(TAG, "Kept ${moves.size} finished downloads left in work folders")
+    }
+
+    /** The file a History address points at, when it is in Hazel's own storage. */
+    private fun fileOf(context: Context, uri: Uri): File? = when {
+        uri.scheme == android.content.ContentResolver.SCHEME_FILE -> uri.path?.let(::File)
+        uri.authority == "${context.packageName}.fileprovider" && uri.pathSegments.firstOrNull() == WORK_PROVIDER_PATH ->
+            File(StoragePaths.tempDownloads, uri.pathSegments.drop(1).joinToString("/"))
+        else -> null
+    }?.normalize()
+
+    /** The work root whose download folder holds [file], or null when it is anywhere else. */
+    internal fun workRootOf(file: File, roots: List<File>): File? = roots.firstOrNull { root ->
+        val path = file.normalize().invariantSeparatorsPath
+        val prefix = root.normalize().invariantSeparatorsPath.trimEnd('/') + "/"
+        if (!path.startsWith(prefix)) return@firstOrNull false
+        val inside = path.removePrefix(prefix)
+        inside.contains('/') && WORK_DIR.matches(inside.substringBefore('/'))
+    }
+
+    /** The name file_paths.xml gives the download work folders. */
+    private const val WORK_PROVIDER_PATH = "hazel_downloads"
+
+    private val WORK_DIR = Regex("dl_[0-9a-f]{16}")
 }

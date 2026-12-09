@@ -21,4 +21,20 @@ class SavedFileTypeTest {
         assertEquals("a.b.webm", MediaStoreHelper.freeName("a.b.webm") { it in taken })
         assertEquals("README (1)", MediaStoreHelper.freeName("README") { it in taken })
     }
+
+    @Test
+    fun aNameAndroidStoppedNumberingGoesOnPast32() {
+        val taken = setOf("facebook.mp4") + (1..32).map { "facebook ($it).mp4" }
+        assertEquals("Facebook (33).mp4", MediaStoreHelper.freeName("Facebook.mp4") { it.lowercase() in taken })
+        assertEquals("Facebook 2026-12-09 08.05.03.mp4", MediaStoreHelper.stampedName("Facebook.mp4", java.util.GregorianCalendar(2026, 11, 9, 8, 5, 3).time))
+    }
+
+    @Test
+    fun onlyFilesInADownloadsWorkFolderAreRescued() {
+        val roots = listOf(java.io.File("/data/files/Hazel"))
+        val work = "dl_0123456789abcdef"
+        assertEquals(roots[0], KeptDownloads.workRootOf(java.io.File("/data/files/Hazel/$work/Facebook.mp4"), roots))
+        listOf("/data/files/Hazel/gallery-1a/x.jpg", "/data/files/Hazel/$work", "/data/files/Kept/a.mp4", "/data/files/Hazel/$work/../../Kept/a.mp4")
+            .forEach { assertEquals(it, null, KeptDownloads.workRootOf(java.io.File(it), roots)) }
+    }
 }

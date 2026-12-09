@@ -149,6 +149,10 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
                 return@launch
             }
 
+            // After the engine's own start-up runs, which would make it look busy.
+            runCatching { com.hazel.android.util.KeptDownloads.rescueStuck(this@HazelApp) }
+                .onFailure { Log.w("Hazel", "Keeping stuck downloads failed: ${it.javaClass.simpleName}") }
+
             // Fetched in the background and swapped in only while nothing is running, so
             // a download started meanwhile keeps the binary it started with.
             YtDlpUpdater.autoUpdateIfAvailable(this@HazelApp)
