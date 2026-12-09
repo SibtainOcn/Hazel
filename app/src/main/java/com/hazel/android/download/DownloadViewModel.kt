@@ -511,7 +511,13 @@ class DownloadViewModel : ViewModel() {
 
     /** Throws away everything a download had on disk: it was cancelled or it failed. */
     private fun discardWorkDir() {
-        runCatching { downloadDir.deleteRecursively() }
+        val dir = downloadDir
+        if (isDownloadWorkDir(dir)) runCatching { dir.deleteRecursively() }
+    }
+
+    /** Throws away the working folders of [urls] on every storage, and nothing else. */
+    private fun discardWorkOf(urls: Collection<String>) {
+        urls.distinct().forEach { url -> workDirsFor(url).forEach { runCatching { it.deleteRecursively() } } }
     }
 
     // Persistent yt-dlp cache, shared with MediaProbe so the player data resolved while
@@ -1980,10 +1986,12 @@ class DownloadViewModel : ViewModel() {
                 else synchronized(queue) { queue.toList() }
             }
             if (isBatchCancelled) {
-                synchronized(queue) { queue.clear() }
                 // Paused downloads are given up with the rest, their partial files and their
-                // notification with them. Nothing is running any more to be caught by this.
-                runCatching { com.hazel.android.util.SdCards.workRoots().forEach { root -> root.listFiles()?.forEach { it.deleteRecursively() } } }
+                // notification with them. Only their own folders go: a gallery download may
+                // be running beside a paused one.
+                val givenUp = synchronized(queue) { queue.map { it.url }.also { queue.clear() } }
+                discardWorkDir()
+                discardWorkOf(givenUp)
                 PausedShares.clear()
                 DownloadNotificationHelper.cancelPaused(app)
                 _state.update { s -> s.copy(
@@ -2078,8 +2086,7 @@ class DownloadViewModel : ViewModel() {
      */
     private fun discardHeldDownload() {
         val app = HazelApp.instance
-        // Nothing is running, so every partial download on disk is one being given up.
-        runCatching { com.hazel.android.util.SdCards.workRoots().forEach { root -> root.listFiles()?.forEach { it.deleteRecursively() } } }
+        discardWorkOf(synchronized(queue) { queue.map { it.url } })
         PausedShares.clear()
         DownloadNotificationHelper.cancelProgress(app)
         DownloadNotificationHelper.cancelPaused(app)
@@ -3906,6 +3913,11 @@ internal fun workDirName(url: String): String {
     val key = digest.take(8).joinToString("") { "%02x".format(it) }
     return "dl_$key"
 }
+
+/** True only for one link's own working folder, never a work root or another engine's folder. */
+internal fun isDownloadWorkDir(dir: File): Boolean = WORK_DIR_NAME.matches(dir.name)
+
+private val WORK_DIR_NAME = Regex("dl_[0-9a-f]{16}")
 
 /**
  * The transfer settings from Preferences > Downloads, read once when a run starts so every link in
