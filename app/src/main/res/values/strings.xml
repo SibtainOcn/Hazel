@@ -528,8 +528,6 @@
     <string name="history_select_close">Cancel selection</string>
     <string name="history_select_act">Remove or delete</string>
     <string name="history_delete_many_title">Delete files</string>
-    <string name="history_remove_hint">Keeps the file on your device</string>
-    <string name="history_delete_hint">Deletes the file from your device and this list</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>

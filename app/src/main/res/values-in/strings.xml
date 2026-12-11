@@ -504,8 +504,6 @@
     <string name="history_select_close">Batalkan pilihan</string>
     <string name="history_select_act">Hapus dari daftar atau hapus file</string>
     <string name="history_delete_many_title">Hapus file</string>
-    <string name="history_remove_hint">File tetap ada di perangkat</string>
-    <string name="history_delete_hint">Menghapus file dari perangkat dan daftar ini</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d dipilih</item>
     </plurals>

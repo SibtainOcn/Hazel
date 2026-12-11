@@ -509,8 +509,6 @@
     <string name="history_select_close">انتخاب منسوخ کریں</string>
     <string name="history_select_act">ہٹائیں یا حذف کریں</string>
     <string name="history_delete_many_title">فائلیں حذف کریں</string>
-    <string name="history_remove_hint">فائل کو آپ کی ڈیوائس پر رکھتا ہے</string>
-    <string name="history_delete_hint">فائل کو آپ کی ڈیوائس اور اس فہرست سے حذف کرتا ہے</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d منتخب</item>
         <item quantity="other">%d منتخب</item>

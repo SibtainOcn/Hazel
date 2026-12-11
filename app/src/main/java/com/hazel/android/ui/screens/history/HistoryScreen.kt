@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -182,6 +183,7 @@ fun HistoryScreen(
     var confirmRemoveAll by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var actionFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    var held by remember { mutableStateOf<Pair<HistoryEntry, EntryActions>?>(null) }
     var properties by remember { mutableStateOf<HistoryEntry?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -559,9 +561,10 @@ fun HistoryScreen(
                             }
                         }
                         val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
-                        val actions = EntryActions(
+                        lateinit var actions: EntryActions
+                        actions = EntryActions(
                             onOpen = if (selecting) toggle else open,
-                            onHold = if (selecting) toggle else { { actionFor = listOf(entry) } },
+                            onHold = if (selecting) toggle else { { held = entry to actions } },
                             onProperties = { properties = entry },
                             onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage) },
                             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
@@ -661,23 +664,51 @@ fun HistoryScreen(
         )
     }
 
-    actionFor?.let { entries ->
+    held?.let { (entry, actions) ->
+        val present = presence[entry.id] != false
         HistoryActionDialog(
-            entries = entries,
-            anyPresent = entries.any { presence[it.id] != false },
-            onDismiss = { actionFor = null },
-            onProperties = { properties = entries.single() },
-            onTrim = entries.singleOrNull()?.takeIf { canTrim(it, presence[it.id] != false) }?.let { e -> { onTrim(e) } },
-            onConvert = entries.singleOrNull()?.takeIf { canConvert(it, presence[it.id] != false) }?.let { e -> { onConvert(e) } },
-            onRemove = {
-                val ids = entries.mapTo(HashSet()) { it.id }
-                scope.launch {
-                    DownloadHistoryRepository.removeAll(context, ids)
-                    toast(resources.getQuantityString(R.plurals.history_toast_removed, ids.size, ids.size))
-                }
-                exitSelection()
+            title = entry.title,
+            options = buildList {
+                add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info, actions.onProperties))
+                add(ActionOption(R.string.history_menu_select, Icons.Filled.Checklist, MenuTone.Accent) {
+                    keyboard?.hide()
+                    selected = setOf(entry.id)
+                    selecting = true
+                })
+                add(ActionOption(R.string.properties_show_file, Icons.Filled.FolderOpen, MenuTone.Neutral, actions.onShowFile))
+                if (present) add(ActionOption(R.string.properties_share, Icons.Filled.Share, MenuTone.Neutral, actions.onShare))
+                actions.onMoveToDownloads?.let { add(ActionOption(R.string.history_card_move_downloads, Icons.Filled.SaveAlt, MenuTone.Accent, it)) }
+                actions.onTrim?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral, it)) }
+                add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral, actions.onRemove))
+                if (present) add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger, actions.onDeleteFile))
+                actions.onConvert?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral, it)) }
             },
-            onDelete = { confirmDelete = entries }
+            onDismiss = { held = null }
+        )
+    }
+
+    actionFor?.let { entries ->
+        val one = entries.singleOrNull()
+        val onePresent = one != null && presence[one.id] != false
+        HistoryActionDialog(
+            title = one?.title ?: pluralStringResource(R.plurals.history_selected_count, entries.size, entries.size),
+            options = buildList {
+                one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties = it }) }
+                one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
+                add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
+                    val ids = entries.mapTo(HashSet()) { it.id }
+                    scope.launch {
+                        DownloadHistoryRepository.removeAll(context, ids)
+                        toast(resources.getQuantityString(R.plurals.history_toast_removed, ids.size, ids.size))
+                    }
+                    exitSelection()
+                })
+                if (entries.any { presence[it.id] != false }) {
+                    add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger) { confirmDelete = entries })
+                }
+                one?.takeIf { canConvert(it, onePresent) }?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral) { onConvert(it) }) }
+            },
+            onDismiss = { actionFor = null }
         )
     }
 
@@ -813,19 +844,20 @@ internal fun StatusFilterDialog(
     }
 }
 
-/** What a held row, or the picked rows, can do: leave the files and clear the list, or delete the files too. */
+private class ActionOption(
+    @param:androidx.annotation.StringRes val label: Int,
+    val icon: ImageVector,
+    val tone: MenuTone,
+    val action: () -> Unit
+)
+
+/** What a held row, or the picked rows, can do. */
 @Composable
 private fun HistoryActionDialog(
-    entries: List<HistoryEntry>,
-    anyPresent: Boolean,
-    onDismiss: () -> Unit,
-    onProperties: () -> Unit,
-    onTrim: (() -> Unit)?,
-    onConvert: (() -> Unit)?,
-    onRemove: () -> Unit,
-    onDelete: () -> Unit
+    title: String,
+    options: List<ActionOption>,
+    onDismiss: () -> Unit
 ) {
-    val single = entries.size == 1
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.glassBackdrop(RoundedCornerShape(28.dp)),
@@ -834,50 +866,30 @@ private fun HistoryActionDialog(
         ) {
             Column(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
                 Text(
-                    if (single) entries.single().title
-                    else pluralStringResource(R.plurals.history_selected_count, entries.size, entries.size),
+                    title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
                 )
-                val options = buildList<Triple<Int, ImageVector, () -> Unit>> {
-                    if (single) add(Triple(R.string.history_card_properties, Icons.Filled.Info, onProperties))
-                    onTrim?.let { add(Triple(R.string.history_card_trim, Icons.Filled.ContentCut, it)) }
-                    add(Triple(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, onRemove))
-                    if (anyPresent) add(Triple(R.string.history_card_delete, Icons.Filled.DeleteForever, onDelete))
-                    onConvert?.let { add(Triple(R.string.history_card_convert, Icons.Filled.MusicNote, it)) }
-                }
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    options.forEachIndexed { index, (label, icon, action) ->
-                        val destructive = icon == Icons.Filled.DeleteForever
+                    options.forEachIndexed { index, option ->
                         ChoiceRow(
-                            label = stringResource(label),
-                            description = when (label) {
-                                R.string.history_card_remove -> stringResource(R.string.history_remove_hint)
-                                R.string.history_card_delete -> stringResource(R.string.history_delete_hint)
-                                else -> null
-                            },
+                            label = stringResource(option.label),
+                            description = null,
                             chosen = false,
                             role = Role.Button,
                             shape = groupShape(index, options.size),
-                            leading = {
-                                ToneBadge(
-                                    icon,
-                                    when {
-                                        destructive -> MenuTone.Danger
-                                        label == R.string.history_card_properties -> MenuTone.Info
-                                        else -> MenuTone.Neutral
-                                    }
-                                )
-                            },
+                            leading = { ToneBadge(option.icon, option.tone) },
                             onClick = {
                                 onDismiss()
-                                action()
+                                option.action()
                             }
                         )
                     }

@@ -516,8 +516,6 @@
     <string name="history_select_close">Annuler la sélection</string>
     <string name="history_select_act">Retirer ou supprimer</string>
     <string name="history_delete_many_title">Supprimer les fichiers</string>
-    <string name="history_remove_hint">Le fichier reste sur votre appareil</string>
-    <string name="history_delete_hint">Supprime le fichier de l\'appareil et de cette liste</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d sélectionné</item>
         <item quantity="many">%d sélectionnés</item>

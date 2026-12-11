@@ -24,7 +24,7 @@ enum class SearchHistoryKind(val key: String) {
  */
 object SearchHistoryRepository {
 
-    private const val LIMIT = 60
+    private const val LIMIT = 200
 
     private val SearchHistoryKind.prefKey get() = stringPreferencesKey(key)
 

@@ -510,8 +510,6 @@
     <string name="history_select_close">Auswahl beenden</string>
     <string name="history_select_act">Entfernen oder löschen</string>
     <string name="history_delete_many_title">Dateien löschen</string>
-    <string name="history_remove_hint">Die Datei bleibt auf deinem Gerät</string>
-    <string name="history_delete_hint">Löscht die Datei vom Gerät und aus dieser Liste</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d ausgewählt</item>
         <item quantity="other">%d ausgewählt</item>

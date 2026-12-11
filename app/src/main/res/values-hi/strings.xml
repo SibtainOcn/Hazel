@@ -510,8 +510,6 @@
     <string name="history_select_close">चयन रद्द करें</string>
     <string name="history_select_act">हटाएँ या मिटाएँ</string>
     <string name="history_delete_many_title">फ़ाइलें हटाएँ</string>
-    <string name="history_remove_hint">फ़ाइल आपके डिवाइस पर रहती है</string>
-    <string name="history_delete_hint">फ़ाइल को डिवाइस और इस सूची से हटाता है</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d चुना गया</item>
         <item quantity="other">%d चुने गए</item>

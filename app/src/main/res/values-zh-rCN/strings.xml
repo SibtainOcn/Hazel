@@ -504,8 +504,6 @@
     <string name="history_select_close">取消选择</string>
     <string name="history_select_act">移除或删除</string>
     <string name="history_delete_many_title">删除文件</string>
-    <string name="history_remove_hint">文件仍保留在设备上</string>
-    <string name="history_delete_hint">从设备和此列表中删除文件</string>
     <plurals name="history_selected_count">
         <item quantity="other">已选择 %d 项</item>
     </plurals>

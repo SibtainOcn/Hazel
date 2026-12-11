@@ -504,8 +504,6 @@
     <string name="history_select_close">選択をキャンセル</string>
     <string name="history_select_act">リストから削除またはファイルを削除</string>
     <string name="history_delete_many_title">ファイルを削除</string>
-    <string name="history_remove_hint">ファイルは端末に残ります</string>
-    <string name="history_delete_hint">ファイルを端末とこのリストから削除します</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d 件選択</item>
     </plurals>
