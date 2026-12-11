@@ -11,7 +11,13 @@ import com.hazel.android.util.MediaDeleter
 import com.hazel.android.util.MediaPresence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import android.util.Log
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -119,9 +125,13 @@ enum class HistoryStatus(@param:androidx.annotation.StringRes val labelRes: Int)
  */
 object DownloadHistoryRepository {
 
-    private const val LIMIT = 500
+    private const val TAG = "DownloadHistory"
 
-    private val HISTORY_KEY = stringPreferencesKey("download_history")
+    internal const val LIMIT = 5000
+
+    /** Where the list was kept before it had its own database; read once to move it over, and the key backups use. */
+    const val BACKUP_KEY = "download_history"
+    private val HISTORY_KEY = stringPreferencesKey(BACKUP_KEY)
     /** Set when a file is saved, cleared once the Downloads screen is opened: its tab's dot. */
     private val UNSEEN_KEY = booleanPreferencesKey("history_unseen")
 
@@ -132,57 +142,75 @@ object DownloadHistoryRepository {
         context.dataStore.edit { it.remove(UNSEEN_KEY) }
     }
 
-    fun getHistory(context: Context): Flow<List<HistoryEntry>> =
-        context.dataStore.data
-            .map { prefs -> prefs[HISTORY_KEY] }
-            .distinctUntilChanged()
-            .map { raw ->
-                withContext(Dispatchers.Default) {
-                    decode(raw)
+    @Volatile
+    private var database: HistoryDatabase? = null
+    private val opening = Mutex()
+    private val version = MutableStateFlow(0L)
+    @Volatile
+    private var lastRead: Pair<Long, List<HistoryEntry>>? = null
+
+    /** The database, after moving any list left in settings by an older version into it. */
+    private suspend fun ready(context: Context): HistoryDatabase {
+        database?.let { return it }
+        return opening.withLock {
+            database ?: withContext(Dispatchers.IO) {
+                HistoryDatabase(context).also { db ->
+                    runCatching { moveFromSettings(context, db) }
+                        .onFailure { Log.w(TAG, "History move postponed: ${it.javaClass.simpleName}") }
+                    database = db
                 }
             }
-            .flowOn(Dispatchers.Default)
-
-    suspend fun record(context: Context, entry: HistoryEntry) = withContext(Dispatchers.IO) {
-        var saved = entry
-        var kept = emptyList<HistoryEntry>()
-        context.dataStore.edit { prefs ->
-            val existing = decode(prefs[HISTORY_KEY])
-            saved = withFreeId(entry, existing)
-            kept = (listOf(saved) + existing).take(LIMIT)
-            prefs[HISTORY_KEY] = encode(kept)
-            prefs[UNSEEN_KEY] = true
         }
-        // Runs after the row is saved and survives the caller being cancelled.
+    }
+
+    /** Copies the old list in, and drops it from settings only once every entry is in the database. */
+    private suspend fun moveFromSettings(context: Context, db: HistoryDatabase) {
+        val raw = context.dataStore.data.first()[HISTORY_KEY] ?: return
+        val old = decode(raw)
+        if (old.isEmpty() && raw.isNotBlank() && raw.trim() != "[]") return
+        db.addMissing(old, LIMIT)
+        if (db.ids().containsAll(old.map { it.id })) context.dataStore.edit { it.remove(HISTORY_KEY) }
+    }
+
+    private fun changed() {
+        version.update { it + 1 }
+    }
+
+    fun getHistory(context: Context): Flow<List<HistoryEntry>> =
+        version
+            .map { v -> lastRead?.takeIf { it.first == v }?.second ?: ready(context).readAll().also { lastRead = v to it } }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.IO)
+
+    suspend fun record(context: Context, entry: HistoryEntry) = recordAll(context, listOf(entry))
+
+    /** One or several finished files in one write, such as the files of one gallery post. */
+    suspend fun recordAll(context: Context, entries: List<HistoryEntry>) = withContext(Dispatchers.IO) {
+        if (entries.isEmpty()) return@withContext
+        val db = ready(context)
+        val (saved, dropped) = db.record(entries, LIMIT)
+        changed()
+        context.dataStore.edit { it[UNSEEN_KEY] = true }
+        // Runs after the rows are saved and survives the caller being cancelled.
         withContext(NonCancellable) {
-            HistoryThumbnails.prune(context, kept.mapTo(HashSet()) { it.id })
-            HistoryThumbnails.store(context, saved.id, saved.thumbnail, saved.fileUri, saved.isVideo)
+            HistoryThumbnails.delete(context, dropped)
+            saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
         }
         Unit
     }
 
-    /** Several finished files in one write, such as the files of one gallery post. */
-    suspend fun recordAll(context: Context, entries: List<HistoryEntry>) = withContext(Dispatchers.IO) {
-        if (entries.isEmpty()) return@withContext
-        val saved = mutableListOf<HistoryEntry>()
-        var kept = emptyList<HistoryEntry>()
-        context.dataStore.edit { prefs ->
-            saved.clear()
-            var existing = decode(prefs[HISTORY_KEY])
-            entries.forEach { entry ->
-                val free = withFreeId(entry, existing)
-                saved += free
-                existing = listOf(free) + existing
-            }
-            kept = existing.take(LIMIT)
-            prefs[HISTORY_KEY] = encode(kept)
-            prefs[UNSEEN_KEY] = true
-        }
-        withContext(NonCancellable) {
-            HistoryThumbnails.prune(context, kept.mapTo(HashSet()) { it.id })
-            saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
-        }
-        Unit
+    /** The whole list in the backup format older versions wrote and read. */
+    suspend fun backupJson(context: Context): String = withContext(Dispatchers.IO) { encode(ready(context).readAll()) }
+
+    /** Adds a backup's entries the device does not have yet; the device's own entries stay as they are. */
+    suspend fun restoreBackup(context: Context, raw: String) = withContext(Dispatchers.IO) {
+        val incoming = decode(raw)
+        if (incoming.isEmpty()) return@withContext
+        val db = ready(context)
+        val dropped = db.addMissing(incoming, LIMIT)
+        changed()
+        HistoryThumbnails.prune(context, db.ids())
+        if (dropped.isNotEmpty()) HistoryThumbnails.delete(context, dropped)
     }
 
     /** Where a file recorded under an old address now is. */
@@ -191,28 +219,15 @@ object DownloadHistoryRepository {
     /** Points the entries of files that moved, keyed by their old address, at where they are now. */
     suspend fun relocate(context: Context, moves: Map<String, Relocation>) = withContext(Dispatchers.IO) {
         if (moves.isEmpty()) return@withContext
-        context.dataStore.edit { prefs ->
-            val existing = decode(prefs[HISTORY_KEY])
-            if (existing.none { it.fileUri in moves }) return@edit
-            prefs[HISTORY_KEY] = encode(relocated(existing, moves))
-        }
+        if (ready(context).relocate(moves) > 0) changed()
     }
-
-    internal fun relocated(entries: List<HistoryEntry>, moves: Map<String, Relocation>): List<HistoryEntry> =
-        entries.map { entry ->
-            moves[entry.fileUri]?.let { entry.copy(fileUri = it.fileUri, savedPath = it.savedPath, fileName = it.fileName) } ?: entry
-        }
 
     suspend fun remove(context: Context, id: Long) = removeAll(context, setOf(id))
 
     /** Drops several entries in one write, leaving their files where they are. */
     suspend fun removeAll(context: Context, ids: Set<Long>) = withContext(Dispatchers.IO) {
         if (ids.isEmpty()) return@withContext
-        context.dataStore.edit { prefs ->
-            val remaining = decode(prefs[HISTORY_KEY]).filterNot { it.id in ids }
-            if (remaining.isEmpty()) prefs.remove(HISTORY_KEY)
-            else prefs[HISTORY_KEY] = encode(remaining)
-        }
+        if (ready(context).remove(ids) > 0) changed()
         HistoryThumbnails.delete(context, ids)
     }
 
@@ -232,7 +247,8 @@ object DownloadHistoryRepository {
             .mapTo(mutableSetOf()) { it.id }
 
     suspend fun clear(context: Context) = withContext(Dispatchers.IO) {
-        context.dataStore.edit { prefs -> prefs.remove(HISTORY_KEY) }
+        ready(context).clear()
+        changed()
         HistoryThumbnails.clearAll(context)
     }
 
@@ -325,12 +341,6 @@ object DownloadHistoryRepository {
                 }
             }.let(::uniqueIds)
         }.getOrDefault(emptyList())
-    }
-
-    /** Two downloads can finish in the same millisecond; ids must stay unique so acting on one never touches another. */
-    internal fun withFreeId(entry: HistoryEntry, existing: List<HistoryEntry>): HistoryEntry {
-        if (existing.none { it.id == entry.id }) return entry
-        return entry.copy(id = maxOf(entry.id, existing.maxOf { it.id }) + 1)
     }
 
     /** Gives a repeated id in older records the next free one, the same way on every read. */

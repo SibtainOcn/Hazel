@@ -2,10 +2,11 @@
 <!--
     Legacy backup rules (Android 6–11) for Hazel.
 
-    Includes DataStore preferences so cookies, search history, download
-    history, and settings survive cloud restores. Cache is excluded.
+    Includes DataStore preferences and history.db so cookies, search history,
+    download history, and settings survive cloud restores. Cache is excluded.
 -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
     <include domain="file" path="datastore/" />
+    <include domain="database" path="history.db" />
 </full-backup-content>

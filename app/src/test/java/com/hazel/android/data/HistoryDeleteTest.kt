@@ -44,21 +44,6 @@ class HistoryDeleteTest {
     }
 
     @Test
-    fun `a kept file moved to Downloads keeps its record and points at the new place`() {
-        val kept = entry(1L).copy(fileUri = "content://hazel/kept/a.mp4", savedPath = "Android/data/x/files/Kept")
-        val other = entry(2L).copy(fileUri = "content://media/9")
-        val moved = DownloadHistoryRepository.relocated(
-            listOf(kept, other),
-            mapOf(kept.fileUri to DownloadHistoryRepository.Relocation("content://media/42", "Download/Hazel/Video", "a (1).mp4"))
-        )
-        assertEquals(listOf(1L, 2L), moved.map { it.id })
-        assertEquals("content://media/42", moved[0].fileUri)
-        assertEquals("Download/Hazel/Video", moved[0].savedPath)
-        assertEquals("a (1).mp4", moved[0].fileName)
-        assertEquals(other, moved[1])
-    }
-
-    @Test
     fun `keeping a file moves it beside the work folder under a free name`() {
         val root = java.nio.file.Files.createTempDirectory("kept").toFile()
         try {

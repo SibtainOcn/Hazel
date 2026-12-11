@@ -67,6 +67,16 @@ class BackupRepositoryTest {
 
 
     @Test
+    fun historyTravelsFromItsDatabaseAndNeverLandsInSettings() {
+        val history = """[{"id":2,"url":"b"}]"""
+        val contents = BackupRepository.parse(BackupRepository.export(source, setOf(BackupCategory.HISTORY), history = history).toString())
+        assertEquals(1, contents.counts[BackupCategory.HISTORY])
+        val target = mutablePreferencesOf()
+        BackupRepository.apply(target, contents, setOf(BackupCategory.HISTORY))
+        assertNull(target[stringPreferencesKey("download_history")])
+    }
+
+    @Test
     fun restoredQueueWaitsToBeResumed() {
         val backup = mutablePreferencesOf(
             stringPreferencesKey("download_queue") to """[{"url":"u","paused":false,"treeUri":"content://x"}]"""
