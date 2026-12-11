@@ -522,8 +522,6 @@
     <string name="history_select_close">Отменить выбор</string>
     <string name="history_select_act">Убрать или удалить</string>
     <string name="history_delete_many_title">Удалить файлы</string>
-    <string name="history_remove_hint">Файл останется на устройстве</string>
-    <string name="history_delete_hint">Удаляет файл с устройства и из этого списка</string>
     <plurals name="history_selected_count">
         <item quantity="one">Выбран %d</item>
         <item quantity="few">Выбрано %d</item>

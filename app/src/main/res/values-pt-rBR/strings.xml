@@ -516,8 +516,6 @@
     <string name="history_select_close">Cancelar seleção</string>
     <string name="history_select_act">Remover ou excluir</string>
     <string name="history_delete_many_title">Excluir arquivos</string>
-    <string name="history_remove_hint">O arquivo continua no seu dispositivo</string>
-    <string name="history_delete_hint">Exclui o arquivo do dispositivo e desta lista</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d selecionado</item>
         <item quantity="many">%d selecionados</item>

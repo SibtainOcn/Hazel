@@ -503,8 +503,6 @@
     <string name="history_select_close">선택 취소</string>
     <string name="history_select_act">제거 또는 삭제</string>
     <string name="history_delete_many_title">파일 삭제</string>
-    <string name="history_remove_hint">기기에 파일을 유지해요</string>
-    <string name="history_delete_hint">기기와 이 목록에서 파일을 삭제해요</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d개 선택됨</item>
     </plurals>

@@ -509,8 +509,6 @@
     <string name="history_select_close">Seçimi iptal et</string>
     <string name="history_select_act">Kaldır veya sil</string>
     <string name="history_delete_many_title">Dosyaları sil</string>
-    <string name="history_remove_hint">Dosyayı cihazınızda tutar</string>
-    <string name="history_delete_hint">Dosyayı cihazınızdan ve bu listeden siler</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d seçildi</item>
         <item quantity="other">%d seçildi</item>
