@@ -35,7 +35,9 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
                 embedded TEXT NOT NULL,
                 is_image INTEGER NOT NULL,
                 is_gallery INTEGER NOT NULL,
-                archived INTEGER NOT NULL DEFAULT 0
+                archived INTEGER NOT NULL DEFAULT 0,
+                hidden INTEGER NOT NULL DEFAULT 0,
+                hidden_from TEXT
             )"""
         )
         db.execSQL("CREATE INDEX ${TABLE}_completed ON $TABLE(completed_at)")
@@ -43,6 +45,10 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE $TABLE ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN hidden_from TEXT")
+        }
     }
 
     fun readAll(): List<HistoryEntry> =
@@ -58,7 +64,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             HashSet<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
 
-    /** Adds [entries] under free ids, then drops the oldest unarchived rows past [limit]; returns the saved entries and the dropped ids. */
+    /** Adds [entries] under free ids, then drops the oldest rows neither archived nor hidden past [limit]; returns the saved entries and the dropped ids. */
     fun record(entries: List<HistoryEntry>, limit: Int): Pair<List<HistoryEntry>, List<Long>> = write { db ->
         var top = maxId(db)
         val saved = entries.map { entry ->
@@ -87,6 +93,24 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
                 },
                 "file_uri = ?",
                 arrayOf(old)
+            )
+        }
+    }
+
+    /** Points each entry at where hiding or showing moved its file. */
+    fun setHidden(moves: Map<Long, DownloadHistoryRepository.HiddenMove>): Int = write { db ->
+        moves.entries.sumOf { (id, to) ->
+            db.update(
+                TABLE,
+                ContentValues().apply {
+                    put("file_uri", to.fileUri)
+                    put("saved_path", to.savedPath)
+                    put("file_name", to.fileName)
+                    put("hidden", to.hiddenFrom != null)
+                    put("hidden_from", to.hiddenFrom)
+                },
+                "id = ?",
+                arrayOf(id.toString())
             )
         }
     }
@@ -125,7 +149,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
     }
 
     private fun trim(db: SQLiteDatabase, limit: Int): List<Long> {
-        val dropped = db.rawQuery("SELECT id FROM $TABLE WHERE archived = 0 ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
+        val dropped = db.rawQuery("SELECT id FROM $TABLE WHERE archived = 0 AND hidden = 0 ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
             ArrayList<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
         dropped.chunked(CHUNK).forEach { chunk ->
@@ -160,6 +184,8 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         put("is_image", entry.isImage)
         put("is_gallery", entry.isGallery)
         put("archived", entry.archived)
+        put("hidden", entry.hidden)
+        put("hidden_from", entry.hiddenFrom)
     }
 
     private class Columns(cursor: Cursor) {
@@ -182,6 +208,8 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val isImage = cursor.getColumnIndexOrThrow("is_image")
         val isGallery = cursor.getColumnIndexOrThrow("is_gallery")
         val archived = cursor.getColumnIndexOrThrow("archived")
+        val hidden = cursor.getColumnIndexOrThrow("hidden")
+        val hiddenFrom = cursor.getColumnIndexOrThrow("hidden_from")
 
         fun entry(c: Cursor) = HistoryEntry(
             id = c.getLong(id),
@@ -202,13 +230,15 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             embedded = c.getString(embedded),
             isImage = c.getInt(isImage) != 0,
             isGallery = c.getInt(isGallery) != 0,
-            archived = c.getInt(archived) != 0
+            archived = c.getInt(archived) != 0,
+            hidden = c.getInt(hidden) != 0,
+            hiddenFrom = if (c.isNull(hiddenFrom)) null else c.getString(hiddenFrom)
         )
     }
 
     companion object {
         const val NAME = "history.db"
-        private const val VERSION = 2
+        private const val VERSION = 3
         private const val TABLE = "entries"
         private const val ORDER = "completed_at DESC, id DESC"
         private const val CHUNK = 500

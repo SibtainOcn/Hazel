@@ -513,8 +513,18 @@
     <string name="history_card_remove">Удалить из списка</string>
     <string name="history_card_archive">В архив</string>
     <string name="history_card_unarchive">Из архива</string>
+    <string name="history_card_hide">Скрыть из галереи</string>
+    <string name="history_card_unhide">Показать в галерее</string>
+    <string name="history_hide_dialog_title">Скрыть из галереи?</string>
+    <string name="history_hide_dialog_body">Файлы переносятся в папку Hidden рядом с загрузками, которую приложения-галереи пропускают. Hazel по-прежнему открывает их и даёт ими поделиться. Некоторые галереи, где включён показ скрытых папок, всё же могут их показать.</string>
+    <string name="history_hide_dialog_confirm">Скрыть</string>
+    <string name="history_hidden_access_body">Разрешите доступ к папке Hidden, чтобы снова открывать скрытые файлы</string>
+    <string name="history_hidden_access_allow">Разрешить</string>
+    <string name="history_hidden_access_none">В этой папке скрытых файлов не найдено</string>
     <string name="history_archived_title">Архив</string>
     <string name="history_archived_empty">В архиве пусто</string>
+    <string name="history_hidden_title">Скрытые</string>
+    <string name="history_hidden_empty">Ничего не скрыто</string>
     <string name="history_card_delete">Удалить файл</string>
     <string name="history_card_trim">Обрезать</string>
     <string name="history_card_convert">Преобразовать в аудио</string>
@@ -574,7 +584,32 @@
         <item quantity="many">%d элементов возвращены из архива</item>
         <item quantity="other">%d элемента возвращены из архива</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d файл скрыт из галереи</item>
+        <item quantity="few">%d файла скрыты из галереи</item>
+        <item quantity="many">%d файлов скрыты из галереи</item>
+        <item quantity="other">%d файла скрыты из галереи</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d файл снова в галерее</item>
+        <item quantity="few">%d файла снова в галерее</item>
+        <item quantity="many">%d файлов снова в галерее</item>
+        <item quantity="other">%d файла снова в галерее</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">Не удалось перенести %d файл</item>
+        <item quantity="few">Не удалось перенести %d файла</item>
+        <item quantity="many">Не удалось перенести %d файлов</item>
+        <item quantity="other">Не удалось перенести %d файла</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">Найден %d скрытый файл</item>
+        <item quantity="few">Найдено %d скрытых файла</item>
+        <item quantity="many">Найдено %d скрытых файлов</item>
+        <item quantity="other">Найдено %d скрытого файла</item>
+    </plurals>
     <string name="history_tag_deleted">Удалено</string>
+    <string name="history_tag_hidden">Скрыт</string>
     <string name="history_toast_file_gone">Этот файл больше не найден на устройстве</string>
     <string name="history_tab_failed">С ошибкой</string>
     <string name="nav_activity">Активность</string>

@@ -500,8 +500,18 @@
     <string name="history_card_remove">Listeden kaldır</string>
     <string name="history_card_archive">Arşivle</string>
     <string name="history_card_unarchive">Arşivden çıkar</string>
+    <string name="history_card_hide">Galeriden gizle</string>
+    <string name="history_card_unhide">Galeride göster</string>
+    <string name="history_hide_dialog_title">Galeriden gizlensin mi?</string>
+    <string name="history_hide_dialog_body">Dosyalar, indirmelerinizin yanındaki ve galeri uygulamalarının atladığı Hidden klasörüne taşınır. Hazel onları açmaya ve paylaşmaya devam eder. Gizli klasörleri gösterecek şekilde ayarlanmış bazı galeriler yine de listeleyebilir.</string>
+    <string name="history_hide_dialog_confirm">Gizle</string>
+    <string name="history_hidden_access_body">Gizli dosyaları yeniden açmak için Hidden klasörüne erişim izni verin</string>
+    <string name="history_hidden_access_allow">İzin ver</string>
+    <string name="history_hidden_access_none">O klasörde gizli dosya bulunamadı</string>
     <string name="history_archived_title">Arşivlenenler</string>
     <string name="history_archived_empty">Arşivlenen bir şey yok</string>
+    <string name="history_hidden_title">Gizli</string>
+    <string name="history_hidden_empty">Gizlenen bir şey yok</string>
     <string name="history_card_delete">Dosyayı sil</string>
     <string name="history_card_trim">Kırp</string>
     <string name="history_card_convert">Sese dönüştür</string>
@@ -545,7 +555,24 @@
         <item quantity="one">%d öğe arşivden çıkarıldı</item>
         <item quantity="other">%d öğe arşivden çıkarıldı</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d dosya galeriden gizlendi</item>
+        <item quantity="other">%d dosya galeriden gizlendi</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d dosya galeriye geri döndü</item>
+        <item quantity="other">%d dosya galeriye geri döndü</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d dosya taşınamadı</item>
+        <item quantity="other">%d dosya taşınamadı</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d gizli dosya bulundu</item>
+        <item quantity="other">%d gizli dosya bulundu</item>
+    </plurals>
     <string name="history_tag_deleted">Silindi</string>
+    <string name="history_tag_hidden">Gizli</string>
     <string name="history_toast_file_gone">Bu dosya artık cihazınızda yok</string>
     <string name="history_tab_failed">Başarısız</string>
     <string name="nav_activity">Etkinlik</string>
