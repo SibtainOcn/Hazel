@@ -1,18 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!--
-         The app's own name. Marked non-translatable so it is never carried into a
-         values-xx file: a brand name is the same word in every language, and this one
-         string is what the launcher, the top bar, the splash and the notifications all
-         read, so translating it once would rename the app everywhere.
-    -->
-    <string name="app_name" translatable="false">Hazel</string>
-    <string name="engine_gallery_dl" translatable="false">gallery-dl</string>
-    <!--
-         Shown in the system share sheet. Android puts the app name in front of this,
-         so naming the app here again would render as "Hazel Hazel direct".
-    -->
-
-    <!-- Navigation -->
+<resources>
     <string name="nav_home">الرئيسية</string>
     <string name="nav_history">التنزيلات</string>
     <string name="nav_preferences">التفضيلات</string>
@@ -58,7 +44,7 @@
     <string name="profile_fetch_from">الجلب من %1$s</string>
     <string name="profile_sign_in_title">سجّل الدخول لرؤية هذا المحتوى</string>
     <string name="profile_sign_in_body">لا يعرض %1$s هذا المحتوى إلا للحسابات التي سجّلت الدخول.</string>
-    <string name="profile_highlight_of">أبرز المحتوى · %1$s</string>
+    <string name="profile_highlight_of">المقاطع المميزة · %1$s</string>
     <string name="profile_ask">اسأل عن روابط الملف الشخصي</string>
     <string name="profile_ask_hint">اختر الأقسام في كل مرة</string>
     <string name="search_fetching">جارٍ الجلب</string>
@@ -78,7 +64,7 @@
     <string name="gallery_show_images">الصور فقط</string>
     <string name="gallery_show_videos">الفيديوهات فقط</string>
     <string name="gallery_skip_reposts">تخطّي المنشورات المعاد نشرها</string>
-    <string name="gallery_empty_title">حفظ المنشورات والقصص وأبرز القصص</string>
+    <string name="gallery_empty_title">حفظ المنشورات والقصص والمقاطع المميزة</string>
     <string name="gallery_empty_hint">الصق رابطًا من Instagram أو X أو Pinterest أو من أكثر من 1,500 موقع آخر</string>
     <string name="gallery_view">عرض</string>
     <string name="gallery_close">إغلاق</string>
@@ -108,13 +94,15 @@
     <string name="gallery_filename_preset_id_num">معرّف المنشور والرقم</string>
     <string name="gallery_filename_preset_original">اسم الملف الأصلي</string>
     <plurals name="gallery_items">
-        <item quantity="one">عنصر واحد (%d)</item>
-        <item quantity="other">%d عناصر</item>
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
     </plurals>
     <string name="nav_incognito_on">التصفح الخفي مفعّل، ولا يُسجَّل سجل التنزيلات</string>
     <string name="nav_incognito_off">التصفح الخفي متوقف</string>
-
-    <!-- DownloadScreen -->
     <string name="download_search_hint">ابحث أو أدخل رابطًا</string>
     <string name="download_clear">مسح</string>
     <string name="download_incognito_title">أنت تتصفح خفيًا</string>
@@ -142,8 +130,6 @@
     <string name="download_cancel_dialog_dismiss">متابعة التنزيل</string>
     <string name="download_clear_confirm_title">هل تريد محو النتائج؟</string>
     <string name="download_clear_confirm_body">هل تريد بالتأكيد محو جميع النتائج من الشاشة؟</string>
-
-    <!-- SearchScreen -->
     <string name="search_hint">ابحث أو أدخل رابطًا</string>
     <string name="search_recent">الأخيرة</string>
     <string name="search_back">رجوع</string>
@@ -178,8 +164,6 @@
     <string name="search_results_cleared">تم محو نتائج البحث</string>
     <string name="search_history_cleared">تم محو سجل البحث</string>
     <string name="search_history_clear_failed">تعذّر محو سجل البحث</string>
-
-    <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">تم تنزيله بالفعل</string>
     <string name="already_downloaded_body">هذا الرابط محفوظ بالفعل على هذا الجهاز.</string>
     <string name="already_downloaded_video">فيديو</string>
@@ -190,23 +174,37 @@
     <string name="already_downloaded_just_now">الآن</string>
     <string name="already_downloaded_yesterday">أمس</string>
     <plurals name="already_downloaded_minutes">
-        <item quantity="one">%d دقيقة</item>
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
         <item quantity="other">%d دقيقة</item>
     </plurals>
     <plurals name="already_downloaded_hours">
-        <item quantity="one">%d ساعة</item>
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
         <item quantity="other">%d ساعة</item>
     </plurals>
     <plurals name="already_downloaded_days">
-        <item quantity="one">%d يوم</item>
-        <item quantity="other">%d أيام</item>
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
     </plurals>
     <plurals name="already_downloaded_months">
-        <item quantity="one">%d شهر</item>
+        <item quantity="zero">%d شهر</item>
+        <item quantity="one">شهر واحد</item>
+        <item quantity="two">شهران</item>
+        <item quantity="few">%d أشهر</item>
+        <item quantity="many">%d شهرًا</item>
         <item quantity="other">%d شهر</item>
     </plurals>
-
-    <!-- NoResultsDialog -->
     <string name="no_results_sign_in_title">يلزم تسجيل الدخول</string>
     <string name="no_results_error_title">تعذّرت قراءة هذا الرابط</string>
     <string name="no_results_sign_in_body">يتطلب المصدر تسجيل الدخول قبل إتاحة هذا المحتوى. سجّل الدخول لحفظ ملفات تعريف الارتباط للموقع وإعادة المحاولة.</string>
@@ -222,14 +220,12 @@
     <string name="no_results_sign_in">تسجيل الدخول</string>
     <string name="no_results_try_anyway">المتابعة على أي حال</string>
     <string name="no_results_close">إغلاق</string>
-
-    <!-- GettingStartedDialog -->
     <string name="guide_step_badge">الخطوة %1$d من %2$d</string>
     <string name="guide_step1_title">الصق أو ابحث أو نزّل</string>
     <string name="guide_step2_title">اختيار التنسيق</string>
     <string name="guide_step4_title">تحسين استخدام البطارية</string>
     <string name="guide_step5_title">الإشعارات</string>
-    <string name="guide_step_paste_link">رابط واحد أو عدة روابط أو قائمة تشغيل كاملة. نزّل الفيديوهات والصوت هنا، والصور والقصص وأبرز اللقطات من علامة تبويب المعرض.</string>
+    <string name="guide_step_paste_link">رابط واحد أو عدة روابط أو قائمة تشغيل كاملة. نزّل الفيديوهات والصوت هنا، والصور والقصص والمقاطع المميزة من علامة تبويب المعرض.</string>
     <string name="guide_step_pick_format">انقر على بطاقة لاختيار تنسيق محدد، مع عرض الحجم والترميز لكل جودة.</string>
     <string name="guide_step_battery_unrestricted">اضبط استخدام البطارية على «بلا قيود» حتى لا يوقف Android التنزيلات في الخلفية.</string>
     <string name="guide_step_notifications">تابع تقدم التنزيلات واكتمالها، حتى في الخلفية. اختر الإشعارات التي تريد تلقيها من إعدادات الإشعارات.</string>
@@ -239,8 +235,6 @@
     <string name="guide_skip">تخطٍ</string>
     <string name="guide_next">التالي</string>
     <string name="guide_back">رجوع</string>
-
-    <!-- FormatSheet -->
     <string name="format_sheet_title">تنزيل</string>
     <string name="format_sheet_subtitle">ضبط التنزيل</string>
     <string name="format_sheet_play">تشغيل</string>
@@ -271,8 +265,6 @@
     <string name="format_sheet_save_location_title">مكان الحفظ</string>
     <string name="format_sheet_open_folder">فتح المجلد</string>
     <string name="format_sheet_reset">إعادة ضبط</string>
-
-    <!-- ConverterScreen -->
     <string name="converter_label_convert_to">التحويل إلى</string>
     <string name="converter_label_saved_to">تم الحفظ في</string>
     <string name="converter_title">تحويل الفيديو إلى صوت</string>
@@ -304,8 +296,6 @@
     <string name="converter_tag_lossless">دون فقدان الجودة</string>
     <string name="converter_tag_big">ملف كبير</string>
     <string name="converter_tag_biggest">أكبر حجم للملف</string>
-
-    <!-- PreferencesScreen -->
     <string name="preferences_title">التفضيلات</string>
     <string name="preferences_app_settings">إعدادات التطبيق</string>
     <string name="default_player_audio">مشغّل الصوت</string>
@@ -391,13 +381,15 @@
     <string name="docs_error_title">تعذّر تحميل هذه الصفحة</string>
     <string name="docs_error_body">تحقق من اتصالك وحاول مجددًا.</string>
     <string name="docs_retry">إعادة المحاولة</string>
-
-    <!-- SponsorScreen -->
     <string name="sponsor_back">رجوع</string>
     <string name="sponsor_title">ادعم Hazel</string>
     <string name="github_open_desc">Hazel على GitHub</string>
     <plurals name="github_stars_desc">
-        <item quantity="one">Hazel على GitHub، %d نجمة</item>
+        <item quantity="zero">Hazel على GitHub، بلا نجوم</item>
+        <item quantity="one">Hazel على GitHub، نجمة واحدة</item>
+        <item quantity="two">Hazel على GitHub، نجمتان</item>
+        <item quantity="few">Hazel على GitHub، %d نجوم</item>
+        <item quantity="many">Hazel على GitHub، %d نجمة</item>
         <item quantity="other">Hazel على GitHub، %d نجمة</item>
     </plurals>
     <string name="sponsor_hero_title">هل أعجبك Hazel؟ عبّر عن تقديرك</string>
@@ -419,10 +411,6 @@
     <string name="sponsor_section_developer">المطوّر</string>
     <string name="sponsor_developer_subtitle">ملفي الشخصي على GitHub ومشاريعي الأخرى.</string>
     <string name="sponsor_share_message">أستخدم Hazel لحفظ الفيديوهات والموسيقى والصور من معظم المواقع. مجاني ومفتوح المصدر وخالٍ من الإعلانات. جرّبه:</string>
-    <string name="sponsor_developer_name" translatable="false">SibtainOcn</string>
-
-
-    <!-- DownloadOptionDialogs -->
     <string name="options_sponsorblock_title">اختيار فئات التصفية في SponsorBlock</string>
     <string name="options_chapters_title">الفصول</string>
     <string name="options_chapters_in_videos">الفصول في الفيديوهات</string>
@@ -452,8 +440,6 @@
     <string name="filename_preset_artist_track">الفنان – المقطع</string>
     <string name="options_text_input_save">حفظ</string>
     <string name="options_text_input_cancel">إلغاء</string>
-
-    <!-- StorageCleanupScreen -->
     <string name="cleanup_back">رجوع</string>
     <string name="cleanup_title">الملفات المؤقتة</string>
     <string name="cleanup_auto_clean">تنظيف تلقائي</string>
@@ -476,11 +462,6 @@
     <string name="cleanup_category_link_reads_description">أحدث الروابط التي تمت قراءتها، لإعادة فتحها فورًا.</string>
     <string name="cleanup_category_history_thumbs_label">صور التنزيلات</string>
     <string name="cleanup_category_history_thumbs_description">صور قائمة التنزيلات. يُعاد إنشاؤها عند عرضها.</string>
-    <!--
-         Deliberately does not name the category. The row the user just tapped is still on
-         screen behind the dialog, and dropping a translated noun into a sentence slot
-         reads as broken grammar in most languages.
-    -->
     <string name="cleanup_confirm_category_title">هل تريد مسح هذه الملفات؟</string>
     <string name="cleanup_confirm_category_safe">سيتم توفير %1$s. لن يتأثر أي شيء حفظته.</string>
     <string name="cleanup_confirm_category_unsafe">سيتم توفير %1$s، وسيستغرق التنزيل التالي وقتًا أطول لأن هذه الملفات ستُفكّ من جديد.</string>
@@ -490,8 +471,6 @@
     <string name="cleanup_confirm_all_body">سيتم توفير %1$s. ستبقى تنزيلاتك وبيانات تسجيل الدخول المحفوظة كما هي.</string>
     <string name="cleanup_confirm_all_confirm">مسح الكل</string>
     <string name="cleanup_confirm_all_cancel">إلغاء</string>
-
-    <!-- HistoryScreen -->
     <string name="history_title">كل التنزيلات</string>
     <string name="history_search_action">البحث في التنزيلات</string>
     <string name="history_menu_action">المزيد</string>
@@ -522,28 +501,52 @@
     <string name="history_remove_hint">يُبقي الملف على جهازك</string>
     <string name="history_delete_hint">يحذف الملف من جهازك ومن هذه القائمة</string>
     <plurals name="history_selected_count">
-        <item quantity="one">تم تحديد %d</item>
-        <item quantity="other">تم تحديد %d</item>
+        <item quantity="zero">لم يتم تحديد أي عنصر</item>
+        <item quantity="one">تم تحديد عنصر واحد</item>
+        <item quantity="two">تم تحديد عنصرين</item>
+        <item quantity="few">تم تحديد %d عناصر</item>
+        <item quantity="many">تم تحديد %d عنصرًا</item>
+        <item quantity="other">تم تحديد %d عنصر</item>
     </plurals>
     <plurals name="history_delete_many_body">
-        <item quantity="one">سيُحذف %d ملف من جهازك.</item>
-        <item quantity="other">سيُحذف %d ملفات من جهازك.</item>
+        <item quantity="zero">لن يُحذف أي ملف من جهازك.</item>
+        <item quantity="one">سيُحذف ملف واحد من جهازك.</item>
+        <item quantity="two">سيُحذف ملفان من جهازك.</item>
+        <item quantity="few">سيُحذف %d ملفات من جهازك.</item>
+        <item quantity="many">سيُحذف %d ملفًا من جهازك.</item>
+        <item quantity="other">سيُحذف %d ملف من جهازك.</item>
     </plurals>
     <plurals name="history_delete_many_gone">
-        <item quantity="one">ستُزال %d عنصر محذوف مسبقًا من القائمة.</item>
-        <item quantity="other">ستُزال %d عناصر محذوفة مسبقًا من القائمة.</item>
+        <item quantity="zero">لن تُزال أي عناصر محذوفة مسبقًا من القائمة.</item>
+        <item quantity="one">سيُزال عنصر واحد محذوف مسبقًا من القائمة.</item>
+        <item quantity="two">سيُزال عنصران محذوفان مسبقًا من القائمة.</item>
+        <item quantity="few">ستُزال %d عناصر محذوفة مسبقًا من القائمة.</item>
+        <item quantity="many">ستُزال %d عنصرًا محذوفًا مسبقًا من القائمة.</item>
+        <item quantity="other">ستُزال %d عنصر محذوف مسبقًا من القائمة.</item>
     </plurals>
     <plurals name="history_toast_files_deleted">
-        <item quantity="one">تم حذف %d ملف</item>
-        <item quantity="other">تم حذف %d ملفات</item>
+        <item quantity="zero">لم يُحذف أي ملف</item>
+        <item quantity="one">تم حذف ملف واحد</item>
+        <item quantity="two">تم حذف ملفين</item>
+        <item quantity="few">تم حذف %d ملفات</item>
+        <item quantity="many">تم حذف %d ملفًا</item>
+        <item quantity="other">تم حذف %d ملف</item>
     </plurals>
     <plurals name="history_toast_files_delete_failed">
-        <item quantity="one">تعذّر حذف %d ملف</item>
-        <item quantity="other">تعذّر حذف %d ملفات</item>
+        <item quantity="zero">لم يتعذّر حذف أي ملف</item>
+        <item quantity="one">تعذّر حذف ملف واحد</item>
+        <item quantity="two">تعذّر حذف ملفين</item>
+        <item quantity="few">تعذّر حذف %d ملفات</item>
+        <item quantity="many">تعذّر حذف %d ملفًا</item>
+        <item quantity="other">تعذّر حذف %d ملف</item>
     </plurals>
     <plurals name="history_toast_removed">
-        <item quantity="one">تمت إزالة %d عنصر من القائمة</item>
-        <item quantity="other">تمت إزالة %d عناصر من القائمة</item>
+        <item quantity="zero">لم تتم إزالة أي عنصر من القائمة</item>
+        <item quantity="one">تمت إزالة عنصر واحد من القائمة</item>
+        <item quantity="two">تمت إزالة عنصرين من القائمة</item>
+        <item quantity="few">تمت إزالة %d عناصر من القائمة</item>
+        <item quantity="many">تمت إزالة %d عنصرًا من القائمة</item>
+        <item quantity="other">تمت إزالة %d عنصر من القائمة</item>
     </plurals>
     <string name="history_tag_deleted">تم الحذف</string>
     <string name="history_toast_file_gone">لم يعد هذا الملف موجودًا على جهازك</string>
@@ -572,8 +575,12 @@
     <string name="saved_remove_all_title">إزالة جميع الروابط المحفوظة؟</string>
     <string name="saved_remove_all_body">ستُزال من قائمة المحفوظات، ولن يتأثر أي شيء على جهازك.</string>
     <plurals name="saved_files">
-        <item quantity="one">ملف واحد (%1$d)</item>
-        <item quantity="other">%1$d ملفات</item>
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="other">%1$d ملف</item>
     </plurals>
     <string name="activity_header_eta">الوقت المتبقي %1$s</string>
     <string name="history_sort_date">تاريخ الإضافة</string>
@@ -603,8 +610,12 @@
     <string name="activity_failed_remove">إزالة</string>
     <string name="activity_failed_remove_body">ستُزال من القائمة مع سجلاتها. لن تتأثر الملفات التي نزّلتها.</string>
     <plurals name="activity_failed_remove_title">
-        <item quantity="one">إزالة التنزيل الفاشل (%d)؟</item>
-        <item quantity="other">إزالة التنزيلات الفاشلة (%d)؟</item>
+        <item quantity="zero">إزالة التنزيلات الفاشلة؟</item>
+        <item quantity="one">إزالة التنزيل الفاشل؟</item>
+        <item quantity="two">إزالة التنزيلين الفاشلين؟</item>
+        <item quantity="few">إزالة %d تنزيلات فاشلة؟</item>
+        <item quantity="many">إزالة %d تنزيلًا فاشلًا؟</item>
+        <item quantity="other">إزالة %d تنزيل فاشل؟</item>
     </plurals>
     <string name="activity_failed_retrying">جارٍ إعادة المحاولة</string>
     <string name="failed_stopped_at">توقف عند: %1$s · تم تنزيل %2$d%%</string>
@@ -613,8 +624,6 @@
     <string name="history_failed_clear_all">تعذّر مسح الكل</string>
     <string name="activity_clear_waiting">مسح العناصر المنتظرة</string>
     <string name="history_retrying_toast">جارٍ إعادة محاولة التنزيل…</string>
-
-    <!-- DownloadPropertiesSheet -->
     <string name="properties_kind_video">فيديو</string>
     <string name="properties_kind_audio">صوت</string>
     <string name="properties_quality">الجودة</string>
@@ -622,7 +631,6 @@
     <string name="properties_length">المدة</string>
     <string name="properties_codec">برنامج الترميز</string>
     <string name="properties_bitrate">معدل البت</string>
-    <!-- The measured rate, in kilobits per second. %1$d is the number. -->
     <string name="properties_bitrate_value">%1$d كيلوبت/ثانية</string>
     <string name="properties_size">الحجم</string>
     <string name="properties_container">الحاوية</string>
@@ -650,8 +658,6 @@
     <string name="properties_fetch_again">إعادة جلب البيانات</string>
     <string name="properties_fetch_again_hint">أعِد قراءة الرابط واختر تنسيقًا</string>
     <string name="properties_queued">جارٍ إعادة التنزيل</string>
-
-    <!-- CookiesScreen -->
     <string name="cookies_back">رجوع</string>
     <string name="cookies_title">ملفات تعريف الارتباط</string>
     <string name="cookies_menu">المزيد</string>
@@ -659,7 +665,6 @@
     <string name="cookies_menu_import">استيراد من الحافظة</string>
     <string name="cookies_menu_export">تصدير ملفات تعريف الارتباط</string>
     <string name="cookies_menu_delete_all">حذف الكل</string>
-    <!-- The label given to a set of cookies pasted in from the clipboard. -->
     <string name="cookies_imported_title">تم استيراد ملفات تعريف الارتباط</string>
     <string name="cookies_toast_imported">تم استيراد ملفات تعريف الارتباط</string>
     <string name="cookies_toast_no_data">لا تحتوي الحافظة على بيانات ملفات تعريف الارتباط</string>
@@ -683,7 +688,6 @@
     <string name="cookies_delete_all_title">حذف جميع ملفات تعريف الارتباط</string>
     <string name="cookies_delete_all_body">ستتم إزالة جميع بيانات تسجيل الدخول المحفوظة. لا يمكن التراجع عن ذلك.</string>
     <string name="cookies_delete_all_confirm">حذف الكل</string>
-    <!-- Stands in for the address on a row that has neither an address nor a label. -->
     <string name="cookies_row_fallback_name">ملفات تعريف الارتباط</string>
     <string name="cookies_sheet_copy">نسخ ملفات تعريف الارتباط</string>
     <string name="cookies_field_title">العنوان</string>
@@ -703,8 +707,12 @@
     <string name="cookies_add_sign_in_summary">افتح الموقع واحفظ ملفات تعريف الارتباط الخاصة به</string>
     <string name="cookies_off_hint">فعّل «استخدام ملفات تعريف الارتباط» لإرسالها مع التنزيلات.</string>
     <plurals name="cookies_count">
-        <item quantity="one">ملف تعريف ارتباط واحد (%d)</item>
-        <item quantity="other">ملفات تعريف الارتباط (%d)</item>
+        <item quantity="zero">لا ملفات تعريف ارتباط</item>
+        <item quantity="one">ملف تعريف ارتباط واحد</item>
+        <item quantity="two">ملفا تعريف ارتباط</item>
+        <item quantity="few">%d ملفات تعريف ارتباط</item>
+        <item quantity="many">%d ملف تعريف ارتباط</item>
+        <item quantity="other">%d ملف تعريف ارتباط</item>
     </plurals>
     <string name="cookies_expires">تنتهي صلاحيته في %1$s</string>
     <string name="cookies_expired">منتهي الصلاحية</string>
@@ -714,51 +722,24 @@
     <string name="cookies_show">إظهار ملفات تعريف الارتباط</string>
     <string name="cookies_hide">إخفاء ملفات تعريف الارتباط</string>
     <string name="cookies_sign_in_again">تسجيل الدخول مجددًا</string>
-
-    <!-- Batch option sheets -->
     <string name="batch_quality_best">أفضل جودة</string>
     <string name="batch_quality_worst">أقل جودة</string>
-    <!--
-         Resolution ceilings. Digits and a unit suffix, with no word in them, so they read
-         the same in every language and translating them would only introduce errors.
-    -->
-    <string name="batch_quality_2160" translatable="false">~ 2160p</string>
-    <string name="batch_quality_1440" translatable="false">~ 1440p</string>
-    <string name="batch_quality_1080" translatable="false">~ 1080p</string>
-    <string name="batch_quality_720" translatable="false">~ 720p</string>
-    <string name="batch_quality_480" translatable="false">~ 480p</string>
-    <string name="batch_quality_360" translatable="false">~ 360p</string>
-    <string name="batch_quality_240" translatable="false">~ 240p</string>
-    <string name="batch_quality_144" translatable="false">~ 144p</string>
     <string name="audio_quality_best">أفضل جودة</string>
-    <string name="audio_quality_320kbps" translatable="false">320 kbps</string>
-    <string name="audio_quality_256kbps" translatable="false">256 kbps</string>
-    <string name="audio_quality_192kbps" translatable="false">192 kbps</string>
-    <string name="audio_quality_128kbps" translatable="false">128 kbps</string>
-    <string name="audio_quality_64kbps" translatable="false">64 kbps</string>
     <string name="batch_audio_quality_subtitle">يُستخدم عند التحويل إلى تنسيق آخر</string>
-    <string name="batch_bar_hq_auto" translatable="false">تلقائي</string>
-    <string name="batch_bar_hq_best" translatable="false">الأفضل</string>
-    <string name="batch_bar_hq_value" translatable="false">%1$s</string>
     <string name="batch_type_sheet_title">نوع التنزيل المفضّل</string>
     <string name="batch_type_sheet_subtitle">تنسيق تنزيل هذه الروابط</string>
     <string name="batch_type_audio">صوت</string>
     <string name="batch_type_video">فيديو</string>
     <string name="batch_container_title">الحاوية</string>
-
-    <!-- Batch action bar -->
     <string name="batch_bar_thumbnail">الصورة المصغّرة</string>
     <string name="batch_bar_chapters">الفصول</string>
     <string name="batch_bar_subtitles">الترجمات</string>
     <string name="batch_bar_sponsorblock">SponsorBlock</string>
     <string name="batch_bar_filename_template">قالب اسم الملف</string>
     <string name="batch_bar_download_type">نوع التنزيل المفضّل</string>
-    <!-- Spoken for an icon button. %1$s is the quality name the button currently stands for. -->
     <string name="batch_bar_quality">الجودة: %1$s</string>
     <string name="batch_bar_save_location">موقع الحفظ</string>
     <string name="batch_bar_container">الحاوية</string>
-
-    <!-- Batch download sheet -->
     <string name="batch_header_title">تنزيل</string>
     <string name="batch_header_subtitle">تعديل التنزيل</string>
     <string name="batch_download_action">تنزيل</string>
@@ -771,25 +752,28 @@
     <string name="batch_menu_remove_selected">إزالة المحدد</string>
     <string name="batch_menu_done">تم</string>
     <plurals name="batch_selected">
-        <item quantity="one">تم تحديد %d</item>
-        <item quantity="other">تم تحديد %d</item>
+        <item quantity="zero">لم يتم تحديد أي عنصر</item>
+        <item quantity="one">تم تحديد عنصر واحد</item>
+        <item quantity="two">تم تحديد عنصرين</item>
+        <item quantity="few">تم تحديد %d عناصر</item>
+        <item quantity="many">تم تحديد %d عنصرًا</item>
+        <item quantity="other">تم تحديد %d عنصر</item>
     </plurals>
     <plurals name="batch_links">
-        <item quantity="one">%d رابط</item>
-        <item quantity="other">%d روابط</item>
+        <item quantity="zero">لا روابط</item>
+        <item quantity="one">رابط واحد</item>
+        <item quantity="two">رابطان</item>
+        <item quantity="few">%d روابط</item>
+        <item quantity="many">%d رابطًا</item>
+        <item quantity="other">%d رابط</item>
     </plurals>
     <string name="batch_card_download_type">نوع التنزيل لهذا الرابط</string>
     <string name="batch_card_remove">إزالة</string>
-
-    <!-- Opening a finished file -->
     <string name="media_open_unknown_location">موقع هذا الملف غير معروف</string>
     <string name="media_open_chooser">فتح باستخدام</string>
     <string name="media_open_no_app">لا يوجد تطبيق على هذا الجهاز يمكنه فتحه</string>
     <string name="media_open_no_app_here">يتعذر على Hazel تشغيل هذا الملف</string>
-
-    <!-- Download notifications -->
     <string name="notification_cancelled_text">تم إلغاء التنزيل</string>
-    <!-- Names the progress channel in the system notification settings. -->
     <string name="notification_channel_progress_description">تقدم التنزيل، مع ظهور رمز في شريط الحالة</string>
     <string name="notification_channel_complete_description">تنبيهات اكتمال التنزيل</string>
     <string name="notification_channel_running">التنزيلات قيد التنفيذ</string>
@@ -821,13 +805,8 @@
     <string name="activity_adjust_restart_title">البدء من جديد؟</string>
     <string name="activity_adjust_restart_body">سيؤدي هذا التغيير إلى بدء التنزيل من البداية، وسيتم تجاهل ما تم تنزيله حتى الآن.</string>
     <string name="activity_adjust_restart_confirm">البدء من جديد</string>
-
-    <!-- Sign-in web view -->
     <string name="cookie_webview_no_cookies">لم يتم جمع أي ملفات تعريف ارتباط</string>
     <string name="cookie_webview_crashed">توقفت صفحة تسجيل الدخول. افتحها مجددًا.</string>
-    <!-- The leading spaces sit the label off the icon beside it in the button. -->
-
-    <!-- FormatSelectionSheet -->
     <string name="format_selection_change">تغيير التنسيق</string>
     <string name="format_selection_title">التنسيق</string>
     <string name="format_selection_subtitle">اختيار التنسيق</string>
@@ -862,21 +841,13 @@
     <string name="format_source_signed_in_body">بيانات تسجيل الدخول لهذا الموقع محفوظة، وخيار استخدام ملفات تعريف الارتباط مفعّل. لا يرسل NewPipe ملفات تعريف الارتباط، لذا تتم قراءة التنسيقات باستخدام yt-dlp. لإتاحتها لـ NewPipe، أوقف خيار استخدام ملفات تعريف الارتباط من قسم ملفات تعريف الارتباط.</string>
     <string name="format_sort_title">ترتيب حسب</string>
     <string name="format_update">تحديث</string>
-
-    <!-- AudioLanguageSheet -->
     <string name="audio_language_title">لغة الصوت</string>
     <string name="audio_language_subtitle">اختيار المسار الصوتي</string>
-
-    <!-- AppearanceScreen -->
     <string name="appearance_title">المظهر</string>
-
-    <!-- Language picker -->
     <string name="language_banner_current">اللغة الحالية</string>
     <string name="language_banner_selected">محدد</string>
     <string name="language_system">إعداد النظام الافتراضي</string>
     <string name="language_system_description">اتباع إعداد الجهاز</string>
-    <!-- Under the sheet title. %1$s is the language the app is in right now. -->
-    <!-- Replaces it once a different card is picked. %1$s is that language. -->
     <string name="language_confirm">تأكيد</string>
     <string name="language_changed_title">تم تغيير اللغة</string>
     <string name="language_changed_body">أصبح Hazel يستخدم هذه اللغة الآن. ستبقى النصوص التي لم تُترجم إلى هذه اللغة بالإنجليزية.</string>
@@ -911,16 +882,15 @@
     <string name="whats_new_saved_desc">خيار مشاركة جديد: احفظ الروابط الآن ونزّلها لاحقًا من علامة التبويب «المحفوظة».</string>
     <string name="whats_new_languages_title">لغات جديدة</string>
     <string name="whats_new_languages_desc">أُضيفت التركية والأردية والكورية.</string>
-
-    <!-- AccentPickerDialog -->
     <string name="accent_picker_title">اللون المميز</string>
-
-    <!-- FetchSettingsScreen -->
     <string name="fetch_settings_title">قراءة الروابط</string>
-    <!-- How patient one mode is. %1$d is the timeout in seconds, %2$d the retry count. -->
     <plurals name="fetch_settings_timing">
-        <item quantity="one">مهلة %1$ds، محاولة %2$d</item>
-        <item quantity="other">مهلة %1$ds، %2$d محاولات</item>
+        <item quantity="zero">مهلة %1$d ث، بلا محاولات</item>
+        <item quantity="one">مهلة %1$d ث، محاولة واحدة</item>
+        <item quantity="two">مهلة %1$d ث، محاولتان</item>
+        <item quantity="few">مهلة %1$d ث، %2$d محاولات</item>
+        <item quantity="many">مهلة %1$d ث، %2$d محاولة</item>
+        <item quantity="other">مهلة %1$d ث، %2$d محاولة</item>
     </plurals>
     <string name="fetch_settings_reading_links">قراءة الروابط</string>
     <string name="fetch_settings_force_ipv4_description">استخدم هذا الخيار فقط إذا تعذرت قراءة الروابط على شبكتك. يتجاوز مشكلات IPv6، لكنه أبطأ على الشبكات الأخرى.</string>
@@ -931,20 +901,10 @@
     <string name="fetch_mode_balanced_description">توازن بين السرعة وتحمل ضعف الاتصال.</string>
     <string name="fetch_mode_thorough_label">شامل</string>
     <string name="fetch_mode_thorough_description">انتظر مدة أطول وأعِد المحاولة مرات أكثر. الأبطأ، لكنه يصمد مع الشبكات الضعيفة.</string>
-    <!-- The names of the extractors, untranslated across languages. -->
-    <string name="listing_source_ytdlp_label" translatable="false">yt-dlp</string>
     <string name="listing_source_ytdlp_description">محرك التنزيل نفسه. يعمل مع جميع المواقع المدعومة ويحدّث نفسه باستمرار.</string>
-    <string name="listing_source_newpipe_label" translatable="false">NewPipe</string>
     <string name="listing_source_newpipe_description">أسرع مع قوائم التشغيل والقنوات. ينتقل إلى yt-dlp إذا تعذرت عليه قراءة الرابط.</string>
-
-    <!-- ToolsScreen -->
     <string name="tools_title">الأدوات</string>
-
     <string name="direct_share_audio_language_default">الإعداد الافتراضي للمصدر</string>
-    <!-- How many SponsorBlock categories are being cut. %1$d is the number of them. -->
-    <!-- Spoken by the screen reader on a row that opens a picker. %1$s is the row's label. -->
-
-    <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">التنزيلات</string>
     <string name="storage_locations_wifi_only_description">تنتظر التنزيلات بدلًا من استخدام بيانات الهاتف المحمول</string>
     <string name="storage_locations_speed_limit_description">السرعة القصوى المسموح بها للتنزيل</string>
@@ -981,12 +941,8 @@
     <string name="storage_locations_wifi_only">Wi-Fi فقط</string>
     <string name="wifi_only_toast_on">تم تفعيل التنزيل عبر Wi-Fi فقط</string>
     <string name="wifi_only_toast_off">تم إيقاف التنزيل عبر Wi-Fi فقط</string>
-    <string name="wifi_tag" translatable="false">Wi‑Fi</string>
     <string name="storage_locations_speed_limit">حد السرعة</string>
-
-    <!-- Share Overlay & Instant Share -->
     <string name="share_overlay_invalid_link">لم يُعثر على رابط ويب صالح في المحتوى الذي تمت مشاركته</string>
-
     <string name="format_sheet_fetching">جارٍ الجلب…</string>
     <string name="options_thumbnail_title">صورة مصغّرة</string>
     <string name="options_thumbnail_embed">غلاف</string>
@@ -1213,15 +1169,14 @@
     <string name="fetch_settings_play_quality_value">حتى %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">الأسرع على YouTube وSoundCloud وBandcamp. يتولى yt-dlp تنزيل كل ما عدا ذلك.</string>
     <string name="fetch_settings_engine_ytdlp_summary">يستغرق بدء التشغيل وقتًا أطول، لكنه يعمل على جميع المواقع التي يدعمها yt-dlp.</string>
-    <string name="search_source_youtube" translatable="false">YouTube</string>
-    <string name="search_source_youtube_music" translatable="false">YouTube Music</string>
-    <string name="search_source_soundcloud" translatable="false">SoundCloud</string>
-    <string name="search_source_bandcamp" translatable="false">Bandcamp</string>
     <plurals name="player_skip_seconds">
-        <item quantity="one">%d ثانية</item>
-        <item quantity="other">%d ثوانٍ</item>
+        <item quantity="zero">%d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">%d ثوانٍ</item>
+        <item quantity="many">%d ثانية</item>
+        <item quantity="other">%d ثانية</item>
     </plurals>
-    <string name="player_quality_value" translatable="false">%1$dp</string>
     <string name="home_update">تحديث</string>
     <string name="home_update_available">يتوفر تحديث</string>
     <string name="save_location_internal">وحدة التخزين الداخلية</string>
@@ -1460,10 +1415,10 @@
     <string name="preferences_tag_images">الصور</string>
     <string name="preferences_tag_posts">المنشورات</string>
     <string name="guide_share_from_apps">مشاركة رابط من أي تطبيق</string>
-    <string name="guide_share_video">أي فيديو أو مقطع قصير أو ملف صوتي. اختر الجودة والقص وSponsorBlock وغير ذلك، ثم نزّله</string>
-    <string name="guide_share_gallery">الصور والمنشورات والقصص والقصص المميزة والملفات الشخصية. اختر ما تريد حفظه، ثم نزّله</string>
+    <string name="guide_share_video">أي فيديو أو Reels أو ملف صوتي. اختر الجودة والقص وSponsorBlock وغير ذلك، ثم نزّله</string>
+    <string name="guide_share_gallery">الصور والمنشورات والقصص والمقاطع المميزة والملفات الشخصية. اختر ما تريد حفظه، ثم نزّله</string>
     <string name="guide_share_instant">تنزيل أي فيديو أو ملف صوتي مباشرةً باستخدام إعداداتك المحفوظة</string>
-    <string name="guide_share_instant_gallery">تنزيل الصور والقصص والقصص المميزة مباشرةً باستخدام إعداداتك المحفوظة</string>
+    <string name="guide_share_instant_gallery">تنزيل الصور والقصص والمقاطع المميزة مباشرةً باستخدام إعداداتك المحفوظة</string>
     <string name="guide_share_adaptive">أي رابط: يحدد ما إذا كان فيديو أو معرضًا، ثم يفتح لوحة التنزيل المناسبة</string>
     <string name="guide_share_customize">اختر عناصر Hazel التي تظهر عند المشاركة، أو جرّب Hazel Adaptive من قائمة المشاركة.</string>
     <string name="guide_welcome_title">مرحبًا بك في Hazel</string>
