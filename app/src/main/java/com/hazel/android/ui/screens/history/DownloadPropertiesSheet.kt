@@ -326,7 +326,7 @@ private fun FileActions(entry: HistoryEntry, present: Boolean) {
             MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
         }
         CookieAction(Icons.Filled.FolderOpen, R.string.properties_show_file, true, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage)
+            MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
         }
         CookieAction(Icons.Filled.Share, R.string.properties_share, present, neutral, MaterialTheme.colorScheme.onSurface) {
             MediaOpener.share(context, entry.fileUri, entry.mimeType)
@@ -406,6 +406,19 @@ private fun Details(
                 }
             }
         }
+        if (entry.tags.isNotEmpty()) add {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(stringResource(R.string.history_tags_title))
+                Spacer(modifier = Modifier.width(12.dp))
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    entry.tags.forEach { Chip(it) }
+                }
+            }
+        }
     }
     val file = buildList<@Composable () -> Unit> {
         entry.fileName.ifBlank { null }?.let { name ->
@@ -414,7 +427,7 @@ private fun Details(
         entry.savedPath.ifBlank { null }?.let { path ->
             add {
                 StackedRow(stringResource(R.string.properties_saved_to), path, Icons.Filled.FolderOpen, R.string.properties_show_file) {
-                    MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage)
+                    MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
                 }
             }
         }

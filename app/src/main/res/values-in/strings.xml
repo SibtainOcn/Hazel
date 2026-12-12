@@ -495,8 +495,29 @@
     <string name="history_card_remove">Hapus dari daftar</string>
     <string name="history_card_archive">Arsipkan</string>
     <string name="history_card_unarchive">Batalkan arsip</string>
+    <string name="history_card_hide">Sembunyikan dari galeri</string>
+    <string name="history_card_unhide">Tampilkan di galeri</string>
+    <string name="history_hide_dialog_title">Sembunyikan dari galeri?</string>
+    <string name="history_hide_dialog_body">File dipindahkan ke folder Hidden di samping unduhan Anda, yang dilewati aplikasi galeri. Hazel tetap bisa membuka dan membagikannya. Beberapa galeri yang diatur untuk menampilkan folder tersembunyi mungkin tetap menampilkannya.</string>
+    <string name="history_hide_dialog_confirm">Sembunyikan</string>
+    <string name="history_hidden_access_body">Izinkan akses ke folder Hidden untuk membuka file tersembunyi lagi</string>
+    <string name="history_hidden_access_allow">Izinkan</string>
+    <string name="history_hidden_access_none">Tidak ada file tersembunyi di folder itu</string>
+    <string name="history_card_tags">Tag</string>
+    <string name="history_tags_title">Tag</string>
+    <string name="history_tags_new_hint">Tag atau grup baru</string>
+    <string name="history_tags_add">Tambah tag</string>
+    <string name="history_tags_done">Selesai</string>
+    <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
+    <string name="history_tag_manage">Opsi tag</string>
+    <string name="history_tag_rename">Ganti nama</string>
+    <string name="history_tag_rename_title">Ganti nama tag</string>
+    <string name="history_tag_delete">Hapus tag</string>
+    <string name="history_tag_delete_title">Hapus tag?</string>
     <string name="history_archived_title">Diarsipkan</string>
     <string name="history_archived_empty">Tidak ada yang diarsipkan</string>
+    <string name="history_hidden_title">Tersembunyi</string>
+    <string name="history_hidden_empty">Tidak ada yang disembunyikan</string>
     <string name="history_card_delete">Hapus file</string>
     <string name="history_card_trim">Pangkas</string>
     <string name="history_card_convert">Ubah ke audio</string>
@@ -532,7 +553,23 @@
     <plurals name="history_toast_unarchived">
         <item quantity="other">%d item dikeluarkan dari arsip</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">%d file disembunyikan dari galeri</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">%d file kembali di galeri</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">Tidak dapat memindahkan %d file</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="other">%d file tersembunyi ditemukan</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">“%2$s” akan dilepas dari %1$d unduhan. Unduhannya tetap ada.</item>
+    </plurals>
     <string name="history_tag_deleted">Dihapus</string>
+    <string name="history_tag_hidden">Tersembunyi</string>
     <string name="history_toast_file_gone">File ini sudah tidak ada di perangkat Anda</string>
     <string name="history_tab_failed">Gagal</string>
     <string name="nav_activity">Aktivitas</string>

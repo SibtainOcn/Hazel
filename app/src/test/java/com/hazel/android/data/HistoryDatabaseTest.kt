@@ -41,8 +41,13 @@ class HistoryDatabaseTest {
     fun `a list left in settings moves into the database once, then leaves settings`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val key = stringPreferencesKey(DownloadHistoryRepository.BACKUP_KEY)
-        context.dataStore.edit { it[key] = """[{"id":5,"url":"a","title":"old","completedAt":5},{"id":6,"url":"b","completedAt":6}]""" }
-        assertEquals(listOf(6L, 5L), DownloadHistoryRepository.getHistory(context).first().map { it.id })
+        context.dataStore.edit {
+            it[key] = """[{"id":5,"url":"a","title":"old","completedAt":5,"hidden":true,"hiddenFrom":"Download/Hazel/Video/"},{"id":6,"url":"b","completedAt":6}]"""
+        }
+        val moved = DownloadHistoryRepository.getHistory(context).first()
+        assertEquals(listOf(6L to false, 5L to true), moved.map { it.id to it.hidden })
+        assertEquals("Download/Hazel/Video/", moved.last().hiddenFrom)
+        assertEquals(true, DownloadHistoryRepository.backupJson(context).contains("\"hiddenFrom\""))
         assertNull(context.dataStore.data.first()[key])
     }
 
@@ -57,7 +62,34 @@ class HistoryDatabaseTest {
     }
 
     @Test
-    fun `a version 1 database gains the archived column and keeps its rows`() {
+    fun `hidden entries are never trimmed, and showing one clears where it came from`() {
+        db.record(listOf(entry(1), entry(2)), limit = 5)
+        db.setHidden(mapOf(1L to DownloadHistoryRepository.HiddenMove("content://media/1", "Download/Hazel/Hidden", "f1.mp4", "Download/Hazel/Video/")))
+        db.record(listOf(entry(3), entry(4)), limit = 2)
+        assertEquals(listOf(4L, 3L, 1L), db.readAll().map { it.id })
+        assertEquals("Download/Hazel/Video/", db.readAll().last().hiddenFrom)
+        db.setHidden(mapOf(1L to DownloadHistoryRepository.HiddenMove("content://media/1", "Download/Hazel/Video", "f1 (1).mp4", null)))
+        val shown = db.readAll().last()
+        assertEquals(Triple(false, null, "f1 (1).mp4"), Triple(shown.hidden, shown.hiddenFrom, shown.fileName))
+    }
+
+    @Test
+    fun `tags are added, renamed into an existing tag, removed, and go with their entry`() {
+        db.record(listOf(entry(1), entry(2), entry(3)), limit = 10)
+        db.editTags(listOf(1L, 2L), add = listOf("Trip", "music"), remove = emptyList())
+        db.editTags(listOf(3L), add = listOf("TRIP"), remove = emptyList())
+        db.renameTag("music", "trip")
+        assertEquals(mapOf(1L to listOf("Trip"), 2L to listOf("Trip"), 3L to listOf("TRIP")), db.readAll().associate { it.id to it.tags })
+        db.editTags(listOf(2L), add = emptyList(), remove = listOf("trip"))
+        db.remove(listOf(1L))
+        db.addMissing(listOf(entry(3).copy(tags = listOf("Saved"))), limit = 10)
+        assertEquals(mapOf(2L to emptyList(), 3L to listOf("Saved", "TRIP")), db.readAll().associate { it.id to it.tags })
+        db.deleteTag("saved")
+        assertEquals(listOf("TRIP"), db.readAll().single { it.id == 3L }.tags)
+    }
+
+    @Test
+    fun `a version 1 database gains the newer columns and keeps its rows`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val file = context.getDatabasePath("history_v1.db").apply { parentFile?.mkdirs(); delete() }
         android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
@@ -72,7 +104,7 @@ class HistoryDatabaseTest {
             old.version = 1
         }
         HistoryDatabase(context, "history_v1.db").use { upgraded ->
-            assertEquals(listOf(7L to false), upgraded.readAll().map { it.id to it.archived })
+            assertEquals(listOf(Triple(7L, false, false)), upgraded.readAll().map { Triple(it.id, it.archived, it.hidden) })
         }
     }
 

@@ -500,8 +500,29 @@
     <string name="history_card_remove">فہرست سے ہٹائیں</string>
     <string name="history_card_archive">آرکائیو کریں</string>
     <string name="history_card_unarchive">آرکائیو سے نکالیں</string>
+    <string name="history_card_hide">گیلری سے چھپائیں</string>
+    <string name="history_card_unhide">گیلری میں دکھائیں</string>
+    <string name="history_hide_dialog_title">گیلری سے چھپائیں؟</string>
+    <string name="history_hide_dialog_body">فائلیں آپ کے ڈاؤن لوڈز کے ساتھ ایک Hidden فولڈر میں چلی جاتی ہیں، جسے گیلری ایپس چھوڑ دیتی ہیں۔ Hazel انہیں اب بھی کھول اور شیئر کر سکتا ہے۔ چھپے فولڈر دکھانے والی کچھ گیلریاں پھر بھی انہیں دکھا سکتی ہیں۔</string>
+    <string name="history_hide_dialog_confirm">چھپائیں</string>
+    <string name="history_hidden_access_body">چھپی فائلیں دوبارہ کھولنے کے لیے Hidden فولڈر تک رسائی کی اجازت دیں</string>
+    <string name="history_hidden_access_allow">اجازت دیں</string>
+    <string name="history_hidden_access_none">اس فولڈر میں کوئی چھپی فائل نہیں ملی</string>
+    <string name="history_card_tags">ٹیگز</string>
+    <string name="history_tags_title">ٹیگز</string>
+    <string name="history_tags_new_hint">نیا ٹیگ یا گروپ</string>
+    <string name="history_tags_add">ٹیگ شامل کریں</string>
+    <string name="history_tags_done">ہو گیا</string>
+    <string name="history_tags_empty">ابھی کوئی ٹیگ نہیں۔ بنانے کے لیے نام لکھیں۔</string>
+    <string name="history_tag_manage">ٹیگ کے اختیارات</string>
+    <string name="history_tag_rename">نام بدلیں</string>
+    <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
+    <string name="history_tag_delete">ٹیگ ہٹائیں</string>
+    <string name="history_tag_delete_title">ٹیگ ہٹائیں؟</string>
     <string name="history_archived_title">آرکائیو</string>
     <string name="history_archived_empty">آرکائیو خالی ہے</string>
+    <string name="history_hidden_title">چھپی ہوئی</string>
+    <string name="history_hidden_empty">کچھ چھپا ہوا نہیں</string>
     <string name="history_card_delete">فائل حذف کریں</string>
     <string name="history_card_trim">ٹرم کریں</string>
     <string name="history_card_convert">آڈیو میں تبدیل کریں</string>
@@ -545,7 +566,28 @@
         <item quantity="one">%d آئٹم آرکائیو سے نکالا گیا</item>
         <item quantity="other">%d آئٹمز آرکائیو سے نکالے گئے</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d فائل گیلری سے چھپائی گئی</item>
+        <item quantity="other">%d فائلیں گیلری سے چھپائی گئیں</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d فائل گیلری میں واپس</item>
+        <item quantity="other">%d فائلیں گیلری میں واپس</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d فائل منتقل نہیں ہو سکی</item>
+        <item quantity="other">%d فائلیں منتقل نہیں ہو سکیں</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d چھپی فائل ملی</item>
+        <item quantity="other">%d چھپی فائلیں ملیں</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ سے ہٹ جائے گا۔ ڈاؤن لوڈ رہے گا۔</item>
+        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز سے ہٹ جائے گا۔ ڈاؤن لوڈز رہیں گے۔</item>
+    </plurals>
     <string name="history_tag_deleted">حذف شدہ</string>
+    <string name="history_tag_hidden">چھپی ہوئی</string>
     <string name="history_toast_file_gone">یہ فائل اب آپ کی ڈیوائس پر موجود نہیں ہے</string>
     <string name="history_tab_failed">ناکام</string>
     <string name="nav_activity">سرگرمی</string>

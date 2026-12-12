@@ -494,8 +494,29 @@
     <string name="history_card_remove">목록에서 제거</string>
     <string name="history_card_archive">보관</string>
     <string name="history_card_unarchive">보관 해제</string>
+    <string name="history_card_hide">갤러리에서 숨기기</string>
+    <string name="history_card_unhide">갤러리에 표시</string>
+    <string name="history_hide_dialog_title">갤러리에서 숨길까요?</string>
+    <string name="history_hide_dialog_body">파일이 다운로드 옆의 Hidden 폴더로 이동하며, 갤러리 앱은 이 폴더를 건너뜁니다. Hazel에서는 계속 열고 공유할 수 있습니다. 숨김 폴더를 표시하도록 설정된 일부 갤러리에서는 보일 수 있습니다.</string>
+    <string name="history_hide_dialog_confirm">숨기기</string>
+    <string name="history_hidden_access_body">숨긴 파일을 다시 열려면 Hidden 폴더에 대한 액세스를 허용하세요</string>
+    <string name="history_hidden_access_allow">허용</string>
+    <string name="history_hidden_access_none">그 폴더에서 숨긴 파일을 찾지 못했습니다</string>
+    <string name="history_card_tags">태그</string>
+    <string name="history_tags_title">태그</string>
+    <string name="history_tags_new_hint">새 태그 또는 그룹</string>
+    <string name="history_tags_add">태그 추가</string>
+    <string name="history_tags_done">완료</string>
+    <string name="history_tags_empty">아직 태그가 없습니다. 이름을 입력해 만드세요.</string>
+    <string name="history_tag_manage">태그 옵션</string>
+    <string name="history_tag_rename">이름 변경</string>
+    <string name="history_tag_rename_title">태그 이름 변경</string>
+    <string name="history_tag_delete">태그 삭제</string>
+    <string name="history_tag_delete_title">태그를 삭제할까요?</string>
     <string name="history_archived_title">보관됨</string>
     <string name="history_archived_empty">보관된 항목 없음</string>
+    <string name="history_hidden_title">숨김</string>
+    <string name="history_hidden_empty">숨긴 항목 없음</string>
     <string name="history_card_delete">파일 삭제</string>
     <string name="history_card_trim">자르기</string>
     <string name="history_card_convert">오디오로 변환</string>
@@ -531,7 +552,23 @@
     <plurals name="history_toast_unarchived">
         <item quantity="other">%d개 항목 보관 해제됨</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">파일 %d개를 갤러리에서 숨김</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">파일 %d개를 갤러리에 다시 표시</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">파일 %d개를 이동하지 못함</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="other">숨긴 파일 %d개를 찾음</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">다운로드 %1$d개에서 ‘%2$s’ 태그를 뺍니다. 다운로드는 그대로 남습니다.</item>
+    </plurals>
     <string name="history_tag_deleted">삭제됨</string>
+    <string name="history_tag_hidden">숨김</string>
     <string name="history_toast_file_gone">이 파일은 더 이상 기기에 없어요</string>
     <string name="history_tab_failed">실패</string>
     <string name="nav_activity">활동</string>
