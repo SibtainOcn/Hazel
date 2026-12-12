@@ -7,7 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
@@ -98,7 +98,7 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
             },
             {
                 StorageLocationItem(
-                    icon = Icons.Filled.VisibilityOff,
+                    icon = Icons.Filled.HideImage,
                     title = stringResource(R.string.history_hidden_title),
                     path = HiddenFiles.RELATIVE_PATH,
                     onClick = {

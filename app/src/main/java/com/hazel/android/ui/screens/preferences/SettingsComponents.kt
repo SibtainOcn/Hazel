@@ -493,7 +493,9 @@ internal fun ChoiceRow(
     role: Role,
     onClick: () -> Unit,
     shape: RoundedCornerShape = RoundedCornerShape(GroupOuter),
-    leading: (@Composable () -> Unit)? = null
+    container: Color? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -502,7 +504,7 @@ internal fun ChoiceRow(
             .clip(shape)
             .background(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
             .clickable(role = role, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -527,6 +529,10 @@ internal fun ChoiceRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        if (trailing != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            trailing()
         }
         if (chosen || role == Role.Checkbox) {
             Spacer(modifier = Modifier.width(12.dp))
