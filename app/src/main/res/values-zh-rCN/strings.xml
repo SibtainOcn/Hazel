@@ -503,6 +503,17 @@
     <string name="history_hidden_access_body">允许访问 Hidden 文件夹以重新打开隐藏的文件</string>
     <string name="history_hidden_access_allow">允许</string>
     <string name="history_hidden_access_none">该文件夹中未找到隐藏的文件</string>
+    <string name="history_card_tags">标签</string>
+    <string name="history_tags_title">标签</string>
+    <string name="history_tags_new_hint">新标签或分组</string>
+    <string name="history_tags_add">添加标签</string>
+    <string name="history_tags_done">完成</string>
+    <string name="history_tags_empty">还没有标签。输入名称即可创建。</string>
+    <string name="history_tag_manage">标签选项</string>
+    <string name="history_tag_rename">重命名</string>
+    <string name="history_tag_rename_title">重命名标签</string>
+    <string name="history_tag_delete">移除标签</string>
+    <string name="history_tag_delete_title">要移除标签吗？</string>
     <string name="history_archived_title">已归档</string>
     <string name="history_archived_empty">没有已归档的项目</string>
     <string name="history_hidden_title">已隐藏</string>
@@ -553,6 +564,9 @@
     </plurals>
     <plurals name="history_toast_access_back">
         <item quantity="other">找到 %d 个隐藏的文件</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">将从 %1$d 个下载中移除“%2$s”。下载内容会保留。</item>
     </plurals>
     <string name="history_tag_deleted">已删除</string>
     <string name="history_tag_hidden">已隐藏</string>

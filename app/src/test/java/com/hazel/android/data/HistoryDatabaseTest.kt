@@ -74,6 +74,21 @@ class HistoryDatabaseTest {
     }
 
     @Test
+    fun `tags are added, renamed into an existing tag, removed, and go with their entry`() {
+        db.record(listOf(entry(1), entry(2), entry(3)), limit = 10)
+        db.editTags(listOf(1L, 2L), add = listOf("Trip", "music"), remove = emptyList())
+        db.editTags(listOf(3L), add = listOf("TRIP"), remove = emptyList())
+        db.renameTag("music", "trip")
+        assertEquals(mapOf(1L to listOf("Trip"), 2L to listOf("Trip"), 3L to listOf("TRIP")), db.readAll().associate { it.id to it.tags })
+        db.editTags(listOf(2L), add = emptyList(), remove = listOf("trip"))
+        db.remove(listOf(1L))
+        db.addMissing(listOf(entry(3).copy(tags = listOf("Saved"))), limit = 10)
+        assertEquals(mapOf(2L to emptyList(), 3L to listOf("Saved", "TRIP")), db.readAll().associate { it.id to it.tags })
+        db.deleteTag("saved")
+        assertEquals(listOf("TRIP"), db.readAll().single { it.id == 3L }.tags)
+    }
+
+    @Test
     fun `a version 1 database gains the newer columns and keeps its rows`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val file = context.getDatabasePath("history_v1.db").apply { parentFile?.mkdirs(); delete() }

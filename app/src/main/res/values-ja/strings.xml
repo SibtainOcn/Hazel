@@ -503,6 +503,17 @@
     <string name="history_hidden_access_body">非表示のファイルを再び開くには Hidden フォルダへのアクセスを許可してください</string>
     <string name="history_hidden_access_allow">許可</string>
     <string name="history_hidden_access_none">そのフォルダに非表示のファイルはありません</string>
+    <string name="history_card_tags">タグ</string>
+    <string name="history_tags_title">タグ</string>
+    <string name="history_tags_new_hint">新しいタグまたはグループ</string>
+    <string name="history_tags_add">タグを追加</string>
+    <string name="history_tags_done">完了</string>
+    <string name="history_tags_empty">タグはまだありません。名前を入力して作成します。</string>
+    <string name="history_tag_manage">タグのオプション</string>
+    <string name="history_tag_rename">名前を変更</string>
+    <string name="history_tag_rename_title">タグの名前を変更</string>
+    <string name="history_tag_delete">タグを外す</string>
+    <string name="history_tag_delete_title">タグを外しますか？</string>
     <string name="history_archived_title">アーカイブ</string>
     <string name="history_archived_empty">アーカイブはありません</string>
     <string name="history_hidden_title">非表示</string>
@@ -553,6 +564,9 @@
     </plurals>
     <plurals name="history_toast_access_back">
         <item quantity="other">非表示のファイルが %d 件見つかりました</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">%1$d 件のダウンロードから「%2$s」を外します。ダウンロードは残ります。</item>
     </plurals>
     <string name="history_tag_deleted">削除済み</string>
     <string name="history_tag_hidden">非表示</string>

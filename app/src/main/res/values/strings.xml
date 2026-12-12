@@ -527,6 +527,17 @@
     <string name="history_hidden_access_body">Allow access to the Hidden folder to open hidden files again</string>
     <string name="history_hidden_access_allow">Allow</string>
     <string name="history_hidden_access_none">No hidden files found in that folder</string>
+    <string name="history_card_tags">Tags</string>
+    <string name="history_tags_title">Tags</string>
+    <string name="history_tags_new_hint">New tag or group</string>
+    <string name="history_tags_add">Add tag</string>
+    <string name="history_tags_done">Done</string>
+    <string name="history_tags_empty">No tags yet. Type a name to make one.</string>
+    <string name="history_tag_manage">Tag options</string>
+    <string name="history_tag_rename">Rename</string>
+    <string name="history_tag_rename_title">Rename tag</string>
+    <string name="history_tag_delete">Remove tag</string>
+    <string name="history_tag_delete_title">Remove tag?</string>
     <string name="history_archived_title">Archived</string>
     <string name="history_archived_empty">Nothing archived</string>
     <string name="history_hidden_title">Hidden</string>
@@ -589,6 +600,10 @@
     <plurals name="history_toast_access_back">
         <item quantity="one">%d hidden file found</item>
         <item quantity="other">%d hidden files found</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">“%2$s” comes off %1$d download. The download stays.</item>
+        <item quantity="other">“%2$s” comes off %1$d downloads. The downloads stay.</item>
     </plurals>
     <string name="history_tag_deleted">Deleted</string>
     <string name="history_tag_hidden">Hidden</string>

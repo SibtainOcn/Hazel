@@ -406,6 +406,19 @@ private fun Details(
                 }
             }
         }
+        if (entry.tags.isNotEmpty()) add {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(stringResource(R.string.history_tags_title))
+                Spacer(modifier = Modifier.width(12.dp))
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    entry.tags.forEach { Chip(it) }
+                }
+            }
+        }
     }
     val file = buildList<@Composable () -> Unit> {
         entry.fileName.ifBlank { null }?.let { name ->
