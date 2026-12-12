@@ -1,0 +1,92 @@
+name: Labels
+
+# Adds the labels that follow from a pull request's files, a merge into nightly-core and a
+# stable release. Every other label is set by hand. It never checks out pull request code,
+# so pull requests from forks are labelled safely.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions: {}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  files:
+    name: Labels from files
+    if: github.event_name == 'pull_request_target' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      ACTION: ${{ github.event.action }}
+    steps:
+      - name: Add labels
+        run: |
+          files=$(gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[].filename')
+          any() { grep -qE "$1" <<<"$files"; }
+          all() { [ -n "$files" ] && ! grep -qvE "$1" <<<"$files"; }
+          strings='^app/src/main/res/values-[^/]+/strings\.xml$'
+          labels=()
+          if any "$strings" && all "$strings|^CHANGELOG\.md$|^app/src/main/res/xml/locales_config\.xml$|^app/src/main/java/com/hazel/android/util/AppLocale\.kt$"; then
+            labels+=("translation")
+          fi
+          if all '\.md$|^docs/|^pages/|^fastlane/|^assets/'; then labels+=("documentation"); fi
+          if any '^\.github/(workflows|actions)/'; then labels+=("github_actions"); fi
+          if any '^gradle/libs\.versions\.toml$|^gradle/wrapper/|requirements\.txt$'; then labels+=("dependencies"); fi
+          # Only when opened, so a label removed after testing is not put back by the next push.
+          if [ "$ACTION" != synchronize ] && grep -vE "$strings|^app/src/test/" <<<"$files" | grep -qE '^app/|^gradle/libs\.versions\.toml$'; then
+            labels+=("Testing Required")
+          fi
+          for label in "${labels[@]}"; do
+            gh api "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=$label" > /dev/null
+          done
+
+  merged:
+    name: Awaiting release
+    if: >-
+      github.event_name == 'pull_request_target' && github.event.action == 'closed' &&
+      github.event.pull_request.merged && github.event.pull_request.base.ref == 'nightly-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - name: Label the pull request and the issues it fixes
+        run: |
+          issues=$(grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' <<<"$BODY" | grep -oE '[0-9]+$' | sort -u || true)
+          gh api "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=Awaiting Release" > /dev/null
+          for n in $issues; do
+            if [ "$(gh api "repos/$GH_REPO/issues/$n" --jq '.pull_request == null' 2>/dev/null)" = true ]; then
+              gh api "repos/$GH_REPO/issues/$n/labels" -f "labels[]=Awaiting Release" > /dev/null
+            fi
+          done
+
+  released:
+    name: Released
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Remove Awaiting Release
+        run: |
+          numbers=$(gh api -X GET search/issues -f q="repo:$GH_REPO label:\"Awaiting Release\"" -f per_page=100 --paginate --jq '.items[].number')
+          for n in $numbers; do
+            gh api -X DELETE "repos/$GH_REPO/issues/$n/labels/Awaiting%20Release" > /dev/null
+          done
