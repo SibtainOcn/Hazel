@@ -63,7 +63,11 @@ data class HistoryEntry(
     /** Saved by the gallery engine, as one of the files of the post at [url]. */
     val isGallery: Boolean = false,
     /** Hidden from All Downloads and listed under Archived; the file is not touched. */
-    val archived: Boolean = false
+    val archived: Boolean = false,
+    /** The file sits in Hazel's Hidden folder, out of gallery apps. */
+    val hidden: Boolean = false,
+    /** Where a hidden file was before, so Show in gallery puts it back. */
+    val hiddenFrom: String? = null
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -260,6 +264,14 @@ object DownloadHistoryRepository {
         if (ready(context).setArchived(ids, archived) > 0) changed()
     }
 
+    /** Where a hidden or shown file is now; [hiddenFrom] is null once it is back in view. */
+    data class HiddenMove(val fileUri: String, val savedPath: String, val fileName: String, val hiddenFrom: String?)
+
+    suspend fun setHidden(context: Context, moves: Map<Long, HiddenMove>) = withContext(Dispatchers.IO) {
+        if (moves.isEmpty()) return@withContext
+        if (ready(context).setHidden(moves) > 0) changed()
+    }
+
     /**
      * Whether the file behind an entry is still on the device.
      *
@@ -315,6 +327,8 @@ object DownloadHistoryRepository {
                     if (entry.isImage) put("isImage", true)
                     if (entry.isGallery) put("isGallery", true)
                     if (entry.archived) put("archived", true)
+                    if (entry.hidden) put("hidden", true)
+                    entry.hiddenFrom?.let { put("hiddenFrom", it) }
                 }
             )
         }
@@ -346,7 +360,9 @@ object DownloadHistoryRepository {
                         embedded = json.optString("embedded"),
                         isImage = json.optBoolean("isImage"),
                         isGallery = json.optBoolean("isGallery"),
-                        archived = json.optBoolean("archived")
+                        archived = json.optBoolean("archived"),
+                        hidden = json.optBoolean("hidden"),
+                        hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() }
                     )
                 }
             }.let(::uniqueIds)

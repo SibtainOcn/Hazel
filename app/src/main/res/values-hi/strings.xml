@@ -501,8 +501,18 @@
     <string name="history_card_remove">सूची से हटाएँ</string>
     <string name="history_card_archive">संग्रहित करें</string>
     <string name="history_card_unarchive">संग्रह से निकालें</string>
+    <string name="history_card_hide">गैलरी से छिपाएँ</string>
+    <string name="history_card_unhide">गैलरी में दिखाएँ</string>
+    <string name="history_hide_dialog_title">गैलरी से छिपाएँ?</string>
+    <string name="history_hide_dialog_body">फ़ाइलें आपके डाउनलोड के पास एक Hidden फ़ोल्डर में चली जाती हैं, जिसे गैलरी ऐप छोड़ देते हैं। Hazel उन्हें अब भी खोल और शेयर कर सकता है। छिपे फ़ोल्डर दिखाने वाली कुछ गैलरी उन्हें फिर भी दिखा सकती हैं।</string>
+    <string name="history_hide_dialog_confirm">छिपाएँ</string>
+    <string name="history_hidden_access_body">छिपी फ़ाइलें फिर से खोलने के लिए Hidden फ़ोल्डर की अनुमति दें</string>
+    <string name="history_hidden_access_allow">अनुमति दें</string>
+    <string name="history_hidden_access_none">उस फ़ोल्डर में कोई छिपी फ़ाइल नहीं मिली</string>
     <string name="history_archived_title">संग्रहित</string>
     <string name="history_archived_empty">कुछ भी संग्रहित नहीं</string>
+    <string name="history_hidden_title">छिपी हुई</string>
+    <string name="history_hidden_empty">कुछ भी छिपा नहीं</string>
     <string name="history_card_delete">फ़ाइल हटाएँ</string>
     <string name="history_card_trim">ट्रिम करें</string>
     <string name="history_card_convert">ऑडियो में बदलें</string>
@@ -546,7 +556,24 @@
         <item quantity="one">%d आइटम संग्रह से निकाला गया</item>
         <item quantity="other">%d आइटम संग्रह से निकाले गए</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d फ़ाइल गैलरी से छिपाई गई</item>
+        <item quantity="other">%d फ़ाइलें गैलरी से छिपाई गईं</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d फ़ाइल गैलरी में वापस</item>
+        <item quantity="other">%d फ़ाइलें गैलरी में वापस</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d फ़ाइल ले जाई नहीं जा सकी</item>
+        <item quantity="other">%d फ़ाइलें ले जाई नहीं जा सकीं</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d छिपी फ़ाइल मिली</item>
+        <item quantity="other">%d छिपी फ़ाइलें मिलीं</item>
+    </plurals>
     <string name="history_tag_deleted">हटाई गई</string>
+    <string name="history_tag_hidden">छिपी हुई</string>
     <string name="history_toast_file_gone">यह फ़ाइल अब आपके डिवाइस पर नहीं है</string>
     <string name="history_tab_failed">विफल</string>
     <string name="nav_activity">गतिविधि</string>

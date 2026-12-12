@@ -94,6 +94,7 @@ import com.hazel.android.ui.screens.cookies.CookiesScreen
 import com.hazel.android.ui.screens.download.DownloadScreen
 import com.hazel.android.ui.screens.download.openBatterySettings
 import com.hazel.android.ui.screens.history.HistoryScreen
+import com.hazel.android.ui.screens.history.HistoryView
 import com.hazel.android.ui.screens.preferences.AppearanceScreen
 import com.hazel.android.ui.screens.preferences.SponsorScreen
 import com.hazel.android.ui.screens.preferences.FetchSettingsScreen
@@ -138,8 +139,15 @@ private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
-    "history_archived"
+    "history_archived", "history_hidden"
 )
+
+/** The route each downloads view opens at. */
+private fun historyRoute(view: HistoryView): String = when (view) {
+    HistoryView.ALL -> Screen.History.route
+    HistoryView.HIDDEN -> "history_hidden"
+    HistoryView.ARCHIVED -> "history_archived"
+}
 
 /**
  * A destination that keeps the room for the bottom bar itself. The room moves with the
@@ -446,10 +454,20 @@ fun AppNavigation(
         val layoutDirection = LocalLayoutDirection.current
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-        val historyScreen: @Composable (Boolean) -> Unit = { archived ->
+        val historyScreen: @Composable (HistoryView) -> Unit = { view ->
             HistoryScreen(
-                archived = archived,
-                onOpenArchived = { navController.navigate("history_archived") { launchSingleTop = true } },
+                view = view,
+                onOpenView = { target ->
+                    when {
+                        target == HistoryView.ALL ->
+                            if (!navController.popBackStack(Screen.History.route, inclusive = false)) navController.navigate(Screen.History.route)
+                        view == HistoryView.ALL -> navController.navigate(historyRoute(target)) { launchSingleTop = true }
+                        else -> navController.navigate(historyRoute(target)) {
+                            popUpTo(historyRoute(view)) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
                 onBack = { navController.popBackStack() },
                 onOpenTempFiles = { navController.navigate("storage_cleanup") },
                 onTrim = { entry ->
@@ -539,8 +557,9 @@ fun AppNavigation(
                     }
                 }
             }
-            screen(Screen.History.route) { historyScreen(false) }
-            screen("history_archived") { historyScreen(true) }
+            screen(Screen.History.route) { historyScreen(HistoryView.ALL) }
+            screen(historyRoute(HistoryView.HIDDEN)) { historyScreen(HistoryView.HIDDEN) }
+            screen(historyRoute(HistoryView.ARCHIVED)) { historyScreen(HistoryView.ARCHIVED) }
             screen(Screen.Gallery.route) {
                 val header = rememberCollapsingHeader()
                 Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {

@@ -104,7 +104,7 @@ object MediaOpener {
      * Opens the folder holding the file: the folder inside a picked tree it was saved to, or
      * the app's own folder for its kind.
      */
-    fun showFile(context: Context, fileUri: String, isVideo: Boolean, isImage: Boolean = false) {
+    fun showFile(context: Context, fileUri: String, isVideo: Boolean, isImage: Boolean = false, hidden: Boolean = false) {
         val uri = runCatching { Uri.parse(fileUri) }.getOrNull()
         val folder = uri?.takeIf { MediaStoreHelper.isDocumentInTree(it.pathSegments) }?.let {
             runCatching {
@@ -115,6 +115,7 @@ object MediaOpener {
         }
         when {
             folder != null -> FolderUtil.openTree(context, folder)
+            hidden -> FolderUtil.open(context, java.io.File(android.os.Environment.getExternalStorageDirectory(), HiddenFiles.RELATIVE_PATH))
             isImage -> FolderUtil.open(context, java.io.File(StoragePaths.finalDownloads, "Gallery"))
             else -> openLocation(context, "", isVideo)
         }

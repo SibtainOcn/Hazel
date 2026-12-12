@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import com.hazel.android.util.HiddenFiles
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Image
@@ -161,17 +166,18 @@ fun HistoryScreen(
     onOpenTempFiles: () -> Unit = {},
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
-    archived: Boolean = false,
-    onOpenArchived: () -> Unit = {},
+    view: HistoryView = HistoryView.ALL,
+    onOpenView: (HistoryView) -> Unit = {},
     onBack: () -> Unit = {}
 ) {
+    val archived = view == HistoryView.ARCHIVED
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
     val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
-    val history = remember(all, archived) { all.filter { it.archived == archived } }
+    val history = remember(all, view) { all.filter(view::lists) }
     val listLayout by remember(context) { SettingsRepository.getHistoryListLayout(context) }
         .collectAsState(initial = false)
     val sortSetting by remember(context) { SettingsRepository.getHistorySort(context) }
@@ -196,6 +202,9 @@ fun HistoryScreen(
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var consentIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    var accessDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val hideHintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = false)
 
     val presence = rememberPresence(history)
 
@@ -301,6 +310,60 @@ fun HistoryScreen(
         exitSelection()
     }
 
+    val moveHidden: (Collection<HistoryEntry>, Boolean) -> Unit = { entries, hide ->
+        val targets = entries.filter {
+            it.hidden != hide && presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri)
+        }
+        exitSelection()
+        if (targets.isEmpty()) {
+            val count = entries.count { it.hidden != hide }.coerceAtLeast(1)
+            toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, count, count), ok = false)
+        } else scope.launch {
+            val moved = if (hide) HiddenFiles.hide(context, targets) else HiddenFiles.show(context, targets)
+            val oldUri = targets.associate { it.id to it.fileUri }
+            val sameFile = all.groupBy { it.fileUri }
+            val everyEntry = HashMap(moved)
+            moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
+            DownloadHistoryRepository.setHidden(context, everyEntry)
+            val failed = entries.count { it.hidden != hide } - moved.size
+            when {
+                failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed), ok = false)
+                else -> toast(
+                    resources.getQuantityString(
+                        if (hide) R.plurals.history_toast_hidden else R.plurals.history_toast_unhidden, moved.size, moved.size
+                    )
+                )
+            }
+        }
+    }
+    val hideOrShow: (Collection<HistoryEntry>) -> Unit = { entries ->
+        when {
+            entries.all { it.hidden } -> moveHidden(entries, false)
+            hideHintSeen -> moveHidden(entries, true)
+            else -> confirmHide = entries.toList()
+        }
+    }
+
+    val unreachableHidden = remember(history, presence.toMap()) {
+        if (!HiddenFiles.needsAccessAfterReinstall) emptyList()
+        else history.filter {
+            it.hidden && presence[it.id] == false && android.net.Uri.parse(it.fileUri).authority == android.provider.MediaStore.AUTHORITY
+        }
+    }
+    val accessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) scope.launch {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+            val found = runCatching { HiddenFiles.reattach(context, tree, unreachableHidden) }.getOrDefault(emptyMap())
+            DownloadHistoryRepository.setHidden(context, found)
+            if (found.isEmpty()) toast(resources.getString(R.string.history_hidden_access_none), ok = false)
+            else toast(resources.getQuantityString(R.plurals.history_toast_access_back, found.size, found.size))
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         if (selecting) {
             SelectionHeader(
@@ -324,18 +387,15 @@ fun HistoryScreen(
                 .padding(start = 20.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (archived) {
+            if (view != HistoryView.ALL) {
                 IconButton(onClick = onBack, shape = backButtonShape()) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cleanup_back))
                 }
                 Spacer(modifier = Modifier.width(4.dp))
             }
-            Text(
-                stringResource(if (archived) R.string.history_archived_title else R.string.history_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                ViewTitle(view, onPick = { if (it != view) onOpenView(it) })
+            }
             val activeTint = MaterialTheme.colorScheme.primary
             com.hazel.android.ui.components.SoftIconPill {
                 com.hazel.android.ui.components.SoftPillButton(onClick = { searchOpen = !searchOpen }) {
@@ -354,7 +414,7 @@ fun HistoryScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                if (!archived) com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
+                if (view == HistoryView.ALL) com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
                     Icon(
                         painterResource(R.drawable.ic_temp_files),
                         contentDescription = stringResource(R.string.cleanup_title),
@@ -394,15 +454,6 @@ fun HistoryScreen(
                                 selecting = true
                             }
                         )
-                        if (!archived) DropdownMenuItem(
-                            text = { Text(stringResource(R.string.history_archived_title)) },
-                            icon = Icons.Filled.Archive,
-                            tone = MenuTone.Accent,
-                            onClick = {
-                                menuOpen = false
-                                onOpenArchived()
-                            }
-                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.history_menu_remove_all)) },
                             icon = Icons.Filled.DeleteSweep,
@@ -417,10 +468,10 @@ fun HistoryScreen(
                             text = { Text(stringResource(R.string.history_menu_remove_deleted)) },
                             icon = Icons.Filled.RemoveCircleOutline,
                             tone = MenuTone.Neutral,
-                            enabled = history.any { presence[it.id] == false },
+                            enabled = history.any { presence[it.id] == false && it !in unreachableHidden },
                             onClick = {
                                 menuOpen = false
-                                val gone = history.filter { presence[it.id] == false }.mapTo(mutableSetOf()) { it.id }
+                                val gone = history.filter { presence[it.id] == false && it !in unreachableHidden }.mapTo(mutableSetOf()) { it.id }
                                 scope.launch { DownloadHistoryRepository.removeAll(context, gone) }
                             }
                         )
@@ -539,6 +590,12 @@ fun HistoryScreen(
         // ── The list ──
         // While the search field is open, a tap anywhere on the list closes it again, the
         // way a tap outside any field hands the screen back.
+        if (unreachableHidden.isNotEmpty() && !accessDismissed && !selecting) {
+            HiddenAccessBanner(
+                onAllow = { runCatching { accessLauncher.launch(HiddenFiles.pickerStart) } },
+                onDismiss = { accessDismissed = true }
+            )
+        }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (visible.isEmpty()) {
             Column(
@@ -557,7 +614,7 @@ fun HistoryScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     stringResource(
-                        if (history.isEmpty()) (if (archived) R.string.history_archived_empty else R.string.history_empty_initial)
+                        if (history.isEmpty()) view.emptyRes
                         else R.string.history_empty_filtered
                     ),
                     style = MaterialTheme.typography.titleSmall,
@@ -608,7 +665,7 @@ fun HistoryScreen(
                             onOpen = if (selecting) toggle else open,
                             onHold = if (selecting) toggle else { { held = entry to actions } },
                             onProperties = { properties = entry },
-                            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage) },
+                            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
                             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
                             onMoveToDownloads = fun() {
                                 scope.launch {
@@ -620,6 +677,8 @@ fun HistoryScreen(
                             onDeleteFile = { confirmDelete = listOf(entry) },
                             onArchive = { archive(listOf(entry)) },
                             inArchive = archived,
+                            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
+                            hidden = entry.hidden,
                             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
                             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
                         )
@@ -668,7 +727,10 @@ fun HistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     confirmRemoveAll = false
-                    scope.launch { DownloadHistoryRepository.clear(context, archived) }
+                    scope.launch {
+                        if (view == HistoryView.HIDDEN) DownloadHistoryRepository.removeAll(context, history.mapTo(HashSet()) { it.id })
+                        else DownloadHistoryRepository.clear(context, archived)
+                    }
                 }) { Text(stringResource(R.string.history_clear_dialog_confirm)) }
             },
             dismissButton = {
@@ -724,6 +786,7 @@ fun HistoryScreen(
                 actions.onMoveToDownloads?.let { add(ActionOption(R.string.history_card_move_downloads, Icons.Filled.SaveAlt, MenuTone.Accent, it)) }
                 actions.onTrim?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral, it)) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent, actions.onArchive))
+                actions.onHide?.let { add(ActionOption(hideLabel(actions.hidden), hideIcon(actions.hidden), MenuTone.Accent, it)) }
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral, actions.onRemove))
                 if (present) add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger, actions.onDeleteFile))
                 actions.onConvert?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral, it)) }
@@ -741,6 +804,10 @@ fun HistoryScreen(
                 one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties = it }) }
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
+                if (entries.any { presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri) }) {
+                    val allHidden = entries.all { it.hidden }
+                    add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
+                }
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
                     val ids = entries.mapTo(HashSet()) { it.id }
                     scope.launch {
@@ -755,6 +822,26 @@ fun HistoryScreen(
                 one?.takeIf { canConvert(it, onePresent) }?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral) { onConvert(it) }) }
             },
             onDismiss = { actionFor = null }
+        )
+    }
+
+    confirmHide?.let { entries ->
+        AlertDialog(
+            onDismissRequest = { confirmHide = null },
+            title = { Text(stringResource(R.string.history_hide_dialog_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.history_hide_dialog_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmHide = null
+                    scope.launch { SettingsRepository.setHideHintSeen(context) }
+                    moveHidden(entries, true)
+                }) { Text(stringResource(R.string.history_hide_dialog_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmHide = null }) {
+                    Text(stringResource(R.string.history_clear_dialog_cancel))
+                }
+            }
         )
     }
 
@@ -967,10 +1054,105 @@ private class EntryActions(
     val onArchive: () -> Unit,
     /** True on the Archived screen, where the action is Unarchive. */
     val inArchive: Boolean,
+    /** Hides or shows the file; null when it cannot be moved (kept inside Hazel, or gone). */
+    val onHide: (() -> Unit)? = null,
+    val hidden: Boolean = false,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null
 )
+
+/** Which downloads the screen lists: the main list, the files hidden from gallery apps, or the archive. */
+enum class HistoryView(
+    @param:androidx.annotation.StringRes val titleRes: Int,
+    @param:androidx.annotation.StringRes val emptyRes: Int,
+    val icon: ImageVector
+) {
+    ALL(R.string.history_title, R.string.history_empty_initial, Icons.Filled.Download),
+    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty, Icons.Filled.VisibilityOff),
+    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty, Icons.Filled.Archive);
+
+    /** Hidden files stay in the main list too, since they are hidden from gallery apps, not from Hazel. */
+    fun lists(entry: HistoryEntry): Boolean = when (this) {
+        ALL -> !entry.archived
+        HIDDEN -> !entry.archived && entry.hidden
+        ARCHIVED -> entry.archived
+    }
+}
+
+/** The screen's title, which opens the other views. */
+@Composable
+private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier = Modifier
+                .offset(x = (-4).dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.DropdownList) { open = true }
+                .padding(start = 4.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(view.titleRes),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp).rotate(if (open) 180f else 0f)
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            HistoryView.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.titleRes)) },
+                    icon = option.icon,
+                    tone = MenuTone.Accent,
+                    selected = option == view,
+                    onClick = {
+                        open = false
+                        onPick(option)
+                    }
+                )
+            }
+        }
+    }
+}
+
+private fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
+
+private fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+
+/** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
+@Composable
+private fun HiddenAccessBanner(onAllow: () -> Unit, onDismiss: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(tonalFill(0.3f))
+            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ToneBadge(Icons.Filled.VisibilityOff, MenuTone.Accent)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            stringResource(R.string.history_hidden_access_body),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onAllow) { Text(stringResource(R.string.history_hidden_access_allow), maxLines = 1) }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.history_select_close))
+        }
+    }
+}
 
 /** Audio or video whose file is still there. */
 private fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
@@ -1055,6 +1237,17 @@ private fun EntryMenu(
                 actions.onArchive()
             }
         )
+        actions.onHide?.let { hide ->
+            DropdownMenuItem(
+                text = { Text(stringResource(hideLabel(actions.hidden))) },
+                icon = hideIcon(actions.hidden),
+                tone = MenuTone.Accent,
+                onClick = {
+                    onDismiss()
+                    hide()
+                }
+            )
+        }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.history_card_remove)) },
             icon = Icons.Filled.RemoveCircleOutline,
@@ -1163,6 +1356,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CardKindMark(kindIcon(entry))
+                if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
                 if (!present) DeletedTag()
@@ -1236,6 +1430,7 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
                         CardTag(entry.author, background = chipColor, foreground = chipText)
                     }
                     CardTag(formatDateTime(entry.completedAt), background = chipColor, foreground = chipText)
+                    if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden), background = chipColor, foreground = chipText)
                     if (!present) DeletedTag()
                 }
             }

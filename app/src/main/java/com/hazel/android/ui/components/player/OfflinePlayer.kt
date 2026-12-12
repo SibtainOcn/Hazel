@@ -565,7 +565,7 @@ private fun FileActionGroup(
         },
         entry?.let {
             FileAction(rememberVectorPainter(Icons.Filled.FolderOpen), stringResource(R.string.properties_show_file)) {
-                MediaOpener.showFile(context, it.fileUri, it.isVideo, it.isImage)
+                MediaOpener.showFile(context, it.fileUri, it.isVideo, it.isImage, it.hidden)
             }
         },
         FileAction(rememberVectorPainter(Icons.Filled.Share), stringResource(R.string.properties_share)) {

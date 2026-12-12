@@ -501,8 +501,18 @@
     <string name="history_card_remove">Aus der Liste entfernen</string>
     <string name="history_card_archive">Archivieren</string>
     <string name="history_card_unarchive">Aus dem Archiv holen</string>
+    <string name="history_card_hide">Aus Galerie ausblenden</string>
+    <string name="history_card_unhide">In Galerie zeigen</string>
+    <string name="history_hide_dialog_title">Aus Galerie ausblenden?</string>
+    <string name="history_hide_dialog_body">Dateien kommen in einen Ordner „Hidden“ neben deinen Downloads, den Galerie-Apps überspringen. Hazel kann sie weiter öffnen und teilen. Einige Galerien, die versteckte Ordner zeigen, listen sie eventuell trotzdem.</string>
+    <string name="history_hide_dialog_confirm">Ausblenden</string>
+    <string name="history_hidden_access_body">Erlaube den Zugriff auf den Ordner „Hidden“, um ausgeblendete Dateien wieder zu öffnen</string>
+    <string name="history_hidden_access_allow">Erlauben</string>
+    <string name="history_hidden_access_none">In diesem Ordner keine ausgeblendeten Dateien gefunden</string>
     <string name="history_archived_title">Archiviert</string>
     <string name="history_archived_empty">Nichts archiviert</string>
+    <string name="history_hidden_title">Ausgeblendet</string>
+    <string name="history_hidden_empty">Nichts ausgeblendet</string>
     <string name="history_card_delete">Datei löschen</string>
     <string name="history_card_trim">Zuschneiden</string>
     <string name="history_card_convert">In Audio umwandeln</string>
@@ -546,7 +556,24 @@
         <item quantity="one">%d Eintrag aus dem Archiv geholt</item>
         <item quantity="other">%d Einträge aus dem Archiv geholt</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d Datei aus Galerie ausgeblendet</item>
+        <item quantity="other">%d Dateien aus Galerie ausgeblendet</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d Datei wieder in der Galerie</item>
+        <item quantity="other">%d Dateien wieder in der Galerie</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d Datei konnte nicht verschoben werden</item>
+        <item quantity="other">%d Dateien konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d ausgeblendete Datei gefunden</item>
+        <item quantity="other">%d ausgeblendete Dateien gefunden</item>
+    </plurals>
     <string name="history_tag_deleted">Gelöscht</string>
+    <string name="history_tag_hidden">Ausgeblendet</string>
     <string name="history_toast_file_gone">Diese Datei ist nicht mehr auf deinem Gerät</string>
     <string name="history_tab_failed">Fehlgeschlagen</string>
     <string name="nav_activity">Aktivität</string>
