@@ -61,7 +61,9 @@ data class HistoryEntry(
     /** A picture saved by the gallery engine; [isVideo] is false for it. */
     val isImage: Boolean = false,
     /** Saved by the gallery engine, as one of the files of the post at [url]. */
-    val isGallery: Boolean = false
+    val isGallery: Boolean = false,
+    /** Hidden from All Downloads and listed under Archived; the file is not touched. */
+    val archived: Boolean = false
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -246,10 +248,16 @@ object DownloadHistoryRepository {
             .flatMap { group -> group.drop(1) }
             .mapTo(mutableSetOf()) { it.id }
 
-    suspend fun clear(context: Context) = withContext(Dispatchers.IO) {
-        ready(context).clear()
+    /** Empties All Downloads, or the archive when [archived]; the other list stays. */
+    suspend fun clear(context: Context, archived: Boolean = false) = withContext(Dispatchers.IO) {
+        val removed = ready(context).clear(archived)
         changed()
-        HistoryThumbnails.clearAll(context)
+        HistoryThumbnails.delete(context, removed)
+    }
+
+    suspend fun setArchived(context: Context, ids: Set<Long>, archived: Boolean) = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext
+        if (ready(context).setArchived(ids, archived) > 0) changed()
     }
 
     /**
@@ -306,6 +314,7 @@ object DownloadHistoryRepository {
                     put("embedded", entry.embedded)
                     if (entry.isImage) put("isImage", true)
                     if (entry.isGallery) put("isGallery", true)
+                    if (entry.archived) put("archived", true)
                 }
             )
         }
@@ -336,7 +345,8 @@ object DownloadHistoryRepository {
                         bitrateKbps = json.optDouble("bitrate", 0.0),
                         embedded = json.optString("embedded"),
                         isImage = json.optBoolean("isImage"),
-                        isGallery = json.optBoolean("isGallery")
+                        isGallery = json.optBoolean("isGallery"),
+                        archived = json.optBoolean("archived")
                     )
                 }
             }.let(::uniqueIds)

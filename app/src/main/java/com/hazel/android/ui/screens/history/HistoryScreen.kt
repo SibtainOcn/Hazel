@@ -5,6 +5,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
@@ -156,14 +160,18 @@ fun HistoryScreen(
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onOpenTempFiles: () -> Unit = {},
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
-    onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {}
+    onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    archived: Boolean = false,
+    onOpenArchived: () -> Unit = {},
+    onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
-    val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val history = remember(all, archived) { all.filter { it.archived == archived } }
     val listLayout by remember(context) { SettingsRepository.getHistoryListLayout(context) }
         .collectAsState(initial = false)
     val sortSetting by remember(context) { SettingsRepository.getHistorySort(context) }
@@ -278,6 +286,21 @@ fun HistoryScreen(
         }
     }
 
+    val archiveLabel = if (archived) R.string.history_card_unarchive else R.string.history_card_archive
+    val archiveIcon = if (archived) Icons.Filled.Unarchive else Icons.Filled.Archive
+    val archive: (Collection<HistoryEntry>) -> Unit = { entries ->
+        val ids = entries.mapTo(HashSet()) { it.id }
+        scope.launch {
+            DownloadHistoryRepository.setArchived(context, ids, !archived)
+            toast(
+                resources.getQuantityString(
+                    if (archived) R.plurals.history_toast_unarchived else R.plurals.history_toast_archived, ids.size, ids.size
+                )
+            )
+        }
+        exitSelection()
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         if (selecting) {
             SelectionHeader(
@@ -288,6 +311,9 @@ fun HistoryScreen(
                     selected = if (HistorySelection.allChosen(selected, visible)) emptySet()
                     else HistorySelection.all(visible)
                 },
+                archiveIcon = archiveIcon,
+                archiveLabel = archiveLabel,
+                onArchive = { HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let(archive) },
                 onAct = {
                     HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let { actionFor = it }
                 }
@@ -298,8 +324,14 @@ fun HistoryScreen(
                 .padding(start = 20.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (archived) {
+                IconButton(onClick = onBack, shape = backButtonShape()) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cleanup_back))
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+            }
             Text(
-                stringResource(R.string.history_title),
+                stringResource(if (archived) R.string.history_archived_title else R.string.history_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -322,7 +354,7 @@ fun HistoryScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
+                if (!archived) com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
                     Icon(
                         painterResource(R.drawable.ic_temp_files),
                         contentDescription = stringResource(R.string.cleanup_title),
@@ -360,6 +392,15 @@ fun HistoryScreen(
                                 keyboard?.hide()
                                 selected = HistorySelection.all(visible)
                                 selecting = true
+                            }
+                        )
+                        if (!archived) DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_archived_title)) },
+                            icon = Icons.Filled.Archive,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                menuOpen = false
+                                onOpenArchived()
                             }
                         )
                         DropdownMenuItem(
@@ -516,7 +557,8 @@ fun HistoryScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     stringResource(
-                        if (history.isEmpty()) R.string.history_empty_initial else R.string.history_empty_filtered
+                        if (history.isEmpty()) (if (archived) R.string.history_archived_empty else R.string.history_empty_initial)
+                        else R.string.history_empty_filtered
                     ),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -576,6 +618,8 @@ fun HistoryScreen(
                             }.takeIf { present && com.hazel.android.util.KeptDownloads.isKept(context, android.net.Uri.parse(entry.fileUri)) },
                             onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
                             onDeleteFile = { confirmDelete = listOf(entry) },
+                            onArchive = { archive(listOf(entry)) },
+                            inArchive = archived,
                             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
                             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
                         )
@@ -624,7 +668,7 @@ fun HistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     confirmRemoveAll = false
-                    scope.launch { DownloadHistoryRepository.clear(context) }
+                    scope.launch { DownloadHistoryRepository.clear(context, archived) }
                 }) { Text(stringResource(R.string.history_clear_dialog_confirm)) }
             },
             dismissButton = {
@@ -679,6 +723,7 @@ fun HistoryScreen(
                 if (present) add(ActionOption(R.string.properties_share, Icons.Filled.Share, MenuTone.Neutral, actions.onShare))
                 actions.onMoveToDownloads?.let { add(ActionOption(R.string.history_card_move_downloads, Icons.Filled.SaveAlt, MenuTone.Accent, it)) }
                 actions.onTrim?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral, it)) }
+                add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent, actions.onArchive))
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral, actions.onRemove))
                 if (present) add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger, actions.onDeleteFile))
                 actions.onConvert?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral, it)) }
@@ -695,6 +740,7 @@ fun HistoryScreen(
             options = buildList {
                 one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties = it }) }
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
+                add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
                     val ids = entries.mapTo(HashSet()) { it.id }
                     scope.launch {
@@ -757,6 +803,9 @@ private fun SelectionHeader(
     allChosen: Boolean,
     onClose: () -> Unit,
     onToggleAll: () -> Unit,
+    archiveIcon: ImageVector,
+    @androidx.annotation.StringRes archiveLabel: Int,
+    onArchive: () -> Unit,
     onAct: () -> Unit
 ) {
     Row(
@@ -788,6 +837,9 @@ private fun SelectionHeader(
                 ),
                 tint = MaterialTheme.colorScheme.primary
             )
+        }
+        IconButton(onClick = onArchive, enabled = count > 0) {
+            Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_select_act))
@@ -912,6 +964,9 @@ private class EntryActions(
     val onMoveToDownloads: (() -> Unit)?,
     val onRemove: () -> Unit,
     val onDeleteFile: () -> Unit,
+    val onArchive: () -> Unit,
+    /** True on the Archived screen, where the action is Unarchive. */
+    val inArchive: Boolean,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null
@@ -991,6 +1046,15 @@ private fun EntryMenu(
                 }
             )
         }
+        DropdownMenuItem(
+            text = { Text(stringResource(if (actions.inArchive) R.string.history_card_unarchive else R.string.history_card_archive)) },
+            icon = if (actions.inArchive) Icons.Filled.Unarchive else Icons.Filled.Archive,
+            tone = MenuTone.Accent,
+            onClick = {
+                onDismiss()
+                actions.onArchive()
+            }
+        )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.history_card_remove)) },
             icon = Icons.Filled.RemoveCircleOutline,
