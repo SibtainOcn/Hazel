@@ -505,6 +505,10 @@
     <string name="history_card_options">Opções</string>
     <string name="history_card_properties">Propriedades</string>
     <string name="history_card_remove">Remover da lista</string>
+    <string name="history_card_archive">Arquivar</string>
+    <string name="history_card_unarchive">Desarquivar</string>
+    <string name="history_archived_title">Arquivados</string>
+    <string name="history_archived_empty">Nada arquivado</string>
     <string name="history_card_delete">Excluir o arquivo</string>
     <string name="history_card_trim">Cortar</string>
     <string name="history_card_convert">Converter em áudio</string>
@@ -545,6 +549,16 @@
         <item quantity="one">%d item removido da lista</item>
         <item quantity="many">%d itens removidos da lista</item>
         <item quantity="other">%d itens removidos da lista</item>
+    </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="one">%d item arquivado</item>
+        <item quantity="many">%d itens arquivados</item>
+        <item quantity="other">%d itens arquivados</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="one">%d item desarquivado</item>
+        <item quantity="many">%d itens desarquivados</item>
+        <item quantity="other">%d itens desarquivados</item>
     </plurals>
     <string name="history_tag_deleted">Excluído</string>
     <string name="history_toast_file_gone">Este arquivo não está mais no seu aparelho</string>

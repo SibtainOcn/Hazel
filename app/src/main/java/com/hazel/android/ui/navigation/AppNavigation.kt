@@ -137,7 +137,8 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
+    "history_archived"
 )
 
 /**
@@ -445,6 +446,57 @@ fun AppNavigation(
         val layoutDirection = LocalLayoutDirection.current
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+        val historyScreen: @Composable (Boolean) -> Unit = { archived ->
+            HistoryScreen(
+                archived = archived,
+                onOpenArchived = { navController.navigate("history_archived") { launchSingleTop = true } },
+                onBack = { navController.popBackStack() },
+                onOpenTempFiles = { navController.navigate("storage_cleanup") },
+                onTrim = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
+                    navController.navigate("trimmer")
+                },
+                onConvert = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
+                    navController.navigate("converter")
+                },
+                onOpenRunning = {
+                    queueTab = "running"
+                    openTab(Screen.DownloadActivity.route)
+                },
+                onDownloadAgain = { entry ->
+                    if (entry.isGallery) {
+                        // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_SEND)
+                                .setComponent(
+                                    com.hazel.android.util.AppIcon.current(context)
+                                        .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
+                                )
+                                .setType("text/plain")
+                                .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
+                        )
+                    } else {
+                        downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
+                    }
+                },
+                onFetchAgain = { entry ->
+                    // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
+                    if (entry.isGallery) {
+                        com.hazel.android.gallery.GalleryRequests.send(
+                            com.hazel.android.gallery.GalleryRequest.Links(listOf(entry.url))
+                        )
+                        openTab(Screen.Gallery.route)
+                    } else {
+                        // Read the way a shared link is, then shown on Home, where its sheet opens.
+                        downloadViewModel.onUrlChange(entry.url)
+                        downloadViewModel.fetchAll(listOf(entry.url))
+                        openTab(Screen.Download.route)
+                    }
+                }
+            )
+        }
+
         NavHost(
             navController = navController,
             startDestination = Screen.Download.route,
@@ -487,53 +539,8 @@ fun AppNavigation(
                     }
                 }
             }
-            screen(Screen.History.route) {
-                HistoryScreen(
-                    onOpenTempFiles = { navController.navigate("storage_cleanup") },
-                    onTrim = { entry ->
-                        com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
-                        navController.navigate("trimmer")
-                    },
-                    onConvert = { entry ->
-                        com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
-                        navController.navigate("converter")
-                    },
-                    onOpenRunning = {
-                        queueTab = "running"
-                        openTab(Screen.DownloadActivity.route)
-                    },
-                    onDownloadAgain = { entry ->
-                        if (entry.isGallery) {
-                            // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
-                            context.startActivity(
-                                android.content.Intent(android.content.Intent.ACTION_SEND)
-                                    .setComponent(
-                                        com.hazel.android.util.AppIcon.current(context)
-                                            .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
-                                    )
-                                    .setType("text/plain")
-                                    .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
-                            )
-                        } else {
-                            downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
-                        }
-                    },
-                    onFetchAgain = { entry ->
-                        // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
-                        if (entry.isGallery) {
-                            com.hazel.android.gallery.GalleryRequests.send(
-                                com.hazel.android.gallery.GalleryRequest.Links(listOf(entry.url))
-                            )
-                            openTab(Screen.Gallery.route)
-                        } else {
-                            // Read the way a shared link is, then shown on Home, where its sheet opens.
-                            downloadViewModel.onUrlChange(entry.url)
-                            downloadViewModel.fetchAll(listOf(entry.url))
-                            openTab(Screen.Download.route)
-                        }
-                    }
-                )
-            }
+            screen(Screen.History.route) { historyScreen(false) }
+            screen("history_archived") { historyScreen(true) }
             screen(Screen.Gallery.route) {
                 val header = rememberCollapsingHeader()
                 Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {

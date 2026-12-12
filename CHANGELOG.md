@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads item menu has Show file and Share.
 - All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
 - All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
+- Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 

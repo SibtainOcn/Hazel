@@ -34,13 +34,16 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
                 bitrate REAL NOT NULL,
                 embedded TEXT NOT NULL,
                 is_image INTEGER NOT NULL,
-                is_gallery INTEGER NOT NULL
+                is_gallery INTEGER NOT NULL,
+                archived INTEGER NOT NULL DEFAULT 0
             )"""
         )
         db.execSQL("CREATE INDEX ${TABLE}_completed ON $TABLE(completed_at)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE $TABLE ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+    }
 
     fun readAll(): List<HistoryEntry> =
         readableDatabase.query(TABLE, null, null, null, null, null, ORDER).use { cursor ->
@@ -55,7 +58,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             HashSet<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
 
-    /** Adds [entry] under a free id, then drops the oldest rows past [limit]; returns the saved entries and the dropped ids. */
+    /** Adds [entries] under free ids, then drops the oldest unarchived rows past [limit]; returns the saved entries and the dropped ids. */
     fun record(entries: List<HistoryEntry>, limit: Int): Pair<List<HistoryEntry>, List<Long>> = write { db ->
         var top = maxId(db)
         val saved = entries.map { entry ->
@@ -94,8 +97,21 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         }
     }
 
-    fun clear() {
-        write { db -> db.delete(TABLE, null, null) }
+    fun setArchived(ids: Collection<Long>, archived: Boolean): Int = write { db ->
+        val value = ContentValues().apply { put("archived", archived) }
+        ids.chunked(CHUNK).sumOf { chunk ->
+            db.update(TABLE, value, "id IN (${chunk.joinToString(",") { "?" }})", chunk.map { it.toString() }.toTypedArray())
+        }
+    }
+
+    /** Empties the list or the archive, leaving the other; returns the removed ids. */
+    fun clear(archived: Boolean): List<Long> = write { db ->
+        val flag = arrayOf(if (archived) "1" else "0")
+        val ids = db.rawQuery("SELECT id FROM $TABLE WHERE archived = ?", flag).use { cursor ->
+            ArrayList<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+        }
+        db.delete(TABLE, "archived = ?", flag)
+        ids
     }
 
     private inline fun <T> write(block: (SQLiteDatabase) -> T): T {
@@ -109,7 +125,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
     }
 
     private fun trim(db: SQLiteDatabase, limit: Int): List<Long> {
-        val dropped = db.rawQuery("SELECT id FROM $TABLE ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
+        val dropped = db.rawQuery("SELECT id FROM $TABLE WHERE archived = 0 ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
             ArrayList<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
         dropped.chunked(CHUNK).forEach { chunk ->
@@ -143,6 +159,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         put("embedded", entry.embedded)
         put("is_image", entry.isImage)
         put("is_gallery", entry.isGallery)
+        put("archived", entry.archived)
     }
 
     private class Columns(cursor: Cursor) {
@@ -164,6 +181,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val embedded = cursor.getColumnIndexOrThrow("embedded")
         val isImage = cursor.getColumnIndexOrThrow("is_image")
         val isGallery = cursor.getColumnIndexOrThrow("is_gallery")
+        val archived = cursor.getColumnIndexOrThrow("archived")
 
         fun entry(c: Cursor) = HistoryEntry(
             id = c.getLong(id),
@@ -183,13 +201,14 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             bitrateKbps = c.getDouble(bitrate),
             embedded = c.getString(embedded),
             isImage = c.getInt(isImage) != 0,
-            isGallery = c.getInt(isGallery) != 0
+            isGallery = c.getInt(isGallery) != 0,
+            archived = c.getInt(archived) != 0
         )
     }
 
     companion object {
         const val NAME = "history.db"
-        private const val VERSION = 1
+        private const val VERSION = 2
         private const val TABLE = "entries"
         private const val ORDER = "completed_at DESC, id DESC"
         private const val CHUNK = 500
