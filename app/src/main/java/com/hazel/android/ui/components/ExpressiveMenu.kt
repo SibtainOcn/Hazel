@@ -99,10 +99,10 @@ fun ToneBadge(
     tone: MenuTone,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    size: androidx.compose.ui.unit.Dp = 38.dp
+    size: androidx.compose.ui.unit.Dp = 38.dp,
+    shape: Shape = tone.shape()
 ) {
     val color = MaterialTheme.colorScheme.primary
-    val shape = tone.shape()
     val dark = LocalDarkTheme.current
     Box(
         modifier = modifier

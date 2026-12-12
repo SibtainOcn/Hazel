@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,7 +31,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,32 +57,22 @@ import com.hazel.android.ui.theme.glassBackdrop
 
 /** The tags of the shown downloads as chips; one picked narrows the list to its group. */
 @Composable
-internal fun TagRow(
+internal fun TagChips(
     tags: List<Pair<String, Int>>,
     picked: String?,
     onPick: (String) -> Unit,
     onRename: (String) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        LazyRow(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(tags, key = { it.first.lowercase() }) { (tag, count) ->
-                FlatChip(
-                    label = "$tag · $count",
-                    icon = Icons.Filled.Sell,
-                    selected = tag.equals(picked, ignoreCase = true),
-                    onClick = { onPick(tag) }
-                )
-            }
-        }
-        if (picked != null) {
+    tags.forEach { (tag, count) ->
+        val chosen = tag.equals(picked, ignoreCase = true)
+        FlatChip(
+            label = "$tag · $count",
+            icon = Icons.Filled.Sell,
+            selected = chosen,
+            onClick = { onPick(tag) }
+        )
+        if (chosen) {
             var open by remember { mutableStateOf(false) }
             Box {
                 FlatIconButton(
@@ -100,7 +87,7 @@ internal fun TagRow(
                         tone = MenuTone.Accent,
                         onClick = {
                             open = false
-                            onRename(picked)
+                            onRename(tag)
                         }
                     )
                     DropdownMenuItem(
@@ -109,7 +96,7 @@ internal fun TagRow(
                         tone = MenuTone.Danger,
                         onClick = {
                             open = false
-                            onDelete(picked)
+                            onDelete(tag)
                         }
                     )
                 }

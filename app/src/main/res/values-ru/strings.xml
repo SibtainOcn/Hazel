@@ -672,7 +672,9 @@
     <string name="history_sort_date">Дата добавления</string>
     <string name="history_sort_title">Название</string>
     <string name="history_sort_size">Размер файла</string>
-    <string name="history_sort_reverse">Обратный порядок</string>
+    <string name="history_sort_order">Порядок</string>
+    <string name="history_sort_descending">По убыванию</string>
+    <string name="history_sort_ascending">По возрастанию</string>
     <string name="history_layout_toggle">Сменить вид</string>
     <string name="history_filter_action">Фильтр</string>
     <string name="history_filter_status">Состояние</string>

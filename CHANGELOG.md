@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips, rename or remove a tag; tags show in Properties and travel in backups.
 - Group by tag in All Downloads: each tag shows as a carousel card, untagged downloads last; tap a card heading to open the whole group.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
+- All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
+- All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
+- Incognito button takes a ghost shape while on.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 

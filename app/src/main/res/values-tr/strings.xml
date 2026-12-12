@@ -629,7 +629,9 @@
     <string name="history_sort_date">Eklenme tarihi</string>
     <string name="history_sort_title">Başlık</string>
     <string name="history_sort_size">Dosya boyutu</string>
-    <string name="history_sort_reverse">Sırayı ters çevir</string>
+    <string name="history_sort_order">Sıra</string>
+    <string name="history_sort_descending">Azalan</string>
+    <string name="history_sort_ascending">Artan</string>
     <string name="history_layout_toggle">Düzeni değiştir</string>
     <string name="history_filter_action">Filtrele</string>
     <string name="history_filter_status">Durum</string>

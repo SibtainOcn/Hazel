@@ -630,7 +630,9 @@
     <string name="history_sort_date">जोड़ने की तारीख</string>
     <string name="history_sort_title">शीर्षक</string>
     <string name="history_sort_size">फ़ाइल आकार</string>
-    <string name="history_sort_reverse">क्रम उलटें</string>
+    <string name="history_sort_order">क्रम</string>
+    <string name="history_sort_descending">घटते क्रम में</string>
+    <string name="history_sort_ascending">बढ़ते क्रम में</string>
     <string name="history_layout_toggle">लेआउट बदलें</string>
     <string name="history_filter_action">फ़िल्टर</string>
     <string name="history_filter_status">स्थिति</string>

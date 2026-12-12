@@ -630,7 +630,9 @@
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>
     <string name="history_sort_size">Dateigröße</string>
-    <string name="history_sort_reverse">Reihenfolge umkehren</string>
+    <string name="history_sort_order">Reihenfolge</string>
+    <string name="history_sort_descending">Absteigend</string>
+    <string name="history_sort_ascending">Aufsteigend</string>
     <string name="history_layout_toggle">Layout ändern</string>
     <string name="history_filter_action">Filter</string>
     <string name="history_filter_status">Status</string>

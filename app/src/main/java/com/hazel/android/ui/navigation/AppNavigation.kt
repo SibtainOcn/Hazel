@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
@@ -368,13 +369,14 @@ fun AppNavigation(
                     },
                     interactionSource = incognitoPress,
                     shape = CircleShape,
-                    color = incognitoFill,
+                    color = Color.Transparent,
                     modifier = Modifier
                         .padding(end = 12.dp)
                         .pressScale(incognitoPress, pressed = 0.9f)
                         .size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
+                        IncognitoFill(incognito, incognitoFill, Modifier.matchParentSize())
                         Icon(
                             painter = painterResource(R.drawable.incognito),
                             contentDescription = if (incognito) {
@@ -831,5 +833,30 @@ private fun PlayerLayer(
             onDownload()
         },
         modifier = modifier
+    )
+}
+
+/** Incognito's fill: a circle while off, Material's ghost-ish shape while on. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun IncognitoFill(on: Boolean, color: Color, modifier: Modifier = Modifier) {
+    val morph = remember {
+        androidx.graphics.shapes.Morph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Ghostish)
+    }
+    val progress = androidx.compose.animation.core.animateFloatAsState(
+        if (on) 1f else 0f,
+        androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
+        ),
+        label = "incognitoShape"
+    )
+    Box(
+        modifier
+            .graphicsLayer {
+                shape = com.hazel.android.ui.components.player.MorphShape(morph, progress.value.coerceIn(0f, 1f))
+                clip = true
+            }
+            .background(color)
     )
 }

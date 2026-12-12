@@ -651,7 +651,9 @@
     <string name="history_sort_date">Data de adição</string>
     <string name="history_sort_title">Título</string>
     <string name="history_sort_size">Tamanho do arquivo</string>
-    <string name="history_sort_reverse">Inverter ordem</string>
+    <string name="history_sort_order">Ordem</string>
+    <string name="history_sort_descending">Decrescente</string>
+    <string name="history_sort_ascending">Crescente</string>
     <string name="history_layout_toggle">Mudar layout</string>
     <string name="history_filter_action">Filtrar</string>
     <string name="history_filter_status">Status</string>
