@@ -49,14 +49,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         db.execSQL("CREATE INDEX ${TAGS}_tag ON $TAGS(tag)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2) db.execSQL("ALTER TABLE $TABLE ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
-        if (oldVersion < 3) {
-            db.execSQL("ALTER TABLE $TABLE ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
-            db.execSQL("ALTER TABLE $TABLE ADD COLUMN hidden_from TEXT")
-        }
-        if (oldVersion < 4) createTags(db)
-    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     fun readAll(): List<HistoryEntry> {
         val db = readableDatabase
@@ -293,7 +286,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
 
     companion object {
         const val NAME = "history.db"
-        private const val VERSION = 4
+        private const val VERSION = 1
         private const val TABLE = "entries"
         private const val TAGS = "entry_tags"
         private const val ORDER = "completed_at DESC, id DESC"
