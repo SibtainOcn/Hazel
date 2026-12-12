@@ -55,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -492,7 +493,7 @@ internal fun ChoiceRow(
     chosen: Boolean,
     role: Role,
     onClick: () -> Unit,
-    shape: RoundedCornerShape = RoundedCornerShape(GroupOuter),
+    shape: Shape = RoundedCornerShape(GroupOuter),
     container: Color? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null

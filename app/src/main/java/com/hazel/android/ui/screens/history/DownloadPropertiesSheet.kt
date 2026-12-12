@@ -157,7 +157,7 @@ fun DownloadPropertiesSheet(
                     .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Header(entry, present, facts)
+                EntryHeader(entry, present, facts)
                 StatTiles(entry, facts)
                 FileActions(entry, present)
                 Details(entry, facts, caption, tags, onOpenText = { heading, text -> fullText = heading to text }, onCopy = copy)
@@ -184,9 +184,10 @@ fun DownloadPropertiesSheet(
 
 private class PropertiesFeedback(val message: String)
 
+/** The title, the picture with its length, and who posted it; the item sheet draws the same. */
 @Composable
-private fun Header(entry: HistoryEntry, present: Boolean, facts: MediaFacts) {
-    Column(modifier = Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+internal fun EntryHeader(entry: HistoryEntry, present: Boolean, facts: MediaFacts = MediaFacts(), modifier: Modifier = Modifier) {
+    Column(modifier = modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             entry.title,
             style = MaterialTheme.typography.titleLarge,

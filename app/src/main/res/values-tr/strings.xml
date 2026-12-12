@@ -497,6 +497,7 @@
     <string name="history_delete_dialog_cancel">İptal</string>
     <string name="history_card_options">Seçenekler</string>
     <string name="history_card_properties">Özellikler</string>
+    <string name="history_card_fetch">Getir</string>
     <string name="history_card_remove">Listeden kaldır</string>
     <string name="history_card_archive">Arşivle</string>
     <string name="history_card_unarchive">Arşivden çıkar</string>

@@ -498,6 +498,7 @@
     <string name="history_delete_dialog_cancel">रद्द करें</string>
     <string name="history_card_options">विकल्प</string>
     <string name="history_card_properties">विवरण</string>
+    <string name="history_card_fetch">लाएँ</string>
     <string name="history_card_remove">सूची से हटाएँ</string>
     <string name="history_card_archive">संग्रहित करें</string>
     <string name="history_card_unarchive">संग्रह से निकालें</string>

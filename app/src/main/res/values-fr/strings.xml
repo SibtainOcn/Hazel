@@ -504,6 +504,7 @@
     <string name="history_delete_dialog_cancel">Annuler</string>
     <string name="history_card_options">Options</string>
     <string name="history_card_properties">Propriétés</string>
+    <string name="history_card_fetch">Récupérer</string>
     <string name="history_card_remove">Retirer de la liste</string>
     <string name="history_card_archive">Archiver</string>
     <string name="history_card_unarchive">Désarchiver</string>

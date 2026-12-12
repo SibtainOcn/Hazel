@@ -492,6 +492,7 @@
     <string name="history_delete_dialog_cancel">Batal</string>
     <string name="history_card_options">Opsi</string>
     <string name="history_card_properties">Properti</string>
+    <string name="history_card_fetch">Ambil</string>
     <string name="history_card_remove">Hapus dari daftar</string>
     <string name="history_card_archive">Arsipkan</string>
     <string name="history_card_unarchive">Batalkan arsip</string>
