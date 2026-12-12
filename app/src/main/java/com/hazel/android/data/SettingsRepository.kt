@@ -695,7 +695,16 @@ object SettingsRepository {
     private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
 
     fun getHistoryGroupByTag(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
+        context.dataStore.data.map { prefs -> if (TAGS_PAUSED) false else prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
+
+    /** Switches off Group by tag and the three auto tag rules, for good; used while tags are paused. */
+    suspend fun switchTagSettingsOff(context: Context) {
+        context.dataStore.edit { prefs ->
+            for (key in listOf(AUTO_TAG_AUTHOR_KEY, AUTO_TAG_SITE_KEY, AUTO_TAG_TYPE_KEY, HISTORY_GROUP_BY_TAG_KEY)) {
+                if (prefs[key] == true) prefs[key] = false
+            }
+        }
+    }
 
     suspend fun setHistoryGroupByTag(context: Context, on: Boolean) {
         context.dataStore.edit { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] = on }

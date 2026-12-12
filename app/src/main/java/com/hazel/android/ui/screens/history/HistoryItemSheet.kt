@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.data.TAGS_PAUSED
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ToneBadge
@@ -65,7 +66,8 @@ private class SheetAction(
     val icon: ImageVector,
     val run: () -> Unit,
     val tag: String? = null,
-    val opens: Boolean = false
+    val opens: Boolean = false,
+    val enabled: Boolean = true
 )
 
 /**
@@ -129,7 +131,7 @@ internal fun HistoryItemSheetBody(
         add(SheetAction(R.string.properties_show_file, Icons.Filled.FolderOpen, actions.onShowFile, place, opens = true))
         add(SheetAction(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, actions.onRemove))
         if (present) add(SheetAction(R.string.history_card_delete, Icons.Filled.DeleteForever, actions.onDeleteFile))
-        add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags, entry.tags.size.takeIf { it > 0 }?.toString()))
+        add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags, entry.tags.size.takeIf { it > 0 }?.toString(), enabled = !TAGS_PAUSED))
         add(
             if (actions.inArchive) SheetAction(R.string.history_card_unarchive, Icons.Filled.Unarchive, actions.onArchive)
             else SheetAction(R.string.history_card_archive, Icons.Filled.Archive, actions.onArchive)
@@ -181,7 +183,8 @@ internal fun HistoryItemSheetBody(
                             PreferencesChevron()
                         }
                     },
-                    onClick = { close(option.run) }
+                    onClick = { close(option.run) },
+                    enabled = option.enabled
                 )
             }
         }

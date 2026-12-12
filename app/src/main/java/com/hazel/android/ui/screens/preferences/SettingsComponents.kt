@@ -53,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -496,18 +497,21 @@ internal fun ChoiceRow(
     shape: Shape = RoundedCornerShape(GroupOuter),
     container: Color? = null,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
+    /** False: greyed out and not tappable. */
+    enabled: Boolean = true
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
+            .then(if (enabled) Modifier else Modifier.alpha(0.38f))
             .clip(shape)
             .background(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
                 else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
-            .clickable(role = role, onClick = onClick)
+            .clickable(enabled = enabled, role = role, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

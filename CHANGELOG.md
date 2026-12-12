@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Downloads settings: the Hidden folder row and Tag new downloads are greyed out for now, and auto tags are paused; new downloads get none, even where a switch was on.
+- Tags are paused for now: saved tags are removed and the tag settings switch off on update; All Downloads shows no tag chips or Group by tag, and Tags in the download menus is greyed out.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.

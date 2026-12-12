@@ -121,6 +121,7 @@ import com.hazel.android.data.HistoryStatus
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
+import com.hazel.android.data.TAGS_PAUSED
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
@@ -831,7 +832,7 @@ fun HistoryScreen(
                     val allHidden = entries.all { it.hidden }
                     add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
                 }
-                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent) { editTagsFor = entries })
+                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent, enabled = !TAGS_PAUSED) { editTagsFor = entries })
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
                     val ids = entries.mapTo(HashSet()) { it.id }
                     scope.launch {
@@ -1048,6 +1049,7 @@ private class ActionOption(
     @param:androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val tone: MenuTone,
+    val enabled: Boolean = true,
     val action: () -> Unit
 )
 
@@ -1090,7 +1092,8 @@ private fun HistoryActionDialog(
                             onClick = {
                                 onDismiss()
                                 option.action()
-                            }
+                            },
+                            enabled = option.enabled
                         )
                     }
                 }

@@ -82,6 +82,15 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
         CrashLogger.install(this)
 
         applicationScope.launch { com.hazel.android.data.SettingsRepository.applyUpdateNoticesOff(this@HazelApp) }
+        if (com.hazel.android.data.TAGS_PAUSED) {
+            // Tags are paused: take every saved tag off and switch the tag settings off.
+            applicationScope.launch {
+                runCatching {
+                    com.hazel.android.data.DownloadHistoryRepository.clearAllTags(this@HazelApp)
+                    com.hazel.android.data.SettingsRepository.switchTagSettingsOff(this@HazelApp)
+                }
+            }
+        }
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.hazel.android.util.AppShortcuts.publish(this@HazelApp) }
         com.hazel.android.util.DefaultPlayers.watch(this, applicationScope)
         com.hazel.android.util.NotificationSwitches.watch(this, applicationScope)

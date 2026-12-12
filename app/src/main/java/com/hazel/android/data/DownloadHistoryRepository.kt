@@ -189,6 +189,8 @@ object DownloadHistoryRepository {
         version
             .map { v -> lastRead?.takeIf { it.first == v }?.second ?: ready(context).readAll().also { lastRead = v to it } }
             .distinctUntilChanged()
+            // Tags paused: the list shows none, even for ones a backup brought back.
+            .map { list -> if (TAGS_PAUSED) list.map { if (it.tags.isEmpty()) it else it.copy(tags = emptyList()) } else list }
             .flowOn(Dispatchers.IO)
 
     suspend fun record(context: Context, entry: HistoryEntry) = recordAll(context, listOf(entry))
@@ -287,6 +289,11 @@ object DownloadHistoryRepository {
         ready(context).renameTag(from, name)
         changed()
         true
+    }
+
+    /** Takes every tag off every download; the downloads stay. */
+    suspend fun clearAllTags(context: Context) = withContext(Dispatchers.IO) {
+        if (ready(context).deleteAllTags()) changed()
     }
 
     /** Takes a tag off every download, which ends its group; the downloads stay. */
