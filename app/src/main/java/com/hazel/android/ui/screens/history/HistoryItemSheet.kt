@@ -1,5 +1,14 @@
 package com.hazel.android.ui.screens.history
 
+import android.content.Context
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.hazel.android.util.KeptDownloads
+import com.hazel.android.util.SdCards
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +66,7 @@ import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
 import kotlinx.coroutines.launch
 
-private class SheetAction(@param:StringRes val label: Int, val icon: ImageVector, val run: () -> Unit)
+private class SheetAction(@param:StringRes val label: Int, val icon: ImageVector, val run: () -> Unit, val tag: String? = null)
 
 /**
  * Everything one download can do, opened by holding it or by its options button. The header
@@ -99,13 +108,16 @@ internal fun HistoryItemSheetBody(
     onSelect: () -> Unit,
     close: (() -> Unit) -> Unit
 ) {
+    val context = LocalContext.current
+    val placeRes = remember(entry.fileUri, entry.hidden) { placeOf(context, entry) }
+    val place = placeRes?.let { stringResource(it) }
     val options = buildList {
         add(SheetAction(R.string.history_menu_select, Icons.Filled.Checklist, onSelect))
-        add(SheetAction(R.string.properties_show_file, Icons.Filled.FolderOpen, actions.onShowFile))
+        add(SheetAction(R.string.properties_show_file, Icons.Filled.FolderOpen, actions.onShowFile, place))
         add(SheetAction(R.string.history_card_properties, Icons.Filled.Info, actions.onProperties))
         if (present) add(SheetAction(R.string.history_card_delete, Icons.Filled.DeleteForever, actions.onDeleteFile))
         add(SheetAction(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, actions.onRemove))
-        add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags))
+        add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags, entry.tags.size.takeIf { it > 0 }?.toString()))
         add(
             if (actions.inArchive) SheetAction(R.string.history_card_unarchive, Icons.Filled.Unarchive, actions.onArchive)
             else SheetAction(R.string.history_card_archive, Icons.Filled.Archive, actions.onArchive)
@@ -168,10 +180,40 @@ internal fun HistoryItemSheetBody(
                         chosen = false,
                         role = Role.Button,
                         shape = groupShape(index, options.size),
-                        leading = { ToneBadge(option.icon, MenuTone.Accent, shape = cookie) },
+                        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        leading = { ToneBadge(option.icon, MenuTone.Accent, size = 44.dp, shape = cookie) },
+                        trailing = option.tag?.let { tag -> { RowTag(tag) } },
                         onClick = { close(option.run) }
                     )
                 }
             }
         }
+}
+
+/** Where the file is, for the Show file row; null for a file kept inside Hazel. */
+@StringRes
+private fun placeOf(context: Context, entry: HistoryEntry): Int? = runCatching {
+    when {
+        entry.hidden -> R.string.history_tag_hidden
+        KeptDownloads.isKept(context, Uri.parse(entry.fileUri)) -> null
+        SdCards.cardOf(entry.fileUri, context) != null -> R.string.save_location_tag_card
+        else -> R.string.save_location_tag_internal
+    }
+}.getOrNull()
+
+/** A short fact at the end of a row, in the same pill the save location rows use. */
+@Composable
+private fun RowTag(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .widthIn(max = 96.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    )
 }
