@@ -42,12 +42,14 @@ class HistoryDatabaseTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val key = stringPreferencesKey(DownloadHistoryRepository.BACKUP_KEY)
         context.dataStore.edit {
-            it[key] = """[{"id":5,"url":"a","title":"old","completedAt":5,"hidden":true,"hiddenFrom":"Download/Hazel/Video/"},{"id":6,"url":"b","completedAt":6}]"""
+            it[key] = """[{"id":5,"url":"a","title":"old","completedAt":5,"hidden":true,"hiddenFrom":"Download/Hazel/Video/"},{"id":6,"url":"b","completedAt":6,"archived":true,"tags":["Music"]}]"""
         }
         val moved = DownloadHistoryRepository.getHistory(context).first()
         assertEquals(listOf(6L to false, 5L to true), moved.map { it.id to it.hidden })
         assertEquals("Download/Hazel/Video/", moved.last().hiddenFrom)
-        assertEquals(true, DownloadHistoryRepository.backupJson(context).contains("\"hiddenFrom\""))
+        assertEquals(true to listOf("Music"), moved.first().let { it.archived to it.tags })
+        val backup = DownloadHistoryRepository.backupJson(context)
+        assertEquals(listOf(true, true, true), listOf("\"hiddenFrom\"", "\"archived\":true", "\"Music\"").map { it in backup })
         assertNull(context.dataStore.data.first()[key])
     }
 
