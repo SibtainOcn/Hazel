@@ -668,6 +668,25 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] = list }
     }
 
+    private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
+
+    fun getHistoryGroupByTag(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
+
+    suspend fun setHistoryGroupByTag(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] = on }
+    }
+
+    private val HIDE_HINT_SEEN_KEY = booleanPreferencesKey("history_hide_hint_seen")
+
+    /** Whether the note on what Hide from gallery does was already shown once. */
+    fun getHideHintSeen(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HIDE_HINT_SEEN_KEY] ?: false }
+
+    suspend fun setHideHintSeen(context: Context) {
+        context.dataStore.edit { prefs -> prefs[HIDE_HINT_SEEN_KEY] = true }
+    }
+
     /**
      * How the downloads list is ordered, and whether that order is reversed. Each order has
      * a natural direction: newest, A to Z, largest first.

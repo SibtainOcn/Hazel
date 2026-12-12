@@ -507,8 +507,32 @@
     <string name="history_card_remove">Retirer de la liste</string>
     <string name="history_card_archive">Archiver</string>
     <string name="history_card_unarchive">Désarchiver</string>
+    <string name="history_card_hide">Masquer de la galerie</string>
+    <string name="history_card_unhide">Afficher dans la galerie</string>
+    <string name="history_hide_dialog_title">Masquer de la galerie ?</string>
+    <string name="history_hide_dialog_body">Les fichiers vont dans un dossier Hidden à côté de vos téléchargements, que les applis de galerie ignorent. Hazel peut toujours les ouvrir et les partager. Certaines galeries réglées pour afficher les dossiers cachés peuvent encore les montrer.</string>
+    <string name="history_hide_dialog_confirm">Masquer</string>
+    <string name="history_hidden_access_body">Autorisez l\'accès au dossier Hidden pour rouvrir les fichiers masqués</string>
+    <string name="history_hidden_access_allow">Autoriser</string>
+    <string name="history_hidden_access_none">Aucun fichier masqué trouvé dans ce dossier</string>
+    <string name="history_card_tags">Étiquettes</string>
+    <string name="history_tags_title">Étiquettes</string>
+    <string name="history_tags_new_hint">Nouvelle étiquette ou groupe</string>
+    <string name="history_tags_add">Ajouter l\'étiquette</string>
+    <string name="history_tags_done">OK</string>
+    <string name="history_tags_empty">Aucune étiquette. Saisissez un nom pour en créer une.</string>
+    <string name="history_tag_manage">Options de l\'étiquette</string>
+    <string name="history_tag_rename">Renommer</string>
+    <string name="history_tag_rename_title">Renommer l\'étiquette</string>
+    <string name="history_tag_delete">Retirer l\'étiquette</string>
+    <string name="history_tag_delete_title">Retirer l\'étiquette ?</string>
+    <string name="history_group_by_tag">Grouper par étiquette</string>
+    <string name="history_group_untagged">Sans étiquette</string>
+    <string name="history_group_open">Ouvrir le groupe</string>
     <string name="history_archived_title">Archivés</string>
     <string name="history_archived_empty">Rien d\'archivé</string>
+    <string name="history_hidden_title">Masqués</string>
+    <string name="history_hidden_empty">Rien de masqué</string>
     <string name="history_card_delete">Supprimer le fichier</string>
     <string name="history_card_trim">Découper</string>
     <string name="history_card_convert">Convertir en audio</string>
@@ -560,7 +584,38 @@
         <item quantity="many">%d éléments désarchivés</item>
         <item quantity="other">%d éléments désarchivés</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d fichier masqué de la galerie</item>
+        <item quantity="many">%d fichiers masqués de la galerie</item>
+        <item quantity="other">%d fichiers masqués de la galerie</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d fichier de retour dans la galerie</item>
+        <item quantity="many">%d fichiers de retour dans la galerie</item>
+        <item quantity="other">%d fichiers de retour dans la galerie</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">Impossible de déplacer %d fichier</item>
+        <item quantity="many">Impossible de déplacer %d fichiers</item>
+        <item quantity="other">Impossible de déplacer %d fichiers</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d fichier masqué retrouvé</item>
+        <item quantity="many">%d fichiers masqués retrouvés</item>
+        <item quantity="other">%d fichiers masqués retrouvés</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">« %2$s » sera retirée de %1$d téléchargement. Le téléchargement reste.</item>
+        <item quantity="many">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
+        <item quantity="other">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d téléchargement</item>
+        <item quantity="many">%d téléchargements</item>
+        <item quantity="other">%d téléchargements</item>
+    </plurals>
     <string name="history_tag_deleted">Supprimé</string>
+    <string name="history_tag_hidden">Masqué</string>
     <string name="history_toast_file_gone">Ce fichier n\'est plus sur votre appareil</string>
     <string name="history_tab_failed">Échecs</string>
     <string name="nav_activity">Activité</string>
