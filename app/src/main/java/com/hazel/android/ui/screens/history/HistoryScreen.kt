@@ -176,7 +176,11 @@ fun HistoryScreen(
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
-    val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val stored by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    // Tags paused: the list shows none, even for ones a restored backup brought back.
+    val all = remember(stored) {
+        if (TAGS_PAUSED) stored.map { if (it.tags.isEmpty()) it else it.copy(tags = emptyList()) } else stored
+    }
     val history = remember(all, view) { all.filter(view::lists) }
     val listLayout by remember(context) { SettingsRepository.getHistoryListLayout(context) }
         .collectAsState(initial = false)
