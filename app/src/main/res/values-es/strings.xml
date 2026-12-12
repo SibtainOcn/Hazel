@@ -547,7 +547,6 @@
     <string name="history_menu_select_all">Seleccionar todo</string>
     <string name="history_select_none">Deseleccionar todo</string>
     <string name="history_select_close">Cancelar selección</string>
-    <string name="history_select_act">Quitar o eliminar</string>
     <string name="history_delete_many_title">Eliminar archivos</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d seleccionado</item>

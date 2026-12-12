@@ -137,7 +137,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.Info
@@ -991,7 +990,7 @@ private fun SelectionHeader(
             Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
-            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_select_act))
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.history_menu_action))
         }
     }
 }

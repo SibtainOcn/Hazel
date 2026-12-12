@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
 - All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
 - Incognito button takes a ghost shape while on.
+- All Downloads selection bar: the actions button is now the three-dot button, since it holds more than delete.
 - Downloads settings show the Hidden folder; tapping it opens it in a file manager.
 - All Downloads asks once to reconnect picked folders, such as an SD card, whose files a reinstall left unopenable.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
