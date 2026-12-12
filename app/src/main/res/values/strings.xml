@@ -519,8 +519,32 @@
     <string name="history_card_remove">Remove from list</string>
     <string name="history_card_archive">Archive</string>
     <string name="history_card_unarchive">Unarchive</string>
+    <string name="history_card_hide">Hide from gallery</string>
+    <string name="history_card_unhide">Show in gallery</string>
+    <string name="history_hide_dialog_title">Hide from gallery?</string>
+    <string name="history_hide_dialog_body">Files move to a Hidden folder beside your downloads, which gallery apps skip. Hazel still opens and shares them. A few galleries set to show hidden folders may still list them.</string>
+    <string name="history_hide_dialog_confirm">Hide</string>
+    <string name="history_hidden_access_body">Allow access to the Hidden folder to open hidden files again</string>
+    <string name="history_hidden_access_allow">Allow</string>
+    <string name="history_hidden_access_none">No hidden files found in that folder</string>
+    <string name="history_card_tags">Tags</string>
+    <string name="history_tags_title">Tags</string>
+    <string name="history_tags_new_hint">New tag or group</string>
+    <string name="history_tags_add">Add tag</string>
+    <string name="history_tags_done">Done</string>
+    <string name="history_tags_empty">No tags yet. Type a name to make one.</string>
+    <string name="history_tag_manage">Tag options</string>
+    <string name="history_tag_rename">Rename</string>
+    <string name="history_tag_rename_title">Rename tag</string>
+    <string name="history_tag_delete">Remove tag</string>
+    <string name="history_tag_delete_title">Remove tag?</string>
+    <string name="history_group_by_tag">Group by tag</string>
+    <string name="history_group_untagged">No tag</string>
+    <string name="history_group_open">Open group</string>
     <string name="history_archived_title">Archived</string>
     <string name="history_archived_empty">Nothing archived</string>
+    <string name="history_hidden_title">Hidden</string>
+    <string name="history_hidden_empty">Nothing hidden</string>
     <string name="history_card_delete">Delete file</string>
     <string name="history_card_trim">Trim</string>
     <string name="history_card_convert">Convert to audio</string>
@@ -564,7 +588,32 @@
         <item quantity="one">%d item unarchived</item>
         <item quantity="other">%d items unarchived</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d file hidden from gallery</item>
+        <item quantity="other">%d files hidden from gallery</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d file back in gallery</item>
+        <item quantity="other">%d files back in gallery</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">Couldn\'t move %d file</item>
+        <item quantity="other">Couldn\'t move %d files</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d hidden file found</item>
+        <item quantity="other">%d hidden files found</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">“%2$s” comes off %1$d download. The download stays.</item>
+        <item quantity="other">“%2$s” comes off %1$d downloads. The downloads stay.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
     <string name="history_tag_deleted">Deleted</string>
+    <string name="history_tag_hidden">Hidden</string>
     <string name="history_toast_file_gone">This file is no longer on your device</string>
     <string name="history_tab_failed">Failed</string>
     <string name="nav_activity">Activity</string>
@@ -967,6 +1016,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads wait rather than run on mobile data</string>
+    <string name="auto_tag_title">Tag new downloads</string>
+    <string name="auto_tag_author">By author</string>
+    <string name="auto_tag_author_description">Tag each download with its channel or account</string>
+    <string name="auto_tag_site">By site</string>
+    <string name="auto_tag_site_description">Tag with the site it came from, such as youtube.com</string>
+    <string name="auto_tag_type">By type</string>
+    <string name="auto_tag_type_description">Tag as audio, video or image</string>
     <string name="storage_locations_speed_limit_description">How fast a download is allowed to go</string>
     <string name="storage_locations_no_limit">No limit</string>
     <string name="storage_locations_gallery">Gallery</string>

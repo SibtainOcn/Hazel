@@ -214,6 +214,38 @@ object MediaStoreHelper {
         }
     }
 
+    /**
+     * Writes what [open] reads into Downloads at [relativePath] under [name] or a free name, for a
+     * file Hazel can read but not move there itself; null when it could not be saved.
+     */
+    internal fun publishStream(context: Context, name: String, relativePath: String, open: () -> java.io.InputStream?): Uri? {
+        if (Build.VERSION.SDK_INT < 29) return null
+        val resolver = context.contentResolver
+        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeTypeOf(name))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = insertNamed(resolver, collection, values, name)
+            ?: freeNameIn(resolver, collection, relativePath, name)?.let { insertNamed(resolver, collection, values, it) }
+            ?: insertNamed(resolver, collection, values, stampedName(name))
+            ?: return null
+        return try {
+            val copied = open()?.use { input -> resolver.openOutputStream(uri)?.use { input.copyTo(it); true } } == true
+            if (!copied) throw java.io.IOException("Could not copy $name")
+            completed(resolver, uri, null)
+                ?: freeNameIn(resolver, collection, relativePath, name)?.let { completed(resolver, uri, it) }
+                ?: completed(resolver, uri, stampedName(name))
+                ?: throw java.io.IOException("MediaStore refused every name for $name")
+            uri
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not save $name to $relativePath: ${e.message}")
+            runCatching { resolver.delete(uri, null, null) }
+            null
+        }
+    }
+
     /** A new entry named [name]; null when MediaStore refuses it, as it does past "name (32)". */
     private fun insertNamed(
         resolver: android.content.ContentResolver,
@@ -406,7 +438,7 @@ object MediaStoreHelper {
         }.onFailure { Log.w(TAG, "Could not list the picked folder: ${it.message}") }.getOrDefault(emptySet())
 
     /** The file path of a document made in a picked tree, or null when its provider has none to give. */
-    private fun treeFilePath(document: Uri): File? = runCatching {
+    internal fun treeFilePath(document: Uri): File? = runCatching {
         if (document.authority !in PATH_AUTHORITIES) return@runCatching null
         documentIdPath(
             DocumentsContract.getDocumentId(document),

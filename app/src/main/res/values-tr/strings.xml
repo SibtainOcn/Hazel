@@ -500,8 +500,32 @@
     <string name="history_card_remove">Listeden kaldır</string>
     <string name="history_card_archive">Arşivle</string>
     <string name="history_card_unarchive">Arşivden çıkar</string>
+    <string name="history_card_hide">Galeriden gizle</string>
+    <string name="history_card_unhide">Galeride göster</string>
+    <string name="history_hide_dialog_title">Galeriden gizlensin mi?</string>
+    <string name="history_hide_dialog_body">Dosyalar, indirmelerinizin yanındaki ve galeri uygulamalarının atladığı Hidden klasörüne taşınır. Hazel onları açmaya ve paylaşmaya devam eder. Gizli klasörleri gösterecek şekilde ayarlanmış bazı galeriler yine de listeleyebilir.</string>
+    <string name="history_hide_dialog_confirm">Gizle</string>
+    <string name="history_hidden_access_body">Gizli dosyaları yeniden açmak için Hidden klasörüne erişim izni verin</string>
+    <string name="history_hidden_access_allow">İzin ver</string>
+    <string name="history_hidden_access_none">O klasörde gizli dosya bulunamadı</string>
+    <string name="history_card_tags">Etiketler</string>
+    <string name="history_tags_title">Etiketler</string>
+    <string name="history_tags_new_hint">Yeni etiket veya grup</string>
+    <string name="history_tags_add">Etiket ekle</string>
+    <string name="history_tags_done">Bitti</string>
+    <string name="history_tags_empty">Henüz etiket yok. Oluşturmak için bir ad yazın.</string>
+    <string name="history_tag_manage">Etiket seçenekleri</string>
+    <string name="history_tag_rename">Yeniden adlandır</string>
+    <string name="history_tag_rename_title">Etiketi yeniden adlandır</string>
+    <string name="history_tag_delete">Etiketi kaldır</string>
+    <string name="history_tag_delete_title">Etiket kaldırılsın mı?</string>
+    <string name="history_group_by_tag">Etikete göre grupla</string>
+    <string name="history_group_untagged">Etiketsiz</string>
+    <string name="history_group_open">Grubu aç</string>
     <string name="history_archived_title">Arşivlenenler</string>
     <string name="history_archived_empty">Arşivlenen bir şey yok</string>
+    <string name="history_hidden_title">Gizli</string>
+    <string name="history_hidden_empty">Gizlenen bir şey yok</string>
     <string name="history_card_delete">Dosyayı sil</string>
     <string name="history_card_trim">Kırp</string>
     <string name="history_card_convert">Sese dönüştür</string>
@@ -545,7 +569,32 @@
         <item quantity="one">%d öğe arşivden çıkarıldı</item>
         <item quantity="other">%d öğe arşivden çıkarıldı</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d dosya galeriden gizlendi</item>
+        <item quantity="other">%d dosya galeriden gizlendi</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d dosya galeriye geri döndü</item>
+        <item quantity="other">%d dosya galeriye geri döndü</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d dosya taşınamadı</item>
+        <item quantity="other">%d dosya taşınamadı</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d gizli dosya bulundu</item>
+        <item quantity="other">%d gizli dosya bulundu</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">“%2$s”, %1$d indirmeden kaldırılacak. İndirme kalır.</item>
+        <item quantity="other">“%2$s”, %1$d indirmeden kaldırılacak. İndirmeler kalır.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d indirme</item>
+        <item quantity="other">%d indirme</item>
+    </plurals>
     <string name="history_tag_deleted">Silindi</string>
+    <string name="history_tag_hidden">Gizli</string>
     <string name="history_toast_file_gone">Bu dosya artık cihazınızda yok</string>
     <string name="history_tab_failed">Başarısız</string>
     <string name="nav_activity">Etkinlik</string>
@@ -913,6 +962,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">İndirmeler</string>
     <string name="storage_locations_wifi_only_description">İndirmeler mobil veri yerine Wi-Fi bekler</string>
+    <string name="auto_tag_title">Yeni indirmeleri etiketle</string>
+    <string name="auto_tag_author">Yazara göre</string>
+    <string name="auto_tag_author_description">Her indirmeyi kanalı veya hesabıyla etiketle</string>
+    <string name="auto_tag_site">Siteye göre</string>
+    <string name="auto_tag_site_description">Geldiği siteyle etiketle, örneğin youtube.com</string>
+    <string name="auto_tag_type">Türe göre</string>
+    <string name="auto_tag_type_description">Ses, video veya görsel olarak etiketle</string>
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>

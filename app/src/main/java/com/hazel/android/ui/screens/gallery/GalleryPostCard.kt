@@ -221,7 +221,7 @@ private fun PostDownloadAllChip(onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** Where the carousel is: one dot per file up to [MAX_DOTS], the current one drawn long. */
 @Composable
-private fun PageDots(count: Int, current: Int) {
+internal fun PageDots(count: Int, current: Int) {
     if (count < 2) return
     val shown = minOf(count, MAX_DOTS)
     val active = if (count <= MAX_DOTS) current else (current * (shown - 1)) / (count - 1)

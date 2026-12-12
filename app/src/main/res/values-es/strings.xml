@@ -507,8 +507,32 @@
     <string name="history_card_remove">Quitar de la lista</string>
     <string name="history_card_archive">Archivar</string>
     <string name="history_card_unarchive">Desarchivar</string>
+    <string name="history_card_hide">Ocultar de la galería</string>
+    <string name="history_card_unhide">Mostrar en la galería</string>
+    <string name="history_hide_dialog_title">¿Ocultar de la galería?</string>
+    <string name="history_hide_dialog_body">Los archivos pasan a una carpeta Hidden junto a tus descargas, que las apps de galería omiten. Hazel los sigue abriendo y compartiendo. Algunas galerías configuradas para mostrar carpetas ocultas aún podrían mostrarlos.</string>
+    <string name="history_hide_dialog_confirm">Ocultar</string>
+    <string name="history_hidden_access_body">Permite el acceso a la carpeta Hidden para volver a abrir los archivos ocultos</string>
+    <string name="history_hidden_access_allow">Permitir</string>
+    <string name="history_hidden_access_none">No se encontraron archivos ocultos en esa carpeta</string>
+    <string name="history_card_tags">Etiquetas</string>
+    <string name="history_tags_title">Etiquetas</string>
+    <string name="history_tags_new_hint">Nueva etiqueta o grupo</string>
+    <string name="history_tags_add">Añadir etiqueta</string>
+    <string name="history_tags_done">Listo</string>
+    <string name="history_tags_empty">Aún no hay etiquetas. Escribe un nombre para crear una.</string>
+    <string name="history_tag_manage">Opciones de etiqueta</string>
+    <string name="history_tag_rename">Cambiar nombre</string>
+    <string name="history_tag_rename_title">Cambiar nombre de la etiqueta</string>
+    <string name="history_tag_delete">Quitar etiqueta</string>
+    <string name="history_tag_delete_title">¿Quitar etiqueta?</string>
+    <string name="history_group_by_tag">Agrupar por etiqueta</string>
+    <string name="history_group_untagged">Sin etiqueta</string>
+    <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Archivados</string>
     <string name="history_archived_empty">Nada archivado</string>
+    <string name="history_hidden_title">Ocultos</string>
+    <string name="history_hidden_empty">Nada oculto</string>
     <string name="history_card_delete">Eliminar el archivo</string>
     <string name="history_card_trim">Recortar</string>
     <string name="history_card_convert">Convertir a audio</string>
@@ -560,7 +584,38 @@
         <item quantity="many">%d elementos desarchivados</item>
         <item quantity="other">%d elementos desarchivados</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d archivo oculto de la galería</item>
+        <item quantity="many">%d archivos ocultos de la galería</item>
+        <item quantity="other">%d archivos ocultos de la galería</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d archivo de vuelta en la galería</item>
+        <item quantity="many">%d archivos de vuelta en la galería</item>
+        <item quantity="other">%d archivos de vuelta en la galería</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">No se pudo mover %d archivo</item>
+        <item quantity="many">No se pudieron mover %d archivos</item>
+        <item quantity="other">No se pudieron mover %d archivos</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="one">%d archivo oculto encontrado</item>
+        <item quantity="many">%d archivos ocultos encontrados</item>
+        <item quantity="other">%d archivos ocultos encontrados</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">Se quitará «%2$s» de %1$d descarga. La descarga se queda.</item>
+        <item quantity="many">Se quitará «%2$s» de %1$d descargas. Las descargas se quedan.</item>
+        <item quantity="other">Se quitará «%2$s» de %1$d descargas. Las descargas se quedan.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d descarga</item>
+        <item quantity="many">%d descargas</item>
+        <item quantity="other">%d descargas</item>
+    </plurals>
     <string name="history_tag_deleted">Eliminado</string>
+    <string name="history_tag_hidden">Oculto</string>
     <string name="history_toast_file_gone">Este archivo ya no está en tu dispositivo</string>
     <string name="history_tab_failed">Fallidos</string>
     <string name="nav_activity">Actividad</string>
@@ -909,6 +964,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Descargas</string>
     <string name="storage_locations_wifi_only_description">Las descargas esperan en vez de tirar de los datos móviles</string>
+    <string name="auto_tag_title">Etiquetar descargas nuevas</string>
+    <string name="auto_tag_author">Por autor</string>
+    <string name="auto_tag_author_description">Etiqueta cada descarga con su canal o cuenta</string>
+    <string name="auto_tag_site">Por sitio</string>
+    <string name="auto_tag_site_description">Etiqueta con el sitio de origen, como youtube.com</string>
+    <string name="auto_tag_type">Por tipo</string>
+    <string name="auto_tag_type_description">Etiqueta como audio, video o imagen</string>
     <string name="storage_locations_speed_limit_description">A qué velocidad se le permite ir a una descarga</string>
     <string name="storage_locations_no_limit">Sin límite</string>
     <string name="storage_locations_gallery">Galería</string>

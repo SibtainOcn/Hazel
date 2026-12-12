@@ -35,44 +35,63 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
                 embedded TEXT NOT NULL,
                 is_image INTEGER NOT NULL,
                 is_gallery INTEGER NOT NULL,
-                archived INTEGER NOT NULL DEFAULT 0
+                archived INTEGER NOT NULL DEFAULT 0,
+                hidden INTEGER NOT NULL DEFAULT 0,
+                hidden_from TEXT
             )"""
         )
         db.execSQL("CREATE INDEX ${TABLE}_completed ON $TABLE(completed_at)")
+        createTags(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2) db.execSQL("ALTER TABLE $TABLE ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+    private fun createTags(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE $TAGS (entry_id INTEGER NOT NULL, tag TEXT NOT NULL COLLATE NOCASE, PRIMARY KEY (entry_id, tag))")
+        db.execSQL("CREATE INDEX ${TAGS}_tag ON $TAGS(tag)")
     }
 
-    fun readAll(): List<HistoryEntry> =
-        readableDatabase.query(TABLE, null, null, null, null, null, ORDER).use { cursor ->
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    fun readAll(): List<HistoryEntry> {
+        val db = readableDatabase
+        val tags = HashMap<Long, MutableList<String>>()
+        db.rawQuery("SELECT entry_id, tag FROM $TAGS ORDER BY tag COLLATE NOCASE", null).use { c ->
+            while (c.moveToNext()) tags.getOrPut(c.getLong(0)) { ArrayList(2) }.add(c.getString(1))
+        }
+        return db.query(TABLE, null, null, null, null, null, ORDER).use { cursor ->
             val columns = Columns(cursor)
             ArrayList<HistoryEntry>(cursor.count).apply {
-                while (cursor.moveToNext()) add(columns.entry(cursor))
+                while (cursor.moveToNext()) {
+                    val entry = columns.entry(cursor)
+                    add(tags[entry.id]?.let { entry.copy(tags = it) } ?: entry)
+                }
             }
         }
+    }
 
     fun ids(): Set<Long> =
         readableDatabase.rawQuery("SELECT id FROM $TABLE", null).use { cursor ->
             HashSet<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
 
-    /** Adds [entries] under free ids, then drops the oldest unarchived rows past [limit]; returns the saved entries and the dropped ids. */
+    /** Adds [entries] under free ids, then drops the oldest rows neither archived nor hidden past [limit]; returns the saved entries and the dropped ids. */
     fun record(entries: List<HistoryEntry>, limit: Int): Pair<List<HistoryEntry>, List<Long>> = write { db ->
         var top = maxId(db)
         val saved = entries.map { entry ->
             val free = if (exists(db, entry.id)) entry.copy(id = maxOf(entry.id, top) + 1) else entry
             db.insertOrThrow(TABLE, null, values(free))
+            link(db, free.id, free.tags)
             top = maxOf(top, free.id)
             free
         }
         saved to trim(db, limit)
     }
 
-    /** Adds the entries whose id is not stored yet, keeping the stored ones; returns the dropped ids past [limit]. */
+    /** Adds the entries whose id is not stored yet, keeping the stored ones but adding their tags; returns the dropped ids past [limit]. */
     fun addMissing(entries: List<HistoryEntry>, limit: Int): List<Long> = write { db ->
-        entries.forEach { db.insertWithOnConflict(TABLE, null, values(it), SQLiteDatabase.CONFLICT_IGNORE) }
+        entries.forEach {
+            db.insertWithOnConflict(TABLE, null, values(it), SQLiteDatabase.CONFLICT_IGNORE)
+            link(db, it.id, it.tags)
+        }
         trim(db, limit)
     }
 
@@ -91,10 +110,65 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         }
     }
 
-    fun remove(ids: Collection<Long>): Int = write { db ->
-        ids.chunked(CHUNK).sumOf { chunk ->
-            db.delete(TABLE, "id IN (${chunk.joinToString(",") { "?" }})", chunk.map { it.toString() }.toTypedArray())
+    /** Points each entry at where hiding or showing moved its file. */
+    fun setHidden(moves: Map<Long, DownloadHistoryRepository.HiddenMove>): Int = write { db ->
+        moves.entries.sumOf { (id, to) ->
+            db.update(
+                TABLE,
+                ContentValues().apply {
+                    put("file_uri", to.fileUri)
+                    put("saved_path", to.savedPath)
+                    put("file_name", to.fileName)
+                    put("hidden", to.hiddenFrom != null)
+                    put("hidden_from", to.hiddenFrom)
+                },
+                "id = ?",
+                arrayOf(id.toString())
+            )
         }
+    }
+
+    fun remove(ids: Collection<Long>): Int = write { db -> drop(db, ids) }
+
+    /** Adds [add] to and takes [remove] off each of [ids]; returns whether anything changed. */
+    fun editTags(ids: Collection<Long>, add: Collection<String>, remove: Collection<String>): Boolean = write { db ->
+        var changed = false
+        for (id in ids) {
+            for (tag in remove) changed = db.delete(TAGS, "entry_id = ? AND tag = ?", arrayOf(id.toString(), tag)) > 0 || changed
+            changed = link(db, id, add) || changed
+        }
+        changed
+    }
+
+    /** Renames [from] to [to] on every entry, merging into [to] where an entry has both. */
+    fun renameTag(from: String, to: String): Boolean = write { db ->
+        db.execSQL("INSERT OR IGNORE INTO $TAGS (entry_id, tag) SELECT entry_id, ? FROM $TAGS WHERE tag = ?", arrayOf(to, from))
+        if (!from.equals(to, ignoreCase = true)) db.delete(TAGS, "tag = ?", arrayOf(from))
+        else db.update(TAGS, ContentValues().apply { put("tag", to) }, "tag = ?", arrayOf(from))
+        true
+    }
+
+    /** Takes [tag] off every entry; the entries stay. */
+    fun deleteTag(tag: String): Boolean = write { db -> db.delete(TAGS, "tag = ?", arrayOf(tag)) > 0 }
+
+    private fun link(db: SQLiteDatabase, id: Long, tags: Collection<String>): Boolean {
+        var added = false
+        for (tag in tags) {
+            val values = ContentValues().apply {
+                put("entry_id", id)
+                put("tag", tag)
+            }
+            added = db.insertWithOnConflict(TAGS, null, values, SQLiteDatabase.CONFLICT_IGNORE) != -1L || added
+        }
+        return added
+    }
+
+    /** Deletes the rows of [ids] and their tags. */
+    private fun drop(db: SQLiteDatabase, ids: Collection<Long>): Int = ids.chunked(CHUNK).sumOf { chunk ->
+        val marks = chunk.joinToString(",") { "?" }
+        val args = chunk.map { it.toString() }.toTypedArray()
+        db.delete(TAGS, "entry_id IN ($marks)", args)
+        db.delete(TABLE, "id IN ($marks)", args)
     }
 
     fun setArchived(ids: Collection<Long>, archived: Boolean): Int = write { db ->
@@ -110,7 +184,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val ids = db.rawQuery("SELECT id FROM $TABLE WHERE archived = ?", flag).use { cursor ->
             ArrayList<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
-        db.delete(TABLE, "archived = ?", flag)
+        drop(db, ids)
         ids
     }
 
@@ -125,12 +199,10 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
     }
 
     private fun trim(db: SQLiteDatabase, limit: Int): List<Long> {
-        val dropped = db.rawQuery("SELECT id FROM $TABLE WHERE archived = 0 ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
+        val dropped = db.rawQuery("SELECT id FROM $TABLE WHERE archived = 0 AND hidden = 0 ORDER BY $ORDER LIMIT -1 OFFSET $limit", null).use { cursor ->
             ArrayList<Long>(cursor.count).apply { while (cursor.moveToNext()) add(cursor.getLong(0)) }
         }
-        dropped.chunked(CHUNK).forEach { chunk ->
-            db.delete(TABLE, "id IN (${chunk.joinToString(",") { "?" }})", chunk.map { it.toString() }.toTypedArray())
-        }
+        drop(db, dropped)
         return dropped
     }
 
@@ -160,6 +232,8 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         put("is_image", entry.isImage)
         put("is_gallery", entry.isGallery)
         put("archived", entry.archived)
+        put("hidden", entry.hidden)
+        put("hidden_from", entry.hiddenFrom)
     }
 
     private class Columns(cursor: Cursor) {
@@ -182,6 +256,8 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val isImage = cursor.getColumnIndexOrThrow("is_image")
         val isGallery = cursor.getColumnIndexOrThrow("is_gallery")
         val archived = cursor.getColumnIndexOrThrow("archived")
+        val hidden = cursor.getColumnIndexOrThrow("hidden")
+        val hiddenFrom = cursor.getColumnIndexOrThrow("hidden_from")
 
         fun entry(c: Cursor) = HistoryEntry(
             id = c.getLong(id),
@@ -202,14 +278,17 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             embedded = c.getString(embedded),
             isImage = c.getInt(isImage) != 0,
             isGallery = c.getInt(isGallery) != 0,
-            archived = c.getInt(archived) != 0
+            archived = c.getInt(archived) != 0,
+            hidden = c.getInt(hidden) != 0,
+            hiddenFrom = if (c.isNull(hiddenFrom)) null else c.getString(hiddenFrom)
         )
     }
 
     companion object {
         const val NAME = "history.db"
-        private const val VERSION = 2
+        private const val VERSION = 1
         private const val TABLE = "entries"
+        private const val TAGS = "entry_tags"
         private const val ORDER = "completed_at DESC, id DESC"
         private const val CHUNK = 500
     }

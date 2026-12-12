@@ -495,8 +495,32 @@
     <string name="history_card_remove">リストから削除</string>
     <string name="history_card_archive">アーカイブ</string>
     <string name="history_card_unarchive">アーカイブ解除</string>
+    <string name="history_card_hide">ギャラリーから隠す</string>
+    <string name="history_card_unhide">ギャラリーに表示</string>
+    <string name="history_hide_dialog_title">ギャラリーから隠しますか？</string>
+    <string name="history_hide_dialog_body">ファイルはダウンロードの横にある Hidden フォルダに移動され、ギャラリーアプリには表示されません。Hazel では引き続き開いたり共有したりできます。隠しフォルダを表示する設定のギャラリーでは表示されることがあります。</string>
+    <string name="history_hide_dialog_confirm">隠す</string>
+    <string name="history_hidden_access_body">非表示のファイルを再び開くには Hidden フォルダへのアクセスを許可してください</string>
+    <string name="history_hidden_access_allow">許可</string>
+    <string name="history_hidden_access_none">そのフォルダに非表示のファイルはありません</string>
+    <string name="history_card_tags">タグ</string>
+    <string name="history_tags_title">タグ</string>
+    <string name="history_tags_new_hint">新しいタグまたはグループ</string>
+    <string name="history_tags_add">タグを追加</string>
+    <string name="history_tags_done">完了</string>
+    <string name="history_tags_empty">タグはまだありません。名前を入力して作成します。</string>
+    <string name="history_tag_manage">タグのオプション</string>
+    <string name="history_tag_rename">名前を変更</string>
+    <string name="history_tag_rename_title">タグの名前を変更</string>
+    <string name="history_tag_delete">タグを外す</string>
+    <string name="history_tag_delete_title">タグを外しますか？</string>
+    <string name="history_group_by_tag">タグでグループ化</string>
+    <string name="history_group_untagged">タグなし</string>
+    <string name="history_group_open">グループを開く</string>
     <string name="history_archived_title">アーカイブ</string>
     <string name="history_archived_empty">アーカイブはありません</string>
+    <string name="history_hidden_title">非表示</string>
+    <string name="history_hidden_empty">非表示のものはありません</string>
     <string name="history_card_delete">ファイルを削除</string>
     <string name="history_card_trim">トリミング</string>
     <string name="history_card_convert">音声に変換</string>
@@ -532,7 +556,26 @@
     <plurals name="history_toast_unarchived">
         <item quantity="other">%d 件のアーカイブを解除しました</item>
     </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">%d 件のファイルをギャラリーから隠しました</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">%d 件のファイルをギャラリーに戻しました</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">%d 件のファイルを移動できませんでした</item>
+    </plurals>
+    <plurals name="history_toast_access_back">
+        <item quantity="other">非表示のファイルが %d 件見つかりました</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">%1$d 件のダウンロードから「%2$s」を外します。ダウンロードは残ります。</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="other">%d 件のダウンロード</item>
+    </plurals>
     <string name="history_tag_deleted">削除済み</string>
+    <string name="history_tag_hidden">非表示</string>
     <string name="history_toast_file_gone">このファイルは端末上に見つかりません</string>
     <string name="history_tab_failed">失敗</string>
     <string name="nav_activity">アクティビティ</string>
@@ -871,6 +914,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
+    <string name="auto_tag_title">新しいダウンロードにタグ付け</string>
+    <string name="auto_tag_author">作成者別</string>
+    <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>
+    <string name="auto_tag_site">サイト別</string>
+    <string name="auto_tag_site_description">youtube.com など取得元のサイトでタグ付け</string>
+    <string name="auto_tag_type">種類別</string>
+    <string name="auto_tag_type_description">音声・動画・画像でタグ付け</string>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
     <string name="storage_locations_gallery">ギャラリー</string>
