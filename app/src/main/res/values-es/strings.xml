@@ -651,7 +651,9 @@
     <string name="history_sort_date">Fecha de adición</string>
     <string name="history_sort_title">Título</string>
     <string name="history_sort_size">Tamaño</string>
-    <string name="history_sort_reverse">Invertir orden</string>
+    <string name="history_sort_order">Orden</string>
+    <string name="history_sort_descending">Descendente</string>
+    <string name="history_sort_ascending">Ascendente</string>
     <string name="history_layout_toggle">Cambiar diseño</string>
     <string name="history_filter_action">Filtrar</string>
     <string name="history_filter_status">Estado</string>

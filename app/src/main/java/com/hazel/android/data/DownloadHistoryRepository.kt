@@ -110,10 +110,11 @@ data class DeleteOutcome(
 }
 
 /** How the history list is ordered. */
-enum class HistorySort(@param:androidx.annotation.StringRes val labelRes: Int) {
-    NEWEST(com.hazel.android.R.string.history_sort_date),
-    TITLE(com.hazel.android.R.string.history_sort_title),
-    SIZE(com.hazel.android.R.string.history_sort_size)
+/** [descendingFirst]: the way round the order starts, before it is reversed. */
+enum class HistorySort(@param:androidx.annotation.StringRes val labelRes: Int, val descendingFirst: Boolean) {
+    NEWEST(com.hazel.android.R.string.history_sort_date, true),
+    TITLE(com.hazel.android.R.string.history_sort_title, false),
+    SIZE(com.hazel.android.R.string.history_sort_size, true)
 }
 
 /** Which of the downloads list's files it shows, by whether they are still on the device. */

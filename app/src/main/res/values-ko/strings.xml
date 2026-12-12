@@ -608,7 +608,9 @@
     <string name="history_sort_date">추가된 날짜</string>
     <string name="history_sort_title">제목</string>
     <string name="history_sort_size">파일 크기</string>
-    <string name="history_sort_reverse">역순 정렬</string>
+    <string name="history_sort_order">순서</string>
+    <string name="history_sort_descending">내림차순</string>
+    <string name="history_sort_ascending">오름차순</string>
     <string name="history_layout_toggle">레이아웃 변경</string>
     <string name="history_filter_action">필터</string>
     <string name="history_filter_status">상태</string>

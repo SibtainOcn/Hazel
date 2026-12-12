@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.automirrored.filled.Sort
 import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
@@ -54,7 +55,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Sell
@@ -139,10 +139,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Deselect
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -199,7 +196,7 @@ fun HistoryScreen(
     var confirmRemoveAll by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var actionFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
-    var held by remember { mutableStateOf<Pair<HistoryEntry, EntryActions>?>(null) }
+    var held by remember { mutableStateOf<HistoryEntry?>(null) }
     var properties by remember { mutableStateOf<HistoryEntry?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -391,10 +388,11 @@ fun HistoryScreen(
             }
         }
         val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
-        lateinit var actions: EntryActions
-        actions = EntryActions(
+        return EntryActions(
             onOpen = if (selecting) toggle else open,
-            onHold = if (selecting) toggle else { { held = entry to actions } },
+            onHold = if (selecting) toggle else { { held = entry } },
+            onMenu = { held = entry },
+            onPlay = open,
             onProperties = { properties = entry },
             onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
@@ -414,7 +412,6 @@ fun HistoryScreen(
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
         )
-        return actions
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -467,11 +464,20 @@ fun HistoryScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                if (view == HistoryView.ALL) com.hazel.android.ui.components.SoftPillButton(onClick = onOpenTempFiles) {
-                    Icon(
-                        painterResource(R.drawable.ic_temp_files),
-                        contentDescription = stringResource(R.string.cleanup_title),
-                        modifier = Modifier.size(22.dp)
+                Box {
+                    com.hazel.android.ui.components.SoftPillButton(onClick = { sortMenuOpen = true }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Sort,
+                            contentDescription = stringResource(R.string.format_sort_title),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    HistorySortMenu(
+                        expanded = sortMenuOpen,
+                        sort = sort,
+                        reversed = reversed,
+                        onDismiss = { sortMenuOpen = false },
+                        onSort = { option, flip -> scope.launch { SettingsRepository.setHistorySort(context, option, flip) } }
                     )
                 }
                 Box {
@@ -483,6 +489,15 @@ fun HistoryScreen(
                         )
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        if (view == HistoryView.ALL) DropdownMenuItem(
+                            text = { Text(stringResource(R.string.cleanup_title)) },
+                            icon = ImageVector.vectorResource(R.drawable.ic_temp_files),
+                            tone = MenuTone.Neutral,
+                            onClick = {
+                                menuOpen = false
+                                onOpenTempFiles()
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.history_menu_select)) },
                             icon = Icons.Filled.Checklist,
@@ -572,47 +587,6 @@ fun HistoryScreen(
                 onClick = { scope.launch { SettingsRepository.setHistoryListLayout(context, !listLayout) } }
             )
             VerticalDivider(modifier = Modifier.height(24.dp))
-            Box {
-                FlatChip(
-                    label = stringResource(sort.labelRes),
-                    onClick = { sortMenuOpen = true },
-                    leading = {
-                        Icon(
-                            Icons.Filled.ArrowUpward,
-                            contentDescription = stringResource(R.string.history_sort_reverse),
-                            modifier = Modifier
-                                .size(16.dp)
-                                .rotate(if (reversed) 180f else 0f)
-                        )
-                    }
-                )
-                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                    HistorySort.entries.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(option.labelRes)) },
-                            selected = option == sort,
-                            trailingIcon = if (option == sort) {
-                                {
-                                    Icon(
-                                        Icons.Filled.ArrowUpward,
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .rotate(if (reversed) 180f else 0f)
-                                    )
-                                }
-                            } else null,
-                            onClick = {
-                                sortMenuOpen = false
-                                // Picking the order already in use flips its direction.
-                                val flip = if (option == sort) !reversed else false
-                                scope.launch { SettingsRepository.setHistorySort(context, option, flip) }
-                            }
-                        )
-                    }
-                }
-            }
-            VerticalDivider(modifier = Modifier.height(24.dp))
             KindChip(
                 label = stringResource(R.string.properties_kind_audio),
                 icon = Icons.Filled.MusicNote,
@@ -639,16 +613,14 @@ fun HistoryScreen(
                     selected = groupByTag,
                     onClick = { scope.launch { SettingsRepository.setHistoryGroupByTag(context, !groupByTag) } }
                 )
+                TagChips(
+                    tags = tags,
+                    picked = tagFilter,
+                    onPick = { tag -> tagFilter = if (tag.equals(tagFilter, ignoreCase = true)) null else tag },
+                    onRename = { renamingTag = it },
+                    onDelete = { deletingTag = it }
+                )
             }
-        }
-        if (tags.isNotEmpty()) {
-            TagRow(
-                tags = tags,
-                picked = tagFilter,
-                onPick = { tag -> tagFilter = if (tag.equals(tagFilter, ignoreCase = true)) null else tag },
-                onRename = { renamingTag = it },
-                onDelete = { deletingTag = it }
-            )
         }
 
         if (!selecting) {
@@ -826,27 +798,15 @@ fun HistoryScreen(
         )
     }
 
-    held?.let { (entry, actions) ->
-        val present = presence[entry.id] != false
-        HistoryActionDialog(
-            title = entry.title,
-            options = buildList {
-                add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info, actions.onProperties))
-                add(ActionOption(R.string.history_menu_select, Icons.Filled.Checklist, MenuTone.Accent) {
-                    keyboard?.hide()
-                    selected = setOf(entry.id)
-                    selecting = true
-                })
-                add(ActionOption(R.string.properties_show_file, Icons.Filled.FolderOpen, MenuTone.Neutral, actions.onShowFile))
-                if (present) add(ActionOption(R.string.properties_share, Icons.Filled.Share, MenuTone.Neutral, actions.onShare))
-                actions.onMoveToDownloads?.let { add(ActionOption(R.string.history_card_move_downloads, Icons.Filled.SaveAlt, MenuTone.Accent, it)) }
-                actions.onTrim?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral, it)) }
-                add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent, actions.onArchive))
-                actions.onHide?.let { add(ActionOption(hideLabel(actions.hidden), hideIcon(actions.hidden), MenuTone.Accent, it)) }
-                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent, actions.onTags))
-                add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral, actions.onRemove))
-                if (present) add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger, actions.onDeleteFile))
-                actions.onConvert?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral, it)) }
+    held?.let { entry ->
+        HistoryItemSheet(
+            entry = entry,
+            present = presence[entry.id] != false,
+            actions = actionsFor(entry),
+            onSelect = {
+                keyboard?.hide()
+                selected = setOf(entry.id)
+                selecting = true
             },
             onDismiss = { held = null }
         )
@@ -1136,9 +1096,13 @@ private fun HistoryActionDialog(
 /** A new instance per message, so the same text twice still shows twice. */
 
 /** What can be done with one finished download, whichever layout draws it. */
-private class EntryActions(
+internal class EntryActions(
     val onOpen: () -> Unit,
     val onHold: () -> Unit,
+    /** Opens the entry's action sheet, from its options button. */
+    val onMenu: () -> Unit,
+    /** Plays the file, or views an image, whether or not rows are being picked. */
+    val onPlay: () -> Unit,
     val onProperties: () -> Unit,
     val onShowFile: () -> Unit,
     val onShare: () -> Unit,
@@ -1161,12 +1125,11 @@ private class EntryActions(
 /** Which downloads the screen lists: the main list, the files hidden from gallery apps, or the archive. */
 enum class HistoryView(
     @param:androidx.annotation.StringRes val titleRes: Int,
-    @param:androidx.annotation.StringRes val emptyRes: Int,
-    val icon: ImageVector
+    @param:androidx.annotation.StringRes val emptyRes: Int
 ) {
-    ALL(R.string.history_title, R.string.history_empty_initial, Icons.Filled.Download),
-    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty, Icons.Filled.VisibilityOff),
-    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty, Icons.Filled.Archive);
+    ALL(R.string.history_title, R.string.history_empty_initial),
+    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty),
+    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty);
 
     /** Hidden files stay in the main list too, since they are hidden from gallery apps, not from Hazel. */
     fun lists(entry: HistoryEntry): Boolean = when (this) {
@@ -1207,8 +1170,6 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
             HistoryView.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(stringResource(option.titleRes)) },
-                    icon = option.icon,
-                    tone = MenuTone.Accent,
                     selected = option == view,
                     onClick = {
                         open = false
@@ -1223,9 +1184,9 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
 /** The list key of the group of untagged downloads, which no tag can take. */
 private const val UNTAGGED_KEY = "\u0000untagged"
 
-private fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
+internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
 
-private fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
 @Composable
@@ -1268,133 +1229,10 @@ private fun KindChip(
     FlatChip(label = label, onClick = onClick, icon = icon, selected = selected)
 }
 
-/** The entry's options, anchored to whatever opened them. */
-@Composable
-private fun EntryMenu(
-    expanded: Boolean,
-    present: Boolean,
-    actions: EntryActions,
-    onDismiss: () -> Unit
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.history_card_properties)) },
-            icon = Icons.Filled.Info,
-            tone = MenuTone.Info,
-            onClick = {
-                onDismiss()
-                actions.onProperties()
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.properties_show_file)) },
-            icon = Icons.Filled.FolderOpen,
-            tone = MenuTone.Neutral,
-            onClick = {
-                onDismiss()
-                actions.onShowFile()
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.properties_share)) },
-            icon = Icons.Filled.Share,
-            tone = MenuTone.Neutral,
-            enabled = present,
-            onClick = {
-                onDismiss()
-                actions.onShare()
-            }
-        )
-        actions.onMoveToDownloads?.let { move ->
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.history_card_move_downloads)) },
-                icon = Icons.Filled.SaveAlt,
-                tone = MenuTone.Accent,
-                onClick = {
-                    onDismiss()
-                    move()
-                }
-            )
-        }
-        actions.onTrim?.let { trim ->
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.history_card_trim)) },
-                icon = Icons.Filled.ContentCut,
-                tone = MenuTone.Neutral,
-                onClick = {
-                    onDismiss()
-                    trim()
-                }
-            )
-        }
-        DropdownMenuItem(
-            text = { Text(stringResource(if (actions.inArchive) R.string.history_card_unarchive else R.string.history_card_archive)) },
-            icon = if (actions.inArchive) Icons.Filled.Unarchive else Icons.Filled.Archive,
-            tone = MenuTone.Accent,
-            onClick = {
-                onDismiss()
-                actions.onArchive()
-            }
-        )
-        actions.onHide?.let { hide ->
-            DropdownMenuItem(
-                text = { Text(stringResource(hideLabel(actions.hidden))) },
-                icon = hideIcon(actions.hidden),
-                tone = MenuTone.Accent,
-                onClick = {
-                    onDismiss()
-                    hide()
-                }
-            )
-        }
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.history_card_tags)) },
-            icon = Icons.Filled.Sell,
-            tone = MenuTone.Accent,
-            onClick = {
-                onDismiss()
-                actions.onTags()
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.history_card_remove)) },
-            icon = Icons.Filled.RemoveCircleOutline,
-            tone = MenuTone.Neutral,
-            onClick = {
-                onDismiss()
-                actions.onRemove()
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.history_card_delete)) },
-            icon = Icons.Filled.DeleteForever,
-            tone = MenuTone.Danger,
-            enabled = present,
-            onClick = {
-                onDismiss()
-                actions.onDeleteFile()
-            }
-        )
-        actions.onConvert?.let { convert ->
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.history_card_convert)) },
-                icon = Icons.Filled.MusicNote,
-                tone = MenuTone.Neutral,
-                onClick = {
-                    onDismiss()
-                    convert()
-                }
-            )
-        }
-    }
-}
-
 /** A finished download at full width, its artwork behind its details. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, actions: EntryActions) {
-    var menuOpen by remember { mutableStateOf(false) }
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -1449,8 +1287,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
             if (mark != null) {
                 SelectMark(mark, Modifier.align(Alignment.TopEnd).padding(12.dp), onImage = true)
             } else Box(modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)) {
-                CookieMenuButton(onClick = { menuOpen = true })
-                EntryMenu(menuOpen, present, actions) { menuOpen = false }
+                CookieMenuButton(onClick = actions.onMenu)
             }
 
             // One row across the bottom, the date taking what the tags leave, so a long

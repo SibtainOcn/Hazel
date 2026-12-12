@@ -609,7 +609,9 @@
     <string name="history_sort_date">追加日</string>
     <string name="history_sort_title">タイトル</string>
     <string name="history_sort_size">ファイルサイズ</string>
-    <string name="history_sort_reverse">逆順にする</string>
+    <string name="history_sort_order">順序</string>
+    <string name="history_sort_descending">降順</string>
+    <string name="history_sort_ascending">昇順</string>
     <string name="history_layout_toggle">レイアウトを変更</string>
     <string name="history_filter_action">フィルター</string>
     <string name="history_filter_status">状態</string>

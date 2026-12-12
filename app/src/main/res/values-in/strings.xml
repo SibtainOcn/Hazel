@@ -609,7 +609,9 @@
     <string name="history_sort_date">Tanggal ditambahkan</string>
     <string name="history_sort_title">Judul</string>
     <string name="history_sort_size">Ukuran file</string>
-    <string name="history_sort_reverse">Balik urutan</string>
+    <string name="history_sort_order">Urutan</string>
+    <string name="history_sort_descending">Menurun</string>
+    <string name="history_sort_ascending">Menaik</string>
     <string name="history_layout_toggle">Ubah tata letak</string>
     <string name="history_filter_action">Filter</string>
     <string name="history_filter_status">Status</string>

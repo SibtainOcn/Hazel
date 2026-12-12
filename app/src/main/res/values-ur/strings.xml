@@ -629,7 +629,9 @@
     <string name="history_sort_date">شامل کرنے کی تاریخ</string>
     <string name="history_sort_title">عنوان</string>
     <string name="history_sort_size">فائل کا سائز</string>
-    <string name="history_sort_reverse">ترتیب الٹیں</string>
+    <string name="history_sort_order">ترتیب</string>
+    <string name="history_sort_descending">نزولی</string>
+    <string name="history_sort_ascending">صعودی</string>
     <string name="history_layout_toggle">لے آؤٹ تبدیل کریں</string>
     <string name="history_filter_action">فلٹر</string>
     <string name="history_filter_status">حالت</string>

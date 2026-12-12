@@ -648,7 +648,9 @@
     <string name="history_sort_date">Date added</string>
     <string name="history_sort_title">Title</string>
     <string name="history_sort_size">File size</string>
-    <string name="history_sort_reverse">Reverse order</string>
+    <string name="history_sort_order">Order</string>
+    <string name="history_sort_descending">Descending</string>
+    <string name="history_sort_ascending">Ascending</string>
     <string name="history_layout_toggle">Change layout</string>
     <string name="history_filter_action">Filter</string>
     <string name="history_filter_status">Status</string>

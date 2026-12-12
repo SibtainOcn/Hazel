@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
@@ -35,7 +36,11 @@ import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.screens.download.SaveLocationScreen
 import com.hazel.android.ui.screens.download.rememberSaveKindPicker
+import com.hazel.android.util.FolderUtil
+import com.hazel.android.util.HiddenFiles
 import kotlinx.coroutines.launch
+import android.os.Environment
+import java.io.File
 
 /**
  * Shows all Hazel storage locations with an option to open each in the system file manager.
@@ -89,6 +94,16 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                     title = stringResource(R.string.storage_locations_gallery),
                     path = saveDirs.labelOf(SaveKind.GALLERY),
                     onClick = { dirDialogFor = SaveKind.GALLERY }
+                )
+            },
+            {
+                StorageLocationItem(
+                    icon = Icons.Filled.VisibilityOff,
+                    title = stringResource(R.string.history_hidden_title),
+                    path = HiddenFiles.RELATIVE_PATH,
+                    onClick = {
+                        FolderUtil.open(context, File(Environment.getExternalStorageDirectory(), HiddenFiles.RELATIVE_PATH))
+                    }
                 )
             }
         ))
