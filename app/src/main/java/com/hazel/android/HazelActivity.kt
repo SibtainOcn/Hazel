@@ -87,6 +87,17 @@ class HazelActivity : ComponentActivity() {
         // Register permission launcher (used lazily for the notification permission)
         PermissionHelper.register(this)
 
+        if (com.hazel.android.data.TAGS_PAUSED) {
+            // Tags are paused: take every saved tag off and switch the tag settings off.
+            val appContext = applicationContext
+            HazelApp.instance.applicationScope.launch {
+                runCatching {
+                    com.hazel.android.data.DownloadHistoryRepository.clearAllTags(appContext)
+                    SettingsRepository.switchTagSettingsOff(appContext)
+                }
+            }
+        }
+
         setContent {
             val scope = rememberCoroutineScope()
 

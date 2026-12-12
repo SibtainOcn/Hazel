@@ -189,8 +189,6 @@ object DownloadHistoryRepository {
         version
             .map { v -> lastRead?.takeIf { it.first == v }?.second ?: ready(context).readAll().also { lastRead = v to it } }
             .distinctUntilChanged()
-            // Tags paused: the list shows none, even for ones a backup brought back.
-            .map { list -> if (TAGS_PAUSED) list.map { if (it.tags.isEmpty()) it else it.copy(tags = emptyList()) } else list }
             .flowOn(Dispatchers.IO)
 
     suspend fun record(context: Context, entry: HistoryEntry) = recordAll(context, listOf(entry))
