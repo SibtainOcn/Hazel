@@ -512,9 +512,13 @@
     <string name="history_hide_dialog_title">Ocultar da galeria?</string>
     <string name="history_hide_dialog_body">Os arquivos vão para uma pasta Hidden ao lado dos seus downloads, que os apps de galeria ignoram. O Hazel continua abrindo e compartilhando esses arquivos. Algumas galerias configuradas para mostrar pastas ocultas ainda podem exibi-los.</string>
     <string name="history_hide_dialog_confirm">Ocultar</string>
-    <string name="history_hidden_access_body">Permita o acesso à pasta Hidden para abrir os arquivos ocultos novamente</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d arquivo precisa de acesso novamente</item>
+        <item quantity="many">%d arquivos precisam de acesso novamente</item>
+        <item quantity="other">%d arquivos precisam de acesso novamente</item>
+    </plurals>
     <string name="history_hidden_access_allow">Permitir</string>
-    <string name="history_hidden_access_none">Nenhum arquivo oculto encontrado nessa pasta</string>
+    <string name="history_access_none">Nenhum desses arquivos está nessa pasta</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
     <string name="history_tags_new_hint">Nova tag ou grupo</string>
@@ -599,10 +603,10 @@
         <item quantity="many">Não foi possível mover %d arquivos</item>
         <item quantity="other">Não foi possível mover %d arquivos</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d arquivo oculto encontrado</item>
-        <item quantity="many">%d arquivos ocultos encontrados</item>
-        <item quantity="other">%d arquivos ocultos encontrados</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d arquivo abre novamente</item>
+        <item quantity="many">%d arquivos abrem novamente</item>
+        <item quantity="other">%d arquivos abrem novamente</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” sairá de %1$d download. O download continua.</item>

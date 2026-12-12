@@ -506,9 +506,12 @@
     <string name="history_hide_dialog_title">गैलरी से छिपाएँ?</string>
     <string name="history_hide_dialog_body">फ़ाइलें आपके डाउनलोड के पास एक Hidden फ़ोल्डर में चली जाती हैं, जिसे गैलरी ऐप छोड़ देते हैं। Hazel उन्हें अब भी खोल और शेयर कर सकता है। छिपे फ़ोल्डर दिखाने वाली कुछ गैलरी उन्हें फिर भी दिखा सकती हैं।</string>
     <string name="history_hide_dialog_confirm">छिपाएँ</string>
-    <string name="history_hidden_access_body">छिपी फ़ाइलें फिर से खोलने के लिए Hidden फ़ोल्डर की अनुमति दें</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d फ़ाइल को फिर से अनुमति चाहिए</item>
+        <item quantity="other">%d फ़ाइलों को फिर से अनुमति चाहिए</item>
+    </plurals>
     <string name="history_hidden_access_allow">अनुमति दें</string>
-    <string name="history_hidden_access_none">उस फ़ोल्डर में कोई छिपी फ़ाइल नहीं मिली</string>
+    <string name="history_access_none">इनमें से कोई फ़ाइल उस फ़ोल्डर में नहीं है</string>
     <string name="history_card_tags">टैग</string>
     <string name="history_tags_title">टैग</string>
     <string name="history_tags_new_hint">नया टैग या समूह</string>
@@ -582,9 +585,9 @@
         <item quantity="one">%d फ़ाइल ले जाई नहीं जा सकी</item>
         <item quantity="other">%d फ़ाइलें ले जाई नहीं जा सकीं</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d छिपी फ़ाइल मिली</item>
-        <item quantity="other">%d छिपी फ़ाइलें मिलीं</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d फ़ाइल फिर से खुलती है</item>
+        <item quantity="other">%d फ़ाइलें फिर से खुलती हैं</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बना रहेगा।</item>

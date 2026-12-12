@@ -506,9 +506,12 @@
     <string name="history_hide_dialog_title">Aus Galerie ausblenden?</string>
     <string name="history_hide_dialog_body">Dateien kommen in einen Ordner „Hidden“ neben deinen Downloads, den Galerie-Apps überspringen. Hazel kann sie weiter öffnen und teilen. Einige Galerien, die versteckte Ordner zeigen, listen sie eventuell trotzdem.</string>
     <string name="history_hide_dialog_confirm">Ausblenden</string>
-    <string name="history_hidden_access_body">Erlaube den Zugriff auf den Ordner „Hidden“, um ausgeblendete Dateien wieder zu öffnen</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d Datei braucht wieder Zugriff</item>
+        <item quantity="other">%d Dateien brauchen wieder Zugriff</item>
+    </plurals>
     <string name="history_hidden_access_allow">Erlauben</string>
-    <string name="history_hidden_access_none">In diesem Ordner keine ausgeblendeten Dateien gefunden</string>
+    <string name="history_access_none">Keine dieser Dateien liegt in diesem Ordner</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
     <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
@@ -582,9 +585,9 @@
         <item quantity="one">%d Datei konnte nicht verschoben werden</item>
         <item quantity="other">%d Dateien konnten nicht verschoben werden</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d ausgeblendete Datei gefunden</item>
-        <item quantity="other">%d ausgeblendete Dateien gefunden</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d Datei lässt sich wieder öffnen</item>
+        <item quantity="other">%d Dateien lassen sich wieder öffnen</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">„%2$s“ wird von %1$d Download entfernt. Der Download bleibt.</item>

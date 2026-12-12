@@ -518,9 +518,14 @@
     <string name="history_hide_dialog_title">Скрыть из галереи?</string>
     <string name="history_hide_dialog_body">Файлы переносятся в папку Hidden рядом с загрузками, которую приложения-галереи пропускают. Hazel по-прежнему открывает их и даёт ими поделиться. Некоторые галереи, где включён показ скрытых папок, всё же могут их показать.</string>
     <string name="history_hide_dialog_confirm">Скрыть</string>
-    <string name="history_hidden_access_body">Разрешите доступ к папке Hidden, чтобы снова открывать скрытые файлы</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d файлу снова нужен доступ</item>
+        <item quantity="few">%d файлам снова нужен доступ</item>
+        <item quantity="many">%d файлам снова нужен доступ</item>
+        <item quantity="other">%d файла снова нужен доступ</item>
+    </plurals>
     <string name="history_hidden_access_allow">Разрешить</string>
-    <string name="history_hidden_access_none">В этой папке скрытых файлов не найдено</string>
+    <string name="history_access_none">Ни одного из этих файлов нет в этой папке</string>
     <string name="history_card_tags">Теги</string>
     <string name="history_tags_title">Теги</string>
     <string name="history_tags_new_hint">Новый тег или группа</string>
@@ -616,11 +621,11 @@
         <item quantity="many">Не удалось перенести %d файлов</item>
         <item quantity="other">Не удалось перенести %d файла</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">Найден %d скрытый файл</item>
-        <item quantity="few">Найдено %d скрытых файла</item>
-        <item quantity="many">Найдено %d скрытых файлов</item>
-        <item quantity="other">Найдено %d скрытого файла</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d файл снова открывается</item>
+        <item quantity="few">%d файла снова открываются</item>
+        <item quantity="many">%d файлов снова открываются</item>
+        <item quantity="other">%d файла снова открываются</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">Тег «%2$s» снимется с %1$d загрузки. Загрузка останется.</item>

@@ -499,9 +499,11 @@
     <string name="history_hide_dialog_title">갤러리에서 숨길까요?</string>
     <string name="history_hide_dialog_body">파일이 다운로드 옆의 Hidden 폴더로 이동하며, 갤러리 앱은 이 폴더를 건너뜁니다. Hazel에서는 계속 열고 공유할 수 있습니다. 숨김 폴더를 표시하도록 설정된 일부 갤러리에서는 보일 수 있습니다.</string>
     <string name="history_hide_dialog_confirm">숨기기</string>
-    <string name="history_hidden_access_body">숨긴 파일을 다시 열려면 Hidden 폴더에 대한 액세스를 허용하세요</string>
+    <plurals name="history_access_needed">
+        <item quantity="other">파일 %d개에 다시 액세스 권한이 필요합니다</item>
+    </plurals>
     <string name="history_hidden_access_allow">허용</string>
-    <string name="history_hidden_access_none">그 폴더에서 숨긴 파일을 찾지 못했습니다</string>
+    <string name="history_access_none">이 파일들이 그 폴더에 없습니다</string>
     <string name="history_card_tags">태그</string>
     <string name="history_tags_title">태그</string>
     <string name="history_tags_new_hint">새 태그 또는 그룹</string>
@@ -564,8 +566,8 @@
     <plurals name="history_toast_hide_failed">
         <item quantity="other">파일 %d개를 이동하지 못함</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="other">숨긴 파일 %d개를 찾음</item>
+    <plurals name="history_access_back">
+        <item quantity="other">파일 %d개를 다시 열 수 있습니다</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="other">다운로드 %1$d개에서 ‘%2$s’ 태그를 뺍니다. 다운로드는 그대로 남습니다.</item>
