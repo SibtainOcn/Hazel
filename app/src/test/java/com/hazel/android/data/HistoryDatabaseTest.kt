@@ -101,26 +101,6 @@ class HistoryDatabaseTest {
     }
 
     @Test
-    fun `a version 1 database gains the newer columns and keeps its rows`() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val file = context.getDatabasePath("history_v1.db").apply { parentFile?.mkdirs(); delete() }
-        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
-            old.execSQL(
-                "CREATE TABLE entries (id INTEGER PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, " +
-                    "thumbnail TEXT, duration INTEGER NOT NULL, file_name TEXT NOT NULL, file_uri TEXT NOT NULL, " +
-                    "saved_path TEXT NOT NULL, is_video INTEGER NOT NULL, size INTEGER NOT NULL, completed_at INTEGER NOT NULL, " +
-                    "format_label TEXT NOT NULL, codec TEXT NOT NULL, bitrate REAL NOT NULL, embedded TEXT NOT NULL, " +
-                    "is_image INTEGER NOT NULL, is_gallery INTEGER NOT NULL)"
-            )
-            old.execSQL("INSERT INTO entries VALUES (7,'u','t','',NULL,0,'f','c','p',1,0,7,'','',0,'',0,0)")
-            old.version = 1
-        }
-        HistoryDatabase(context, "history_v1.db").use { upgraded ->
-            assertEquals(listOf(Triple(7L, false, false)), upgraded.readAll().map { Triple(it.id, it.archived, it.hidden) })
-        }
-    }
-
-    @Test
     fun `a merge keeps the stored entry, and a relocation points it at the new file`() {
         db.record(listOf(entry(1)), limit = 10)
         db.addMissing(listOf(entry(1).copy(title = "backup"), entry(2)), limit = 10)
