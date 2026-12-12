@@ -675,6 +675,8 @@ object SettingsRepository {
     /** Which tags new downloads get by themselves; all off unless the user turns them on. */
     fun getAutoTagRules(context: Context): Flow<AutoTagRules> =
         context.dataStore.data.map { prefs ->
+            // Paused for maintenance: read as off and leave the saved choice as it is.
+            if (LOCK_HIDDEN_AND_AUTO_TAGS) return@map AutoTagRules()
             AutoTagRules(
                 author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
                 site = prefs[AUTO_TAG_SITE_KEY] ?: false,

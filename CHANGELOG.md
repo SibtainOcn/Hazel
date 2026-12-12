@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- Downloads settings: the Hidden folder row and Tag new downloads are greyed out for now, and auto tags are paused; new downloads get none, even where a switch was on.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.
