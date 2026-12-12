@@ -668,6 +668,28 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] = list }
     }
 
+    private val AUTO_TAG_AUTHOR_KEY = booleanPreferencesKey("history_auto_tag_author")
+    private val AUTO_TAG_SITE_KEY = booleanPreferencesKey("history_auto_tag_site")
+    private val AUTO_TAG_TYPE_KEY = booleanPreferencesKey("history_auto_tag_type")
+
+    /** Which tags new downloads get by themselves; all off unless the user turns them on. */
+    fun getAutoTagRules(context: Context): Flow<AutoTagRules> =
+        context.dataStore.data.map { prefs ->
+            AutoTagRules(
+                author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
+                site = prefs[AUTO_TAG_SITE_KEY] ?: false,
+                type = prefs[AUTO_TAG_TYPE_KEY] ?: false
+            )
+        }
+
+    suspend fun setAutoTagRules(context: Context, rules: AutoTagRules) {
+        context.dataStore.edit { prefs ->
+            prefs[AUTO_TAG_AUTHOR_KEY] = rules.author
+            prefs[AUTO_TAG_SITE_KEY] = rules.site
+            prefs[AUTO_TAG_TYPE_KEY] = rules.type
+        }
+    }
+
     private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
 
     fun getHistoryGroupByTag(context: Context): Flow<Boolean> =

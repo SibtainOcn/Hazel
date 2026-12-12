@@ -964,6 +964,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Téléchargements</string>
     <string name="storage_locations_wifi_only_description">Les téléchargements attendent au lieu d\'utiliser les données mobiles</string>
+    <string name="auto_tag_title">Étiqueter les nouveaux téléchargements</string>
+    <string name="auto_tag_author">Par auteur</string>
+    <string name="auto_tag_author_description">Étiquette chaque téléchargement avec sa chaîne ou son compte</string>
+    <string name="auto_tag_site">Par site</string>
+    <string name="auto_tag_site_description">Étiquette avec le site d\'origine, comme youtube.com</string>
+    <string name="auto_tag_type">Par type</string>
+    <string name="auto_tag_type_description">Étiquette en audio, vidéo ou image</string>
     <string name="storage_locations_speed_limit_description">À quelle vitesse un téléchargement peut aller</string>
     <string name="storage_locations_no_limit">Aucune limite</string>
     <string name="storage_locations_gallery">Galerie</string>

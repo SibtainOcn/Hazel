@@ -1016,6 +1016,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads wait rather than run on mobile data</string>
+    <string name="auto_tag_title">Tag new downloads</string>
+    <string name="auto_tag_author">By author</string>
+    <string name="auto_tag_author_description">Tag each download with its channel or account</string>
+    <string name="auto_tag_site">By site</string>
+    <string name="auto_tag_site_description">Tag with the site it came from, such as youtube.com</string>
+    <string name="auto_tag_type">By type</string>
+    <string name="auto_tag_type_description">Tag as audio, video or image</string>
     <string name="storage_locations_speed_limit_description">How fast a download is allowed to go</string>
     <string name="storage_locations_no_limit">No limit</string>
     <string name="storage_locations_gallery">Gallery</string>
