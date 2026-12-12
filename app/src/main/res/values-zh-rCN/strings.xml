@@ -514,6 +514,9 @@
     <string name="history_tag_rename_title">重命名标签</string>
     <string name="history_tag_delete">移除标签</string>
     <string name="history_tag_delete_title">要移除标签吗？</string>
+    <string name="history_group_by_tag">按标签分组</string>
+    <string name="history_group_untagged">无标签</string>
+    <string name="history_group_open">打开分组</string>
     <string name="history_archived_title">已归档</string>
     <string name="history_archived_empty">没有已归档的项目</string>
     <string name="history_hidden_title">已隐藏</string>
@@ -567,6 +570,9 @@
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="other">将从 %1$d 个下载中移除“%2$s”。下载内容会保留。</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="other">%d 个下载</item>
     </plurals>
     <string name="history_tag_deleted">已删除</string>
     <string name="history_tag_hidden">已隐藏</string>

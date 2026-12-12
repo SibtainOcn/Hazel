@@ -514,6 +514,9 @@
     <string name="history_tag_rename_title">タグの名前を変更</string>
     <string name="history_tag_delete">タグを外す</string>
     <string name="history_tag_delete_title">タグを外しますか？</string>
+    <string name="history_group_by_tag">タグでグループ化</string>
+    <string name="history_group_untagged">タグなし</string>
+    <string name="history_group_open">グループを開く</string>
     <string name="history_archived_title">アーカイブ</string>
     <string name="history_archived_empty">アーカイブはありません</string>
     <string name="history_hidden_title">非表示</string>
@@ -567,6 +570,9 @@
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="other">%1$d 件のダウンロードから「%2$s」を外します。ダウンロードは残ります。</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="other">%d 件のダウンロード</item>
     </plurals>
     <string name="history_tag_deleted">削除済み</string>
     <string name="history_tag_hidden">非表示</string>

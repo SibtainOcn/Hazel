@@ -513,6 +513,9 @@
     <string name="history_tag_rename_title">태그 이름 변경</string>
     <string name="history_tag_delete">태그 삭제</string>
     <string name="history_tag_delete_title">태그를 삭제할까요?</string>
+    <string name="history_group_by_tag">태그별 그룹</string>
+    <string name="history_group_untagged">태그 없음</string>
+    <string name="history_group_open">그룹 열기</string>
     <string name="history_archived_title">보관됨</string>
     <string name="history_archived_empty">보관된 항목 없음</string>
     <string name="history_hidden_title">숨김</string>
@@ -566,6 +569,9 @@
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="other">다운로드 %1$d개에서 ‘%2$s’ 태그를 뺍니다. 다운로드는 그대로 남습니다.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="other">다운로드 %d개</item>
     </plurals>
     <string name="history_tag_deleted">삭제됨</string>
     <string name="history_tag_hidden">숨김</string>
