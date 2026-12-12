@@ -394,6 +394,7 @@ fun HistoryScreen(
             onMenu = { held = entry },
             onPlay = open,
             onProperties = { properties = entry },
+            onFetchAgain = onFetchAgain?.let { again -> { again(entry) } }.takeIf { entry.url.isNotBlank() },
             onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
             onMoveToDownloads = fun() {
@@ -1125,7 +1126,9 @@ internal class EntryActions(
     val onTags: () -> Unit = {},
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
-    val onConvert: (() -> Unit)? = null
+    val onConvert: (() -> Unit)? = null,
+    /** Null when the entry has no link to read again. */
+    val onFetchAgain: (() -> Unit)? = null
 )
 
 /** Which downloads the screen lists: the main list, the files hidden from gallery apps, or the archive. */

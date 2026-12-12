@@ -492,6 +492,7 @@
     <string name="history_delete_dialog_cancel">キャンセル</string>
     <string name="history_card_options">オプション</string>
     <string name="history_card_properties">プロパティ</string>
+    <string name="history_card_fetch">取得</string>
     <string name="history_card_remove">リストから削除</string>
     <string name="history_card_archive">アーカイブ</string>
     <string name="history_card_unarchive">アーカイブ解除</string>

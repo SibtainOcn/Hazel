@@ -492,6 +492,7 @@
     <string name="history_delete_dialog_cancel">取消</string>
     <string name="history_card_options">选项</string>
     <string name="history_card_properties">属性</string>
+    <string name="history_card_fetch">获取</string>
     <string name="history_card_remove">从列表中移除</string>
     <string name="history_card_archive">归档</string>
     <string name="history_card_unarchive">取消归档</string>
