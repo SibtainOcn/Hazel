@@ -179,7 +179,10 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(
         R.string.storage_locations_title, "storage_locations",
-        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description
+        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description,
+        R.string.auto_tag_author to R.string.auto_tag_author_description,
+        R.string.auto_tag_site to R.string.auto_tag_site_description,
+        R.string.auto_tag_type to R.string.auto_tag_type_description
     )
     on(
         R.string.cookies_title, "cookies",

@@ -964,6 +964,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Os downloads esperam em vez de usar os dados móveis</string>
+    <string name="auto_tag_title">Marcar novos downloads</string>
+    <string name="auto_tag_author">Por autor</string>
+    <string name="auto_tag_author_description">Marca cada download com o canal ou a conta</string>
+    <string name="auto_tag_site">Por site</string>
+    <string name="auto_tag_site_description">Marca com o site de origem, como youtube.com</string>
+    <string name="auto_tag_type">Por tipo</string>
+    <string name="auto_tag_type_description">Marca como áudio, vídeo ou imagem</string>
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
     <string name="storage_locations_gallery">Galeria</string>

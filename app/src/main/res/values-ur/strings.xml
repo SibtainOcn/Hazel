@@ -962,6 +962,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ڈاؤن لوڈز</string>
     <string name="storage_locations_wifi_only_description">ڈاؤن لوڈز موبائل ڈیٹا پر چلنے کے بجائے انتظار کرتے ہیں</string>
+    <string name="auto_tag_title">نئے ڈاؤن لوڈز پر ٹیگ لگائیں</string>
+    <string name="auto_tag_author">مصنف کے لحاظ سے</string>
+    <string name="auto_tag_author_description">ہر ڈاؤن لوڈ پر اس کے چینل یا اکاؤنٹ کا ٹیگ</string>
+    <string name="auto_tag_site">سائٹ کے لحاظ سے</string>
+    <string name="auto_tag_site_description">جس سائٹ سے آیا اس کا ٹیگ، جیسے youtube.com</string>
+    <string name="auto_tag_type">قسم کے لحاظ سے</string>
+    <string name="auto_tag_type_description">آڈیو، ویڈیو یا تصویر کا ٹیگ</string>
     <string name="storage_locations_speed_limit_description">ڈاؤن لوڈ زیادہ سے زیادہ کتنی رفتار سے چل سکتا ہے</string>
     <string name="storage_locations_no_limit">کوئی حد نہیں</string>
     <string name="storage_locations_gallery">گیلری</string>

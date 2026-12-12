@@ -989,6 +989,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Загрузки</string>
     <string name="storage_locations_wifi_only_description">Загрузки приостанавливаются, чтобы не расходовать мобильные данные</string>
+    <string name="auto_tag_title">Теги для новых загрузок</string>
+    <string name="auto_tag_author">По автору</string>
+    <string name="auto_tag_author_description">Тег с каналом или аккаунтом каждой загрузки</string>
+    <string name="auto_tag_site">По сайту</string>
+    <string name="auto_tag_site_description">Тег с сайтом, откуда загрузка, например youtube.com</string>
+    <string name="auto_tag_type">По типу</string>
+    <string name="auto_tag_type_description">Тег: аудио, видео или изображение</string>
     <string name="storage_locations_speed_limit_description">Максимально допустимая скорость загрузки</string>
     <string name="storage_locations_no_limit">Без лимита</string>
     <string name="storage_locations_gallery">Галерея</string>

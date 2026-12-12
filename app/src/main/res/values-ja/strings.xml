@@ -914,6 +914,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
+    <string name="auto_tag_title">新しいダウンロードにタグ付け</string>
+    <string name="auto_tag_author">作成者別</string>
+    <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>
+    <string name="auto_tag_site">サイト別</string>
+    <string name="auto_tag_site_description">youtube.com など取得元のサイトでタグ付け</string>
+    <string name="auto_tag_type">種類別</string>
+    <string name="auto_tag_type_description">音声・動画・画像でタグ付け</string>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
     <string name="storage_locations_gallery">ギャラリー</string>

@@ -939,6 +939,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads warten, statt über mobile Daten zu laufen</string>
+    <string name="auto_tag_title">Neue Downloads taggen</string>
+    <string name="auto_tag_author">Nach Urheber</string>
+    <string name="auto_tag_author_description">Jeden Download mit seinem Kanal oder Konto taggen</string>
+    <string name="auto_tag_site">Nach Website</string>
+    <string name="auto_tag_site_description">Mit der Website taggen, von der er stammt, z. B. youtube.com</string>
+    <string name="auto_tag_type">Nach Art</string>
+    <string name="auto_tag_type_description">Als Audio, Video oder Bild taggen</string>
     <string name="storage_locations_speed_limit_description">Wie schnell ein Download laufen darf</string>
     <string name="storage_locations_no_limit">Unbegrenzt</string>
     <string name="storage_locations_gallery">Galerie</string>

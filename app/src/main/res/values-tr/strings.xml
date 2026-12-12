@@ -962,6 +962,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">İndirmeler</string>
     <string name="storage_locations_wifi_only_description">İndirmeler mobil veri yerine Wi-Fi bekler</string>
+    <string name="auto_tag_title">Yeni indirmeleri etiketle</string>
+    <string name="auto_tag_author">Yazara göre</string>
+    <string name="auto_tag_author_description">Her indirmeyi kanalı veya hesabıyla etiketle</string>
+    <string name="auto_tag_site">Siteye göre</string>
+    <string name="auto_tag_site_description">Geldiği siteyle etiketle, örneğin youtube.com</string>
+    <string name="auto_tag_type">Türe göre</string>
+    <string name="auto_tag_type_description">Ses, video veya görsel olarak etiketle</string>
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>

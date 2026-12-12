@@ -936,6 +936,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">다운로드</string>
     <string name="storage_locations_wifi_only_description">모바일 데이터에서는 다운로드하지 않고 대기해요</string>
+    <string name="auto_tag_title">새 다운로드에 태그 달기</string>
+    <string name="auto_tag_author">작성자별</string>
+    <string name="auto_tag_author_description">각 다운로드에 채널이나 계정 이름으로 태그</string>
+    <string name="auto_tag_site">사이트별</string>
+    <string name="auto_tag_site_description">youtube.com처럼 가져온 사이트로 태그</string>
+    <string name="auto_tag_type">종류별</string>
+    <string name="auto_tag_type_description">오디오, 동영상, 이미지로 태그</string>
     <string name="storage_locations_speed_limit_description">다운로드 최대 허용 속도</string>
     <string name="storage_locations_no_limit">제한 없음</string>
     <string name="storage_locations_gallery">갤러리</string>

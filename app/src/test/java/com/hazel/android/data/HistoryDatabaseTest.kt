@@ -89,6 +89,18 @@ class HistoryDatabaseTest {
     }
 
     @Test
+    fun `auto tags add only the rules turned on, without repeating a tag already there`() {
+        val video = entry(1).copy(author = "  Some   Channel ", tags = listOf("youtube.com"), url = "https://www.youtube.com/watch?v=x")
+        val text = { _: Int -> "Video" }
+        assertEquals(listOf("youtube.com"), DownloadHistoryRepository.withAutoTags(video, AutoTagRules(), text))
+        assertEquals(
+            listOf("youtube.com", "Some Channel", "Video"),
+            DownloadHistoryRepository.withAutoTags(video, AutoTagRules(author = true, site = true, type = true), text)
+        )
+        assertEquals(emptyList<String>(), DownloadHistoryRepository.withAutoTags(entry(2).copy(url = ""), AutoTagRules(author = true, site = true), text))
+    }
+
+    @Test
     fun `a version 1 database gains the newer columns and keeps its rows`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val file = context.getDatabasePath("history_v1.db").apply { parentFile?.mkdirs(); delete() }

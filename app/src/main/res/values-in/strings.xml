@@ -914,6 +914,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Unduhan</string>
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
+    <string name="auto_tag_title">Beri tag unduhan baru</string>
+    <string name="auto_tag_author">Menurut pembuat</string>
+    <string name="auto_tag_author_description">Beri tag setiap unduhan dengan kanal atau akunnya</string>
+    <string name="auto_tag_site">Menurut situs</string>
+    <string name="auto_tag_site_description">Beri tag dengan situs asalnya, seperti youtube.com</string>
+    <string name="auto_tag_type">Menurut jenis</string>
+    <string name="auto_tag_type_description">Beri tag sebagai audio, video, atau gambar</string>
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>

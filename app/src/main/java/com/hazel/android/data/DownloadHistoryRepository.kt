@@ -196,7 +196,11 @@ object DownloadHistoryRepository {
     suspend fun recordAll(context: Context, entries: List<HistoryEntry>) = withContext(Dispatchers.IO) {
         if (entries.isEmpty()) return@withContext
         val db = ready(context)
-        val (saved, dropped) = db.record(entries, LIMIT)
+        val rules = runCatching { SettingsRepository.getAutoTagRules(context).first() }.getOrDefault(AutoTagRules())
+        val tagged = if (!rules.any) entries else entries.map { entry ->
+            entry.copy(tags = withAutoTags(entry, rules) { context.getString(it) })
+        }
+        val (saved, dropped) = db.record(tagged, LIMIT)
         changed()
         context.dataStore.edit { it[UNSEEN_KEY] = true }
         // Runs after the rows are saved and survives the caller being cancelled.
@@ -287,6 +291,22 @@ object DownloadHistoryRepository {
     /** Takes a tag off every download, which ends its group; the downloads stay. */
     suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
         if (ready(context).deleteTag(tag)) changed()
+    }
+
+    /** [entry]'s tags with the ones the user's rules give it: its author, its site and its kind. */
+    internal fun withAutoTags(entry: HistoryEntry, rules: AutoTagRules, text: (Int) -> String): List<String> {
+        val auto = listOfNotNull(
+            entry.author.takeIf { rules.author },
+            entry.site.takeIf { rules.site },
+            text(
+                when {
+                    entry.isImage -> com.hazel.android.R.string.properties_kind_image
+                    entry.isVideo -> com.hazel.android.R.string.properties_kind_video
+                    else -> com.hazel.android.R.string.properties_kind_audio
+                }
+            ).takeIf { rules.type }
+        ).mapNotNull(::cleanTag)
+        return (entry.tags + auto).distinctBy { it.lowercase() }
     }
 
     const val TAG_MAX = 40

@@ -914,6 +914,13 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">下载</string>
     <string name="storage_locations_wifi_only_description">下载会等待，而不使用移动数据</string>
+    <string name="auto_tag_title">为新下载添加标签</string>
+    <string name="auto_tag_author">按作者</string>
+    <string name="auto_tag_author_description">用频道或账号为每个下载加标签</string>
+    <string name="auto_tag_site">按网站</string>
+    <string name="auto_tag_site_description">用来源网站加标签，例如 youtube.com</string>
+    <string name="auto_tag_type">按类型</string>
+    <string name="auto_tag_type_description">按音频、视频或图片加标签</string>
     <string name="storage_locations_speed_limit_description">允许下载达到多快</string>
     <string name="storage_locations_no_limit">不限速</string>
     <string name="storage_locations_gallery">图库</string>
