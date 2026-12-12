@@ -58,8 +58,8 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.PhotoLibrary
 import com.hazel.android.util.FolderAccess
 import com.hazel.android.util.HiddenFiles
 import androidx.compose.material.icons.filled.Download
@@ -1192,7 +1192,7 @@ private const val UNTAGGED_KEY = "\u0000untagged"
 
 internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
 
-internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
 /** Audio or video whose file is still there. */
@@ -1426,16 +1426,18 @@ private fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: 
 
 @Composable
 internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) {
-    com.hazel.android.ui.components.ArtworkPlaceholder(modifier)
-    HistoryArtworkImage(
-        entry = entry,
-        present = present,
-        modifier = modifier,
-        alpha = if (present) 1f else 0.7f,
-        // A file that is gone keeps its row, drained of colour, so the record still says
-        // what was downloaded without looking like something that will open.
-        colorFilter = if (present) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
-    )
+    Box(modifier) {
+        com.hazel.android.ui.components.ArtworkPlaceholder(Modifier.matchParentSize())
+        HistoryArtworkImage(
+            entry = entry,
+            present = present,
+            modifier = Modifier.matchParentSize(),
+            alpha = if (present) 1f else 0.7f,
+            // A file that is gone keeps its row, drained of colour, so the record still says
+            // what was downloaded without looking like something that will open.
+            colorFilter = if (present) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+        )
+    }
 }
 
 @Composable
