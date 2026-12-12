@@ -521,6 +521,17 @@
     <string name="history_hidden_access_body">Разрешите доступ к папке Hidden, чтобы снова открывать скрытые файлы</string>
     <string name="history_hidden_access_allow">Разрешить</string>
     <string name="history_hidden_access_none">В этой папке скрытых файлов не найдено</string>
+    <string name="history_card_tags">Теги</string>
+    <string name="history_tags_title">Теги</string>
+    <string name="history_tags_new_hint">Новый тег или группа</string>
+    <string name="history_tags_add">Добавить тег</string>
+    <string name="history_tags_done">Готово</string>
+    <string name="history_tags_empty">Тегов пока нет. Введите название, чтобы создать.</string>
+    <string name="history_tag_manage">Действия с тегом</string>
+    <string name="history_tag_rename">Переименовать</string>
+    <string name="history_tag_rename_title">Переименовать тег</string>
+    <string name="history_tag_delete">Удалить тег</string>
+    <string name="history_tag_delete_title">Удалить тег?</string>
     <string name="history_archived_title">Архив</string>
     <string name="history_archived_empty">В архиве пусто</string>
     <string name="history_hidden_title">Скрытые</string>
@@ -607,6 +618,12 @@
         <item quantity="few">Найдено %d скрытых файла</item>
         <item quantity="many">Найдено %d скрытых файлов</item>
         <item quantity="other">Найдено %d скрытого файла</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">Тег «%2$s» снимется с %1$d загрузки. Загрузка останется.</item>
+        <item quantity="few">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
+        <item quantity="many">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
+        <item quantity="other">Тег «%2$s» снимется с %1$d загрузки. Загрузки останутся.</item>
     </plurals>
     <string name="history_tag_deleted">Удалено</string>
     <string name="history_tag_hidden">Скрыт</string>

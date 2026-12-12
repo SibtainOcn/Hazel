@@ -67,7 +67,9 @@ data class HistoryEntry(
     /** The file sits in Hazel's Hidden folder, out of gallery apps. */
     val hidden: Boolean = false,
     /** Where a hidden file was before, so Show in gallery puts it back. */
-    val hiddenFrom: String? = null
+    val hiddenFrom: String? = null,
+    /** The user's tags; each tag is also a group of the downloads that carry it. */
+    val tags: List<String> = emptyList()
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -208,7 +210,7 @@ object DownloadHistoryRepository {
     /** The whole list in the backup format older versions wrote and read. */
     suspend fun backupJson(context: Context): String = withContext(Dispatchers.IO) { encode(ready(context).readAll()) }
 
-    /** Adds a backup's entries the device does not have yet; the device's own entries stay as they are. */
+    /** Adds a backup's entries the device does not have yet and their tags; the device's own entries otherwise stay as they are. */
     suspend fun restoreBackup(context: Context, raw: String) = withContext(Dispatchers.IO) {
         val incoming = decode(raw)
         if (incoming.isEmpty()) return@withContext
@@ -265,6 +267,44 @@ object DownloadHistoryRepository {
     }
 
     /** Where a hidden or shown file is now; [hiddenFrom] is null once it is back in view. */
+    /** Adds [add] to and takes [remove] off the entries [ids]; tag names are cleaned first. */
+    suspend fun editTags(context: Context, ids: Collection<Long>, add: Collection<String>, remove: Collection<String>) =
+        withContext(Dispatchers.IO) {
+            if (ids.isEmpty()) return@withContext
+            val adding = add.mapNotNull(::cleanTag).distinctBy { it.lowercase() }
+            val removing = remove.mapNotNull(::cleanTag)
+            if (ready(context).editTags(ids, adding, removing)) changed()
+        }
+
+    /** Renames a tag on every download; false when the new name is empty. */
+    suspend fun renameTag(context: Context, from: String, to: String): Boolean = withContext(Dispatchers.IO) {
+        val name = cleanTag(to) ?: return@withContext false
+        ready(context).renameTag(from, name)
+        changed()
+        true
+    }
+
+    /** Takes a tag off every download, which ends its group; the downloads stay. */
+    suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
+        if (ready(context).deleteTag(tag)) changed()
+    }
+
+    const val TAG_MAX = 40
+
+    /** A tag as stored: trimmed, single spaces, at most [TAG_MAX] characters; null when nothing is left. */
+    fun cleanTag(name: String): String? =
+        name.trim().replace(Regex("\\s+"), " ").take(TAG_MAX).trim().takeIf { it.isNotEmpty() }
+
+    /** Every tag in [entries] with how many carry it, most used first. */
+    fun tagCounts(entries: List<HistoryEntry>): List<Pair<String, Int>> {
+        val counts = LinkedHashMap<String, Pair<String, Int>>()
+        for (entry in entries) for (tag in entry.tags) {
+            val key = tag.lowercase()
+            counts[key] = (counts[key]?.first ?: tag) to ((counts[key]?.second ?: 0) + 1)
+        }
+        return counts.values.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+    }
+
     data class HiddenMove(val fileUri: String, val savedPath: String, val fileName: String, val hiddenFrom: String?)
 
     suspend fun setHidden(context: Context, moves: Map<Long, HiddenMove>) = withContext(Dispatchers.IO) {
@@ -329,6 +369,7 @@ object DownloadHistoryRepository {
                     if (entry.archived) put("archived", true)
                     if (entry.hidden) put("hidden", true)
                     entry.hiddenFrom?.let { put("hiddenFrom", it) }
+                    if (entry.tags.isNotEmpty()) put("tags", JSONArray(entry.tags))
                 }
             )
         }
@@ -362,7 +403,10 @@ object DownloadHistoryRepository {
                         isGallery = json.optBoolean("isGallery"),
                         archived = json.optBoolean("archived"),
                         hidden = json.optBoolean("hidden"),
-                        hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() }
+                        hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() },
+                        tags = json.optJSONArray("tags")?.let { list ->
+                            (0 until list.length()).mapNotNull { cleanTag(list.optString(it)) }.distinctBy { it.lowercase() }
+                        }.orEmpty()
                     )
                 }
             }.let(::uniqueIds)

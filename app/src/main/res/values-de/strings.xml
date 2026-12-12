@@ -509,6 +509,17 @@
     <string name="history_hidden_access_body">Erlaube den Zugriff auf den Ordner „Hidden“, um ausgeblendete Dateien wieder zu öffnen</string>
     <string name="history_hidden_access_allow">Erlauben</string>
     <string name="history_hidden_access_none">In diesem Ordner keine ausgeblendeten Dateien gefunden</string>
+    <string name="history_card_tags">Tags</string>
+    <string name="history_tags_title">Tags</string>
+    <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
+    <string name="history_tags_add">Tag hinzufügen</string>
+    <string name="history_tags_done">Fertig</string>
+    <string name="history_tags_empty">Noch keine Tags. Gib einen Namen ein, um einen anzulegen.</string>
+    <string name="history_tag_manage">Tag-Optionen</string>
+    <string name="history_tag_rename">Umbenennen</string>
+    <string name="history_tag_rename_title">Tag umbenennen</string>
+    <string name="history_tag_delete">Tag entfernen</string>
+    <string name="history_tag_delete_title">Tag entfernen?</string>
     <string name="history_archived_title">Archiviert</string>
     <string name="history_archived_empty">Nichts archiviert</string>
     <string name="history_hidden_title">Ausgeblendet</string>
@@ -571,6 +582,10 @@
     <plurals name="history_toast_access_back">
         <item quantity="one">%d ausgeblendete Datei gefunden</item>
         <item quantity="other">%d ausgeblendete Dateien gefunden</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">„%2$s“ wird von %1$d Download entfernt. Der Download bleibt.</item>
+        <item quantity="other">„%2$s“ wird von %1$d Downloads entfernt. Die Downloads bleiben.</item>
     </plurals>
     <string name="history_tag_deleted">Gelöscht</string>
     <string name="history_tag_hidden">Ausgeblendet</string>

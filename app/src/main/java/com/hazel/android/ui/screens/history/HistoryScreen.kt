@@ -56,6 +56,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import com.hazel.android.util.HiddenFiles
@@ -203,6 +204,14 @@ fun HistoryScreen(
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var consentIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    var tagFilter by remember { mutableStateOf<String?>(null) }
+    var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    var renamingTag by remember { mutableStateOf<String?>(null) }
+    var deletingTag by remember { mutableStateOf<String?>(null) }
+    val tags = remember(history) { DownloadHistoryRepository.tagCounts(history) }
+    LaunchedEffect(tags) {
+        if (tagFilter != null && tags.none { it.first.equals(tagFilter, ignoreCase = true) }) tagFilter = null
+    }
     var accessDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val hideHintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = false)
 
@@ -214,7 +223,7 @@ fun HistoryScreen(
         searchOpen = false
     }
 
-    val visible = remember(history, sort, reversed, query, showAudio, showVideo, showImages, status, presence.toMap()) {
+    val visible = remember(history, sort, reversed, query, showAudio, showVideo, showImages, status, tagFilter, presence.toMap()) {
         history
             .asSequence()
             // Neither chip on, or both, is everything; one on narrows to that kind.
@@ -231,9 +240,11 @@ fun HistoryScreen(
                     HistoryStatus.DELETED -> !present
                 }
             }
+            .filter { entry -> tagFilter == null || entry.tags.any { it.equals(tagFilter, ignoreCase = true) } }
             .filter { entry ->
                 query.isBlank() || entry.title.contains(query, ignoreCase = true) ||
-                    entry.author.contains(query, ignoreCase = true)
+                    entry.author.contains(query, ignoreCase = true) ||
+                    entry.tags.any { it.contains(query, ignoreCase = true) }
             }
             .toList()
             .let { entries ->
@@ -579,6 +590,15 @@ fun HistoryScreen(
                 onClick = { showImages = !showImages }
             )
         }
+        if (tags.isNotEmpty()) {
+            TagRow(
+                tags = tags,
+                picked = tagFilter,
+                onPick = { tag -> tagFilter = if (tag.equals(tagFilter, ignoreCase = true)) null else tag },
+                onRename = { renamingTag = it },
+                onDelete = { deletingTag = it }
+            )
+        }
 
         if (!selecting) {
             ActiveDownloadCard(
@@ -679,6 +699,7 @@ fun HistoryScreen(
                             inArchive = archived,
                             onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
                             hidden = entry.hidden,
+                            onTags = { editTagsFor = listOf(entry) },
                             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
                             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
                         )
@@ -787,6 +808,7 @@ fun HistoryScreen(
                 actions.onTrim?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral, it)) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent, actions.onArchive))
                 actions.onHide?.let { add(ActionOption(hideLabel(actions.hidden), hideIcon(actions.hidden), MenuTone.Accent, it)) }
+                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent, actions.onTags))
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral, actions.onRemove))
                 if (present) add(ActionOption(R.string.history_card_delete, Icons.Filled.DeleteForever, MenuTone.Danger, actions.onDeleteFile))
                 actions.onConvert?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral, it)) }
@@ -808,6 +830,7 @@ fun HistoryScreen(
                     val allHidden = entries.all { it.hidden }
                     add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
                 }
+                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent) { editTagsFor = entries })
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
                     val ids = entries.mapTo(HashSet()) { it.id }
                     scope.launch {
@@ -822,6 +845,43 @@ fun HistoryScreen(
                 one?.takeIf { canConvert(it, onePresent) }?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral) { onConvert(it) }) }
             },
             onDismiss = { actionFor = null }
+        )
+    }
+
+    editTagsFor?.let { entries ->
+        TagsDialog(
+            entries = entries,
+            known = remember(all) { DownloadHistoryRepository.tagCounts(all).map { it.first } },
+            onDismiss = { editTagsFor = null },
+            onApply = { add, remove ->
+                val ids = entries.mapTo(HashSet()) { it.id }
+                scope.launch { DownloadHistoryRepository.editTags(context, ids, add, remove) }
+                exitSelection()
+            }
+        )
+    }
+
+    renamingTag?.let { tag ->
+        RenameTagDialog(
+            tag = tag,
+            onDismiss = { renamingTag = null },
+            onRename = { name ->
+                scope.launch {
+                    if (DownloadHistoryRepository.renameTag(context, tag, name)) tagFilter = name
+                }
+            }
+        )
+    }
+
+    deletingTag?.let { tag ->
+        DeleteTagDialog(
+            tag = tag,
+            count = tags.firstOrNull { it.first.equals(tag, ignoreCase = true) }?.second ?: 0,
+            onDismiss = { deletingTag = null },
+            onDelete = {
+                tagFilter = null
+                scope.launch { DownloadHistoryRepository.deleteTag(context, tag) }
+            }
         )
     }
 
@@ -1057,6 +1117,7 @@ private class EntryActions(
     /** Hides or shows the file; null when it cannot be moved (kept inside Hazel, or gone). */
     val onHide: (() -> Unit)? = null,
     val hidden: Boolean = false,
+    val onTags: () -> Unit = {},
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null
@@ -1248,6 +1309,15 @@ private fun EntryMenu(
                 }
             )
         }
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.history_card_tags)) },
+            icon = Icons.Filled.Sell,
+            tone = MenuTone.Accent,
+            onClick = {
+                onDismiss()
+                actions.onTags()
+            }
+        )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.history_card_remove)) },
             icon = Icons.Filled.RemoveCircleOutline,

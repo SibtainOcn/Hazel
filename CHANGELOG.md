@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
 - Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
 - Hide from gallery in All Downloads: files move to a Hidden folder gallery apps skip, with Show in gallery to undo; the title opens All, Hidden and Archived views.
+- Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips, rename or remove a tag; tags show in Properties and travel in backups.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 

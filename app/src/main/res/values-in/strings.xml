@@ -503,6 +503,17 @@
     <string name="history_hidden_access_body">Izinkan akses ke folder Hidden untuk membuka file tersembunyi lagi</string>
     <string name="history_hidden_access_allow">Izinkan</string>
     <string name="history_hidden_access_none">Tidak ada file tersembunyi di folder itu</string>
+    <string name="history_card_tags">Tag</string>
+    <string name="history_tags_title">Tag</string>
+    <string name="history_tags_new_hint">Tag atau grup baru</string>
+    <string name="history_tags_add">Tambah tag</string>
+    <string name="history_tags_done">Selesai</string>
+    <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
+    <string name="history_tag_manage">Opsi tag</string>
+    <string name="history_tag_rename">Ganti nama</string>
+    <string name="history_tag_rename_title">Ganti nama tag</string>
+    <string name="history_tag_delete">Hapus tag</string>
+    <string name="history_tag_delete_title">Hapus tag?</string>
     <string name="history_archived_title">Diarsipkan</string>
     <string name="history_archived_empty">Tidak ada yang diarsipkan</string>
     <string name="history_hidden_title">Tersembunyi</string>
@@ -553,6 +564,9 @@
     </plurals>
     <plurals name="history_toast_access_back">
         <item quantity="other">%d file tersembunyi ditemukan</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="other">“%2$s” akan dilepas dari %1$d unduhan. Unduhannya tetap ada.</item>
     </plurals>
     <string name="history_tag_deleted">Dihapus</string>
     <string name="history_tag_hidden">Tersembunyi</string>

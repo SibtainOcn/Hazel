@@ -509,6 +509,17 @@
     <string name="history_hidden_access_body">छिपी फ़ाइलें फिर से खोलने के लिए Hidden फ़ोल्डर की अनुमति दें</string>
     <string name="history_hidden_access_allow">अनुमति दें</string>
     <string name="history_hidden_access_none">उस फ़ोल्डर में कोई छिपी फ़ाइल नहीं मिली</string>
+    <string name="history_card_tags">टैग</string>
+    <string name="history_tags_title">टैग</string>
+    <string name="history_tags_new_hint">नया टैग या समूह</string>
+    <string name="history_tags_add">टैग जोड़ें</string>
+    <string name="history_tags_done">हो गया</string>
+    <string name="history_tags_empty">अभी कोई टैग नहीं। बनाने के लिए नाम लिखें।</string>
+    <string name="history_tag_manage">टैग विकल्प</string>
+    <string name="history_tag_rename">नाम बदलें</string>
+    <string name="history_tag_rename_title">टैग का नाम बदलें</string>
+    <string name="history_tag_delete">टैग हटाएँ</string>
+    <string name="history_tag_delete_title">टैग हटाएँ?</string>
     <string name="history_archived_title">संग्रहित</string>
     <string name="history_archived_empty">कुछ भी संग्रहित नहीं</string>
     <string name="history_hidden_title">छिपी हुई</string>
@@ -571,6 +582,10 @@
     <plurals name="history_toast_access_back">
         <item quantity="one">%d छिपी फ़ाइल मिली</item>
         <item quantity="other">%d छिपी फ़ाइलें मिलीं</item>
+    </plurals>
+    <plurals name="history_tag_delete_body">
+        <item quantity="one">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बना रहेगा।</item>
+        <item quantity="other">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बने रहेंगे।</item>
     </plurals>
     <string name="history_tag_deleted">हटाई गई</string>
     <string name="history_tag_hidden">छिपी हुई</string>
