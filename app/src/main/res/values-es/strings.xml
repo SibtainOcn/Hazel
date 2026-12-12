@@ -512,9 +512,13 @@
     <string name="history_hide_dialog_title">¿Ocultar de la galería?</string>
     <string name="history_hide_dialog_body">Los archivos pasan a una carpeta Hidden junto a tus descargas, que las apps de galería omiten. Hazel los sigue abriendo y compartiendo. Algunas galerías configuradas para mostrar carpetas ocultas aún podrían mostrarlos.</string>
     <string name="history_hide_dialog_confirm">Ocultar</string>
-    <string name="history_hidden_access_body">Permite el acceso a la carpeta Hidden para volver a abrir los archivos ocultos</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d archivo necesita acceso de nuevo</item>
+        <item quantity="many">%d archivos necesitan acceso de nuevo</item>
+        <item quantity="other">%d archivos necesitan acceso de nuevo</item>
+    </plurals>
     <string name="history_hidden_access_allow">Permitir</string>
-    <string name="history_hidden_access_none">No se encontraron archivos ocultos en esa carpeta</string>
+    <string name="history_access_none">Ninguno de estos archivos está en esa carpeta</string>
     <string name="history_card_tags">Etiquetas</string>
     <string name="history_tags_title">Etiquetas</string>
     <string name="history_tags_new_hint">Nueva etiqueta o grupo</string>
@@ -599,10 +603,10 @@
         <item quantity="many">No se pudieron mover %d archivos</item>
         <item quantity="other">No se pudieron mover %d archivos</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d archivo oculto encontrado</item>
-        <item quantity="many">%d archivos ocultos encontrados</item>
-        <item quantity="other">%d archivos ocultos encontrados</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d archivo se puede abrir de nuevo</item>
+        <item quantity="many">%d archivos se pueden abrir de nuevo</item>
+        <item quantity="other">%d archivos se pueden abrir de nuevo</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">Se quitará «%2$s» de %1$d descarga. La descarga se queda.</item>

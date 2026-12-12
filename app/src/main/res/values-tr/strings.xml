@@ -505,9 +505,12 @@
     <string name="history_hide_dialog_title">Galeriden gizlensin mi?</string>
     <string name="history_hide_dialog_body">Dosyalar, indirmelerinizin yanındaki ve galeri uygulamalarının atladığı Hidden klasörüne taşınır. Hazel onları açmaya ve paylaşmaya devam eder. Gizli klasörleri gösterecek şekilde ayarlanmış bazı galeriler yine de listeleyebilir.</string>
     <string name="history_hide_dialog_confirm">Gizle</string>
-    <string name="history_hidden_access_body">Gizli dosyaları yeniden açmak için Hidden klasörüne erişim izni verin</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d dosya için yeniden erişim gerekiyor</item>
+        <item quantity="other">%d dosya için yeniden erişim gerekiyor</item>
+    </plurals>
     <string name="history_hidden_access_allow">İzin ver</string>
-    <string name="history_hidden_access_none">O klasörde gizli dosya bulunamadı</string>
+    <string name="history_access_none">Bu dosyaların hiçbiri o klasörde değil</string>
     <string name="history_card_tags">Etiketler</string>
     <string name="history_tags_title">Etiketler</string>
     <string name="history_tags_new_hint">Yeni etiket veya grup</string>
@@ -581,9 +584,9 @@
         <item quantity="one">%d dosya taşınamadı</item>
         <item quantity="other">%d dosya taşınamadı</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d gizli dosya bulundu</item>
-        <item quantity="other">%d gizli dosya bulundu</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d dosya yeniden açılabiliyor</item>
+        <item quantity="other">%d dosya yeniden açılabiliyor</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s”, %1$d indirmeden kaldırılacak. İndirme kalır.</item>

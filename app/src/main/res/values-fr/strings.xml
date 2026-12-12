@@ -512,9 +512,13 @@
     <string name="history_hide_dialog_title">Masquer de la galerie ?</string>
     <string name="history_hide_dialog_body">Les fichiers vont dans un dossier Hidden à côté de vos téléchargements, que les applis de galerie ignorent. Hazel peut toujours les ouvrir et les partager. Certaines galeries réglées pour afficher les dossiers cachés peuvent encore les montrer.</string>
     <string name="history_hide_dialog_confirm">Masquer</string>
-    <string name="history_hidden_access_body">Autorisez l\'accès au dossier Hidden pour rouvrir les fichiers masqués</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d fichier a de nouveau besoin d\'un accès</item>
+        <item quantity="many">%d fichiers ont de nouveau besoin d\'un accès</item>
+        <item quantity="other">%d fichiers ont de nouveau besoin d\'un accès</item>
+    </plurals>
     <string name="history_hidden_access_allow">Autoriser</string>
-    <string name="history_hidden_access_none">Aucun fichier masqué trouvé dans ce dossier</string>
+    <string name="history_access_none">Aucun de ces fichiers ne se trouve dans ce dossier</string>
     <string name="history_card_tags">Étiquettes</string>
     <string name="history_tags_title">Étiquettes</string>
     <string name="history_tags_new_hint">Nouvelle étiquette ou groupe</string>
@@ -599,10 +603,10 @@
         <item quantity="many">Impossible de déplacer %d fichiers</item>
         <item quantity="other">Impossible de déplacer %d fichiers</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d fichier masqué retrouvé</item>
-        <item quantity="many">%d fichiers masqués retrouvés</item>
-        <item quantity="other">%d fichiers masqués retrouvés</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d fichier peut de nouveau être ouvert</item>
+        <item quantity="many">%d fichiers peuvent de nouveau être ouverts</item>
+        <item quantity="other">%d fichiers peuvent de nouveau être ouverts</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">« %2$s » sera retirée de %1$d téléchargement. Le téléchargement reste.</item>

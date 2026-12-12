@@ -60,6 +60,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import com.hazel.android.util.FolderAccess
 import com.hazel.android.util.HiddenFiles
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
@@ -355,23 +356,22 @@ fun HistoryScreen(
         }
     }
 
-    val unreachableHidden = remember(history, presence.toMap()) {
-        if (!HiddenFiles.needsAccessAfterReinstall) emptyList()
-        else history.filter {
-            it.hidden && presence[it.id] == false && android.net.Uri.parse(it.fileUri).authority == android.provider.MediaStore.AUTHORITY
-        }
+    val missing = remember(history, presence.toMap()) { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
+    val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
+        value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
     }
+    val unreachable = remember(accessNeeds) { accessNeeds.flatMapTo(HashSet()) { it.ids } }
+    var asking by remember { mutableStateOf<FolderAccess.Need?>(null) }
     val accessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-        if (tree != null) scope.launch {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
+        val need = asking
+        asking = null
+        if (tree != null && need != null) scope.launch {
+            val found = runCatching { FolderAccess.reconnect(context, need, tree, history) }.getOrDefault(0)
+            if (found == 0) toast(resources.getString(R.string.history_access_none), ok = false)
+            else {
+                need.ids.forEach { presence.remove(it) }
+                toast(resources.getQuantityString(R.plurals.history_access_back, found, found))
             }
-            val found = runCatching { HiddenFiles.reattach(context, tree, unreachableHidden) }.getOrDefault(emptyMap())
-            DownloadHistoryRepository.setHidden(context, found)
-            if (found.isEmpty()) toast(resources.getString(R.string.history_hidden_access_none), ok = false)
-            else toast(resources.getQuantityString(R.plurals.history_toast_access_back, found.size, found.size))
         }
     }
 
@@ -536,10 +536,10 @@ fun HistoryScreen(
                             text = { Text(stringResource(R.string.history_menu_remove_deleted)) },
                             icon = Icons.Filled.RemoveCircleOutline,
                             tone = MenuTone.Neutral,
-                            enabled = history.any { presence[it.id] == false && it !in unreachableHidden },
+                            enabled = history.any { presence[it.id] == false && it.id !in unreachable },
                             onClick = {
                                 menuOpen = false
-                                val gone = history.filter { presence[it.id] == false && it !in unreachableHidden }.mapTo(mutableSetOf()) { it.id }
+                                val gone = history.filter { presence[it.id] == false && it.id !in unreachable }.mapTo(mutableSetOf()) { it.id }
                                 scope.launch { DownloadHistoryRepository.removeAll(context, gone) }
                             }
                         )
@@ -633,10 +633,16 @@ fun HistoryScreen(
         // ── The list ──
         // While the search field is open, a tap anywhere on the list closes it again, the
         // way a tap outside any field hands the screen back.
-        if (unreachableHidden.isNotEmpty() && !accessDismissed && !selecting) {
-            HiddenAccessBanner(
-                onAllow = { runCatching { accessLauncher.launch(HiddenFiles.pickerStart) } },
-                onDismiss = { accessDismissed = true }
+        val need = accessNeeds.firstOrNull()
+        if (need != null && !accessDismissed && !selecting) {
+            FolderAccessCard(
+                need = need,
+                onAllow = {
+                    asking = need
+                    if (runCatching { accessLauncher.launch(need.start) }.isFailure) asking = null
+                },
+                onDismiss = { accessDismissed = true },
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)
             )
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -1189,31 +1195,6 @@ internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhi
 internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
-@Composable
-private fun HiddenAccessBanner(onAllow: () -> Unit, onDismiss: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(tonalFill(0.3f))
-            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ToneBadge(Icons.Filled.VisibilityOff, MenuTone.Accent)
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.history_hidden_access_body),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        TextButton(onClick = onAllow) { Text(stringResource(R.string.history_hidden_access_allow), maxLines = 1) }
-        IconButton(onClick = onDismiss) {
-            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.history_select_close))
-        }
-    }
-}
-
 /** Audio or video whose file is still there. */
 private fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
 

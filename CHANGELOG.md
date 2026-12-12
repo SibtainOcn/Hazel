@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
 - Incognito button takes a ghost shape while on.
 - Downloads settings show the Hidden folder; tapping it opens it in a file manager.
+- All Downloads asks once to reconnect picked folders, such as an SD card, whose files a reinstall left unopenable.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 

@@ -524,9 +524,12 @@
     <string name="history_hide_dialog_title">Hide from gallery?</string>
     <string name="history_hide_dialog_body">Files move to a Hidden folder beside your downloads, which gallery apps skip. Hazel still opens and shares them. A few galleries set to show hidden folders may still list them.</string>
     <string name="history_hide_dialog_confirm">Hide</string>
-    <string name="history_hidden_access_body">Allow access to the Hidden folder to open hidden files again</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d file needs access again</item>
+        <item quantity="other">%d files need access again</item>
+    </plurals>
     <string name="history_hidden_access_allow">Allow</string>
-    <string name="history_hidden_access_none">No hidden files found in that folder</string>
+    <string name="history_access_none">None of these files are in that folder</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
     <string name="history_tags_new_hint">New tag or group</string>
@@ -600,9 +603,9 @@
         <item quantity="one">Couldn\'t move %d file</item>
         <item quantity="other">Couldn\'t move %d files</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d hidden file found</item>
-        <item quantity="other">%d hidden files found</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d file opens again</item>
+        <item quantity="other">%d files open again</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” comes off %1$d download. The download stays.</item>

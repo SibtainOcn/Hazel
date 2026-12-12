@@ -505,9 +505,12 @@
     <string name="history_hide_dialog_title">گیلری سے چھپائیں؟</string>
     <string name="history_hide_dialog_body">فائلیں آپ کے ڈاؤن لوڈز کے ساتھ ایک Hidden فولڈر میں چلی جاتی ہیں، جسے گیلری ایپس چھوڑ دیتی ہیں۔ Hazel انہیں اب بھی کھول اور شیئر کر سکتا ہے۔ چھپے فولڈر دکھانے والی کچھ گیلریاں پھر بھی انہیں دکھا سکتی ہیں۔</string>
     <string name="history_hide_dialog_confirm">چھپائیں</string>
-    <string name="history_hidden_access_body">چھپی فائلیں دوبارہ کھولنے کے لیے Hidden فولڈر تک رسائی کی اجازت دیں</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d فائل کو دوبارہ رسائی چاہیے</item>
+        <item quantity="other">%d فائلوں کو دوبارہ رسائی چاہیے</item>
+    </plurals>
     <string name="history_hidden_access_allow">اجازت دیں</string>
-    <string name="history_hidden_access_none">اس فولڈر میں کوئی چھپی فائل نہیں ملی</string>
+    <string name="history_access_none">ان میں سے کوئی فائل اس فولڈر میں نہیں ہے</string>
     <string name="history_card_tags">ٹیگز</string>
     <string name="history_tags_title">ٹیگز</string>
     <string name="history_tags_new_hint">نیا ٹیگ یا گروپ</string>
@@ -581,9 +584,9 @@
         <item quantity="one">%d فائل منتقل نہیں ہو سکی</item>
         <item quantity="other">%d فائلیں منتقل نہیں ہو سکیں</item>
     </plurals>
-    <plurals name="history_toast_access_back">
-        <item quantity="one">%d چھپی فائل ملی</item>
-        <item quantity="other">%d چھپی فائلیں ملیں</item>
+    <plurals name="history_access_back">
+        <item quantity="one">%d فائل دوبارہ کھلتی ہے</item>
+        <item quantity="other">%d فائلیں دوبارہ کھلتی ہیں</item>
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ سے ہٹ جائے گا۔ ڈاؤن لوڈ رہے گا۔</item>
