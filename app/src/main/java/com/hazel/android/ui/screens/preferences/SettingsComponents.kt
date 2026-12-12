@@ -137,12 +137,12 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
  * parts. A row never has to know whether it is first or last.
  */
 @Composable
-internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) {
+internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>, enabled: Boolean = true) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.38f),
         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 4.dp)
     )
     ConnectedRows(rows)
