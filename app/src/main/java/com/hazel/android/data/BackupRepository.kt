@@ -224,7 +224,8 @@ object BackupRepository {
         runCatching {
             if (BackupCategory.SETTINGS in categories) ShareMenuBackup.save(context)
             val prefs = context.dataStore.data.first()
-            val text = export(prefs, categories, AppLocale.tag(context)).toString(2)
+            val history = if (BackupCategory.HISTORY in categories) DownloadHistoryRepository.backupJson(context) else null
+            val text = export(prefs, categories, AppLocale.tag(context), history).toString(2)
             val stamp = SimpleDateFormat(STAMP_PATTERN, Locale.ROOT).format(Date())
             val name = if (automatic) "$AUTO_PREFIX${BuildConfig.VERSION_NAME}_$stamp.json"
             else "$MANUAL_PREFIX$stamp.json"
@@ -293,10 +294,16 @@ object BackupRepository {
         return now - (prefs[LAST_AUTO_AT_KEY] ?: 0L) >= TimeUnit.DAYS.toMillis(days)
     }
 
-    internal fun export(prefs: Preferences, categories: Set<BackupCategory>, language: String? = null): JSONObject {
+    internal fun export(
+        prefs: Preferences,
+        categories: Set<BackupCategory>,
+        language: String? = null,
+        history: String? = null
+    ): JSONObject {
         val values = JSONObject()
         prefs.asMap().forEach { (key, value) ->
             val name = key.name
+            if (name == DownloadHistoryRepository.BACKUP_KEY) return@forEach
             if (isDeviceOnly(name) || BackupCategory.of(name) !in categories) return@forEach
             // A proxy's password stays on the device; the address and user name are kept.
             val kept = if (name == PROXY_KEY && value is String) {
@@ -304,6 +311,7 @@ object BackupRepository {
             } else value
             typed(kept)?.let { values.put(name, it) }
         }
+        if (history != null && BackupCategory.HISTORY in categories) typed(history)?.let { values.put(DownloadHistoryRepository.BACKUP_KEY, it) }
         return JSONObject().apply {
             put("format", FORMAT)
             put("formatVersion", FORMAT_VERSION)
@@ -479,6 +487,11 @@ object BackupRepository {
                 apply(prefs, contents, categories)
             }
         }
+        if (BackupCategory.HISTORY in categories) {
+            contents.values.optJSONObject(DownloadHistoryRepository.BACKUP_KEY)?.takeIf { it.optString("t") == "s" }?.let {
+                DownloadHistoryRepository.restoreBackup(context, it.optString("v"))
+            }
+        }
         if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
         if (BackupCategory.SETTINGS in categories) ShareMenuBackup.restore(context)
         val language = contents.language
@@ -489,6 +502,7 @@ object BackupRepository {
 
     internal fun apply(prefs: MutablePreferences, contents: Contents, categories: Set<BackupCategory>) {
         contents.values.keys().forEach { name ->
+            if (name == DownloadHistoryRepository.BACKUP_KEY) return@forEach
             if (isDeviceOnly(name) || BackupCategory.of(name) !in categories) return@forEach
             val entry = contents.values.optJSONObject(name) ?: return@forEach
             when (entry.optString("t")) {

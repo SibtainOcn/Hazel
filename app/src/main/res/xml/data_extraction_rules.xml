@@ -2,8 +2,8 @@
 <!--
     Backup and data-extraction rules for Hazel.
 
-    All user data lives in DataStore preferences (cookies, search history,
-    download history, failed-download log, and settings). These files must
+    User data lives in DataStore preferences (cookies, search history,
+    failed-download log, and settings) and in history.db (download history). These files must
     survive an app update, so they are included in both cloud and device-
     to-device transfers.
 
@@ -14,9 +14,11 @@
     <cloud-backup>
         <include domain="sharedpref" path="." />
         <include domain="file" path="datastore/" />
+        <include domain="database" path="history.db" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
         <include domain="file" path="datastore/" />
+        <include domain="database" path="history.db" />
     </device-transfer>
 </data-extraction-rules>
