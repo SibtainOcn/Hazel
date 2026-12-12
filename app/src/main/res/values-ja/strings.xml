@@ -889,6 +889,12 @@
     <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
     <string name="whats_new_languages_title">新しい言語</string>
     <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
+    <string name="whats_new_tags_title">タグとグループ</string>
+    <string name="whats_new_tags_desc">自分のタグでダウンロードを整理。新しいものには自動でタグ付けもできます。</string>
+    <string name="whats_new_archive_title">アーカイブ</string>
+    <string name="whats_new_archive_desc">何も削除せずに、ダウンロード一覧をすっきり整理。</string>
+    <string name="whats_new_hide_title">ギャラリーから隠す</string>
+    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

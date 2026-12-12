@@ -939,6 +939,12 @@
     <string name="whats_new_saved_desc">Nouvelle entrée de partage : gardez des liens maintenant, téléchargez-les plus tard depuis Enregistrés.</string>
     <string name="whats_new_languages_title">Nouvelles langues</string>
     <string name="whats_new_languages_desc">Turc, ourdou et coréen ajoutés.</string>
+    <string name="whats_new_tags_title">Étiquettes et groupes</string>
+    <string name="whats_new_tags_desc">Classez vos téléchargements avec vos étiquettes, ou étiquetez les nouveaux automatiquement.</string>
+    <string name="whats_new_archive_title">Archive</string>
+    <string name="whats_new_archive_desc">Rangez votre liste de téléchargements sans rien supprimer.</string>
+    <string name="whats_new_hide_title">Masquer de la galerie</string>
+    <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>

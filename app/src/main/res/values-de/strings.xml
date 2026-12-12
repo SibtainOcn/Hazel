@@ -914,6 +914,12 @@
     <string name="whats_new_saved_desc">Neuer Teilen-Eintrag: Links jetzt behalten, später im Tab Gespeichert herunterladen.</string>
     <string name="whats_new_languages_title">Neue Sprachen</string>
     <string name="whats_new_languages_desc">Türkisch, Urdu und Koreanisch hinzugefügt.</string>
+    <string name="whats_new_tags_title">Tags und Gruppen</string>
+    <string name="whats_new_tags_desc">Ordne Downloads mit eigenen Tags oder versieh neue automatisch damit.</string>
+    <string name="whats_new_archive_title">Archiv</string>
+    <string name="whats_new_archive_desc">Räume deine Download-Liste auf, ohne etwas zu löschen.</string>
+    <string name="whats_new_hide_title">Aus Galerie ausblenden</string>
+    <string name="whats_new_hide_desc">Halte deine Galerie aufgeräumt, die Dateien bleiben in Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>

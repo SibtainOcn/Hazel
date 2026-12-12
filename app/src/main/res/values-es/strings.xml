@@ -939,6 +939,12 @@
     <string name="whats_new_saved_desc">Nueva entrada para compartir: guarda enlaces ahora y descárgalos luego desde Guardados.</string>
     <string name="whats_new_languages_title">Nuevos idiomas</string>
     <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
+    <string name="whats_new_tags_title">Etiquetas y grupos</string>
+    <string name="whats_new_tags_desc">Organiza las descargas con tus etiquetas o etiqueta las nuevas automáticamente.</string>
+    <string name="whats_new_archive_title">Archivo</string>
+    <string name="whats_new_archive_desc">Ordena tu lista de descargas sin borrar nada.</string>
+    <string name="whats_new_hide_title">Ocultar de la galería</string>
+    <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

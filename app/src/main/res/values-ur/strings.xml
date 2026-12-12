@@ -938,6 +938,12 @@
     <string name="whats_new_saved_desc">نیا شیئر آپشن: لنکس ابھی محفوظ کریں، بعد میں محفوظ شدہ ٹیب سے ڈاؤن لوڈ کریں۔</string>
     <string name="whats_new_languages_title">نئی زبانیں</string>
     <string name="whats_new_languages_desc">ترکی، اردو اور کوریائی شامل کی گئیں۔</string>
+    <string name="whats_new_tags_title">ٹیگز اور گروپس</string>
+    <string name="whats_new_tags_desc">اپنے ٹیگز سے ڈاؤن لوڈز ترتیب دیں، یا نئے ڈاؤن لوڈز پر خودکار ٹیگ لگائیں۔</string>
+    <string name="whats_new_archive_title">آرکائیو</string>
+    <string name="whats_new_archive_desc">کچھ بھی حذف کیے بغیر اپنی ڈاؤن لوڈ فہرست صاف کریں۔</string>
+    <string name="whats_new_hide_title">گیلری سے چھپائیں</string>
+    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

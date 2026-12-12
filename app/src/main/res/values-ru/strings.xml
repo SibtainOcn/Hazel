@@ -964,6 +964,12 @@
     <string name="whats_new_saved_desc">Новый пункт в меню «Поделиться»: сохраняйте ссылки сейчас, скачивайте позже во вкладке «Сохранённые».</string>
     <string name="whats_new_languages_title">Новые языки</string>
     <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
+    <string name="whats_new_tags_title">Теги и группы</string>
+    <string name="whats_new_tags_desc">Упорядочивайте загрузки своими тегами или добавляйте теги новым автоматически.</string>
+    <string name="whats_new_archive_title">Архив</string>
+    <string name="whats_new_archive_desc">Наведите порядок в списке загрузок, ничего не удаляя.</string>
+    <string name="whats_new_hide_title">Скрыть из галереи</string>
+    <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

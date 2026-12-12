@@ -912,6 +912,12 @@
     <string name="whats_new_saved_desc">새 공유 항목: 링크를 지금 저장하고 나중에 저장됨 탭에서 다운로드하세요.</string>
     <string name="whats_new_languages_title">새 언어</string>
     <string name="whats_new_languages_desc">터키어, 우르두어, 한국어가 추가되었어요.</string>
+    <string name="whats_new_tags_title">태그와 그룹</string>
+    <string name="whats_new_tags_desc">나만의 태그로 다운로드를 정리하거나, 새 항목에 자동으로 태그를 붙이세요.</string>
+    <string name="whats_new_archive_title">보관</string>
+    <string name="whats_new_archive_desc">아무것도 삭제하지 않고 다운로드 목록을 정리하세요.</string>
+    <string name="whats_new_hide_title">갤러리에서 숨기기</string>
+    <string name="whats_new_hide_desc">파일은 Hazel에 두고 갤러리는 깔끔하게 유지하세요.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>

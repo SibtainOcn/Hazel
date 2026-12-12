@@ -889,6 +889,12 @@
     <string name="whats_new_saved_desc">新的分享入口：现在保存链接，稍后在已保存标签页下载。</string>
     <string name="whats_new_languages_title">新语言</string>
     <string name="whats_new_languages_desc">新增土耳其语、乌尔都语和韩语。</string>
+    <string name="whats_new_tags_title">标签和分组</string>
+    <string name="whats_new_tags_desc">用自定义标签整理下载内容，或为新下载自动添加标签。</string>
+    <string name="whats_new_archive_title">归档</string>
+    <string name="whats_new_archive_desc">整理下载列表，不删除任何内容。</string>
+    <string name="whats_new_hide_title">从图库中隐藏</string>
+    <string name="whats_new_hide_desc">让图库保持整洁，文件仍保留在 Hazel 中。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>

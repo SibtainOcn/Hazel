@@ -889,6 +889,12 @@
     <string name="whats_new_saved_desc">Entri bagikan baru: simpan tautan sekarang, unduh nanti dari tab Disimpan.</string>
     <string name="whats_new_languages_title">Bahasa baru</string>
     <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
+    <string name="whats_new_tags_title">Tag dan grup</string>
+    <string name="whats_new_tags_desc">Atur unduhan dengan tag sendiri, atau beri tag otomatis pada unduhan baru.</string>
+    <string name="whats_new_archive_title">Arsip</string>
+    <string name="whats_new_archive_desc">Rapikan daftar unduhan tanpa menghapus apa pun.</string>
+    <string name="whats_new_hide_title">Sembunyikan dari galeri</string>
+    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

@@ -25,9 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -71,7 +74,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.3.21"
+    const val RELEASE_ID = "2.3.21-nightly.4"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -230,7 +233,10 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 private fun HighlightsStep() {
     val items = listOf(
         Highlight(Icons.Outlined.BookmarkAdd, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_saved_title, R.string.whats_new_saved_desc),
-        Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc)
+        Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc),
+        Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tags_title, R.string.whats_new_tags_desc),
+        Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
+        Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
         StepTitle(stringResource(R.string.whats_new_highlights_title))

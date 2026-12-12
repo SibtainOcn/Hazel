@@ -938,6 +938,12 @@
     <string name="whats_new_saved_desc">Yeni paylaşım girişi: bağlantıları şimdi saklayın, sonra Kaydedilenler sekmesinden indirin.</string>
     <string name="whats_new_languages_title">Yeni diller</string>
     <string name="whats_new_languages_desc">Türkçe, Urduca ve Korece eklendi.</string>
+    <string name="whats_new_tags_title">Etiketler ve gruplar</string>
+    <string name="whats_new_tags_desc">İndirmeleri kendi etiketlerinizle düzenleyin veya yenileri otomatik etiketleyin.</string>
+    <string name="whats_new_archive_title">Arşiv</string>
+    <string name="whats_new_archive_desc">Hiçbir şey silmeden indirme listenizi toparlayın.</string>
+    <string name="whats_new_hide_title">Galeriden gizle</string>
+    <string name="whats_new_hide_desc">Galeriniz derli toplu kalsın, dosyalarınız Hazel’de dursun.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>
