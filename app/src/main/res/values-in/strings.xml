@@ -514,6 +514,9 @@
     <string name="history_tag_rename_title">Ganti nama tag</string>
     <string name="history_tag_delete">Hapus tag</string>
     <string name="history_tag_delete_title">Hapus tag?</string>
+    <string name="history_group_by_tag">Kelompokkan menurut tag</string>
+    <string name="history_group_untagged">Tanpa tag</string>
+    <string name="history_group_open">Buka grup</string>
     <string name="history_archived_title">Diarsipkan</string>
     <string name="history_archived_empty">Tidak ada yang diarsipkan</string>
     <string name="history_hidden_title">Tersembunyi</string>
@@ -567,6 +570,9 @@
     </plurals>
     <plurals name="history_tag_delete_body">
         <item quantity="other">“%2$s” akan dilepas dari %1$d unduhan. Unduhannya tetap ada.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="other">%d unduhan</item>
     </plurals>
     <string name="history_tag_deleted">Dihapus</string>
     <string name="history_tag_hidden">Tersembunyi</string>

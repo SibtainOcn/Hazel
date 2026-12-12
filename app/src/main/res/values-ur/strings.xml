@@ -519,6 +519,9 @@
     <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
     <string name="history_tag_delete">ٹیگ ہٹائیں</string>
     <string name="history_tag_delete_title">ٹیگ ہٹائیں؟</string>
+    <string name="history_group_by_tag">ٹیگ کے لحاظ سے گروپ</string>
+    <string name="history_group_untagged">کوئی ٹیگ نہیں</string>
+    <string name="history_group_open">گروپ کھولیں</string>
     <string name="history_archived_title">آرکائیو</string>
     <string name="history_archived_empty">آرکائیو خالی ہے</string>
     <string name="history_hidden_title">چھپی ہوئی</string>
@@ -585,6 +588,10 @@
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ سے ہٹ جائے گا۔ ڈاؤن لوڈ رہے گا۔</item>
         <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز سے ہٹ جائے گا۔ ڈاؤن لوڈز رہیں گے۔</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d ڈاؤن لوڈ</item>
+        <item quantity="other">%d ڈاؤن لوڈز</item>
     </plurals>
     <string name="history_tag_deleted">حذف شدہ</string>
     <string name="history_tag_hidden">چھپی ہوئی</string>

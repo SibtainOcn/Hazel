@@ -520,6 +520,9 @@
     <string name="history_tag_rename_title">टैग का नाम बदलें</string>
     <string name="history_tag_delete">टैग हटाएँ</string>
     <string name="history_tag_delete_title">टैग हटाएँ?</string>
+    <string name="history_group_by_tag">टैग के अनुसार समूह</string>
+    <string name="history_group_untagged">कोई टैग नहीं</string>
+    <string name="history_group_open">समूह खोलें</string>
     <string name="history_archived_title">संग्रहित</string>
     <string name="history_archived_empty">कुछ भी संग्रहित नहीं</string>
     <string name="history_hidden_title">छिपी हुई</string>
@@ -586,6 +589,10 @@
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बना रहेगा।</item>
         <item quantity="other">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बने रहेंगे।</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d डाउनलोड</item>
+        <item quantity="other">%d डाउनलोड</item>
     </plurals>
     <string name="history_tag_deleted">हटाई गई</string>
     <string name="history_tag_hidden">छिपी हुई</string>

@@ -526,6 +526,9 @@
     <string name="history_tag_rename_title">Renommer l\'étiquette</string>
     <string name="history_tag_delete">Retirer l\'étiquette</string>
     <string name="history_tag_delete_title">Retirer l\'étiquette ?</string>
+    <string name="history_group_by_tag">Grouper par étiquette</string>
+    <string name="history_group_untagged">Sans étiquette</string>
+    <string name="history_group_open">Ouvrir le groupe</string>
     <string name="history_archived_title">Archivés</string>
     <string name="history_archived_empty">Rien d\'archivé</string>
     <string name="history_hidden_title">Masqués</string>
@@ -605,6 +608,11 @@
         <item quantity="one">« %2$s » sera retirée de %1$d téléchargement. Le téléchargement reste.</item>
         <item quantity="many">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
         <item quantity="other">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d téléchargement</item>
+        <item quantity="many">%d téléchargements</item>
+        <item quantity="other">%d téléchargements</item>
     </plurals>
     <string name="history_tag_deleted">Supprimé</string>
     <string name="history_tag_hidden">Masqué</string>

@@ -532,6 +532,9 @@
     <string name="history_tag_rename_title">Переименовать тег</string>
     <string name="history_tag_delete">Удалить тег</string>
     <string name="history_tag_delete_title">Удалить тег?</string>
+    <string name="history_group_by_tag">Группировать по тегам</string>
+    <string name="history_group_untagged">Без тега</string>
+    <string name="history_group_open">Открыть группу</string>
     <string name="history_archived_title">Архив</string>
     <string name="history_archived_empty">В архиве пусто</string>
     <string name="history_hidden_title">Скрытые</string>
@@ -624,6 +627,12 @@
         <item quantity="few">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
         <item quantity="many">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
         <item quantity="other">Тег «%2$s» снимется с %1$d загрузки. Загрузки останутся.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d загрузка</item>
+        <item quantity="few">%d загрузки</item>
+        <item quantity="many">%d загрузок</item>
+        <item quantity="other">%d загрузки</item>
     </plurals>
     <string name="history_tag_deleted">Удалено</string>
     <string name="history_tag_hidden">Скрыт</string>

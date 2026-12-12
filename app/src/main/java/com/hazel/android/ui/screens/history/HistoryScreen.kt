@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -209,6 +210,7 @@ fun HistoryScreen(
     var renamingTag by remember { mutableStateOf<String?>(null) }
     var deletingTag by remember { mutableStateOf<String?>(null) }
     val tags = remember(history) { DownloadHistoryRepository.tagCounts(history) }
+    val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     LaunchedEffect(tags) {
         if (tagFilter != null && tags.none { it.first.equals(tagFilter, ignoreCase = true) }) tagFilter = null
     }
@@ -266,6 +268,7 @@ fun HistoryScreen(
         selected = emptySet()
     }
     BackHandler(enabled = selecting) { exitSelection() }
+    BackHandler(enabled = !selecting && groupByTag && tagFilter != null) { tagFilter = null }
 
     val statusToast = rememberStatusToastState()
     fun toast(text: String, ok: Boolean = true) = statusToast.show(text, ok)
@@ -373,6 +376,45 @@ fun HistoryScreen(
             if (found.isEmpty()) toast(resources.getString(R.string.history_hidden_access_none), ok = false)
             else toast(resources.getQuantityString(R.plurals.history_toast_access_back, found.size, found.size))
         }
+    }
+
+    fun actionsFor(entry: HistoryEntry): EntryActions {
+        val present = presence[entry.id] ?: true
+        val open: () -> Unit = {
+            scope.launch {
+                if (MediaPresence.refresh(context, entry.fileUri)) {
+                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry)
+                } else {
+                    presence[entry.id] = false
+                    toast(resources.getString(R.string.history_toast_file_gone), ok = false)
+                }
+            }
+        }
+        val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
+        lateinit var actions: EntryActions
+        actions = EntryActions(
+            onOpen = if (selecting) toggle else open,
+            onHold = if (selecting) toggle else { { held = entry to actions } },
+            onProperties = { properties = entry },
+            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
+            onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
+            onMoveToDownloads = fun() {
+                scope.launch {
+                    val moved = com.hazel.android.util.TempStorage.moveKept(context, entry.fileUri)
+                    toast(resources.getString(if (moved) R.string.cleanup_kept_moved else R.string.history_toast_move_failed), ok = moved)
+                }
+            }.takeIf { present && com.hazel.android.util.KeptDownloads.isKept(context, android.net.Uri.parse(entry.fileUri)) },
+            onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
+            onDeleteFile = { confirmDelete = listOf(entry) },
+            onArchive = { archive(listOf(entry)) },
+            inArchive = archived,
+            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
+            hidden = entry.hidden,
+            onTags = { editTagsFor = listOf(entry) },
+            onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
+            onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
+        )
+        return actions
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -589,6 +631,15 @@ fun HistoryScreen(
                 selected = showImages,
                 onClick = { showImages = !showImages }
             )
+            if (tags.isNotEmpty()) {
+                VerticalDivider(modifier = Modifier.height(24.dp))
+                KindChip(
+                    label = stringResource(R.string.history_group_by_tag),
+                    icon = Icons.Filled.Sell,
+                    selected = groupByTag,
+                    onClick = { scope.launch { SettingsRepository.setHistoryGroupByTag(context, !groupByTag) } }
+                )
+            }
         }
         if (tags.isNotEmpty()) {
             TagRow(
@@ -641,6 +692,23 @@ fun HistoryScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        } else if (groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()) {
+            val groups = remember(visible) { groupsOf(visible) }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(groups, key = { it.tag?.lowercase() ?: UNTAGGED_KEY }) { group ->
+                    HistoryGroupCard(
+                        group = group,
+                        present = { presence[it.id] ?: true },
+                        onOpenGroup = group.tag?.let { tag -> { tagFilter = tag } },
+                        onOpen = { actionsFor(it).onOpen() },
+                        onHold = { actionsFor(it).onHold() }
+                    )
+                }
+            }
         } else {
             val listState = rememberLazyListState()
             val newestId = history.maxOfOrNull { it.id }
@@ -669,40 +737,7 @@ fun HistoryScreen(
                 ) {
                     gridItems(visible, columns, spacing, key = { it.id }) { entry ->
                         val present = presence[entry.id] ?: true
-                        val open: () -> Unit = {
-                            scope.launch {
-                                if (MediaPresence.refresh(context, entry.fileUri)) {
-                                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry)
-                                } else {
-                                    presence[entry.id] = false
-                                    toast(resources.getString(R.string.history_toast_file_gone), ok = false)
-                                }
-                            }
-                        }
-                        val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
-                        lateinit var actions: EntryActions
-                        actions = EntryActions(
-                            onOpen = if (selecting) toggle else open,
-                            onHold = if (selecting) toggle else { { held = entry to actions } },
-                            onProperties = { properties = entry },
-                            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
-                            onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
-                            onMoveToDownloads = fun() {
-                                scope.launch {
-                                    val moved = com.hazel.android.util.TempStorage.moveKept(context, entry.fileUri)
-                                    toast(resources.getString(if (moved) R.string.cleanup_kept_moved else R.string.history_toast_move_failed), ok = moved)
-                                }
-                            }.takeIf { present && com.hazel.android.util.KeptDownloads.isKept(context, android.net.Uri.parse(entry.fileUri)) },
-                            onRemove = { scope.launch { DownloadHistoryRepository.remove(context, entry.id) } },
-                            onDeleteFile = { confirmDelete = listOf(entry) },
-                            onArchive = { archive(listOf(entry)) },
-                            inArchive = archived,
-                            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
-                            hidden = entry.hidden,
-                            onTags = { editTagsFor = listOf(entry) },
-                            onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
-                            onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) }
-                        )
+                        val actions = actionsFor(entry)
                         val mark = if (selecting) entry.id in selected else null
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                             if (listLayout) HistoryRow(entry, present, mark, actions)
@@ -1185,6 +1220,9 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
     }
 }
 
+/** The list key of the group of untagged downloads, which no tag can take. */
+private const val UNTAGGED_KEY = "\u0000untagged"
+
 private fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
 
 private fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
@@ -1569,7 +1607,7 @@ private fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: 
 }
 
 @Composable
-private fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) {
+internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) {
     com.hazel.android.ui.components.ArtworkPlaceholder(modifier)
     HistoryArtworkImage(
         entry = entry,

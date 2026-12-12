@@ -520,6 +520,9 @@
     <string name="history_tag_rename_title">Tag umbenennen</string>
     <string name="history_tag_delete">Tag entfernen</string>
     <string name="history_tag_delete_title">Tag entfernen?</string>
+    <string name="history_group_by_tag">Nach Tag gruppieren</string>
+    <string name="history_group_untagged">Ohne Tag</string>
+    <string name="history_group_open">Gruppe öffnen</string>
     <string name="history_archived_title">Archiviert</string>
     <string name="history_archived_empty">Nichts archiviert</string>
     <string name="history_hidden_title">Ausgeblendet</string>
@@ -586,6 +589,10 @@
     <plurals name="history_tag_delete_body">
         <item quantity="one">„%2$s“ wird von %1$d Download entfernt. Der Download bleibt.</item>
         <item quantity="other">„%2$s“ wird von %1$d Downloads entfernt. Die Downloads bleiben.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d Download</item>
+        <item quantity="other">%d Downloads</item>
     </plurals>
     <string name="history_tag_deleted">Gelöscht</string>
     <string name="history_tag_hidden">Ausgeblendet</string>

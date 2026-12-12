@@ -519,6 +519,9 @@
     <string name="history_tag_rename_title">Etiketi yeniden adlandır</string>
     <string name="history_tag_delete">Etiketi kaldır</string>
     <string name="history_tag_delete_title">Etiket kaldırılsın mı?</string>
+    <string name="history_group_by_tag">Etikete göre grupla</string>
+    <string name="history_group_untagged">Etiketsiz</string>
+    <string name="history_group_open">Grubu aç</string>
     <string name="history_archived_title">Arşivlenenler</string>
     <string name="history_archived_empty">Arşivlenen bir şey yok</string>
     <string name="history_hidden_title">Gizli</string>
@@ -585,6 +588,10 @@
     <plurals name="history_tag_delete_body">
         <item quantity="one">“%2$s”, %1$d indirmeden kaldırılacak. İndirme kalır.</item>
         <item quantity="other">“%2$s”, %1$d indirmeden kaldırılacak. İndirmeler kalır.</item>
+    </plurals>
+    <plurals name="history_group_count">
+        <item quantity="one">%d indirme</item>
+        <item quantity="other">%d indirme</item>
     </plurals>
     <string name="history_tag_deleted">Silindi</string>
     <string name="history_tag_hidden">Gizli</string>
