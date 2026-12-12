@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.graphics.shapes.RoundedPolygon
+import com.hazel.android.ui.theme.opaqueSurface
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.sheetRaisedColor
@@ -1425,7 +1426,9 @@ internal fun SheetDownloadPill(
                     .background(androidx.compose.material3.LocalContentColor.current),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (enabled) fill else colors.surface)
+                // Glass themes make `surface` see-through, which left a disabled pill's icon
+                // with nothing to cut into the cookie, so it takes the opaque page colour.
+                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (enabled) fill else opaqueSurface())
             }
             if (!iconOnly) {
                 Spacer(modifier = Modifier.width(10.dp))

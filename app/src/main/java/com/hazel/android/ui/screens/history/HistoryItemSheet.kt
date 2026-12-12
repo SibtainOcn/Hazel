@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,7 +39,8 @@ import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -79,7 +81,11 @@ internal fun HistoryItemSheet(
     onSelect: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    // Two stops, as every other full-height sheet: no half-open stop to fight a scrolling body.
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val scope = rememberCoroutineScope()
     val close: (() -> Unit) -> Unit = { then ->
         scope.launch { sheetState.hide() }.invokeOnCompletion {
@@ -87,8 +93,13 @@ internal fun HistoryItemSheet(
             then()
         }
     }
+    // statusBarsPadding keeps the sheet below the status bar. Without it Material pads the
+    // content by (status bar - sheet offset), so a body about as tall as the screen changes the
+    // sheet's own height while it is dragged; the anchors move every frame and the sheet is
+    // snapped back up under the finger (flicker, and it will not close).
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = Modifier.statusBarsPadding(),
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.background
     ) {
