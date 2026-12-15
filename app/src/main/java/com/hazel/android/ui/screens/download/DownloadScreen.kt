@@ -873,9 +873,7 @@ fun DownloadScreen(
 
     if (searchOpen) {
         SearchScreen(
-            // Opened empty rather than prefilled: a prefilled field would filter the
-            // history down to that one link, hiding every other link already used.
-            initialQuery = "",
+            initialQuery = state.searchQuery.ifBlank { state.url },
             onSearch = { queries ->
                 searchOpen = false
                 stopPlaying()

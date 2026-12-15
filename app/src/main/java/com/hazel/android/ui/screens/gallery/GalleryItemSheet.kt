@@ -351,8 +351,8 @@ internal fun GalleryItemSheet(
                 onToggle = { toggle(SECTION_ADJUST) }
             ) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (item.isVideo) {
                         OptionChip(

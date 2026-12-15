@@ -667,7 +667,7 @@ fun GalleryScreen(
 
     if (searchOpen) {
         SearchScreen(
-            initialQuery = "",
+            initialQuery = viewModel.query.takeIf { viewModel.linkCount <= 1 }.orEmpty(),
             imagesFirst = true,
             onSearch = { links ->
                 searchOpen = false

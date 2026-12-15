@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 internal fun SheetPickChips(
     picks: SheetPicks,
     onChange: (SheetPicks) -> Unit,
-    compact: Boolean = false,
+    compact: Boolean = true,
     onNote: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -53,6 +53,7 @@ internal fun SheetPickChips(
         active = picks.tags.isNotEmpty() && !incognito,
         quiet = incognito,
         compact = compact,
+        count = picks.tags.size,
         onClick = { if (incognito) note(incognitoNote) else pickingTags = true }
     )
     OptionChip(

@@ -616,6 +616,7 @@ fun BatchDownloadSheet(
                                 compact = true,
                                 icon = Icons.Filled.ClosedCaption,
                                 active = subtitlesOn,
+                                count = options.subtitleBadge,
                                 onClick = { openSheet = BatchSheet.SUBTITLES }
                             )
                         } else {
@@ -642,6 +643,7 @@ fun BatchDownloadSheet(
                             compact = true,
                             icon = Icons.Filled.Paid,
                             active = sponsorBlockOn,
+                            count = options.sponsorBlockBadge,
                             onClick = { openSheet = BatchSheet.SPONSORBLOCK }
                         )
                         OptionChip(
