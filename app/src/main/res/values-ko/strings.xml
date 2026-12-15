@@ -1313,7 +1313,6 @@
     <string name="upd_action_copy">복사</string>
     <string name="upd_section_components">구성 요소</string>
     <string name="runtimes_title">런타임</string>
-    <string name="runtimes_deno_row">런타임 · Deno</string>
     <string name="runtimes_files">파일</string>
     <string name="runtimes_built_in">내장됨</string>
     <string name="runtimes_check_files">무결성 검사</string>

@@ -1340,7 +1340,6 @@
     <string name="upd_action_copy">کاپی کریں</string>
     <string name="upd_section_components">اجزاء</string>
     <string name="runtimes_title">رن ٹائمز</string>
-    <string name="runtimes_deno_row">رن ٹائم · Deno</string>
     <string name="runtimes_files">فائلیں</string>
     <string name="runtimes_built_in">بلٹ ان</string>
     <string name="runtimes_check_files">سالمیت چیک کریں</string>

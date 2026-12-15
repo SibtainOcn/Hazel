@@ -1340,7 +1340,6 @@
     <string name="upd_action_copy">Kopyala</string>
     <string name="upd_section_components">Bileşenler</string>
     <string name="runtimes_title">Çalışma zamanları</string>
-    <string name="runtimes_deno_row">Çalışma zamanı · Deno</string>
     <string name="runtimes_files">Dosyalar</string>
     <string name="runtimes_built_in">Yerleşik</string>
     <string name="runtimes_check_files">Bütünlüğü denetle</string>
