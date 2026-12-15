@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 
 ### Fixed
+- Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
@@ -73,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
+- Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
 - Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.

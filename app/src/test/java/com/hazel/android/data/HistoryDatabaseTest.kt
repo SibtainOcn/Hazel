@@ -88,6 +88,12 @@ class HistoryDatabaseTest {
         assertEquals(mapOf(2L to emptyList(), 3L to listOf("Saved", "TRIP")), db.readAll().associate { it.id to it.tags })
         db.deleteTag("saved")
         assertEquals(listOf("TRIP"), db.readAll().single { it.id == 3L }.tags)
+        db.editTags(listOf(2L), add = listOf("Clips"), remove = emptyList())
+        assertEquals("TRIP", db.renameTag("clips", "trip"))
+        assertEquals("Trip", db.renameTag("TRIP", "Trip"))
+        assertEquals(mapOf(2L to listOf("Trip"), 3L to listOf("Trip")), db.readAll().associate { it.id to it.tags })
+        assertEquals("a b", DownloadHistoryRepository.cleanTag("  a \n b "))
+        assertEquals("x".repeat(39), DownloadHistoryRepository.cleanTag("x".repeat(39) + "\uD83D\uDE00"))
     }
 
     @Test

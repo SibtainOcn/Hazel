@@ -175,12 +175,17 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         changed
     }
 
-    /** Renames [from] to [to] on every entry, merging into [to] where an entry has both. */
-    fun renameTag(from: String, to: String): Boolean = write { db ->
-        db.execSQL("INSERT OR IGNORE INTO $TAGS (entry_id, tag) SELECT entry_id, ? FROM $TAGS WHERE tag = ?", arrayOf(to, from))
-        if (!from.equals(to, ignoreCase = true)) db.delete(TAGS, "tag = ?", arrayOf(from))
-        else db.update(TAGS, ContentValues().apply { put("tag", to) }, "tag = ?", arrayOf(from))
-        true
+    /**
+     * Renames [from] to [to] on every entry, merging into a tag already named [to] in any case and
+     * keeping that tag's spelling. Returns the name the tag ends up with.
+     */
+    fun renameTag(from: String, to: String): String = write { db ->
+        val name = if (from.equals(to, ignoreCase = true)) to
+        else db.rawQuery("SELECT tag FROM $TAGS WHERE tag = ? LIMIT 1", arrayOf(to)).use { if (it.moveToFirst()) it.getString(0) else to }
+        db.execSQL("INSERT OR IGNORE INTO $TAGS (entry_id, tag) SELECT entry_id, ? FROM $TAGS WHERE tag = ?", arrayOf(name, from))
+        if (!from.equals(name, ignoreCase = true)) db.delete(TAGS, "tag = ?", arrayOf(from))
+        else db.update(TAGS, ContentValues().apply { put("tag", name) }, "tag = ?", arrayOf(from))
+        name
     }
 
     /** Every tag in use, most used first. */
