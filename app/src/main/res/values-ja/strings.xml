@@ -718,7 +718,6 @@
     <string name="cookies_help_get_addon">Cookie-Editor を入手</string>
     <string name="cookies_help_no_browser">リンクを開くブラウザがありません</string>
     <string name="cookie_webview_help">ここでサインインできない場合</string>
-    <string name="cookies_toast_saved_file">Cookie を保存しました</string>
     <string name="cookies_toast_export_failed">ファイルを保存できませんでした</string>
     <string name="cookies_export_title">Cookie をエクスポート</string>
     <string name="cookies_export_body">Netscape 形式の Cookie ファイルとしてエクスポートするアカウントを選んでください。このファイルがあれば誰でもこれらのサインインを使えます。</string>
@@ -729,6 +728,9 @@
     <string name="cookies_delete_body">削除するアカウントを選んでください。Cookie は Hazel とサインインページから削除されます。</string>
     <string name="cookies_delete_button">削除（%1$d）</string>
     <string name="cookies_toast_deleted">アカウントを削除しました</string>
+    <string name="cookies_delete_one_title">%1$s を削除しますか？</string>
+    <string name="cookies_delete_one_confirm">削除</string>
+    <string name="cookies_toast_saved_downloads">ダウンロードに保存しました</string>
     <string name="cookies_toast_entry_copied">クリップボードにコピーしました</string>
     <string name="cookies_use_title">Cookieを使用</string>
     <string name="cookies_use_description">保存されたログイン情報をダウンローダーに渡す</string>

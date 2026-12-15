@@ -718,7 +718,6 @@
     <string name="cookies_help_get_addon">获取 Cookie-Editor</string>
     <string name="cookies_help_no_browser">没有可打开链接的浏览器</string>
     <string name="cookie_webview_help">这里无法登录？</string>
-    <string name="cookies_toast_saved_file">Cookie 已保存</string>
     <string name="cookies_toast_export_failed">无法保存文件</string>
     <string name="cookies_export_title">导出 Cookie</string>
     <string name="cookies_export_body">选择要导出为 Netscape Cookie 文件的账号。拿到此文件的人都能使用这些登录。</string>
@@ -729,6 +728,9 @@
     <string name="cookies_delete_body">选择要移除的账号。它们的 Cookie 会从 Hazel 和登录页面中删除。</string>
     <string name="cookies_delete_button">删除（%1$d）</string>
     <string name="cookies_toast_deleted">账号已删除</string>
+    <string name="cookies_delete_one_title">删除 %1$s？</string>
+    <string name="cookies_delete_one_confirm">删除</string>
+    <string name="cookies_toast_saved_downloads">已保存到“下载”</string>
     <string name="cookies_toast_entry_copied">已复制到剪贴板</string>
     <string name="cookies_use_title">使用 Cookie</string>
     <string name="cookies_use_description">把已保存的登录信息交给下载器</string>

@@ -787,7 +787,6 @@
     <string name="cookies_help_get_addon">Установить Cookie-Editor</string>
     <string name="cookies_help_no_browser">Нет браузера, чтобы открыть ссылку</string>
     <string name="cookie_webview_help">Не получается войти здесь?</string>
-    <string name="cookies_toast_saved_file">Cookies сохранены</string>
     <string name="cookies_toast_export_failed">Не удалось сохранить файл</string>
     <string name="cookies_export_title">Экспорт cookies</string>
     <string name="cookies_export_body">Выберите аккаунты для экспорта в файл cookies Netscape. Любой, у кого есть этот файл, сможет использовать эти входы.</string>
@@ -798,6 +797,9 @@
     <string name="cookies_delete_body">Выберите аккаунты для удаления. Их cookies удаляются из Hazel и со страницы входа.</string>
     <string name="cookies_delete_button">Удалить (%1$d)</string>
     <string name="cookies_toast_deleted">Аккаунты удалены</string>
+    <string name="cookies_delete_one_title">Удалить %1$s?</string>
+    <string name="cookies_delete_one_confirm">Удалить</string>
+    <string name="cookies_toast_saved_downloads">Сохранено в «Загрузки»</string>
     <string name="cookies_toast_entry_copied">Скопировано в буфер обмена</string>
     <string name="cookies_use_title">Использовать cookie</string>
     <string name="cookies_use_description">Передавать сохранённые данные входа загрузчику</string>
