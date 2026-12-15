@@ -8,6 +8,10 @@ import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.MediaFormat
 import com.hazel.android.download.MediaInfo
+import com.hazel.android.download.SubBox
+import com.hazel.android.download.SubColor
+import com.hazel.android.download.SubSize
+import com.hazel.android.download.withBurnTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -293,6 +297,13 @@ object DownloadQueueRepository {
         put("writeAutoSubs", options.writeAutoSubs)
         put("subLanguages", options.subLanguages)
         put("deleteSubsAfterEmbed", options.deleteSubsAfterEmbed)
+        if (options.burnSubs) put("burnSubs", true)
+        if (options.burnLanguage.isNotBlank()) put("burnLanguage", options.burnLanguage)
+        if (options.burnPick.isNotBlank()) put("burnPick", options.burnPick)
+        options.burnUploaded?.let { put("burnUploaded", it) }
+        put("subColor", options.subColor)
+        put("subBox", options.subBox)
+        put("subSize", options.subSize)
         put("useSponsorBlock", options.useSponsorBlock)
         put("sponsorBlockApiUrl", options.sponsorBlockApiUrl)
         put("sectionStart", options.sectionStart)
@@ -330,6 +341,13 @@ object DownloadQueueRepository {
             subLanguages = json.optString("subLanguages")
                 .ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES },
             deleteSubsAfterEmbed = json.optBoolean("deleteSubsAfterEmbed", true),
+            burnSubs = json.optBoolean("burnSubs"),
+            burnLanguage = json.optString("burnLanguage"),
+            burnPick = json.optString("burnPick"),
+            burnUploaded = if (json.has("burnUploaded")) json.optBoolean("burnUploaded") else null,
+            subColor = json.optString("subColor", SubColor.CYAN.name),
+            subBox = json.optString("subBox", SubBox.DARK.name),
+            subSize = json.optString("subSize", SubSize.MEDIUM.name),
             useSponsorBlock = json.optBoolean("useSponsorBlock", true),
             sponsorBlockApiUrl = json.optString("sponsorBlockApiUrl"),
             sectionStart = json.optDouble("sectionStart", -1.0),
@@ -432,6 +450,6 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
         audioLanguage = audioLanguage,
-        options = options
+        options = if (format.hasVideo) options.withBurnTrack(info) else options
     )
 }

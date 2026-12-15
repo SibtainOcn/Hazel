@@ -46,6 +46,17 @@ data class DownloadOptions(
      * Off, they are kept beside it, which is yt-dlp's `--write-subs` next to `--embed-subs`.
      */
     val deleteSubsAfterEmbed: Boolean = true,
+    /**
+     * One subtitle track drawn into the picture, which encodes the video again. The sheet can
+     * turn it on or off for one download; embedding is skipped while it is on.
+     */
+    val burnSubs: Boolean = false,
+    /** [BurnLanguagePref] name: the track a burn takes when none is picked on the sheet. */
+    val burnLanguage: String = "",
+    /** Burned text colour, background and size, by [SubColor], [SubBox] and [SubSize] name. */
+    val subColor: String = SubColor.CYAN.name,
+    val subBox: String = SubBox.DARK.name,
+    val subSize: String = SubSize.MEDIUM.name,
 
     /** SponsorBlock at all. Off, nothing is cut or marked whatever the categories say. */
     val useSponsorBlock: Boolean = true,
@@ -84,7 +95,14 @@ data class DownloadOptions(
     /** Tags picked on the sheet, added to the download's history entry. */
     val tags: List<String> = emptyList(),
     /** Picked on the sheet: the saved file moves into the Hidden folder. */
-    val hideFromGallery: Boolean = false
+    val hideFromGallery: Boolean = false,
+    /** The subtitle key picked on the sheet to burn; blank follows [burnLanguage]. */
+    val burnPick: String = "",
+    /**
+     * Whether [burnPick] is an uploaded track (false: an auto caption), fixed as the download is
+     * queued; null when not known. See [withBurnTrack].
+     */
+    val burnUploaded: Boolean? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
@@ -107,6 +125,21 @@ data class DownloadOptions(
 
     val cutsWhileDownloading: Boolean
         get() = hasSection && !trimsAfterDownload
+
+    /** A burn needs one finished video, so not while chapters are split into files. */
+    val burnsSubtitles: Boolean
+        get() = burnSubs && !splitByChapters
+
+    /** Embedding takes the subtitles out of the picture's way, so a burn skips it. */
+    val embedsSubtitles: Boolean
+        get() = embedSubs && !burnsSubtitles
+
+    val burnLanguagePref: BurnLanguagePref
+        get() = BurnLanguagePref.of(burnLanguage)
+
+    val subColorPref: SubColor get() = SubColor.of(subColor)
+    val subBoxPref: SubBox get() = SubBox.of(subBox)
+    val subSizePref: SubSize get() = SubSize.of(subSize)
 
     val audioCodecPreference: AudioCodec?
         get() = AudioCodec.entries.firstOrNull { it.name == preferredAudioCodec }
@@ -139,7 +172,7 @@ data class DownloadOptions(
 
     /** These options with the tags and Hide picked on a sheet for these downloads. */
     fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): DownloadOptions =
-        copy(tags = picks.tags, hideFromGallery = picks.hide)
+        copy(tags = picks.tags, hideFromGallery = picks.hide, burnSubs = picks.burn ?: burnSubs)
 
     /** These options with a download's own choices laid over them. */
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(
@@ -149,7 +182,9 @@ data class DownloadOptions(
         liveFromStart = oneOff.liveFromStart,
         waitForVideo = oneOff.waitForVideo,
         tags = oneOff.tags,
-        hideFromGallery = oneOff.hideFromGallery
+        hideFromGallery = oneOff.hideFromGallery,
+        burnSubs = oneOff.burnSubs ?: burnSubs,
+        burnPick = oneOff.burnPick
     )
 
     companion object {
@@ -177,7 +212,11 @@ data class OneOffOptions(
     val liveFromStart: Boolean = false,
     val waitForVideo: Boolean = false,
     val tags: List<String> = emptyList(),
-    val hideFromGallery: Boolean = false
+    val hideFromGallery: Boolean = false,
+    /** Burn subtitles for this download; null follows the Processing setting. */
+    val burnSubs: Boolean? = null,
+    /** The subtitle key to burn; blank follows the Processing setting. */
+    val burnPick: String = ""
 ) {
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart

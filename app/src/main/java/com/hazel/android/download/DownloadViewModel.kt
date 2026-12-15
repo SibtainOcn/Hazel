@@ -137,6 +137,8 @@ data class DownloadState(
     val processingStep: Int = 0,
     /** When work on the file began after the transfer; 0 while bytes still arrive. */
     val stageStartedAt: Long = 0L,
+    /** How far the running stage is, 0 to 1, for a stage that can tell (the burn); null otherwise. */
+    val stageFill: Float? = null,
     val fileName: String = "",
     val savedPath: String = "",
     val error: String? = null,
@@ -323,6 +325,9 @@ class DownloadViewModel : ViewModel() {
 
     /** The run keeps only a part of the link: see [CutProgress]. */
     @Volatile private var cutRun = false
+
+    /** Whether this download's subtitles went into the picture, for its history entry. */
+    @Volatile private var burnedNow = false
 
     /** A cut not yet reported on by ffmpeg, followed by its size on disk. */
     @Volatile private var liveRun = false
@@ -1735,6 +1740,9 @@ class DownloadViewModel : ViewModel() {
                 cutFraction = 0f
                 cutSpeed = 0.0
                 LocalTrim.arm()
+                BurnSubs.arm()
+                burnedNow = false
+                val burnKeys = if (plan.format.hasVideo && options.burnsSubtitles) burnKeysFor(plan.info, options) else BurnTracks.NONE
                 // ffmpeg never continues a cut, so a part file left by a pause is not progress.
                 if (cutRun) purgeFragments()
                 expectedTotalBytes = expectedTotalFor(plan, options)
@@ -1761,7 +1769,8 @@ class DownloadViewModel : ViewModel() {
                     // The last item's stages would otherwise show on this one until its first line.
                     processingSteps = emptyList(),
                     processingStep = 0,
-                    stageStartedAt = 0L
+                    stageStartedAt = 0L,
+                    stageFill = null
                 ) }
                 DownloadNotificationHelper.showProgress(
                     app,
@@ -1790,7 +1799,8 @@ class DownloadViewModel : ViewModel() {
                             address, plan.format, options, plan.title, plan.author,
                             access, limits,
                             plan.info.mergeAudioFor(plan.audioLanguage)?.selector,
-                            plan.audioLanguage
+                            plan.audioLanguage,
+                            burnKeys
                         )
                     )
                     try {
@@ -1870,6 +1880,7 @@ class DownloadViewModel : ViewModel() {
                     }
 
                     if (options.trimsAfterDownload) trimLocally(app, plan, options)
+                    if (burnKeys.isNotEmpty()) burnLocally(app, plan, options, burnKeys)
                     finishDownload(app, plan, options)
                     markBatch(plan.info.url, BatchState.DONE)
                     downloadScope.launch {
@@ -2700,7 +2711,9 @@ class DownloadViewModel : ViewModel() {
          * resolved to an id, so the request can still ask for the right language if the id
          * it was resolved to is not in the list the engine ends up with.
          */
-        audioLanguage: String?
+        audioLanguage: String?,
+        /** The subtitle tracks to fetch for a burn, best first; empty when nothing is burned. */
+        burnKeys: BurnTracks
     ): YtDlpRequest = buildDownloadRequest(url).apply {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
@@ -2871,7 +2884,7 @@ class DownloadViewModel : ViewModel() {
         applyChapters(options, isVideo, outputPath.folderPrefix)
         applySponsorBlock(options, isVideo)
         applyOneOff(options)
-        if (isVideo) applySubtitles(options)
+        if (isVideo) applySubtitles(options, burnKeys)
         applyMetadata(title, author)
         // Music players group cover art by album, and a file with no album tag is filed
         // under its folder's name. Every song saved to the same folder then shows one
@@ -2886,7 +2899,7 @@ class DownloadViewModel : ViewModel() {
             if (isVideo && needsMerge && !options.cutsWhileDownloading) add(ProcessingStep.MERGE)
             if (!isVideo) add(ProcessingStep.EXTRACT)
             if (isVideo && wantsCover) add(ProcessingStep.REMUX)
-            if (isVideo && options.embedSubs) add(ProcessingStep.SUBTITLES)
+            if (isVideo && options.embedSubs && burnKeys.isEmpty()) add(ProcessingStep.SUBTITLES)
             if (options.useSponsorBlock && options.sponsorBlockFilters.isNotEmpty()) add(ProcessingStep.CUT)
             if (title.isNotBlank() || author.isNotBlank() || (isVideo && options.addChapters)) {
                 add(ProcessingStep.TAGS)
@@ -2894,6 +2907,7 @@ class DownloadViewModel : ViewModel() {
             if (wantsCover) add(ProcessingStep.COVER)
             if (options.splitByChapters) add(ProcessingStep.SPLIT)
             if (options.trimsAfterDownload) add(ProcessingStep.TRIM)
+            if (burnKeys.isNotEmpty()) add(ProcessingStep.BURN)
             add(ProcessingStep.SAVE)
         }
 
@@ -2972,8 +2986,23 @@ class DownloadViewModel : ViewModel() {
         if (options.waitForVideo) addOption("--wait-for-video", "60-600")
     }
 
-    /** Subtitle downloading and embedding, both driven by the same language selector. */
-    private fun YtDlpRequest.applySubtitles(options: DownloadOptions) {
+    /**
+     * Subtitle downloading and embedding, both driven by the same language selector. A burn
+     * fetches its own track as a file instead, uploaded or auto, and skips embedding.
+     */
+    private fun YtDlpRequest.applySubtitles(options: DownloadOptions, burnKeys: BurnTracks) {
+        if (burnKeys.isNotEmpty()) {
+            // Kept files follow their own settings; the burn adds only its track's kind.
+            if (burnKeys.uploaded || options.writeSubs) addOption("--write-subs")
+            if (burnKeys.auto || options.writeAutoSubs) addOption("--write-auto-subs")
+            // Formats the subtitles filter reads, then TTML (converted), before json3 and srv.
+            addOption("--sub-format", "ass/srt/vtt/ttml/dfxp/best")
+            val kept = if (options.writeSubs || options.writeAutoSubs) {
+                options.subLanguages.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            } else emptyList()
+            addOption("--sub-langs", (burnKeys.keys + kept).distinct().joinToString(","))
+            return
+        }
         // yt-dlp keeps the subtitle files it embedded only when they were also asked for as
         // files, so keeping them after embedding is asking for them as files as well.
         val keepFiles = options.writeSubs || (options.embedSubs && !options.deleteSubsAfterEmbed)
@@ -3111,6 +3140,7 @@ class DownloadViewModel : ViewModel() {
             processingSteps = steps,
             processingStep = 0,
             stageStartedAt = 0L,
+            stageFill = null,
             isProcessing = false,
             eta = ""
         ) }
@@ -3155,7 +3185,8 @@ class DownloadViewModel : ViewModel() {
                     status = status,
                     isProcessing = processing,
                     processingStep = step,
-                    stageStartedAt = stageStart(current, processing, now)
+                    stageStartedAt = stageStart(current, processing, now),
+                    stageFill = null
                 ) }
             }
 
@@ -3193,7 +3224,8 @@ class DownloadViewModel : ViewModel() {
             unmeasured = false,
             eta = "",
             processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep,
-            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis()),
+            stageFill = null
         ) }
         DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
     }
@@ -3223,6 +3255,50 @@ class DownloadViewModel : ViewModel() {
             val raw = "Trim failed" + result.message.trim().takeIf { it.isNotEmpty() }?.let { ": $it" }.orEmpty()
             throw IllegalStateException(raw + "\nERROR: " + sanitizeError(raw))
         }
+    }
+
+    /**
+     * The subtitle tracks a burn fetches, best first. A read link gives the one track the
+     * sheet or the Processing setting picks; otherwise the setting's order, matched on disk.
+     */
+    private fun burnKeysFor(info: MediaInfo, options: DownloadOptions): BurnTracks {
+        val language = java.util.Locale.getDefault().language
+        val key = BurnLanguage.resolve(
+            info.subtitles, info.autoCaptions, info.translatedCaptions,
+            options.burnPick, options.burnLanguagePref, language,
+            translationsListed = info.readBy != ListingSource.NEWPIPE
+        )
+        key?.let { return BurnTracks.picked(it, info.subtitles) }
+        // A queued download has no caption lists; its track and kind were fixed as it was queued.
+        val uploaded = options.burnUploaded
+        if (options.burnPick.isNotBlank() && uploaded != null) {
+            return BurnTracks(listOf(BurnLanguage.escape(options.burnPick)), uploaded = uploaded, auto = !uploaded)
+        }
+        return BurnTracks(BurnLanguage.selector(options.burnPick, options.burnLanguagePref, language))
+    }
+
+    /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
+    private fun burnLocally(app: Context, plan: DownloadPlan, options: DownloadOptions, burnKeys: BurnTracks) {
+        val status = app.getString(R.string.processing_step_burn_status)
+        enterStage(app, ProcessingStep.BURN, status, plan.title)
+        val result = BurnSubs.burn(
+            app,
+            downloadDir,
+            burnKeys.keys,
+            keepFiles = options.writeSubs || options.writeAutoSubs,
+            cut = if (options.cutsWhileDownloading) options.sectionStart..options.sectionEnd else null,
+            look = BurnSubs.Look(options.subColorPref, options.subBoxPref, options.subSizePref)
+        ) { percent ->
+            _state.update { it.copy(stageFill = percent / 100f) }
+            val stage = notificationStage(app, _state.value)?.copy(label = status, percent = percent)
+            DownloadNotificationHelper.showProgress(app, percent, status, plan.title, stage = stage)
+        }
+        if (result.stopped) throw CancellationException("Burn stopped")
+        if (!result.ok) {
+            val raw = "Burning subtitles failed" + result.message.trim().takeIf { it.isNotEmpty() }?.let { ": $it" }.orEmpty()
+            throw IllegalStateException(raw + "\nERROR: " + sanitizeError(raw))
+        }
+        burnedNow = result.burned
     }
 
     /**
@@ -3267,7 +3343,8 @@ class DownloadViewModel : ViewModel() {
             eta = "",
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
                 .takeIf { it >= 0 } ?: s.processingStep,
-            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis()),
+            stageFill = null
         ) }
         DownloadNotificationHelper.showProgress(
             context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
@@ -3423,7 +3500,8 @@ class DownloadViewModel : ViewModel() {
      */
     private fun embeddedExtras(options: DownloadOptions, isVideo: Boolean): String =
         buildList {
-            if (options.embedSubs) add("Subtitles")
+            if (burnedNow) add("Burned subtitles")
+            else if (options.embedSubs && !(isVideo && options.burnsSubtitles)) add("Subtitles")
             if (options.addChapters && isVideo) add("Chapters")
             if (options.embedThumbnail) add("Cover art")
             if (options.sponsorBlockFilters.isNotEmpty()) add("SponsorBlock")
@@ -3733,6 +3811,13 @@ class DownloadViewModel : ViewModel() {
             "no video formats" in lower || "no audio formats" in lower
                 -> "No downloadable format found for this URL"
 
+            // YouTube refuses a burst of caption requests; the connection itself is fine.
+            ("http error 429" in lower || "too many requests" in lower) && "subtitles" in lower
+                -> "The site refused some subtitles for now. Try again in a few minutes, or pick fewer subtitle languages"
+
+            "http error 429" in lower || "too many requests" in lower
+                -> "The site is limiting requests for now. Try again in a few minutes"
+
             "unable to download" in lower && "http" in lower
                 -> "Network error, check your connection and try again"
 
@@ -3972,6 +4057,7 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
         processingSteps = processingSteps,
         processingStep = processingStep,
         stageStartedAt = stageStartedAt,
+        stageFill = stageFill,
         waitingForWifi = waitingForWifi,
         saveFallback = saveFallback,
         batch = batch,
@@ -4013,12 +4099,12 @@ internal data class RunCounts(val total: Int, val done: Int, val failed: Int, va
 
 /**
  * True for a file a run leaves behind: yt-dlp's part, fragment, state and temp files and the
- * trim's done marker. A finished file is never matched by its name alone, so a title starting
- * with "." is kept.
+ * trim's and the burn's done markers. A finished file is never matched by its name alone, so a
+ * title starting with "." is kept.
  */
 internal fun isWorkLeftover(name: String): Boolean =
     name.endsWith(".part") || ".part-Frag" in name || name.endsWith(".ytdl") ||
-        name.endsWith(".temp") || name == LocalTrim.DONE_MARKER
+        name.endsWith(".temp") || name == LocalTrim.DONE_MARKER || name == BurnSubs.DONE_MARKER
 
 /**
  * The bytes a download's work folder holds, its engine bookkeeping aside. Zero for a folder

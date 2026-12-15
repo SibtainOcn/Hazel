@@ -28,8 +28,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import com.hazel.android.ui.screens.download.batch.ContainerDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -308,6 +306,17 @@ fun FormatSheet(
     var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
+    var burnSheetVisible by remember { mutableStateOf(false) }
+    // The track a burn would take, worked out as the download will; null on a link not read yet.
+    val burnKey = remember(info, oneOff.burnPick, options.burnLanguage) {
+        if (!info.hasResolvedFormats) null
+        else com.hazel.android.download.BurnLanguage.resolve(
+            info.subtitles, info.autoCaptions, info.translatedCaptions,
+            oneOff.burnPick, options.burnLanguagePref, java.util.Locale.getDefault().language,
+            translationsListed = info.readBy != com.hazel.android.download.extractor.ListingSource.NEWPIPE
+        )
+    }
+    val burnPickable = info.hasResolvedFormats && (info.subtitles + info.autoCaptions + info.translatedCaptions).isNotEmpty()
 
     // Which sections are open, oldest first. Opening one leaves the others as they were, up
     // to [MAX_OPEN_SECTIONS]: past that the one opened longest ago closes, so the sheet never
@@ -638,7 +647,7 @@ fun FormatSheet(
             val thumbnailOn = options.thumbnailBadge > 0
             val bitrateOn = !videoTab && options.audioQuality.isNotBlank()
             val chaptersOn = options.chapterBadge(videoTab) > 0
-            val subtitlesOn = videoTab && options.subtitleBadge > 0
+            val subtitlesOn = videoTab && (options.subtitleBadge > 0 || options.copy(burnSubs = oneOff.burnSubs ?: options.burnSubs).burnsSubtitles)
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val cutOn = oneOff.hasSection
             val liveOn = oneOff.liveFromStart || oneOff.waitForVideo
@@ -818,6 +827,20 @@ fun FormatSheet(
         )
     }
 
+    if (burnSheetVisible) {
+        BurnLanguageSheet(
+            uploaded = info.subtitles,
+            spoken = info.autoCaptions,
+            translated = info.translatedCaptions,
+            selected = burnKey,
+            onPick = { key ->
+                oneOff = oneOff.copy(burnPick = key)
+                burnSheetVisible = false
+            },
+            onDismiss = { burnSheetVisible = false }
+        )
+    }
+
     if (languageSheetVisible) {
         AudioLanguageSheet(
             languages = info.audioLanguages,
@@ -904,12 +927,19 @@ fun FormatSheet(
             onDismiss = { openDialog = SheetDialog.NONE }
         )
 
-        SheetDialog.SUBTITLES -> SubtitlesDialog(
+        SheetDialog.SUBTITLES -> com.hazel.android.ui.screens.preferences.SubtitlesScreen(
             options = options,
-            onChange = onOptionsChange,
+            onUpdate = { change -> onOptionsChange(change(options)) },
             onDismiss = { openDialog = SheetDialog.NONE },
-            available = info.subtitles,
-            availableAuto = info.autoCaptions
+            burn = (oneOff.burnSubs ?: options.burnSubs).takeIf { videoTab },
+            onBurnChange = { oneOff = oneOff.copy(burnSubs = it) },
+            burnLanguage = when {
+                burnKey != null -> com.hazel.android.download.languageLabel(burnKey.removeSuffix("-orig"))
+                info.hasResolvedFormats && !burnPickable -> stringResource(R.string.burn_language_none)
+                else -> com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
+            },
+            onBurnLanguage = if (burnPickable) ({ burnSheetVisible = true }) else null,
+            burnLanguageEnabled = burnPickable || !info.hasResolvedFormats
         )
 
         SheetDialog.FILENAME -> FilenameTemplateSheet(

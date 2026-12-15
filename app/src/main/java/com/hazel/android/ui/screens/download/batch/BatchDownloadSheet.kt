@@ -16,8 +16,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -138,7 +136,6 @@ import com.hazel.android.ui.screens.download.FormatSheet
 import com.hazel.android.ui.screens.download.OptionChip
 import com.hazel.android.ui.screens.download.SheetSection
 import com.hazel.android.ui.screens.download.SponsorBlockDialog
-import com.hazel.android.ui.screens.download.SubtitlesDialog
 import com.hazel.android.ui.screens.download.ThumbnailDialog
 import com.hazel.android.ui.screens.download.FormatSelectionSheet
 import com.hazel.android.data.SaveDirs
@@ -548,7 +545,7 @@ fun BatchDownloadSheet(
 
             val thumbnailOn = options.thumbnailBadge > 0
             val chaptersOn = options.chapterBadge(isVideo) > 0
-            val subtitlesOn = isVideo && options.subtitleBadge > 0
+            val subtitlesOn = isVideo && (options.subtitleBadge > 0 || options.with(sheetPicks).burnsSubtitles)
             val bitrateOn = !isVideo && options.audioQuality.isNotBlank()
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val filenameOn = options.filenameTemplate.isNotBlank()
@@ -1027,10 +1024,13 @@ fun BatchDownloadSheet(
             onDismiss = { openSheet = BatchSheet.NONE }
         )
 
-        BatchSheet.SUBTITLES -> SubtitlesDialog(
+        BatchSheet.SUBTITLES -> com.hazel.android.ui.screens.preferences.SubtitlesScreen(
             options = options,
-            onChange = onOptionsChange,
-            onDismiss = { openSheet = BatchSheet.NONE }
+            onUpdate = { change -> onOptionsChange(change(options)) },
+            onDismiss = { openSheet = BatchSheet.NONE },
+            burn = (sheetPicks.burn ?: options.burnSubs).takeIf { state.videoTab },
+            onBurnChange = { sheetPicks = sheetPicks.copy(burn = it) },
+            burnLanguage = com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
         )
 
         BatchSheet.SPONSORBLOCK -> SponsorBlockDialog(

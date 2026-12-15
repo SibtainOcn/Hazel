@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -56,9 +55,10 @@ private const val VISIBLE_STEPS = 3
  * the middle, until the last three are in view. A glow in the accent colour sits behind the
  * current stage and travels with it.
  *
- * While the streams are still being fetched, [fill] is how much of them is in: the line from
- * the current stage fills to it and the percentage sits beside the stage's name. Without it
- * the line only shimmers and the name stands alone.
+ * While the streams are still being fetched, or a stage such as the burn counts its own
+ * progress, [fill] is how far it is. While fetching, the line from
+ * the current stage fills to it and the percentage sits beside the stage's name; during a
+ * stage it sits in the corner opposite the clock. Without it the line only shimmers.
  *
  * Everything is drawn rather than laid out, so the slide and the fill redraw the artwork
  * without rebuilding the card.
@@ -75,7 +75,7 @@ fun ProcessingTracker(
 
     // How long the running stage has taken, ticked once a second and only read while drawing,
     // so the card itself is not rebuilt for it. No clock while the transfer still runs.
-    val clockFrom = if (fill == null) stageStartedAt else 0L
+    val clockFrom = stageStartedAt
     val elapsed = remember { mutableLongStateOf(0L) }
     if (clockFrom > 0L) {
         LaunchedEffect(clockFrom) {
@@ -220,7 +220,7 @@ fun ProcessingTracker(
 
                     val text = measurer.measure(labels[i], labelStyle)
                     val top = y + 14.dp.toPx()
-                    if (i == at && percent != null) {
+                    if (i == at && percent != null && clockFrom == 0L) {
                         // The name and how far the fetch has got, centred together under the dot.
                         val figure = measurer.measure(percent, labelStyle.copy(fontWeight = FontWeight.Bold))
                         val space = 6.dp.toPx()
@@ -241,13 +241,22 @@ fun ProcessingTracker(
                 }
 
                 if (clockFrom > 0L) {
-                    val clock = measurer.measure(stageClock(elapsed.longValue), labelStyle.copy(fontWeight = FontWeight.Bold))
+                    val cornerStyle = labelStyle.copy(fontWeight = FontWeight.Bold)
+                    val clock = measurer.measure(stageClock(elapsed.longValue), cornerStyle)
                     val edge = 14.dp.toPx()
                     drawText(
                         textLayoutResult = clock,
                         color = accent,
                         topLeft = Offset(size.width - clock.size.width - edge, size.height - clock.size.height - edge)
                     )
+                    if (percent != null) {
+                        val figure = measurer.measure(percent, cornerStyle)
+                        drawText(
+                            textLayoutResult = figure,
+                            color = accent,
+                            topLeft = Offset(edge, size.height - figure.size.height - edge)
+                        )
+                    }
                 }
             }
     )
