@@ -508,6 +508,10 @@
     <string name="history_access_none">Tidak ada file ini di folder tersebut</string>
     <string name="history_card_tags">Tag</string>
     <string name="history_tags_title">Tag</string>
+    <string name="tags_row_summary">Kelompokkan menurut tag, tag otomatis, dan tag Anda</string>
+    <string name="tags_group_by_description">Tampilkan setiap tag sebagai karusel di Semua Unduhan</string>
+    <string name="tags_yours_title">Tag Anda</string>
+    <string name="tags_yours_empty">Belum ada tag. Beri tag pada unduhan dari Semua Unduhan.</string>
     <string name="history_tags_new_hint">Tag atau grup baru</string>
     <string name="history_tags_add">Tambah tag</string>
     <string name="history_tags_done">Selesai</string>
@@ -568,9 +572,11 @@
     <plurals name="history_access_back">
         <item quantity="other">%d file bisa dibuka lagi</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">“%2$s” akan dilepas dari %1$d unduhan. Unduhannya tetap ada.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">“%2$s” ada di %1$d unduhan.</item>
     </plurals>
+    <string name="history_tag_delete_only">Hapus tag saja</string>
+    <string name="history_tag_delete_files">Hapus tag dan file</string>
     <plurals name="history_group_count">
         <item quantity="other">%d unduhan</item>
     </plurals>

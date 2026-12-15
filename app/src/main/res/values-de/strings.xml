@@ -515,6 +515,10 @@
     <string name="history_access_none">Keine dieser Dateien liegt in diesem Ordner</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Nach Tag gruppieren, Auto-Tags und deine Tags</string>
+    <string name="tags_group_by_description">Zeigt jeden Tag als Karussell in Alle Downloads</string>
+    <string name="tags_yours_title">Deine Tags</string>
+    <string name="tags_yours_empty">Noch keine Tags. Tagge Downloads in Alle Downloads.</string>
     <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
     <string name="history_tags_add">Tag hinzufügen</string>
     <string name="history_tags_done">Fertig</string>
@@ -587,10 +591,12 @@
         <item quantity="one">%d Datei lässt sich wieder öffnen</item>
         <item quantity="other">%d Dateien lassen sich wieder öffnen</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">„%2$s“ wird von %1$d Download entfernt. Der Download bleibt.</item>
-        <item quantity="other">„%2$s“ wird von %1$d Downloads entfernt. Die Downloads bleiben.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">„%2$s“ ist an %1$d Download.</item>
+        <item quantity="other">„%2$s“ ist an %1$d Downloads.</item>
     </plurals>
+    <string name="history_tag_delete_only">Nur Tag entfernen</string>
+    <string name="history_tag_delete_files">Tag und Dateien löschen</string>
     <plurals name="history_group_count">
         <item quantity="one">%d Download</item>
         <item quantity="other">%d Downloads</item>

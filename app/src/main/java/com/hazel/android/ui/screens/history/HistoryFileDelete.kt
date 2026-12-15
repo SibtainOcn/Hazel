@@ -1,0 +1,71 @@
+package com.hazel.android.ui.screens.history
+
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
+import com.hazel.android.data.HistoryEntry
+import com.hazel.android.util.MediaPresence
+import com.hazel.android.util.MediaDeleter
+import kotlinx.coroutines.launch
+
+/**
+ * Deletes the files of the given downloads and takes them off the list, asking Android first
+ * where it wants the user's consent. [presence] tells which files are already gone; [toast]
+ * says how it went (text, whether it went well).
+ */
+@Composable
+internal fun rememberFileDeleter(
+    presence: Map<Long, Boolean>,
+    toast: (String, Boolean) -> Unit
+): (List<HistoryEntry>) -> Unit {
+    val context = LocalContext.current
+    val resources = context.resources
+    val scope = rememberCoroutineScope()
+    var consentIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+
+    val consentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val ids = consentIds
+        consentIds = emptySet()
+        if (result.resultCode == Activity.RESULT_OK && ids.isNotEmpty()) {
+            scope.launch {
+                DownloadHistoryRepository.removeAll(context, ids)
+                MediaPresence.forget()
+                toast(resources.getQuantityString(R.plurals.history_toast_files_deleted, ids.size, ids.size), true)
+            }
+        }
+    }
+
+    return { entries ->
+        scope.launch {
+            val gone = entries.filter { presence[it.id] == false }.mapTo(HashSet()) { it.id }
+            val outcome = DownloadHistoryRepository.deleteFiles(context, entries, gone)
+            val request = MediaDeleter.consentRequest(context, outcome.consentUris)
+            val asked = request != null && runCatching {
+                consentIds = outcome.consentIds
+                consentLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            }.onFailure { consentIds = emptySet() }.isSuccess
+            val failed = outcome.failed + if (asked) 0 else outcome.consentIds.size
+            when {
+                failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_files_delete_failed, failed, failed), false)
+                outcome.deleted > 0 -> toast(
+                    resources.getQuantityString(R.plurals.history_toast_files_deleted, outcome.deleted, outcome.deleted), true
+                )
+                outcome.removedIds.isNotEmpty() -> toast(
+                    resources.getQuantityString(R.plurals.history_toast_removed, outcome.removedIds.size, outcome.removedIds.size), true
+                )
+            }
+        }
+    }
+}

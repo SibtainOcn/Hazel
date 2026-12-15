@@ -127,12 +127,10 @@ import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.util.MediaPresence
 import kotlinx.coroutines.launch
-import android.app.Activity
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -147,7 +145,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.window.Dialog
 import com.hazel.android.ui.theme.glassBackdrop
-import com.hazel.android.util.MediaDeleter
 
 /**
  * What has finished downloading.
@@ -200,7 +197,6 @@ fun HistoryScreen(
     var properties by remember { mutableStateOf<HistoryEntry?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    var consentIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var tagFilter by remember { mutableStateOf<String?>(null) }
     var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
@@ -270,41 +266,7 @@ fun HistoryScreen(
     val statusToast = rememberStatusToastState()
     fun toast(text: String, ok: Boolean = true) = statusToast.show(text, ok)
 
-    val consentLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) { result ->
-        val ids = consentIds
-        consentIds = emptySet()
-        if (result.resultCode == Activity.RESULT_OK && ids.isNotEmpty()) {
-            scope.launch {
-                DownloadHistoryRepository.removeAll(context, ids)
-                MediaPresence.forget()
-                toast(resources.getQuantityString(R.plurals.history_toast_files_deleted, ids.size, ids.size))
-            }
-        }
-    }
-
-    val deleteFiles: (List<HistoryEntry>) -> Unit = { entries ->
-        scope.launch {
-            val gone = entries.filter { presence[it.id] == false }.mapTo(HashSet()) { it.id }
-            val outcome = DownloadHistoryRepository.deleteFiles(context, entries, gone)
-            val request = MediaDeleter.consentRequest(context, outcome.consentUris)
-            val asked = request != null && runCatching {
-                consentIds = outcome.consentIds
-                consentLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
-            }.onFailure { consentIds = emptySet() }.isSuccess
-            val failed = outcome.failed + if (asked) 0 else outcome.consentIds.size
-            when {
-                failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_files_delete_failed, failed, failed), ok = false)
-                outcome.deleted > 0 -> toast(
-                    resources.getQuantityString(R.plurals.history_toast_files_deleted, outcome.deleted, outcome.deleted)
-                )
-                outcome.removedIds.isNotEmpty() -> toast(
-                    resources.getQuantityString(R.plurals.history_toast_removed, outcome.removedIds.size, outcome.removedIds.size)
-                )
-            }
-        }
-    }
+    val deleteFiles = rememberFileDeleter(presence) { text, ok -> toast(text, ok) }
 
     val archiveLabel = if (archived) R.string.history_card_unarchive else R.string.history_card_archive
     val archiveIcon = if (archived) Icons.Filled.Unarchive else Icons.Filled.Archive
@@ -898,6 +860,10 @@ fun HistoryScreen(
             onDelete = {
                 tagFilter = null
                 scope.launch { DownloadHistoryRepository.deleteTag(context, tag) }
+            },
+            onDeleteFiles = {
+                tagFilter = null
+                deleteFiles(history.filter { e -> e.tags.any { it.equals(tag, ignoreCase = true) } })
             }
         )
     }

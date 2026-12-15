@@ -514,6 +514,10 @@
     <string name="history_access_none">ان میں سے کوئی فائل اس فولڈر میں نہیں ہے</string>
     <string name="history_card_tags">ٹیگز</string>
     <string name="history_tags_title">ٹیگز</string>
+    <string name="tags_row_summary">ٹیگ کے لحاظ سے گروپ، خودکار ٹیگ اور آپ کے ٹیگ</string>
+    <string name="tags_group_by_description">تمام ڈاؤن لوڈز میں ہر ٹیگ کو کیروسل کی صورت دکھائیں</string>
+    <string name="tags_yours_title">آپ کے ٹیگ</string>
+    <string name="tags_yours_empty">ابھی کوئی ٹیگ نہیں۔ تمام ڈاؤن لوڈز سے ڈاؤن لوڈز کو ٹیگ کریں۔</string>
     <string name="history_tags_new_hint">نیا ٹیگ یا گروپ</string>
     <string name="history_tags_add">ٹیگ شامل کریں</string>
     <string name="history_tags_done">ہو گیا</string>
@@ -586,10 +590,12 @@
         <item quantity="one">%d فائل دوبارہ کھلتی ہے</item>
         <item quantity="other">%d فائلیں دوبارہ کھلتی ہیں</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ سے ہٹ جائے گا۔ ڈاؤن لوڈ رہے گا۔</item>
-        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز سے ہٹ جائے گا۔ ڈاؤن لوڈز رہیں گے۔</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ پر ہے۔</item>
+        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز پر ہے۔</item>
     </plurals>
+    <string name="history_tag_delete_only">صرف ٹیگ ہٹائیں</string>
+    <string name="history_tag_delete_files">ٹیگ اور فائلیں حذف کریں</string>
     <plurals name="history_group_count">
         <item quantity="one">%d ڈاؤن لوڈ</item>
         <item quantity="other">%d ڈاؤن لوڈز</item>

@@ -180,6 +180,11 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.storage_locations_title, "storage_locations",
         R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description,
+        R.string.history_tags_title to R.string.tags_row_summary
+    )
+    on(
+        R.string.history_tags_title, "tags_settings",
+        R.string.history_group_by_tag to R.string.tags_group_by_description,
         R.string.auto_tag_author to R.string.auto_tag_author_description,
         R.string.auto_tag_site to R.string.auto_tag_site_description,
         R.string.auto_tag_type to R.string.auto_tag_type_description

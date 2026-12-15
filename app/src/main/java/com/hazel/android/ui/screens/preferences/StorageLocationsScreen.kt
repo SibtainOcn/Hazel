@@ -9,9 +9,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -46,17 +44,12 @@ import java.io.File
  * Shows all Hazel storage locations with an option to open each in the system file manager.
  */
 @Composable
-fun StorageLocationsScreen(onBack: () -> Unit) {
+fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     val wifiOnly by remember(context) { SettingsRepository.getWifiOnly(context) }.collectAsState(initial = false)
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
-    val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }
-        .collectAsState(initial = com.hazel.android.data.AutoTagRules())
-    val setAutoTags: (com.hazel.android.data.AutoTagRules) -> Unit = { rules ->
-        scope.launch { SettingsRepository.setAutoTagRules(context, rules) }
-    }
     // The kind whose folder is being looked at or chosen, or null when none is.
     var dirDialogFor by remember { mutableStateOf<SaveKind?>(null) }
 
@@ -129,38 +122,15 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        SettingsSection(
-            title = stringResource(R.string.auto_tag_title),
-            rows = listOf(
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Person,
-                        title = stringResource(R.string.auto_tag_author),
-                        summary = stringResource(R.string.auto_tag_author_description),
-                        checked = autoTags.author,
-                        onCheckedChange = { setAutoTags(autoTags.copy(author = it)) }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Public,
-                        title = stringResource(R.string.auto_tag_site),
-                        summary = stringResource(R.string.auto_tag_site_description),
-                        checked = autoTags.site,
-                        onCheckedChange = { setAutoTags(autoTags.copy(site = it)) }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Category,
-                        title = stringResource(R.string.auto_tag_type),
-                        summary = stringResource(R.string.auto_tag_type_description),
-                        checked = autoTags.type,
-                        onCheckedChange = { setAutoTags(autoTags.copy(type = it)) }
-                    )
-                }
+        ConnectedRows(listOf {
+            ActionSettingRow(
+                icon = Icons.Filled.Sell,
+                title = stringResource(R.string.history_tags_title),
+                summary = stringResource(R.string.tags_row_summary),
+                onClick = onOpenTags,
+                trailing = { PreferencesChevron() }
             )
-        )
+        })
     }
 
     dirDialogFor?.let { kind ->

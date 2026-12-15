@@ -507,6 +507,10 @@
     <string name="history_access_none">이 파일들이 그 폴더에 없습니다</string>
     <string name="history_card_tags">태그</string>
     <string name="history_tags_title">태그</string>
+    <string name="tags_row_summary">태그별 그룹, 자동 태그 및 내 태그</string>
+    <string name="tags_group_by_description">모든 다운로드에서 각 태그를 캐러셀로 표시</string>
+    <string name="tags_yours_title">내 태그</string>
+    <string name="tags_yours_empty">아직 태그가 없습니다. 모든 다운로드에서 다운로드에 태그를 지정하세요.</string>
     <string name="history_tags_new_hint">새 태그 또는 그룹</string>
     <string name="history_tags_add">태그 추가</string>
     <string name="history_tags_done">완료</string>
@@ -567,9 +571,11 @@
     <plurals name="history_access_back">
         <item quantity="other">파일 %d개를 다시 열 수 있습니다</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">다운로드 %1$d개에서 ‘%2$s’ 태그를 뺍니다. 다운로드는 그대로 남습니다.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">“%2$s” 태그가 %1$d개 다운로드에 있습니다.</item>
     </plurals>
+    <string name="history_tag_delete_only">태그만 제거</string>
+    <string name="history_tag_delete_files">태그와 파일 삭제</string>
     <plurals name="history_group_count">
         <item quantity="other">다운로드 %d개</item>
     </plurals>

@@ -522,6 +522,10 @@
     <string name="history_access_none">Aucun de ces fichiers ne se trouve dans ce dossier</string>
     <string name="history_card_tags">Étiquettes</string>
     <string name="history_tags_title">Étiquettes</string>
+    <string name="tags_row_summary">Grouper par étiquette, étiquettes auto et vos étiquettes</string>
+    <string name="tags_group_by_description">Affiche chaque étiquette en carrousel dans Tous les téléchargements</string>
+    <string name="tags_yours_title">Vos étiquettes</string>
+    <string name="tags_yours_empty">Aucune étiquette pour l\'instant. Étiquetez des téléchargements depuis Tous les téléchargements.</string>
     <string name="history_tags_new_hint">Nouvelle étiquette ou groupe</string>
     <string name="history_tags_add">Ajouter l\'étiquette</string>
     <string name="history_tags_done">OK</string>
@@ -606,11 +610,13 @@
         <item quantity="many">%d fichiers peuvent de nouveau être ouverts</item>
         <item quantity="other">%d fichiers peuvent de nouveau être ouverts</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">« %2$s » sera retirée de %1$d téléchargement. Le téléchargement reste.</item>
-        <item quantity="many">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
-        <item quantity="other">« %2$s » sera retirée de %1$d téléchargements. Les téléchargements restent.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">« %2$s » est sur %1$d téléchargement.</item>
+        <item quantity="many">« %2$s » est sur %1$d téléchargements.</item>
+        <item quantity="other">« %2$s » est sur %1$d téléchargements.</item>
     </plurals>
+    <string name="history_tag_delete_only">Retirer seulement l\'étiquette</string>
+    <string name="history_tag_delete_files">Supprimer l\'étiquette et les fichiers</string>
     <plurals name="history_group_count">
         <item quantity="one">%d téléchargement</item>
         <item quantity="many">%d téléchargements</item>
