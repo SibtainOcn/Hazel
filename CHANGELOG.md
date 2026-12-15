@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
 - All Downloads item menu has Show file and Share.
+- Software update: Install method (Android installer by default, Silent update, Shizuku or Sui, Root, or another installer app) and Install updates automatically for the methods that need no tap; both travel in backups.
 - All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
 - All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
 - Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
