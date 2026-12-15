@@ -617,6 +617,7 @@ object HazelUpdater {
                     _background.value = BackgroundDownload(release.version, bytes, total, speed, eta)
                 }
                 HazelUpdateNotifier.post(app, HazelUpdateNotifier.Event.READY, release.version)
+                installInBackground(app, release)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -626,6 +627,17 @@ object HazelUpdater {
                 _background.value = null
             }
         }
+    }
+
+    /** With Install updates automatically on and a method that needs no tap, installs the downloaded update. */
+    private suspend fun installInBackground(app: Context, release: ReleaseInfo) {
+        if (!com.hazel.android.data.SettingsRepository.getHazelAutoInstall(app).first()) return
+        val method = com.hazel.android.data.SettingsRepository.getHazelInstallMethod(app).first()
+        val installer = com.hazel.android.data.SettingsRepository.getHazelInstallApp(app).first()
+        if (!method.background || !ApkInstaller.usable(app, method, installer)) return
+        val apk = getCachedApk(app, release) ?: return
+        val outcome = ApkInstaller.install(app, apk, method, installer)
+        if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
     }
 
     /** Metered or unknown counts as metered: an APK is tens of megabytes. */

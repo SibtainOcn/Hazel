@@ -12,6 +12,7 @@ hazelPython = "3.14.10-1"
 hazelFfmpeg = "9.1-1"
 hazelQuickjs = "2026.06.04-1"
 hazelDeno = "2.9.8-1"
+shizuku = "13.1.5"
 okhttp = "5.5.1"
 coroutines = "1.11.0"
 browser = "1.10.0"
@@ -45,6 +46,8 @@ hazel-python = { group = "io.github.sibtainocn", name = "hazel-python", version.
 hazel-ffmpeg = { group = "io.github.sibtainocn", name = "hazel-ffmpeg", version.ref = "hazelFfmpeg" }
 hazel-quickjs = { group = "io.github.sibtainocn", name = "hazel-quickjs", version.ref = "hazelQuickjs" }
 hazel-deno = { group = "io.github.sibtainocn", name = "hazel-deno", version.ref = "hazelDeno" }
+shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 newpipe-extractor = { group = "com.github.teamnewpipe", name = "newpipeextractor", version.ref = "newpipeExtractor" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

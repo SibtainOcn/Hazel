@@ -1046,6 +1046,31 @@ object SettingsRepository {
     }
 
     private val HAZEL_UPDATE_WIFI_ONLY_KEY = booleanPreferencesKey("hazel_update_wifi_only")
+    private val HAZEL_INSTALL_METHOD_KEY = stringPreferencesKey("hazel_update_install_method")
+    private val HAZEL_INSTALL_APP_KEY = stringPreferencesKey("hazel_update_install_app")
+    private val HAZEL_AUTO_INSTALL_KEY = booleanPreferencesKey("hazel_update_auto_install")
+
+    /** How updates are installed; Android's own installer until the user picks another. */
+    fun getHazelInstallMethod(context: Context): Flow<com.hazel.android.update.InstallMethod> =
+        context.dataStore.data.map { prefs -> com.hazel.android.update.InstallMethod.byId(prefs[HAZEL_INSTALL_METHOD_KEY]) }
+
+    /** The installer app's package, for the "another installer app" method. */
+    fun getHazelInstallApp(context: Context): Flow<String?> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_INSTALL_APP_KEY] }
+
+    suspend fun setHazelInstallMethod(context: Context, method: com.hazel.android.update.InstallMethod, app: String? = null) {
+        context.dataStore.edit { prefs ->
+            prefs[HAZEL_INSTALL_METHOD_KEY] = method.id
+            if (app != null) prefs[HAZEL_INSTALL_APP_KEY] = app
+        }
+    }
+
+    /** Whether an update downloaded in the background is installed by itself, where the method allows. Off. */
+    fun getHazelAutoInstall(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_AUTO_INSTALL_KEY] ?: false }
+    suspend fun setHazelAutoInstall(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HAZEL_AUTO_INSTALL_KEY] = enabled }
+    }
 
     /** Whether the background download of a Hazel update waits for Wi-Fi. Off, as for yt-dlp. */
     fun getHazelUpdateWifiOnly(context: Context): Flow<Boolean> =
