@@ -159,12 +159,13 @@ fun CookiesScreen(onBack: () -> Unit) {
     var exporting by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<CookieEntry?>(null) }
-    val saveToDownloads = { chosen: List<CookieEntry>, done: (Boolean) -> Unit ->
+    val saveToDownloads = { chosen: List<CookieEntry>, overSheet: Boolean, done: (Boolean) -> Unit ->
         val text = CookieRepository.exportText(chosen)
         val name = chosen.singleOrNull()?.let { exportName(CookieRepository.summaryOf(it).site) } ?: "cookies.txt"
         scope.launch {
             val saved = writeToDownloads(context, name, text)
-            DownloadToasts.say(context, resources.getString(if (saved) R.string.cookies_toast_saved_downloads else R.string.cookies_toast_export_failed))
+            val message = resources.getString(if (saved) R.string.cookies_toast_saved_downloads else R.string.cookies_toast_export_failed)
+            if (overSheet) toast(context, message) else DownloadToasts.say(context, message)
             done(saved)
         }
         Unit
@@ -248,7 +249,7 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onEnabledChange = { on -> scope.launch { CookieRepository.setEnabled(context, entry.id, on) } },
             onSignOut = { pendingSignOut = entry },
-            onExport = { done -> saveToDownloads(listOf(entry), done) },
+            onExport = { done -> saveToDownloads(listOf(entry), true, done) },
             onDelete = { pendingDelete = entry },
             onOpen = {
                 openId = null
@@ -316,7 +317,7 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onSave = { chosen ->
                 exporting = false
-                saveToDownloads(chosen) {}
+                saveToDownloads(chosen, false) {}
             },
             onDismiss = { exporting = false }
         )

@@ -86,6 +86,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Home and Gallery headers slide away while scrolling down and come back on any scroll up.
 - The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.
 - Cookies: an account sheet has Export and Delete buttons for that account, with its state tag beside the name; Save as file writes the chosen accounts straight to Downloads.
+- Hazel update install methods show each installer app with its own icon, read in the background.
+- Runtimes: Deno is a read-only row like the others, with a JavaScript runtime row under it showing and switching the current choice.
+- Cookies: the account sheet's "Saved in Downloads" toast shows above the sheet.
+- Hazel update: Install method sits above the automatic update switches.
+- Settings rows use a gem shape in place of the four-leaf clover behind their icons.
 
 ## [2.3.20] - 2026-12-03
 ### Added

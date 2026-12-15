@@ -1,11 +1,13 @@
 package com.hazel.android.ui.screens.preferences
 
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,12 +23,17 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +45,11 @@ import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.update.ApkInstaller
 import com.hazel.android.update.InstallMethod
+import com.hazel.android.update.InstallerApp
+import com.hazel.android.util.DefaultPlayers
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private class MethodRow(
     val method: InstallMethod,
@@ -66,7 +77,16 @@ internal fun InstallMethodSheet(
     )
     val shizuku = remember { ApkInstaller.shizukuRunning() }
     val root = remember { ApkInstaller.rootFound() }
-    val apps = remember { ApkInstaller.installerApps(context) }
+    // Read off the main thread; the installer apps join the list, with their icons, once found.
+    val iconPx = with(LocalDensity.current) { APP_ICON.roundToPx() }
+    val found by produceState<Pair<List<InstallerApp>, Map<String, ImageBitmap>>?>(null, iconPx) {
+        value = withContext(Dispatchers.IO) {
+            val list = ApkInstaller.installerApps(context)
+            list to list.mapNotNull { app -> DefaultPlayers.iconOf(context, app.packageName, iconPx)?.let { app.packageName to it.asImageBitmap() } }.toMap()
+        }
+    }
+    val apps = found?.first
+    val icons = found?.second.orEmpty()
     val rows = buildList {
         add(MethodRow(InstallMethod.SYSTEM, Icons.Filled.InstallMobile, stringResource(R.string.install_method_system_summary), true))
         add(
@@ -95,10 +115,10 @@ internal fun InstallMethodSheet(
                 root
             )
         )
-        if (apps.isEmpty()) {
+        if (apps?.isEmpty() == true) {
             add(MethodRow(InstallMethod.APP, Icons.Filled.Apps, stringResource(R.string.install_method_app_none), false))
         } else {
-            apps.forEach { app ->
+            apps?.forEach { app ->
                 add(
                     MethodRow(
                         InstallMethod.APP, Icons.Filled.Apps, stringResource(R.string.install_method_app_summary), true,
@@ -150,7 +170,11 @@ internal fun InstallMethodSheet(
                         chosen = chosen,
                         role = Role.RadioButton,
                         shape = groupShape(index, rows.size),
-                        leading = { ToneBadge(row.icon, if (row.usable) MenuTone.Accent else MenuTone.Neutral) },
+                        leading = {
+                            val icon = row.app?.let { icons[it] }
+                            if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(APP_ICON))
+                            else ToneBadge(row.icon, if (row.usable) MenuTone.Accent else MenuTone.Neutral)
+                        },
                         onClick = { pick(row) }
                     )
                 }
@@ -158,3 +182,5 @@ internal fun InstallMethodSheet(
         }
     }
 }
+
+private val APP_ICON = 38.dp

@@ -163,7 +163,7 @@ fun AppearanceScreen(
                         }
                     },
                     leadingContent = {
-                        ShapedIcon(Icons.Filled.Palette, MaterialShapes.Clover4Leaf.toShape(), 40.dp)
+                        ShapedIcon(Icons.Filled.Palette, MaterialShapes.Gem.toShape(), 40.dp)
                     },
                     trailingContent = {
                         Icon(
