@@ -1123,10 +1123,10 @@
     <string name="options_cut_start">Başlangıç</string>
     <string name="options_cut_end">Bitiş</string>
     <string name="options_cut_mode">Kesme modu</string>
+    <string name="options_cut_method_tag">Yöntem</string>
+    <string name="options_cut_wheel">Çarkla seç</string>
     <string name="options_cut_quick">Hızlı kesim</string>
     <string name="options_cut_quick_summary">Yalnızca bu kısmı daha yavaş indirir. En yakın anahtar kareden keser.</string>
-    <string name="options_cut_precise">Hassas kesim</string>
-    <string name="options_cut_precise_summary">Yeniden kodlayarak tam kareler. Daha yavaş.</string>
     <string name="options_cut_local">İndirdikten sonra kırp</string>
     <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser.</string>
     <string name="options_cut_local_unavailable">SponsorBlock bölümleri kaldırırken, bölümler ayrılırken veya bir canlı yayın başından alınırken kapalıdır.</string>
@@ -1134,7 +1134,7 @@
     <string name="options_cut_invalid">Bitiş, süre sınırı içinde ve başlangıçtan sonra olmalıdır</string>
     <string name="options_cut_apply">Kes</string>
     <string name="options_cut_clear">Temizle</string>
-    <string name="options_cut_hint">Süreleri 1:02:03, 2:03 biçiminde veya saniye olarak yazın.</string>
+    <string name="options_cut_hint">Rakam yazın: 130, 1:30; 12945, 1:29:45 olur.</string>
     <string name="options_live_title">Canlı</string>
     <string name="options_live_from_start">Başından itibaren kaydet</string>
     <string name="options_live_from_start_summary">Yayını şu andan değil, başlangıcından itibaren indirin</string>

@@ -297,7 +297,6 @@ object DownloadQueueRepository {
         put("sponsorBlockApiUrl", options.sponsorBlockApiUrl)
         put("sectionStart", options.sectionStart)
         put("sectionEnd", options.sectionEnd)
-        put("preciseCuts", options.preciseCuts)
         put("trimAfterDownload", options.trimAfterDownload)
         put("liveFromStart", options.liveFromStart)
         put("waitForVideo", options.waitForVideo)
@@ -335,8 +334,7 @@ object DownloadQueueRepository {
             sponsorBlockApiUrl = json.optString("sponsorBlockApiUrl"),
             sectionStart = json.optDouble("sectionStart", -1.0),
             sectionEnd = json.optDouble("sectionEnd", -1.0),
-            preciseCuts = json.optBoolean("preciseCuts"),
-            trimAfterDownload = json.optBoolean("trimAfterDownload"),
+            trimAfterDownload = json.optBoolean("trimAfterDownload") || json.optBoolean("preciseCuts"),
             liveFromStart = json.optBoolean("liveFromStart"),
             waitForVideo = json.optBoolean("waitForVideo"),
             tags = json.optJSONArray("tags")?.let { array ->

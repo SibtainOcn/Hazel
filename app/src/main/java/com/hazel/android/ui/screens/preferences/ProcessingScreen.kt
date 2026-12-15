@@ -351,7 +351,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     stringResource(
                         when (mode) {
                             CutMode.QUICK -> R.string.options_cut_quick_summary
-                            CutMode.PRECISE -> R.string.options_cut_precise_summary
                             CutMode.AFTER -> if (afterAvailable) R.string.options_cut_local_summary
                                 else R.string.options_cut_local_unavailable
                         }
@@ -488,7 +487,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
 private fun cutModeLabel(mode: CutMode): Int = when (mode) {
     CutMode.QUICK -> R.string.options_cut_quick
-    CutMode.PRECISE -> R.string.options_cut_precise
     CutMode.AFTER -> R.string.options_cut_local
 }
 

@@ -70,6 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 - Saved cards show Download first and the menu button after it.
+- Cut: times are typed as digits on the number pad (130 is 1:30) or picked on wheels, and the slider and fields no longer reset each other.
+- Cut: Precise cuts is removed; the method is one Method row with Quick cut and Trim after download.
 - Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
 - Home and Gallery headers slide away while scrolling down and come back on any scroll up.
 - The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.

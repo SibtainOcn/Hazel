@@ -1096,10 +1096,10 @@
     <string name="options_cut_start">시작</string>
     <string name="options_cut_end">종료</string>
     <string name="options_cut_mode">자르기 모드</string>
+    <string name="options_cut_method_tag">방식</string>
+    <string name="options_cut_wheel">휠로 고르기</string>
     <string name="options_cut_quick">빠른 자르기</string>
     <string name="options_cut_quick_summary">이 구간만 다운로드하며 속도는 더 느려요. 가장 가까운 키프레임에서 잘라요.</string>
-    <string name="options_cut_precise">정밀 자르기</string>
-    <string name="options_cut_precise_summary">재인코딩하여 정확한 프레임에서 잘라요. 더 느려요.</string>
     <string name="options_cut_local">다운로드 후 자르기</string>
     <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요.</string>
     <string name="options_cut_local_unavailable">SponsorBlock 구간 제거, 챕터 분할, 또는 라이브 스트림 처음부터 녹화 시에는 꺼져요.</string>
@@ -1107,7 +1107,7 @@
     <string name="options_cut_invalid">종료 시간은 시작 시간 이후이며 전체 길이 이내여야 해요</string>
     <string name="options_cut_apply">자르기</string>
     <string name="options_cut_clear">지우기</string>
-    <string name="options_cut_hint">시간을 1:02:03, 2:03 또는 초 단위로 입력하세요.</string>
+    <string name="options_cut_hint">숫자 입력: 130은 1:30, 12945는 1:29:45.</string>
     <string name="options_live_title">라이브</string>
     <string name="options_live_from_start">처음부터 녹화</string>
     <string name="options_live_from_start_summary">현재 시점이 아니라 스트림의 처음부터 다운로드해요</string>
