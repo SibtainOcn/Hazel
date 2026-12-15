@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
-- Hazel's image viewer swipes through every downloaded picture of the same gallery post, with a thumbnail row.
+- Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
 - All Downloads item menu has Show file and Share.
 - Software update: Install method (Android installer by default, Silent update, Shizuku or Sui, Root, or another installer app) and Install updates automatically for the methods that need no tap; both travel in backups.
 - All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
-- All Downloads item sheet opens without a stall on files in picked or SD card folders and follows changes to the item while open.
+- All Downloads item sheet and Properties open without redrawing the list or stalling on picked or SD card folders, and follow changes to the item while open; the save location screen no longer stalls as it opens.
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
 - Opus and Ogg files trimmed after download keep their cover art, unchanged.

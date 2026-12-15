@@ -238,7 +238,7 @@ fun DownloadScreen(
     var sheetVisible by remember { mutableStateOf(false) }
     // A card held down, for its action dialog, and the saved copy whose properties are open.
     var heldInfo by remember { mutableStateOf<MediaInfo?>(null) }
-    var propertiesEntry by remember { mutableStateOf<HistoryEntry?>(null) }
+    val propertiesEntry = remember { mutableStateOf<Long?>(null) }
     // Starts a link straight in the large player, from the sheet or a held card.
     val playLarge: (MediaInfo) -> Unit = { info ->
         sheetVisible = false
@@ -835,7 +835,7 @@ fun DownloadScreen(
                 sheetVisible = true
             },
             onOpen = onDevice?.let { saved -> { heldInfo = null; MediaOpener.play(context, saved.fileUri, saved.isVideo) } },
-            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } },
+            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry.value = saved.id } },
             // The link alone: what to download is decided when it is, with the settings then.
             onSave = {
                 heldInfo = null
@@ -858,13 +858,13 @@ fun DownloadScreen(
         )
     }
 
-    propertiesEntry?.let { entry ->
+    com.hazel.android.ui.screens.history.OpenEntry(propertiesEntry, history) { entry ->
         DownloadPropertiesSheet(
             entry = entry,
             present = presence[entry.id] ?: false,
-            onDismiss = { propertiesEntry = null },
+            onDismiss = { propertiesEntry.value = null },
             onRemove = {
-                propertiesEntry = null
+                propertiesEntry.value = null
                 scope.launch { DownloadHistoryRepository.remove(context, entry.id) }
             },
             onDelete = null

@@ -129,14 +129,18 @@ internal fun SaveLocationScreen(
     val haptics = LocalHapticFeedback.current
     var problem by remember { mutableStateOf<Problem?>(null) }
 
-    val onCard = remember(saveDir.uri) { SdCards.cardOf(saveDir.uri, context) }
-    val folderBytes by produceState<Long?>(null, saveDir.uri, onCard) {
-        if (saveDir.isCustom && onCard == null) {
+    var onCard by remember(saveDir.uri) { mutableStateOf<SdCard?>(null) }
+    var cardKnown by remember(saveDir.uri) { mutableStateOf(false) }
+    LaunchedEffect(saveDir.uri) {
+        onCard = withContext(io) { runCatching { SdCards.cardOf(saveDir.uri, context) }.getOrNull() }
+        cardKnown = true
+    }
+    val folderBytes by produceState<Long?>(null, saveDir.uri, onCard, cardKnown) {
+        if (cardKnown && saveDir.isCustom && onCard == null) {
             value = withContext(io) { runCatching { FolderSize.of(context, saveDir.uri) }.getOrNull() }
         }
     }
-    val firstCards = remember { SdCards.list(context) }
-    val volumes by produceState(Volumes(null, firstCards.map { it to null })) {
+    val volumes by produceState(Volumes(null, emptyList())) {
         while (true) {
             withContext(io) { runCatching { Volumes.read(context) }.getOrNull() }?.let { value = it }
             delay(SPACE_REFRESH_MS)
@@ -301,7 +305,7 @@ internal fun SaveLocationScreen(
                                 }
                             )
                         }
-                        val other = saveDir.isCustom && onCard == null
+                        val other = saveDir.isCustom && cardKnown && onCard == null
                         LocationRow(
                             icon = Icons.Filled.CreateNewFolder,
                             title = stringResource(R.string.save_location_other),

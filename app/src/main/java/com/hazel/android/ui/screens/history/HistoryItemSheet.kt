@@ -143,6 +143,21 @@ internal fun HeldItemSheet(
     )
 }
 
+/**
+ * Shows [content] for the download whose id is in [open], read here so opening it does not redraw
+ * the screen behind; it follows the live entry and closes when the entry leaves [history].
+ */
+@Composable
+internal fun OpenEntry(open: MutableState<Long?>, history: List<HistoryEntry>, content: @Composable (HistoryEntry) -> Unit) {
+    val id = open.value ?: return
+    val entry = remember(id, history) { history.firstOrNull { it.id == id } }
+    if (entry == null) {
+        LaunchedEffect(id) { open.value = null }
+        return
+    }
+    content(entry)
+}
+
 /** The sheet's header and actions; [close] hides the sheet, then runs what was picked. */
 @Composable
 internal fun HistoryItemSheetBody(

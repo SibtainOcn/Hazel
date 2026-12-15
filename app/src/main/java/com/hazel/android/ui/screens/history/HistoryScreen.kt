@@ -195,7 +195,7 @@ fun HistoryScreen(
     var confirmDelete by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var actionFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     val held = remember { mutableStateOf<Long?>(null) }
-    var properties by remember { mutableStateOf<HistoryEntry?>(null) }
+    val properties = remember { mutableStateOf<Long?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
@@ -221,7 +221,8 @@ fun HistoryScreen(
         searchOpen = false
     }
 
-    val visible = remember(history, sort, reversed, query, showAudio, showVideo, showImages, status, tagFilter, presence.toMap()) {
+    val visible by remember(history, sort, reversed, query, showAudio, showVideo, showImages, status, tagFilter) {
+        androidx.compose.runtime.derivedStateOf {
         history
             .asSequence()
             // Neither chip on, or both, is everything; one on narrows to that kind.
@@ -231,11 +232,10 @@ fun HistoryScreen(
                     (showAudio && !entry.isVideo && !entry.isImage)
             }
             .filter { entry ->
-                val present = presence[entry.id] ?: true
                 when (status) {
                     HistoryStatus.ALL -> true
-                    HistoryStatus.PRESENT -> present
-                    HistoryStatus.DELETED -> !present
+                    HistoryStatus.PRESENT -> presence[entry.id] != false
+                    HistoryStatus.DELETED -> presence[entry.id] == false
                 }
             }
             .filter { entry -> tagFilter == null || entry.tags.any { it.equals(tagFilter, ignoreCase = true) } }
@@ -253,6 +253,7 @@ fun HistoryScreen(
                 }
                 if (reversed) ordered.reversed() else ordered
             }
+        }
     }
 
     LaunchedEffect(visible) {
@@ -346,7 +347,7 @@ fun HistoryScreen(
         val open: () -> Unit = {
             scope.launch {
                 if (MediaPresence.refresh(context, entry.fileUri)) {
-                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry)
+                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry, visible)
                 } else {
                     presence[entry.id] = false
                     toast(resources.getString(R.string.history_toast_file_gone), ok = false)
@@ -359,7 +360,7 @@ fun HistoryScreen(
             onHold = if (selecting) toggle else { { held.value = entry.id } },
             onMenu = { held.value = entry.id },
             onPlay = open,
-            onProperties = { properties = entry },
+            onProperties = { properties.value = entry.id },
             onFetchAgain = onFetchAgain?.let { again -> { again(entry) } }.takeIf { entry.url.isNotBlank() },
             onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
@@ -816,29 +817,29 @@ fun HistoryScreen(
         )
     }
 
-    properties?.let { entry ->
+    OpenEntry(properties, all) { entry ->
         DownloadPropertiesSheet(
             entry = entry,
             present = presence[entry.id] ?: true,
-            onDismiss = { properties = null },
+            onDismiss = { properties.value = null },
             onRemove = {
-                properties = null
+                properties.value = null
                 scope.launch { DownloadHistoryRepository.remove(context, entry.id) }
             },
             onDelete = {
-                properties = null
+                properties.value = null
                 confirmDelete = listOf(entry)
             },
             onDownloadAgain = onDownloadAgain?.let { again ->
                 {
-                    properties = null
+                    properties.value = null
                     again(entry)
                     toast(resources.getString(R.string.properties_queued))
                 }
             },
             onFetchAgain = onFetchAgain?.let { again ->
                 {
-                    properties = null
+                    properties.value = null
                     again(entry)
                 }
             }
@@ -864,7 +865,7 @@ fun HistoryScreen(
         HistoryActionDialog(
             title = one?.title ?: pluralStringResource(R.plurals.history_selected_count, entries.size, entries.size),
             options = buildList {
-                one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties = it }) }
+                one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties.value = it.id }) }
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
                 if (entries.any { presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri) }) {
