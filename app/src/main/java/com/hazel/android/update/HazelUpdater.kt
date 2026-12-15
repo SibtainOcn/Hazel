@@ -634,7 +634,7 @@ object HazelUpdater {
         if (!com.hazel.android.data.SettingsRepository.getHazelAutoInstall(app).first()) return
         val method = com.hazel.android.data.SettingsRepository.getHazelInstallMethod(app).first()
         val installer = com.hazel.android.data.SettingsRepository.getHazelInstallApp(app).first()
-        if (!method.background || !ApkInstaller.usable(app, method, installer)) return
+        if (!ApkInstaller.unattended(app, method, installer)) return
         val apk = getCachedApk(app, release) ?: return
         val outcome = ApkInstaller.install(app, apk, method, installer)
         if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
