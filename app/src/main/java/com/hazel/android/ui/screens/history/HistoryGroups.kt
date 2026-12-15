@@ -45,21 +45,61 @@ import com.hazel.android.data.HistoryEntry
 import com.hazel.android.ui.screens.gallery.PageDots
 import com.hazel.android.ui.theme.tonalFill
 
-/** The downloads carrying one tag, or carrying none when [tag] is null. */
-internal class HistoryGroup(val tag: String?, val entries: List<HistoryEntry>)
+/** The downloads carrying one tag. */
+internal class HistoryGroup(val tag: String, val entries: List<HistoryEntry>)
 
-/** [entries] by tag, most used tag first, in the list's own order inside each; untagged ones last. */
-internal fun groupsOf(entries: List<HistoryEntry>): List<HistoryGroup> {
+/** One line of the grouped list: a tag's carousel, or untagged downloads side by side. */
+internal sealed interface HistoryLine {
+    val key: Any
+
+    class Group(val group: HistoryGroup) : HistoryLine {
+        override val key: Any get() = "tag:" + group.tag.lowercase()
+    }
+
+    class Entries(val entries: List<HistoryEntry>) : HistoryLine {
+        override val key: Any get() = entries.first().id
+    }
+}
+
+/**
+ * [entries] in their own order, with each tag's downloads gathered into one carousel where the
+ * first of them stands; untagged downloads stay where they are, [columns] to a line.
+ */
+internal fun linesOf(entries: List<HistoryEntry>, columns: Int): List<HistoryLine> {
+    val rank = HashMap<String, Int>()
+    DownloadHistoryRepository.tagCounts(entries).forEachIndexed { i, (tag, _) -> rank[tag.lowercase()] = i }
     val byTag = HashMap<String, MutableList<HistoryEntry>>()
-    val untagged = ArrayList<HistoryEntry>()
+    val names = HashMap<String, String>()
+    for (entry in entries) for (tag in entry.tags) {
+        val key = tag.lowercase()
+        names.putIfAbsent(key, tag)
+        val members = byTag.getOrPut(key) { ArrayList() }
+        if (members.lastOrNull() !== entry) members += entry
+    }
+    val lines = ArrayList<HistoryLine>()
+    val shown = HashSet<String>()
+    var loose = ArrayList<HistoryEntry>()
+    fun flush() {
+        if (loose.isNotEmpty()) lines += HistoryLine.Entries(loose)
+        loose = ArrayList()
+    }
     for (entry in entries) {
-        if (entry.tags.isEmpty()) untagged += entry
-        else entry.tags.forEach { byTag.getOrPut(it.lowercase()) { ArrayList() } += entry }
+        if (entry.tags.isEmpty()) {
+            loose += entry
+            if (loose.size == columns.coerceAtLeast(1)) flush()
+            continue
+        }
+        val fresh = entry.tags.map { it.lowercase() }.distinct().filter { it !in shown }
+            .sortedBy { rank[it] ?: Int.MAX_VALUE }
+        if (fresh.isEmpty()) continue
+        flush()
+        for (key in fresh) {
+            shown += key
+            lines += HistoryLine.Group(HistoryGroup(names.getValue(key), byTag.getValue(key)))
+        }
     }
-    val groups = DownloadHistoryRepository.tagCounts(entries).mapNotNull { (tag, _) ->
-        byTag[tag.lowercase()]?.let { HistoryGroup(tag, it) }
-    }
-    return if (untagged.isEmpty()) groups else groups + HistoryGroup(null, untagged)
+    flush()
+    return lines
 }
 
 /**
@@ -98,7 +138,7 @@ internal fun HistoryGroupCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            group.tag ?: stringResource(R.string.history_group_untagged),
+                            group.tag,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,

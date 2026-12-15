@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.data.LOCK_HIDDEN_AND_AUTO_TAGS
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
@@ -102,7 +101,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                     icon = Icons.Filled.HideImage,
                     title = stringResource(R.string.history_hidden_title),
                     path = HiddenFiles.RELATIVE_PATH,
-                    enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
                     onClick = {
                         FolderUtil.open(context, File(Environment.getExternalStorageDirectory(), HiddenFiles.RELATIVE_PATH))
                     }
@@ -133,7 +131,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
 
         SettingsSection(
             title = stringResource(R.string.auto_tag_title),
-            enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
             rows = listOf(
                 {
                     SwitchSettingRow(
@@ -141,7 +138,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_author),
                         summary = stringResource(R.string.auto_tag_author_description),
                         checked = autoTags.author,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
                         onCheckedChange = { setAutoTags(autoTags.copy(author = it)) }
                     )
                 },
@@ -151,7 +147,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_site),
                         summary = stringResource(R.string.auto_tag_site_description),
                         checked = autoTags.site,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
                         onCheckedChange = { setAutoTags(autoTags.copy(site = it)) }
                     )
                 },
@@ -161,7 +156,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_type),
                         summary = stringResource(R.string.auto_tag_type_description),
                         checked = autoTags.type,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
                         onCheckedChange = { setAutoTags(autoTags.copy(type = it)) }
                     )
                 }
@@ -196,29 +190,20 @@ private fun StorageLocationItem(
     icon: ImageVector,
     title: String,
     path: String,
-    onClick: () -> Unit,
-    enabled: Boolean = true
+    onClick: () -> Unit
 ) {
-    // Same dimming as the other settings rows when they are off.
-    val alpha = if (enabled) 1f else 0.38f
     ListItem(
-        headlineContent = {
-            Text(
-                title,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-            )
-        },
+        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
         supportingContent = {
             Text(
                 path,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f * alpha)
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
             )
         },
-        leadingContent = { SettingIcon(icon, alpha) },
+        leadingContent = { SettingIcon(icon) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick)
+        modifier = Modifier.clickable(onClick = onClick)
     )
 }

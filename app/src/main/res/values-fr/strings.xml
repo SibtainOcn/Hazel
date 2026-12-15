@@ -526,13 +526,11 @@
     <string name="history_tags_add">Ajouter l\'étiquette</string>
     <string name="history_tags_done">OK</string>
     <string name="history_tags_empty">Aucune étiquette. Saisissez un nom pour en créer une.</string>
-    <string name="history_tag_manage">Options de l\'étiquette</string>
     <string name="history_tag_rename">Renommer</string>
     <string name="history_tag_rename_title">Renommer l\'étiquette</string>
     <string name="history_tag_delete">Retirer l\'étiquette</string>
     <string name="history_tag_delete_title">Retirer l\'étiquette ?</string>
     <string name="history_group_by_tag">Grouper par étiquette</string>
-    <string name="history_group_untagged">Sans étiquette</string>
     <string name="history_group_open">Ouvrir le groupe</string>
     <string name="history_archived_title">Archivés</string>
     <string name="history_archived_empty">Rien d\'archivé</string>

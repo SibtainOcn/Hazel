@@ -518,13 +518,11 @@
     <string name="history_tags_add">ٹیگ شامل کریں</string>
     <string name="history_tags_done">ہو گیا</string>
     <string name="history_tags_empty">ابھی کوئی ٹیگ نہیں۔ بنانے کے لیے نام لکھیں۔</string>
-    <string name="history_tag_manage">ٹیگ کے اختیارات</string>
     <string name="history_tag_rename">نام بدلیں</string>
     <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
     <string name="history_tag_delete">ٹیگ ہٹائیں</string>
     <string name="history_tag_delete_title">ٹیگ ہٹائیں؟</string>
     <string name="history_group_by_tag">ٹیگ کے لحاظ سے گروپ</string>
-    <string name="history_group_untagged">کوئی ٹیگ نہیں</string>
     <string name="history_group_open">گروپ کھولیں</string>
     <string name="history_archived_title">آرکائیو</string>
     <string name="history_archived_empty">آرکائیو خالی ہے</string>

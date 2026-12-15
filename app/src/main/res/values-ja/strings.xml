@@ -512,13 +512,11 @@
     <string name="history_tags_add">タグを追加</string>
     <string name="history_tags_done">完了</string>
     <string name="history_tags_empty">タグはまだありません。名前を入力して作成します。</string>
-    <string name="history_tag_manage">タグのオプション</string>
     <string name="history_tag_rename">名前を変更</string>
     <string name="history_tag_rename_title">タグの名前を変更</string>
     <string name="history_tag_delete">タグを外す</string>
     <string name="history_tag_delete_title">タグを外しますか？</string>
     <string name="history_group_by_tag">タグでグループ化</string>
-    <string name="history_group_untagged">タグなし</string>
     <string name="history_group_open">グループを開く</string>
     <string name="history_archived_title">アーカイブ</string>
     <string name="history_archived_empty">アーカイブはありません</string>
