@@ -233,6 +233,9 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
+
       # Release only from main. Anywhere else a debug APK proves the same thing about the
       # code and costs a fraction of the time, since it skips minification and signing.
       - name: Decide what to build
