@@ -314,9 +314,11 @@ fun FormatSheet(
         if (!info.hasResolvedFormats) null
         else com.hazel.android.download.BurnLanguage.resolve(
             info.subtitles, info.autoCaptions, info.translatedCaptions,
-            oneOff.burnPick, options.burnLanguagePref, java.util.Locale.getDefault().language
+            oneOff.burnPick, options.burnLanguagePref, java.util.Locale.getDefault().language,
+            translationsListed = info.readBy != com.hazel.android.download.extractor.ListingSource.NEWPIPE
         )
     }
+    val burnPickable = info.hasResolvedFormats && (info.subtitles + info.autoCaptions + info.translatedCaptions).isNotEmpty()
 
     // Which sections are open, oldest first. Opening one leaves the others as they were, up
     // to [MAX_OPEN_SECTIONS]: past that the one opened longest ago closes, so the sheet never
@@ -933,10 +935,10 @@ fun FormatSheet(
             onBurnChange = { oneOff = oneOff.copy(burnSubs = it) },
             burnLanguage = when {
                 burnKey != null -> com.hazel.android.download.languageLabel(burnKey.removeSuffix("-orig"))
-                info.hasResolvedFormats -> stringResource(R.string.burn_language_none)
+                info.hasResolvedFormats && !burnPickable -> stringResource(R.string.burn_language_none)
                 else -> com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
             },
-            onBurnLanguage = if (burnKey != null) ({ burnSheetVisible = true }) else null
+            onBurnLanguage = if (burnPickable) ({ burnSheetVisible = true }) else null
         )
 
         SheetDialog.FILENAME -> FilenameTemplateSheet(

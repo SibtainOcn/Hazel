@@ -41,6 +41,16 @@ class BurnLanguageTest {
     }
 
     @Test
+    fun `a read without translations leaves a missing language to the selector`() {
+        val newPipe = { pref: BurnLanguagePref ->
+            BurnLanguage.resolve(listOf("hi"), spoken, emptyList(), "", pref, "ja", translationsListed = false)
+        }
+        assertNull(newPipe(BurnLanguagePref.ENGLISH))
+        assertNull(newPipe(BurnLanguagePref.APP))
+        assertEquals("hi", newPipe(BurnLanguagePref.ORIGINAL))
+    }
+
+    @Test
     fun `a pick wins while the link still has it`() {
         assertEquals("fr", resolve(pick = "fr"))
         assertEquals("hi", resolve(pick = "pt"))

@@ -24,6 +24,8 @@ object BurnLanguage {
     /**
      * The key to fetch, or null when the link lists none. [pick] wins while the link still has it,
      * then [pref], then the original, English, the first uploaded and the first spoken track.
+     * A read that lists no machine translations ([translationsListed] false, as NewPipe's) cannot
+     * rule one out, so a preferred language it lacks is left to [selector] as null.
      */
     fun resolve(
         uploaded: List<String>,
@@ -31,7 +33,8 @@ object BurnLanguage {
         translated: List<String>,
         pick: String,
         pref: BurnLanguagePref,
-        appLanguage: String
+        appLanguage: String,
+        translationsListed: Boolean = true
     ): String? {
         val all = uploaded + spoken + translated
         if (pick.isNotBlank() && pick in all) return pick
@@ -42,6 +45,7 @@ object BurnLanguage {
             BurnLanguagePref.ENGLISH -> english
             BurnLanguagePref.APP -> inLanguage(appLanguage, uploaded, spoken, translated)
         }
+        if (preferred == null && !translationsListed && spoken.isNotEmpty() && pref != BurnLanguagePref.ORIGINAL) return null
         return preferred ?: original ?: english ?: uploaded.firstOrNull() ?: spoken.firstOrNull()
     }
 

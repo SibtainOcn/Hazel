@@ -3258,7 +3258,8 @@ class DownloadViewModel : ViewModel() {
         val language = java.util.Locale.getDefault().language
         val key = BurnLanguage.resolve(
             info.subtitles, info.autoCaptions, info.translatedCaptions,
-            options.burnPick, options.burnLanguagePref, language
+            options.burnPick, options.burnLanguagePref, language,
+            translationsListed = info.readBy != ListingSource.NEWPIPE
         )
         return key?.let { listOf(BurnLanguage.escape(it)) }
             ?: BurnLanguage.selector(options.burnPick, options.burnLanguagePref, language)
