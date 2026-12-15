@@ -529,6 +529,8 @@
     </plurals>
     <string name="tags_hide_existing">Diese auch ausblenden</string>
     <string name="tags_hide_new_only">Nur neue</string>
+    <string name="tags_hide_toast_on">Tag „%1$s“ ist jetzt ausgeblendet</string>
+    <string name="tags_hide_toast_off">Tag „%1$s“ ist nicht mehr ausgeblendet</string>
     <string name="sheet_picks_incognito">Im Inkognito-Modus nicht verfügbar</string>
     <string name="sheet_picks_hidden_by_tag">Durch Tag ausgeblendet</string>
     <string name="sheet_picks_hidden_by_tag_note">Ausgeblendet wegen des Tags „%1$s“</string>

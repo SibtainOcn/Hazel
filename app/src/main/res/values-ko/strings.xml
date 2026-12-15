@@ -520,6 +520,8 @@
     </plurals>
     <string name="tags_hide_existing">이것도 숨기기</string>
     <string name="tags_hide_new_only">새 다운로드만</string>
+    <string name="tags_hide_toast_on">“%1$s” 태그를 숨겼습니다</string>
+    <string name="tags_hide_toast_off">“%1$s” 태그 숨기기를 해제했습니다</string>
     <string name="sheet_picks_incognito">시크릿 모드에서는 사용할 수 없음</string>
     <string name="sheet_picks_hidden_by_tag">태그로 숨김</string>
     <string name="sheet_picks_hidden_by_tag_note">“%1$s” 태그 때문에 숨김</string>
