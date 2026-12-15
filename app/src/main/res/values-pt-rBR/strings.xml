@@ -427,7 +427,6 @@
     <string name="subtitles_background">Fundo</string>
     <string name="subtitles_text_size">Tamanho do texto</string>
     <string name="subtitles_preview_text">Assim ficarão as legendas</string>
-    <string name="subtitles_on_this_link">Neste vídeo</string>
     <string name="subtitles_look_classic">Clássico</string>
     <string name="subtitles_look_custom">Personalizado</string>
     <string name="subtitles_color_white">Branco</string>
@@ -454,7 +453,6 @@
     <string name="options_subtitles_burn_split">Desligado enquanto os capítulos são divididos em arquivos</string>
     <string name="options_subtitles_save">Salvar as legendas</string>
     <string name="options_subtitles_save_auto">Salvar as legendas automáticas</string>
-    <string name="options_subtitles_auto_caption">%1$s (automáticas)</string>
     <string name="options_subtitles_languages_title">Idiomas das legendas</string>
     <string name="burn_language_title">Idioma a gravar</string>
     <string name="burn_language_subtitle">A faixa desenhada no vídeo</string>
@@ -1167,7 +1165,7 @@
     <string name="processing_step_cover">Capa</string>
     <string name="processing_step_split">Dividir</string>
     <string name="processing_step_trim">Cortar</string>
-    <string name="processing_step_burn">Gravar</string>
+    <string name="processing_step_burn">Gravando</string>
     <string name="processing_step_burn_status">Gravando legendas</string>
     <string name="processing_step_save">Salvar</string>
     <string name="options_cut_title">Cortar</string>

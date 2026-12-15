@@ -427,7 +427,6 @@
     <string name="subtitles_background">Fondo</string>
     <string name="subtitles_text_size">Tamaño del texto</string>
     <string name="subtitles_preview_text">Así se verán los subtítulos</string>
-    <string name="subtitles_on_this_link">En este video</string>
     <string name="subtitles_look_classic">Clásico</string>
     <string name="subtitles_look_custom">Personalizado</string>
     <string name="subtitles_color_white">Blanco</string>
@@ -454,7 +453,6 @@
     <string name="options_subtitles_burn_split">Desactivado mientras los capítulos se dividen en archivos</string>
     <string name="options_subtitles_save">Guardar los subtítulos</string>
     <string name="options_subtitles_save_auto">Guardar los subtítulos automáticos</string>
-    <string name="options_subtitles_auto_caption">%1$s (automáticos)</string>
     <string name="options_subtitles_languages_title">Idiomas de los subtítulos</string>
     <string name="burn_language_title">Idioma a grabar</string>
     <string name="burn_language_subtitle">La pista que se dibuja en el vídeo</string>
@@ -1167,7 +1165,7 @@
     <string name="processing_step_cover">Portada</string>
     <string name="processing_step_split">Dividir</string>
     <string name="processing_step_trim">Recortar</string>
-    <string name="processing_step_burn">Grabar</string>
+    <string name="processing_step_burn">Grabando</string>
     <string name="processing_step_burn_status">Grabando subtítulos</string>
     <string name="processing_step_save">Guardar</string>
     <string name="options_cut_title">Recortar</string>

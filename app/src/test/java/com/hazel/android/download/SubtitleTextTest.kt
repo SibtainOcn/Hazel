@@ -32,6 +32,19 @@ class SubtitleTextTest {
     }
 
     @Test
+    fun `overlapping cues end where the next starts, so lines burn in speech order`() {
+        val srt = "1\n00:00:02,639 --> 00:00:05,639\nI used to wake up to hundreds of\n\n" +
+            "2\n00:00:04,039 --> 00:00:08,000\nnotifications\n\n" +
+            "3\n00:00:09,000 --> 00:00:10,000\nHi\n\n4\n00:00:09,000 --> 00:00:10,000\nthere\n"
+        assertEquals(
+            "1\n00:00:02,639 --> 00:00:04,039\nI used to wake up to hundreds of\n\n" +
+                "2\n00:00:04,039 --> 00:00:08,000\nnotifications\n\n" +
+                "3\n00:00:09,000 --> 00:00:10,000\nHi\n\n4\n00:00:09,000 --> 00:00:10,000\nthere\n\n",
+            SubtitleText.inOrder(srt)
+        )
+    }
+
+    @Test
     fun `ASS events are clipped and shifted, everything else kept`() {
         val ass = "[Script Info]\nTitle: x\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
             "Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,before\n" +

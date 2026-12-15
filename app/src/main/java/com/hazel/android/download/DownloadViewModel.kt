@@ -137,6 +137,8 @@ data class DownloadState(
     val processingStep: Int = 0,
     /** When work on the file began after the transfer; 0 while bytes still arrive. */
     val stageStartedAt: Long = 0L,
+    /** How far the running stage is, 0 to 1, for a stage that can tell (the burn); null otherwise. */
+    val stageFill: Float? = null,
     val fileName: String = "",
     val savedPath: String = "",
     val error: String? = null,
@@ -1767,7 +1769,8 @@ class DownloadViewModel : ViewModel() {
                     // The last item's stages would otherwise show on this one until its first line.
                     processingSteps = emptyList(),
                     processingStep = 0,
-                    stageStartedAt = 0L
+                    stageStartedAt = 0L,
+                    stageFill = null
                 ) }
                 DownloadNotificationHelper.showProgress(
                     app,
@@ -3136,6 +3139,7 @@ class DownloadViewModel : ViewModel() {
             processingSteps = steps,
             processingStep = 0,
             stageStartedAt = 0L,
+            stageFill = null,
             isProcessing = false,
             eta = ""
         ) }
@@ -3180,7 +3184,8 @@ class DownloadViewModel : ViewModel() {
                     status = status,
                     isProcessing = processing,
                     processingStep = step,
-                    stageStartedAt = stageStart(current, processing, now)
+                    stageStartedAt = stageStart(current, processing, now),
+                    stageFill = null
                 ) }
             }
 
@@ -3218,7 +3223,8 @@ class DownloadViewModel : ViewModel() {
             unmeasured = false,
             eta = "",
             processingStep = if (index >= 0) maxOf(s.processingStep, index) else s.processingStep,
-            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis()),
+            stageFill = null
         ) }
         DownloadNotificationHelper.showProgress(app, -1, status, title, stage = notificationStage(app, _state.value))
     }
@@ -3277,7 +3283,9 @@ class DownloadViewModel : ViewModel() {
             cut = if (options.cutsWhileDownloading) options.sectionStart..options.sectionEnd else null,
             look = BurnSubs.Look(options.subColorPref, options.subBoxPref, options.subSizePref)
         ) { percent ->
-            DownloadNotificationHelper.showProgress(app, percent, status, plan.title, stage = notificationStage(app, _state.value))
+            _state.update { it.copy(stageFill = percent / 100f) }
+            val stage = notificationStage(app, _state.value)?.copy(label = status, percent = percent)
+            DownloadNotificationHelper.showProgress(app, percent, status, plan.title, stage = stage)
         }
         if (result.stopped) throw CancellationException("Burn stopped")
         if (!result.ok) {
@@ -3329,7 +3337,8 @@ class DownloadViewModel : ViewModel() {
             eta = "",
             processingStep = s.processingSteps.indexOf(ProcessingStep.SAVE)
                 .takeIf { it >= 0 } ?: s.processingStep,
-            stageStartedAt = stageStart(s, true, System.currentTimeMillis())
+            stageStartedAt = stageStart(s, true, System.currentTimeMillis()),
+            stageFill = null
         ) }
         DownloadNotificationHelper.showProgress(
             context, -1, "Saving", plan.title, stage = notificationStage(context, _state.value)
@@ -4035,6 +4044,7 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
         processingSteps = processingSteps,
         processingStep = processingStep,
         stageStartedAt = stageStartedAt,
+        stageFill = stageFill,
         waitingForWifi = waitingForWifi,
         saveFallback = saveFallback,
         batch = batch,

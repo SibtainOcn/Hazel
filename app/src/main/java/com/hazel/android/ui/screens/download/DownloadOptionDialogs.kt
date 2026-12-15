@@ -199,14 +199,6 @@ fun LiveStreamDialog(
     )
 }
 
-/** The keys and patterns of a `--sub-langs` value, the default when it is blank. */
-internal fun subLanguageKeys(value: String): List<String> =
-    value.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-
-/** Whether one `--sub-langs` entry takes [key]: by name, or as yt-dlp's regex. Exclusions ("-x") take nothing. */
-internal fun subLangMatches(entry: String, key: String): Boolean =
-    entry == key || (!entry.startsWith("-") && runCatching { Regex(entry).matches(key) }.getOrDefault(false))
-
 @Composable
 internal fun ToggleRow(
     label: String,

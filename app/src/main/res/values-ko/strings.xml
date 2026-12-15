@@ -414,7 +414,6 @@
     <string name="subtitles_background">배경</string>
     <string name="subtitles_text_size">글자 크기</string>
     <string name="subtitles_preview_text">자막이 이렇게 보여요</string>
-    <string name="subtitles_on_this_link">이 영상의 자막</string>
     <string name="subtitles_look_classic">클래식</string>
     <string name="subtitles_look_custom">사용자 지정</string>
     <string name="subtitles_color_white">흰색</string>
@@ -441,7 +440,6 @@
     <string name="options_subtitles_burn_split">챕터를 파일로 나누는 동안 꺼짐</string>
     <string name="options_subtitles_save">자막 저장</string>
     <string name="options_subtitles_save_auto">자동 생성 자막 저장</string>
-    <string name="options_subtitles_auto_caption">%1$s (자동)</string>
     <string name="options_subtitles_languages_title">자막 언어</string>
     <string name="burn_language_title">입힐 언어</string>
     <string name="burn_language_subtitle">동영상에 그려지는 트랙</string>
@@ -1137,7 +1135,7 @@
     <string name="processing_step_cover">커버</string>
     <string name="processing_step_split">분할</string>
     <string name="processing_step_trim">다듬기</string>
-    <string name="processing_step_burn">입히기</string>
+    <string name="processing_step_burn">입히는 중</string>
     <string name="processing_step_burn_status">자막 입히는 중</string>
     <string name="processing_step_save">저장</string>
     <string name="options_cut_title">구간 자르기</string>

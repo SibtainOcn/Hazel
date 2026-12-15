@@ -433,7 +433,6 @@
     <string name="subtitles_background">Фон</string>
     <string name="subtitles_text_size">Размер текста</string>
     <string name="subtitles_preview_text">Так будут выглядеть субтитры</string>
-    <string name="subtitles_on_this_link">В этом видео</string>
     <string name="subtitles_look_classic">Классика</string>
     <string name="subtitles_look_custom">Свой</string>
     <string name="subtitles_color_white">Белый</string>
@@ -460,7 +459,6 @@
     <string name="options_subtitles_burn_split">Выключено, пока главы делятся на файлы</string>
     <string name="options_subtitles_save">Сохранить субтитры</string>
     <string name="options_subtitles_save_auto">Сохранять автосубтитры</string>
-    <string name="options_subtitles_auto_caption">%1$s (авто)</string>
     <string name="options_subtitles_languages_title">Языки субтитров</string>
     <string name="burn_language_title">Язык для вшивания</string>
     <string name="burn_language_subtitle">Дорожка, которая рисуется в видео</string>

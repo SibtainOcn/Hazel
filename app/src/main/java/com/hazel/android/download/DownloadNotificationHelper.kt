@@ -249,7 +249,9 @@ object DownloadNotificationHelper {
         stage: Stage? = null
     ): NotificationCompat.Builder {
         // Past the transfer the figures stay at 100 %, so the stage the card shows takes their place.
-        val detail = stage?.let { "${it.label}  ·  ${it.number}/${it.count}" }
+        val detail = stage?.let {
+            if (it.percent >= 0) "${it.label}  ·  ${it.percent}%  ·  ${it.number}/${it.count}" else "${it.label}  ·  ${it.number}/${it.count}"
+        }
             ?: progressLine(progress, statusLine, doneBytes, totalBytes)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
@@ -262,7 +264,8 @@ object DownloadNotificationHelper {
             .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
             .setSubText(if (stage == null && progress in 0..100) "$progress%" else null)
             .apply {
-                if (stage != null) setProgress(stage.count, stage.number, false)
+                if (stage != null && stage.percent >= 0) setProgress(100, stage.percent, false)
+                else if (stage != null) setProgress(stage.count, stage.number, false)
                 else setProgress(100, progress.coerceIn(0, 100), progress < 0)
                 // The system counts the stage's time itself, so no extra updates are posted for it.
                 val clock = stage?.startedAt?.takeIf { it > 0L }
@@ -297,7 +300,7 @@ object DownloadNotificationHelper {
     }
 
     /** A processing stage after the transfer: its name and its place among the planned ones. */
-    data class Stage(val label: String, val number: Int, val count: Int, val startedAt: Long = 0L)
+    data class Stage(val label: String, val number: Int, val count: Int, val startedAt: Long = 0L, val percent: Int = -1)
 
     /**
      * The same notification [showProgress] posts, handed back rather than shown.

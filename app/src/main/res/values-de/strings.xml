@@ -421,7 +421,6 @@
     <string name="subtitles_background">Hintergrund</string>
     <string name="subtitles_text_size">Textgröße</string>
     <string name="subtitles_preview_text">So sehen die Untertitel aus</string>
-    <string name="subtitles_on_this_link">In diesem Video</string>
     <string name="subtitles_look_classic">Klassisch</string>
     <string name="subtitles_look_custom">Eigene</string>
     <string name="subtitles_color_white">Weiß</string>
@@ -448,7 +447,6 @@
     <string name="options_subtitles_burn_split">Aus, solange Kapitel in Dateien geteilt werden</string>
     <string name="options_subtitles_save">Untertitel speichern</string>
     <string name="options_subtitles_save_auto">Automatische Untertitel speichern</string>
-    <string name="options_subtitles_auto_caption">%1$s (automatisch)</string>
     <string name="options_subtitles_languages_title">Untertitelsprachen</string>
     <string name="burn_language_title">Sprache zum Einbrennen</string>
     <string name="burn_language_subtitle">Die Spur, die ins Video gezeichnet wird</string>

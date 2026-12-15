@@ -421,7 +421,6 @@
     <string name="subtitles_background">बैकग्राउंड</string>
     <string name="subtitles_text_size">टेक्स्ट का आकार</string>
     <string name="subtitles_preview_text">सबटाइटल ऐसे दिखेंगे</string>
-    <string name="subtitles_on_this_link">इस वीडियो में</string>
     <string name="subtitles_look_classic">क्लासिक</string>
     <string name="subtitles_look_custom">कस्टम</string>
     <string name="subtitles_color_white">सफ़ेद</string>
@@ -448,7 +447,6 @@
     <string name="options_subtitles_burn_split">चैप्टर अलग फ़ाइलों में बँटते समय बंद</string>
     <string name="options_subtitles_save">उपशीर्षक सहेजें</string>
     <string name="options_subtitles_save_auto">अपने आप बने उपशीर्षक सहेजें</string>
-    <string name="options_subtitles_auto_caption">%1$s (स्वचालित)</string>
     <string name="options_subtitles_languages_title">उपशीर्षक की भाषाएँ</string>
     <string name="burn_language_title">बर्न की भाषा</string>
     <string name="burn_language_subtitle">वह ट्रैक जो वीडियो में लिखा जाता है</string>
@@ -1141,7 +1139,7 @@
     <string name="processing_step_cover">कवर</string>
     <string name="processing_step_split">बाँटना</string>
     <string name="processing_step_trim">ट्रिम</string>
-    <string name="processing_step_burn">बर्न</string>
+    <string name="processing_step_burn">बर्निंग</string>
     <string name="processing_step_burn_status">उपशीर्षक बर्न हो रहे हैं</string>
     <string name="processing_step_save">सहेजना</string>
     <string name="options_cut_title">काटें</string>

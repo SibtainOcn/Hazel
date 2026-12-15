@@ -415,7 +415,6 @@
     <string name="subtitles_background">背景</string>
     <string name="subtitles_text_size">文字大小</string>
     <string name="subtitles_preview_text">字幕将显示成这样</string>
-    <string name="subtitles_on_this_link">此视频中的字幕</string>
     <string name="subtitles_look_classic">经典</string>
     <string name="subtitles_look_custom">自定义</string>
     <string name="subtitles_color_white">白色</string>
@@ -442,7 +441,6 @@
     <string name="options_subtitles_burn_split">章节拆分为文件时关闭</string>
     <string name="options_subtitles_save">保存字幕</string>
     <string name="options_subtitles_save_auto">保存自动生成的字幕</string>
-    <string name="options_subtitles_auto_caption">%1$s (自动)</string>
     <string name="options_subtitles_languages_title">字幕语言</string>
     <string name="burn_language_title">烧录语言</string>
     <string name="burn_language_subtitle">画进视频的字幕轨道</string>
@@ -1115,7 +1113,7 @@
     <string name="processing_step_cover">封面</string>
     <string name="processing_step_split">分割</string>
     <string name="processing_step_trim">裁剪</string>
-    <string name="processing_step_burn">烧录</string>
+    <string name="processing_step_burn">烧录中</string>
     <string name="processing_step_burn_status">正在烧录字幕</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">剪切</string>

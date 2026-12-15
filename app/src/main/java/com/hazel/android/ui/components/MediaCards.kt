@@ -110,6 +110,7 @@ fun MediaCard(
     processingSteps: List<ProcessingStep> = emptyList(),
     processingStep: Int = 0,
     stageStartedAt: Long = 0L,
+    stageFill: Float? = null,
     progress: Float = 0f,
     unmeasured: Boolean = false,
     liveBytes: Long = 0L,
@@ -225,7 +226,7 @@ fun MediaCard(
                 ProcessingTracker(
                     steps = processingSteps,
                     current = if (isProcessing) processingStep else 0,
-                    fill = if (isProcessing) null else animatedProgress,
+                    fill = if (isProcessing) stageFill else animatedProgress,
                     stageStartedAt = if (isProcessing) stageStartedAt else 0L,
                     modifier = Modifier.fillMaxSize()
                 )

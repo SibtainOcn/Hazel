@@ -147,6 +147,36 @@ internal object SubtitleText {
         return out.toString()
     }
 
+    /**
+     * SRT whose cues show one after another: a cue still on screen when the next one starts
+     * ends there. Burned overlapping lines stack newest on top, so rolling auto captions read
+     * upside down. Cues that start together stay together.
+     */
+    fun inOrder(srt: String): String {
+        data class Cue(val from: Double, var to: Double, val body: List<String>)
+        val cues = srt.replace("\r\n", "\n").trim().split(Regex("\n{2,}")).mapNotNull { block ->
+            val lines = block.lines()
+            val timing = lines.indexOfFirst { CUE_TIME.containsMatchIn(it) }
+            if (timing < 0) return@mapNotNull null
+            val match = CUE_TIME.find(lines[timing]) ?: return@mapNotNull null
+            val from = seconds(match.groupValues[1]) ?: return@mapNotNull null
+            val to = seconds(match.groupValues[2]) ?: return@mapNotNull null
+            Cue(from, to, lines.drop(timing + 1).filter { it.isNotBlank() })
+        }.sortedBy { it.from }
+        for (i in 0 until cues.size - 1) {
+            val next = cues.subList(i + 1, cues.size).firstOrNull { it.from > cues[i].from } ?: continue
+            if (next.from < cues[i].to) cues[i].to = next.from
+        }
+        val out = StringBuilder()
+        cues.filter { it.body.isNotEmpty() && it.to > it.from }.forEachIndexed { index, cue ->
+            out.append(index + 1).append('\n')
+                .append(stamp(cue.from, ',')).append(" --> ").append(stamp(cue.to, ',')).append('\n')
+            cue.body.forEach { out.append(it).append('\n') }
+            out.append('\n')
+        }
+        return out.toString()
+    }
+
     /** Whether SRT, or ASS when [ass], has a line to show. */
     fun hasCues(text: String, ass: Boolean): Boolean =
         if (ass) text.lineSequence().any { it.startsWith("Dialogue:") && it.split(',', limit = 10).getOrNull(9)?.isNotBlank() == true }

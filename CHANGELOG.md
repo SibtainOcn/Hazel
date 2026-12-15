@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 - Burn subtitles in Processing and the video sheet's Subtitles screen: one track is drawn into the picture, original language first, then English, or the one picked in Burn language; HDR video is converted to standard colours and TTML tracks are burned too.
 - Subtitles screen shared by Processing and the download sheets, with a burned subtitle look (Cyan on a dark see-through box by default), text colour, background and size, and a live preview.
+- Burning subtitles shows its percentage in the notification and on the card, runs at a lower priority so the app stays smooth, and overlapping auto-caption lines burn in speech order.
 
 ### Fixed
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.

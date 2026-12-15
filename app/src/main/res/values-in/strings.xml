@@ -415,7 +415,6 @@
     <string name="subtitles_background">Latar</string>
     <string name="subtitles_text_size">Ukuran teks</string>
     <string name="subtitles_preview_text">Begini tampilan subtitel</string>
-    <string name="subtitles_on_this_link">Di video ini</string>
     <string name="subtitles_look_classic">Klasik</string>
     <string name="subtitles_look_custom">Kustom</string>
     <string name="subtitles_color_white">Putih</string>
@@ -442,7 +441,6 @@
     <string name="options_subtitles_burn_split">Nonaktif saat bab dipisah menjadi file</string>
     <string name="options_subtitles_save">Simpan subtitel</string>
     <string name="options_subtitles_save_auto">Simpan subtitel otomatis</string>
-    <string name="options_subtitles_auto_caption">%1$s (otomatis)</string>
     <string name="options_subtitles_languages_title">Bahasa subtitel</string>
     <string name="burn_language_title">Bahasa yang dibakar</string>
     <string name="burn_language_subtitle">Trek yang digambar ke dalam video</string>
@@ -1115,7 +1113,7 @@
     <string name="processing_step_cover">Sampul</string>
     <string name="processing_step_split">Pisah</string>
     <string name="processing_step_trim">Potong</string>
-    <string name="processing_step_burn">Bakar</string>
+    <string name="processing_step_burn">Membakar</string>
     <string name="processing_step_burn_status">Membakar subtitle</string>
     <string name="processing_step_save">Simpan</string>
     <string name="options_cut_title">Potong</string>

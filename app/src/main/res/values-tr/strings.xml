@@ -420,7 +420,6 @@
     <string name="subtitles_background">Arka plan</string>
     <string name="subtitles_text_size">Metin boyutu</string>
     <string name="subtitles_preview_text">Altyazılar böyle görünecek</string>
-    <string name="subtitles_on_this_link">Bu videoda</string>
     <string name="subtitles_look_classic">Klasik</string>
     <string name="subtitles_look_custom">Özel</string>
     <string name="subtitles_color_white">Beyaz</string>
@@ -447,7 +446,6 @@
     <string name="options_subtitles_burn_split">Bölümler dosyalara ayrılırken kapalı</string>
     <string name="options_subtitles_save">Altyazıları kaydet</string>
     <string name="options_subtitles_save_auto">Otomatik altyazıları kaydet</string>
-    <string name="options_subtitles_auto_caption">%1$s (otomatik)</string>
     <string name="options_subtitles_languages_title">Altyazı dilleri</string>
     <string name="burn_language_title">Yakılacak dil</string>
     <string name="burn_language_subtitle">Videoya çizilen parça</string>
@@ -1163,7 +1161,7 @@
     <string name="processing_step_cover">Kapak</string>
     <string name="processing_step_split">Ayır</string>
     <string name="processing_step_trim">Kırp</string>
-    <string name="processing_step_burn">Yak</string>
+    <string name="processing_step_burn">Yakılıyor</string>
     <string name="processing_step_burn_status">Altyazılar yakılıyor</string>
     <string name="processing_step_save">Kaydet</string>
     <string name="options_cut_title">Kes</string>

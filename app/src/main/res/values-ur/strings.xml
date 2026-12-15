@@ -420,7 +420,6 @@
     <string name="subtitles_background">پس منظر</string>
     <string name="subtitles_text_size">متن کا سائز</string>
     <string name="subtitles_preview_text">سب ٹائٹلز ایسے نظر آئیں گے</string>
-    <string name="subtitles_on_this_link">اس ویڈیو میں</string>
     <string name="subtitles_look_classic">کلاسک</string>
     <string name="subtitles_look_custom">اپنی مرضی</string>
     <string name="subtitles_color_white">سفید</string>
@@ -447,7 +446,6 @@
     <string name="options_subtitles_burn_split">باب الگ فائلوں میں تقسیم ہوتے وقت بند</string>
     <string name="options_subtitles_save">سب ٹائٹلز محفوظ کریں</string>
     <string name="options_subtitles_save_auto">خودکار سب ٹائٹلز محفوظ کریں</string>
-    <string name="options_subtitles_auto_caption">%1$s (خودکار)</string>
     <string name="options_subtitles_languages_title">سب ٹائٹل کی زبانیں</string>
     <string name="burn_language_title">برن کی زبان</string>
     <string name="burn_language_subtitle">وہ ٹریک جو ویڈیو میں لکھا جاتا ہے</string>
@@ -1163,7 +1161,7 @@
     <string name="processing_step_cover">کور</string>
     <string name="processing_step_split">تقسیم کریں</string>
     <string name="processing_step_trim">ٹرم کریں</string>
-    <string name="processing_step_burn">برن</string>
+    <string name="processing_step_burn">برننگ</string>
     <string name="processing_step_burn_status">سب ٹائٹل برن ہو رہے ہیں</string>
     <string name="processing_step_save">محفوظ کریں</string>
     <string name="options_cut_title">کاٹیں</string>

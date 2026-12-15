@@ -434,7 +434,6 @@
     <string name="subtitles_background">Background</string>
     <string name="subtitles_text_size">Text size</string>
     <string name="subtitles_preview_text">This is how subtitles will look</string>
-    <string name="subtitles_on_this_link">On this video</string>
     <string name="subtitles_look_classic">Classic</string>
     <string name="subtitles_look_custom">Custom</string>
     <string name="subtitles_color_white">White</string>
@@ -461,7 +460,6 @@
     <string name="options_subtitles_burn_split">Off while chapters are split into files</string>
     <string name="options_subtitles_save">Save subtitles</string>
     <string name="options_subtitles_save_auto">Save automatic subtitles</string>
-    <string name="options_subtitles_auto_caption">%1$s (auto)</string>
     <string name="options_subtitles_languages_title">Subtitle languages</string>
     <string name="burn_language_title">Burn language</string>
     <string name="burn_language_subtitle">The track drawn into the video</string>
@@ -1219,7 +1217,7 @@
     <string name="processing_step_cover">Cover</string>
     <string name="processing_step_split">Split</string>
     <string name="processing_step_trim">Trim</string>
-    <string name="processing_step_burn">Burn</string>
+    <string name="processing_step_burn">Burning</string>
     <string name="processing_step_burn_status">Burning subtitles</string>
     <string name="processing_step_save">Save</string>
     <string name="options_cut_title">Cut</string>

@@ -931,8 +931,6 @@ fun FormatSheet(
             options = options,
             onUpdate = { change -> onOptionsChange(change(options)) },
             onDismiss = { openDialog = SheetDialog.NONE },
-            available = info.subtitles,
-            availableAuto = info.autoCaptions,
             burn = (oneOff.burnSubs ?: options.burnSubs).takeIf { videoTab },
             onBurnChange = { oneOff = oneOff.copy(burnSubs = it) },
             burnLanguage = when {

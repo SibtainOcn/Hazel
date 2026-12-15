@@ -427,7 +427,6 @@
     <string name="subtitles_background">Arrière-plan</string>
     <string name="subtitles_text_size">Taille du texte</string>
     <string name="subtitles_preview_text">Voici l\'apparence des sous-titres</string>
-    <string name="subtitles_on_this_link">Dans cette vidéo</string>
     <string name="subtitles_look_classic">Classique</string>
     <string name="subtitles_look_custom">Personnalisé</string>
     <string name="subtitles_color_white">Blanc</string>
@@ -454,7 +453,6 @@
     <string name="options_subtitles_burn_split">Désactivé pendant le découpage des chapitres en fichiers</string>
     <string name="options_subtitles_save">Enregistrer les sous-titres</string>
     <string name="options_subtitles_save_auto">Enregistrer les sous-titres automatiques</string>
-    <string name="options_subtitles_auto_caption">%1$s (automatiques)</string>
     <string name="options_subtitles_languages_title">Langues des sous-titres</string>
     <string name="burn_language_title">Langue à incruster</string>
     <string name="burn_language_subtitle">La piste dessinée dans la vidéo</string>

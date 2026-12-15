@@ -415,7 +415,6 @@
     <string name="subtitles_background">背景</string>
     <string name="subtitles_text_size">文字サイズ</string>
     <string name="subtitles_preview_text">字幕はこのように表示されます</string>
-    <string name="subtitles_on_this_link">この動画の字幕</string>
     <string name="subtitles_look_classic">クラシック</string>
     <string name="subtitles_look_custom">カスタム</string>
     <string name="subtitles_color_white">白</string>
@@ -442,7 +441,6 @@
     <string name="options_subtitles_burn_split">チャプターをファイルに分割している間はオフ</string>
     <string name="options_subtitles_save">字幕を保存</string>
     <string name="options_subtitles_save_auto">自動生成字幕を保存</string>
-    <string name="options_subtitles_auto_caption">%1$s (自動)</string>
     <string name="options_subtitles_languages_title">字幕の言語</string>
     <string name="burn_language_title">焼き込む言語</string>
     <string name="burn_language_subtitle">動画に描き込むトラック</string>
@@ -1115,7 +1113,7 @@
     <string name="processing_step_cover">カバー</string>
     <string name="processing_step_split">分割</string>
     <string name="processing_step_trim">トリム</string>
-    <string name="processing_step_burn">焼き込み</string>
+    <string name="processing_step_burn">焼き込み中</string>
     <string name="processing_step_burn_status">字幕を焼き込み中</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">カット</string>

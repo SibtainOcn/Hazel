@@ -658,6 +658,7 @@ fun DownloadActivityScreen(
                             processingSteps = if (item.isDownloading) state.processingSteps else emptyList(),
                             processingStep = state.processingStep,
                             stageStartedAt = state.stageStartedAt,
+                            stageFill = if (item.isDownloading) state.stageFill else null,
                             // A paused item keeps the figures it stopped at, so its card
                             // says how much is already in hand.
                             progress = if (inRun) state.progress else onDisk,

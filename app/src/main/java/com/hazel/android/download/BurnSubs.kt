@@ -37,6 +37,11 @@ object BurnSubs {
     private val FASTSTART = setOf("mp4", "m4v", "mov")
     private val DURATION = Regex("""Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
     private val OUT_TIME = Regex("""^out_time_us=(\d+)""")
+
+    /** The encode yields the CPU to the app's screen: same speed when idle, no stutter when not. */
+    private val NICE: List<String> by lazy {
+        File("/system/bin/nice").takeIf { it.canExecute() }?.let { listOf(it.path, "-n", "10") }.orEmpty()
+    }
     private val PROGRESS_LINE = Regex("""^[a-z_]+=""")
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
     private val STREAM_HEAD = Regex("""Stream #0:(\d+)""")
@@ -167,6 +172,7 @@ object BurnSubs {
             text = if (kind == "ass") SubtitleText.cutAss(text, cut.start, cut.endInclusive)
             else LocalTrim.cutSubtitles(text, true, cut.start, cut.endInclusive)
         }
+        if (kind == "srt") text = SubtitleText.inOrder(text)
         text = SubtitleText.withoutEmoji(text)
         if (!SubtitleText.hasCues(text, kind == "ass")) return null
         return File(folder, BURN_PREFIX + "sub." + kind).apply { writeText(text) }
@@ -339,7 +345,7 @@ object BurnSubs {
     ): Result {
         if (stopped) return Result(false, true)
         val started = try {
-            ProcessBuilder(command)
+            ProcessBuilder(NICE + command)
                 .directory(folder)
                 .redirectErrorStream(true)
                 .apply {

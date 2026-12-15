@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,7 +57,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -75,10 +73,7 @@ import com.hazel.android.download.SubColor
 import com.hazel.android.download.SubLook
 import com.hazel.android.download.SubSize
 import com.hazel.android.download.languageLabel
-import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.SoftIconButton
-import com.hazel.android.ui.screens.download.subLangMatches
-import com.hazel.android.ui.screens.download.subLanguageKeys
 import com.hazel.android.ui.theme.glassScreen
 
 private enum class SubtitlesDialog { NONE, BURN_LANGUAGE, COLOR, BOX, SIZE, LANGUAGES }
@@ -99,11 +94,7 @@ internal fun SubtitlesScreen(
     burnLanguage: String,
     /** The sheet's own track picker; null picks the Burn language setting here. */
     onBurnLanguage: (() -> Unit)? = null,
-    burnLanguageEnabled: Boolean = true,
-    /** The link's uploaded subtitle keys, offered as chips when it has been read. */
-    available: List<String> = emptyList(),
-    /** Its spoken-language auto captions. */
-    availableAuto: List<String> = emptyList()
+    burnLanguageEnabled: Boolean = true
 ) {
     var dialog by rememberSaveable { mutableStateOf(SubtitlesDialog.NONE) }
     val close = { dialog = SubtitlesDialog.NONE }
@@ -193,6 +184,20 @@ internal fun SubtitlesScreen(
                 }
 
                 SettingsSection(
+                    title = stringResource(R.string.subtitles_section_languages),
+                    rows = listOf(
+                        {
+                            ValueSettingRow(
+                                icon = Icons.Filled.Language,
+                                title = stringResource(R.string.options_subtitles_languages_title),
+                                value = subtitleLanguagesLabel(options.subLanguages),
+                                onClick = { dialog = SubtitlesDialog.LANGUAGES }
+                            )
+                        }
+                    )
+                )
+
+                SettingsSection(
                     title = stringResource(R.string.subtitles_section_files),
                     rows = listOf(
                         {
@@ -234,22 +239,6 @@ internal fun SubtitlesScreen(
                     )
                 )
 
-                SettingsSection(
-                    title = stringResource(R.string.subtitles_section_languages),
-                    rows = buildList {
-                        add {
-                            ValueSettingRow(
-                                icon = Icons.Filled.Language,
-                                title = stringResource(R.string.options_subtitles_languages_title),
-                                value = subtitleLanguagesLabel(options.subLanguages),
-                                onClick = { dialog = SubtitlesDialog.LANGUAGES }
-                            )
-                        }
-                        if (available.isNotEmpty() || availableAuto.isNotEmpty()) {
-                            add { LinkLanguages(options.subLanguages, available, availableAuto) { next -> onUpdate { it.copy(subLanguages = next) } } }
-                        }
-                    }
-                )
             }
         }
     }
@@ -431,47 +420,6 @@ private fun LookTile(look: SubLook, chosen: Boolean, onClick: () -> Unit, modifi
     }
 }
 
-/** The link's own tracks as chips; a tap adds or removes that key in the languages. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LinkLanguages(
-    selector: String,
-    available: List<String>,
-    availableAuto: List<String>,
-    onChange: (String) -> Unit
-) {
-    val resources = LocalResources.current
-    val chips = remember(available, availableAuto, resources) {
-        available.map { it to subtitleName(it) } +
-            availableAuto.filterNot { it in available }.map {
-                it to resources.getString(R.string.options_subtitles_auto_caption, subtitleName(it.removeSuffix("-orig")))
-            }
-    }
-    val tokens = remember(selector) { subLanguageKeys(selector) }
-    val chosen = remember(tokens, chips) { chips.map { it.first }.filter { key -> tokens.any { subLangMatches(it, key) } }.toSet() }
-    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-        Text(
-            stringResource(R.string.subtitles_on_this_link),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            chips.forEach { (key, label) ->
-                FlatChip(
-                    label = label,
-                    selected = key in chosen,
-                    compact = true,
-                    onClick = {
-                        val next = if (key in chosen) tokens.filterNot { subLangMatches(it, key) } else tokens + key
-                        onChange(next.joinToString(",").ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES })
-                    }
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun Swatch(fill: Color) {
     Box(modifier = Modifier.size(22.dp).background(fill, CircleShape))
@@ -487,10 +435,6 @@ private fun textColor(color: SubColor): Color = Color(0xFF000000 or color.rgb.to
 
 private fun boxColor(box: SubBox): Color =
     if (box == SubBox.NONE) Color.Transparent else Color((box.alpha.toLong() shl 24) or box.rgb.toLong())
-
-private fun subtitleName(key: String): String =
-    java.util.Locale.forLanguageTag(key).getDisplayName(java.util.Locale.getDefault())
-        .takeIf { it.isNotBlank() && !it.equals(key, ignoreCase = true) } ?: key
 
 @Composable
 internal fun lookLabel(look: SubLook): String = stringResource(
