@@ -537,6 +537,8 @@
     <string name="history_tags_empty">Henüz etiket yok. Oluşturmak için bir ad yazın.</string>
     <string name="history_tag_rename">Yeniden adlandır</string>
     <string name="history_tag_rename_title">Etiketi yeniden adlandır</string>
+    <string name="history_tag_move_left">Sola taşı</string>
+    <string name="history_tag_move_right">Sağa taşı</string>
     <string name="history_tag_delete">Etiketi kaldır</string>
     <string name="history_tag_delete_title">Etiket kaldırılsın mı?</string>
     <string name="history_group_by_tag">Etikete göre grupla</string>

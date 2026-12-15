@@ -530,6 +530,8 @@
     <string name="history_tags_empty">还没有标签。输入名称即可创建。</string>
     <string name="history_tag_rename">重命名</string>
     <string name="history_tag_rename_title">重命名标签</string>
+    <string name="history_tag_move_left">左移</string>
+    <string name="history_tag_move_right">右移</string>
     <string name="history_tag_delete">移除标签</string>
     <string name="history_tag_delete_title">要移除标签吗？</string>
     <string name="history_group_by_tag">按标签分组</string>

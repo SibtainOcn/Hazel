@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +41,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,9 +80,12 @@ internal fun TagChips(
     picked: String?,
     onPick: (String) -> Unit,
     onRename: (String) -> Unit,
-    onDelete: (String) -> Unit
+    onDelete: (String) -> Unit,
+    onMove: (String, Int) -> Unit
 ) {
-    tags.forEach { (tag, count) ->
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val left = if (rtl) 1 else -1
+    tags.forEachIndexed { index, (tag, count) ->
         var open by remember { mutableStateOf(false) }
         Box {
             FlatChip(
@@ -98,6 +105,28 @@ internal fun TagChips(
                         onRename(tag)
                     }
                 )
+                if (index + left in tags.indices) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.history_tag_move_left)) },
+                        icon = Icons.Filled.KeyboardDoubleArrowLeft,
+                        tone = MenuTone.Neutral,
+                        onClick = {
+                            open = false
+                            onMove(tag, left)
+                        }
+                    )
+                }
+                if (index - left in tags.indices) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.history_tag_move_right)) },
+                        icon = Icons.Filled.KeyboardDoubleArrowRight,
+                        tone = MenuTone.Neutral,
+                        onClick = {
+                            open = false
+                            onMove(tag, -left)
+                        }
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.history_tag_delete)) },
                     icon = Icons.Filled.DeleteForever,

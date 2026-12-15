@@ -546,6 +546,8 @@
     <string name="history_tags_empty">Aún no hay etiquetas. Escribe un nombre para crear una.</string>
     <string name="history_tag_rename">Cambiar nombre</string>
     <string name="history_tag_rename_title">Cambiar nombre de la etiqueta</string>
+    <string name="history_tag_move_left">Mover a la izquierda</string>
+    <string name="history_tag_move_right">Mover a la derecha</string>
     <string name="history_tag_delete">Quitar etiqueta</string>
     <string name="history_tag_delete_title">¿Quitar etiqueta?</string>
     <string name="history_group_by_tag">Agrupar por etiqueta</string>

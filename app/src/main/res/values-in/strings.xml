@@ -530,6 +530,8 @@
     <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
     <string name="history_tag_rename">Ganti nama</string>
     <string name="history_tag_rename_title">Ganti nama tag</string>
+    <string name="history_tag_move_left">Pindah ke kiri</string>
+    <string name="history_tag_move_right">Pindah ke kanan</string>
     <string name="history_tag_delete">Hapus tag</string>
     <string name="history_tag_delete_title">Hapus tag?</string>
     <string name="history_group_by_tag">Kelompokkan menurut tag</string>

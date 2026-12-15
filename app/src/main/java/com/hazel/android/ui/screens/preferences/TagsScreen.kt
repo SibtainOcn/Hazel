@@ -53,7 +53,8 @@ fun TagsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
-    val tags = remember(history) { DownloadHistoryRepository.tagCounts(history) }
+    val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
+    val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }.collectAsState(initial = AutoTagRules())
     val setAutoTags: (AutoTagRules) -> Unit = { rules -> scope.launch { SettingsRepository.setAutoTagRules(context, rules) } }

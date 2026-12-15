@@ -65,9 +65,9 @@ internal sealed interface HistoryLine {
  * [entries] in their own order, with each tag's downloads gathered into one carousel where the
  * first of them stands; untagged downloads stay where they are, [columns] to a line.
  */
-internal fun linesOf(entries: List<HistoryEntry>, columns: Int): List<HistoryLine> {
+internal fun linesOf(entries: List<HistoryEntry>, columns: Int, order: List<String> = emptyList()): List<HistoryLine> {
     val rank = HashMap<String, Int>()
-    DownloadHistoryRepository.tagCounts(entries).forEachIndexed { i, (tag, _) -> rank[tag.lowercase()] = i }
+    DownloadHistoryRepository.tagCounts(entries, order).forEachIndexed { i, (tag, _) -> rank[tag.lowercase()] = i }
     val byTag = HashMap<String, MutableList<HistoryEntry>>()
     val names = HashMap<String, String>()
     for (entry in entries) for (tag in entry.tags) {

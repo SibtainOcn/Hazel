@@ -554,6 +554,8 @@
     <string name="history_tags_empty">Тегов пока нет. Введите название, чтобы создать.</string>
     <string name="history_tag_rename">Переименовать</string>
     <string name="history_tag_rename_title">Переименовать тег</string>
+    <string name="history_tag_move_left">Сдвинуть влево</string>
+    <string name="history_tag_move_right">Сдвинуть вправо</string>
     <string name="history_tag_delete">Удалить тег</string>
     <string name="history_tag_delete_title">Удалить тег?</string>
     <string name="history_group_by_tag">Группировать по тегам</string>

@@ -67,7 +67,8 @@ internal fun gridLinesOf(
     target: Float,
     gap: Float,
     grouped: Boolean,
-    monthOf: ((HistoryEntry) -> Int)?
+    monthOf: ((HistoryEntry) -> Int)?,
+    order: List<String> = emptyList()
 ): List<GridLine> {
     val lines = ArrayList<GridLine>()
     fun rows(run: List<HistoryEntry>) {
@@ -77,7 +78,7 @@ internal fun gridLinesOf(
         }
     }
     when {
-        grouped -> linesOf(entries, Int.MAX_VALUE).forEach { line ->
+        grouped -> linesOf(entries, Int.MAX_VALUE, order).forEach { line ->
             when (line) {
                 is HistoryLine.Group -> lines += GridLine.Group(line)
                 is HistoryLine.Entries -> rows(line.entries)

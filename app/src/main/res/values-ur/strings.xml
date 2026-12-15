@@ -537,6 +537,8 @@
     <string name="history_tags_empty">ابھی کوئی ٹیگ نہیں۔ بنانے کے لیے نام لکھیں۔</string>
     <string name="history_tag_rename">نام بدلیں</string>
     <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
+    <string name="history_tag_move_left">بائیں طرف لے جائیں</string>
+    <string name="history_tag_move_right">دائیں طرف لے جائیں</string>
     <string name="history_tag_delete">ٹیگ ہٹائیں</string>
     <string name="history_tag_delete_title">ٹیگ ہٹائیں؟</string>
     <string name="history_group_by_tag">ٹیگ کے لحاظ سے گروپ</string>

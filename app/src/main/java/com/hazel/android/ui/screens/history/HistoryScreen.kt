@@ -163,7 +163,8 @@ fun HistoryScreen(
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
-    onOpenView: (HistoryView) -> Unit = {}
+    onOpenView: (HistoryView) -> Unit = {},
+    onOpenTags: () -> Unit = {}
 ) {
     val archived = view == HistoryView.ARCHIVED
     val context = LocalContext.current
@@ -202,7 +203,8 @@ fun HistoryScreen(
     var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var renamingTag by remember { mutableStateOf<String?>(null) }
     var deletingTag by remember { mutableStateOf<String?>(null) }
-    val tags = remember(history) { DownloadHistoryRepository.tagCounts(history) }
+    val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
+    val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     val hidingTags by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     LaunchedEffect(tags) {
@@ -471,6 +473,16 @@ fun HistoryScreen(
                             }
                         )
                         DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_tags_title)) },
+                            icon = Icons.Filled.Sell,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                menuOpen = false
+                                keyboard?.hide()
+                                onOpenTags()
+                            }
+                        )
+                        DropdownMenuItem(
                             text = { Text(stringResource(R.string.history_menu_remove_all)) },
                             icon = Icons.Filled.DeleteSweep,
                             tone = MenuTone.Danger,
@@ -588,7 +600,11 @@ fun HistoryScreen(
                     picked = tagFilter,
                     onPick = { tag -> tagFilter = if (tag.equals(tagFilter, ignoreCase = true)) null else tag },
                     onRename = { renamingTag = it },
-                    onDelete = { deletingTag = it }
+                    onDelete = { deletingTag = it },
+                    onMove = { tag, step ->
+                        val shown = tags.map { it.first }
+                        scope.launch { DownloadHistoryRepository.moveTag(context, shown, tag, step) }
+                    }
                 )
             }
         }
@@ -668,12 +684,12 @@ fun HistoryScreen(
                 // A wide screen lays the entries out side by side, inside the list's padding.
                 val columns = gridColumns(maxWidth - 40.dp)
                 val grouped = groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()
-                val lines = remember(visible, columns, grouped, photoGrid) {
-                    if (grouped && !photoGrid) linesOf(visible, columns) else emptyList()
+                val lines = remember(visible, columns, grouped, photoGrid, tagOrder) {
+                    if (grouped && !photoGrid) linesOf(visible, columns, tagOrder) else emptyList()
                 }
                 val gridWidth = maxWidth - sidePadding * 2
                 val byMonth = sort == HistorySort.NEWEST && !grouped
-                val gridLines = remember(visible, ratios, gridWidth, grouped, byMonth, photoGrid) {
+                val gridLines = remember(visible, ratios, gridWidth, grouped, byMonth, photoGrid, tagOrder) {
                     if (!photoGrid) emptyList()
                     else gridLinesOf(
                         entries = visible,
@@ -682,7 +698,8 @@ fun HistoryScreen(
                         target = gridRowTarget(gridWidth).value,
                         gap = GridGap.value,
                         grouped = grouped,
-                        monthOf = if (byMonth) monthReader() else null
+                        monthOf = if (byMonth) monthReader() else null,
+                        order = tagOrder
                     )
                 }
                 val groupCard: @Composable (HistoryLine.Group, Modifier) -> Unit = { line, modifier ->

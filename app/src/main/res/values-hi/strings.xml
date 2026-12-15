@@ -538,6 +538,8 @@
     <string name="history_tags_empty">अभी कोई टैग नहीं। बनाने के लिए नाम लिखें।</string>
     <string name="history_tag_rename">नाम बदलें</string>
     <string name="history_tag_rename_title">टैग का नाम बदलें</string>
+    <string name="history_tag_move_left">बाईं ओर ले जाएं</string>
+    <string name="history_tag_move_right">दाईं ओर ले जाएं</string>
     <string name="history_tag_delete">टैग हटाएँ</string>
     <string name="history_tag_delete_title">टैग हटाएँ?</string>
     <string name="history_group_by_tag">टैग के अनुसार समूह</string>

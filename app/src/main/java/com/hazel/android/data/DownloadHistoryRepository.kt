@@ -280,6 +280,57 @@ object DownloadHistoryRepository {
         }
     }
 
+    private val TAG_ORDER_KEY = stringPreferencesKey(TAG_ORDER_NAME)
+    const val TAG_ORDER_NAME = "history_tag_order"
+    private const val TAG_ORDER_MAX = 500
+
+    /** Tags the user moved, lowercase, in the order they chose. */
+    fun tagOrder(context: Context): Flow<List<String>> =
+        context.dataStore.data.map { decodeOrder(it[TAG_ORDER_KEY]) }.distinctUntilChanged()
+
+    /** Moves [tag] one place along [shown] (the chips as listed) by [step], keeping other saved places. */
+    suspend fun moveTag(context: Context, shown: List<String>, tag: String, step: Int) {
+        context.dataStore.edit { prefs ->
+            val moved = movedOrder(shown, decodeOrder(prefs[TAG_ORDER_KEY]), tag, step) ?: return@edit
+            prefs[TAG_ORDER_KEY] = moved.joinToString("\n")
+        }
+    }
+
+    private suspend fun editOrder(context: Context, change: (MutableList<String>) -> Unit) {
+        context.dataStore.edit { prefs ->
+            val now = decodeOrder(prefs[TAG_ORDER_KEY])
+            if (now.isEmpty()) return@edit
+            val next = now.toMutableList().also(change).distinct()
+            if (next.isEmpty()) prefs.remove(TAG_ORDER_KEY) else prefs[TAG_ORDER_KEY] = next.joinToString("\n")
+        }
+    }
+
+    private fun decodeOrder(stored: String?): List<String> =
+        stored?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+
+    internal fun movedOrder(shown: List<String>, saved: List<String>, tag: String, step: Int): List<String>? {
+        val keys = shown.map { it.lowercase() }.distinct()
+        val at = keys.indexOf(tag.lowercase())
+        val to = at + step
+        if (at < 0 || to !in keys.indices) return null
+        val listed = keys.toHashSet()
+        val merged = ArrayList<String>(keys.size + saved.size)
+        var next = 0
+        for (key in saved.distinct()) {
+            if (key in listed) {
+                while (next < keys.size) {
+                    merged += keys[next]
+                    if (keys[next++] == key) break
+                }
+            } else merged += key
+        }
+        while (next < keys.size) merged += keys[next++]
+        val a = merged.indexOf(keys[at])
+        val b = merged.indexOf(keys[to])
+        merged[a] = merged[b].also { merged[b] = merged[a] }
+        return merged.take(TAG_ORDER_MAX)
+    }
+
     /** The whole list in the backup format older versions wrote and read. */
     suspend fun backupJson(context: Context): String = withContext(Dispatchers.IO) { encode(ready(context).readAll()) }
 
@@ -358,6 +409,7 @@ object DownloadHistoryRepository {
             val now = prefs[HIDING_TAGS_KEY].orEmpty()
             if (from.lowercase() in now) prefs[HIDING_TAGS_KEY] = now - from.lowercase() + name.lowercase()
         }
+        editOrder(context) { order -> order.replaceAll { if (it == from.lowercase()) name.lowercase() else it } }
         true
     }
 
@@ -370,6 +422,7 @@ object DownloadHistoryRepository {
     suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
         if (ready(context).deleteTag(tag)) changed()
         setTagHides(context, tag, false)
+        editOrder(context) { order -> order.remove(tag.lowercase()) }
     }
 
     suspend fun mediaRatios(context: Context): Map<Long, Float> = withContext(Dispatchers.IO) { ready(context).ratios() }
@@ -400,14 +453,20 @@ object DownloadHistoryRepository {
     fun cleanTag(name: String): String? =
         name.trim().replace(Regex("\\s+"), " ").take(TAG_MAX).trim().takeIf { it.isNotEmpty() }
 
-    /** Every tag in [entries] with how many carry it, most used first. */
-    fun tagCounts(entries: List<HistoryEntry>): List<Pair<String, Int>> {
+    /** Every tag in [entries] with how many carry it: the ones in [order] first, then most used first. */
+    fun tagCounts(entries: List<HistoryEntry>, order: List<String> = emptyList()): List<Pair<String, Int>> {
         val counts = LinkedHashMap<String, Pair<String, Int>>()
         for (entry in entries) for (tag in entry.tags) {
             val key = tag.lowercase()
             counts[key] = (counts[key]?.first ?: tag) to ((counts[key]?.second ?: 0) + 1)
         }
-        return counts.values.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+        val place = HashMap<String, Int>(order.size * 2)
+        order.forEachIndexed { i, key -> place.putIfAbsent(key, i) }
+        return counts.values.sortedWith(
+            compareBy<Pair<String, Int>> { place[it.first.lowercase()] ?: Int.MAX_VALUE }
+                .thenByDescending { it.second }
+                .thenBy { it.first.lowercase() }
+        )
     }
 
     data class HiddenMove(val fileUri: String, val savedPath: String, val fileName: String, val hiddenFrom: String?)
