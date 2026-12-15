@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.backButtonShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -344,6 +345,7 @@ fun SearchScreen(
             decorFitsSystemWindows = false
         )
     ) {
+        DialogSystemBars()
         BackHandler(enabled = true) { onDismiss() }
 
         pendingDuplicate?.let { (links, existing) ->

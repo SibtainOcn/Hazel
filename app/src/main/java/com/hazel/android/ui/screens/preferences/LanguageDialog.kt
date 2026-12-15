@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.theme.glassScreen
@@ -92,6 +93,7 @@ fun LanguageScreen(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(

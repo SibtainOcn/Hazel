@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
 
 ### Fixed
+- Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
