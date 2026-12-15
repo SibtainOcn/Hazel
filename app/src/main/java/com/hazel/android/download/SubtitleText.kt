@@ -9,6 +9,13 @@ internal object SubtitleText {
     private val INLINE_TIME = Regex("""<(?:\d+:)?\d{1,2}:\d{2}\.\d{3}>""")
     private val TAG = Regex("""</?([a-zA-Z]+)[^>]*>""")
     private val KEPT_TAGS = setOf("i", "b", "u")
+    private val TTML_PARAGRAPH = Regex("""<(?:[\w-]+:)?p\b([^>]*)>(.*?)</(?:[\w-]+:)?p\s*>""", RegexOption.DOT_MATCHES_ALL)
+    private val TTML_BREAK = Regex("""<(?:[\w-]+:)?br\b[^>]*>""")
+    private val WHITESPACE = Regex("""\s+""")
+    private val TTML_TICK_RATE = Regex("""tickRate\s*=\s*"(\d+)"""")
+    private val TTML_FRAME_RATE = Regex("""frameRate\s*=\s*"(\d+(?:\.\d+)?)"""")
+    private val TTML_OFFSET = Regex("""(\d+(?:\.\d+)?)(h|ms|m|s|f|t)""")
+    private val NUMERIC_ENTITY = Regex("""&#(x[0-9a-fA-F]+|\d+);""")
     private const val FLASH_SECONDS = 0.05
     private const val EMOJI_STYLE = '\uFE0F'
     private val EMOJI = 0x1F000..0x1FAFF
@@ -46,6 +53,65 @@ internal object SubtitleText {
         }
         return out.toString()
     }
+
+    /** TTML or DFXP as SRT: each timed paragraph one cue, line breaks kept, styling dropped. */
+    fun ttmlToSrt(text: String): String {
+        val tickRate = TTML_TICK_RATE.find(text)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0
+        val frameRate = TTML_FRAME_RATE.find(text)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it > 0 } ?: 30.0
+        val out = StringBuilder()
+        var index = 0
+        for (p in TTML_PARAGRAPH.findAll(text)) {
+            val attrs = p.groupValues[1]
+            fun attr(name: String) = Regex("""\b$name\s*=\s*"([^"]*)"""").find(attrs)?.groupValues?.get(1)
+            val from = attr("begin")?.let { ttmlSeconds(it, tickRate, frameRate) } ?: continue
+            val to = attr("end")?.let { ttmlSeconds(it, tickRate, frameRate) }
+                ?: attr("dur")?.let { ttmlSeconds(it, tickRate, frameRate) }?.let { from + it }
+                ?: continue
+            if (to <= from) continue
+            val body = TTML_BREAK.replace(WHITESPACE.replace(p.groupValues[2], " "), "\n").let { TAG.replace(it, "") }
+                .lines().map { decodeEntities(it).trim() }.filter { it.isNotEmpty() }
+            if (body.isEmpty()) continue
+            out.append(++index).append('\n')
+                .append(stamp(from, ',')).append(" --> ").append(stamp(to, ',')).append('\n')
+            body.forEach { out.append(it).append('\n') }
+            out.append('\n')
+        }
+        return out.toString()
+    }
+
+    /** A TTML time: clock ("00:01:02.5", "00:01:02:12" frames) or offset ("62.5s", "1500ms", "625000t"). */
+    internal fun ttmlSeconds(value: String, tickRate: Double, frameRate: Double): Double? {
+        val v = value.trim()
+        TTML_OFFSET.matchEntire(v)?.let { m ->
+            val n = m.groupValues[1].toDoubleOrNull() ?: return null
+            return when (m.groupValues[2]) {
+                "h" -> n * 3600
+                "m" -> n * 60
+                "s" -> n
+                "ms" -> n / 1000
+                "f" -> n / frameRate
+                else -> n / tickRate
+            }
+        }
+        val parts = v.split(':')
+        return try {
+            when (parts.size) {
+                3 -> parts[0].toLong() * 3600 + parts[1].toLong() * 60 + parts[2].toDouble()
+                4 -> parts[0].toLong() * 3600 + parts[1].toLong() * 60 + parts[2].toLong() + parts[3].toDouble() / frameRate
+                else -> null
+            }
+        } catch (_: NumberFormatException) {
+            null
+        }
+    }
+
+    private fun decodeEntities(line: String): String =
+        NUMERIC_ENTITY.replace(line) { m ->
+            val raw = m.groupValues[1]
+            val cp = if (raw.startsWith("x", ignoreCase = true)) raw.drop(1).toIntOrNull(16) else raw.toIntOrNull()
+            if (cp != null && Character.isValidCodePoint(cp)) String(Character.toChars(cp)) else m.value
+        }.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
 
     /**
      * ASS or SSA [text] cut to [start]..[end] seconds: events outside are dropped, the rest

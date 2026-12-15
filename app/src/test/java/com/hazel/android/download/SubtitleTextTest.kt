@@ -58,4 +58,24 @@ class SubtitleTextTest {
         assertFalse(SubtitleText.hasCues("[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n", ass = true))
         assertTrue(SubtitleText.hasCues("Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,hi, there", ass = true))
     }
+
+    @Test
+    fun `TTML becomes SRT with clock, offset and tick times`() {
+        val ttml = """<?xml version="1.0"?>
+            <tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="10000000">
+            <body><div>
+            <p begin="00:00:01.000" end="00:00:02.500"><span tts:fontStyle="italic">Hello</span><br/>
+              Tom &amp; Jerry &#233;</p>
+            <p begin="30000000t" dur="10000000t">Three</p>
+            <p begin="5s" end="5s">empty time</p>
+            <tt:p begin="6.5s" end="7s">Prefixed</tt:p>
+            </div></body></tt>"""
+        assertEquals(
+            "1\n00:00:01,000 --> 00:00:02,500\nHello\nTom & Jerry \u00e9\n\n" +
+                "2\n00:00:03,000 --> 00:00:04,000\nThree\n\n" +
+                "3\n00:00:06,500 --> 00:00:07,000\nPrefixed\n\n",
+            SubtitleText.ttmlToSrt(ttml)
+        )
+        assertEquals(62.5, SubtitleText.ttmlSeconds("00:01:02:15", 1.0, 30.0))
+    }
 }

@@ -2991,8 +2991,8 @@ class DownloadViewModel : ViewModel() {
         if (burnKeys.isNotEmpty()) {
             addOption("--write-subs")
             addOption("--write-auto-subs")
-            // Formats the subtitles filter reads, before the ones it cannot (ttml, json3, srv).
-            addOption("--sub-format", "ass/srt/vtt/best")
+            // Formats the subtitles filter reads, then TTML (converted), before json3 and srv.
+            addOption("--sub-format", "ass/srt/vtt/ttml/dfxp/best")
             val kept = if (options.writeSubs || options.writeAutoSubs) {
                 options.subLanguages.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             } else emptyList()

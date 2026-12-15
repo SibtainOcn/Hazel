@@ -22,7 +22,7 @@ object BurnSubs {
     /** Written once the subtitles are in the picture, so a resumed run never burns them twice. */
     internal const val DONE_MARKER = ".hazel.burned"
 
-    /** What the subtitles filter reads; ttml, json3 and srv formats it cannot. */
+    /** What the subtitles filter reads; TTML is converted first, json3 and srv are not burned. */
     internal val BURNABLE = setOf("srt", "vtt", "ass", "ssa")
 
     private const val WATCH_MS = 15_000L
@@ -30,12 +30,20 @@ object BurnSubs {
     private const val TAIL_CHARS = 2000
     private const val LINE_CHARS = 1000
     private const val SPACE_MARGIN = 64L * 1024 * 1024
-    private val SUBTITLE_FILES = BURNABLE + setOf("ttml", "srv1", "srv2", "srv3", "json3", "sbv")
+    private val SUBTITLE_FILES = BURNABLE + setOf("ttml", "dfxp", "srv1", "srv2", "srv3", "json3", "sbv")
     private val FASTSTART = setOf("mp4", "m4v", "mov")
     private val DURATION = Regex("""Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
     private val OUT_TIME = Regex("""^out_time_us=(\d+)""")
     private val PROGRESS_LINE = Regex("""^[a-z_]+=""")
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
+    private val STREAM_HEAD = Regex("""Stream #0:(\d+)""")
+    private val VIDEO_SIZE = Regex(""",\s*(\d{2,5})x(\d{2,5})[\s,\[]""")
+    private val STREAM_KBPS = Regex(""",\s*(\d+) kb/s""")
+    private val TOTAL_KBPS = Regex("""Duration:.*?bitrate:\s*(\d+) kb/s""")
+    private val ROTATION = Regex("""rotation of (-?\d+(?:\.\d+)?) degrees""")
+    private const val DEFAULT_FONT_SIZE = 16.0
+    private const val MIN_FONT_SIZE = 8.0
+    private val CONVERTED = setOf("ttml", "dfxp")
 
     @Volatile private var stopped = false
     @Volatile private var process: Process? = null
@@ -79,7 +87,7 @@ object BurnSubs {
         val folder = source.parentFile ?: return Result(false, false, "the downloaded file was not found")
         val base = source.nameWithoutExtension
         val subtitles = folder.listFiles().orEmpty()
-            .filter { it.isFile && it.extension.lowercase(Locale.ROOT) in BURNABLE }
+            .filter { it.isFile && it.extension.lowercase(Locale.ROOT).let { ext -> ext in BURNABLE || ext in CONVERTED } }
             .mapNotNull { file -> BurnLanguage.languageOf(file.name, base)?.let { it to file } }
             .sortedBy { it.first }
         val language = BurnLanguage.pickFile(subtitles.map { it.first }, wanted)
@@ -93,12 +101,14 @@ object BurnSubs {
         val env = context.applicationInfo.nativeLibraryDir
         val listing = LocalTrim.listingOf(ffmpeg, env, source)
         val streams = LocalTrim.parseStreams(listing)
-        if (LocalTrim.videoIndex(streams) == null) {
+        val main = LocalTrim.videoIndex(streams)
+        if (main == null) {
             if (!keepFiles) deleteSubtitles(dir)
             return Result(true, false)
         }
+        val facts = videoFacts(listing, main)
         // Zero is "unknown", not "full".
-        if (folder.usableSpace in 1 until source.length() + SPACE_MARGIN) {
+        if (folder.usableSpace in 1 until spaceNeeded(source.length(), facts)) {
             return Result(false, false, "not enough free space to burn the subtitles")
         }
 
@@ -116,7 +126,7 @@ object BurnSubs {
         val cover = if (output.extension.lowercase(Locale.ROOT) == "mkv") coverFile(ffmpeg, env, source, folder, listing, streams) else null
         val fonts = fontsConfig(context)
         val result = run(
-            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams, cover?.name),
+            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams, cover?.name, facts),
             env, fonts, folder, output, duration(listing), onProgress
         )
         prepared.delete()
@@ -147,6 +157,7 @@ object BurnSubs {
         var text = subtitle.readText().removePrefix("﻿")
         val kind = when (ext) {
             "vtt" -> "srt".also { text = SubtitleText.vttToSrt(text) }
+            in CONVERTED -> "srt".also { text = SubtitleText.ttmlToSrt(text) }
             "ssa" -> "ass"
             else -> ext
         }
@@ -169,7 +180,8 @@ object BurnSubs {
         output: String,
         subtitle: String,
         streams: List<LocalTrim.Stream>,
-        mkvCover: String? = null
+        mkvCover: String? = null,
+        facts: VideoFacts = VideoFacts()
     ): List<String> {
         val main = LocalTrim.videoIndex(streams)
         val others = streams.filter { !it.cover && it.index != main && (it.type == "Video" || it.type == "Audio") }
@@ -188,12 +200,16 @@ object BurnSubs {
             covers.forEach { add("-map"); add("0:${it.index}") }
             attachments.forEach { add("-map"); add("0:${it.index}") }
             addAll(listOf("-map_metadata", "0", "-map_chapters", "0", "-c", "copy"))
-            addAll(listOf("-filter:v:0", "subtitles=$subtitle,format=yuv420p"))
+            addAll(listOf("-filter:v:0", videoFilter(subtitle, facts)))
             if (webm) {
-                addAll(listOf("-c:v:0", "libvpx-vp9", "-crf", "20", "-b:v:0", "0", "-deadline", "realtime", "-cpu-used", "5", "-row-mt", "1"))
+                val cap = facts.kbps?.let { it * 3 / 2 }
+                addAll(listOf("-c:v:0", "libvpx-vp9", "-crf", "31", "-b:v:0", cap?.let { "${it}k" } ?: "0",
+                    "-deadline", "realtime", "-cpu-used", "5", "-row-mt", "1"))
             } else {
-                addAll(listOf("-c:v:0", "libx264", "-preset", "veryfast", "-crf", "20"))
+                addAll(listOf("-c:v:0", "libx264", "-preset", "veryfast", "-crf", "23"))
+                facts.kbps?.let { val cap = it * 2; addAll(listOf("-maxrate:v:0", "${cap}k", "-bufsize:v:0", "${cap * 2}k")) }
             }
+            if (facts.hdr) addAll(listOf("-color_primaries:v:0", "bt709", "-color_trc:v:0", "bt709", "-colorspace:v:0", "bt709"))
             covers.indices.forEach { addAll(listOf("-disposition:v:${videos + it}", "attached_pic")) }
             if (mkv && mkvCover != null) {
                 val ext = mkvCover.substringAfterLast('.')
@@ -204,6 +220,62 @@ object BurnSubs {
             add(output)
         }
     }
+
+    /**
+     * The main video stream as `ffmpeg -i` reports it: shown size after rotation, bitrate, and
+     * the HDR transfer (PQ or HLG) when it has one.
+     */
+    internal class VideoFacts(val width: Int = 0, val height: Int = 0, val kbps: Int? = null, val transfer: String? = null) {
+        val hdr: Boolean get() = transfer != null
+        val portrait: Boolean get() = height > width && width > 0
+    }
+
+    internal fun videoFacts(listing: String, index: Int): VideoFacts {
+        val lines = listing.lines()
+        val at = lines.indexOfFirst { STREAM_HEAD.find(it)?.groupValues?.get(1)?.toIntOrNull() == index }
+        if (at < 0) return VideoFacts()
+        val line = lines[at]
+        val size = VIDEO_SIZE.find(line)
+        var w = size?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        var h = size?.groupValues?.get(2)?.toIntOrNull() ?: 0
+        val rotation = lines.drop(at + 1).takeWhile { STREAM_HEAD.find(it) == null }
+            .firstNotNullOfOrNull { ROTATION.find(it)?.groupValues?.get(1)?.toDoubleOrNull() }
+        if (rotation != null && Math.round(Math.abs(rotation)) % 180 == 90L) w = h.also { h = w }
+        val kbps = STREAM_KBPS.find(line)?.groupValues?.get(1)?.toIntOrNull()
+            ?: TOTAL_KBPS.find(listing)?.groupValues?.get(1)?.toIntOrNull()
+        val transfer = when {
+            "smpte2084" in line -> "smpte2084"
+            "arib-std-b67" in line -> "arib-std-b67"
+            else -> null
+        }
+        return VideoFacts(w, h, kbps?.takeIf { it > 0 }, transfer)
+    }
+
+    /**
+     * HDR is tone-mapped to BT.709 first, so the picture and the text drawn on it look right on
+     * any screen. Plain subtitles on a portrait video get a smaller font, since libass sizes text by height.
+     */
+    internal fun videoFilter(subtitle: String, facts: VideoFacts): String = buildList {
+        facts.transfer?.let {
+            add("zscale=tin=$it:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100:p=bt2020")
+            add("format=gbrpf32le")
+            add("zscale=p=bt709")
+            add("tonemap=tonemap=hable:desat=0")
+            add("zscale=t=bt709:m=bt709:r=tv")
+        }
+        val plain = !subtitle.endsWith(".ass", ignoreCase = true)
+        if (plain && facts.portrait) {
+            val size = (DEFAULT_FONT_SIZE * Math.sqrt(facts.width.toDouble() / facts.height)).coerceAtLeast(MIN_FONT_SIZE)
+            add("subtitles=$subtitle:force_style='Fontsize=${"%.1f".format(Locale.ROOT, size)}'")
+        } else {
+            add("subtitles=$subtitle")
+        }
+        add("format=yuv420p")
+    }.joinToString(",")
+
+    /** Room a burn needs: the capped encode is at most about twice the source; uncapped, three times. */
+    internal fun spaceNeeded(sourceBytes: Long, facts: VideoFacts): Long =
+        sourceBytes * (if (facts.kbps != null) 2 else 3) + SPACE_MARGIN
 
     /**
      * An mkv's cover copied out as the picture it is, to attach again; null when it has none

@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads asks once to reconnect picked folders, such as an SD card, whose files a reinstall left unopenable.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
-- Burn subtitles in Processing and the video sheet's Subtitles dialog: one track is drawn into the picture, original language first, then English, or the one picked in Burn language.
+- Burn subtitles in Processing and the video sheet's Subtitles dialog: one track is drawn into the picture, original language first, then English, or the one picked in Burn language; HDR video is converted to standard colours and TTML tracks are burned too.
 
 ### Fixed
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.

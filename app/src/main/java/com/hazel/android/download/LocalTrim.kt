@@ -167,7 +167,7 @@ object LocalTrim {
     }
 
     private const val LISTING_BUDGET = 64 * 1024
-    private val KEEP_LINE = Regex("""^\s*(?:Stream #0:|Duration:)""")
+    private val KEEP_LINE = Regex("""^\s*(?:Stream #0:|Duration:|displaymatrix:|Display Matrix:)""")
 
     /** Streams as `ffmpeg -i` lists them; an embedded cover is tagged `(attached pic)`. */
     internal fun parseStreams(listing: String): List<Stream> = listing.lines().mapNotNull { line ->

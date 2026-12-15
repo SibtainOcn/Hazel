@@ -58,4 +58,37 @@ class BurnSubsTest {
         assertEquals(3723.5, BurnSubs.duration("  Duration: 01:02:03.50, start: 0.000000, bitrate: 1 kb/s"))
         assertEquals(0.0, BurnSubs.duration("  Duration: N/A"))
     }
+
+    @Test
+    fun `HDR is tone mapped and the encode is capped from the source bitrate`() {
+        val listing = """
+          Duration: 00:01:00.00, start: 0.000000, bitrate: 9000 kb/s
+          Stream #0:0[0x1](und): Video: vp9 (Profile 2), yuv420p10le(tv, bt2020nc/bt2020/smpte2084), 3840x2160, 8000 kb/s, SAR 1:1 DAR 16:9
+          Stream #0:1[0x2](eng): Audio: opus, 48000 Hz, stereo
+        """.trimIndent()
+        val facts = BurnSubs.videoFacts(listing, 0)
+        assertEquals(8000, facts.kbps)
+        assertTrue(facts.hdr && !facts.portrait)
+        val text = BurnSubs.burnCommand("ffmpeg", "/w/a.mp4", "/w/hazel.burn.mp4", "s.srt", LocalTrim.parseStreams(listing), facts = facts).joinToString(" ")
+        assertTrue("zscale=tin=smpte2084:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100:p=bt2020," in text, text)
+        assertTrue("tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,subtitles=s.srt,format=yuv420p" in text, text)
+        assertTrue("-crf 23 -maxrate:v:0 16000k -bufsize:v:0 32000k" in text, text)
+        assertTrue("-color_trc:v:0 bt709" in text, text)
+        assertEquals(1000L * 2 + 64L * 1024 * 1024, BurnSubs.spaceNeeded(1000L, facts))
+    }
+
+    @Test
+    fun `a rotated phone video counts as portrait and gets a smaller font`() {
+        val listing = """
+          Duration: 00:00:10.00, start: 0.000000, bitrate: 4000 kb/s
+          Stream #0:0[0x1](und): Video: h264 (High), yuv420p(tv, bt709), 1920x1080, 3900 kb/s, 30 fps
+              Side data:
+                Display Matrix: rotation of -90.00 degrees
+          Stream #0:1[0x2](und): Audio: aac (LC), 48000 Hz, stereo
+        """.trimIndent()
+        val facts = BurnSubs.videoFacts(listing, 0)
+        assertTrue(facts.portrait && !facts.hdr)
+        assertEquals("subtitles=s.srt:force_style='Fontsize=12.0',format=yuv420p", BurnSubs.videoFilter("s.srt", facts))
+        assertEquals("subtitles=s.ass,format=yuv420p", BurnSubs.videoFilter("s.ass", facts))
+    }
 }
