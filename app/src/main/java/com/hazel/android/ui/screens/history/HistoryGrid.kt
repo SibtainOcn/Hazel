@@ -48,7 +48,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 
-internal val GridGap = 4.dp
+internal val GridGap = 6.dp
 
 internal fun gridRowTarget(width: Dp): Dp = (width * 0.42f).coerceIn(140.dp, 240.dp)
 
@@ -163,7 +163,7 @@ internal fun GridTile(entry: HistoryEntry, present: Boolean, mark: Boolean?, act
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .combinedClickable(
                 onClick = { if (mark != null || present) actions.onOpen() },
