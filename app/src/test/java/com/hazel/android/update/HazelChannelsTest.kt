@@ -76,5 +76,10 @@ class HazelChannelsTest {
         )
     }
 
-
+    @Test
+    fun `a missing or unknown install method restores as the Android installer`() {
+        assertEquals(InstallMethod.SYSTEM, InstallMethod.byId(null))
+        assertEquals(InstallMethod.SYSTEM, InstallMethod.byId("magic"))
+        InstallMethod.entries.forEach { assertEquals(it, InstallMethod.byId(it.id)) }
+    }
 }

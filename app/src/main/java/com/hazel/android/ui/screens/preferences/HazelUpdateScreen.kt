@@ -72,7 +72,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.update.ApkInstaller
 import com.hazel.android.update.DebugInfo
+import com.hazel.android.update.InstallMethod
 import com.hazel.android.update.HazelUpdateViewModel
 import com.hazel.android.update.HazelUpdater
 import com.hazel.android.update.UpdateSegmentedButton
@@ -98,8 +100,9 @@ fun HazelUpdateScreen(
     var showInstallPermissionDialog by remember { mutableStateOf(false) }
     var waitingForInstallPermission by remember { mutableStateOf(false) }
 
+    var methodSheetOpen by remember { mutableStateOf(false) }
     val triggerInstall: () -> Unit = {
-        if (HazelUpdater.canInstallApks(context)) {
+        if (!viewModel.needsInstallPermission() || HazelUpdater.canInstallApks(context)) {
             viewModel.installUpdate(context)
         } else {
             showInstallPermissionDialog = true
@@ -195,6 +198,15 @@ fun HazelUpdateScreen(
             },
             containerColor = UpdateTokens.Surface,
             shape = RoundedCornerShape(18.dp)
+        )
+    }
+
+    if (methodSheetOpen) {
+        InstallMethodSheet(
+            current = viewModel.installMethod.collectAsState().value,
+            currentApp = viewModel.installApp.collectAsState().value,
+            onPick = viewModel::setInstallMethod,
+            onDismiss = { methodSheetOpen = false }
         )
     }
 
@@ -295,6 +307,9 @@ fun HazelUpdateScreen(
             val notifyNew by viewModel.notifyNew.collectAsState()
             val autoDownload by viewModel.autoDownload.collectAsState()
             val wifiOnly by viewModel.wifiOnly.collectAsState()
+            val installMethod by viewModel.installMethod.collectAsState()
+            val installApp by viewModel.installApp.collectAsState()
+            val autoInstall by viewModel.autoInstall.collectAsState()
             ToggleGroup(
                 R.string.upd_section_automatic,
                 buildList {
@@ -329,9 +344,36 @@ fun HazelUpdateScreen(
                                 viewModel::setWifiOnly
                             )
                         )
+                        if (installMethod.background) {
+                            add(
+                                ComponentToggle(
+                                    Icons.Filled.InstallMobile, MaterialShapes.Cookie6Sided.toShape(),
+                                    stringResource(R.string.upd_auto_install_title),
+                                    stringResource(R.string.upd_auto_install_summary),
+                                    autoInstall,
+                                    viewModel::setAutoInstall
+                                )
+                            )
+                        }
                     }
                 }
             )
+
+            if (!isFdroid) {
+                val methodLine = if (installMethod == InstallMethod.APP) {
+                    installApp?.let { pkg -> remember(pkg) { ApkInstaller.installerApps(context).firstOrNull { it.packageName == pkg }?.label } }
+                        ?: stringResource(installMethod.label)
+                } else stringResource(installMethod.label)
+                ComponentGroup(
+                    R.string.upd_section_install,
+                    listOf(
+                        ComponentLink(
+                            Icons.Filled.InstallMobile, stringResource(R.string.upd_install_method_title),
+                            methodLine, fresh = false
+                        ) { methodSheetOpen = true }
+                    )
+                )
+            }
 
             ComponentGroup(
                 R.string.upd_section_source,

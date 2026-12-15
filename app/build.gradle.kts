@@ -396,6 +396,9 @@ dependencies {
     implementation(libs.hazel.quickjs)
     // Deno has 64-bit builds only, so 32-bit APKs get none of its files; F-Droid builds never pull it.
     "githubImplementation"(libs.hazel.deno)
+    // Background update installs through Shizuku or Sui; F-Droid builds are updated by F-Droid.
+    "githubImplementation"(libs.shizuku.api)
+    "githubImplementation"(libs.shizuku.provider)
 
     // Networking (URL validation + yt-dlp release metadata)
     implementation(libs.okhttp)
