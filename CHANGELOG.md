@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.

@@ -752,6 +752,12 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.COOKIES)
                     )
+                    val picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery)
+                    val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
+                        { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
+                    if (!confirmAsApply) {
+                        SheetTagsChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
+                    }
                     OptionChip(
                         label = extraArgsLabel,
                         icon = Icons.Filled.Code,
@@ -759,11 +765,7 @@ fun FormatSheet(
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
                     if (!confirmAsApply) {
-                        SheetPickChips(
-                            picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery),
-                            onChange = { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) },
-                            onNote = { feedback = Feedback(it) }
-                        )
+                        SheetHideChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
                     }
                 }
             }
