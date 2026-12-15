@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -71,6 +73,9 @@ import kotlin.math.roundToInt
 
 private val WHEEL_ROW = 52.dp
 private val WHEEL_WIDTH = 76.dp
+
+@Composable
+private fun wheelScale(): Float = LocalDensity.current.fontScale.coerceIn(1f, 2f)
 
 /** A cut time typed on the number pad: digits fill from the right, the cursor stays at the end, and leaving the field settles it. */
 @Composable
@@ -188,7 +193,7 @@ internal fun CutWheelSheet(
         sheetGesturesEnabled = false
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -225,7 +230,7 @@ internal fun CutWheelSheet(
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = colors.primaryContainer.copy(alpha = 0.5f),
-                        modifier = Modifier.fillMaxWidth().height(WHEEL_ROW)
+                        modifier = Modifier.fillMaxWidth().height(WHEEL_ROW * wheelScale())
                     ) {}
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val set: (Int) -> Unit = { picked ->
@@ -300,7 +305,9 @@ private fun Wheel(count: Int, selected: Int, onSettle: (Int) -> Unit) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceIn(0, count - 1))
     val fling = rememberSnapFlingBehavior(lazyListState = state)
     val scope = rememberCoroutineScope()
-    val rowPx = with(LocalDensity.current) { WHEEL_ROW.toPx() }
+    val rowHeight = WHEEL_ROW * wheelScale()
+    val columnWidth = WHEEL_WIDTH * wheelScale()
+    val rowPx = with(LocalDensity.current) { rowHeight.toPx() }
     val settle by rememberUpdatedState(onSettle)
     val current by rememberUpdatedState(selected)
     val centre by remember {
@@ -315,17 +322,17 @@ private fun Wheel(count: Int, selected: Int, onSettle: (Int) -> Unit) {
     LazyColumn(
         state = state,
         flingBehavior = fling,
-        contentPadding = PaddingValues(vertical = WHEEL_ROW),
+        contentPadding = PaddingValues(vertical = rowHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(WHEEL_WIDTH).height(WHEEL_ROW * 3)
+        modifier = Modifier.width(columnWidth).height(rowHeight * 3)
     ) {
         items(count) { index ->
             val inMiddle = index == centre
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .height(WHEEL_ROW)
-                    .width(WHEEL_WIDTH)
+                    .height(rowHeight)
+                    .width(columnWidth)
                     .clickable(interactionSource = null, indication = null) {
                         scope.launch { state.animateScrollToItem(index) }
                     }
