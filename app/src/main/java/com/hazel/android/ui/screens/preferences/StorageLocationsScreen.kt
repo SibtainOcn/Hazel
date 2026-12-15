@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,7 +61,12 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
 
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
     val hiddenEntries = remember(history) { history.filter { it.hidden } }
-    val hiddenPlaces by produceState(emptyList<HiddenFiles.Place>(), hiddenEntries) {
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumes++
+        onPauseOrDispose {}
+    }
+    val hiddenPlaces by produceState(emptyList<HiddenFiles.Place>(), hiddenEntries, resumes) {
         value = runCatching { HiddenFiles.places(context, hiddenEntries) }.getOrDefault(emptyList())
     }
 
