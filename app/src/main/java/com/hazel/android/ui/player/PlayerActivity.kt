@@ -58,10 +58,10 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    private class Picture(val uri: String, val mimeType: String, val title: String)
+    private class Pictures(val images: List<ViewerImage>, val start: Int)
 
     private var media by mutableStateOf<OfflineMedia?>(null)
-    private var picture by mutableStateOf<Picture?>(null)
+    private var picture by mutableStateOf<Pictures?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,7 +85,7 @@ class PlayerActivity : ComponentActivity() {
                 glassStyle = GlassStyle.fromKey(style!!)
             ) {
                 if (image != null) {
-                    key(image.uri) { ImageViewer(image.uri, image.mimeType, image.title, onClose = ::close) }
+                    key(image.images[image.start].uri) { ImageViewer(image.images, image.start, onClose = ::close) }
                 } else if (current != null) {
                     key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
                 }
@@ -156,9 +156,23 @@ class PlayerActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         media = null
-        picture = Picture(fileUri, type, "")
+        picture = Pictures(listOf(ViewerImage(fileUri, type, "")), 0)
+        val post = withContext(Dispatchers.IO) {
+            runCatching { postImages(DownloadHistoryRepository.getHistory(this@PlayerActivity).first(), fileUri) }
+                .getOrDefault(emptyList())
+        }
+        if (picture?.images?.singleOrNull()?.uri != fileUri) return
+        if (post.size > 1) {
+            val images = post.map {
+                ViewerImage(it.fileUri, if (it.fileUri == fileUri) type else it.mimeType, it.fileName.substringBeforeLast('.').ifBlank { it.title })
+            }
+            picture = Pictures(images, images.indexOfFirst { it.uri == fileUri }.coerceAtLeast(0))
+            return
+        }
         val name = withContext(Dispatchers.IO) { displayName(uri) }
-        if (picture?.uri == fileUri && name.isNotBlank()) picture = Picture(fileUri, type, name)
+        if (picture?.images?.singleOrNull()?.uri == fileUri && name.isNotBlank()) {
+            picture = Pictures(listOf(ViewerImage(fileUri, type, name)), 0)
+        }
     }
 
     private fun show(file: OfflineMedia, uri: Uri) {
