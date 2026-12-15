@@ -432,13 +432,13 @@ class ShareOverlayActivity : ComponentActivity() {
                                 readingUrls = formatsReading,
                                 onRefreshFormats = downloadViewModel::refreshFormats,
                                 onRemove = downloadViewModel::removeResult,
-                                onDownload = { plans ->
-                                    downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs, sourceUrl = url)
+                                onDownload = { plans, picks ->
+                                    downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
-                                onSave = { plans ->
-                                    com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options, saveDirs, url)
+                                onSave = { plans, picks ->
+                                    com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options.with(picks), saveDirs, url)
                                     closeOverlay()
                                 }
                             )

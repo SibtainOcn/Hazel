@@ -627,6 +627,8 @@ fun FormatSheet(
             val filenameLabel = stringResource(R.string.format_sheet_filename_template)
             val cutLabel = stringResource(R.string.options_cut_title)
             val liveLabel = stringResource(R.string.options_live_title)
+            val tagsLabel = stringResource(R.string.history_tags_title)
+            val hideLabel = stringResource(R.string.history_card_hide)
             val cookiesLabel = stringResource(R.string.cookies_title)
             val cookiesOn = rememberUseCookies()
             // Same setting as Settings > Advanced > Extra download arguments.
@@ -664,6 +666,8 @@ fun FormatSheet(
                     sponsorBlockLabel.takeIf { sponsorBlockOn && !fileOnly },
                     cutLabel.takeIf { cutOn },
                     liveLabel.takeIf { liveOn && !fileOnly },
+                    tagsLabel.takeIf { oneOff.tags.isNotEmpty() && !confirmAsApply },
+                    hideLabel.takeIf { oneOff.hideFromGallery && !confirmAsApply },
                     cookiesLabel.takeIf { cookiesOn && !fileOnly },
                     extraArgsLabel.takeIf { extraArgsOn }
                 ).joinToString(", "),
@@ -750,6 +754,11 @@ fun FormatSheet(
                             active = liveOn,
                             quiet = !liveApplies || fileOnly,
                             onClick = forPage(SheetDialog.LIVE)
+                        )
+                        SheetPickChips(
+                            picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery),
+                            onChange = { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) },
+                            onNote = { feedback = Feedback(it) }
                         )
                     }
                 }

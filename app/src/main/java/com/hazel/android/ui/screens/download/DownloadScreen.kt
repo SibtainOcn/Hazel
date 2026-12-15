@@ -1030,14 +1030,14 @@ fun DownloadScreen(
             readingUrls = formatsReading,
             onRefreshFormats = downloadViewModel::refreshFormats,
             onRemove = downloadViewModel::removeResult,
-            onDownload = { plans ->
+            onDownload = { plans, picks ->
                 batchSheetVisible = false
-                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs, sourceUrl = state.url)
+                downloadViewModel.startBatch(context, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = state.url)
             },
             onDismiss = { batchSheetVisible = false },
-            onSave = { plans ->
+            onSave = { plans, picks ->
                 batchSheetVisible = false
-                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options, saveDirs, state.url)
+                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options.with(picks), saveDirs, state.url)
             }
         )
     }

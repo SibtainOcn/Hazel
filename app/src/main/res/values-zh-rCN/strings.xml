@@ -512,6 +512,16 @@
     <string name="tags_group_by_description">在所有下载中将每个标签显示为轮播</string>
     <string name="tags_yours_title">你的标签</string>
     <string name="tags_yours_empty">还没有标签。请在所有下载中为下载添加标签。</string>
+    <string name="tags_hide_on">隐藏其下载</string>
+    <string name="tags_hide_off">不再隐藏其下载</string>
+    <string name="tags_row_hides">%1$s · 隐藏新下载</string>
+    <string name="tags_hide_dialog_title">隐藏带有“%1$s”的下载？</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">带有此标签的新下载会移到Hidden 文件夹，图库应用不会显示。已有 %1$d 个下载带有此标签。</item>
+    </plurals>
+    <string name="tags_hide_existing">也隐藏它们</string>
+    <string name="tags_hide_new_only">仅新下载</string>
+    <string name="sheet_picks_incognito">无痕模式下不可用</string>
     <string name="history_tags_new_hint">新标签或分组</string>
     <string name="history_tags_add">添加标签</string>
     <string name="history_tags_done">完成</string>

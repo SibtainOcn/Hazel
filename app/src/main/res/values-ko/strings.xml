@@ -511,6 +511,16 @@
     <string name="tags_group_by_description">모든 다운로드에서 각 태그를 캐러셀로 표시</string>
     <string name="tags_yours_title">내 태그</string>
     <string name="tags_yours_empty">아직 태그가 없습니다. 모든 다운로드에서 다운로드에 태그를 지정하세요.</string>
+    <string name="tags_hide_on">이 태그의 다운로드 숨기기</string>
+    <string name="tags_hide_off">이 태그의 다운로드 숨기지 않기</string>
+    <string name="tags_row_hides">%1$s · 새 다운로드 숨김</string>
+    <string name="tags_hide_dialog_title">“%1$s” 태그 다운로드를 숨길까요?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">이 태그가 붙은 새 다운로드는 갤러리 앱에서 보이지 않는 Hidden 폴더로 이동합니다. 이미 %1$d개 다운로드에 있습니다.</item>
+    </plurals>
+    <string name="tags_hide_existing">이것도 숨기기</string>
+    <string name="tags_hide_new_only">새 다운로드만</string>
+    <string name="sheet_picks_incognito">시크릿 모드에서는 사용할 수 없음</string>
     <string name="history_tags_new_hint">새 태그 또는 그룹</string>
     <string name="history_tags_add">태그 추가</string>
     <string name="history_tags_done">완료</string>

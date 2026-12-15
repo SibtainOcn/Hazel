@@ -82,7 +82,11 @@ data class DownloadOptions(
     /** `--live-from-start`: a stream already live is taken from its beginning, not from now. */
     val liveFromStart: Boolean = false,
     /** `--wait-for-video`: a stream not started yet is waited for, then downloaded. */
-    val waitForVideo: Boolean = false
+    val waitForVideo: Boolean = false,
+    /** Tags picked on the sheet, added to the download's history entry. */
+    val tags: List<String> = emptyList(),
+    /** Picked on the sheet: the saved file moves into the Hidden folder. */
+    val hideFromGallery: Boolean = false
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
@@ -135,6 +139,10 @@ data class DownloadOptions(
     val subtitleBadge: Int
         get() = listOf(embedSubs, writeSubs, writeAutoSubs).count { it }
 
+    /** These options with the tags and Hide picked on a sheet for these downloads. */
+    fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): DownloadOptions =
+        copy(tags = picks.tags, hideFromGallery = picks.hide)
+
     /** These options with a download's own choices laid over them. */
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(
         sectionStart = if (oneOff.hasSection) oneOff.sectionStart else -1.0,
@@ -142,7 +150,9 @@ data class DownloadOptions(
         preciseCuts = oneOff.hasSection && cutMode == CutMode.PRECISE,
         trimAfterDownload = oneOff.hasSection && cutMode == CutMode.AFTER,
         liveFromStart = oneOff.liveFromStart,
-        waitForVideo = oneOff.waitForVideo
+        waitForVideo = oneOff.waitForVideo,
+        tags = oneOff.tags,
+        hideFromGallery = oneOff.hideFromGallery
     )
 
     companion object {
@@ -168,7 +178,9 @@ data class OneOffOptions(
     val sectionStart: Double = -1.0,
     val sectionEnd: Double = -1.0,
     val liveFromStart: Boolean = false,
-    val waitForVideo: Boolean = false
+    val waitForVideo: Boolean = false,
+    val tags: List<String> = emptyList(),
+    val hideFromGallery: Boolean = false
 ) {
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart

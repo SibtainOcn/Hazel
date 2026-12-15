@@ -14,6 +14,12 @@ import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalResources
+import com.hazel.android.data.HistoryEntry
+import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,6 +60,29 @@ fun TagsScreen(onBack: () -> Unit) {
     val setAutoTags: (AutoTagRules) -> Unit = { rules -> scope.launch { SettingsRepository.setAutoTagRules(context, rules) } }
     var renaming by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    var askHide by remember { mutableStateOf<Pair<String, List<HistoryEntry>>?>(null) }
+    val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
+    val resources = LocalResources.current
+    val hideExisting: (List<HistoryEntry>) -> Unit = { entries ->
+        scope.launch {
+            val failed = DownloadHistoryRepository.hideFiles(context, entries)
+            val moved = entries.size - failed
+            DownloadToasts.say(
+                context,
+                if (failed > 0) resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed)
+                else resources.getQuantityString(R.plurals.history_toast_hidden, moved, moved)
+            )
+        }
+    }
+    val toggleHide: (String) -> Unit = { tag ->
+        if (tag.lowercase() in hiding) {
+            scope.launch { DownloadHistoryRepository.setTagHides(context, tag, false) }
+        } else {
+            val shown = history.filter { e -> !e.hidden && e.tags.any { it.equals(tag, ignoreCase = true) } }
+            if (shown.isEmpty()) scope.launch { DownloadHistoryRepository.setTagHides(context, tag, true) }
+            else askHide = tag to shown
+        }
+    }
     val presence = rememberPresence(history)
     val deleteFiles = rememberFileDeleter(presence) { text, _ -> DownloadToasts.say(context, text) }
 
@@ -125,14 +154,25 @@ fun TagsScreen(onBack: () -> Unit) {
                 rows = tags.map { (tag, count) ->
                     {
                         var open by remember { mutableStateOf(false) }
+                        val hides = tag.lowercase() in hiding
+                        val countText = pluralStringResource(R.plurals.history_group_count, count, count)
                         Box {
                             ActionSettingRow(
-                                icon = Icons.Filled.Sell,
+                                icon = if (hides) Icons.Filled.HideImage else Icons.Filled.Sell,
                                 title = tag,
-                                summary = pluralStringResource(R.plurals.history_group_count, count, count),
+                                summary = if (hides) stringResource(R.string.tags_row_hides, countText) else countText,
                                 onClick = { open = true }
                             )
                             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (hides) R.string.tags_hide_off else R.string.tags_hide_on)) },
+                                    icon = if (hides) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage,
+                                    tone = MenuTone.Info,
+                                    onClick = {
+                                        open = false
+                                        toggleHide(tag)
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.history_tag_rename)) },
                                     icon = Icons.Filled.Edit,
@@ -164,6 +204,33 @@ fun TagsScreen(onBack: () -> Unit) {
             tag = tag,
             onDismiss = { renaming = null },
             onRename = { name -> scope.launch { DownloadHistoryRepository.renameTag(context, tag, name) } }
+        )
+    }
+
+    askHide?.let { (tag, shown) ->
+        AlertDialog(
+            onDismissRequest = { askHide = null },
+            title = { Text(stringResource(R.string.tags_hide_dialog_title, tag), fontWeight = FontWeight.Bold) },
+            text = { Text(pluralStringResource(R.plurals.tags_hide_dialog_body, shown.size, shown.size)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askHide = null
+                    scope.launch {
+                        DownloadHistoryRepository.setTagHides(context, tag, true)
+                        SettingsRepository.setHideHintSeen(context)
+                    }
+                    hideExisting(shown)
+                }) { Text(stringResource(R.string.tags_hide_existing)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    askHide = null
+                    scope.launch {
+                        DownloadHistoryRepository.setTagHides(context, tag, true)
+                        SettingsRepository.setHideHintSeen(context)
+                    }
+                }) { Text(stringResource(R.string.tags_hide_new_only)) }
+            }
         )
     }
 

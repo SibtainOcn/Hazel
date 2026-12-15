@@ -34,7 +34,7 @@ class QueueSerializationTest {
             requiresSignIn = false,
             pageUrl = "https://example.com/post/1",
             audioLanguage = null,
-            options = DownloadOptions(audioContainer = "m4a"),
+            options = DownloadOptions(audioContainer = "m4a", tags = listOf("Music", "Live"), hideFromGallery = true),
             paused = false
         )
 
@@ -52,6 +52,18 @@ class QueueSerializationTest {
         assertEquals(queued.hasVideo, decoded?.hasVideo)
         assertEquals(queued.fileSizeBytes, decoded?.fileSizeBytes)
         assertEquals(queued.pageUrl, decoded?.toPlan()?.info?.pageUrl)
+        assertEquals(listOf("Music", "Live"), decoded?.options?.tags)
+        assertEquals(true, decoded?.options?.hideFromGallery)
+    }
+
+    @Test
+    fun `a gallery request keeps the tags and Hide picked on its sheet`() {
+        val request = com.hazel.android.gallery.queue.GalleryDownloadRequest(
+            "https://example.com/p/1",
+            options = com.hazel.android.gallery.GalleryOptions(tags = listOf("Trip"), hideFromGallery = true)
+        )
+        val back = com.hazel.android.gallery.queue.GalleryDownloadRequest.fromPayload(request.toPayload())
+        assertEquals(request.sheetPicks, back?.sheetPicks)
     }
 
     @Test

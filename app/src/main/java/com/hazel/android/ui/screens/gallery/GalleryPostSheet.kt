@@ -194,6 +194,11 @@ internal fun GalleryPostSheet(
     var choices by remember(items) { mutableStateOf(emptyMap<Int, FileChoice>()) }
     var opened by remember { mutableStateOf<GalleryItem?>(null) }
     var videoPicks by remember(items) { mutableStateOf(emptyMap<Int, VideoDownload>()) }
+    var sheetPicks by remember(items) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    fun pickedVideo(index: Int): VideoDownload? = videoPicks[index]?.let {
+        if (!sheetPicks.any) it
+        else VideoDownload(it.read, it.plan, it.options.copy(tags = sheetPicks.tags, hideFromGallery = sheetPicks.hide))
+    }
     var openedVideo by remember { mutableStateOf<GalleryItem?>(null) }
     var handedOff by remember(items) { mutableStateOf(false) }
     DisposableEffect(items) {
@@ -232,10 +237,10 @@ internal fun GalleryPostSheet(
         val (own, shared) = targets.filter { it.index !in videoPicks }.partition { it.index in choices }
         val whole = shared.size == items.size
         return buildList {
-            if (shared.isNotEmpty()) add(GalleryPick(if (whole) null else shared.map { it.index }, base))
+            if (shared.isNotEmpty()) add(GalleryPick(if (whole) null else shared.map { it.index }, base.with(sheetPicks)))
             own.forEach { file ->
                 val choice = choices.getValue(file.index)
-                add(GalleryPick(listOf(file.index), choice.options, choice.title, choice.author))
+                add(GalleryPick(listOf(file.index), choice.options.with(sheetPicks), choice.title, choice.author))
             }
         }
     }
@@ -293,7 +298,7 @@ internal fun GalleryPostSheet(
                 onClick = {
                     options?.let { base ->
                         handedOff = true
-                        val toYtDlp = targets.mapNotNull { videoPicks[it.index] }
+                        val toYtDlp = targets.mapNotNull { pickedVideo(it.index) }
                         val job = postVideos?.takeIf { toYtDlp.isNotEmpty() }?.let { v ->
                             v.links.download(toYtDlp, saveDirs, v.onMissed)
                         }
@@ -304,7 +309,7 @@ internal fun GalleryPostSheet(
                 onSave = onSave?.let { save ->
                     {
                         options?.let { base ->
-                            val videos = targets.mapNotNull { videoPicks[it.index] }.map {
+                            val videos = targets.mapNotNull { pickedVideo(it.index) }.map {
                                 it.plan.toQueued(it.options, saveDirs.of(it.plan.format.hasVideo).uri)
                             }
                             save(picks(base), videos)
@@ -491,7 +496,9 @@ internal fun GalleryPostSheet(
                         metadataLabel.takeIf { current.writeMetadata },
                         postDateLabel.takeIf { current.keepPostDate },
                         zipLabel.takeIf { current.packZip },
-                        cookiesLabel.takeIf { cookiesOn }
+                        cookiesLabel.takeIf { cookiesOn },
+                        stringResource(R.string.history_tags_title).takeIf { sheetPicks.tags.isNotEmpty() },
+                        stringResource(R.string.history_card_hide).takeIf { sheetPicks.hide }
                     ).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },
@@ -524,6 +531,12 @@ internal fun GalleryPostSheet(
                         OptionChip(cookiesLabel, Icons.Filled.Cookie, active = cookiesOn, compact = true) {
                             dialog = PostDialog.COOKIES
                         }
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = sheetPicks,
+                            onChange = { sheetPicks = it },
+                            compact = true,
+                            onNote = { feedback = Feedback(it) }
+                        )
                     }
                 }
             }

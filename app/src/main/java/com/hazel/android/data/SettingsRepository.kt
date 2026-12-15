@@ -706,6 +706,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] = on }
     }
 
+    private val HISTORY_VIEW_KEY = stringPreferencesKey("history_view")
+
+    /** The All Downloads view last open (all, hidden or archived), so the screen reopens on it. */
+    fun getHistoryView(context: Context): Flow<String> =
+        context.dataStore.data.map { prefs -> prefs[HISTORY_VIEW_KEY].orEmpty() }
+
+    suspend fun setHistoryView(context: Context, view: String) {
+        context.dataStore.edit { prefs -> prefs[HISTORY_VIEW_KEY] = view }
+    }
+
     private val HIDE_HINT_SEEN_KEY = booleanPreferencesKey("history_hide_hint_seen")
 
     /** Whether the note on what Hide from gallery does was already shown once. */

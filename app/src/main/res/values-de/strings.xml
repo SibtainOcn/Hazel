@@ -519,6 +519,17 @@
     <string name="tags_group_by_description">Zeigt jeden Tag als Karussell in Alle Downloads</string>
     <string name="tags_yours_title">Deine Tags</string>
     <string name="tags_yours_empty">Noch keine Tags. Tagge Downloads in Alle Downloads.</string>
+    <string name="tags_hide_on">Seine Downloads ausblenden</string>
+    <string name="tags_hide_off">Seine Downloads nicht mehr ausblenden</string>
+    <string name="tags_row_hides">%1$s · Blendet neue Downloads aus</string>
+    <string name="tags_hide_dialog_title">Downloads mit „%1$s“ ausblenden?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Neue Downloads mit diesem Tag kommen in den Ordner „Hidden“, außerhalb von Galerie-Apps. %1$d Download hat ihn schon.</item>
+        <item quantity="other">Neue Downloads mit diesem Tag kommen in den Ordner „Hidden“, außerhalb von Galerie-Apps. %1$d Downloads haben ihn schon.</item>
+    </plurals>
+    <string name="tags_hide_existing">Diese auch ausblenden</string>
+    <string name="tags_hide_new_only">Nur neue</string>
+    <string name="sheet_picks_incognito">Im Inkognito-Modus nicht verfügbar</string>
     <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
     <string name="history_tags_add">Tag hinzufügen</string>
     <string name="history_tags_done">Fertig</string>

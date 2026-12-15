@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,7 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -172,13 +176,43 @@ internal fun TagsSheet(
     entries: List<HistoryEntry>,
     known: List<String>,
     onDismiss: () -> Unit,
+    hiding: Set<String> = emptySet(),
     onApply: (add: List<String>, remove: List<String>) -> Unit
 ) {
     val onAll = remember(entries) {
-        known.filter { tag -> entries.all { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }.toSet()
+        known.filter { tag -> entries.all { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }
     }
+    TagPickerSheet(onAll, known, hiding, onDismiss) { ticked ->
+        val add = ticked.filter { tag -> onAll.none { it.equals(tag, ignoreCase = true) } }
+        val remove = onAll.filter { tag -> ticked.none { it.equals(tag, ignoreCase = true) } }
+        if (add.isNotEmpty() || remove.isNotEmpty()) onApply(add, remove)
+    }
+}
+
+/**
+ * Picks tags for a download a sheet is about to start: the tags already in use, plus new
+ * ones typed in. Tags whose downloads are hidden show the hide icon.
+ */
+@Composable
+internal fun DownloadTagsSheet(picked: List<String>, onDismiss: () -> Unit, onPick: (List<String>) -> Unit) {
+    val context = LocalContext.current
+    val known by produceState<List<String>?>(null) { value = DownloadHistoryRepository.tagNames(context) }
+    val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
+    val loaded = known ?: return
+    val all = remember(loaded, picked) { (picked + loaded).distinctBy { it.lowercase() } }
+    TagPickerSheet(picked, all, hiding, onDismiss, onPick)
+}
+
+@Composable
+private fun TagPickerSheet(
+    initial: List<String>,
+    known: List<String>,
+    hiding: Set<String>,
+    onDismiss: () -> Unit,
+    onDone: (List<String>) -> Unit
+) {
     val options = remember(known) { mutableStateListOf<String>().apply { addAll(known) } }
-    val ticked = remember(entries) { mutableStateListOf<String>().apply { addAll(onAll) } }
+    val ticked = remember(initial) { mutableStateListOf<String>().apply { addAll(initial) } }
     var typed by remember { mutableStateOf("") }
 
     fun addTyped() {
@@ -196,9 +230,7 @@ internal fun TagsSheet(
         onDismiss = onDismiss,
         onFinish = {
             addTyped()
-            val add = ticked.filter { tag -> onAll.none { it.equals(tag, ignoreCase = true) } }
-            val remove = onAll.filter { tag -> ticked.none { it.equals(tag, ignoreCase = true) } }
-            if (add.isNotEmpty() || remove.isNotEmpty()) onApply(add, remove)
+            onDone(ticked.toList())
         }
     ) {
         ExpressiveTextField(
@@ -236,7 +268,9 @@ internal fun TagsSheet(
                         chosen = on,
                         role = Role.Checkbox,
                         shape = groupShape(index, options.size),
-                        leading = { ToneBadge(Icons.Filled.Sell, MenuTone.Accent) },
+                        leading = {
+                            ToneBadge(if (tag.lowercase() in hiding) Icons.Filled.HideImage else Icons.Filled.Sell, MenuTone.Accent)
+                        },
                         onClick = {
                             if (on) ticked.removeAll { it.equals(tag, ignoreCase = true) } else ticked.add(tag)
                         }

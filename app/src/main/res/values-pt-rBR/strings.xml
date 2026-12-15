@@ -526,6 +526,18 @@
     <string name="tags_group_by_description">Mostra cada tag como carrossel em Todos os downloads</string>
     <string name="tags_yours_title">Suas tags</string>
     <string name="tags_yours_empty">Ainda sem tags. Marque downloads em Todos os downloads.</string>
+    <string name="tags_hide_on">Ocultar os downloads dela</string>
+    <string name="tags_hide_off">Parar de ocultar os downloads dela</string>
+    <string name="tags_row_hides">%1$s · Oculta novos downloads</string>
+    <string name="tags_hide_dialog_title">Ocultar downloads com “%1$s”?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d download já tem a tag.</item>
+        <item quantity="many">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
+        <item quantity="other">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
+    </plurals>
+    <string name="tags_hide_existing">Ocultar esses também</string>
+    <string name="tags_hide_new_only">Só os novos</string>
+    <string name="sheet_picks_incognito">Indisponível no modo anônimo</string>
     <string name="history_tags_new_hint">Nova tag ou grupo</string>
     <string name="history_tags_add">Adicionar tag</string>
     <string name="history_tags_done">Concluído</string>

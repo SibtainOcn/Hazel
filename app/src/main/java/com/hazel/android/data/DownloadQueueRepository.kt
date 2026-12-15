@@ -301,6 +301,8 @@ object DownloadQueueRepository {
         put("trimAfterDownload", options.trimAfterDownload)
         put("liveFromStart", options.liveFromStart)
         put("waitForVideo", options.waitForVideo)
+        if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
+        if (options.hideFromGallery) put("hideFromGallery", true)
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -336,7 +338,11 @@ object DownloadQueueRepository {
             preciseCuts = json.optBoolean("preciseCuts"),
             trimAfterDownload = json.optBoolean("trimAfterDownload"),
             liveFromStart = json.optBoolean("liveFromStart"),
-            waitForVideo = json.optBoolean("waitForVideo")
+            waitForVideo = json.optBoolean("waitForVideo"),
+            tags = json.optJSONArray("tags")?.let { array ->
+                (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+            }.orEmpty(),
+            hideFromGallery = json.optBoolean("hideFromGallery")
         )
     }
 }

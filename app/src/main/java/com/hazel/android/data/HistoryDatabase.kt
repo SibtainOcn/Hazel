@@ -183,6 +183,12 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         true
     }
 
+    /** Every tag in use, most used first. */
+    fun tagNames(): List<String> =
+        readableDatabase.rawQuery("SELECT tag FROM $TAGS GROUP BY tag ORDER BY COUNT(*) DESC, tag", null).use { c ->
+            ArrayList<String>(c.count).apply { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
     /** Takes [tag] off every entry; the entries stay. */
     fun deleteTag(tag: String): Boolean = write { db -> db.delete(TAGS, "tag = ?", arrayOf(tag)) > 0 }
 

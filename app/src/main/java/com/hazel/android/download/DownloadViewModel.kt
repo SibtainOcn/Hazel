@@ -3410,7 +3410,8 @@ class DownloadViewModel : ViewModel() {
                     codec = plan.format.codecLabel,
                     bitrateKbps = plan.format.bitrateKbps,
                     embedded = embeddedExtras(options, plan.format.hasVideo)
-                )
+                ),
+                DownloadHistoryRepository.SheetPicks(options.tags, options.hideFromGallery)
             )
         }
     }
