@@ -41,4 +41,16 @@ class JustifiedRowsTest {
         }
         assertEquals(1.8f, clampRatio(2.4f))
     }
+
+    @Test
+    fun `wide items crop so three share a phone row and tall items keep their shape`() {
+        for (width in listOf(296f, 336f, 360f, 387f, 411f)) {
+            val target = (width * 0.42f).coerceIn(140f, 240f)
+            val cap = wideCap(width, target, 6f)
+            assertTrue(cap in 0.85f..1f)
+            val rows = justify(9, { minOf(16f / 9f, cap) }, width, target, 6f)
+            rows.forEach { assertEquals(3, it.end - it.start) }
+        }
+        assertEquals(0.56f, minOf(clampRatio(0.56f), wideCap(387f, 162.5f, 6f)))
+    }
 }

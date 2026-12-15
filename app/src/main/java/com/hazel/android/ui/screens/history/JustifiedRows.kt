@@ -8,6 +8,10 @@ internal fun clampRatio(ratio: Float): Float = if (ratio.isFinite()) ratio.coerc
 
 private const val MAX_STRETCH = 1.15f
 
+/** Widest shape a tile keeps: wide items crop to it so three share a phone row instead of two. */
+internal fun wideCap(width: Float, target: Float, gap: Float): Float =
+    if (target <= 0f) 1f else minOf(1f, (width - gap) / (2 * target * MAX_STRETCH) * 0.98f)
+
 /**
  * Breaks [count] items of the given width-over-height [ratio]s, in order, into rows that each
  * fill [width] with [gap] between items, each as near [target] tall as its items allow but never
@@ -71,8 +75,9 @@ internal fun gridLinesOf(
     order: List<String> = emptyList()
 ): List<GridLine> {
     val lines = ArrayList<GridLine>()
+    val wide = wideCap(width, target, gap)
     fun rows(run: List<HistoryEntry>) {
-        val ratios = FloatArray(run.size) { clampRatio(ratioOf(run[it])) }
+        val ratios = FloatArray(run.size) { minOf(clampRatio(ratioOf(run[it])), wide) }
         justify(run.size, { ratios[it] }, width, target, gap).forEach { row ->
             lines += GridLine.Tiles(run.subList(row.start, row.end), ratios.copyOfRange(row.start, row.end), row.height, row.full)
         }
