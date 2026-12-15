@@ -104,4 +104,28 @@ class BurnLanguageTest {
         assertEquals("de", BurnLanguage.pickFile(files, listOf("fr")))
         assertNull(BurnLanguage.pickFile(emptyList(), listOf("en")))
     }
+
+    @Test
+    fun `a picked track is fetched as its own kind, so a shared key cannot swap it`() {
+        val uploaded = BurnTracks.picked("en", uploaded = listOf("en"))
+        assertEquals(BurnTracks(listOf("en"), uploaded = true, auto = false), uploaded)
+        val auto = BurnTracks.picked("en-orig", uploaded = listOf("en"))
+        assertEquals(BurnTracks(listOf("en-orig"), uploaded = false, auto = true), auto)
+    }
+
+    @Test
+    fun `a queued burn keeps the track the sheet showed and its kind`() {
+        val info = MediaInfo(
+            url = "u", title = "t", uploader = "", thumbnail = null, durationSeconds = 0,
+            videoFormats = emptyList(), audioFormats = emptyList(),
+            subtitles = listOf("en"), autoCaptions = listOf("en-orig"), translatedCaptions = listOf("en", "de")
+        )
+        val queued = DownloadOptions(burnSubs = true).withBurnTrack(info)
+        assertEquals("en", queued.burnPick)
+        assertEquals(true, queued.burnUploaded)
+        // Re-queued from a rebuilt link, which lists nothing, it stays as it was.
+        val rebuilt = info.copy(subtitles = emptyList(), autoCaptions = emptyList(), translatedCaptions = emptyList())
+        assertEquals(queued, queued.withBurnTrack(rebuilt))
+        assertEquals(DownloadOptions(), DownloadOptions().withBurnTrack(info))
+    }
 }

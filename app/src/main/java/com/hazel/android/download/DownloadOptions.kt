@@ -97,7 +97,12 @@ data class DownloadOptions(
     /** Picked on the sheet: the saved file moves into the Hidden folder. */
     val hideFromGallery: Boolean = false,
     /** The subtitle key picked on the sheet to burn; blank follows [burnLanguage]. */
-    val burnPick: String = ""
+    val burnPick: String = "",
+    /**
+     * Whether [burnPick] is an uploaded track (false: an auto caption), fixed as the download is
+     * queued; null when not known. See [withBurnTrack].
+     */
+    val burnUploaded: Boolean? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)

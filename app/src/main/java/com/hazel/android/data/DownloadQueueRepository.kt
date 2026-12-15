@@ -11,6 +11,7 @@ import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.SubBox
 import com.hazel.android.download.SubColor
 import com.hazel.android.download.SubSize
+import com.hazel.android.download.withBurnTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -299,6 +300,7 @@ object DownloadQueueRepository {
         if (options.burnSubs) put("burnSubs", true)
         if (options.burnLanguage.isNotBlank()) put("burnLanguage", options.burnLanguage)
         if (options.burnPick.isNotBlank()) put("burnPick", options.burnPick)
+        options.burnUploaded?.let { put("burnUploaded", it) }
         put("subColor", options.subColor)
         put("subBox", options.subBox)
         put("subSize", options.subSize)
@@ -342,6 +344,7 @@ object DownloadQueueRepository {
             burnSubs = json.optBoolean("burnSubs"),
             burnLanguage = json.optString("burnLanguage"),
             burnPick = json.optString("burnPick"),
+            burnUploaded = if (json.has("burnUploaded")) json.optBoolean("burnUploaded") else null,
             subColor = json.optString("subColor", SubColor.CYAN.name),
             subBox = json.optString("subBox", SubBox.DARK.name),
             subSize = json.optString("subSize", SubSize.MEDIUM.name),
@@ -447,6 +450,6 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
         audioLanguage = audioLanguage,
-        options = options
+        options = if (format.hasVideo) options.withBurnTrack(info) else options
     )
 }

@@ -11,6 +11,24 @@ enum class BurnLanguagePref { ORIGINAL, ENGLISH, APP;
 }
 
 /**
+ * The subtitle tracks a burn asks yt-dlp for, best first, and the kinds they may be. An uploaded
+ * track and an auto caption can share a key ("en"), and yt-dlp hands over the auto one when its
+ * answer from YouTube lacks the uploaded one, so a picked track is asked for as its kind alone.
+ */
+data class BurnTracks(val keys: List<String>, val uploaded: Boolean = true, val auto: Boolean = true) {
+    fun isEmpty(): Boolean = keys.isEmpty()
+    fun isNotEmpty(): Boolean = keys.isNotEmpty()
+
+    companion object {
+        val NONE = BurnTracks(emptyList())
+
+        /** The one track [key], uploaded when the link listed it in [uploaded]. */
+        fun picked(key: String, uploaded: List<String>): BurnTracks =
+            (key in uploaded).let { BurnTracks(listOf(BurnLanguage.escape(key)), uploaded = it, auto = !it) }
+    }
+}
+
+/**
  * Picks the one subtitle track a burn uses. A read link gives a concrete key; an unread one
  * gives an ordered list of `--sub-langs` entries, and the file on disk that matches first wins.
  */
@@ -117,4 +135,19 @@ object BurnLanguage {
     private val THREE_LETTER = mapOf("eng" to "en")
     private val NAMES = mapOf("english" to "en")
     private val REGEX_SPECIAL = Regex("""[\\.*+?^${'$'}()\[\]{}|]""")
+}
+
+/**
+ * The burn's track fixed while the link's caption lists are at hand. A queued download is
+ * rebuilt from its format alone, without them, so the track the sheet showed and its kind are
+ * written into the options it is saved with. Unchanged when nothing is burned or listed.
+ */
+fun DownloadOptions.withBurnTrack(info: MediaInfo): DownloadOptions {
+    if (!burnsSubtitles) return this
+    val key = BurnLanguage.resolve(
+        info.subtitles, info.autoCaptions, info.translatedCaptions,
+        burnPick, burnLanguagePref, Locale.getDefault().language,
+        translationsListed = info.readBy != com.hazel.android.download.extractor.ListingSource.NEWPIPE
+    ) ?: return this
+    return copy(burnPick = key, burnUploaded = key in info.subtitles)
 }

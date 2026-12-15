@@ -138,7 +138,8 @@ internal fun SubtitlesScreen(
                                     title = stringResource(R.string.burn_language_title),
                                     value = burnLanguage,
                                     enabled = burning && burnLanguageEnabled,
-                                    onClick = onBurnLanguage ?: { dialog = SubtitlesDialog.BURN_LANGUAGE }
+                                    onClick = onBurnLanguage ?: { dialog = SubtitlesDialog.BURN_LANGUAGE },
+                                    trailing = { PreferencesChevron() }
                                 )
                             }
                         )
@@ -191,7 +192,8 @@ internal fun SubtitlesScreen(
                                 icon = Icons.Filled.Language,
                                 title = stringResource(R.string.options_subtitles_languages_title),
                                 value = subtitleLanguagesLabel(options.subLanguages),
-                                onClick = { dialog = SubtitlesDialog.LANGUAGES }
+                                onClick = { dialog = SubtitlesDialog.LANGUAGES },
+                                trailing = { PreferencesChevron() }
                             )
                         }
                     )

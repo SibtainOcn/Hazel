@@ -1742,7 +1742,7 @@ class DownloadViewModel : ViewModel() {
                 LocalTrim.arm()
                 BurnSubs.arm()
                 burnedNow = false
-                val burnKeys = if (plan.format.hasVideo && options.burnsSubtitles) burnKeysFor(plan.info, options) else emptyList()
+                val burnKeys = if (plan.format.hasVideo && options.burnsSubtitles) burnKeysFor(plan.info, options) else BurnTracks.NONE
                 // ffmpeg never continues a cut, so a part file left by a pause is not progress.
                 if (cutRun) purgeFragments()
                 expectedTotalBytes = expectedTotalFor(plan, options)
@@ -2713,7 +2713,7 @@ class DownloadViewModel : ViewModel() {
          */
         audioLanguage: String?,
         /** The subtitle tracks to fetch for a burn, best first; empty when nothing is burned. */
-        burnKeys: List<String>
+        burnKeys: BurnTracks
     ): YtDlpRequest = buildDownloadRequest(url).apply {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
@@ -2990,16 +2990,17 @@ class DownloadViewModel : ViewModel() {
      * Subtitle downloading and embedding, both driven by the same language selector. A burn
      * fetches its own track as a file instead, uploaded or auto, and skips embedding.
      */
-    private fun YtDlpRequest.applySubtitles(options: DownloadOptions, burnKeys: List<String>) {
+    private fun YtDlpRequest.applySubtitles(options: DownloadOptions, burnKeys: BurnTracks) {
         if (burnKeys.isNotEmpty()) {
-            addOption("--write-subs")
-            addOption("--write-auto-subs")
+            // Kept files follow their own settings; the burn adds only its track's kind.
+            if (burnKeys.uploaded || options.writeSubs) addOption("--write-subs")
+            if (burnKeys.auto || options.writeAutoSubs) addOption("--write-auto-subs")
             // Formats the subtitles filter reads, then TTML (converted), before json3 and srv.
             addOption("--sub-format", "ass/srt/vtt/ttml/dfxp/best")
             val kept = if (options.writeSubs || options.writeAutoSubs) {
                 options.subLanguages.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             } else emptyList()
-            addOption("--sub-langs", (burnKeys + kept).distinct().joinToString(","))
+            addOption("--sub-langs", (burnKeys.keys + kept).distinct().joinToString(","))
             return
         }
         // yt-dlp keeps the subtitle files it embedded only when they were also asked for as
@@ -3260,25 +3261,30 @@ class DownloadViewModel : ViewModel() {
      * The subtitle tracks a burn fetches, best first. A read link gives the one track the
      * sheet or the Processing setting picks; otherwise the setting's order, matched on disk.
      */
-    private fun burnKeysFor(info: MediaInfo, options: DownloadOptions): List<String> {
+    private fun burnKeysFor(info: MediaInfo, options: DownloadOptions): BurnTracks {
         val language = java.util.Locale.getDefault().language
         val key = BurnLanguage.resolve(
             info.subtitles, info.autoCaptions, info.translatedCaptions,
             options.burnPick, options.burnLanguagePref, language,
             translationsListed = info.readBy != ListingSource.NEWPIPE
         )
-        return key?.let { listOf(BurnLanguage.escape(it)) }
-            ?: BurnLanguage.selector(options.burnPick, options.burnLanguagePref, language)
+        key?.let { return BurnTracks.picked(it, info.subtitles) }
+        // A queued download has no caption lists; its track and kind were fixed as it was queued.
+        val uploaded = options.burnUploaded
+        if (options.burnPick.isNotBlank() && uploaded != null) {
+            return BurnTracks(listOf(BurnLanguage.escape(options.burnPick)), uploaded = uploaded, auto = !uploaded)
+        }
+        return BurnTracks(BurnLanguage.selector(options.burnPick, options.burnLanguagePref, language))
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
-    private fun burnLocally(app: Context, plan: DownloadPlan, options: DownloadOptions, burnKeys: List<String>) {
+    private fun burnLocally(app: Context, plan: DownloadPlan, options: DownloadOptions, burnKeys: BurnTracks) {
         val status = app.getString(R.string.processing_step_burn_status)
         enterStage(app, ProcessingStep.BURN, status, plan.title)
         val result = BurnSubs.burn(
             app,
             downloadDir,
-            burnKeys,
+            burnKeys.keys,
             keepFiles = options.writeSubs || options.writeAutoSubs,
             cut = if (options.cutsWhileDownloading) options.sectionStart..options.sectionEnd else null,
             look = BurnSubs.Look(options.subColorPref, options.subBoxPref, options.subSizePref)
@@ -3804,6 +3810,13 @@ class DownloadViewModel : ViewModel() {
 
             "no video formats" in lower || "no audio formats" in lower
                 -> "No downloadable format found for this URL"
+
+            // YouTube refuses a burst of caption requests; the connection itself is fine.
+            ("http error 429" in lower || "too many requests" in lower) && "subtitles" in lower
+                -> "The site refused some subtitles for now. Try again in a few minutes, or pick fewer subtitle languages"
+
+            "http error 429" in lower || "too many requests" in lower
+                -> "The site is limiting requests for now. Try again in a few minutes"
 
             "unable to download" in lower && "http" in lower
                 -> "Network error, check your connection and try again"
