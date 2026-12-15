@@ -512,13 +512,11 @@
     <string name="history_tags_add">添加标签</string>
     <string name="history_tags_done">完成</string>
     <string name="history_tags_empty">还没有标签。输入名称即可创建。</string>
-    <string name="history_tag_manage">标签选项</string>
     <string name="history_tag_rename">重命名</string>
     <string name="history_tag_rename_title">重命名标签</string>
     <string name="history_tag_delete">移除标签</string>
     <string name="history_tag_delete_title">要移除标签吗？</string>
     <string name="history_group_by_tag">按标签分组</string>
-    <string name="history_group_untagged">无标签</string>
     <string name="history_group_open">打开分组</string>
     <string name="history_archived_title">已归档</string>
     <string name="history_archived_empty">没有已归档的项目</string>

@@ -88,6 +88,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,7 +122,6 @@ import com.hazel.android.data.HistoryStatus
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
-import com.hazel.android.data.TAGS_PAUSED
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
@@ -163,7 +163,6 @@ fun HistoryScreen(
     onOpenRunning: () -> Unit = {},
     onDownloadAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
-    onOpenTempFiles: () -> Unit = {},
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
@@ -176,11 +175,7 @@ fun HistoryScreen(
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
-    val stored by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
-    // Tags paused: the list shows none, even for ones a restored backup brought back.
-    val all = remember(stored) {
-        if (TAGS_PAUSED) stored.map { if (it.tags.isEmpty()) it else it.copy(tags = emptyList()) } else stored
-    }
+    val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
     val history = remember(all, view) { all.filter(view::lists) }
     val listLayout by remember(context) { SettingsRepository.getHistoryListLayout(context) }
         .collectAsState(initial = false)
@@ -494,15 +489,6 @@ fun HistoryScreen(
                         )
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        if (view == HistoryView.ALL) DropdownMenuItem(
-                            text = { Text(stringResource(R.string.cleanup_title)) },
-                            icon = ImageVector.vectorResource(R.drawable.ic_temp_files),
-                            tone = MenuTone.Neutral,
-                            onClick = {
-                                menuOpen = false
-                                onOpenTempFiles()
-                            }
-                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.history_menu_select)) },
                             icon = Icons.Filled.Checklist,
@@ -618,6 +604,21 @@ fun HistoryScreen(
                     selected = groupByTag,
                     onClick = { scope.launch { SettingsRepository.setHistoryGroupByTag(context, !groupByTag) } }
                 )
+            }
+        }
+        AnimatedVisibility(
+            visible = tags.isNotEmpty(),
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 TagChips(
                     tags = tags,
                     picked = tagFilter,
@@ -675,23 +676,6 @@ fun HistoryScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        } else if (groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()) {
-            val groups = remember(visible) { groupsOf(visible) }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(groups, key = { it.tag?.lowercase() ?: UNTAGGED_KEY }) { group ->
-                    HistoryGroupCard(
-                        group = group,
-                        present = { presence[it.id] ?: true },
-                        onOpenGroup = group.tag?.let { tag -> { tagFilter = tag } },
-                        onOpen = { actionsFor(it).onOpen() },
-                        onHold = { actionsFor(it).onHold() }
-                    )
-                }
-            }
         } else {
             val listState = rememberLazyListState()
             val newestId = history.maxOfOrNull { it.id }
@@ -712,20 +696,47 @@ fun HistoryScreen(
                 val spacing = if (listLayout) 10.dp else 12.dp
                 // A wide screen lays the entries out side by side, inside the list's padding.
                 val columns = gridColumns(maxWidth - 40.dp)
+                val grouped = groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()
+                val lines = remember(visible, columns, grouped) { if (grouped) linesOf(visible, columns) else emptyList() }
+                val entryContent: @Composable (HistoryEntry) -> Unit = { entry ->
+                    val present = presence[entry.id] ?: true
+                    val actions = actionsFor(entry)
+                    val mark = if (selecting) entry.id in selected else null
+                    Box(modifier = Modifier.scrollShrink(shrink)) {
+                        if (listLayout) HistoryRow(entry, present, mark, actions)
+                        else HistoryCard(entry, present, mark, actions)
+                    }
+                }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing)
                 ) {
-                    gridItems(visible, columns, spacing, key = { it.id }) { entry ->
-                        val present = presence[entry.id] ?: true
-                        val actions = actionsFor(entry)
-                        val mark = if (selecting) entry.id in selected else null
-                        Box(modifier = Modifier.scrollShrink(shrink)) {
-                            if (listLayout) HistoryRow(entry, present, mark, actions)
-                            else HistoryCard(entry, present, mark, actions)
+                    if (grouped) {
+                        items(lines, key = { it.key }) { line ->
+                            when (line) {
+                                is HistoryLine.Group -> HistoryGroupCard(
+                                    group = line.group,
+                                    present = { presence[it.id] ?: true },
+                                    onOpenGroup = { tagFilter = line.group.tag },
+                                    onOpen = { actionsFor(it).onOpen() },
+                                    onHold = { actionsFor(it).onHold() },
+                                    modifier = Modifier.scrollShrink(shrink)
+                                )
+                                is HistoryLine.Entries -> if (columns <= 1) entryContent(line.entries.first()) else Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(spacing)
+                                ) {
+                                    line.entries.forEach { entry ->
+                                        key(entry.id) { Column(modifier = Modifier.weight(1f)) { entryContent(entry) } }
+                                    }
+                                    repeat(columns - line.entries.size) { Spacer(modifier = Modifier.weight(1f)) }
+                                }
+                            }
                         }
+                    } else {
+                        gridItems(visible, columns, spacing, key = { it.id }) { entry -> entryContent(entry) }
                     }
                 }
                 FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = 24.dp))
@@ -836,7 +847,7 @@ fun HistoryScreen(
                     val allHidden = entries.all { it.hidden }
                     add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
                 }
-                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent, enabled = !TAGS_PAUSED) { editTagsFor = entries })
+                add(ActionOption(R.string.history_card_tags, Icons.Filled.Sell, MenuTone.Accent) { editTagsFor = entries })
                 add(ActionOption(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, MenuTone.Neutral) {
                     val ids = entries.mapTo(HashSet()) { it.id }
                     scope.launch {
@@ -855,7 +866,7 @@ fun HistoryScreen(
     }
 
     editTagsFor?.let { entries ->
-        TagsDialog(
+        TagsSheet(
             entries = entries,
             known = remember(all) { DownloadHistoryRepository.tagCounts(all).map { it.first } },
             onDismiss = { editTagsFor = null },
@@ -868,7 +879,7 @@ fun HistoryScreen(
     }
 
     renamingTag?.let { tag ->
-        RenameTagDialog(
+        RenameTagSheet(
             tag = tag,
             onDismiss = { renamingTag = null },
             onRename = { name ->
@@ -1053,7 +1064,6 @@ private class ActionOption(
     @param:androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val tone: MenuTone,
-    val enabled: Boolean = true,
     val action: () -> Unit
 )
 
@@ -1096,8 +1106,7 @@ private fun HistoryActionDialog(
                             onClick = {
                                 onDismiss()
                                 option.action()
-                            },
-                            enabled = option.enabled
+                            }
                         )
                     }
                 }
@@ -1197,8 +1206,6 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
 }
 
 /** The list key of the group of untagged downloads, which no tag can take. */
-private const val UNTAGGED_KEY = "\u0000untagged"
-
 internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
 
 internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage

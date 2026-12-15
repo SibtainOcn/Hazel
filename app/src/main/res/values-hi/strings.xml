@@ -519,13 +519,11 @@
     <string name="history_tags_add">टैग जोड़ें</string>
     <string name="history_tags_done">हो गया</string>
     <string name="history_tags_empty">अभी कोई टैग नहीं। बनाने के लिए नाम लिखें।</string>
-    <string name="history_tag_manage">टैग विकल्प</string>
     <string name="history_tag_rename">नाम बदलें</string>
     <string name="history_tag_rename_title">टैग का नाम बदलें</string>
     <string name="history_tag_delete">टैग हटाएँ</string>
     <string name="history_tag_delete_title">टैग हटाएँ?</string>
     <string name="history_group_by_tag">टैग के अनुसार समूह</string>
-    <string name="history_group_untagged">कोई टैग नहीं</string>
     <string name="history_group_open">समूह खोलें</string>
     <string name="history_archived_title">संग्रहित</string>
     <string name="history_archived_empty">कुछ भी संग्रहित नहीं</string>

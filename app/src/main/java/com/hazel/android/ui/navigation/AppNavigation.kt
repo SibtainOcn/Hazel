@@ -471,7 +471,6 @@ fun AppNavigation(
                     }
                 },
                 onBack = { navController.popBackStack() },
-                onOpenTempFiles = { navController.navigate("storage_cleanup") },
                 onTrim = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")

@@ -526,13 +526,11 @@
     <string name="history_tags_add">Añadir etiqueta</string>
     <string name="history_tags_done">Listo</string>
     <string name="history_tags_empty">Aún no hay etiquetas. Escribe un nombre para crear una.</string>
-    <string name="history_tag_manage">Opciones de etiqueta</string>
     <string name="history_tag_rename">Cambiar nombre</string>
     <string name="history_tag_rename_title">Cambiar nombre de la etiqueta</string>
     <string name="history_tag_delete">Quitar etiqueta</string>
     <string name="history_tag_delete_title">¿Quitar etiqueta?</string>
     <string name="history_group_by_tag">Agrupar por etiqueta</string>
-    <string name="history_group_untagged">Sin etiqueta</string>
     <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Archivados</string>
     <string name="history_archived_empty">Nada archivado</string>

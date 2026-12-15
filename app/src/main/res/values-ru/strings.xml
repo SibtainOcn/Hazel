@@ -533,13 +533,11 @@
     <string name="history_tags_add">Добавить тег</string>
     <string name="history_tags_done">Готово</string>
     <string name="history_tags_empty">Тегов пока нет. Введите название, чтобы создать.</string>
-    <string name="history_tag_manage">Действия с тегом</string>
     <string name="history_tag_rename">Переименовать</string>
     <string name="history_tag_rename_title">Переименовать тег</string>
     <string name="history_tag_delete">Удалить тег</string>
     <string name="history_tag_delete_title">Удалить тег?</string>
     <string name="history_group_by_tag">Группировать по тегам</string>
-    <string name="history_group_untagged">Без тега</string>
     <string name="history_group_open">Открыть группу</string>
     <string name="history_archived_title">Архив</string>
     <string name="history_archived_empty">В архиве пусто</string>

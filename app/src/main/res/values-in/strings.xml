@@ -512,13 +512,11 @@
     <string name="history_tags_add">Tambah tag</string>
     <string name="history_tags_done">Selesai</string>
     <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
-    <string name="history_tag_manage">Opsi tag</string>
     <string name="history_tag_rename">Ganti nama</string>
     <string name="history_tag_rename_title">Ganti nama tag</string>
     <string name="history_tag_delete">Hapus tag</string>
     <string name="history_tag_delete_title">Hapus tag?</string>
     <string name="history_group_by_tag">Kelompokkan menurut tag</string>
-    <string name="history_group_untagged">Tanpa tag</string>
     <string name="history_group_open">Buka grup</string>
     <string name="history_archived_title">Diarsipkan</string>
     <string name="history_archived_empty">Tidak ada yang diarsipkan</string>

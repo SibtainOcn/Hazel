@@ -35,7 +35,16 @@ class HistorySelectionTest {
         assertEquals(listOf(3L), targets.map { it.id })
     }
 
-
-
-
+    @Test
+    fun `tag groups stand where their first download is and untagged ones keep their place`() {
+        val tagged = { id: Long, tag: String -> entry(id).copy(tags = listOf(tag)) }
+        val shown = listOf(entry(1), tagged(2, "a"), entry(3), entry(4), tagged(5, "b"), tagged(6, "a"))
+        val lines = linesOf(shown, columns = 2).map { line ->
+            when (line) {
+                is HistoryLine.Group -> line.group.tag + line.group.entries.map { it.id }
+                is HistoryLine.Entries -> line.entries.map { it.id }.toString()
+            }
+        }
+        assertEquals(listOf("[1]", "a[2, 6]", "[3, 4]", "b[5]"), lines)
+    }
 }

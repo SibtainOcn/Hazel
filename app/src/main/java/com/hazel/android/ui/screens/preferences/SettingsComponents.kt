@@ -53,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -138,12 +137,12 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
  * parts. A row never has to know whether it is first or last.
  */
 @Composable
-internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>, enabled: Boolean = true) {
+internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.38f),
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 4.dp)
     )
     ConnectedRows(rows)
@@ -497,21 +496,18 @@ internal fun ChoiceRow(
     shape: Shape = RoundedCornerShape(GroupOuter),
     container: Color? = null,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    /** False: greyed out and not tappable. */
-    enabled: Boolean = true
+    trailing: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            .then(if (enabled) Modifier else Modifier.alpha(0.38f))
             .clip(shape)
             .background(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
                 else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
-            .clickable(enabled = enabled, role = role, onClick = onClick)
+            .clickable(role = role, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
