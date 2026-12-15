@@ -702,6 +702,17 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.CHAPTERS)
                     )
+                    // Cut and Live are for this download alone, so not offered where the sheet
+                    // only adjusts a link in a set. Placed among the short chips so the rows fill.
+                    if (!confirmAsApply) {
+                        OptionChip(
+                            label = liveLabel,
+                            icon = Icons.Filled.LiveTv,
+                            active = liveOn,
+                            quiet = !liveApplies || fileOnly,
+                            onClick = forPage(SheetDialog.LIVE)
+                        )
+                    }
                     if (videoTab) {
                         OptionChip(
                             label = subtitlesLabel,
@@ -718,6 +729,14 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.SPONSORBLOCK)
                     )
+                    if (!confirmAsApply) {
+                        OptionChip(
+                            label = cutLabel,
+                            icon = Icons.Filled.ContentCut,
+                            active = cutOn,
+                            onClick = { openDialog = SheetDialog.CUT }
+                        )
+                    }
                     OptionChip(
                         label = filenameLabel,
                         icon = Icons.Filled.Edit,
@@ -737,22 +756,7 @@ fun FormatSheet(
                         active = extraArgsOn,
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
-                    // For this download alone, so not offered where the sheet only adjusts
-                    // a link in a set.
                     if (!confirmAsApply) {
-                        OptionChip(
-                            label = cutLabel,
-                            icon = Icons.Filled.ContentCut,
-                            active = cutOn,
-                            onClick = { openDialog = SheetDialog.CUT }
-                        )
-                        OptionChip(
-                            label = liveLabel,
-                            icon = Icons.Filled.LiveTv,
-                            active = liveOn,
-                            quiet = !liveApplies || fileOnly,
-                            onClick = forPage(SheetDialog.LIVE)
-                        )
                         SheetPickChips(
                             picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery),
                             onChange = { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) },
