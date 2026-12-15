@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
 
 ### Fixed
+- Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.

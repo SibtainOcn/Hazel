@@ -76,6 +76,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SaveDir
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.util.FolderCheck
@@ -207,6 +208,7 @@ internal fun SaveLocationScreen(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(

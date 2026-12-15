@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.download
 
 import com.hazel.android.ui.components.ActionsRow
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.EqualWidthActions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -197,6 +198,7 @@ fun CutSheet(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {

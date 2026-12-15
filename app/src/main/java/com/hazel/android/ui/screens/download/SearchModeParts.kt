@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.components.SoftIconPill
@@ -126,6 +127,7 @@ internal fun SearchGuideScreen(onBack: () -> Unit) {
         onDismissRequest = onBack,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize().glassScreen()) {
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(
