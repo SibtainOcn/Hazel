@@ -41,7 +41,6 @@ import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.download.DownloadToasts
-import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.ui.screens.history.DeleteTagDialog
 import com.hazel.android.ui.screens.history.rememberFileDeleter
 import com.hazel.android.ui.screens.history.RenameTagSheet
@@ -83,8 +82,7 @@ fun TagsScreen(onBack: () -> Unit) {
             else askHide = tag to shown
         }
     }
-    val presence = rememberPresence(history)
-    val deleteFiles = rememberFileDeleter(presence) { text, _ -> DownloadToasts.say(context, text) }
+    val deleteFiles = rememberFileDeleter(emptyMap()) { text, _ -> DownloadToasts.say(context, text) }
 
     SettingsScreen(title = stringResource(R.string.history_tags_title), onBack = onBack) {
         ConnectedRows(listOf {
