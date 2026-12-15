@@ -519,7 +519,10 @@ object MediaProbe {
             videoFormats = video.ifEmpty { listOf(BEST_VIDEO) },
             audioFormats = audio.ifEmpty { listOf(BEST_AUDIO) },
             subtitles = media.optJSONObject("subtitles").keyList().filterNot { it == "live_chat" },
-            autoCaptions = spokenCaptions(media.optJSONObject("automatic_captions").keyList())
+            autoCaptions = spokenCaptions(media.optJSONObject("automatic_captions").keyList()),
+            translatedCaptions = media.optJSONObject("automatic_captions").keyList().let { keys ->
+                keys - spokenCaptions(keys).toSet()
+            }
         )
     }
 

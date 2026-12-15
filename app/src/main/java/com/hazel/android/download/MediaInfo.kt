@@ -35,6 +35,8 @@ data class MediaInfo(
     val subtitles: List<String> = emptyList(),
     /** Auto captions in the spoken language, by their `--sub-langs` key; translations are left out. */
     val autoCaptions: List<String> = emptyList(),
+    /** Machine translations of the auto captions, by key ("de"); only what a burn can pick from. */
+    val translatedCaptions: List<String> = emptyList(),
     /** The post a site's file link ([url]) was taken from; history records it instead. */
     val pageUrl: String? = null
 ) {
