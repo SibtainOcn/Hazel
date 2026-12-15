@@ -531,8 +531,6 @@
     <string name="history_tag_rename_title">태그 이름 변경</string>
     <string name="history_tag_move_left">왼쪽으로 이동</string>
     <string name="history_tag_move_right">오른쪽으로 이동</string>
-    <string name="history_tag_delete">태그 삭제</string>
-    <string name="history_tag_delete_title">태그를 삭제할까요?</string>
     <string name="history_group_by_tag">태그별 그룹</string>
     <string name="history_group_open">그룹 열기</string>
     <string name="history_archived_title">보관됨</string>
@@ -584,9 +582,6 @@
     </plurals>
     <plurals name="history_access_back">
         <item quantity="other">파일 %d개를 다시 열 수 있습니다</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="other">“%2$s” 태그가 %1$d개 다운로드에 있습니다.</item>
     </plurals>
     <string name="history_tag_delete_only">태그만 제거</string>
     <string name="history_tag_delete_files">태그와 파일 삭제</string>

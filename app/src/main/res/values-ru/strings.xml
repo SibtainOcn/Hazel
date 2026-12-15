@@ -556,8 +556,6 @@
     <string name="history_tag_rename_title">Переименовать тег</string>
     <string name="history_tag_move_left">Сдвинуть влево</string>
     <string name="history_tag_move_right">Сдвинуть вправо</string>
-    <string name="history_tag_delete">Удалить тег</string>
-    <string name="history_tag_delete_title">Удалить тег?</string>
     <string name="history_group_by_tag">Группировать по тегам</string>
     <string name="history_group_open">Открыть группу</string>
     <string name="history_archived_title">Архив</string>
@@ -645,12 +643,6 @@
         <item quantity="few">%d файла снова открываются</item>
         <item quantity="many">%d файлов снова открываются</item>
         <item quantity="other">%d файла снова открываются</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">Тег «%2$s» стоит на %1$d загрузке.</item>
-        <item quantity="few">Тег «%2$s» стоит на %1$d загрузках.</item>
-        <item quantity="many">Тег «%2$s» стоит на %1$d загрузках.</item>
-        <item quantity="other">Тег «%2$s» стоит на %1$d загрузках.</item>
     </plurals>
     <string name="history_tag_delete_only">Убрать только тег</string>
     <string name="history_tag_delete_files">Удалить тег и файлы</string>

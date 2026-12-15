@@ -548,8 +548,6 @@
     <string name="history_tag_rename_title">Cambiar nombre de la etiqueta</string>
     <string name="history_tag_move_left">Mover a la izquierda</string>
     <string name="history_tag_move_right">Mover a la derecha</string>
-    <string name="history_tag_delete">Quitar etiqueta</string>
-    <string name="history_tag_delete_title">¿Quitar etiqueta?</string>
     <string name="history_group_by_tag">Agrupar por etiqueta</string>
     <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Archivados</string>
@@ -625,11 +623,6 @@
         <item quantity="one">%d archivo se puede abrir de nuevo</item>
         <item quantity="many">%d archivos se pueden abrir de nuevo</item>
         <item quantity="other">%d archivos se pueden abrir de nuevo</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” está en %1$d descarga.</item>
-        <item quantity="many">“%2$s” está en %1$d descargas.</item>
-        <item quantity="other">“%2$s” está en %1$d descargas.</item>
     </plurals>
     <string name="history_tag_delete_only">Quitar solo la etiqueta</string>
     <string name="history_tag_delete_files">Borrar etiqueta y archivos</string>

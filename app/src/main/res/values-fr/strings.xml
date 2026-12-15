@@ -548,8 +548,6 @@
     <string name="history_tag_rename_title">Renommer l\'étiquette</string>
     <string name="history_tag_move_left">Déplacer à gauche</string>
     <string name="history_tag_move_right">Déplacer à droite</string>
-    <string name="history_tag_delete">Retirer l\'étiquette</string>
-    <string name="history_tag_delete_title">Retirer l\'étiquette ?</string>
     <string name="history_group_by_tag">Grouper par étiquette</string>
     <string name="history_group_open">Ouvrir le groupe</string>
     <string name="history_archived_title">Archivés</string>
@@ -625,11 +623,6 @@
         <item quantity="one">%d fichier peut de nouveau être ouvert</item>
         <item quantity="many">%d fichiers peuvent de nouveau être ouverts</item>
         <item quantity="other">%d fichiers peuvent de nouveau être ouverts</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">« %2$s » est sur %1$d téléchargement.</item>
-        <item quantity="many">« %2$s » est sur %1$d téléchargements.</item>
-        <item quantity="other">« %2$s » est sur %1$d téléchargements.</item>
     </plurals>
     <string name="history_tag_delete_only">Retirer seulement l\'étiquette</string>
     <string name="history_tag_delete_files">Supprimer l\'étiquette et les fichiers</string>

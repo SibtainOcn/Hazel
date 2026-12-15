@@ -10,8 +10,6 @@ import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
@@ -89,6 +87,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -201,8 +201,7 @@ fun HistoryScreen(
     var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var tagFilter by remember { mutableStateOf<String?>(null) }
     var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
-    var renamingTag by remember { mutableStateOf<String?>(null) }
-    var deletingTag by remember { mutableStateOf<String?>(null) }
+    var tagMenu by remember { mutableStateOf<String?>(null) }
     val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
@@ -602,12 +601,7 @@ fun HistoryScreen(
                     tags = tags,
                     picked = tagFilter,
                     onPick = { tag -> tagFilter = if (tag.equals(tagFilter, ignoreCase = true)) null else tag },
-                    onRename = { renamingTag = it },
-                    onDelete = { deletingTag = it },
-                    onMove = { tag, step ->
-                        val shown = tags.map { it.first }
-                        scope.launch { DownloadHistoryRepository.moveTag(context, shown, tag, step) }
-                    }
+                    onHold = { tagMenu = it }
                 )
             }
         }
@@ -904,31 +898,21 @@ fun HistoryScreen(
         )
     }
 
-    renamingTag?.let { tag ->
-        RenameTagSheet(
+    tagMenu?.let { tag ->
+        TagActions(
             tag = tag,
-            onDismiss = { renamingTag = null },
-            onRename = { name ->
-                scope.launch {
-                    if (DownloadHistoryRepository.renameTag(context, tag, name)) tagFilter = name
-                }
-            }
-        )
-    }
-
-    deletingTag?.let { tag ->
-        DeleteTagDialog(
-            tag = tag,
-            count = tags.firstOrNull { it.first.equals(tag, ignoreCase = true) }?.second ?: 0,
-            onDismiss = { deletingTag = null },
-            onDelete = {
-                tagFilter = null
-                scope.launch { DownloadHistoryRepository.deleteTag(context, tag) }
+            history = all,
+            presence = presence,
+            scope = scope,
+            deleteFiles = deleteFiles,
+            onDismiss = { tagMenu = null },
+            place = tags.indexOfFirst { it.first.equals(tag, ignoreCase = true) }.takeIf { it >= 0 }?.let { it to tags.size },
+            onMove = { step ->
+                val shown = tags.map { it.first }
+                scope.launch { DownloadHistoryRepository.moveTag(context, shown, tag, step) }
             },
-            onDeleteFiles = {
-                tagFilter = null
-                deleteFiles(history.filter { e -> e.tags.any { it.equals(tag, ignoreCase = true) } })
-            }
+            onRenamed = { name -> tagFilter = name },
+            onRemoved = { if (tag.equals(tagFilter, ignoreCase = true)) tagFilter = null }
         )
     }
 
@@ -953,38 +937,14 @@ fun HistoryScreen(
     }
 
     confirmDelete?.let { entries ->
-        val goneCount = entries.count { presence[it.id] == false }
-        val fileCount = entries.size - goneCount
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = {
-                Text(
-                    stringResource(
-                        if (entries.size == 1) R.string.history_delete_dialog_title else R.string.history_delete_many_title
-                    ),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    if (entries.size == 1) stringResource(R.string.history_delete_dialog_body, entries.single().fileName)
-                    else listOfNotNull(
-                        pluralStringResource(R.plurals.history_delete_many_body, fileCount, fileCount).takeIf { fileCount > 0 },
-                        pluralStringResource(R.plurals.history_delete_many_gone, goneCount, goneCount).takeIf { goneCount > 0 }
-                    ).joinToString("\n\n")
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = null
-                    deleteFiles(entries)
-                    exitSelection()
-                }) { Text(stringResource(R.string.history_delete_dialog_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = null }) {
-                    Text(stringResource(R.string.history_delete_dialog_cancel))
-                }
+        DeleteFilesDialog(
+            entries = entries,
+            presence = presence,
+            onDismiss = { confirmDelete = null },
+            onConfirm = {
+                confirmDelete = null
+                deleteFiles(entries)
+                exitSelection()
             }
         )
     }
@@ -1090,7 +1050,7 @@ internal fun StatusFilterDialog(
     }
 }
 
-private class ActionOption(
+internal class ActionOption(
     @param:androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val tone: MenuTone,
@@ -1099,7 +1059,7 @@ private class ActionOption(
 
 /** What a held row, or the picked rows, can do. */
 @Composable
-private fun HistoryActionDialog(
+internal fun HistoryActionDialog(
     title: String,
     options: List<ActionOption>,
     onDismiss: () -> Unit

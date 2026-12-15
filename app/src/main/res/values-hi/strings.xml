@@ -540,8 +540,6 @@
     <string name="history_tag_rename_title">टैग का नाम बदलें</string>
     <string name="history_tag_move_left">बाईं ओर ले जाएं</string>
     <string name="history_tag_move_right">दाईं ओर ले जाएं</string>
-    <string name="history_tag_delete">टैग हटाएँ</string>
-    <string name="history_tag_delete_title">टैग हटाएँ?</string>
     <string name="history_group_by_tag">टैग के अनुसार समूह</string>
     <string name="history_group_open">समूह खोलें</string>
     <string name="history_archived_title">संग्रहित</string>
@@ -605,10 +603,6 @@
     <plurals name="history_access_back">
         <item quantity="one">%d फ़ाइल फिर से खुलती है</item>
         <item quantity="other">%d फ़ाइलें फिर से खुलती हैं</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” %1$d डाउनलोड पर है।</item>
-        <item quantity="other">“%2$s” %1$d डाउनलोड पर है।</item>
     </plurals>
     <string name="history_tag_delete_only">सिर्फ़ टैग हटाएँ</string>
     <string name="history_tag_delete_files">टैग और फ़ाइलें मिटाएँ</string>

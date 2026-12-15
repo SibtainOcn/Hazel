@@ -548,8 +548,6 @@
     <string name="history_tag_rename_title">Renomear tag</string>
     <string name="history_tag_move_left">Mover para a esquerda</string>
     <string name="history_tag_move_right">Mover para a direita</string>
-    <string name="history_tag_delete">Remover tag</string>
-    <string name="history_tag_delete_title">Remover tag?</string>
     <string name="history_group_by_tag">Agrupar por tag</string>
     <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Arquivados</string>
@@ -625,11 +623,6 @@
         <item quantity="one">%d arquivo abre novamente</item>
         <item quantity="many">%d arquivos abrem novamente</item>
         <item quantity="other">%d arquivos abrem novamente</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” está em %1$d download.</item>
-        <item quantity="many">“%2$s” está em %1$d downloads.</item>
-        <item quantity="other">“%2$s” está em %1$d downloads.</item>
     </plurals>
     <string name="history_tag_delete_only">Remover só a tag</string>
     <string name="history_tag_delete_files">Apagar tag e arquivos</string>

@@ -1,7 +1,6 @@
 package com.hazel.android.ui.screens.history
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,8 +25,6 @@ import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,16 +35,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -62,8 +59,6 @@ import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.ui.components.AlertDialog
-import com.hazel.android.ui.components.DropdownMenu
-import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.ExpressiveTextField
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
@@ -71,73 +66,29 @@ import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.ui.platform.LocalResources
+import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** The tags of the shown downloads as chips: a tap narrows the list to one, a hold opens its menu. */
+/** The tags of the shown downloads as chips: a tap narrows the list to one, a hold opens its actions. */
 @Composable
 internal fun TagChips(
     tags: List<Pair<String, Int>>,
     picked: String?,
     onPick: (String) -> Unit,
-    onRename: (String) -> Unit,
-    onDelete: (String) -> Unit,
-    onMove: (String, Int) -> Unit
+    onHold: (String) -> Unit
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val left = if (rtl) 1 else -1
-    tags.forEachIndexed { index, (tag, count) ->
-        var open by remember { mutableStateOf(false) }
-        Box {
-            FlatChip(
-                label = "$tag · $count",
-                icon = Icons.Filled.Sell,
-                selected = tag.equals(picked, ignoreCase = true),
-                onClick = { onPick(tag) },
-                onLongClick = { open = true }
-            )
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.history_tag_rename)) },
-                    icon = Icons.Filled.Edit,
-                    tone = MenuTone.Accent,
-                    onClick = {
-                        open = false
-                        onRename(tag)
-                    }
-                )
-                if (index + left in tags.indices) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_tag_move_left)) },
-                        icon = Icons.Filled.KeyboardDoubleArrowLeft,
-                        tone = MenuTone.Neutral,
-                        onClick = {
-                            open = false
-                            onMove(tag, left)
-                        }
-                    )
-                }
-                if (index - left in tags.indices) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_tag_move_right)) },
-                        icon = Icons.Filled.KeyboardDoubleArrowRight,
-                        tone = MenuTone.Neutral,
-                        onClick = {
-                            open = false
-                            onMove(tag, -left)
-                        }
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.history_tag_delete)) },
-                    icon = Icons.Filled.DeleteForever,
-                    tone = MenuTone.Danger,
-                    onClick = {
-                        open = false
-                        onDelete(tag)
-                    }
-                )
-            }
-        }
+    tags.forEach { (tag, count) ->
+        FlatChip(
+            label = "$tag · $count",
+            icon = Icons.Filled.Sell,
+            selected = tag.equals(picked, ignoreCase = true),
+            onClick = { onPick(tag) },
+            onLongClick = { onHold(tag) }
+        )
     }
 }
 
@@ -333,55 +284,121 @@ internal fun RenameTagSheet(tag: String, onDismiss: () -> Unit, onRename: (Strin
 }
 
 /**
- * Asks how a tag goes: off its downloads only, or with their files deleted too. [onDeleteFiles]
- * null leaves only the first choice.
+ * Everything one tag can do, in one dialog, from a held chip or the Tags screen: rename, move
+ * (chips only, when [place] gives its index and the number of chips), hide its downloads, remove
+ * it, or delete it with its files after the usual confirmation. Work runs in the screen's [scope]
+ * and files go through the screen's [deleteFiles], so both outlive this dialog.
  */
 @Composable
-internal fun DeleteTagDialog(
+internal fun TagActions(
     tag: String,
-    count: Int,
+    history: List<HistoryEntry>,
+    presence: Map<Long, Boolean>,
+    scope: CoroutineScope,
+    deleteFiles: (List<HistoryEntry>) -> Unit,
     onDismiss: () -> Unit,
-    onDelete: () -> Unit,
-    onDeleteFiles: (() -> Unit)?
+    place: Pair<Int, Int>? = null,
+    onMove: (Int) -> Unit = {},
+    onRenamed: (String) -> Unit = {},
+    onRemoved: () -> Unit = {}
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.history_tag_delete_title), fontWeight = FontWeight.Bold) },
-        text = {
-            Column {
-                Text(
-                    pluralStringResource(R.plurals.history_tag_delete_choice, count, count, tag),
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(20.dp))
-                FilledTonalButton(
-                    onClick = { onDismiss(); onDelete() },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                ) {
-                    Icon(Icons.Filled.Sell, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.history_tag_delete_only), fontWeight = FontWeight.SemiBold)
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
+    var step by remember(tag) { mutableStateOf<TagStep>(TagStep.Menu) }
+    val tagged = remember(history, tag) { history.filter { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }
+    val hides = tag.lowercase() in hiding
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val left = if (rtl) 1 else -1
+
+    when (val now = step) {
+        TagStep.Menu -> HistoryActionDialog(
+            title = tag,
+            options = buildList {
+                add(ActionOption(R.string.history_tag_rename, Icons.Filled.Edit, MenuTone.Accent) { step = TagStep.Rename })
+                place?.let { (index, size) ->
+                    if (index + left in 0 until size) {
+                        add(ActionOption(R.string.history_tag_move_left, Icons.Filled.KeyboardDoubleArrowLeft, MenuTone.Neutral) { onMove(left); onDismiss() })
+                    }
+                    if (index - left in 0 until size) {
+                        add(ActionOption(R.string.history_tag_move_right, Icons.Filled.KeyboardDoubleArrowRight, MenuTone.Neutral) { onMove(-left); onDismiss() })
+                    }
                 }
-                if (onDeleteFiles != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = { onDismiss(); onDeleteFiles() },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        )
+                add(
+                    ActionOption(
+                        if (hides) R.string.tags_hide_off else R.string.tags_hide_on,
+                        if (hides) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage,
+                        MenuTone.Info
                     ) {
-                        Icon(Icons.Filled.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.history_tag_delete_files), fontWeight = FontWeight.SemiBold)
+                        val shown = tagged.filter { !it.hidden }
+                        when {
+                            hides -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, false) }; onDismiss() }
+                            shown.isEmpty() -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, true) }; onDismiss() }
+                            else -> step = TagStep.AskHide(shown)
+                        }
+                    }
+                )
+                add(ActionOption(R.string.history_tag_delete_only, Icons.Filled.Sell, MenuTone.Neutral) {
+                    onRemoved()
+                    scope.launch { DownloadHistoryRepository.deleteTag(context, tag) }
+                    onDismiss()
+                })
+                if (tagged.isNotEmpty()) {
+                    add(ActionOption(R.string.history_tag_delete_files, Icons.Filled.DeleteForever, MenuTone.Danger) {
+                        step = TagStep.ConfirmDelete(tagged)
+                    })
+                }
+            },
+            onDismiss = { if (step == TagStep.Menu) onDismiss() }
+        )
+        TagStep.Rename -> RenameTagSheet(
+            tag = tag,
+            onDismiss = onDismiss,
+            onRename = { name ->
+                scope.launch { if (DownloadHistoryRepository.renameTag(context, tag, name)) onRenamed(name) }
+            }
+        )
+        is TagStep.AskHide -> {
+            val hideFrom: (Boolean) -> Unit = { existing ->
+                onDismiss()
+                scope.launch {
+                    DownloadHistoryRepository.setTagHides(context, tag, true)
+                    SettingsRepository.setHideHintSeen(context)
+                    if (existing) {
+                        val failed = DownloadHistoryRepository.hideFiles(context, now.shown)
+                        val moved = now.shown.size - failed
+                        DownloadToasts.say(
+                            context,
+                            if (failed > 0) resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed)
+                            else resources.getQuantityString(R.plurals.history_toast_hidden, moved, moved)
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.history_clear_dialog_cancel)) }
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(stringResource(R.string.tags_hide_dialog_title, tag), fontWeight = FontWeight.Bold) },
+                text = { Text(pluralStringResource(R.plurals.tags_hide_dialog_body, now.shown.size, now.shown.size)) },
+                confirmButton = { TextButton(onClick = { hideFrom(true) }) { Text(stringResource(R.string.tags_hide_existing)) } },
+                dismissButton = { TextButton(onClick = { hideFrom(false) }) { Text(stringResource(R.string.tags_hide_new_only)) } }
+            )
         }
-    )
+        is TagStep.ConfirmDelete -> DeleteFilesDialog(
+            entries = now.entries,
+            presence = presence,
+            onDismiss = onDismiss,
+            onConfirm = {
+                onDismiss()
+                onRemoved()
+                deleteFiles(now.entries)
+            }
+        )
+    }
+}
+
+private sealed interface TagStep {
+    data object Menu : TagStep
+    data object Rename : TagStep
+    class AskHide(val shown: List<HistoryEntry>) : TagStep
+    class ConfirmDelete(val entries: List<HistoryEntry>) : TagStep
 }

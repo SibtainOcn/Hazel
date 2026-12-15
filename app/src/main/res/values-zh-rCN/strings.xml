@@ -532,8 +532,6 @@
     <string name="history_tag_rename_title">重命名标签</string>
     <string name="history_tag_move_left">左移</string>
     <string name="history_tag_move_right">右移</string>
-    <string name="history_tag_delete">移除标签</string>
-    <string name="history_tag_delete_title">要移除标签吗？</string>
     <string name="history_group_by_tag">按标签分组</string>
     <string name="history_group_open">打开分组</string>
     <string name="history_archived_title">已归档</string>
@@ -585,9 +583,6 @@
     </plurals>
     <plurals name="history_access_back">
         <item quantity="other">%d 个文件可以重新打开</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="other">“%2$s”用于 %1$d 个下载。</item>
     </plurals>
     <string name="history_tag_delete_only">仅移除标签</string>
     <string name="history_tag_delete_files">删除标签和文件</string>

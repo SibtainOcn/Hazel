@@ -540,8 +540,6 @@
     <string name="history_tag_rename_title">Tag umbenennen</string>
     <string name="history_tag_move_left">Nach links</string>
     <string name="history_tag_move_right">Nach rechts</string>
-    <string name="history_tag_delete">Tag entfernen</string>
-    <string name="history_tag_delete_title">Tag entfernen?</string>
     <string name="history_group_by_tag">Nach Tag gruppieren</string>
     <string name="history_group_open">Gruppe öffnen</string>
     <string name="history_archived_title">Archiviert</string>
@@ -605,10 +603,6 @@
     <plurals name="history_access_back">
         <item quantity="one">%d Datei lässt sich wieder öffnen</item>
         <item quantity="other">%d Dateien lassen sich wieder öffnen</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">„%2$s“ ist an %1$d Download.</item>
-        <item quantity="other">„%2$s“ ist an %1$d Downloads.</item>
     </plurals>
     <string name="history_tag_delete_only">Nur Tag entfernen</string>
     <string name="history_tag_delete_files">Tag und Dateien löschen</string>
