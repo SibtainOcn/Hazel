@@ -143,12 +143,8 @@
     <string name="search_options_results">परिणाम</string>
     <string name="search_options_history">इतिहास</string>
     <string name="search_clear_history">खोज इतिहास मिटाएँ</string>
-    <string name="search_under_maintenance">रखरखाव जारी है</string>
     <string name="search_options_title">खोज विकल्प</string>
-    <string name="search_web_title">वेब पर खोजें</string>
     <string name="label_beta">बीटा</string>
-    <string name="search_web_notice">उन सभी साइटों पर वीडियो खोजता है जिनसे Hazel डाउनलोड कर सकता है। प्लेबैक और डाउनलोड हर साइट पर काम न करें, ऐसा हो सकता है।</string>
-    <string name="search_web_continue">जारी रखें</string>
     <string name="search_empty_history">आपकी खोजें और लिंक यहां दिखेंगे</string>
     <string name="search_no_matches">कोई मेल नहीं</string>
     <string name="search_remove">हटाएँ</string>
@@ -536,13 +532,15 @@
     <string name="tags_hide_on">इसके डाउनलोड छिपाएँ</string>
     <string name="tags_hide_off">इसके डाउनलोड छिपाना बंद करें</string>
     <string name="tags_row_hides">%1$s · नए डाउनलोड छिपाता है</string>
-    <string name="tags_hide_dialog_title">“%1$s” टैग वाले डाउनलोड छिपाएँ?</string>
+    <string name="tags_hide_dialog_title">“%1$s” को गैलरी से छिपाएँ?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
-        <item quantity="other">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
+        <item quantity="one">“%2$s” टैग वाले नए डाउनलोड गैलरी ऐप्स में नहीं दिखेंगे। इस टैग वाला %1$d डाउनलोड पहले से है।</item>
+        <item quantity="other">“%2$s” टैग वाले नए डाउनलोड गैलरी ऐप्स में नहीं दिखेंगे। इस टैग वाले %1$d डाउनलोड पहले से हैं।</item>
     </plurals>
-    <string name="tags_hide_existing">इन्हें भी छिपाएँ</string>
+    <string name="tags_hide_existing">सभी छिपाएँ</string>
     <string name="tags_hide_new_only">सिर्फ़ नए</string>
+    <string name="tags_hide_toast_on">टैग “%1$s” अब छिपा है</string>
+    <string name="tags_hide_toast_off">टैग “%1$s” अब छिपा नहीं है</string>
     <string name="sheet_picks_incognito">गुप्त मोड में उपलब्ध नहीं</string>
     <string name="sheet_picks_hidden_by_tag">टैग से छिपा</string>
     <string name="sheet_picks_hidden_by_tag_note">टैग “%1$s” की वजह से छिपा</string>
@@ -755,7 +753,6 @@
     <string name="cookies_help_get_addon">Cookie-Editor पाएँ</string>
     <string name="cookies_help_no_browser">लिंक खोलने के लिए कोई ब्राउज़र नहीं</string>
     <string name="cookie_webview_help">यहाँ साइन इन नहीं हो रहा?</string>
-    <string name="cookies_toast_saved_file">कुकीज़ सहेजी गईं</string>
     <string name="cookies_toast_export_failed">फ़ाइल सहेजी नहीं जा सकी</string>
     <string name="cookies_export_title">कुकीज़ एक्सपोर्ट करें</string>
     <string name="cookies_export_body">Netscape कुकी फ़ाइल के रूप में एक्सपोर्ट करने के लिए खाते चुनें। यह फ़ाइल जिसके पास होगी, वह इन साइन-इन का उपयोग कर सकता है।</string>
@@ -766,6 +763,9 @@
     <string name="cookies_delete_body">हटाने के लिए खाते चुनें। उनकी कुकीज़ Hazel और साइन-इन पेज से मिटा दी जाती हैं।</string>
     <string name="cookies_delete_button">हटाएँ (%1$d)</string>
     <string name="cookies_toast_deleted">खाते हटाए गए</string>
+    <string name="cookies_delete_one_title">%1$s हटाएँ?</string>
+    <string name="cookies_delete_one_confirm">हटाएँ</string>
+    <string name="cookies_toast_saved_downloads">Downloads में सहेजा गया</string>
     <string name="cookies_toast_entry_copied">क्लिपबोर्ड में कॉपी हुआ</string>
     <string name="cookies_use_title">कुकीज़ इस्तेमाल करें</string>
     <string name="cookies_use_description">सहेजे गए साइन इन डाउनलोडर को दें</string>
@@ -942,11 +942,19 @@
     <string name="whats_new_languages_title">नई भाषाएँ</string>
     <string name="whats_new_languages_desc">तुर्की, उर्दू और कोरियाई जोड़ी गईं।</string>
     <string name="whats_new_tags_title">टैग और समूह</string>
-    <string name="whats_new_tags_desc">अपने टैग से डाउनलोड व्यवस्थित करें, या नए डाउनलोड पर टैग अपने-आप लगाएँ।</string>
+    <string name="whats_new_tags_desc">डाउनलोड पर टैग लगाएँ या किसी टैग की फ़ाइलें छिपाएँ, सीधे डाउनलोड शीट के Adjust से या All Downloads से।</string>
     <string name="whats_new_archive_title">संग्रह</string>
     <string name="whats_new_archive_desc">कुछ भी हटाए बिना अपनी डाउनलोड सूची साफ़-सुथरी करें।</string>
     <string name="whats_new_hide_title">गैलरी से छिपाएँ</string>
-    <string name="whats_new_hide_desc">अपनी गैलरी साफ़ रखें, फ़ाइलें Hazel में बनी रहती हैं।</string>
+    <string name="whats_new_hide_desc">अपनी गैलरी साफ़ रखें, फ़ाइलें Hazel में बनी रहती हैं। अब डाउनलोड करते समय Adjust में और All Downloads में भी।</string>
+    <string name="whats_new_grid_title">डाउनलोड में नया ग्रिड लेआउट</string>
+    <string name="whats_new_grid_desc">All Downloads को फ़ोटो ग्रिड में देखें, महीने के क्रम में।</string>
+    <string name="whats_new_install_title">अपने तरीके से अपडेट इंस्टॉल करें</string>
+    <string name="whats_new_install_desc">Hazel को चुपचाप, Shizuku या रूट से, या अपने-आप अपडेट करें।</string>
+    <string name="whats_new_cut_title">आसान कट</string>
+    <string name="whats_new_cut_desc">नंबर पैड पर समय लिखें या व्हील घुमाएँ; कट का तरीका एक ही जगह चुनें।</string>
+    <string name="whats_new_burn_title">सबटाइटल बर्न करें</string>
+    <string name="whats_new_burn_desc">सबटाइटल को वीडियो में ही जोड़ें, अपनी चुनी भाषा में।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>
@@ -988,6 +996,7 @@
     <string name="storage_locations_no_limit">कोई सीमा नहीं</string>
     <string name="storage_locations_gallery">गैलरी</string>
     <string name="storage_hidden_section">छिपी हुई फ़ाइलें</string>
+    <string name="storage_hidden_read_only">केवल पढ़ने के लिए</string>
     <string name="gallery_settings_description">तस्वीरें और पोस्ट कैसे सहेजे और खोजे जाते हैं</string>
     <string name="gallery_settings_save_folder">सहेजने का फ़ोल्डर</string>
     <string name="gallery_settings_image_size">तस्वीर का आकार</string>
@@ -1121,7 +1130,7 @@
     <string name="options_cut_quick">तेज़ कट</string>
     <string name="options_cut_quick_summary">सिर्फ़ यह हिस्सा, धीमी रफ़्तार से डाउनलोड करता है। सबसे नज़दीकी कीफ़्रेम पर काटता है।</string>
     <string name="options_cut_local">डाउनलोड के बाद ट्रिम करें</string>
-    <string name="options_cut_local_summary">पूरी फ़ाइल पूरी रफ़्तार से डाउनलोड करता है, फिर काटता है।</string>
+    <string name="options_cut_local_summary">पूरी फ़ाइल पूरी रफ़्तार से डाउनलोड करता है, फिर काटता है। पूरी फ़ाइल जितनी जगह चाहिए।</string>
     <string name="options_cut_local_unavailable">जब SponsorBlock हिस्से हटाता है, चैप्टर अलग होते हैं या लाइव स्ट्रीम शुरू से ली जाती है, तब बंद रहता है।</string>
     <string name="options_cut_preview_quality">प्रीव्यू गुणवत्ता</string>
     <string name="options_cut_invalid">अंत शुरुआत के बाद और लंबाई के भीतर होना चाहिए</string>
@@ -1355,7 +1364,6 @@
     <string name="upd_action_copy">कॉपी</string>
     <string name="upd_section_components">घटक</string>
     <string name="runtimes_title">रनटाइम</string>
-    <string name="runtimes_deno_row">रनटाइम · Deno</string>
     <string name="runtimes_files">फ़ाइलें</string>
     <string name="runtimes_built_in">बिल्ट-इन</string>
     <string name="runtimes_check_files">अखंडता जाँचें</string>

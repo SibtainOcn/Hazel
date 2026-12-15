@@ -24,14 +24,21 @@ import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.EqualWidthActions
+import com.hazel.android.ui.screens.preferences.DialogButton
+import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -58,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
-import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.ExpressiveTextField
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
@@ -72,6 +79,12 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.coerceIn
+import com.hazel.android.HazelApp
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.material.icons.filled.Check
+import com.hazel.android.ui.screens.download.SheetDownloadPill
 
 /** The tags of the shown downloads as chips: a tap narrows the list to one, a hold opens its actions. */
 @Composable
@@ -137,9 +150,12 @@ private fun TagSheetFrame(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                Button(onClick = finish, enabled = canFinish, modifier = Modifier.heightIn(min = 44.dp)) {
-                    Text(stringResource(R.string.history_tags_done), fontWeight = FontWeight.SemiBold)
-                }
+                SheetDownloadPill(
+                    label = stringResource(R.string.history_tags_done),
+                    icon = Icons.Filled.Check,
+                    enabled = canFinish,
+                    onClick = finish
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             content()
@@ -162,11 +178,11 @@ internal fun TagsSheet(
     val onAll = remember(entries) {
         known.filter { tag -> entries.all { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }
     }
-    TagPickerSheet(onAll, known, hiding, onDismiss) { ticked ->
+    TagPickerSheet(onAll, known, known, hiding, onDismiss, onDone = { ticked ->
         val add = ticked.filter { tag -> onAll.none { it.equals(tag, ignoreCase = true) } }
         val remove = onAll.filter { tag -> ticked.none { it.equals(tag, ignoreCase = true) } }
         if (add.isNotEmpty() || remove.isNotEmpty()) onApply(add, remove)
-    }
+    })
 }
 
 /**
@@ -180,20 +196,28 @@ internal fun DownloadTagsSheet(picked: List<String>, onDismiss: () -> Unit, onPi
     val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     val loaded = known ?: return
     val all = remember(loaded, picked) { (picked + loaded).distinctBy { it.lowercase() } }
-    TagPickerSheet(picked, all, hiding, onDismiss, onPick)
+    TagPickerSheet(picked, all, loaded, hiding, onDismiss, onPick, keepPicks = true)
 }
 
 @Composable
 private fun TagPickerSheet(
     initial: List<String>,
     known: List<String>,
+    saved: List<String>,
     hiding: Set<String>,
     onDismiss: () -> Unit,
-    onDone: (List<String>) -> Unit
+    onDone: (List<String>) -> Unit,
+    keepPicks: Boolean = false
 ) {
+    val context = LocalContext.current
     val options = remember(known) { mutableStateListOf<String>().apply { addAll(known) } }
     val ticked = remember(initial) { mutableStateListOf<String>().apply { addAll(initial) } }
+    val stored = remember(saved) { mutableStateMapOf<String, String>().apply { saved.forEach { put(it.lowercase(), it) } } }
+    var picksNow by remember(initial) { mutableStateOf(initial) }
     var typed by remember { mutableStateOf("") }
+    var held by remember { mutableStateOf<String?>(null) }
+    val deleteFiles = rememberFileDeleter(emptyMap()) { text, _ -> DownloadToasts.say(context, text) }
+    val listHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp.coerceIn(160.dp, 360.dp)
 
     fun addTyped() {
         val name = DownloadHistoryRepository.cleanTag(typed) ?: return
@@ -207,7 +231,10 @@ private fun TagPickerSheet(
     TagSheetFrame(
         title = stringResource(R.string.history_tags_title),
         canFinish = true,
-        onDismiss = onDismiss,
+        onDismiss = {
+            if (keepPicks && picksNow != initial) onDone(picksNow)
+            onDismiss()
+        },
         onFinish = {
             addTyped()
             onDone(ticked.toList())
@@ -236,7 +263,7 @@ private fun TagPickerSheet(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.heightIn(max = 360.dp).padding(top = 12.dp),
+                modifier = Modifier.heightIn(max = listHeight).padding(top = 12.dp),
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -253,12 +280,67 @@ private fun TagPickerSheet(
                         },
                         onClick = {
                             if (on) ticked.removeAll { it.equals(tag, ignoreCase = true) } else ticked.add(tag)
-                        }
+                        },
+                        onLongClick = if (tag.lowercase() in stored) { { held = tag } } else null
                     )
                 }
             }
         }
     }
+
+    held?.let { shown ->
+        val tag = stored[shown.lowercase()] ?: shown
+        PickerTagActions(
+            tag = tag,
+            deleteFiles = deleteFiles,
+            onDismiss = { held = null },
+            onRenamed = { name ->
+                val was = tag.lowercase()
+                val i = options.indexOfFirst { it.lowercase() == was }
+                if (i >= 0) options[i] = name
+                options.removeAll { it.equals(name, ignoreCase = true) && it !== name }
+                if (ticked.removeAll { it.lowercase() == was } && ticked.none { it.equals(name, ignoreCase = true) }) ticked.add(name)
+                picksNow = picksNow.map { if (it.lowercase() == was) name else it }.distinctBy { it.lowercase() }
+                stored.remove(was)
+                stored[name.lowercase()] = name
+            },
+            onRemoved = {
+                val was = tag.lowercase()
+                options.removeAll { it.lowercase() == was }
+                ticked.removeAll { it.lowercase() == was }
+                picksNow = picksNow.filter { it.lowercase() != was }
+                stored.remove(was)
+            }
+        )
+    }
+}
+
+/**
+ * The Tags screen's actions for a tag held in a picker. Work runs in the app's scope, so a
+ * rename or a hide that moves files finishes even if the picker closes first.
+ */
+@Composable
+private fun PickerTagActions(
+    tag: String,
+    deleteFiles: (List<HistoryEntry>) -> Unit,
+    onDismiss: () -> Unit,
+    onRenamed: (String) -> Unit,
+    onRemoved: () -> Unit
+) {
+    val context = LocalContext.current
+    val history by remember(context) { DownloadHistoryRepository.getHistory(context) }
+        .collectAsState(initial = null as List<HistoryEntry>?)
+    val scope = remember { CoroutineScope(HazelApp.instance.applicationScope.coroutineContext + Dispatchers.Main.immediate) }
+    TagActions(
+        tag = tag,
+        history = history ?: return,
+        presence = emptyMap(),
+        scope = scope,
+        deleteFiles = deleteFiles,
+        onDismiss = onDismiss,
+        onRenamed = onRenamed,
+        onRemoved = onRemoved
+    )
 }
 
 /** Asks for a tag's new name. */
@@ -332,8 +414,14 @@ internal fun TagActions(
                     ) {
                         val shown = tagged.filter { !it.hidden }
                         when {
-                            hides -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, false) }; onDismiss() }
-                            shown.isEmpty() -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, true) }; onDismiss() }
+                            hides || shown.isEmpty() -> {
+                                val on = !hides
+                                scope.launch {
+                                    DownloadHistoryRepository.setTagHides(context, tag, on)
+                                    DownloadToasts.say(context, resources.getString(if (on) R.string.tags_hide_toast_on else R.string.tags_hide_toast_off, tag))
+                                }
+                                onDismiss()
+                            }
                             else -> step = TagStep.AskHide(shown)
                         }
                     }
@@ -355,7 +443,7 @@ internal fun TagActions(
             tag = tag,
             onDismiss = onDismiss,
             onRename = { name ->
-                scope.launch { if (DownloadHistoryRepository.renameTag(context, tag, name)) onRenamed(name) }
+                scope.launch { DownloadHistoryRepository.renameTag(context, tag, name)?.let(onRenamed) }
             }
         )
         is TagStep.AskHide -> {
@@ -372,16 +460,12 @@ internal fun TagActions(
                             if (failed > 0) resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed)
                             else resources.getQuantityString(R.plurals.history_toast_hidden, moved, moved)
                         )
+                    } else {
+                        DownloadToasts.say(context, resources.getString(R.string.tags_hide_toast_on, tag))
                     }
                 }
             }
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = { Text(stringResource(R.string.tags_hide_dialog_title, tag), fontWeight = FontWeight.Bold) },
-                text = { Text(pluralStringResource(R.plurals.tags_hide_dialog_body, now.shown.size, now.shown.size)) },
-                confirmButton = { TextButton(onClick = { hideFrom(true) }) { Text(stringResource(R.string.tags_hide_existing)) } },
-                dismissButton = { TextButton(onClick = { hideFrom(false) }) { Text(stringResource(R.string.tags_hide_new_only)) } }
-            )
+            HideTagDialog(tag = tag, count = now.shown.size, onDismiss = onDismiss, onChoose = hideFrom)
         }
         is TagStep.ConfirmDelete -> DeleteFilesDialog(
             entries = now.entries,
@@ -401,4 +485,43 @@ private sealed interface TagStep {
     data object Rename : TagStep
     class AskHide(val shown: List<HistoryEntry>) : TagStep
     class ConfirmDelete(val entries: List<HistoryEntry>) : TagStep
+}
+
+/** Asks whether hiding [tag] covers only new downloads or also the [count] it already has. */
+@Composable
+private fun HideTagDialog(tag: String, count: Int, onDismiss: () -> Unit, onChoose: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(modifier = Modifier.glassBackdrop(shape), shape = shape, color = colors.surfaceContainerHigh) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.primary.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.HideImage, contentDescription = null, tint = colors.primary, modifier = Modifier.size(26.dp))
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.tags_hide_dialog_title, tag),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    pluralStringResource(R.plurals.tags_hide_dialog_body, count, count, tag),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                EqualWidthActions {
+                    DialogButton(stringResource(R.string.tags_hide_new_only), filled = false, onClick = { onChoose(false) })
+                    DialogButton(stringResource(R.string.tags_hide_existing), filled = true, onClick = { onChoose(true) })
+                }
+            }
+        }
+    }
 }

@@ -667,7 +667,7 @@ fun GalleryScreen(
 
     if (searchOpen) {
         SearchScreen(
-            initialQuery = "",
+            initialQuery = viewModel.query.takeIf { viewModel.linkCount <= 1 }.orEmpty(),
             imagesFirst = true,
             onSearch = { links ->
                 searchOpen = false
@@ -695,6 +695,7 @@ fun GalleryScreen(
             GalleryHoldDialog(
                 post = post,
                 item = item,
+                scope = scope,
                 onDismiss = { held = null },
                 onView = { viewing = postIndex to position },
                 onDownload = { openItem(postIndex, position) }

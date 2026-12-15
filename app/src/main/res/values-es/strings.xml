@@ -144,12 +144,8 @@
     <string name="search_options_results">Resultados</string>
     <string name="search_options_history">Historial</string>
     <string name="search_clear_history">Borrar el historial de búsqueda</string>
-    <string name="search_under_maintenance">En mantenimiento</string>
     <string name="search_options_title">Opciones de búsqueda</string>
-    <string name="search_web_title">Buscar en la web</string>
     <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Encuentra vídeos en cualquier sitio que Hazel pueda descargar. Es posible que la reproducción y las descargas no funcionen en todos los sitios.</string>
-    <string name="search_web_continue">Continuar</string>
     <string name="search_empty_history">Tus búsquedas y enlaces aparecerán aquí</string>
     <string name="search_no_matches">Sin coincidencias</string>
     <string name="search_remove">Quitar</string>
@@ -543,14 +539,16 @@
     <string name="tags_hide_on">Ocultar sus descargas</string>
     <string name="tags_hide_off">Dejar de ocultar sus descargas</string>
     <string name="tags_row_hides">%1$s · Oculta las nuevas descargas</string>
-    <string name="tags_hide_dialog_title">¿Ocultar las descargas con “%1$s”?</string>
+    <string name="tags_hide_dialog_title">¿Ocultar “%1$s” de tu galería?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descarga ya la tiene.</item>
-        <item quantity="many">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
-        <item quantity="other">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
+        <item quantity="one">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descarga con esta etiqueta.</item>
+        <item quantity="many">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
+        <item quantity="other">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
     </plurals>
-    <string name="tags_hide_existing">Ocultarlas también</string>
+    <string name="tags_hide_existing">Ocultar todo</string>
     <string name="tags_hide_new_only">Solo las nuevas</string>
+    <string name="tags_hide_toast_on">La etiqueta «%1$s» ahora está oculta</string>
+    <string name="tags_hide_toast_off">La etiqueta «%1$s» ya no está oculta</string>
     <string name="sheet_picks_incognito">No disponible en modo incógnito</string>
     <string name="sheet_picks_hidden_by_tag">Oculto por etiqueta</string>
     <string name="sheet_picks_hidden_by_tag_note">Oculto por la etiqueta “%1$s”</string>
@@ -778,7 +776,6 @@
     <string name="cookies_help_get_addon">Obtener Cookie-Editor</string>
     <string name="cookies_help_no_browser">No hay navegador para abrir el enlace</string>
     <string name="cookie_webview_help">¿No puedes iniciar sesión aquí?</string>
-    <string name="cookies_toast_saved_file">Cookies guardadas</string>
     <string name="cookies_toast_export_failed">No se pudo guardar el archivo</string>
     <string name="cookies_export_title">Exportar cookies</string>
     <string name="cookies_export_body">Elige las cuentas que quieres exportar como archivo de cookies Netscape. Quien tenga este archivo puede usar estos inicios de sesión.</string>
@@ -789,6 +786,9 @@
     <string name="cookies_delete_body">Elige las cuentas que quieres quitar. Sus cookies se eliminan de Hazel y de la página de inicio de sesión.</string>
     <string name="cookies_delete_button">Eliminar (%1$d)</string>
     <string name="cookies_toast_deleted">Cuentas eliminadas</string>
+    <string name="cookies_delete_one_title">¿Eliminar %1$s?</string>
+    <string name="cookies_delete_one_confirm">Eliminar</string>
+    <string name="cookies_toast_saved_downloads">Guardado en Descargas</string>
     <string name="cookies_toast_entry_copied">Copiado al portapapeles</string>
     <string name="cookies_use_title">Usar cookies</string>
     <string name="cookies_use_description">Pasar las sesiones guardadas al descargador</string>
@@ -967,11 +967,19 @@
     <string name="whats_new_languages_title">Nuevos idiomas</string>
     <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
     <string name="whats_new_tags_title">Etiquetas y grupos</string>
-    <string name="whats_new_tags_desc">Organiza las descargas con tus etiquetas o etiqueta las nuevas automáticamente.</string>
+    <string name="whats_new_tags_desc">Etiqueta descargas u oculta los archivos de una etiqueta, desde Ajustar en la hoja de descarga o desde Todas las descargas.</string>
     <string name="whats_new_archive_title">Archivo</string>
     <string name="whats_new_archive_desc">Ordena tu lista de descargas sin borrar nada.</string>
     <string name="whats_new_hide_title">Ocultar de la galería</string>
-    <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel.</string>
+    <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel. Ahora en Ajustar al descargar y en Todas las descargas.</string>
+    <string name="whats_new_grid_title">Nueva vista en cuadrícula en descargas</string>
+    <string name="whats_new_grid_desc">Ve Todas las descargas como una cuadrícula de fotos, ordenada por mes.</string>
+    <string name="whats_new_install_title">Instala las actualizaciones a tu manera</string>
+    <string name="whats_new_install_desc">Actualiza Hazel en silencio, con Shizuku o root, o automáticamente.</string>
+    <string name="whats_new_cut_title">Cortes más fáciles</string>
+    <string name="whats_new_cut_desc">Escribe los tiempos en el teclado numérico o gira las ruedas; una sola elección de método de corte.</string>
+    <string name="whats_new_burn_title">Grabar subtítulos</string>
+    <string name="whats_new_burn_desc">Dibuja los subtítulos en el video, en el idioma que elijas.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>
@@ -1014,6 +1022,7 @@
     <string name="storage_locations_no_limit">Sin límite</string>
     <string name="storage_locations_gallery">Galería</string>
     <string name="storage_hidden_section">Archivos ocultos</string>
+    <string name="storage_hidden_read_only">Solo lectura</string>
     <string name="gallery_settings_description">Cómo se guardan y buscan imágenes y publicaciones</string>
     <string name="gallery_settings_save_folder">Carpeta de guardado</string>
     <string name="gallery_settings_image_size">Tamaño de imagen</string>
@@ -1147,7 +1156,7 @@
     <string name="options_cut_quick">Corte rápido</string>
     <string name="options_cut_quick_summary">Descarga solo esta parte, más despacio. Corta en el fotograma clave más cercano.</string>
     <string name="options_cut_local">Recortar tras descargar</string>
-    <string name="options_cut_local_summary">Descarga el archivo completo a toda velocidad y luego lo corta.</string>
+    <string name="options_cut_local_summary">Descarga el archivo completo a toda velocidad y luego lo corta. Necesita espacio para todo el archivo.</string>
     <string name="options_cut_local_unavailable">Desactivado mientras SponsorBlock quita partes, se dividen capítulos o un directo se toma desde el inicio.</string>
     <string name="options_cut_preview_quality">Calidad de vista previa</string>
     <string name="options_cut_invalid">El fin debe ir después del inicio, dentro de la duración</string>
@@ -1383,7 +1392,6 @@
     <string name="upd_action_copy">Copiar</string>
     <string name="upd_section_components">Componentes</string>
     <string name="runtimes_title">Entornos</string>
-    <string name="runtimes_deno_row">Entorno · Deno</string>
     <string name="runtimes_files">Archivos</string>
     <string name="runtimes_built_in">Incluidos</string>
     <string name="runtimes_check_files">Comprobar integridad</string>

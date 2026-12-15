@@ -144,12 +144,8 @@
     <string name="search_options_results">Resultados</string>
     <string name="search_options_history">Histórico</string>
     <string name="search_clear_history">Apagar o histórico de pesquisa</string>
-    <string name="search_under_maintenance">Em manutenção</string>
     <string name="search_options_title">Opções de pesquisa</string>
-    <string name="search_web_title">Pesquisar na web</string>
     <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Encontra vídeos em qualquer site que o Hazel consiga baixar. A reprodução e os downloads podem não funcionar em todos os sites.</string>
-    <string name="search_web_continue">Continuar</string>
     <string name="search_empty_history">Suas buscas e links aparecerão aqui</string>
     <string name="search_no_matches">Nenhuma correspondência</string>
     <string name="search_remove">Remover</string>
@@ -543,14 +539,16 @@
     <string name="tags_hide_on">Ocultar os downloads dela</string>
     <string name="tags_hide_off">Parar de ocultar os downloads dela</string>
     <string name="tags_row_hides">%1$s · Oculta novos downloads</string>
-    <string name="tags_hide_dialog_title">Ocultar downloads com “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Ocultar “%1$s” da galeria?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d download já tem a tag.</item>
-        <item quantity="many">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
-        <item quantity="other">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
+        <item quantity="one">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d download com esta tag.</item>
+        <item quantity="many">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d downloads com esta tag.</item>
+        <item quantity="other">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d downloads com esta tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Ocultar esses também</string>
+    <string name="tags_hide_existing">Ocultar todos</string>
     <string name="tags_hide_new_only">Só os novos</string>
+    <string name="tags_hide_toast_on">A tag “%1$s” agora está oculta</string>
+    <string name="tags_hide_toast_off">A tag “%1$s” não está mais oculta</string>
     <string name="sheet_picks_incognito">Indisponível no modo anônimo</string>
     <string name="sheet_picks_hidden_by_tag">Oculto pela tag</string>
     <string name="sheet_picks_hidden_by_tag_note">Oculto por causa da tag “%1$s”</string>
@@ -778,7 +776,6 @@
     <string name="cookies_help_get_addon">Baixar Cookie-Editor</string>
     <string name="cookies_help_no_browser">Nenhum navegador para abrir o link</string>
     <string name="cookie_webview_help">Não consegue entrar aqui?</string>
-    <string name="cookies_toast_saved_file">Cookies salvos</string>
     <string name="cookies_toast_export_failed">Não foi possível salvar o arquivo</string>
     <string name="cookies_export_title">Exportar cookies</string>
     <string name="cookies_export_body">Escolha as contas para exportar como arquivo de cookies Netscape. Quem tiver este arquivo pode usar esses logins.</string>
@@ -789,6 +786,9 @@
     <string name="cookies_delete_body">Escolha as contas para remover. Os cookies delas são apagados do Hazel e da página de login.</string>
     <string name="cookies_delete_button">Excluir (%1$d)</string>
     <string name="cookies_toast_deleted">Contas excluídas</string>
+    <string name="cookies_delete_one_title">Excluir %1$s?</string>
+    <string name="cookies_delete_one_confirm">Excluir</string>
+    <string name="cookies_toast_saved_downloads">Salvo em Downloads</string>
     <string name="cookies_toast_entry_copied">Copiado para a área de transferência</string>
     <string name="cookies_use_title">Usar cookies</string>
     <string name="cookies_use_description">Passar os logins salvos para o baixador</string>
@@ -967,11 +967,19 @@
     <string name="whats_new_languages_title">Novos idiomas</string>
     <string name="whats_new_languages_desc">Turco, urdu e coreano adicionados.</string>
     <string name="whats_new_tags_title">Tags e grupos</string>
-    <string name="whats_new_tags_desc">Organize downloads com suas tags ou marque os novos automaticamente.</string>
+    <string name="whats_new_tags_desc">Marque downloads com tags ou oculte os arquivos de uma tag, direto em Ajustar na folha de download ou em Todos os downloads.</string>
     <string name="whats_new_archive_title">Arquivo</string>
     <string name="whats_new_archive_desc">Organize sua lista de downloads sem apagar nada.</string>
     <string name="whats_new_hide_title">Ocultar da galeria</string>
-    <string name="whats_new_hide_desc">Mantenha a galeria limpa; os arquivos continuam no Hazel.</string>
+    <string name="whats_new_hide_desc">Mantenha a galeria limpa; os arquivos continuam no Hazel. Agora em Ajustar ao baixar e em Todos os downloads.</string>
+    <string name="whats_new_grid_title">Novo layout em grade nos downloads</string>
+    <string name="whats_new_grid_desc">Veja Todos os downloads como uma grade de fotos, organizada por mês.</string>
+    <string name="whats_new_install_title">Instale atualizações do seu jeito</string>
+    <string name="whats_new_install_desc">Atualize o Hazel em silêncio, com Shizuku ou root, ou automaticamente.</string>
+    <string name="whats_new_cut_title">Cortes mais fáceis</string>
+    <string name="whats_new_cut_desc">Digite os tempos no teclado numérico ou gire as rodas; uma só escolha de método de corte.</string>
+    <string name="whats_new_burn_title">Gravar legendas</string>
+    <string name="whats_new_burn_desc">Desenhe as legendas no vídeo, no idioma que você escolher.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>
@@ -1014,6 +1022,7 @@
     <string name="storage_locations_no_limit">Sem limite</string>
     <string name="storage_locations_gallery">Galeria</string>
     <string name="storage_hidden_section">Arquivos ocultos</string>
+    <string name="storage_hidden_read_only">Somente leitura</string>
     <string name="gallery_settings_description">Como imagens e publicações são salvas e buscadas</string>
     <string name="gallery_settings_save_folder">Pasta de salvamento</string>
     <string name="gallery_settings_image_size">Tamanho da imagem</string>
@@ -1147,7 +1156,7 @@
     <string name="options_cut_quick">Corte rápido</string>
     <string name="options_cut_quick_summary">Baixa só esta parte, mais devagar. Corta no quadro-chave mais próximo.</string>
     <string name="options_cut_local">Cortar após o download</string>
-    <string name="options_cut_local_summary">Baixa o arquivo inteiro em velocidade máxima e depois corta.</string>
+    <string name="options_cut_local_summary">Baixa o arquivo inteiro em velocidade máxima e depois corta. Precisa de espaço para o arquivo inteiro.</string>
     <string name="options_cut_local_unavailable">Desligado enquanto o SponsorBlock remove partes, capítulos são divididos ou uma live é baixada desde o início.</string>
     <string name="options_cut_preview_quality">Qualidade da prévia</string>
     <string name="options_cut_invalid">O fim deve vir depois do início, dentro da duração</string>
@@ -1383,7 +1392,6 @@
     <string name="upd_action_copy">Copiar</string>
     <string name="upd_section_components">Componentes</string>
     <string name="runtimes_title">Runtimes</string>
-    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">Arquivos</string>
     <string name="runtimes_built_in">Integrados</string>
     <string name="runtimes_check_files">Verificar integridade</string>

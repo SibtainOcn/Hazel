@@ -45,9 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Burn subtitles in Processing and the video sheet's Subtitles dialog: one track is drawn into the picture, original language first, then English, or the one picked in Burn language.
 
 ### Fixed
+- Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
+- All Downloads grid crops wide videos and images to fit three per row on phones; tall items keep their shape.
 - All Downloads item sheet and Properties open without redrawing the list or stalling on picked or SD card folders, and follow changes to the item while open; the save location screen no longer stalls as it opens.
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
@@ -68,11 +70,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads opens and shares the video itself, not a subtitle file saved beside it.
 - Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
+- Cookies: the account sheet's Export button shows a check mark when the file is saved and takes one tap per save.
+- Tag actions: Rename, Hide its downloads and Delete tag and files open their next step again instead of doing nothing; hiding or unhiding a tag says so in a toast.
+- Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- Downloads settings: Hidden folder rows carry a Read only pill.
+- Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
+- Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
+- Hiding a tag asks in plainer words, with New ones only and Hide all as pill buttons.
+- Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.
-- What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
+- What's new for 2.3.21-nightly.5 shows nine rows: Saved, new languages, tags, Archive, Hide from gallery, grid layout, install methods, easier cuts and burned subtitles.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
@@ -83,6 +93,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
 - Home and Gallery headers slide away while scrolling down and come back on any scroll up.
 - The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.
+- Download sheets: adjust chips are the same compact size in single and multi-link sheets; Subtitles, SponsorBlock and Tags show their count in an accent badge.
+- Search opens with the last search in the box, all selected, and the full search history below until it is edited; Clear results empties it.
+- Cookies: an account sheet has Export and Delete buttons for that account, with its state tag beside the name; Save as file writes the chosen accounts straight to Downloads.
+- Hazel update install methods show each installer app with its own icon, read in the background.
+- Runtimes: Deno is a read-only row like the others, with a JavaScript runtime row under it showing and switching the current choice.
+- Cookies: the account sheet's "Saved in Downloads" toast shows above the sheet.
+- Hazel update: Install method sits above the automatic update switches.
+- Settings rows use a gem shape in place of the four-leaf clover behind their icons.
+
+### Removed
+- Search the Web row and its note in the Search on sheet.
 
 ## [2.3.20] - 2026-12-03
 ### Added

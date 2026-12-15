@@ -144,12 +144,8 @@
     <string name="search_options_results">Résultats</string>
     <string name="search_options_history">Historique</string>
     <string name="search_clear_history">Effacer l\'historique de recherche</string>
-    <string name="search_under_maintenance">En maintenance</string>
     <string name="search_options_title">Options de recherche</string>
-    <string name="search_web_title">Rechercher sur le Web</string>
     <string name="label_beta">Bêta</string>
-    <string name="search_web_notice">Trouve des vidéos sur tout site que Hazel peut télécharger. La lecture et les téléchargements peuvent ne pas fonctionner sur tous les sites.</string>
-    <string name="search_web_continue">Continuer</string>
     <string name="search_empty_history">Vos recherches et liens apparaîtront ici</string>
     <string name="search_no_matches">Aucune correspondance</string>
     <string name="search_remove">Retirer</string>
@@ -543,14 +539,16 @@
     <string name="tags_hide_on">Masquer ses téléchargements</string>
     <string name="tags_hide_off">Ne plus masquer ses téléchargements</string>
     <string name="tags_row_hides">%1$s · Masque les nouveaux téléchargements</string>
-    <string name="tags_hide_dialog_title">Masquer les téléchargements avec « %1$s » ?</string>
+    <string name="tags_hide_dialog_title">Masquer « %1$s » de votre galerie ?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargement l\'a déjà.</item>
-        <item quantity="many">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
-        <item quantity="other">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
+        <item quantity="one">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargement avec cette étiquette.</item>
+        <item quantity="many">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
+        <item quantity="other">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
     </plurals>
-    <string name="tags_hide_existing">Les masquer aussi</string>
-    <string name="tags_hide_new_only">Seulement les nouveaux</string>
+    <string name="tags_hide_existing">Tout masquer</string>
+    <string name="tags_hide_new_only">Nouveaux seulement</string>
+    <string name="tags_hide_toast_on">Le tag « %1$s » est maintenant masqué</string>
+    <string name="tags_hide_toast_off">Le tag « %1$s » n’est plus masqué</string>
     <string name="sheet_picks_incognito">Indisponible en navigation privée</string>
     <string name="sheet_picks_hidden_by_tag">Masqué par étiquette</string>
     <string name="sheet_picks_hidden_by_tag_note">Masqué à cause de l\'étiquette « %1$s »</string>
@@ -778,7 +776,6 @@
     <string name="cookies_help_get_addon">Obtenir Cookie-Editor</string>
     <string name="cookies_help_no_browser">Aucun navigateur pour ouvrir le lien</string>
     <string name="cookie_webview_help">Impossible de vous connecter ici ?</string>
-    <string name="cookies_toast_saved_file">Cookies enregistrés</string>
     <string name="cookies_toast_export_failed">Impossible d\'enregistrer le fichier</string>
     <string name="cookies_export_title">Exporter les cookies</string>
     <string name="cookies_export_body">Choisissez les comptes à exporter en fichier de cookies Netscape. Toute personne ayant ce fichier peut utiliser ces connexions.</string>
@@ -789,6 +786,9 @@
     <string name="cookies_delete_body">Choisissez les comptes à retirer. Leurs cookies sont supprimés de Hazel et de la page de connexion.</string>
     <string name="cookies_delete_button">Supprimer (%1$d)</string>
     <string name="cookies_toast_deleted">Comptes supprimés</string>
+    <string name="cookies_delete_one_title">Supprimer %1$s ?</string>
+    <string name="cookies_delete_one_confirm">Supprimer</string>
+    <string name="cookies_toast_saved_downloads">Enregistré dans Téléchargements</string>
     <string name="cookies_toast_entry_copied">Copié dans le presse-papiers</string>
     <string name="cookies_use_title">Utiliser les cookies</string>
     <string name="cookies_use_description">Transmettre les connexions enregistrées au téléchargeur</string>
@@ -967,11 +967,19 @@
     <string name="whats_new_languages_title">Nouvelles langues</string>
     <string name="whats_new_languages_desc">Turc, ourdou et coréen ajoutés.</string>
     <string name="whats_new_tags_title">Étiquettes et groupes</string>
-    <string name="whats_new_tags_desc">Classez vos téléchargements avec vos étiquettes, ou étiquetez les nouveaux automatiquement.</string>
+    <string name="whats_new_tags_desc">Étiquetez des téléchargements ou masquez les fichiers d\'une étiquette, depuis Ajuster dans la fiche de téléchargement ou depuis Tous les téléchargements.</string>
     <string name="whats_new_archive_title">Archive</string>
     <string name="whats_new_archive_desc">Rangez votre liste de téléchargements sans rien supprimer.</string>
     <string name="whats_new_hide_title">Masquer de la galerie</string>
-    <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel.</string>
+    <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel. Désormais dans Ajuster au téléchargement et dans Tous les téléchargements.</string>
+    <string name="whats_new_grid_title">Nouvelle grille dans les téléchargements</string>
+    <string name="whats_new_grid_desc">Affichez Tous les téléchargements en grille de photos, triée par mois.</string>
+    <string name="whats_new_install_title">Installez les mises à jour à votre façon</string>
+    <string name="whats_new_install_desc">Mettez Hazel à jour en silence, avec Shizuku ou root, ou automatiquement.</string>
+    <string name="whats_new_cut_title">Découpes plus simples</string>
+    <string name="whats_new_cut_desc">Saisissez les temps au pavé numérique ou faites défiler les roues ; un seul choix de méthode de découpe.</string>
+    <string name="whats_new_burn_title">Incruster les sous-titres</string>
+    <string name="whats_new_burn_desc">Dessinez les sous-titres dans la vidéo, dans la langue choisie.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>
@@ -1014,6 +1022,7 @@
     <string name="storage_locations_no_limit">Aucune limite</string>
     <string name="storage_locations_gallery">Galerie</string>
     <string name="storage_hidden_section">Fichiers masqués</string>
+    <string name="storage_hidden_read_only">Lecture seule</string>
     <string name="gallery_settings_description">Comment les images et publications sont enregistrées et cherchées</string>
     <string name="gallery_settings_save_folder">Dossier d\'enregistrement</string>
     <string name="gallery_settings_image_size">Taille d\'image</string>
@@ -1147,7 +1156,7 @@
     <string name="options_cut_quick">Coupe rapide</string>
     <string name="options_cut_quick_summary">Télécharge seulement cette partie, plus lentement. Coupe à l\'image clé la plus proche.</string>
     <string name="options_cut_local">Couper après le téléchargement</string>
-    <string name="options_cut_local_summary">Télécharge le fichier entier à pleine vitesse, puis le coupe.</string>
+    <string name="options_cut_local_summary">Télécharge le fichier entier à pleine vitesse, puis le coupe. Demande la place du fichier entier.</string>
     <string name="options_cut_local_unavailable">Désactivé tant que SponsorBlock retire des parties, que les chapitres sont séparés ou qu\'un direct est pris depuis le début.</string>
     <string name="options_cut_preview_quality">Qualité de l\'aperçu</string>
     <string name="options_cut_invalid">La fin doit venir après le début, dans la durée</string>
@@ -1383,7 +1392,6 @@
     <string name="upd_action_copy">Copier</string>
     <string name="upd_section_components">Composants</string>
     <string name="runtimes_title">Environnements</string>
-    <string name="runtimes_deno_row">Moteur · Deno</string>
     <string name="runtimes_files">Fichiers</string>
     <string name="runtimes_built_in">Intégrés</string>
     <string name="runtimes_check_files">Vérifier l’intégrité</string>

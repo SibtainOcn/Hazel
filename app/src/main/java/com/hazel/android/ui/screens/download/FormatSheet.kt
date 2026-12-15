@@ -686,8 +686,8 @@ fun FormatSheet(
                 // Wraps rather than sitting in fixed rows, so a long label or a larger font
                 // moves a chip to the next line instead of pushing it off the edge.
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OptionChip(
                         label = thumbnailLabel,
@@ -730,6 +730,7 @@ fun FormatSheet(
                             icon = Icons.Filled.ClosedCaption,
                             active = subtitlesOn,
                             quiet = fileOnly,
+                            count = options.subtitleBadge,
                             onClick = forPage(SheetDialog.SUBTITLES)
                         )
                     }
@@ -738,6 +739,7 @@ fun FormatSheet(
                         icon = Icons.Filled.Paid,
                         active = sponsorBlockOn,
                         quiet = fileOnly,
+                        count = options.sponsorBlockBadge,
                         onClick = forPage(SheetDialog.SPONSORBLOCK)
                     )
                     if (!confirmAsApply) {
@@ -761,6 +763,12 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.COOKIES)
                     )
+                    val picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery)
+                    val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
+                        { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
+                    if (!confirmAsApply) {
+                        SheetTagsChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
+                    }
                     OptionChip(
                         label = extraArgsLabel,
                         icon = Icons.Filled.Code,
@@ -768,11 +776,7 @@ fun FormatSheet(
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
                     if (!confirmAsApply) {
-                        SheetPickChips(
-                            picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery),
-                            onChange = { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) },
-                            onNote = { feedback = Feedback(it) }
-                        )
+                        SheetHideChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
                     }
                 }
             }
@@ -1483,9 +1487,10 @@ internal fun SheetDownloadPill(
 }
 
 /**
- * One of the adjust options. While it is set it takes the accent, icon and all, so which
- * options are on reads at a glance without a count beside each. [quiet] dims a chip whose
- * option would have no effect on this link, while still letting it be opened.
+ * One of the adjust options. While it is set it takes the accent, icon and all, and an option
+ * that counts something (subtitles, SponsorBlock categories, tags) shows that [count] in an
+ * accent badge. [quiet] dims a chip whose option would have no effect on this link, while
+ * still letting it be opened.
  */
 @Composable
 internal fun OptionChip(
@@ -1493,7 +1498,8 @@ internal fun OptionChip(
     icon: ImageVector,
     active: Boolean = false,
     quiet: Boolean = false,
-    compact: Boolean = false,
+    compact: Boolean = true,
+    count: Int = 0,
     onClick: () -> Unit
 ) {
     val tint = when {
@@ -1505,6 +1511,7 @@ internal fun OptionChip(
         label = label,
         onClick = onClick,
         selected = active,
+        badge = if (active) count else 0,
         leading = { Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 15.dp else 16.dp), tint = tint) },
         compact = compact,
         modifier = Modifier.graphicsLayer { alpha = if (quiet && !active) 0.6f else 1f }

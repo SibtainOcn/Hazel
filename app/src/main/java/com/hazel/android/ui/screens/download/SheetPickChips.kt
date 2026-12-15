@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.download
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.Text
@@ -32,20 +33,25 @@ import kotlinx.coroutines.launch
 internal fun SheetPickChips(
     picks: SheetPicks,
     onChange: (SheetPicks) -> Unit,
-    compact: Boolean = false,
+    compact: Boolean = true,
+    onNote: ((String) -> Unit)? = null
+) {
+    SheetTagsChip(picks, onChange, compact, onNote)
+    SheetHideChip(picks, onChange, compact, onNote)
+}
+
+@Composable
+internal fun SheetTagsChip(
+    picks: SheetPicks,
+    onChange: (SheetPicks) -> Unit,
+    compact: Boolean = true,
     onNote: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
-    val hintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = true)
     var pickingTags by remember { mutableStateOf(false) }
-    var explainHide by remember { mutableStateOf(false) }
     val incognitoNote = stringResource(R.string.sheet_picks_incognito)
     val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
-    val hidingTag = rememberHidingTag(picks.tags)
-    val byTag = hidingTag != null && !picks.hide
-    val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
 
     OptionChip(
         label = stringResource(R.string.history_tags_title),
@@ -53,12 +59,41 @@ internal fun SheetPickChips(
         active = picks.tags.isNotEmpty() && !incognito,
         quiet = incognito,
         compact = compact,
+        count = picks.tags.size,
         onClick = { if (incognito) note(incognitoNote) else pickingTags = true }
     )
+    if (pickingTags) {
+        DownloadTagsSheet(
+            picked = picks.tags,
+            onDismiss = { pickingTags = false },
+            onPick = { onChange(picks.copy(tags = it)) }
+        )
+    }
+}
+
+@Composable
+internal fun SheetHideChip(
+    picks: SheetPicks,
+    onChange: (SheetPicks) -> Unit,
+    compact: Boolean = true,
+    onNote: ((String) -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
+    val hintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = true)
+    var explainHide by remember { mutableStateOf(false) }
+    val incognitoNote = stringResource(R.string.sheet_picks_incognito)
+    val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
+    val hidingTag = rememberHidingTag(picks.tags)
+    val byTag = hidingTag != null && !picks.hide
+    val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
+    val hiding = (picks.hide || byTag) && !incognito
+
     OptionChip(
         label = stringResource(if (byTag && !incognito) R.string.sheet_picks_hidden_by_tag else R.string.history_card_hide),
-        icon = Icons.Filled.HideImage,
-        active = (picks.hide || byTag) && !incognito,
+        icon = if (hiding) Icons.Filled.Check else Icons.Filled.HideImage,
+        active = hiding,
         quiet = incognito,
         compact = compact,
         onClick = {
@@ -71,14 +106,6 @@ internal fun SheetPickChips(
             }
         }
     )
-
-    if (pickingTags) {
-        DownloadTagsSheet(
-            picked = picks.tags,
-            onDismiss = { pickingTags = false },
-            onPick = { onChange(picks.copy(tags = it)) }
-        )
-    }
     if (explainHide) {
         AlertDialog(
             onDismissRequest = { explainHide = false },

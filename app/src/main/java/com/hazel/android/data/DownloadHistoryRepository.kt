@@ -405,16 +405,15 @@ object DownloadHistoryRepository {
         }
 
     /** Renames a tag on every download; false when the new name is empty. */
-    suspend fun renameTag(context: Context, from: String, to: String): Boolean = withContext(Dispatchers.IO) {
-        val name = cleanTag(to) ?: return@withContext false
-        ready(context).renameTag(from, name)
+    suspend fun renameTag(context: Context, from: String, to: String): String? = withContext(Dispatchers.IO) {
+        val name = ready(context).renameTag(from, cleanTag(to) ?: return@withContext null)
         changed()
         context.dataStore.edit { prefs ->
             val now = prefs[HIDING_TAGS_KEY].orEmpty()
             if (from.lowercase() in now) prefs[HIDING_TAGS_KEY] = now - from.lowercase() + name.lowercase()
         }
         editOrder(context) { order -> order.replaceAll { if (it == from.lowercase()) name.lowercase() else it } }
-        true
+        name
     }
 
     /** Every tag in use, most used first, for a download sheet's tag picker. */
@@ -455,7 +454,9 @@ object DownloadHistoryRepository {
 
     /** A tag as stored: trimmed, single spaces, at most [TAG_MAX] characters; null when nothing is left. */
     fun cleanTag(name: String): String? =
-        name.trim().replace(Regex("\\s+"), " ").take(TAG_MAX).trim().takeIf { it.isNotEmpty() }
+        name.trim().replace(Regex("\\s+"), " ").take(TAG_MAX)
+            .let { if (it.lastOrNull()?.isHighSurrogate() == true) it.dropLast(1) else it }
+            .trim().takeIf { it.isNotEmpty() }
 
     /** Every tag in [entries] with how many carry it: the ones in [order] first, then most used first. */
     fun tagCounts(entries: List<HistoryEntry>, order: List<String> = emptyList()): List<Pair<String, Int>> {

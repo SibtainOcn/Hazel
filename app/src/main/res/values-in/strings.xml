@@ -142,12 +142,8 @@
     <string name="search_options_results">Hasil</string>
     <string name="search_options_history">Riwayat</string>
     <string name="search_clear_history">Hapus riwayat pencarian</string>
-    <string name="search_under_maintenance">Sedang dalam pemeliharaan</string>
     <string name="search_options_title">Opsi pencarian</string>
-    <string name="search_web_title">Cari di web</string>
     <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Menemukan video di situs mana pun yang bisa diunduh Hazel. Pemutaran dan unduhan mungkin tidak berfungsi di semua situs.</string>
-    <string name="search_web_continue">Lanjutkan</string>
     <string name="search_empty_history">Pencarian dan tautan Anda akan muncul di sini</string>
     <string name="search_no_matches">Tidak ada yang cocok</string>
     <string name="search_remove">Hapus</string>
@@ -529,12 +525,14 @@
     <string name="tags_hide_on">Sembunyikan unduhannya</string>
     <string name="tags_hide_off">Berhenti menyembunyikan unduhannya</string>
     <string name="tags_row_hides">%1$s · Menyembunyikan unduhan baru</string>
-    <string name="tags_hide_dialog_title">Sembunyikan unduhan bertag “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Sembunyikan “%1$s” dari galeri?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="other">Unduhan baru dengan tag ini pindah ke folder Hidden, di luar aplikasi galeri. %1$d unduhan sudah memilikinya.</item>
+        <item quantity="other">Unduhan baru bertag “%2$s” akan disembunyikan dari aplikasi galeri. Anda sudah punya %1$d unduhan dengan tag ini.</item>
     </plurals>
-    <string name="tags_hide_existing">Sembunyikan juga</string>
+    <string name="tags_hide_existing">Sembunyikan semua</string>
     <string name="tags_hide_new_only">Hanya yang baru</string>
+    <string name="tags_hide_toast_on">Tag “%1$s” sekarang disembunyikan</string>
+    <string name="tags_hide_toast_off">Tag “%1$s” tidak lagi disembunyikan</string>
     <string name="sheet_picks_incognito">Tidak tersedia saat penyamaran</string>
     <string name="sheet_picks_hidden_by_tag">Disembunyikan oleh tag</string>
     <string name="sheet_picks_hidden_by_tag_note">Disembunyikan karena tag “%1$s”</string>
@@ -732,7 +730,6 @@
     <string name="cookies_help_get_addon">Dapatkan Cookie-Editor</string>
     <string name="cookies_help_no_browser">Tidak ada browser untuk membuka tautan</string>
     <string name="cookie_webview_help">Tidak bisa masuk di sini?</string>
-    <string name="cookies_toast_saved_file">Cookie disimpan</string>
     <string name="cookies_toast_export_failed">Tidak dapat menyimpan file</string>
     <string name="cookies_export_title">Ekspor cookie</string>
     <string name="cookies_export_body">Pilih akun yang akan diekspor sebagai file cookie Netscape. Siapa pun yang memiliki file ini dapat memakai login tersebut.</string>
@@ -743,6 +740,9 @@
     <string name="cookies_delete_body">Pilih akun yang akan dihapus. Cookie-nya dihapus dari Hazel dan halaman masuk.</string>
     <string name="cookies_delete_button">Hapus (%1$d)</string>
     <string name="cookies_toast_deleted">Akun dihapus</string>
+    <string name="cookies_delete_one_title">Hapus %1$s?</string>
+    <string name="cookies_delete_one_confirm">Hapus</string>
+    <string name="cookies_toast_saved_downloads">Disimpan di Download</string>
     <string name="cookies_toast_entry_copied">Disalin ke papan klip</string>
     <string name="cookies_use_title">Gunakan cookie</string>
     <string name="cookies_use_description">Teruskan sesi masuk yang tersimpan ke pengunduh</string>
@@ -917,11 +917,19 @@
     <string name="whats_new_languages_title">Bahasa baru</string>
     <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
     <string name="whats_new_tags_title">Tag dan grup</string>
-    <string name="whats_new_tags_desc">Atur unduhan dengan tag sendiri, atau beri tag otomatis pada unduhan baru.</string>
+    <string name="whats_new_tags_desc">Beri tag pada unduhan atau sembunyikan file sebuah tag, langsung dari Sesuaikan di lembar unduhan atau dari Semua Unduhan.</string>
     <string name="whats_new_archive_title">Arsip</string>
     <string name="whats_new_archive_desc">Rapikan daftar unduhan tanpa menghapus apa pun.</string>
     <string name="whats_new_hide_title">Sembunyikan dari galeri</string>
-    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel.</string>
+    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel. Kini di Sesuaikan saat mengunduh, dan di Semua Unduhan.</string>
+    <string name="whats_new_grid_title">Tata letak kisi baru di unduhan</string>
+    <string name="whats_new_grid_desc">Lihat Semua Unduhan sebagai kisi foto, diurutkan per bulan.</string>
+    <string name="whats_new_install_title">Pasang pembaruan sesuai cara Anda</string>
+    <string name="whats_new_install_desc">Perbarui Hazel diam-diam, dengan Shizuku atau root, atau otomatis.</string>
+    <string name="whats_new_cut_title">Potong lebih mudah</string>
+    <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
+    <string name="whats_new_burn_title">Tanam subtitel</string>
+    <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -962,6 +970,7 @@
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>
     <string name="storage_hidden_section">File tersembunyi</string>
+    <string name="storage_hidden_read_only">Hanya baca</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
     <string name="gallery_settings_image_size">Ukuran gambar</string>
@@ -1095,7 +1104,7 @@
     <string name="options_cut_quick">Potong cepat</string>
     <string name="options_cut_quick_summary">Hanya mengunduh bagian ini, lebih lambat. Memotong di keyframe terdekat.</string>
     <string name="options_cut_local">Potong setelah unduh</string>
-    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya.</string>
+    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya. Butuh ruang untuk seluruh file.</string>
     <string name="options_cut_local_unavailable">Nonaktif saat SponsorBlock menghapus bagian, bab dipisah, atau siaran langsung diambil dari awal.</string>
     <string name="options_cut_preview_quality">Kualitas pratinjau</string>
     <string name="options_cut_invalid">Akhir harus setelah awal, dalam durasi</string>
@@ -1327,7 +1336,6 @@
     <string name="upd_action_copy">Salin</string>
     <string name="upd_section_components">Komponen</string>
     <string name="runtimes_title">Runtime</string>
-    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">File</string>
     <string name="runtimes_built_in">Bawaan</string>
     <string name="runtimes_check_files">Periksa integritas</string>

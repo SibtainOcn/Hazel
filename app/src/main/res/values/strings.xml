@@ -155,12 +155,8 @@
     <string name="search_options_results">Results</string>
     <string name="search_options_history">History</string>
     <string name="search_clear_history">Clear search history</string>
-    <string name="search_under_maintenance">Under maintenance</string>
     <string name="search_options_title">Search options</string>
-    <string name="search_web_title">Search the Web</string>
     <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Finds videos on any site Hazel can download. Playback and downloads may not work on every site.</string>
-    <string name="search_web_continue">Continue</string>
     <string name="search_empty_history">Your searches and links will appear here</string>
     <string name="search_no_matches">No matches</string>
     <string name="search_remove">Remove</string>
@@ -554,13 +550,15 @@
     <string name="tags_hide_on">Hide its downloads</string>
     <string name="tags_hide_off">Stop hiding its downloads</string>
     <string name="tags_row_hides">%1$s · Hides new downloads</string>
-    <string name="tags_hide_dialog_title">Hide downloads tagged “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Hide “%1$s” from your gallery?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d download already has it.</item>
-        <item quantity="other">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d downloads already have it.</item>
+        <item quantity="one">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d download with this tag.</item>
+        <item quantity="other">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d downloads with this tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Hide them too</string>
-    <string name="tags_hide_new_only">Only new ones</string>
+    <string name="tags_hide_existing">Hide all</string>
+    <string name="tags_hide_new_only">New ones only</string>
+    <string name="tags_hide_toast_on">Tag “%1$s” is now hidden</string>
+    <string name="tags_hide_toast_off">Tag “%1$s” is no longer hidden</string>
     <string name="sheet_picks_incognito">Not available while incognito</string>
     <string name="sheet_picks_hidden_by_tag">Hidden by tag</string>
     <string name="sheet_picks_hidden_by_tag_note">Hidden because of the tag “%1$s”</string>
@@ -767,7 +765,6 @@
     <string name="cookies_toast_file_no_data">File contains no valid cookie data</string>
     <string name="cookies_toast_import_failed">Failed to import cookie file</string>
     <string name="cookies_toast_exported">Copied to clipboard</string>
-    <string name="cookies_toast_saved_file">Cookies saved</string>
     <string name="cookies_toast_export_failed">Could not save the file</string>
     <string name="cookies_export_title">Export cookies</string>
     <string name="cookies_export_body">Choose the accounts to export as a Netscape cookie file. Anyone with this file can use these sign-ins.</string>
@@ -778,6 +775,9 @@
     <string name="cookies_delete_body">Choose the accounts to remove. Their cookies are deleted from Hazel and the sign-in page.</string>
     <string name="cookies_delete_button">Delete (%1$d)</string>
     <string name="cookies_toast_deleted">Accounts deleted</string>
+    <string name="cookies_delete_one_title">Delete %1$s?</string>
+    <string name="cookies_delete_one_confirm">Delete</string>
+    <string name="cookies_toast_saved_downloads">Saved in Downloads</string>
     <string name="cookies_toast_entry_copied">Copied to clipboard</string>
     <string name="cookies_use_title">Use cookies</string>
     <string name="cookies_use_description">Pass saved sign-ins to the downloader</string>
@@ -1013,11 +1013,19 @@
     <string name="whats_new_languages_title">New languages</string>
     <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
     <string name="whats_new_tags_title">Tags and groups</string>
-    <string name="whats_new_tags_desc">Organize downloads with your own tags, or tag new ones automatically.</string>
+    <string name="whats_new_tags_desc">Tag downloads or hide a tag\'s files, right from Adjust in the download sheet or from All Downloads.</string>
     <string name="whats_new_archive_title">Archive</string>
     <string name="whats_new_archive_desc">Tidy up your downloads list without deleting anything.</string>
     <string name="whats_new_hide_title">Hide from gallery</string>
-    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel.</string>
+    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel. Now in Adjust when downloading, and in All Downloads.</string>
+    <string name="whats_new_grid_title">New grid layout in downloads</string>
+    <string name="whats_new_grid_desc">See All Downloads as a photo grid, sorted by month.</string>
+    <string name="whats_new_install_title">Install updates your way</string>
+    <string name="whats_new_install_desc">Update Hazel silently, with Shizuku or root, or automatically.</string>
+    <string name="whats_new_cut_title">Easier cuts</string>
+    <string name="whats_new_cut_desc">Type times on the number pad or scroll the wheels; one simple cut method choice.</string>
+    <string name="whats_new_burn_title">Burn subtitles</string>
+    <string name="whats_new_burn_desc">Draw subtitles into the video, in the language you pick.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>
@@ -1065,6 +1073,7 @@
     <string name="storage_locations_no_limit">No limit</string>
     <string name="storage_locations_gallery">Gallery</string>
     <string name="storage_hidden_section">Hidden files</string>
+    <string name="storage_hidden_read_only">Read only</string>
     <string name="gallery_settings_description">How images and posts are saved and searched</string>
     <string name="gallery_settings_save_folder">Save folder</string>
     <string name="gallery_settings_image_size">Image size</string>
@@ -1199,7 +1208,7 @@
     <string name="options_cut_quick">Quick cut</string>
     <string name="options_cut_quick_summary">Downloads only this part, more slowly. Cuts at the nearest keyframe.</string>
     <string name="options_cut_local">Trim after download</string>
-    <string name="options_cut_local_summary">Downloads the whole file at full speed, then cuts it.</string>
+    <string name="options_cut_local_summary">Downloads the whole file at full speed, then cuts it. Needs room for the whole file.</string>
     <string name="options_cut_local_unavailable">Off while SponsorBlock removes parts, chapters are split or a live stream is taken from the start.</string>
     <string name="options_cut_preview_quality">Preview quality</string>
     <string name="options_cut_invalid">The end must come after the start, within the length</string>
@@ -1413,7 +1422,6 @@
     <string name="upd_action_copy">Copy</string>
     <string name="upd_section_components">Components</string>
     <string name="runtimes_title">Runtimes</string>
-    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">Files</string>
     <string name="runtimes_built_in">Built in</string>
     <string name="runtimes_check_files">Check integrity</string>

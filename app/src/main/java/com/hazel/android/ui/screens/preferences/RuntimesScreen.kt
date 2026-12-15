@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Scaffold
@@ -82,19 +83,16 @@ fun RuntimesScreen(onBack: () -> Unit) {
             Column {
                 SettingsSection(
                     title = stringResource(R.string.runtimes_built_in),
-                    rows = list.map { runtime ->
-                        @Composable {
-                            if (runtime.kind == RuntimeInfo.Kind.DENO) {
-                                DenoRuntimeRow(runtime)
-                            } else {
-                                ValueSettingRow(
-                                    icon = runtime.kind.icon(),
-                                    title = runtime.kind.title,
-                                    value = runtime.details(context),
-                                    onClick = null
-                                )
-                            }
+                    rows = list.flatMap { runtime ->
+                        val row: @Composable () -> Unit = {
+                            ValueSettingRow(
+                                icon = runtime.kind.icon(),
+                                title = runtime.kind.title,
+                                value = runtime.details(context),
+                                onClick = null
+                            )
                         }
+                        if (runtime.kind == RuntimeInfo.Kind.DENO) listOf(row, @Composable { JsRuntimeChoiceRow() }) else listOf(row)
                     }
                 )
                 SettingsSection(
@@ -126,19 +124,19 @@ fun RuntimesScreen(onBack: () -> Unit) {
 }
 
 /**
- * Deno's row, which opens the JavaScript runtime choice. Shown only in builds that carry Deno;
+ * The JavaScript runtime choice, under Deno's row. Shown only in builds that carry Deno;
  * every other build has QuickJS alone.
  */
 @Composable
-internal fun DenoRuntimeRow(deno: RuntimeInfo.Runtime) {
+private fun JsRuntimeChoiceRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val quickJsOnly = rememberQuickJsOnly()
     var open by remember { mutableStateOf(false) }
     ValueSettingRow(
-        icon = RuntimeInfo.Kind.DENO.icon(),
-        title = stringResource(R.string.runtimes_deno_row),
-        value = deno.details(context),
+        icon = Icons.Filled.SwapHoriz,
+        title = stringResource(R.string.js_runtime_title),
+        value = stringResource(if (quickJsOnly) R.string.js_runtime_quickjs else R.string.js_runtime_auto),
         onClick = { open = true },
         trailing = {
             Icon(

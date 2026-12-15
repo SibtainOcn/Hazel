@@ -143,12 +143,8 @@
     <string name="search_options_results">نتائج</string>
     <string name="search_options_history">سرگزشت</string>
     <string name="search_clear_history">تلاش کی سرگزشت صاف کریں</string>
-    <string name="search_under_maintenance">زیرِ مرمت</string>
     <string name="search_options_title">تلاش کے اختیارات</string>
-    <string name="search_web_title">ویب پر تلاش کریں</string>
     <string name="label_beta">بیٹا</string>
-    <string name="search_web_notice">کسی بھی ایسی سائٹ پر ویڈیوز تلاش کرتا ہے جہاں سے Hazel ڈاؤن لوڈ کر سکتا ہے۔ ممکن ہے ہر سائٹ پر پلے بیک اور ڈاؤن لوڈ کام نہ کریں۔</string>
-    <string name="search_web_continue">جاری رکھیں</string>
     <string name="search_empty_history">آپ کی تلاشیں اور لنکس یہاں دکھائی دیں گے</string>
     <string name="search_no_matches">کوئی مماثلت نہیں ملی</string>
     <string name="search_remove">ہٹائیں</string>
@@ -535,13 +531,15 @@
     <string name="tags_hide_on">اس کے ڈاؤن لوڈز چھپائیں</string>
     <string name="tags_hide_off">اس کے ڈاؤن لوڈز چھپانا بند کریں</string>
     <string name="tags_row_hides">%1$s · نئے ڈاؤن لوڈز چھپاتا ہے</string>
-    <string name="tags_hide_dialog_title">“%1$s” ٹیگ والے ڈاؤن لوڈز چھپائیں؟</string>
+    <string name="tags_hide_dialog_title">“%1$s” کو گیلری سے چھپائیں؟</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">اس ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس سے دور Hidden فولڈر میں جائیں گے۔ %1$d ڈاؤن لوڈ پر یہ پہلے سے ہے۔</item>
-        <item quantity="other">اس ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس سے دور Hidden فولڈر میں جائیں گے۔ %1$d ڈاؤن لوڈز پر یہ پہلے سے ہے۔</item>
+        <item quantity="one">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والا %1$d ڈاؤن لوڈ پہلے سے موجود ہے۔</item>
+        <item quantity="other">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والے %1$d ڈاؤن لوڈز پہلے سے موجود ہیں۔</item>
     </plurals>
-    <string name="tags_hide_existing">انہیں بھی چھپائیں</string>
+    <string name="tags_hide_existing">سب چھپائیں</string>
     <string name="tags_hide_new_only">صرف نئے</string>
+    <string name="tags_hide_toast_on">ٹیگ “%1$s” اب چھپا ہوا ہے</string>
+    <string name="tags_hide_toast_off">ٹیگ “%1$s” اب چھپا ہوا نہیں ہے</string>
     <string name="sheet_picks_incognito">پوشیدہ موڈ میں دستیاب نہیں</string>
     <string name="sheet_picks_hidden_by_tag">ٹیگ سے چھپا</string>
     <string name="sheet_picks_hidden_by_tag_note">ٹیگ “%1$s” کی وجہ سے چھپا</string>
@@ -746,7 +744,6 @@
     <string name="cookies_toast_file_no_data">فائل میں کوئی درست کوکی ڈیٹا نہیں ہے</string>
     <string name="cookies_toast_import_failed">کوکی فائل امپورٹ کرنے میں ناکامی</string>
     <string name="cookies_toast_exported">کلپ بورڈ پر کاپی ہو گیا</string>
-    <string name="cookies_toast_saved_file">کوکیز محفوظ ہو گئیں</string>
     <string name="cookies_toast_export_failed">فائل محفوظ نہیں کی جا سکی</string>
     <string name="cookies_export_title">کوکیز ایکسپورٹ کریں</string>
     <string name="cookies_export_body">Netscape کوکی فائل کے طور پر ایکسپورٹ کرنے کے لیے اکاؤنٹس منتخب کریں۔ جس کے پاس یہ فائل ہوگی وہ یہ سائن ان استعمال کر سکے گا۔</string>
@@ -757,6 +754,9 @@
     <string name="cookies_delete_body">ہٹانے کے لیے اکاؤنٹس منتخب کریں۔ ان کی کوکیز Hazel اور سائن ان صفحے سے حذف ہو جائیں گی۔</string>
     <string name="cookies_delete_button">حذف کریں (%1$d)</string>
     <string name="cookies_toast_deleted">اکاؤنٹس حذف ہو گئے</string>
+    <string name="cookies_delete_one_title">%1$s حذف کریں؟</string>
+    <string name="cookies_delete_one_confirm">حذف کریں</string>
+    <string name="cookies_toast_saved_downloads">Downloads میں محفوظ ہو گیا</string>
     <string name="cookies_toast_entry_copied">کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="cookies_use_title">کوکیز استعمال کریں</string>
     <string name="cookies_use_description">محفوظ کردہ سائن ان ڈاؤن لوڈر کو بھیجیں</string>
@@ -966,11 +966,19 @@
     <string name="whats_new_languages_title">نئی زبانیں</string>
     <string name="whats_new_languages_desc">ترکی، اردو اور کوریائی شامل کی گئیں۔</string>
     <string name="whats_new_tags_title">ٹیگز اور گروپس</string>
-    <string name="whats_new_tags_desc">اپنے ٹیگز سے ڈاؤن لوڈز ترتیب دیں، یا نئے ڈاؤن لوڈز پر خودکار ٹیگ لگائیں۔</string>
+    <string name="whats_new_tags_desc">ڈاؤن لوڈز پر ٹیگ لگائیں یا کسی ٹیگ کی فائلیں چھپائیں، سیدھے ڈاؤن لوڈ شیٹ کے Adjust سے یا All Downloads سے۔</string>
     <string name="whats_new_archive_title">آرکائیو</string>
     <string name="whats_new_archive_desc">کچھ بھی حذف کیے بغیر اپنی ڈاؤن لوڈ فہرست صاف کریں۔</string>
     <string name="whats_new_hide_title">گیلری سے چھپائیں</string>
-    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔</string>
+    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔ اب ڈاؤن لوڈ کرتے وقت Adjust میں اور All Downloads میں بھی۔</string>
+    <string name="whats_new_grid_title">ڈاؤن لوڈز میں نیا گرڈ لے آؤٹ</string>
+    <string name="whats_new_grid_desc">All Downloads کو مہینے کے حساب سے فوٹو گرڈ میں دیکھیں۔</string>
+    <string name="whats_new_install_title">اپنے طریقے سے اپڈیٹس انسٹال کریں</string>
+    <string name="whats_new_install_desc">Hazel کو خاموشی سے، Shizuku یا روٹ سے، یا خودکار اپڈیٹ کریں۔</string>
+    <string name="whats_new_cut_title">آسان کٹ</string>
+    <string name="whats_new_cut_desc">نمبر پیڈ پر وقت لکھیں یا وہیل گھمائیں؛ کٹ کا طریقہ ایک ہی جگہ چنیں۔</string>
+    <string name="whats_new_burn_title">سب ٹائٹلز برن کریں</string>
+    <string name="whats_new_burn_desc">سب ٹائٹلز کو اپنی چنی زبان میں ویڈیو میں ہی شامل کریں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>
@@ -1011,6 +1019,7 @@
     <string name="storage_locations_no_limit">کوئی حد نہیں</string>
     <string name="storage_locations_gallery">گیلری</string>
     <string name="storage_hidden_section">چھپی ہوئی فائلیں</string>
+    <string name="storage_hidden_read_only">صرف پڑھنے کے لیے</string>
     <string name="gallery_settings_description">تصاویر اور پوسٹس کیسے محفوظ اور تلاش کی جاتی ہیں</string>
     <string name="gallery_settings_save_folder">محفوظ کرنے کا فولڈر</string>
     <string name="gallery_settings_image_size">تصویر کا سائز</string>
@@ -1143,7 +1152,7 @@
     <string name="options_cut_quick">فوری کٹ</string>
     <string name="options_cut_quick_summary">صرف یہ حصہ آہستہ ڈاؤن لوڈ کرتا ہے۔ قریبی کی فریم پر کاٹتا ہے۔</string>
     <string name="options_cut_local">ڈاؤن لوڈ کے بعد ٹرم کریں</string>
-    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔</string>
+    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔ پوری فائل کے لیے جگہ درکار ہے۔</string>
     <string name="options_cut_local_unavailable">جب SponsorBlock حصے ہٹا رہا ہو، ابواب تقسیم ہو رہے ہوں یا لائیو اسٹریم شروع سے لی جا رہی ہو تو یہ آف رہتا ہے۔</string>
     <string name="options_cut_preview_quality">پری ویو کوالٹی</string>
     <string name="options_cut_invalid">اختتام دورانیے کے اندر اور آغاز کے بعد ہونا چاہیے</string>
@@ -1352,7 +1361,6 @@
     <string name="upd_action_copy">کاپی کریں</string>
     <string name="upd_section_components">اجزاء</string>
     <string name="runtimes_title">رن ٹائمز</string>
-    <string name="runtimes_deno_row">رن ٹائم · Deno</string>
     <string name="runtimes_files">فائلیں</string>
     <string name="runtimes_built_in">بلٹ ان</string>
     <string name="runtimes_check_files">سالمیت چیک کریں</string>

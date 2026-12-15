@@ -1094,8 +1094,8 @@ internal fun HistoryActionDialog(
                             shape = groupShape(index, options.size),
                             leading = { ToneBadge(option.icon, option.tone) },
                             onClick = {
-                                onDismiss()
                                 option.action()
+                                onDismiss()
                             }
                         )
                     }

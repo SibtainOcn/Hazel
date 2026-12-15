@@ -123,7 +123,7 @@ fun FlatChip(
     }
 
     if (badge > 0) {
-        BadgedBox(badge = { Badge { Text(badge.toString()) } }) { chip() }
+        BadgedBox(badge = { Badge(containerColor = scheme.primary, contentColor = scheme.onPrimary) { Text(badge.toString()) } }) { chip() }
     } else {
         chip()
     }

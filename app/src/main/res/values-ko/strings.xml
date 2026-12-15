@@ -142,12 +142,8 @@
     <string name="search_options_results">결과</string>
     <string name="search_options_history">기록</string>
     <string name="search_clear_history">검색 기록 지우기</string>
-    <string name="search_under_maintenance">점검 중</string>
     <string name="search_options_title">검색 옵션</string>
-    <string name="search_web_title">웹에서 검색</string>
     <string name="label_beta">베타</string>
-    <string name="search_web_notice">Hazel이 다운로드할 수 있는 모든 사이트에서 동영상을 찾아요. 일부 사이트에서는 재생이나 다운로드가 작동하지 않을 수 있어요.</string>
-    <string name="search_web_continue">계속</string>
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>
@@ -528,12 +524,14 @@
     <string name="tags_hide_on">이 태그의 다운로드 숨기기</string>
     <string name="tags_hide_off">이 태그의 다운로드 숨기지 않기</string>
     <string name="tags_row_hides">%1$s · 새 다운로드 숨김</string>
-    <string name="tags_hide_dialog_title">“%1$s” 태그 다운로드를 숨길까요?</string>
+    <string name="tags_hide_dialog_title">“%1$s”을(를) 갤러리에서 숨길까요?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="other">이 태그가 붙은 새 다운로드는 갤러리 앱에서 보이지 않는 Hidden 폴더로 이동합니다. 이미 %1$d개 다운로드에 있습니다.</item>
+        <item quantity="other">“%2$s” 태그가 붙은 새 다운로드는 갤러리 앱에서 숨겨집니다. 이 태그가 붙은 다운로드가 이미 %1$d개 있어요.</item>
     </plurals>
-    <string name="tags_hide_existing">이것도 숨기기</string>
+    <string name="tags_hide_existing">모두 숨기기</string>
     <string name="tags_hide_new_only">새 다운로드만</string>
+    <string name="tags_hide_toast_on">“%1$s” 태그를 숨겼습니다</string>
+    <string name="tags_hide_toast_off">“%1$s” 태그 숨기기를 해제했습니다</string>
     <string name="sheet_picks_incognito">시크릿 모드에서는 사용할 수 없음</string>
     <string name="sheet_picks_hidden_by_tag">태그로 숨김</string>
     <string name="sheet_picks_hidden_by_tag_note">“%1$s” 태그 때문에 숨김</string>
@@ -723,7 +721,6 @@
     <string name="cookies_toast_file_no_data">파일에 유효한 쿠키 데이터가 없어요</string>
     <string name="cookies_toast_import_failed">쿠키 파일을 가져오지 못했어요</string>
     <string name="cookies_toast_exported">클립보드에 복사됨</string>
-    <string name="cookies_toast_saved_file">쿠키가 저장되었어요</string>
     <string name="cookies_toast_export_failed">파일을 저장할 수 없어요</string>
     <string name="cookies_export_title">쿠키 내보내기</string>
     <string name="cookies_export_body">Netscape 쿠키 파일로 내보낼 계정을 선택하세요. 이 파일이 있는 사람은 누구나 이 로그인 정보를 사용할 수 있어요.</string>
@@ -734,6 +731,9 @@
     <string name="cookies_delete_body">제거할 계정을 선택하세요. 해당 쿠키는 Hazel과 로그인 페이지에서 삭제돼요.</string>
     <string name="cookies_delete_button">삭제 (%1$d)</string>
     <string name="cookies_toast_deleted">계정이 삭제되었어요</string>
+    <string name="cookies_delete_one_title">%1$s 삭제할까요?</string>
+    <string name="cookies_delete_one_confirm">삭제</string>
+    <string name="cookies_toast_saved_downloads">다운로드에 저장됨</string>
     <string name="cookies_toast_entry_copied">클립보드에 복사됨</string>
     <string name="cookies_use_title">쿠키 사용</string>
     <string name="cookies_use_description">저장된 로그인 정보를 다운로더에 전달해요</string>
@@ -940,11 +940,19 @@
     <string name="whats_new_languages_title">새 언어</string>
     <string name="whats_new_languages_desc">터키어, 우르두어, 한국어가 추가되었어요.</string>
     <string name="whats_new_tags_title">태그와 그룹</string>
-    <string name="whats_new_tags_desc">나만의 태그로 다운로드를 정리하거나, 새 항목에 자동으로 태그를 붙이세요.</string>
+    <string name="whats_new_tags_desc">다운로드 시트의 조정이나 모든 다운로드에서 바로 태그를 붙이거나 태그의 파일을 숨기세요.</string>
     <string name="whats_new_archive_title">보관</string>
     <string name="whats_new_archive_desc">아무것도 삭제하지 않고 다운로드 목록을 정리하세요.</string>
     <string name="whats_new_hide_title">갤러리에서 숨기기</string>
-    <string name="whats_new_hide_desc">파일은 Hazel에 두고 갤러리는 깔끔하게 유지하세요.</string>
+    <string name="whats_new_hide_desc">파일은 Hazel에 두고 갤러리는 깔끔하게 유지하세요. 이제 다운로드할 때 조정과 모든 다운로드에서 쓸 수 있어요.</string>
+    <string name="whats_new_grid_title">다운로드의 새 그리드 레이아웃</string>
+    <string name="whats_new_grid_desc">모든 다운로드를 월별 사진 그리드로 보세요.</string>
+    <string name="whats_new_install_title">원하는 방식으로 업데이트 설치</string>
+    <string name="whats_new_install_desc">Hazel을 조용히, Shizuku나 루트로, 또는 자동으로 업데이트하세요.</string>
+    <string name="whats_new_cut_title">더 쉬운 자르기</string>
+    <string name="whats_new_cut_desc">숫자 패드로 시간을 입력하거나 휠을 돌리세요. 자르기 방법은 한 번만 고르면 돼요.</string>
+    <string name="whats_new_burn_title">자막 입히기</string>
+    <string name="whats_new_burn_desc">고른 언어의 자막을 영상에 바로 입혀요.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>
@@ -984,6 +992,7 @@
     <string name="storage_locations_no_limit">제한 없음</string>
     <string name="storage_locations_gallery">갤러리</string>
     <string name="storage_hidden_section">숨긴 파일</string>
+    <string name="storage_hidden_read_only">읽기 전용</string>
     <string name="gallery_settings_description">이미지와 게시물을 저장하고 검색하는 방법</string>
     <string name="gallery_settings_save_folder">저장 폴더</string>
     <string name="gallery_settings_image_size">이미지 크기</string>
@@ -1117,7 +1126,7 @@
     <string name="options_cut_quick">빠른 자르기</string>
     <string name="options_cut_quick_summary">이 구간만 다운로드하며 속도는 더 느려요. 가장 가까운 키프레임에서 잘라요.</string>
     <string name="options_cut_local">다운로드 후 자르기</string>
-    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요.</string>
+    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요. 전체 파일만큼의 공간이 필요해요.</string>
     <string name="options_cut_local_unavailable">SponsorBlock 구간 제거, 챕터 분할, 또는 라이브 스트림 처음부터 녹화 시에는 꺼져요.</string>
     <string name="options_cut_preview_quality">미리보기 화질</string>
     <string name="options_cut_invalid">종료 시간은 시작 시간 이후이며 전체 길이 이내여야 해요</string>
@@ -1325,7 +1334,6 @@
     <string name="upd_action_copy">복사</string>
     <string name="upd_section_components">구성 요소</string>
     <string name="runtimes_title">런타임</string>
-    <string name="runtimes_deno_row">런타임 · Deno</string>
     <string name="runtimes_files">파일</string>
     <string name="runtimes_built_in">내장됨</string>
     <string name="runtimes_check_files">무결성 검사</string>

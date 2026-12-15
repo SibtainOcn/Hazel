@@ -5,6 +5,7 @@ import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -261,7 +262,7 @@ private val rowIconShapes = listOf(
     MaterialShapes.Cookie4Sided,
     MaterialShapes.Sunny,
     MaterialShapes.Cookie4Sided,
-    MaterialShapes.Clover4Leaf
+    MaterialShapes.Gem
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -496,7 +497,8 @@ internal fun ChoiceRow(
     shape: Shape = RoundedCornerShape(GroupOuter),
     container: Color? = null,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -507,7 +509,10 @@ internal fun ChoiceRow(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
                 else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
-            .clickable(role = role, onClick = onClick)
+            .then(
+                if (onLongClick == null) Modifier.clickable(role = role, onClick = onClick)
+                else Modifier.combinedClickable(role = role, onClick = onClick, onLongClick = onLongClick)
+            )
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

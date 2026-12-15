@@ -145,12 +145,8 @@
     <string name="search_options_results">Результаты</string>
     <string name="search_options_history">История</string>
     <string name="search_clear_history">Очистить историю поиска</string>
-    <string name="search_under_maintenance">На обслуживании</string>
     <string name="search_options_title">Параметры поиска</string>
-    <string name="search_web_title">Искать в интернете</string>
     <string name="label_beta">Бета</string>
-    <string name="search_web_notice">Ищет видео на любом сайте, с которого Hazel может скачивать. Воспроизведение и загрузка могут работать не на всех сайтах.</string>
-    <string name="search_web_continue">Продолжить</string>
     <string name="search_empty_history">Здесь появятся ваши запросы и ссылки</string>
     <string name="search_no_matches">Совпадений нет</string>
     <string name="search_remove">Удалить</string>
@@ -550,15 +546,17 @@
     <string name="tags_hide_on">Скрывать его загрузки</string>
     <string name="tags_hide_off">Не скрывать его загрузки</string>
     <string name="tags_row_hides">%1$s · Скрывает новые загрузки</string>
-    <string name="tags_hide_dialog_title">Скрывать загрузки с тегом «%1$s»?</string>
+    <string name="tags_hide_dialog_title">Скрыть «%1$s» из галереи?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузки.</item>
-        <item quantity="few">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
-        <item quantity="many">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
-        <item quantity="other">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
+        <item quantity="one">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузка с этим тегом.</item>
+        <item quantity="few">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузки с этим тегом.</item>
+        <item quantity="many">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузок с этим тегом.</item>
+        <item quantity="other">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузки с этим тегом.</item>
     </plurals>
-    <string name="tags_hide_existing">Скрыть и их</string>
+    <string name="tags_hide_existing">Скрыть все</string>
     <string name="tags_hide_new_only">Только новые</string>
+    <string name="tags_hide_toast_on">Тег «%1$s» теперь скрыт</string>
+    <string name="tags_hide_toast_off">Тег «%1$s» больше не скрыт</string>
     <string name="sheet_picks_incognito">Недоступно в режиме инкогнито</string>
     <string name="sheet_picks_hidden_by_tag">Скрыто тегом</string>
     <string name="sheet_picks_hidden_by_tag_note">Скрыто из-за тега «%1$s»</string>
@@ -801,7 +799,6 @@
     <string name="cookies_help_get_addon">Установить Cookie-Editor</string>
     <string name="cookies_help_no_browser">Нет браузера, чтобы открыть ссылку</string>
     <string name="cookie_webview_help">Не получается войти здесь?</string>
-    <string name="cookies_toast_saved_file">Cookies сохранены</string>
     <string name="cookies_toast_export_failed">Не удалось сохранить файл</string>
     <string name="cookies_export_title">Экспорт cookies</string>
     <string name="cookies_export_body">Выберите аккаунты для экспорта в файл cookies Netscape. Любой, у кого есть этот файл, сможет использовать эти входы.</string>
@@ -812,6 +809,9 @@
     <string name="cookies_delete_body">Выберите аккаунты для удаления. Их cookies удаляются из Hazel и со страницы входа.</string>
     <string name="cookies_delete_button">Удалить (%1$d)</string>
     <string name="cookies_toast_deleted">Аккаунты удалены</string>
+    <string name="cookies_delete_one_title">Удалить %1$s?</string>
+    <string name="cookies_delete_one_confirm">Удалить</string>
+    <string name="cookies_toast_saved_downloads">Сохранено в «Загрузки»</string>
     <string name="cookies_toast_entry_copied">Скопировано в буфер обмена</string>
     <string name="cookies_use_title">Использовать cookie</string>
     <string name="cookies_use_description">Передавать сохранённые данные входа загрузчику</string>
@@ -992,11 +992,19 @@
     <string name="whats_new_languages_title">Новые языки</string>
     <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
     <string name="whats_new_tags_title">Теги и группы</string>
-    <string name="whats_new_tags_desc">Упорядочивайте загрузки своими тегами или добавляйте теги новым автоматически.</string>
+    <string name="whats_new_tags_desc">Ставьте теги на загрузки или скрывайте файлы тега прямо из «Настроить» в окне загрузки или из «Все загрузки».</string>
     <string name="whats_new_archive_title">Архив</string>
     <string name="whats_new_archive_desc">Наведите порядок в списке загрузок, ничего не удаляя.</string>
     <string name="whats_new_hide_title">Скрыть из галереи</string>
-    <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel.</string>
+    <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel. Теперь в «Настроить» при загрузке и во «Все загрузки».</string>
+    <string name="whats_new_grid_title">Новая сетка в загрузках</string>
+    <string name="whats_new_grid_desc">Смотрите «Все загрузки» сеткой фото по месяцам.</string>
+    <string name="whats_new_install_title">Обновления — как вам удобно</string>
+    <string name="whats_new_install_desc">Обновляйте Hazel тихо, через Shizuku или root, или автоматически.</string>
+    <string name="whats_new_cut_title">Обрезка проще</string>
+    <string name="whats_new_cut_desc">Вводите время на цифровой клавиатуре или крутите колёса; способ обрезки выбирается в одном месте.</string>
+    <string name="whats_new_burn_title">Вшивание субтитров</string>
+    <string name="whats_new_burn_desc">Субтитры прямо в видео, на выбранном языке.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>
@@ -1040,6 +1048,7 @@
     <string name="storage_locations_no_limit">Без лимита</string>
     <string name="storage_locations_gallery">Галерея</string>
     <string name="storage_hidden_section">Скрытые файлы</string>
+    <string name="storage_hidden_read_only">Только чтение</string>
     <string name="gallery_settings_description">Как сохраняются и ищутся изображения и публикации</string>
     <string name="gallery_settings_save_folder">Папка сохранения</string>
     <string name="gallery_settings_image_size">Размер изображения</string>
@@ -1172,7 +1181,7 @@
     <string name="options_cut_quick">Быстрая обрезка</string>
     <string name="options_cut_quick_summary">Скачивает только этот фрагмент, но медленнее. Режет по ближайшему ключевому кадру.</string>
     <string name="options_cut_local">Обрезать после загрузки</string>
-    <string name="options_cut_local_summary">Скачивает весь файл на полной скорости, затем вырезает фрагмент.</string>
+    <string name="options_cut_local_summary">Скачивает весь файл на полной скорости, затем вырезает фрагмент. Нужно место для всего файла.</string>
     <string name="options_cut_local_unavailable">Недоступно, пока SponsorBlock удаляет фрагменты, главы разделяются или трансляция берётся с начала.</string>
     <string name="options_cut_preview_quality">Качество предпросмотра</string>
     <string name="options_cut_invalid">Конец должен быть после начала и в пределах длительности</string>
@@ -1410,7 +1419,6 @@
     <string name="upd_action_copy">Копировать</string>
     <string name="upd_section_components">Компоненты</string>
     <string name="runtimes_title">Среды выполнения</string>
-    <string name="runtimes_deno_row">Среда · Deno</string>
     <string name="runtimes_files">Файлы</string>
     <string name="runtimes_built_in">Встроенные</string>
     <string name="runtimes_check_files">Проверить целостность</string>
