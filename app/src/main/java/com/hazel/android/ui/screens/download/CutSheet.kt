@@ -154,7 +154,7 @@ fun CutSheet(
     val end = parseTimestamp(endText)
     val valid = start != null && end != null && end > start && (duration <= 0 || end <= duration + 0.5)
     // The bar keeps the last valid pair while a field holds a half-typed time.
-    val typedRange = if (valid && duration > 0) start!!.coerceIn(0.0, duration).toFloat()..end!!.coerceIn(0.0, duration).toFloat() else null
+    val typedRange = if (valid && duration > 0) start.coerceIn(0.0, duration).toFloat()..end.coerceIn(0.0, duration).toFloat() else null
     var lastRange by remember { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
     SideEffect { if (typedRange != null) lastRange = typedRange }
     val barRange = typedRange ?: lastRange
