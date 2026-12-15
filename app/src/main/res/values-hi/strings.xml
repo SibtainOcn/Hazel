@@ -515,17 +515,19 @@
     <string name="history_access_none">इनमें से कोई फ़ाइल उस फ़ोल्डर में नहीं है</string>
     <string name="history_card_tags">टैग</string>
     <string name="history_tags_title">टैग</string>
+    <string name="tags_row_summary">टैग से समूह, ऑटो टैग और आपके टैग</string>
+    <string name="tags_group_by_description">सभी डाउनलोड में हर टैग को कैरोसेल के रूप में दिखाएँ</string>
+    <string name="tags_yours_title">आपके टैग</string>
+    <string name="tags_yours_empty">अभी कोई टैग नहीं। सभी डाउनलोड से डाउनलोड को टैग करें।</string>
     <string name="history_tags_new_hint">नया टैग या समूह</string>
     <string name="history_tags_add">टैग जोड़ें</string>
     <string name="history_tags_done">हो गया</string>
     <string name="history_tags_empty">अभी कोई टैग नहीं। बनाने के लिए नाम लिखें।</string>
-    <string name="history_tag_manage">टैग विकल्प</string>
     <string name="history_tag_rename">नाम बदलें</string>
     <string name="history_tag_rename_title">टैग का नाम बदलें</string>
     <string name="history_tag_delete">टैग हटाएँ</string>
     <string name="history_tag_delete_title">टैग हटाएँ?</string>
     <string name="history_group_by_tag">टैग के अनुसार समूह</string>
-    <string name="history_group_untagged">कोई टैग नहीं</string>
     <string name="history_group_open">समूह खोलें</string>
     <string name="history_archived_title">संग्रहित</string>
     <string name="history_archived_empty">कुछ भी संग्रहित नहीं</string>
@@ -589,10 +591,12 @@
         <item quantity="one">%d फ़ाइल फिर से खुलती है</item>
         <item quantity="other">%d फ़ाइलें फिर से खुलती हैं</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बना रहेगा।</item>
-        <item quantity="other">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बने रहेंगे।</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” %1$d डाउनलोड पर है।</item>
+        <item quantity="other">“%2$s” %1$d डाउनलोड पर है।</item>
     </plurals>
+    <string name="history_tag_delete_only">सिर्फ़ टैग हटाएँ</string>
+    <string name="history_tag_delete_files">टैग और फ़ाइलें मिटाएँ</string>
     <plurals name="history_group_count">
         <item quantity="one">%d डाउनलोड</item>
         <item quantity="other">%d डाउनलोड</item>

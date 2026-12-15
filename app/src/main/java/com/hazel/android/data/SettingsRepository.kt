@@ -675,8 +675,6 @@ object SettingsRepository {
     /** Which tags new downloads get by themselves; all off unless the user turns them on. */
     fun getAutoTagRules(context: Context): Flow<AutoTagRules> =
         context.dataStore.data.map { prefs ->
-            // Paused for maintenance: read as off and leave the saved choice as it is.
-            if (LOCK_HIDDEN_AND_AUTO_TAGS) return@map AutoTagRules()
             AutoTagRules(
                 author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
                 site = prefs[AUTO_TAG_SITE_KEY] ?: false,
@@ -695,16 +693,7 @@ object SettingsRepository {
     private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
 
     fun getHistoryGroupByTag(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { prefs -> if (TAGS_PAUSED) false else prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
-
-    /** Switches off Group by tag and the three auto tag rules, for good; used while tags are paused. */
-    suspend fun switchTagSettingsOff(context: Context) {
-        context.dataStore.edit { prefs ->
-            for (key in listOf(AUTO_TAG_AUTHOR_KEY, AUTO_TAG_SITE_KEY, AUTO_TAG_TYPE_KEY, HISTORY_GROUP_BY_TAG_KEY)) {
-                if (prefs[key] == true) prefs[key] = false
-            }
-        }
-    }
+        context.dataStore.data.map { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
 
     suspend fun setHistoryGroupByTag(context: Context, on: Boolean) {
         context.dataStore.edit { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] = on }

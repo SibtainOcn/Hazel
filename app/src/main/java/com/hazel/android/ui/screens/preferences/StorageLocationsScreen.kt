@@ -9,9 +9,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.data.LOCK_HIDDEN_AND_AUTO_TAGS
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
@@ -47,17 +44,12 @@ import java.io.File
  * Shows all Hazel storage locations with an option to open each in the system file manager.
  */
 @Composable
-fun StorageLocationsScreen(onBack: () -> Unit) {
+fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     val wifiOnly by remember(context) { SettingsRepository.getWifiOnly(context) }.collectAsState(initial = false)
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
-    val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }
-        .collectAsState(initial = com.hazel.android.data.AutoTagRules())
-    val setAutoTags: (com.hazel.android.data.AutoTagRules) -> Unit = { rules ->
-        scope.launch { SettingsRepository.setAutoTagRules(context, rules) }
-    }
     // The kind whose folder is being looked at or chosen, or null when none is.
     var dirDialogFor by remember { mutableStateOf<SaveKind?>(null) }
 
@@ -102,7 +94,6 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
                     icon = Icons.Filled.HideImage,
                     title = stringResource(R.string.history_hidden_title),
                     path = HiddenFiles.RELATIVE_PATH,
-                    enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
                     onClick = {
                         FolderUtil.open(context, File(Environment.getExternalStorageDirectory(), HiddenFiles.RELATIVE_PATH))
                     }
@@ -131,42 +122,15 @@ fun StorageLocationsScreen(onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        SettingsSection(
-            title = stringResource(R.string.auto_tag_title),
-            enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
-            rows = listOf(
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Person,
-                        title = stringResource(R.string.auto_tag_author),
-                        summary = stringResource(R.string.auto_tag_author_description),
-                        checked = autoTags.author,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
-                        onCheckedChange = { setAutoTags(autoTags.copy(author = it)) }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Public,
-                        title = stringResource(R.string.auto_tag_site),
-                        summary = stringResource(R.string.auto_tag_site_description),
-                        checked = autoTags.site,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
-                        onCheckedChange = { setAutoTags(autoTags.copy(site = it)) }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Category,
-                        title = stringResource(R.string.auto_tag_type),
-                        summary = stringResource(R.string.auto_tag_type_description),
-                        checked = autoTags.type,
-                        enabled = !LOCK_HIDDEN_AND_AUTO_TAGS,
-                        onCheckedChange = { setAutoTags(autoTags.copy(type = it)) }
-                    )
-                }
+        ConnectedRows(listOf {
+            ActionSettingRow(
+                icon = Icons.Filled.Sell,
+                title = stringResource(R.string.history_tags_title),
+                summary = stringResource(R.string.tags_row_summary),
+                onClick = onOpenTags,
+                trailing = { PreferencesChevron() }
             )
-        )
+        })
     }
 
     dirDialogFor?.let { kind ->
@@ -196,29 +160,20 @@ private fun StorageLocationItem(
     icon: ImageVector,
     title: String,
     path: String,
-    onClick: () -> Unit,
-    enabled: Boolean = true
+    onClick: () -> Unit
 ) {
-    // Same dimming as the other settings rows when they are off.
-    val alpha = if (enabled) 1f else 0.38f
     ListItem(
-        headlineContent = {
-            Text(
-                title,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-            )
-        },
+        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
         supportingContent = {
             Text(
                 path,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f * alpha)
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
             )
         },
-        leadingContent = { SettingIcon(icon, alpha) },
+        leadingContent = { SettingIcon(icon) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick)
+        modifier = Modifier.clickable(onClick = onClick)
     )
 }

@@ -140,7 +140,7 @@ private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
-    "history_archived", "history_hidden"
+    "history_archived", "history_hidden", "tags_settings"
 )
 
 /** The route each downloads view opens at. */
@@ -471,7 +471,6 @@ fun AppNavigation(
                     }
                 },
                 onBack = { navController.popBackStack() },
-                onOpenTempFiles = { navController.navigate("storage_cleanup") },
                 onTrim = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")
@@ -695,7 +694,13 @@ fun AppNavigation(
                 )
             }
             screen("storage_locations") {
-                StorageLocationsScreen(onBack = { navController.popBackStack() })
+                StorageLocationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTags = { navController.navigate("tags_settings") }
+                )
+            }
+            screen("tags_settings") {
+                com.hazel.android.ui.screens.preferences.TagsScreen(onBack = { navController.popBackStack() })
             }
             screen("appearance") {
                 AppearanceScreen(

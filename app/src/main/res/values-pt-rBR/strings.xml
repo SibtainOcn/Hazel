@@ -522,17 +522,19 @@
     <string name="history_access_none">Nenhum desses arquivos está nessa pasta</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Agrupar por tag, tags automáticas e suas tags</string>
+    <string name="tags_group_by_description">Mostra cada tag como carrossel em Todos os downloads</string>
+    <string name="tags_yours_title">Suas tags</string>
+    <string name="tags_yours_empty">Ainda sem tags. Marque downloads em Todos os downloads.</string>
     <string name="history_tags_new_hint">Nova tag ou grupo</string>
     <string name="history_tags_add">Adicionar tag</string>
     <string name="history_tags_done">Concluído</string>
     <string name="history_tags_empty">Ainda não há tags. Digite um nome para criar uma.</string>
-    <string name="history_tag_manage">Opções da tag</string>
     <string name="history_tag_rename">Renomear</string>
     <string name="history_tag_rename_title">Renomear tag</string>
     <string name="history_tag_delete">Remover tag</string>
     <string name="history_tag_delete_title">Remover tag?</string>
     <string name="history_group_by_tag">Agrupar por tag</string>
-    <string name="history_group_untagged">Sem tag</string>
     <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Arquivados</string>
     <string name="history_archived_empty">Nada arquivado</string>
@@ -608,11 +610,13 @@
         <item quantity="many">%d arquivos abrem novamente</item>
         <item quantity="other">%d arquivos abrem novamente</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” sairá de %1$d download. O download continua.</item>
-        <item quantity="many">“%2$s” sairá de %1$d downloads. Os downloads continuam.</item>
-        <item quantity="other">“%2$s” sairá de %1$d downloads. Os downloads continuam.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” está em %1$d download.</item>
+        <item quantity="many">“%2$s” está em %1$d downloads.</item>
+        <item quantity="other">“%2$s” está em %1$d downloads.</item>
     </plurals>
+    <string name="history_tag_delete_only">Remover só a tag</string>
+    <string name="history_tag_delete_files">Apagar tag e arquivos</string>
     <plurals name="history_group_count">
         <item quantity="one">%d download</item>
         <item quantity="many">%d downloads</item>

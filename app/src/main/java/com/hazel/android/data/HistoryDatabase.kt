@@ -151,9 +151,6 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
     /** Takes [tag] off every entry; the entries stay. */
     fun deleteTag(tag: String): Boolean = write { db -> db.delete(TAGS, "tag = ?", arrayOf(tag)) > 0 }
 
-    /** Takes every tag off every entry; the entries stay. */
-    fun deleteAllTags(): Boolean = write { db -> db.delete(TAGS, null, null) > 0 }
-
     private fun link(db: SQLiteDatabase, id: Long, tags: Collection<String>): Boolean {
         var added = false
         for (tag in tags) {

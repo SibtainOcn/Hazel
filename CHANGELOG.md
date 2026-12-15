@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
 - Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
 - Hide from gallery in All Downloads: files move to a Hidden folder gallery apps skip, with Show in gallery to undo; the title opens All, Hidden and Archived views.
-- Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips, rename or remove a tag; tags show in Properties and travel in backups.
-- Group by tag in All Downloads: each tag shows as a carousel card, untagged downloads last; tap a card heading to open the whole group.
+- Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips in their own row under the kind chips, hold a tag chip to rename or remove it, tag and rename in bottom sheets; tags show in Properties and travel in backups.
+- Group by tag in All Downloads: each tag shows as a carousel card where its first download stands in the sort, untagged downloads stay as normal cards or rows; tap a card heading to open the whole group.
+- Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
 - All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
@@ -59,11 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
-- Downloads settings: the Hidden folder row and Tag new downloads are greyed out for now, and auto tags are paused; new downloads get none, even where a switch was on.
-- Tags are paused for now: saved tags are removed and the tag settings switch off on update; All Downloads shows no tag chips or Group by tag, and Tags in the download menus is greyed out.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
-- Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.
+- Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 - Saved cards show Download first and the menu button after it.

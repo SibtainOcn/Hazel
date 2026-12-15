@@ -289,11 +289,6 @@ object DownloadHistoryRepository {
         true
     }
 
-    /** Takes every tag off every download; the downloads stay. */
-    suspend fun clearAllTags(context: Context) = withContext(Dispatchers.IO) {
-        if (ready(context).deleteAllTags()) changed()
-    }
-
     /** Takes a tag off every download, which ends its group; the downloads stay. */
     suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
         if (ready(context).deleteTag(tag)) changed()

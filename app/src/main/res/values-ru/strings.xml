@@ -529,17 +529,19 @@
     <string name="history_access_none">Ни одного из этих файлов нет в этой папке</string>
     <string name="history_card_tags">Теги</string>
     <string name="history_tags_title">Теги</string>
+    <string name="tags_row_summary">Группировка по тегам, автотеги и ваши теги</string>
+    <string name="tags_group_by_description">Показывать каждый тег каруселью во всех загрузках</string>
+    <string name="tags_yours_title">Ваши теги</string>
+    <string name="tags_yours_empty">Тегов пока нет. Добавьте теги к загрузкам во всех загрузках.</string>
     <string name="history_tags_new_hint">Новый тег или группа</string>
     <string name="history_tags_add">Добавить тег</string>
     <string name="history_tags_done">Готово</string>
     <string name="history_tags_empty">Тегов пока нет. Введите название, чтобы создать.</string>
-    <string name="history_tag_manage">Действия с тегом</string>
     <string name="history_tag_rename">Переименовать</string>
     <string name="history_tag_rename_title">Переименовать тег</string>
     <string name="history_tag_delete">Удалить тег</string>
     <string name="history_tag_delete_title">Удалить тег?</string>
     <string name="history_group_by_tag">Группировать по тегам</string>
-    <string name="history_group_untagged">Без тега</string>
     <string name="history_group_open">Открыть группу</string>
     <string name="history_archived_title">Архив</string>
     <string name="history_archived_empty">В архиве пусто</string>
@@ -627,12 +629,14 @@
         <item quantity="many">%d файлов снова открываются</item>
         <item quantity="other">%d файла снова открываются</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">Тег «%2$s» снимется с %1$d загрузки. Загрузка останется.</item>
-        <item quantity="few">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
-        <item quantity="many">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
-        <item quantity="other">Тег «%2$s» снимется с %1$d загрузки. Загрузки останутся.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">Тег «%2$s» стоит на %1$d загрузке.</item>
+        <item quantity="few">Тег «%2$s» стоит на %1$d загрузках.</item>
+        <item quantity="many">Тег «%2$s» стоит на %1$d загрузках.</item>
+        <item quantity="other">Тег «%2$s» стоит на %1$d загрузках.</item>
     </plurals>
+    <string name="history_tag_delete_only">Убрать только тег</string>
+    <string name="history_tag_delete_files">Удалить тег и файлы</string>
     <plurals name="history_group_count">
         <item quantity="one">%d загрузка</item>
         <item quantity="few">%d загрузки</item>

@@ -5,11 +5,11 @@ Every number here is read from the reports the run just produced. Nothing is wri
 down in advance, so adding a test file changes the totals on the next run with no edit
 to this script or to the workflow that calls it.
 
-With --check-run, it also writes the body of a GitHub check run to the given file: the
-counts as its title, this summary as its text, and each failing test as an annotation. The
-workflow posts that file, so the counts show on the pull request's checks list.
+With --status, it also writes the body of a commit status to the given file, with the counts
+as its description, and prints each failing test as an error annotation. The workflow posts
+that file, so the counts show on the pull request's checks list as "Test results".
 
-Usage: test_summary.py [--check-run FILE] [results-dir ...]
+Usage: test_summary.py [--status FILE] [results-dir ...]
 """
 
 from __future__ import annotations
@@ -141,7 +141,7 @@ def source_path(classname: str) -> str | None:
     return None
 
 
-def check_run(
+def commit_status(
     suites: list[Suite],
     failures: list[tuple[str, str, str]],
     summary: str,
@@ -164,40 +164,38 @@ def check_run(
     else:
         title = "No test reports were produced"
 
-    text = summary
-
-    annotations = []
     for classname, name, message in failures[:MAX_ANNOTATIONS]:
         path = source_path(classname)
         if path is None:
             continue
-        annotations.append(
-            {
-                "path": path,
-                "start_line": 1,
-                "end_line": 1,
-                "annotation_level": "failure",
-                "title": f"{short_name(classname)} > {name}"[:255],
-                "message": (message or "no message")[:4000],
-            }
-        )
+        # A workflow command puts the failure on the run's annotations, at the test's file.
+        title = f"{short_name(classname)} > {name}"[:255].replace(",", " ").replace("::", ":")
+        first = (message or "no message").splitlines()[0][:1000] if message else "no message"
+        print(f"::error file={path},line=1,title={title}::{first}")
 
-    output = {"title": title[:255], "summary": text[:65000]}
-    if annotations:
-        output["annotations"] = annotations
+    run_url = "{}/{}/actions/runs/{}".format(
+        os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+        os.environ.get("GITHUB_REPOSITORY", ""),
+        os.environ.get("GITHUB_RUN_ID", ""),
+    )
 
+    # A commit status, not a check run: a check run made with the Actions token is filed
+    # under whichever workflow GitHub picks (it showed as "Labels / Test results"), while
+    # a status shows under its own name.
     return {
-        "name": "Test results",
-        "head_sha": os.environ.get("HEAD_SHA") or os.environ.get("GITHUB_SHA", ""),
-        "status": "completed",
-        "conclusion": "success" if green else "failure",
-        "output": output,
+        "sha": os.environ.get("HEAD_SHA") or os.environ.get("GITHUB_SHA", ""),
+        "body": {
+            "state": "success" if green else "failure",
+            "context": "Test results",
+            "description": title[:140],
+            "target_url": run_url,
+        },
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check-run", metavar="FILE")
+    parser.add_argument("--status", metavar="FILE")
     parser.add_argument("roots", nargs="*")
     args = parser.parse_args()
 
@@ -220,10 +218,10 @@ def main() -> int:
             handle.write(f"total={total}\n")
             handle.write(f"failed={bad}\n")
 
-    if args.check_run:
-        body = check_run(suites, failures, summary)
-        Path(args.check_run).write_text(json.dumps(body), encoding="utf-8")
-        print(f"Check run: {body['output']['title']}")
+    if args.status:
+        status = commit_status(suites, failures, summary)
+        Path(args.status).write_text(json.dumps(status["body"]), encoding="utf-8")
+        print(f"Status for {status['sha']}: {status['body']['description']}")
 
     return 0
 
