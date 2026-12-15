@@ -522,12 +522,12 @@
     <string name="tags_hide_on">इसके डाउनलोड छिपाएँ</string>
     <string name="tags_hide_off">इसके डाउनलोड छिपाना बंद करें</string>
     <string name="tags_row_hides">%1$s · नए डाउनलोड छिपाता है</string>
-    <string name="tags_hide_dialog_title">“%1$s” टैग वाले डाउनलोड छिपाएँ?</string>
+    <string name="tags_hide_dialog_title">“%1$s” को गैलरी से छिपाएँ?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
-        <item quantity="other">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
+        <item quantity="one">“%2$s” टैग वाले नए डाउनलोड गैलरी ऐप्स में नहीं दिखेंगे। इस टैग वाला %1$d डाउनलोड पहले से है।</item>
+        <item quantity="other">“%2$s” टैग वाले नए डाउनलोड गैलरी ऐप्स में नहीं दिखेंगे। इस टैग वाले %1$d डाउनलोड पहले से हैं।</item>
     </plurals>
-    <string name="tags_hide_existing">इन्हें भी छिपाएँ</string>
+    <string name="tags_hide_existing">सभी छिपाएँ</string>
     <string name="tags_hide_new_only">सिर्फ़ नए</string>
     <string name="tags_hide_toast_on">टैग “%1$s” अब छिपा है</string>
     <string name="tags_hide_toast_off">टैग “%1$s” अब छिपा नहीं है</string>

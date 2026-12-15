@@ -536,14 +536,14 @@
     <string name="tags_hide_on">Скрывать его загрузки</string>
     <string name="tags_hide_off">Не скрывать его загрузки</string>
     <string name="tags_row_hides">%1$s · Скрывает новые загрузки</string>
-    <string name="tags_hide_dialog_title">Скрывать загрузки с тегом «%1$s»?</string>
+    <string name="tags_hide_dialog_title">Скрыть «%1$s» из галереи?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузки.</item>
-        <item quantity="few">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
-        <item quantity="many">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
-        <item quantity="other">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
+        <item quantity="one">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузка с этим тегом.</item>
+        <item quantity="few">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузки с этим тегом.</item>
+        <item quantity="many">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузок с этим тегом.</item>
+        <item quantity="other">Новые загрузки с тегом «%2$s» не будут видны в галереях. У вас уже есть %1$d загрузки с этим тегом.</item>
     </plurals>
-    <string name="tags_hide_existing">Скрыть и их</string>
+    <string name="tags_hide_existing">Скрыть все</string>
     <string name="tags_hide_new_only">Только новые</string>
     <string name="tags_hide_toast_on">Тег «%1$s» теперь скрыт</string>
     <string name="tags_hide_toast_off">Тег «%1$s» больше не скрыт</string>

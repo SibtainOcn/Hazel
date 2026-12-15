@@ -521,12 +521,12 @@
     <string name="tags_hide_on">İndirmelerini gizle</string>
     <string name="tags_hide_off">İndirmelerini gizlemeyi bırak</string>
     <string name="tags_row_hides">%1$s · Yeni indirmeleri gizler</string>
-    <string name="tags_hide_dialog_title">“%1$s” etiketli indirmeler gizlensin mi?</string>
+    <string name="tags_hide_dialog_title">“%1$s” galeriden gizlensin mi?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
-        <item quantity="other">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
+        <item quantity="one">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
+        <item quantity="other">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
     </plurals>
-    <string name="tags_hide_existing">Onları da gizle</string>
+    <string name="tags_hide_existing">Tümünü gizle</string>
     <string name="tags_hide_new_only">Yalnızca yeniler</string>
     <string name="tags_hide_toast_on">“%1$s” etiketi artık gizli</string>
     <string name="tags_hide_toast_off">“%1$s” etiketi artık gizli değil</string>

@@ -529,13 +529,13 @@
     <string name="tags_hide_on">Ocultar sus descargas</string>
     <string name="tags_hide_off">Dejar de ocultar sus descargas</string>
     <string name="tags_row_hides">%1$s · Oculta las nuevas descargas</string>
-    <string name="tags_hide_dialog_title">¿Ocultar las descargas con “%1$s”?</string>
+    <string name="tags_hide_dialog_title">¿Ocultar “%1$s” de tu galería?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descarga ya la tiene.</item>
-        <item quantity="many">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
-        <item quantity="other">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
+        <item quantity="one">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descarga con esta etiqueta.</item>
+        <item quantity="many">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
+        <item quantity="other">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
     </plurals>
-    <string name="tags_hide_existing">Ocultarlas también</string>
+    <string name="tags_hide_existing">Ocultar todo</string>
     <string name="tags_hide_new_only">Solo las nuevas</string>
     <string name="tags_hide_toast_on">La etiqueta «%1$s» ahora está oculta</string>
     <string name="tags_hide_toast_off">La etiqueta «%1$s» ya no está oculta</string>

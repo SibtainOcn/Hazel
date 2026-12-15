@@ -529,13 +529,13 @@
     <string name="tags_hide_on">Ocultar os downloads dela</string>
     <string name="tags_hide_off">Parar de ocultar os downloads dela</string>
     <string name="tags_row_hides">%1$s · Oculta novos downloads</string>
-    <string name="tags_hide_dialog_title">Ocultar downloads com “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Ocultar “%1$s” da galeria?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d download já tem a tag.</item>
-        <item quantity="many">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
-        <item quantity="other">Novos downloads com esta tag vão para a pasta Hidden, fora dos apps de galeria. %1$d downloads já têm a tag.</item>
+        <item quantity="one">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d download com esta tag.</item>
+        <item quantity="many">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d downloads com esta tag.</item>
+        <item quantity="other">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d downloads com esta tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Ocultar esses também</string>
+    <string name="tags_hide_existing">Ocultar todos</string>
     <string name="tags_hide_new_only">Só os novos</string>
     <string name="tags_hide_toast_on">A tag “%1$s” agora está oculta</string>
     <string name="tags_hide_toast_off">A tag “%1$s” não está mais oculta</string>

@@ -514,11 +514,11 @@
     <string name="tags_hide_on">이 태그의 다운로드 숨기기</string>
     <string name="tags_hide_off">이 태그의 다운로드 숨기지 않기</string>
     <string name="tags_row_hides">%1$s · 새 다운로드 숨김</string>
-    <string name="tags_hide_dialog_title">“%1$s” 태그 다운로드를 숨길까요?</string>
+    <string name="tags_hide_dialog_title">“%1$s”을(를) 갤러리에서 숨길까요?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="other">이 태그가 붙은 새 다운로드는 갤러리 앱에서 보이지 않는 Hidden 폴더로 이동합니다. 이미 %1$d개 다운로드에 있습니다.</item>
+        <item quantity="other">“%2$s” 태그가 붙은 새 다운로드는 갤러리 앱에서 숨겨집니다. 이 태그가 붙은 다운로드가 이미 %1$d개 있어요.</item>
     </plurals>
-    <string name="tags_hide_existing">이것도 숨기기</string>
+    <string name="tags_hide_existing">모두 숨기기</string>
     <string name="tags_hide_new_only">새 다운로드만</string>
     <string name="tags_hide_toast_on">“%1$s” 태그를 숨겼습니다</string>
     <string name="tags_hide_toast_off">“%1$s” 태그 숨기기를 해제했습니다</string>

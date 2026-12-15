@@ -522,12 +522,12 @@
     <string name="tags_hide_on">Seine Downloads ausblenden</string>
     <string name="tags_hide_off">Seine Downloads nicht mehr ausblenden</string>
     <string name="tags_row_hides">%1$s · Blendet neue Downloads aus</string>
-    <string name="tags_hide_dialog_title">Downloads mit „%1$s“ ausblenden?</string>
+    <string name="tags_hide_dialog_title">„%1$s“ in der Galerie ausblenden?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Neue Downloads mit diesem Tag kommen in den Ordner „Hidden“, außerhalb von Galerie-Apps. %1$d Download hat ihn schon.</item>
-        <item quantity="other">Neue Downloads mit diesem Tag kommen in den Ordner „Hidden“, außerhalb von Galerie-Apps. %1$d Downloads haben ihn schon.</item>
+        <item quantity="one">Neue Downloads mit „%2$s“ werden in Galerie-Apps ausgeblendet. Du hast schon %1$d Download mit diesem Tag.</item>
+        <item quantity="other">Neue Downloads mit „%2$s“ werden in Galerie-Apps ausgeblendet. Du hast schon %1$d Downloads mit diesem Tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Diese auch ausblenden</string>
+    <string name="tags_hide_existing">Alle ausblenden</string>
     <string name="tags_hide_new_only">Nur neue</string>
     <string name="tags_hide_toast_on">Tag „%1$s“ ist jetzt ausgeblendet</string>
     <string name="tags_hide_toast_off">Tag „%1$s“ ist nicht mehr ausgeblendet</string>

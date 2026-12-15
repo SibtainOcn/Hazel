@@ -77,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads settings: Hidden folder rows carry a Read only pill.
 - Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
 - Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
+- Hiding a tag asks in plainer words, with New ones only and Hide all as pill buttons.
 - Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.

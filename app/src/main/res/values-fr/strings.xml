@@ -529,14 +529,14 @@
     <string name="tags_hide_on">Masquer ses téléchargements</string>
     <string name="tags_hide_off">Ne plus masquer ses téléchargements</string>
     <string name="tags_row_hides">%1$s · Masque les nouveaux téléchargements</string>
-    <string name="tags_hide_dialog_title">Masquer les téléchargements avec « %1$s » ?</string>
+    <string name="tags_hide_dialog_title">Masquer « %1$s » de votre galerie ?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargement l\'a déjà.</item>
-        <item quantity="many">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
-        <item quantity="other">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
+        <item quantity="one">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargement avec cette étiquette.</item>
+        <item quantity="many">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
+        <item quantity="other">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
     </plurals>
-    <string name="tags_hide_existing">Les masquer aussi</string>
-    <string name="tags_hide_new_only">Seulement les nouveaux</string>
+    <string name="tags_hide_existing">Tout masquer</string>
+    <string name="tags_hide_new_only">Nouveaux seulement</string>
     <string name="tags_hide_toast_on">Le tag « %1$s » est maintenant masqué</string>
     <string name="tags_hide_toast_off">Le tag « %1$s » n’est plus masqué</string>
     <string name="sheet_picks_incognito">Indisponible en navigation privée</string>

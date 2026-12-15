@@ -540,13 +540,13 @@
     <string name="tags_hide_on">Hide its downloads</string>
     <string name="tags_hide_off">Stop hiding its downloads</string>
     <string name="tags_row_hides">%1$s · Hides new downloads</string>
-    <string name="tags_hide_dialog_title">Hide downloads tagged “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Hide “%1$s” from your gallery?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d download already has it.</item>
-        <item quantity="other">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d downloads already have it.</item>
+        <item quantity="one">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d download with this tag.</item>
+        <item quantity="other">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d downloads with this tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Hide them too</string>
-    <string name="tags_hide_new_only">Only new ones</string>
+    <string name="tags_hide_existing">Hide all</string>
+    <string name="tags_hide_new_only">New ones only</string>
     <string name="tags_hide_toast_on">Tag “%1$s” is now hidden</string>
     <string name="tags_hide_toast_off">Tag “%1$s” is no longer hidden</string>
     <string name="sheet_picks_incognito">Not available while incognito</string>
