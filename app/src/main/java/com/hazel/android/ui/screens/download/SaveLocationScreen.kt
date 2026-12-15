@@ -538,20 +538,27 @@ private fun LocationRow(
             }
         } else if (tag != null) {
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                tag,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurface.copy(alpha = 0.7f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = TAG_MAX_WIDTH)
-                    .clip(CircleShape)
-                    .background(scheme.onSurface.copy(alpha = 0.08f))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
+            PillTag(tag)
         }
     }
+}
+
+/** A small read-only pill beside a row, such as Internal, SD card or Read only. */
+@Composable
+internal fun PillTag(text: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = scheme.onSurface.copy(alpha = 0.7f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .widthIn(max = TAG_MAX_WIDTH)
+            .clip(CircleShape)
+            .background(scheme.onSurface.copy(alpha = 0.08f))
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+    )
 }
 
 private const val PICKED_TINT = 0.18f

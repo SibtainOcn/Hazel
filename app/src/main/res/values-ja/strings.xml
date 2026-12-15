@@ -952,6 +952,7 @@
     <string name="storage_locations_no_limit">制限なし</string>
     <string name="storage_locations_gallery">ギャラリー</string>
     <string name="storage_hidden_section">非表示のファイル</string>
+    <string name="storage_hidden_read_only">読み取り専用</string>
     <string name="gallery_settings_description">画像と投稿の保存と検索の方法</string>
     <string name="gallery_settings_save_folder">保存先フォルダ</string>
     <string name="gallery_settings_image_size">画像サイズ</string>

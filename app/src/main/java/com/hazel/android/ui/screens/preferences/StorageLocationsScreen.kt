@@ -41,6 +41,7 @@ import com.hazel.android.ui.screens.download.rememberSaveKindPicker
 import com.hazel.android.util.FolderUtil
 import com.hazel.android.util.HiddenFiles
 import kotlinx.coroutines.launch
+import com.hazel.android.ui.screens.download.PillTag
 
 /**
  * Shows all Hazel storage locations with an option to open each in the system file manager.
@@ -144,6 +145,7 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                             icon = Icons.Filled.HideImage,
                             title = stringResource(R.string.history_hidden_title),
                             path = place.label,
+                            tag = stringResource(R.string.storage_hidden_read_only),
                             onClick = {
                                 place.tree?.let { FolderUtil.openTree(context, it) }
                                     ?: place.file?.let { FolderUtil.open(context, it) }
@@ -182,6 +184,7 @@ private fun StorageLocationItem(
     icon: ImageVector,
     title: String,
     path: String,
+    tag: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
@@ -195,6 +198,7 @@ private fun StorageLocationItem(
             )
         },
         leadingContent = { SettingIcon(icon) },
+        trailingContent = tag?.let { { PillTag(it) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )
