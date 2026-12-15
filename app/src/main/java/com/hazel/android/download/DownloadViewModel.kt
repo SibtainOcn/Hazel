@@ -2956,7 +2956,7 @@ class DownloadViewModel : ViewModel() {
      *
      * The part is passed as yt-dlp's `--download-sections "*START-END"`, in seconds; the cut
      * snaps to the nearest keyframe (a few tenths of a second out, checked: a 4.5 s cut came
-     * out 4.72 s). Exact cuts are made after the download, by [LocalTrim].
+     * out 4.72 s). Trim after download cuts the finished file instead, by [LocalTrim].
      */
     private fun YtDlpRequest.applyOneOff(options: DownloadOptions) {
         if (options.cutsWhileDownloading) {

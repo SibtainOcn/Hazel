@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import com.hazel.android.download.CutTime
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.SliderDefaults
@@ -103,7 +104,7 @@ import androidx.compose.material3.RangeSliderState
 /**
  * A full screen that keeps only part of the media: a range picked on a slider over its length, or typed
  * as digits or on wheels, and one of two ways to cut it ([CutModePicker]).
-
+ *
  * Typing moves the slider only once the time is valid, and the preview seeks once typing pauses.
  *
  * A preview plays the range on a loop above the slider. Moving the start plays from the new
@@ -158,6 +159,7 @@ fun CutSheet(
     SideEffect { if (typedRange != null) lastRange = typedRange }
     val barRange = typedRange ?: lastRange
     var wheelOpen by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     val toast = rememberStatusToastState()
     val keptText = stringResource(R.string.options_cut_kept_length, formatTimestamp(duration))
     val fullText = stringResource(R.string.options_cut_max_digits)
@@ -316,7 +318,10 @@ fun CutSheet(
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         if (wheel) CutWheelButton(
-                            onClick = { wheelOpen = true },
+                            onClick = {
+                                focusManager.clearFocus()
+                                wheelOpen = true
+                            },
                             shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer),
                             modifier = Modifier.width(56.dp).fillMaxHeight()
                         )
