@@ -49,6 +49,9 @@ object DownloadToasts {
 
     fun queued(context: Context, waits: Boolean) = show(context, if (waits) Kind.STANDBY else Kind.SECURED)
 
+    /** Whether Hazel's own screen is in front, where it may still open an activity. */
+    val inFront: Boolean get() = host != null
+
     /** Says [text] in the app's pill when the app is in front, else as a system toast. */
     fun say(context: Context, text: String) {
         val app = context.applicationContext

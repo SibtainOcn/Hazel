@@ -88,6 +88,15 @@ object ApkInstaller {
         }.isSuccess
     }
 
+    /** Whether [method] can install with nobody there to tap: a silent session asks on Android 11 and older or without the permission. */
+    fun unattended(context: Context, method: InstallMethod, app: String?): Boolean =
+        method.background && usable(context, method, app) && (method != InstallMethod.SILENT ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && HazelUpdater.canInstallApks(context)))
+
+    /** Whether installing with [method] now goes through Android's "install unknown apps" permission. */
+    fun needsInstallPermission(context: Context, method: InstallMethod, app: String?): Boolean =
+        if (usable(context, method, app)) method == InstallMethod.SYSTEM || method == InstallMethod.SILENT else true
+
     /** Installs [apk] with [method]; [app] is the installer app's package for [InstallMethod.APP]. */
     suspend fun install(context: Context, apk: File, method: InstallMethod, app: String?): Outcome {
         if (!apk.isFile) return Outcome.Failed(context.getString(R.string.upd_install_failed))
@@ -194,7 +203,8 @@ class InstallResultReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_SUCCESS -> Unit
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
-                val shown = confirm != null && runCatching {
+                // From the background Android drops the start without an error.
+                val shown = confirm != null && DownloadToasts.inFront && runCatching {
                     context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }.isSuccess
                 if (!shown) DownloadToasts.say(context, context.getString(R.string.upd_install_needs_you))

@@ -227,7 +227,7 @@ class HazelUpdateViewModel(application: Application) : AndroidViewModel(applicat
 
     /** Whether the chosen method needs Android's "install unknown apps" permission. */
     fun needsInstallPermission(): Boolean =
-        installMethod.value == InstallMethod.SYSTEM || installMethod.value == InstallMethod.SILENT
+        ApkInstaller.needsInstallPermission(getApplication(), installMethod.value, installApp.value)
 
     fun dismiss() {
         if (_uiState.value is UiState.Downloading) return
