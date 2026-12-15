@@ -732,7 +732,6 @@
     <string name="cookies_toast_file_no_data">فائل میں کوئی درست کوکی ڈیٹا نہیں ہے</string>
     <string name="cookies_toast_import_failed">کوکی فائل امپورٹ کرنے میں ناکامی</string>
     <string name="cookies_toast_exported">کلپ بورڈ پر کاپی ہو گیا</string>
-    <string name="cookies_toast_saved_file">کوکیز محفوظ ہو گئیں</string>
     <string name="cookies_toast_export_failed">فائل محفوظ نہیں کی جا سکی</string>
     <string name="cookies_export_title">کوکیز ایکسپورٹ کریں</string>
     <string name="cookies_export_body">Netscape کوکی فائل کے طور پر ایکسپورٹ کرنے کے لیے اکاؤنٹس منتخب کریں۔ جس کے پاس یہ فائل ہوگی وہ یہ سائن ان استعمال کر سکے گا۔</string>
@@ -743,6 +742,9 @@
     <string name="cookies_delete_body">ہٹانے کے لیے اکاؤنٹس منتخب کریں۔ ان کی کوکیز Hazel اور سائن ان صفحے سے حذف ہو جائیں گی۔</string>
     <string name="cookies_delete_button">حذف کریں (%1$d)</string>
     <string name="cookies_toast_deleted">اکاؤنٹس حذف ہو گئے</string>
+    <string name="cookies_delete_one_title">%1$s حذف کریں؟</string>
+    <string name="cookies_delete_one_confirm">حذف کریں</string>
+    <string name="cookies_toast_saved_downloads">Downloads میں محفوظ ہو گیا</string>
     <string name="cookies_toast_entry_copied">کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="cookies_use_title">کوکیز استعمال کریں</string>
     <string name="cookies_use_description">محفوظ کردہ سائن ان ڈاؤن لوڈر کو بھیجیں</string>

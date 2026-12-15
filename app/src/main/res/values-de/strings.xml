@@ -741,7 +741,6 @@
     <string name="cookies_help_get_addon">Cookie-Editor holen</string>
     <string name="cookies_help_no_browser">Kein Browser zum Öffnen des Links</string>
     <string name="cookie_webview_help">Anmeldung klappt hier nicht?</string>
-    <string name="cookies_toast_saved_file">Cookies gespeichert</string>
     <string name="cookies_toast_export_failed">Datei konnte nicht gespeichert werden</string>
     <string name="cookies_export_title">Cookies exportieren</string>
     <string name="cookies_export_body">Wähle die Konten, die als Netscape-Cookie-Datei exportiert werden. Wer diese Datei hat, kann diese Anmeldungen nutzen.</string>
@@ -752,6 +751,9 @@
     <string name="cookies_delete_body">Wähle die Konten zum Entfernen. Ihre Cookies werden aus Hazel und der Anmeldeseite gelöscht.</string>
     <string name="cookies_delete_button">Löschen (%1$d)</string>
     <string name="cookies_toast_deleted">Konten gelöscht</string>
+    <string name="cookies_delete_one_title">%1$s löschen?</string>
+    <string name="cookies_delete_one_confirm">Löschen</string>
+    <string name="cookies_toast_saved_downloads">In Downloads gespeichert</string>
     <string name="cookies_toast_entry_copied">In die Zwischenablage kopiert</string>
     <string name="cookies_use_title">Cookies verwenden</string>
     <string name="cookies_use_description">Gespeicherte Anmeldungen an den Downloader geben</string>

@@ -718,7 +718,6 @@
     <string name="cookies_help_get_addon">Dapatkan Cookie-Editor</string>
     <string name="cookies_help_no_browser">Tidak ada browser untuk membuka tautan</string>
     <string name="cookie_webview_help">Tidak bisa masuk di sini?</string>
-    <string name="cookies_toast_saved_file">Cookie disimpan</string>
     <string name="cookies_toast_export_failed">Tidak dapat menyimpan file</string>
     <string name="cookies_export_title">Ekspor cookie</string>
     <string name="cookies_export_body">Pilih akun yang akan diekspor sebagai file cookie Netscape. Siapa pun yang memiliki file ini dapat memakai login tersebut.</string>
@@ -729,6 +728,9 @@
     <string name="cookies_delete_body">Pilih akun yang akan dihapus. Cookie-nya dihapus dari Hazel dan halaman masuk.</string>
     <string name="cookies_delete_button">Hapus (%1$d)</string>
     <string name="cookies_toast_deleted">Akun dihapus</string>
+    <string name="cookies_delete_one_title">Hapus %1$s?</string>
+    <string name="cookies_delete_one_confirm">Hapus</string>
+    <string name="cookies_toast_saved_downloads">Disimpan di Download</string>
     <string name="cookies_toast_entry_copied">Disalin ke papan klip</string>
     <string name="cookies_use_title">Gunakan cookie</string>
     <string name="cookies_use_description">Teruskan sesi masuk yang tersimpan ke pengunduh</string>

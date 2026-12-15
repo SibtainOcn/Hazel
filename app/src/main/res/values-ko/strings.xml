@@ -709,7 +709,6 @@
     <string name="cookies_toast_file_no_data">파일에 유효한 쿠키 데이터가 없어요</string>
     <string name="cookies_toast_import_failed">쿠키 파일을 가져오지 못했어요</string>
     <string name="cookies_toast_exported">클립보드에 복사됨</string>
-    <string name="cookies_toast_saved_file">쿠키가 저장되었어요</string>
     <string name="cookies_toast_export_failed">파일을 저장할 수 없어요</string>
     <string name="cookies_export_title">쿠키 내보내기</string>
     <string name="cookies_export_body">Netscape 쿠키 파일로 내보낼 계정을 선택하세요. 이 파일이 있는 사람은 누구나 이 로그인 정보를 사용할 수 있어요.</string>
@@ -720,6 +719,9 @@
     <string name="cookies_delete_body">제거할 계정을 선택하세요. 해당 쿠키는 Hazel과 로그인 페이지에서 삭제돼요.</string>
     <string name="cookies_delete_button">삭제 (%1$d)</string>
     <string name="cookies_toast_deleted">계정이 삭제되었어요</string>
+    <string name="cookies_delete_one_title">%1$s 삭제할까요?</string>
+    <string name="cookies_delete_one_confirm">삭제</string>
+    <string name="cookies_toast_saved_downloads">다운로드에 저장됨</string>
     <string name="cookies_toast_entry_copied">클립보드에 복사됨</string>
     <string name="cookies_use_title">쿠키 사용</string>
     <string name="cookies_use_description">저장된 로그인 정보를 다운로더에 전달해요</string>

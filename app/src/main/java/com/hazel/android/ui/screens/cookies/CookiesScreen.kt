@@ -6,6 +6,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.os.Environment
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
@@ -111,6 +113,7 @@ import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.ExpressiveTextField
 import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.MenuTone
+import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.preferences.ActionSettingRow
@@ -121,6 +124,8 @@ import com.hazel.android.ui.screens.preferences.SwitchSettingRow
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.CookieExtractor
+import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -149,17 +154,15 @@ fun CookiesScreen(onBack: () -> Unit) {
     var confirmDeleteAll by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    var exportText by remember { mutableStateOf("") }
-    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri: Uri? ->
-        val text = exportText
-        exportText = ""
-        if (uri == null || text.isEmpty()) return@rememberLauncherForActivityResult
+    var pendingDelete by remember { mutableStateOf<CookieEntry?>(null) }
+    val saveToDownloads = { chosen: List<CookieEntry> ->
+        val text = CookieRepository.exportText(chosen)
+        val name = chosen.singleOrNull()?.let { exportName(CookieRepository.summaryOf(it).site) } ?: "cookies.txt"
         scope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null }.getOrDefault(false)
-            }
-            toast(context, resources.getString(if (saved) R.string.cookies_toast_saved_file else R.string.cookies_toast_export_failed))
+            val saved = writeToDownloads(context, name, text)
+            DownloadToasts.say(context, resources.getString(if (saved) R.string.cookies_toast_saved_downloads else R.string.cookies_toast_export_failed))
         }
+        Unit
     }
     var importing by remember { mutableStateOf(false) }
 
@@ -240,6 +243,8 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onEnabledChange = { on -> scope.launch { CookieRepository.setEnabled(context, entry.id, on) } },
             onSignOut = { pendingSignOut = entry },
+            onExport = { saveToDownloads(listOf(entry)) },
+            onDelete = { pendingDelete = entry },
             onOpen = {
                 openId = null
                 signInLauncher.launch(CookieWebViewActivity.openIntent(context, entry))
@@ -260,6 +265,24 @@ fun CookiesScreen(onBack: () -> Unit) {
                 scope.launch { CookieRepository.delete(context, entry.id) }
             },
             onDismiss = { pendingSignOut = null }
+        )
+    }
+
+    pendingDelete?.let { entry ->
+        ConfirmSettingDialog(
+            title = stringResource(R.string.cookies_delete_one_title, displayName(entry)),
+            body = stringResource(R.string.cookies_sign_out_body),
+            confirm = stringResource(R.string.cookies_delete_one_confirm),
+            onConfirm = {
+                pendingDelete = null
+                openId = null
+                CookieExtractor.clearCookies(CookieRepository.cookieKeys(entry))
+                scope.launch {
+                    CookieRepository.delete(context, entry.id)
+                    toast(context, resources.getString(R.string.cookies_toast_deleted))
+                }
+            },
+            onDismiss = { pendingDelete = null }
         )
     }
 
@@ -288,8 +311,7 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onSave = { chosen ->
                 exporting = false
-                exportText = CookieRepository.exportText(chosen)
-                saveLauncher.launch("cookies.txt")
+                saveToDownloads(chosen)
             },
             onDismiss = { exporting = false }
         )
@@ -670,6 +692,8 @@ private fun AccountSheet(
     onCopy: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onSignOut: () -> Unit,
+    onExport: () -> Unit,
+    onDelete: () -> Unit,
     onOpen: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -699,7 +723,7 @@ private fun AccountSheet(
                 SiteMark(site = site, name = name, size = 52.dp)
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    AccountTitle(name, status.state, MaterialTheme.typography.titleLarge)
                     Text(
                         listOfNotNull(
                             summary.site.takeIf { it.isNotBlank() },
@@ -711,8 +735,9 @@ private fun AccountSheet(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
-                StatePill(status.state)
+                Spacer(modifier = Modifier.width(6.dp))
+                SheetIconAction(Icons.Filled.IosShare, MenuTone.Info, stringResource(R.string.cookies_menu_export), onExport)
+                SheetIconAction(Icons.Filled.Delete, MenuTone.Danger, stringResource(R.string.cookies_delete_one_confirm), onDelete)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -870,6 +895,31 @@ private fun writeClipboard(context: Context, text: String, sensitive: Boolean = 
         putBoolean("android.content.extra.IS_SENSITIVE", true)
     }
     clipboard?.setPrimaryClip(clip)
+}
+
+@Composable
+private fun SheetIconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, tone: MenuTone, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(46.dp).semantics { contentDescription = label }) {
+        ToneBadge(icon, tone, size = 40.dp)
+    }
+}
+
+private fun exportName(site: String): String =
+    site.filter { it.isLetterOrDigit() || it == '.' || it == '-' }.take(60)
+        .ifEmpty { return "cookies.txt" }.let { "cookies-$it.txt" }
+
+/** Saves [text] as [name] in the phone's Downloads folder, under a free name. */
+private suspend fun writeToDownloads(context: Context, name: String, text: String): Boolean = withContext(Dispatchers.IO) {
+    val bytes = text.toByteArray()
+    if (Build.VERSION.SDK_INT >= 29) {
+        MediaStoreHelper.publishStream(context, name, Environment.DIRECTORY_DOWNLOADS) { bytes.inputStream() } != null
+    } else {
+        runCatching {
+            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
+            java.io.File(dir, MediaStoreHelper.freeName(name) { java.io.File(dir, it).exists() }).writeBytes(bytes)
+            true
+        }.getOrDefault(false)
+    }
 }
 
 private fun toast(context: Context, message: String) {

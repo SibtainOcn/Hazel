@@ -732,7 +732,6 @@
     <string name="cookies_toast_file_no_data">Dosya geçerli bir çerez verisi içermiyor</string>
     <string name="cookies_toast_import_failed">Çerez dosyası içe aktarılamadı</string>
     <string name="cookies_toast_exported">Panoya kopyalandı</string>
-    <string name="cookies_toast_saved_file">Çerezler kaydedildi</string>
     <string name="cookies_toast_export_failed">Dosya kaydedilemedi</string>
     <string name="cookies_export_title">Çerezleri dışa aktar</string>
     <string name="cookies_export_body">Netscape çerez dosyası olarak dışa aktarılacak hesapları seçin. Bu dosyaya sahip olan herkes bu oturumları kullanabilir.</string>
@@ -743,6 +742,9 @@
     <string name="cookies_delete_body">Kaldırılacak hesapları seçin. Çerezleri Hazel\'den ve oturum açma sayfasından silinir.</string>
     <string name="cookies_delete_button">Sil (%1$d)</string>
     <string name="cookies_toast_deleted">Hesaplar silindi</string>
+    <string name="cookies_delete_one_title">%1$s silinsin mi?</string>
+    <string name="cookies_delete_one_confirm">Sil</string>
+    <string name="cookies_toast_saved_downloads">İndirilenler\'e kaydedildi</string>
     <string name="cookies_toast_entry_copied">Panoya kopyalandı</string>
     <string name="cookies_use_title">Çerezleri kullan</string>
     <string name="cookies_use_description">Kayıtlı oturumları indiriciye iletir</string>

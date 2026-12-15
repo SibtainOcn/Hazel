@@ -753,7 +753,6 @@
     <string name="cookies_toast_file_no_data">File contains no valid cookie data</string>
     <string name="cookies_toast_import_failed">Failed to import cookie file</string>
     <string name="cookies_toast_exported">Copied to clipboard</string>
-    <string name="cookies_toast_saved_file">Cookies saved</string>
     <string name="cookies_toast_export_failed">Could not save the file</string>
     <string name="cookies_export_title">Export cookies</string>
     <string name="cookies_export_body">Choose the accounts to export as a Netscape cookie file. Anyone with this file can use these sign-ins.</string>
@@ -764,6 +763,9 @@
     <string name="cookies_delete_body">Choose the accounts to remove. Their cookies are deleted from Hazel and the sign-in page.</string>
     <string name="cookies_delete_button">Delete (%1$d)</string>
     <string name="cookies_toast_deleted">Accounts deleted</string>
+    <string name="cookies_delete_one_title">Delete %1$s?</string>
+    <string name="cookies_delete_one_confirm">Delete</string>
+    <string name="cookies_toast_saved_downloads">Saved in Downloads</string>
     <string name="cookies_toast_entry_copied">Copied to clipboard</string>
     <string name="cookies_use_title">Use cookies</string>
     <string name="cookies_use_description">Pass saved sign-ins to the downloader</string>

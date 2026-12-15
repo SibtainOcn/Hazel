@@ -764,7 +764,6 @@
     <string name="cookies_help_get_addon">Obtener Cookie-Editor</string>
     <string name="cookies_help_no_browser">No hay navegador para abrir el enlace</string>
     <string name="cookie_webview_help">¿No puedes iniciar sesión aquí?</string>
-    <string name="cookies_toast_saved_file">Cookies guardadas</string>
     <string name="cookies_toast_export_failed">No se pudo guardar el archivo</string>
     <string name="cookies_export_title">Exportar cookies</string>
     <string name="cookies_export_body">Elige las cuentas que quieres exportar como archivo de cookies Netscape. Quien tenga este archivo puede usar estos inicios de sesión.</string>
@@ -775,6 +774,9 @@
     <string name="cookies_delete_body">Elige las cuentas que quieres quitar. Sus cookies se eliminan de Hazel y de la página de inicio de sesión.</string>
     <string name="cookies_delete_button">Eliminar (%1$d)</string>
     <string name="cookies_toast_deleted">Cuentas eliminadas</string>
+    <string name="cookies_delete_one_title">¿Eliminar %1$s?</string>
+    <string name="cookies_delete_one_confirm">Eliminar</string>
+    <string name="cookies_toast_saved_downloads">Guardado en Descargas</string>
     <string name="cookies_toast_entry_copied">Copiado al portapapeles</string>
     <string name="cookies_use_title">Usar cookies</string>
     <string name="cookies_use_description">Pasar las sesiones guardadas al descargador</string>
