@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,6 +20,7 @@ import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaPresence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -32,12 +32,12 @@ import kotlinx.coroutines.withContext
 internal fun GalleryHoldDialog(
     post: GalleryPost,
     item: GalleryItem,
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
     onView: () -> Unit,
     onDownload: () -> Unit
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var properties by remember { mutableStateOf<Pair<HistoryEntry, Boolean>?>(null) }
     // Read once per hold, off the main thread: the record and whether its file is still there.
     val saved by produceState<Pair<HistoryEntry, Boolean>?>(null, post, item) {

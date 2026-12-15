@@ -545,6 +545,8 @@
     </plurals>
     <string name="tags_hide_existing">Скрыть и их</string>
     <string name="tags_hide_new_only">Только новые</string>
+    <string name="tags_hide_toast_on">Тег «%1$s» теперь скрыт</string>
+    <string name="tags_hide_toast_off">Тег «%1$s» больше не скрыт</string>
     <string name="sheet_picks_incognito">Недоступно в режиме инкогнито</string>
     <string name="sheet_picks_hidden_by_tag">Скрыто тегом</string>
     <string name="sheet_picks_hidden_by_tag_note">Скрыто из-за тега «%1$s»</string>

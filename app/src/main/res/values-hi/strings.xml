@@ -529,6 +529,8 @@
     </plurals>
     <string name="tags_hide_existing">इन्हें भी छिपाएँ</string>
     <string name="tags_hide_new_only">सिर्फ़ नए</string>
+    <string name="tags_hide_toast_on">टैग “%1$s” अब छिपा है</string>
+    <string name="tags_hide_toast_off">टैग “%1$s” अब छिपा नहीं है</string>
     <string name="sheet_picks_incognito">गुप्त मोड में उपलब्ध नहीं</string>
     <string name="sheet_picks_hidden_by_tag">टैग से छिपा</string>
     <string name="sheet_picks_hidden_by_tag_note">टैग “%1$s” की वजह से छिपा</string>

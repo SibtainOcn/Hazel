@@ -528,6 +528,8 @@
     </plurals>
     <string name="tags_hide_existing">Onları da gizle</string>
     <string name="tags_hide_new_only">Yalnızca yeniler</string>
+    <string name="tags_hide_toast_on">“%1$s” etiketi artık gizli</string>
+    <string name="tags_hide_toast_off">“%1$s” etiketi artık gizli değil</string>
     <string name="sheet_picks_incognito">Gizli modda kullanılamaz</string>
     <string name="sheet_picks_hidden_by_tag">Etiketle gizlendi</string>
     <string name="sheet_picks_hidden_by_tag_note">“%1$s” etiketi nedeniyle gizlendi</string>
