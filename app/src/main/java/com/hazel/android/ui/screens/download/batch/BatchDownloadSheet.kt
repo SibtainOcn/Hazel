@@ -574,8 +574,7 @@ fun BatchDownloadSheet(
                         sponsorBlockLabel.takeIf { sponsorBlockOn },
                         filenameLabel.takeIf { filenameOn },
                         cookiesLabel.takeIf { cookiesOn },
-                        stringResource(R.string.history_tags_title).takeIf { sheetPicks.tags.isNotEmpty() },
-                        stringResource(R.string.history_card_hide).takeIf { sheetPicks.hide }
+                        com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
                     ).plus(containerLabel).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },

@@ -522,6 +522,8 @@
     <string name="tags_hide_existing">Sembunyikan juga</string>
     <string name="tags_hide_new_only">Hanya yang baru</string>
     <string name="sheet_picks_incognito">Tidak tersedia saat penyamaran</string>
+    <string name="sheet_picks_hidden_by_tag">Disembunyikan oleh tag</string>
+    <string name="sheet_picks_hidden_by_tag_note">Disembunyikan karena tag “%1$s”</string>
     <string name="history_tags_new_hint">Tag atau grup baru</string>
     <string name="history_tags_add">Tambah tag</string>
     <string name="history_tags_done">Selesai</string>

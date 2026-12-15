@@ -521,6 +521,8 @@
     <string name="tags_hide_existing">이것도 숨기기</string>
     <string name="tags_hide_new_only">새 다운로드만</string>
     <string name="sheet_picks_incognito">시크릿 모드에서는 사용할 수 없음</string>
+    <string name="sheet_picks_hidden_by_tag">태그로 숨김</string>
+    <string name="sheet_picks_hidden_by_tag_note">“%1$s” 태그 때문에 숨김</string>
     <string name="history_tags_new_hint">새 태그 또는 그룹</string>
     <string name="history_tags_add">태그 추가</string>
     <string name="history_tags_done">완료</string>

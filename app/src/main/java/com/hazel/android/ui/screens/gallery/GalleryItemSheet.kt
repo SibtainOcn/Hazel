@@ -345,8 +345,7 @@ internal fun GalleryItemSheet(
                     captionLabel.takeIf { current.embedCaption && !item.isVideo },
                     postDateLabel.takeIf { current.keepPostDate },
                     cookiesLabel.takeIf { cookiesOn },
-                    stringResource(R.string.history_tags_title).takeIf { picks.tags.isNotEmpty() },
-                    stringResource(R.string.history_card_hide).takeIf { picks.hide }
+                    com.hazel.android.ui.screens.download.pickSummary(picks)
                 ).joinToString(", "),
                 expanded = SECTION_ADJUST in openList,
                 onToggle = { toggle(SECTION_ADJUST) }

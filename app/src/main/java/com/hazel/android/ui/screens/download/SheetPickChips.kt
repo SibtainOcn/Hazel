@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadHistoryRepository.SheetPicks
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
@@ -42,6 +43,9 @@ internal fun SheetPickChips(
     var explainHide by remember { mutableStateOf(false) }
     val incognitoNote = stringResource(R.string.sheet_picks_incognito)
     val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
+    val hidingTag = rememberHidingTag(picks.tags)
+    val byTag = hidingTag != null && !picks.hide
+    val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
 
     OptionChip(
         label = stringResource(R.string.history_tags_title),
@@ -52,14 +56,15 @@ internal fun SheetPickChips(
         onClick = { if (incognito) note(incognitoNote) else pickingTags = true }
     )
     OptionChip(
-        label = stringResource(R.string.history_card_hide),
+        label = stringResource(if (byTag && !incognito) R.string.sheet_picks_hidden_by_tag else R.string.history_card_hide),
         icon = Icons.Filled.HideImage,
-        active = picks.hide && !incognito,
+        active = (picks.hide || byTag) && !incognito,
         quiet = incognito,
         compact = compact,
         onClick = {
             when {
                 incognito -> note(incognitoNote)
+                byTag -> note(byTagNote)
                 picks.hide -> onChange(picks.copy(hide = false))
                 hintSeen -> onChange(picks.copy(hide = true))
                 else -> explainHide = true
@@ -91,4 +96,26 @@ internal fun SheetPickChips(
             }
         )
     }
+}
+
+/** The first of [tags] whose downloads are hidden by its rule on the Tags screen, or null. */
+@Composable
+internal fun rememberHidingTag(tags: List<String>): String? {
+    val context = LocalContext.current
+    val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
+    return tags.firstOrNull { it.lowercase() in hiding }
+}
+
+/** What the picks add to an Adjust section's summary; null when nothing is picked. */
+@Composable
+internal fun pickSummary(picks: SheetPicks): String? {
+    val byTag = rememberHidingTag(picks.tags) != null
+    return listOfNotNull(
+        stringResource(R.string.history_tags_title).takeIf { picks.tags.isNotEmpty() },
+        when {
+            picks.hide -> stringResource(R.string.history_card_hide)
+            byTag -> stringResource(R.string.sheet_picks_hidden_by_tag)
+            else -> null
+        }
+    ).joinToString(", ").ifEmpty { null }
 }

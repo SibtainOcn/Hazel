@@ -522,6 +522,8 @@
     <string name="tags_hide_existing">これらも非表示</string>
     <string name="tags_hide_new_only">新しいものだけ</string>
     <string name="sheet_picks_incognito">シークレットモードでは使えません</string>
+    <string name="sheet_picks_hidden_by_tag">タグで非表示</string>
+    <string name="sheet_picks_hidden_by_tag_note">タグ「%1$s」のため非表示</string>
     <string name="history_tags_new_hint">新しいタグまたはグループ</string>
     <string name="history_tags_add">タグを追加</string>
     <string name="history_tags_done">完了</string>

@@ -497,8 +497,7 @@ internal fun GalleryPostSheet(
                         postDateLabel.takeIf { current.keepPostDate },
                         zipLabel.takeIf { current.packZip },
                         cookiesLabel.takeIf { cookiesOn },
-                        stringResource(R.string.history_tags_title).takeIf { sheetPicks.tags.isNotEmpty() },
-                        stringResource(R.string.history_card_hide).takeIf { sheetPicks.hide }
+                        com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
                     ).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },

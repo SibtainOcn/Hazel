@@ -529,6 +529,8 @@
     <string name="tags_hide_existing">Onları da gizle</string>
     <string name="tags_hide_new_only">Yalnızca yeniler</string>
     <string name="sheet_picks_incognito">Gizli modda kullanılamaz</string>
+    <string name="sheet_picks_hidden_by_tag">Etiketle gizlendi</string>
+    <string name="sheet_picks_hidden_by_tag_note">“%1$s” etiketi nedeniyle gizlendi</string>
     <string name="history_tags_new_hint">Yeni etiket veya grup</string>
     <string name="history_tags_add">Etiket ekle</string>
     <string name="history_tags_done">Bitti</string>

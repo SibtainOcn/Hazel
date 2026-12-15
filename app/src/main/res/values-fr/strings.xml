@@ -538,6 +538,8 @@
     <string name="tags_hide_existing">Les masquer aussi</string>
     <string name="tags_hide_new_only">Seulement les nouveaux</string>
     <string name="sheet_picks_incognito">Indisponible en navigation privée</string>
+    <string name="sheet_picks_hidden_by_tag">Masqué par étiquette</string>
+    <string name="sheet_picks_hidden_by_tag_note">Masqué à cause de l\'étiquette « %1$s »</string>
     <string name="history_tags_new_hint">Nouvelle étiquette ou groupe</string>
     <string name="history_tags_add">Ajouter l\'étiquette</string>
     <string name="history_tags_done">OK</string>

@@ -522,6 +522,8 @@
     <string name="tags_hide_existing">也隐藏它们</string>
     <string name="tags_hide_new_only">仅新下载</string>
     <string name="sheet_picks_incognito">无痕模式下不可用</string>
+    <string name="sheet_picks_hidden_by_tag">因标签隐藏</string>
+    <string name="sheet_picks_hidden_by_tag_note">因标签“%1$s”而隐藏</string>
     <string name="history_tags_new_hint">新标签或分组</string>
     <string name="history_tags_add">添加标签</string>
     <string name="history_tags_done">完成</string>

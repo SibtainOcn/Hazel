@@ -530,6 +530,8 @@
     <string name="tags_hide_existing">इन्हें भी छिपाएँ</string>
     <string name="tags_hide_new_only">सिर्फ़ नए</string>
     <string name="sheet_picks_incognito">गुप्त मोड में उपलब्ध नहीं</string>
+    <string name="sheet_picks_hidden_by_tag">टैग से छिपा</string>
+    <string name="sheet_picks_hidden_by_tag_note">टैग “%1$s” की वजह से छिपा</string>
     <string name="history_tags_new_hint">नया टैग या समूह</string>
     <string name="history_tags_add">टैग जोड़ें</string>
     <string name="history_tags_done">हो गया</string>
