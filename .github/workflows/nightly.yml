@@ -107,6 +107,8 @@ jobs:
             echo "next=$NEXT"
             echo "build=$BUILD"
             echo "version=$NEXT-nightly.$BUILD"
+            # The previous nightly of the same version, whose notes this one keeps below its own.
+            if [ "${PREVIOUS%-nightly.*}" = "$NEXT" ]; then echo "previous_build=${PREVIOUS##*.}"; fi
             echo "date=$(date -u +%F)"
           } >> "$GITHUB_OUTPUT"
 
@@ -174,8 +176,12 @@ jobs:
             fi
           done
 
+      # Newest build on top, then the earlier nightlies of the same version below it, so the
+      # rolling release keeps every change since the version moved on. A new version starts clean.
       - name: Write the release notes
         if: steps.plan.outputs.skip != 'true'
+        env:
+          PREVIOUS_BUILD: ${{ steps.plan.outputs.previous_build }}
         run: |
           SHA=${{ steps.plan.outputs.sha }}
           LAST=${{ steps.plan.outputs.last_sha }}
@@ -184,13 +190,23 @@ jobs:
             echo
             echo "Switch channels in Hazel: Preferences > Software update > Hazel. A nightly installs over a stable build and keeps your data. Going back to Stable happens with the next stable release."
             echo
-            echo "### Changes"
+            echo "### Nightly ${{ steps.plan.outputs.build }} changes"
             if [ -n "$LAST" ] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then
               git log --no-merges --format='- %s' "$LAST..$SHA" | head -n 40
             else
               git log --no-merges --format='- %s' -n 20 "$SHA"
             fi
-          } > nightly-notes.md
+            if [ -n "$PREVIOUS_BUILD" ] && gh release view nightly --json body --jq .body > previous-notes.md 2>/dev/null; then
+              echo
+              if grep -q '^### Nightly [0-9]* changes' previous-notes.md; then
+                sed -n '/^### Nightly [0-9]* changes/,$p' previous-notes.md
+              else
+                # Notes written before this format had a single "### Changes" section.
+                echo "### Nightly $PREVIOUS_BUILD changes"
+                sed -n '/^### Changes/,$p' previous-notes.md | tail -n +2
+              fi
+            fi
+          } | tr -d '\r' | awk '{ n += length($0) + 1; if (n > 120000) exit; print }' > nightly-notes.md
 
       # Replaced, not added: delete the old nightly and its tag, then publish this one at the
       # built commit. Never marked latest, so the stable stays GitHub's latest release.
