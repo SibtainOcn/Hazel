@@ -8,6 +8,9 @@ import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.MediaFormat
 import com.hazel.android.download.MediaInfo
+import com.hazel.android.download.SubBox
+import com.hazel.android.download.SubColor
+import com.hazel.android.download.SubSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -296,6 +299,9 @@ object DownloadQueueRepository {
         if (options.burnSubs) put("burnSubs", true)
         if (options.burnLanguage.isNotBlank()) put("burnLanguage", options.burnLanguage)
         if (options.burnPick.isNotBlank()) put("burnPick", options.burnPick)
+        put("subColor", options.subColor)
+        put("subBox", options.subBox)
+        put("subSize", options.subSize)
         put("useSponsorBlock", options.useSponsorBlock)
         put("sponsorBlockApiUrl", options.sponsorBlockApiUrl)
         put("sectionStart", options.sectionStart)
@@ -336,6 +342,9 @@ object DownloadQueueRepository {
             burnSubs = json.optBoolean("burnSubs"),
             burnLanguage = json.optString("burnLanguage"),
             burnPick = json.optString("burnPick"),
+            subColor = json.optString("subColor", SubColor.CYAN.name),
+            subBox = json.optString("subBox", SubBox.DARK.name),
+            subSize = json.optString("subSize", SubSize.MEDIUM.name),
             useSponsorBlock = json.optBoolean("useSponsorBlock", true),
             sponsorBlockApiUrl = json.optString("sponsorBlockApiUrl"),
             sectionStart = json.optDouble("sectionStart", -1.0),

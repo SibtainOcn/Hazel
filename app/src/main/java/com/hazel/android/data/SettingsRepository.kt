@@ -130,6 +130,9 @@ object SettingsRepository {
         val deleteSubsAfterEmbed = booleanPreferencesKey("${prefix}delete_subs_after_embed")
         val burnSubs = booleanPreferencesKey("${prefix}burn_subs")
         val burnLanguage = stringPreferencesKey("${prefix}burn_language")
+        val subColor = stringPreferencesKey("${prefix}sub_color")
+        val subBox = stringPreferencesKey("${prefix}sub_box")
+        val subSize = stringPreferencesKey("${prefix}sub_size")
         val useSponsorBlock = booleanPreferencesKey("${prefix}use_sponsorblock")
         val sponsorBlockApiUrl = stringPreferencesKey("${prefix}sponsorblock_api_url")
         val preferredAudioLanguage = stringPreferencesKey("${prefix}preferred_audio_language")
@@ -162,6 +165,9 @@ object SettingsRepository {
             deleteSubsAfterEmbed = this[keys.deleteSubsAfterEmbed] ?: defaults.deleteSubsAfterEmbed,
             burnSubs = this[keys.burnSubs] ?: defaults.burnSubs,
             burnLanguage = this[keys.burnLanguage] ?: defaults.burnLanguage,
+            subColor = this[keys.subColor] ?: defaults.subColor,
+            subBox = this[keys.subBox] ?: defaults.subBox,
+            subSize = this[keys.subSize] ?: defaults.subSize,
             useSponsorBlock = this[keys.useSponsorBlock] ?: defaults.useSponsorBlock,
             sponsorBlockApiUrl = this[keys.sponsorBlockApiUrl] ?: defaults.sponsorBlockApiUrl,
             preferredAudioLanguage = this[keys.preferredAudioLanguage] ?: defaults.preferredAudioLanguage,
@@ -192,6 +198,9 @@ object SettingsRepository {
         this[keys.deleteSubsAfterEmbed] = options.deleteSubsAfterEmbed
         this[keys.burnSubs] = options.burnSubs
         this[keys.burnLanguage] = options.burnLanguage
+        this[keys.subColor] = options.subColor
+        this[keys.subBox] = options.subBox
+        this[keys.subSize] = options.subSize
         this[keys.useSponsorBlock] = options.useSponsorBlock
         this[keys.sponsorBlockApiUrl] = options.sponsorBlockApiUrl
         this[keys.preferredAudioLanguage] = options.preferredAudioLanguage

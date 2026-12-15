@@ -15,6 +15,9 @@ import kotlin.concurrent.thread
  */
 object BurnSubs {
 
+    /** How plain subtitles are drawn. */
+    data class Look(val color: SubColor = SubColor.CYAN, val box: SubBox = SubBox.DARK, val size: SubSize = SubSize.MEDIUM)
+
     class Result(val ok: Boolean, val stopped: Boolean, val message: String = "", val burned: Boolean = false)
 
     internal const val BURN_PREFIX = "hazel.burn."
@@ -41,8 +44,6 @@ object BurnSubs {
     private val STREAM_KBPS = Regex(""",\s*(\d+) kb/s""")
     private val TOTAL_KBPS = Regex("""Duration:.*?bitrate:\s*(\d+) kb/s""")
     private val ROTATION = Regex("""rotation of (-?\d+(?:\.\d+)?) degrees""")
-    private const val DEFAULT_FONT_SIZE = 16.0
-    private const val MIN_FONT_SIZE = 8.0
     private val CONVERTED = setOf("ttml", "dfxp")
 
     @Volatile private var stopped = false
@@ -70,6 +71,7 @@ object BurnSubs {
         wanted: List<String>,
         keepFiles: Boolean,
         cut: ClosedFloatingPointRange<Double>?,
+        look: Look,
         onProgress: (Int) -> Unit
     ): Result {
         if (stopped) return Result(false, true)
@@ -126,7 +128,7 @@ object BurnSubs {
         val cover = if (output.extension.lowercase(Locale.ROOT) == "mkv") coverFile(ffmpeg, env, source, folder, listing, streams) else null
         val fonts = fontsConfig(context)
         val result = run(
-            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams, cover?.name, facts),
+            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams, cover?.name, facts, look),
             env, fonts, folder, output, duration(listing), onProgress
         )
         prepared.delete()
@@ -181,7 +183,8 @@ object BurnSubs {
         subtitle: String,
         streams: List<LocalTrim.Stream>,
         mkvCover: String? = null,
-        facts: VideoFacts = VideoFacts()
+        facts: VideoFacts = VideoFacts(),
+        look: Look = Look()
     ): List<String> {
         val main = LocalTrim.videoIndex(streams)
         val others = streams.filter { !it.cover && it.index != main && (it.type == "Video" || it.type == "Audio") }
@@ -200,7 +203,7 @@ object BurnSubs {
             covers.forEach { add("-map"); add("0:${it.index}") }
             attachments.forEach { add("-map"); add("0:${it.index}") }
             addAll(listOf("-map_metadata", "0", "-map_chapters", "0", "-c", "copy"))
-            addAll(listOf("-filter:v:0", videoFilter(subtitle, facts)))
+            addAll(listOf("-filter:v:0", videoFilter(subtitle, facts, look)))
             if (webm) {
                 val cap = facts.kbps?.let { it * 3 / 2 }
                 addAll(listOf("-c:v:0", "libvpx-vp9", "-crf", "31", "-b:v:0", cap?.let { "${it}k" } ?: "0",
@@ -253,9 +256,9 @@ object BurnSubs {
 
     /**
      * HDR is tone-mapped to BT.709 first, so the picture and the text drawn on it look right on
-     * any screen. Plain subtitles on a portrait video get a smaller font, since libass sizes text by height.
+     * any screen. Plain subtitles take [look]; ASS tracks keep their own styles.
      */
-    internal fun videoFilter(subtitle: String, facts: VideoFacts): String = buildList {
+    internal fun videoFilter(subtitle: String, facts: VideoFacts, look: Look = Look()): String = buildList {
         facts.transfer?.let {
             add("zscale=tin=$it:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100:p=bt2020")
             add("format=gbrpf32le")
@@ -263,12 +266,11 @@ object BurnSubs {
             add("tonemap=tonemap=hable:desat=0")
             add("zscale=t=bt709:m=bt709:r=tv")
         }
-        val plain = !subtitle.endsWith(".ass", ignoreCase = true)
-        if (plain && facts.portrait) {
-            val size = (DEFAULT_FONT_SIZE * Math.sqrt(facts.width.toDouble() / facts.height)).coerceAtLeast(MIN_FONT_SIZE)
-            add("subtitles=$subtitle:force_style='Fontsize=${"%.1f".format(Locale.ROOT, size)}'")
-        } else {
+        if (subtitle.endsWith(".ass", ignoreCase = true)) {
             add("subtitles=$subtitle")
+        } else {
+            val ratio = if (facts.portrait) facts.width.toDouble() / facts.height else null
+            add("subtitles=$subtitle:force_style='" + SubtitleStyle.forceStyle(look.color, look.box, look.size, ratio) + "'")
         }
         add("format=yuv420p")
     }.joinToString(",")

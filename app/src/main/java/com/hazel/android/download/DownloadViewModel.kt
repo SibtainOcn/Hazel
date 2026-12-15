@@ -3274,7 +3274,8 @@ class DownloadViewModel : ViewModel() {
             downloadDir,
             burnKeys,
             keepFiles = options.writeSubs || options.writeAutoSubs,
-            cut = if (options.cutsWhileDownloading) options.sectionStart..options.sectionEnd else null
+            cut = if (options.cutsWhileDownloading) options.sectionStart..options.sectionEnd else null,
+            look = BurnSubs.Look(options.subColorPref, options.subBoxPref, options.subSizePref)
         ) { percent ->
             DownloadNotificationHelper.showProgress(app, percent, status, plan.title, stage = notificationStage(app, _state.value))
         }

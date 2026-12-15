@@ -53,6 +53,10 @@ data class DownloadOptions(
     val burnSubs: Boolean = false,
     /** [BurnLanguagePref] name: the track a burn takes when none is picked on the sheet. */
     val burnLanguage: String = "",
+    /** Burned text colour, background and size, by [SubColor], [SubBox] and [SubSize] name. */
+    val subColor: String = SubColor.CYAN.name,
+    val subBox: String = SubBox.DARK.name,
+    val subSize: String = SubSize.MEDIUM.name,
 
     /** SponsorBlock at all. Off, nothing is cut or marked whatever the categories say. */
     val useSponsorBlock: Boolean = true,
@@ -127,6 +131,10 @@ data class DownloadOptions(
 
     val burnLanguagePref: BurnLanguagePref
         get() = BurnLanguagePref.of(burnLanguage)
+
+    val subColorPref: SubColor get() = SubColor.of(subColor)
+    val subBoxPref: SubBox get() = SubBox.of(subBox)
+    val subSizePref: SubSize get() = SubSize.of(subSize)
 
     val audioCodecPreference: AudioCodec?
         get() = AudioCodec.entries.firstOrNull { it.name == preferredAudioCodec }

@@ -23,7 +23,7 @@ class BurnSubsTest {
         val text = command.joinToString(" ")
         assertTrue("-map 0:0 -map 0:1 -map 0:4 " in text, text)
         assertFalse("0:2" in text || "0:3" in text, text)
-        assertTrue("-filter:v:0 subtitles=hazel.burn.sub.srt,format=yuv420p" in text, text)
+        assertTrue("-filter:v:0 subtitles=hazel.burn.sub.srt:force_style='Fontsize=16.0,PrimaryColour=&H00FFE500,BorderStyle=3,Outline=1,Shadow=0," + "OutlineColour=&H59000000,BackColour=&H59000000',format=yuv420p" in text, text)
         assertTrue("-c:v:0 libx264" in text, text)
         assertTrue("-disposition:v:1 attached_pic" in text, text)
         assertTrue("-progress pipe:1" in text, text)
@@ -71,7 +71,7 @@ class BurnSubsTest {
         assertTrue(facts.hdr && !facts.portrait)
         val text = BurnSubs.burnCommand("ffmpeg", "/w/a.mp4", "/w/hazel.burn.mp4", "s.srt", LocalTrim.parseStreams(listing), facts = facts).joinToString(" ")
         assertTrue("zscale=tin=smpte2084:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100:p=bt2020," in text, text)
-        assertTrue("tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,subtitles=s.srt,format=yuv420p" in text, text)
+        assertTrue("tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,subtitles=s.srt:force_style=" in text, text)
         assertTrue("-crf 23 -maxrate:v:0 16000k -bufsize:v:0 32000k" in text, text)
         assertTrue("-color_trc:v:0 bt709" in text, text)
         assertEquals(1000L * 2 + 64L * 1024 * 1024, BurnSubs.spaceNeeded(1000L, facts))
@@ -88,7 +88,8 @@ class BurnSubsTest {
         """.trimIndent()
         val facts = BurnSubs.videoFacts(listing, 0)
         assertTrue(facts.portrait && !facts.hdr)
-        assertEquals("subtitles=s.srt:force_style='Fontsize=12.0',format=yuv420p", BurnSubs.videoFilter("s.srt", facts))
+        val look = BurnSubs.Look(SubColor.WHITE, SubBox.NONE, SubSize.MEDIUM)
+        assertTrue("subtitles=s.srt:force_style='Fontsize=12.0,PrimaryColour=&H00FFFFFF,BorderStyle=1," in BurnSubs.videoFilter("s.srt", facts, look))
         assertEquals("subtitles=s.ass,format=yuv420p", BurnSubs.videoFilter("s.ass", facts))
     }
 }

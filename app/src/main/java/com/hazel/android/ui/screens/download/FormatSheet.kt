@@ -28,8 +28,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import com.hazel.android.ui.screens.download.batch.ContainerDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -929,9 +927,9 @@ fun FormatSheet(
             onDismiss = { openDialog = SheetDialog.NONE }
         )
 
-        SheetDialog.SUBTITLES -> SubtitlesDialog(
+        SheetDialog.SUBTITLES -> com.hazel.android.ui.screens.preferences.SubtitlesScreen(
             options = options,
-            onChange = onOptionsChange,
+            onUpdate = { change -> onOptionsChange(change(options)) },
             onDismiss = { openDialog = SheetDialog.NONE },
             available = info.subtitles,
             availableAuto = info.autoCaptions,
@@ -942,7 +940,8 @@ fun FormatSheet(
                 info.hasResolvedFormats && !burnPickable -> stringResource(R.string.burn_language_none)
                 else -> com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
             },
-            onBurnLanguage = if (burnPickable) ({ burnSheetVisible = true }) else null
+            onBurnLanguage = if (burnPickable) ({ burnSheetVisible = true }) else null,
+            burnLanguageEnabled = burnPickable || !info.hasResolvedFormats
         )
 
         SheetDialog.FILENAME -> FilenameTemplateSheet(

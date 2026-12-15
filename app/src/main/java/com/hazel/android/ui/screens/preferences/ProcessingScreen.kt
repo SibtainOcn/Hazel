@@ -7,17 +7,12 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VideoSettings
@@ -35,7 +30,6 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.AUDIO_CONTAINERS
 import com.hazel.android.download.AUDIO_QUALITY_STEPS
 import com.hazel.android.download.AudioCodec
-import com.hazel.android.download.BurnLanguagePref
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.SponsorBlock
@@ -220,68 +214,11 @@ fun ProcessingScreen(onBack: () -> Unit) {
             title = stringResource(R.string.format_sheet_tab_video),
             rows = listOf<@Composable () -> Unit>(
                 {
-                    SwitchSettingRow(
+                    ValueSettingRow(
                         icon = Icons.Filled.ClosedCaption,
-                        title = stringResource(R.string.options_subtitles_embed),
-                        summary = stringResource(R.string.options_subtitles_embed_burning).takeIf { options.burnsSubtitles },
-                        checked = options.embedSubs,
-                        enabled = !options.burnsSubtitles,
-                        onCheckedChange = { on -> update { it.copy(embedSubs = on) } }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Layers,
-                        title = stringResource(R.string.options_subtitles_burn),
-                        summary = if (options.splitByChapters) stringResource(R.string.options_subtitles_burn_split)
-                        else stringResource(R.string.options_subtitles_burn_hint),
-                        checked = options.burnSubs,
-                        enabled = !options.splitByChapters,
-                        onCheckedChange = { on -> update { it.copy(burnSubs = on) } }
-                    )
-                },
-                {
-                    ValueSettingRow(
-                        icon = Icons.Filled.Translate,
-                        title = stringResource(R.string.burn_language_title),
-                        value = burnLanguageLabel(options.burnLanguagePref),
-                        enabled = options.burnsSubtitles,
-                        onClick = { dialog = ProcessingDialog.BURN_LANGUAGE }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Save,
-                        title = stringResource(R.string.options_subtitles_save),
-                        checked = options.writeSubs,
-                        onCheckedChange = { on -> update { it.copy(writeSubs = on) } }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Subtitles,
-                        title = stringResource(R.string.options_subtitles_save_auto),
-                        checked = options.writeAutoSubs,
-                        onCheckedChange = { on -> update { it.copy(writeAutoSubs = on) } }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Delete,
-                        title = stringResource(R.string.processing_delete_subs),
-                        summary = stringResource(R.string.processing_delete_subs_summary),
-                        checked = options.deleteSubsAfterEmbed,
-                        enabled = options.embedsSubtitles && !options.writeSubs,
-                        onCheckedChange = { on -> update { it.copy(deleteSubsAfterEmbed = on) } }
-                    )
-                },
-                {
-                    ValueSettingRow(
-                        icon = Icons.Filled.Language,
-                        title = stringResource(R.string.options_subtitles_languages_title),
-                        value = subtitleLanguagesLabel(options.subLanguages),
-                        enabled = options.embedsSubtitles || options.writeSubs || options.writeAutoSubs,
-                        onClick = { dialog = ProcessingDialog.SUBTITLE_LANGUAGES }
+                        title = stringResource(R.string.options_subtitles_title),
+                        value = subtitlesSummary(options),
+                        onClick = { dialog = ProcessingDialog.SUBTITLES }
                     )
                 },
                 {
@@ -448,30 +385,13 @@ fun ProcessingScreen(onBack: () -> Unit) {
             onDismiss = close
         )
 
-        ProcessingDialog.SUBTITLE_LANGUAGES -> {
-            val (known, custom) = remember(options.subLanguages) { splitSubtitleSelector(options.subLanguages) }
-            MultiChoiceDialog(
-                title = stringResource(R.string.options_subtitles_languages_title),
-                choices = subtitleChoices(stringResource(R.string.processing_sub_original)),
-                selected = known,
-                onConfirm = { ticked ->
-                    val selector = buildSubtitleSelector(ticked, custom)
-                    update { it.copy(subLanguages = selector) }
-                    close()
-                },
-                onDismiss = close
-            )
-        }
-
-        ProcessingDialog.BURN_LANGUAGE -> SingleChoiceDialog(
-            title = stringResource(R.string.burn_language_title),
-            choices = BurnLanguagePref.entries.map { it to burnLanguageLabel(it) },
-            selected = options.burnLanguagePref,
-            onSelect = { pref ->
-                update { it.copy(burnLanguage = pref.name) }
-                close()
-            },
-            onDismiss = close
+        ProcessingDialog.SUBTITLES -> SubtitlesScreen(
+            options = options,
+            onUpdate = ::update,
+            onDismiss = close,
+            burn = options.burnSubs,
+            onBurnChange = { on -> update { it.copy(burnSubs = on) } },
+            burnLanguage = burnLanguageLabel(options.burnLanguagePref)
         )
 
         ProcessingDialog.VIDEO_FORMAT -> SingleChoiceDialog(
@@ -528,7 +448,7 @@ private fun cutModeLabel(mode: CutMode): Int = when (mode) {
 private enum class ProcessingDialog {
     NONE, INSTANT_SAVE_AS, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
     AUDIO_LANGUAGE, AUDIO_CODEC, AUDIO_FORMAT,
-    SUBTITLE_LANGUAGES, BURN_LANGUAGE, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
+    SUBTITLES, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
 }
 
 /**
@@ -540,75 +460,9 @@ internal val COMMON_LANGUAGES = listOf(
     "mr", "ur", "pa", "gu", "kn", "ml", "id", "tr", "vi", "th", "pl", "nl", "uk", "fa"
 )
 
-@Composable
-internal fun burnLanguageLabel(pref: BurnLanguagePref): String = stringResource(
-    when (pref) {
-        BurnLanguagePref.ORIGINAL -> R.string.burn_language_original
-        BurnLanguagePref.ENGLISH -> R.string.burn_language_english
-        BurnLanguagePref.APP -> R.string.burn_language_app
-    }
-)
-
 /** A container list's first entry means "leave it alone", which is stored as blank. */
 private fun containerChoices(containers: List<String>, default: String): List<Pair<String, String>> =
     containers.map { if (it.equals("default", true)) "" to default else it to it.uppercase() }
 
 private fun containerLabel(value: String, default: String): String =
     value.takeUnless { it.isBlank() || it.equals("default", true) }?.uppercase() ?: default
-
-// ── Subtitle languages ──
-//
-// yt-dlp takes subtitle languages as a comma separated list of patterns, matched against
-// whole track names without regard to case. A language is written as itself and its
-// regional forms by name ("en", "en-US", "en-GB"). A wildcard such as "en-.*" cannot be used
-// for those: YouTube names a machine translation "<from>-<to>", so "en-de" is English
-// subtitles translated into German, and matching ignores case, so nothing but naming the
-// regions tells the two apart. The original-language track of automatic captions is
-// ".*-orig".
-
-private const val ORIGINAL_TRACK = ".*-orig"
-
-private fun subtitleChoices(originalLabel: String): List<Pair<String, String>> =
-    listOf(ORIGINAL_TRACK to originalLabel) + COMMON_LANGUAGES.map { it to languageLabel(it) }
-
-private fun patternsFor(code: String): List<String> =
-    if (code == ORIGINAL_TRACK) listOf(code) else listOf(code) + (REGIONS[code] ?: emptyList()).map { "$code-$it" }
-
-/** The regional forms sources use for a language, where it has any in common use. */
-private val REGIONS = mapOf(
-    "en" to listOf("US", "GB", "IN", "CA", "AU"),
-    "es" to listOf("ES", "419", "MX", "US"),
-    "pt" to listOf("BR", "PT"),
-    "fr" to listOf("FR", "CA"),
-    "de" to listOf("DE"),
-    "zh" to listOf("Hans", "Hant", "CN", "TW", "HK"),
-    "hi" to listOf("IN"),
-    "ar" to listOf("SA", "EG")
-)
-
-/**
- * Reads a stored selector back into the languages this screen offers, and whatever else it
- * held (typed in the download sheet), which is kept as it is.
- */
-private fun splitSubtitleSelector(selector: String): Pair<Set<String>, List<String>> {
-    val parts = selector.split(',').map { it.trim() }.filter { it.isNotBlank() }
-    val offered = subtitleChoices("").map { it.first }
-    val known = offered.filter { code -> code in parts }.toSet()
-    val covered = known.flatMap(::patternsFor).toSet()
-    val custom = parts.filter { it !in covered && it !in offered }
-    return known to custom
-}
-
-private fun buildSubtitleSelector(ticked: Set<String>, custom: List<String>): String {
-    val offered = subtitleChoices("").map { it.first }
-    val patterns = offered.filter { it in ticked }.flatMap(::patternsFor) + custom
-    return patterns.distinct().joinToString(",").ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }
-}
-
-@Composable
-private fun subtitleLanguagesLabel(selector: String): String {
-    val (known, custom) = splitSubtitleSelector(selector)
-    val original = stringResource(R.string.processing_sub_original)
-    val names = subtitleChoices(original).filter { it.first in known }.map { it.second } + custom
-    return names.joinToString(", ")
-}
