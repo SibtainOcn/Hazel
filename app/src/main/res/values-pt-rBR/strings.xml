@@ -1128,10 +1128,12 @@
     <string name="options_cut_start">Início</string>
     <string name="options_cut_end">Fim</string>
     <string name="options_cut_mode">Modo de corte</string>
+    <string name="options_cut_method_tag">Método</string>
+    <string name="options_cut_wheel">Escolher na roda</string>
+    <string name="options_cut_kept_length">Mantido dentro da duração, %1$s</string>
+    <string name="options_cut_max_digits">Os tempos vão até 99:59:59</string>
     <string name="options_cut_quick">Corte rápido</string>
     <string name="options_cut_quick_summary">Baixa só esta parte, mais devagar. Corta no quadro-chave mais próximo.</string>
-    <string name="options_cut_precise">Cortes precisos</string>
-    <string name="options_cut_precise_summary">Quadros exatos, recodificando. Mais lento.</string>
     <string name="options_cut_local">Cortar após o download</string>
     <string name="options_cut_local_summary">Baixa o arquivo inteiro em velocidade máxima e depois corta.</string>
     <string name="options_cut_local_unavailable">Desligado enquanto o SponsorBlock remove partes, capítulos são divididos ou uma live é baixada desde o início.</string>
@@ -1139,7 +1141,7 @@
     <string name="options_cut_invalid">O fim deve vir depois do início, dentro da duração</string>
     <string name="options_cut_apply">Cortar</string>
     <string name="options_cut_clear">Limpar</string>
-    <string name="options_cut_hint">Digite os tempos como 1:02:03, 2:03 ou em segundos.</string>
+    <string name="options_cut_hint">Digite números: 130 é 1:30, 12945 é 1:29:45.</string>
     <string name="options_live_title">Ao vivo</string>
     <string name="options_live_from_start">Gravar desde o início</string>
     <string name="options_live_from_start_summary">Baixar a transmissão desde o começo em vez de a partir de agora</string>

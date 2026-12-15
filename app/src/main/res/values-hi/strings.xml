@@ -1101,10 +1101,12 @@
     <string name="options_cut_start">शुरुआत</string>
     <string name="options_cut_end">अंत</string>
     <string name="options_cut_mode">कट मोड</string>
+    <string name="options_cut_method_tag">तरीका</string>
+    <string name="options_cut_wheel">पहिये से चुनें</string>
+    <string name="options_cut_kept_length">लंबाई के भीतर रखा, %1$s</string>
+    <string name="options_cut_max_digits">समय 99:59:59 तक हो सकता है</string>
     <string name="options_cut_quick">तेज़ कट</string>
     <string name="options_cut_quick_summary">सिर्फ़ यह हिस्सा, धीमी रफ़्तार से डाउनलोड करता है। सबसे नज़दीकी कीफ़्रेम पर काटता है।</string>
-    <string name="options_cut_precise">सटीक कट</string>
-    <string name="options_cut_precise_summary">री-एन्कोड करके सटीक फ़्रेम पर। धीमा।</string>
     <string name="options_cut_local">डाउनलोड के बाद ट्रिम करें</string>
     <string name="options_cut_local_summary">पूरी फ़ाइल पूरी रफ़्तार से डाउनलोड करता है, फिर काटता है।</string>
     <string name="options_cut_local_unavailable">जब SponsorBlock हिस्से हटाता है, चैप्टर अलग होते हैं या लाइव स्ट्रीम शुरू से ली जाती है, तब बंद रहता है।</string>
@@ -1112,7 +1114,7 @@
     <string name="options_cut_invalid">अंत शुरुआत के बाद और लंबाई के भीतर होना चाहिए</string>
     <string name="options_cut_apply">काटें</string>
     <string name="options_cut_clear">साफ़ करें</string>
-    <string name="options_cut_hint">समय 1:02:03, 2:03 या सेकंड में लिखें।</string>
+    <string name="options_cut_hint">अंक लिखें: 130 यानी 1:30, 12945 यानी 1:29:45।</string>
     <string name="options_live_title">लाइव</string>
     <string name="options_live_from_start">शुरुआत से रिकॉर्ड करें</string>
     <string name="options_live_from_start_summary">स्ट्रीम को अभी से नहीं, उसकी शुरुआत से डाउनलोड करें</string>

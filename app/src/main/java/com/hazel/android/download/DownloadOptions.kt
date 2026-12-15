@@ -11,10 +11,10 @@ import java.util.Locale
  * downloads, so the sheet always reopens on the settings that were last used.
  */
 /**
- * How a cut is made: [QUICK] has yt-dlp fetch only the part, cut at keyframes; [PRECISE] also
- * re-encodes the ends; [AFTER] downloads the whole file and trims it on the phone.
+ * How a cut is made: [QUICK] has yt-dlp fetch only the part, cut at keyframes; [AFTER] downloads
+ * the whole file and trims it on the phone.
  */
-enum class CutMode { QUICK, PRECISE, AFTER }
+enum class CutMode { QUICK, AFTER }
 
 data class DownloadOptions(
     /** Output container. Blank means "Default": whatever the source already provides. */
@@ -76,8 +76,6 @@ data class DownloadOptions(
     val sectionStart: Double = -1.0,
     /** End of the part to download, in seconds. */
     val sectionEnd: Double = -1.0,
-    /** `--force-keyframes-at-cuts`: exact cut points, at the cost of re-encoding around them. */
-    val preciseCuts: Boolean = false,
     val trimAfterDownload: Boolean = false,
     /** `--live-from-start`: a stream already live is taken from its beginning, not from now. */
     val liveFromStart: Boolean = false,
@@ -105,7 +103,7 @@ data class DownloadOptions(
 
     /** The whole file is downloaded, then cut by [LocalTrim]; otherwise yt-dlp cuts while downloading. */
     val trimsAfterDownload: Boolean
-        get() = hasSection && trimAfterDownload && !preciseCuts && canTrimAfterDownload
+        get() = hasSection && trimAfterDownload && canTrimAfterDownload
 
     val cutsWhileDownloading: Boolean
         get() = hasSection && !trimsAfterDownload
@@ -147,7 +145,6 @@ data class DownloadOptions(
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(
         sectionStart = if (oneOff.hasSection) oneOff.sectionStart else -1.0,
         sectionEnd = if (oneOff.hasSection) oneOff.sectionEnd else -1.0,
-        preciseCuts = oneOff.hasSection && cutMode == CutMode.PRECISE,
         trimAfterDownload = oneOff.hasSection && cutMode == CutMode.AFTER,
         liveFromStart = oneOff.liveFromStart,
         waitForVideo = oneOff.waitForVideo,

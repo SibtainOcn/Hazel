@@ -1074,10 +1074,12 @@
     <string name="options_cut_start">开始</string>
     <string name="options_cut_end">结束</string>
     <string name="options_cut_mode">剪切方式</string>
+    <string name="options_cut_method_tag">方式</string>
+    <string name="options_cut_wheel">用滚轮选择</string>
+    <string name="options_cut_kept_length">已限制在时长内：%1$s</string>
+    <string name="options_cut_max_digits">时间最多为 99:59:59</string>
     <string name="options_cut_quick">快速剪切</string>
     <string name="options_cut_quick_summary">只下载这一段，速度较慢，在最近的关键帧处剪切。</string>
-    <string name="options_cut_precise">精确剪切</string>
-    <string name="options_cut_precise_summary">重新编码，精确到帧。较慢。</string>
     <string name="options_cut_local">下载后裁剪</string>
     <string name="options_cut_local_summary">先全速下载整个文件，再剪出片段。</string>
     <string name="options_cut_local_unavailable">在 SponsorBlock 移除片段、按章节拆分或从头录制直播时不可用。</string>
@@ -1085,7 +1087,7 @@
     <string name="options_cut_invalid">结束时间必须晚于开始时间，且在时长之内</string>
     <string name="options_cut_apply">剪切</string>
     <string name="options_cut_clear">清除</string>
-    <string name="options_cut_hint">时间格式为 1:02:03、2:03 或秒数。</string>
+    <string name="options_cut_hint">输入数字：130 即 1:30，12945 即 1:29:45。</string>
     <string name="options_live_title">直播</string>
     <string name="options_live_from_start">从头录制</string>
     <string name="options_live_from_start_summary">从直播开始处下载，而不是从现在开始</string>

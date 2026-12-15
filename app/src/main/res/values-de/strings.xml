@@ -1101,10 +1101,12 @@
     <string name="options_cut_start">Start</string>
     <string name="options_cut_end">Ende</string>
     <string name="options_cut_mode">Schnittmodus</string>
+    <string name="options_cut_method_tag">Methode</string>
+    <string name="options_cut_wheel">Mit Rad wählen</string>
+    <string name="options_cut_kept_length">Auf die Länge begrenzt, %1$s</string>
+    <string name="options_cut_max_digits">Zeiten gehen bis 99:59:59</string>
     <string name="options_cut_quick">Schneller Schnitt</string>
     <string name="options_cut_quick_summary">Lädt nur diesen Teil, aber langsamer. Schneidet am nächsten Keyframe.</string>
-    <string name="options_cut_precise">Genaue Schnitte</string>
-    <string name="options_cut_precise_summary">Bildgenau, durch Neukodierung. Langsamer.</string>
     <string name="options_cut_local">Nach dem Download kürzen</string>
     <string name="options_cut_local_summary">Lädt die ganze Datei mit voller Geschwindigkeit und schneidet danach.</string>
     <string name="options_cut_local_unavailable">Aus, solange SponsorBlock Teile entfernt, Kapitel geteilt werden oder ein Livestream von Anfang an geladen wird.</string>
@@ -1112,7 +1114,7 @@
     <string name="options_cut_invalid">Das Ende muss nach dem Start liegen, innerhalb der Länge</string>
     <string name="options_cut_apply">Schneiden</string>
     <string name="options_cut_clear">Löschen</string>
-    <string name="options_cut_hint">Zeiten als 1:02:03, 2:03 oder in Sekunden eingeben.</string>
+    <string name="options_cut_hint">Ziffern eingeben: 130 ist 1:30, 12945 ist 1:29:45.</string>
     <string name="options_live_title">Live</string>
     <string name="options_live_from_start">Von Anfang an aufnehmen</string>
     <string name="options_live_from_start_summary">Den Stream von seinem Beginn statt ab jetzt herunterladen</string>

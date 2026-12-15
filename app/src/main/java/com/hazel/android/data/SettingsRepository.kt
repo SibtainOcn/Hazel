@@ -166,6 +166,7 @@ object SettingsRepository {
             videoQuality = this[keys.videoQuality] ?: defaults.videoQuality,
             sheetOpensOnAudio = this[keys.sheetOpensOnAudio] ?: defaults.sheetOpensOnAudio,
             cutMode = com.hazel.android.download.CutMode.entries.firstOrNull { it.name == this[keys.cutMode] }
+                ?: com.hazel.android.download.CutMode.AFTER.takeIf { this[keys.cutMode] == "PRECISE" }
                 ?: defaults.cutMode
         )
     }

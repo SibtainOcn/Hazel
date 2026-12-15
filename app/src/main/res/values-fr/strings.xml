@@ -1128,10 +1128,12 @@
     <string name="options_cut_start">Début</string>
     <string name="options_cut_end">Fin</string>
     <string name="options_cut_mode">Mode de coupe</string>
+    <string name="options_cut_method_tag">Méthode</string>
+    <string name="options_cut_wheel">Choisir sur une roue</string>
+    <string name="options_cut_kept_length">Ramené à la durée, %1$s</string>
+    <string name="options_cut_max_digits">Les durées vont jusqu’à 99:59:59</string>
     <string name="options_cut_quick">Coupe rapide</string>
     <string name="options_cut_quick_summary">Télécharge seulement cette partie, plus lentement. Coupe à l\'image clé la plus proche.</string>
-    <string name="options_cut_precise">Coupes précises</string>
-    <string name="options_cut_precise_summary">Images exactes, par réencodage. Plus lent.</string>
     <string name="options_cut_local">Couper après le téléchargement</string>
     <string name="options_cut_local_summary">Télécharge le fichier entier à pleine vitesse, puis le coupe.</string>
     <string name="options_cut_local_unavailable">Désactivé tant que SponsorBlock retire des parties, que les chapitres sont séparés ou qu\'un direct est pris depuis le début.</string>
@@ -1139,7 +1141,7 @@
     <string name="options_cut_invalid">La fin doit venir après le début, dans la durée</string>
     <string name="options_cut_apply">Découper</string>
     <string name="options_cut_clear">Effacer</string>
-    <string name="options_cut_hint">Saisissez les temps sous la forme 1:02:03, 2:03 ou en secondes.</string>
+    <string name="options_cut_hint">Tapez des chiffres : 130 donne 1:30, 12945 donne 1:29:45.</string>
     <string name="options_live_title">En direct</string>
     <string name="options_live_from_start">Enregistrer depuis le début</string>
     <string name="options_live_from_start_summary">Télécharger le direct depuis son début plutôt qu\'à partir de maintenant</string>

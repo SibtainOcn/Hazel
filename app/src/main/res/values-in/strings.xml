@@ -1074,10 +1074,12 @@
     <string name="options_cut_start">Mulai</string>
     <string name="options_cut_end">Selesai</string>
     <string name="options_cut_mode">Mode potong</string>
+    <string name="options_cut_method_tag">Metode</string>
+    <string name="options_cut_wheel">Pilih dengan roda</string>
+    <string name="options_cut_kept_length">Disesuaikan ke durasi, %1$s</string>
+    <string name="options_cut_max_digits">Waktu maksimal 99:59:59</string>
     <string name="options_cut_quick">Potong cepat</string>
     <string name="options_cut_quick_summary">Hanya mengunduh bagian ini, lebih lambat. Memotong di keyframe terdekat.</string>
-    <string name="options_cut_precise">Potongan presisi</string>
-    <string name="options_cut_precise_summary">Frame tepat, dengan encode ulang. Lebih lambat.</string>
     <string name="options_cut_local">Potong setelah unduh</string>
     <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya.</string>
     <string name="options_cut_local_unavailable">Nonaktif saat SponsorBlock menghapus bagian, bab dipisah, atau siaran langsung diambil dari awal.</string>
@@ -1085,7 +1087,7 @@
     <string name="options_cut_invalid">Akhir harus setelah awal, dalam durasi</string>
     <string name="options_cut_apply">Potong</string>
     <string name="options_cut_clear">Hapus</string>
-    <string name="options_cut_hint">Tulis waktu sebagai 1:02:03, 2:03 atau dalam detik.</string>
+    <string name="options_cut_hint">Ketik angka: 130 berarti 1:30, 12945 berarti 1:29:45.</string>
     <string name="options_live_title">Live</string>
     <string name="options_live_from_start">Rekam dari awal</string>
     <string name="options_live_from_start_summary">Unduh siaran dari awal, bukan dari sekarang</string>

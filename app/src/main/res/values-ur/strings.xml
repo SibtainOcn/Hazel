@@ -1123,10 +1123,12 @@
     <string name="options_cut_start">آغاز</string>
     <string name="options_cut_end">اختتام</string>
     <string name="options_cut_mode">کاٹنے کا موڈ</string>
+    <string name="options_cut_method_tag">طریقہ</string>
+    <string name="options_cut_wheel">پہیے سے چنیں</string>
+    <string name="options_cut_kept_length">دورانیے کے اندر رکھا، %1$s</string>
+    <string name="options_cut_max_digits">وقت زیادہ سے زیادہ 99:59:59 تک</string>
     <string name="options_cut_quick">فوری کٹ</string>
     <string name="options_cut_quick_summary">صرف یہ حصہ آہستہ ڈاؤن لوڈ کرتا ہے۔ قریبی کی فریم پر کاٹتا ہے۔</string>
-    <string name="options_cut_precise">درست کٹ</string>
-    <string name="options_cut_precise_summary">دوبارہ انکوڈنگ کے ذریعے عین مطابق فریم۔ سست تر۔</string>
     <string name="options_cut_local">ڈاؤن لوڈ کے بعد ٹرم کریں</string>
     <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔</string>
     <string name="options_cut_local_unavailable">جب SponsorBlock حصے ہٹا رہا ہو، ابواب تقسیم ہو رہے ہوں یا لائیو اسٹریم شروع سے لی جا رہی ہو تو یہ آف رہتا ہے۔</string>
@@ -1134,7 +1136,7 @@
     <string name="options_cut_invalid">اختتام دورانیے کے اندر اور آغاز کے بعد ہونا چاہیے</string>
     <string name="options_cut_apply">کاٹیں</string>
     <string name="options_cut_clear">صاف کریں</string>
-    <string name="options_cut_hint">وقت 1:02:03، 2:03 کی شکل میں یا سیکنڈز میں لکھیں۔</string>
+    <string name="options_cut_hint">ہندسے لکھیں: 130 یعنی 1:30، 12945 یعنی 1:29:45۔</string>
     <string name="options_live_title">لائیو</string>
     <string name="options_live_from_start">شروع سے ریکارڈ کریں</string>
     <string name="options_live_from_start_summary">اسٹریم کو ابھی کے بجائے اس کے آغاز سے ڈاؤن لوڈ کریں</string>

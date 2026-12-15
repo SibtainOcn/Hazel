@@ -2954,10 +2954,9 @@ class DownloadViewModel : ViewModel() {
      * What the sheet set for this download alone: a part of it to keep, and how to take a
      * live stream.
      *
-     * The part is passed as yt-dlp's `--download-sections "*START-END"`, in seconds. Without
-     * `--force-keyframes-at-cuts` the cut snaps to the nearest keyframe (a few tenths of a
-     * second out, checked: a 4.5 s cut came out 4.72 s); with it the cut is exact (4.52 s)
-     * and the parts around the cut points are encoded again, which takes longer.
+     * The part is passed as yt-dlp's `--download-sections "*START-END"`, in seconds; the cut
+     * snaps to the nearest keyframe (a few tenths of a second out, checked: a 4.5 s cut came
+     * out 4.72 s). Trim after download cuts the finished file instead, by [LocalTrim].
      */
     private fun YtDlpRequest.applyOneOff(options: DownloadOptions) {
         if (options.cutsWhileDownloading) {
@@ -2965,7 +2964,6 @@ class DownloadViewModel : ViewModel() {
                 "--download-sections",
                 "*%.3f-%.3f".format(java.util.Locale.ROOT, options.sectionStart, options.sectionEnd)
             )
-            if (options.preciseCuts) addOption("--force-keyframes-at-cuts")
             addOption("--downloader-args", CutProgress.FFMPEG_PROGRESS_ARGS)
         }
         if (options.liveFromStart) addOption("--live-from-start")

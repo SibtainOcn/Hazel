@@ -13,8 +13,8 @@ import kotlin.concurrent.thread
 
 /**
  * Trim after download: cuts the finished file in the work folder with the bundled ffmpeg by
- * stream copy, replacing it in place. Sidecar subtitles are cut to match. Precise cuts are
- * left to yt-dlp, so this never re-encodes.
+ * stream copy, replacing it in place. Sidecar subtitles are cut to match. The video is encoded
+ * again only when the keyframe before the start is far back ([planCut]).
  */
 object LocalTrim {
 

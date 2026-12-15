@@ -66,7 +66,6 @@ fun SavedItemSheet(
         mutableStateOf(
             queued.options.copy(
                 cutMode = when {
-                    queued.options.preciseCuts -> CutMode.PRECISE
                     queued.options.trimAfterDownload -> CutMode.AFTER
                     else -> queued.options.cutMode
                 }
