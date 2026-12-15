@@ -1,15 +1,13 @@
 name: Labels
 
-# Adds the labels that follow from a pull request's files, a merge into nightly-core and a
-# stable release. Every other label is set by hand. It never checks out pull request code,
+# Adds the labels that follow from a pull request's files and a merge into nightly-core.
+# labels-release.yml removes Awaiting Release after a stable release; it lives apart so its
+# job never shows as skipped on pull requests. Every other label is set by hand. It never checks out pull request code,
 # so pull requests from forks are labelled safely.
 
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, closed]
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
 
 permissions: {}
 
@@ -28,7 +26,6 @@ jobs:
       pull-requests: write
     env:
       PR: ${{ github.event.pull_request.number }}
-      ACTION: ${{ github.event.action }}
     steps:
       - name: Add labels
         run: |
@@ -43,8 +40,12 @@ jobs:
           if all '\.md$|^docs/|^pages/|^fastlane/|^assets/'; then labels+=("documentation"); fi
           if any '^\.github/(workflows|actions)/'; then labels+=("github_actions"); fi
           if any '^gradle/libs\.versions\.toml$|^gradle/wrapper/|requirements\.txt$'; then labels+=("dependencies"); fi
-          # Only when opened, so a label removed after testing is not put back by the next push.
-          if [ "$ACTION" != synchronize ] && grep -vE "$strings|^app/src/test/" <<<"$files" | grep -qE '^app/|^gradle/libs\.versions\.toml$'; then
+          # On every event, so a run that failed when the pull request opened is made up by the
+          # next push; but never again once someone took it off after testing.
+          removed=$(gh api "repos/$GH_REPO/issues/$PR/timeline" --paginate \
+            --jq '[.[] | select(.event == "unlabeled" and .label.name == "Testing Required")] | length' |
+            awk '{ n += $1 } END { print n + 0 }')
+          if [ "$removed" = 0 ] && grep -vE "$strings|^app/src/test/" <<<"$files" | grep -qE '^app/|^gradle/libs\.versions\.toml$'; then
             labels+=("Testing Required")
           fi
           for label in "${labels[@]}"; do
@@ -75,18 +76,3 @@ jobs:
             fi
           done
 
-  released:
-    name: Released
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-      pull-requests: write
-    steps:
-      - name: Remove Awaiting Release
-        run: |
-          numbers=$(gh api -X GET search/issues -f q="repo:$GH_REPO label:\"Awaiting Release\"" -f per_page=100 --paginate --jq '.items[].number')
-          for n in $numbers; do
-            gh api -X DELETE "repos/$GH_REPO/issues/$n/labels/Awaiting%20Release" > /dev/null
-          done
