@@ -101,6 +101,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel update: Install method sits above the automatic update switches.
 - Settings rows use a gem shape in place of the four-leaf clover behind their icons.
 
+### Removed
+- Search the Web row and its note in the Search on sheet.
+
 ## [2.3.20] - 2026-12-03
 ### Added
 - Getting started opens with a Welcome step that picks the app language in a sheet on top.

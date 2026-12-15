@@ -143,12 +143,8 @@
     <string name="search_options_results">نتائج</string>
     <string name="search_options_history">سرگزشت</string>
     <string name="search_clear_history">تلاش کی سرگزشت صاف کریں</string>
-    <string name="search_under_maintenance">زیرِ مرمت</string>
     <string name="search_options_title">تلاش کے اختیارات</string>
-    <string name="search_web_title">ویب پر تلاش کریں</string>
     <string name="label_beta">بیٹا</string>
-    <string name="search_web_notice">کسی بھی ایسی سائٹ پر ویڈیوز تلاش کرتا ہے جہاں سے Hazel ڈاؤن لوڈ کر سکتا ہے۔ ممکن ہے ہر سائٹ پر پلے بیک اور ڈاؤن لوڈ کام نہ کریں۔</string>
-    <string name="search_web_continue">جاری رکھیں</string>
     <string name="search_empty_history">آپ کی تلاشیں اور لنکس یہاں دکھائی دیں گے</string>
     <string name="search_no_matches">کوئی مماثلت نہیں ملی</string>
     <string name="search_remove">ہٹائیں</string>
