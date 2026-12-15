@@ -1012,8 +1012,8 @@
     <string name="whats_new_highlights_title">В этом обновлении</string>
     <string name="whats_new_saved_title">Вкладка «Сохранённые» и «Сохранить в Hazel»</string>
     <string name="whats_new_saved_desc">Новый пункт в меню «Поделиться»: сохраняйте ссылки сейчас, скачивайте позже во вкладке «Сохранённые».</string>
-    <string name="whats_new_languages_title">Новые языки</string>
-    <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
+    <string name="whats_new_subtitles_title">Новые субтитры</string>
+    <string name="whats_new_subtitles_desc">Один экран субтитров со стилем и языками, а также субтитры в плеере.</string>
     <string name="whats_new_tags_title">Теги и группы</string>
     <string name="whats_new_tags_desc">Ставьте теги на загрузки или скрывайте файлы тега прямо из «Настроить» в окне загрузки или из «Все загрузки».</string>
     <string name="whats_new_archive_title">Архив</string>
@@ -1334,6 +1334,16 @@
     <string name="player_more_options">Другие параметры</string>
     <string name="player_audio_original_of">%1$s (оригинал)</string>
     <string name="player_audio_descriptive">%1$s (тифлокомментарий)</string>
+    <string name="player_captions">Субтитры</string>
+    <string name="player_captions_off">Выкл.</string>
+    <string name="player_captions_more">Другие языки</string>
+    <string name="player_caption_style">Стиль субтитров</string>
+    <string name="player_captions_title">Субтитры плеера</string>
+    <string name="player_captions_show">Показывать субтитры</string>
+    <string name="player_captions_show_hint">Включение или выключение в плеере тоже меняет эту настройку</string>
+    <string name="player_caption_language">Язык субтитров</string>
+    <string name="player_captions_summary_on">Вкл. · %1$s</string>
+    <string name="player_caption_track">Дорожка %1$d</string>
     <string name="fetch_settings_play_quality_value">До %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">Быстрее всего на YouTube, SoundCloud и Bandcamp. Остальное делает yt-dlp.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Запускается медленнее и работает на всех сайтах, которые поддерживает yt-dlp.</string>

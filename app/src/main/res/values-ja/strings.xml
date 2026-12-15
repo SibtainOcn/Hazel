@@ -937,8 +937,8 @@
     <string name="whats_new_highlights_title">このアップデートの内容</string>
     <string name="whats_new_saved_title">保存済みタブと Hazel に保存</string>
     <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
-    <string name="whats_new_languages_title">新しい言語</string>
-    <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
+    <string name="whats_new_subtitles_title">字幕を一新</string>
+    <string name="whats_new_subtitles_desc">スタイルと言語をまとめた字幕画面と、プレーヤーの字幕に対応。</string>
     <string name="whats_new_tags_title">タグとグループ</string>
     <string name="whats_new_tags_desc">ダウンロードシートの「調整」や「すべてのダウンロード」から、タグ付けやタグのファイルの非表示ができます。</string>
     <string name="whats_new_archive_title">アーカイブ</string>
@@ -1257,6 +1257,16 @@
     <string name="player_more_options">その他のオプション</string>
     <string name="player_audio_original_of">%1$s（オリジナル）</string>
     <string name="player_audio_descriptive">%1$s（音声解説）</string>
+    <string name="player_captions">字幕</string>
+    <string name="player_captions_off">オフ</string>
+    <string name="player_captions_more">その他の言語</string>
+    <string name="player_caption_style">字幕のスタイル</string>
+    <string name="player_captions_title">プレーヤーの字幕</string>
+    <string name="player_captions_show">字幕を表示</string>
+    <string name="player_captions_show_hint">プレーヤーで字幕をオン・オフすると、この設定も変わります</string>
+    <string name="player_caption_language">字幕の言語</string>
+    <string name="player_captions_summary_on">オン · %1$s</string>
+    <string name="player_caption_track">トラック %1$d</string>
     <string name="fetch_settings_play_quality_value">最大 %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube、SoundCloud、Bandcamp で最速。それ以外は yt-dlp が担当します。</string>
     <string name="fetch_settings_engine_ytdlp_summary">起動は遅めですが、yt-dlp が対応するすべてのサイトで使えます。</string>

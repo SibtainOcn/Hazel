@@ -987,8 +987,8 @@
     <string name="whats_new_highlights_title">En esta actualización</string>
     <string name="whats_new_saved_title">Pestaña Guardados y Guardar en Hazel</string>
     <string name="whats_new_saved_desc">Nueva entrada para compartir: guarda enlaces ahora y descárgalos luego desde Guardados.</string>
-    <string name="whats_new_languages_title">Nuevos idiomas</string>
-    <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
+    <string name="whats_new_subtitles_title">Subtítulos renovados</string>
+    <string name="whats_new_subtitles_desc">Una sola pantalla de subtítulos con estilo e idiomas, y subtítulos en el reproductor.</string>
     <string name="whats_new_tags_title">Etiquetas y grupos</string>
     <string name="whats_new_tags_desc">Etiqueta descargas u oculta los archivos de una etiqueta, desde Ajustar en la hoja de descarga o desde Todas las descargas.</string>
     <string name="whats_new_archive_title">Archivo</string>
@@ -1309,6 +1309,16 @@
     <string name="player_more_options">Más opciones</string>
     <string name="player_audio_original_of">%1$s (original)</string>
     <string name="player_audio_descriptive">%1$s (audiodescripción)</string>
+    <string name="player_captions">Subtítulos</string>
+    <string name="player_captions_off">Desactivados</string>
+    <string name="player_captions_more">Más idiomas</string>
+    <string name="player_caption_style">Estilo de subtítulos</string>
+    <string name="player_captions_title">Subtítulos del reproductor</string>
+    <string name="player_captions_show">Mostrar subtítulos</string>
+    <string name="player_captions_show_hint">Activarlos o desactivarlos en el reproductor también cambia esto</string>
+    <string name="player_caption_language">Idioma de los subtítulos</string>
+    <string name="player_captions_summary_on">Activados · %1$s</string>
+    <string name="player_caption_track">Pista %1$d</string>
     <string name="fetch_settings_play_quality_value">Hasta %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">El más rápido en YouTube, SoundCloud y Bandcamp. yt-dlp se encarga del resto.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Tarda más en empezar y funciona en todos los sitios que admite yt-dlp.</string>

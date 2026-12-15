@@ -88,6 +88,19 @@ object PlayerFactory {
     }
 
     /**
+     * A caption file's text, through the same proxied client as the streams. Blocking: call it
+     * off the main thread. Null when it cannot be read or is larger than any caption file is.
+     */
+    fun fetchText(url: String): String? = runCatching {
+        val request = okhttp3.Request.Builder().url(url).header("User-Agent", BROWSER_USER_AGENT).build()
+        http.newCall(request).execute().use { response ->
+            val body = response.body.takeIf { response.isSuccessful } ?: return@use null
+            if (body.contentLength() > MAX_CAPTION_BYTES) return@use null
+            body.source().apply { request(MAX_CAPTION_BYTES + 1) }.buffer.takeIf { it.size <= MAX_CAPTION_BYTES }?.readUtf8()
+        }
+    }.getOrNull()
+
+    /**
      * Loads the media notification's artwork through the app's proxied client, so the
      * thumbnail is never fetched around the proxy, at a size a notification needs.
      */
@@ -135,6 +148,25 @@ object PlayerFactory {
         return if (list.size > 1) list else emptyList()
     }
 
+    /** The caption tracks inside a file, by the player's own track id. */
+    fun embeddedCaptions(tracks: Tracks): List<CaptionTrack> =
+        tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT && it.length > 0 }.map { group ->
+            val language = group.getTrackFormat(0).language?.takeIf { it.isNotBlank() && it != C.LANGUAGE_UNDETERMINED }
+            CaptionTrack(group.mediaTrackGroup.id, CaptionKind.EMBEDDED, group.mediaTrackGroup.id, embeddedLanguage = language)
+        }
+
+    /** Shows the file's caption track [id], or none for null. */
+    fun showEmbeddedCaptions(player: ExoPlayer, id: String?) {
+        val group = id?.let { wanted ->
+            player.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.mediaTrackGroup.id == wanted }
+        }
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, group == null)
+            .apply { if (group != null) setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0)) }
+            .build()
+    }
+
     /** The manifest track playing now, by [AudioTrack.id]. */
     fun selectedManifestAudio(tracks: Tracks): String? =
         tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }?.mediaTrackGroup?.id
@@ -153,6 +185,8 @@ object PlayerFactory {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     private const val ARTWORK_MAX_PX = 512
+    /** Hours of rolling auto captions stay well under this. */
+    private const val MAX_CAPTION_BYTES = 16L * 1024 * 1024
     private const val START_BUFFER_MS = 5_000
     private const val MAX_BUFFER_MS = 50_000
     private const val PLAYBACK_BUFFER_MS = 1_000

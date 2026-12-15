@@ -1,82 +1,46 @@
 package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FormatColorFill
-import androidx.compose.material.icons.filled.FormatColorText
-import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.download.BurnLanguagePref
 import com.hazel.android.download.DownloadOptions
-import com.hazel.android.download.SubBox
-import com.hazel.android.download.SubColor
 import com.hazel.android.download.SubLook
-import com.hazel.android.download.SubSize
 import com.hazel.android.download.languageLabel
-import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.theme.glassScreen
 
-private enum class SubtitlesDialog { NONE, BURN_LANGUAGE, COLOR, BOX, SIZE, LANGUAGES }
+private enum class SubtitlesDialog { NONE, BURN_LANGUAGE, LANGUAGES }
 
 /**
  * Every subtitle setting on one screen, opened from Processing and from the download sheets.
@@ -97,6 +61,7 @@ internal fun SubtitlesScreen(
     burnLanguageEnabled: Boolean = true
 ) {
     var dialog by rememberSaveable { mutableStateOf(SubtitlesDialog.NONE) }
+    var styleDialog by rememberSaveable { mutableStateOf(StyleDialog.NONE) }
     val close = { dialog = SubtitlesDialog.NONE }
     val burning = burn == true && !options.splitByChapters
     val color = options.subColorPref
@@ -107,6 +72,7 @@ internal fun SubtitlesScreen(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Column(
                 modifier = Modifier
@@ -115,7 +81,7 @@ internal fun SubtitlesScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
             ) {
-                Header(onDismiss)
+                SubtitleScreenHeader(stringResource(R.string.options_subtitles_title), onDismiss)
 
                 if (burn != null) {
                     SettingsSection(
@@ -147,39 +113,10 @@ internal fun SubtitlesScreen(
 
                     SettingsSection(
                         title = stringResource(R.string.subtitles_section_style),
-                        rows = listOf(
-                            { StylePreview(color, box, size) },
-                            {
-                                LookPicker(SubLook.of(color, box)) { look ->
-                                    onUpdate { it.copy(subColor = look.color!!.name, subBox = look.box!!.name) }
-                                }
-                            },
-                            {
-                                ValueSettingRow(
-                                    icon = Icons.Filled.FormatColorText,
-                                    title = stringResource(R.string.subtitles_text_color),
-                                    value = colorLabel(color),
-                                    onClick = { dialog = SubtitlesDialog.COLOR },
-                                    trailing = { Swatch(textColor(color)) }
-                                )
-                            },
-                            {
-                                ValueSettingRow(
-                                    icon = Icons.Filled.FormatColorFill,
-                                    title = stringResource(R.string.subtitles_background),
-                                    value = boxLabel(box),
-                                    onClick = { dialog = SubtitlesDialog.BOX },
-                                    trailing = { Swatch(boxSwatch(box)) }
-                                )
-                            },
-                            {
-                                ValueSettingRow(
-                                    icon = Icons.Filled.FormatSize,
-                                    title = stringResource(R.string.subtitles_text_size),
-                                    value = sizeLabel(size),
-                                    onClick = { dialog = SubtitlesDialog.SIZE }
-                                )
-                            }
+                        rows = styleRows(
+                            color, box, size,
+                            onLook = { c, b -> onUpdate { it.copy(subColor = c.name, subBox = b.name) } },
+                            onOpen = { styleDialog = it }
                         )
                     )
                 }
@@ -245,6 +182,16 @@ internal fun SubtitlesScreen(
         }
     }
 
+    StyleDialogs(
+        open = styleDialog,
+        color = color,
+        box = box,
+        size = size,
+        onColor = { c -> onUpdate { it.copy(subColor = c.name) } },
+        onBox = { b -> onUpdate { it.copy(subBox = b.name) } },
+        onSize = { z -> onUpdate { it.copy(subSize = z.name) } },
+        onClose = { styleDialog = StyleDialog.NONE }
+    )
     when (dialog) {
         SubtitlesDialog.NONE -> Unit
         SubtitlesDialog.BURN_LANGUAGE -> SingleChoiceDialog(
@@ -252,29 +199,6 @@ internal fun SubtitlesScreen(
             choices = BurnLanguagePref.entries.map { it to burnLanguageLabel(it) },
             selected = options.burnLanguagePref,
             onSelect = { pref -> onUpdate { it.copy(burnLanguage = pref.name) }; close() },
-            onDismiss = close
-        )
-        SubtitlesDialog.COLOR -> SingleChoiceDialog(
-            title = stringResource(R.string.subtitles_text_color),
-            choices = SubColor.entries.map { it to colorLabel(it) },
-            selected = color,
-            onSelect = { c -> onUpdate { it.copy(subColor = c.name) }; close() },
-            onDismiss = close,
-            leading = { Swatch(textColor(it)) }
-        )
-        SubtitlesDialog.BOX -> SingleChoiceDialog(
-            title = stringResource(R.string.subtitles_background),
-            choices = SubBox.entries.map { it to boxLabel(it) },
-            selected = box,
-            onSelect = { b -> onUpdate { it.copy(subBox = b.name) }; close() },
-            onDismiss = close,
-            leading = { Swatch(boxSwatch(it)) }
-        )
-        SubtitlesDialog.SIZE -> SingleChoiceDialog(
-            title = stringResource(R.string.subtitles_text_size),
-            choices = SubSize.entries.map { it to sizeLabel(it) },
-            selected = size,
-            onSelect = { s -> onUpdate { it.copy(subSize = s.name) }; close() },
             onDismiss = close
         )
         SubtitlesDialog.LANGUAGES -> {
@@ -293,192 +217,6 @@ internal fun SubtitlesScreen(
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun Header(onDismiss: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
-        SoftIconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart)) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBackIos,
-                contentDescription = stringResource(R.string.settings_back),
-                modifier = Modifier.size(20.dp).padding(start = 4.dp)
-            )
-        }
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(MaterialShapes.Cookie7Sided.toShape())
-                    .background(MaterialTheme.colorScheme.onSurface),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Filled.ClosedCaption,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.inverseOnSurface,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                stringResource(R.string.options_subtitles_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-/** A frame with a line drawn the way a burn will draw it, sized as libass sizes it by height. */
-@Composable
-private fun StylePreview(color: SubColor, box: SubBox, size: SubSize) {
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(12.dp)
-            .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF3A6073), Color(0xFF16222A), Color(0xFF0B0F14)))),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        val fontSize = with(LocalDensity.current) { (maxHeight * (16f * size.scale.toFloat() / 288f) * 0.82f).toSp() }
-        SubtitleSample(
-            text = stringResource(R.string.subtitles_preview_text),
-            color = color,
-            box = box,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize, lineHeight = fontSize * 1.15f),
-            modifier = Modifier.padding(bottom = maxHeight * 0.06f, start = 12.dp, end = 12.dp)
-        )
-    }
-}
-
-@Composable
-private fun SubtitleSample(text: String, color: SubColor, box: SubBox, style: TextStyle, modifier: Modifier = Modifier) {
-    val fill = textColor(color)
-    Box(
-        modifier = modifier.then(
-            if (box == SubBox.NONE) Modifier else Modifier.background(boxColor(box), RoundedCornerShape(2.dp)).padding(horizontal = 4.dp)
-        )
-    ) {
-        if (box == SubBox.NONE) {
-            Text(text, style = style.copy(drawStyle = Stroke(width = 4f)), color = Color.Black, textAlign = TextAlign.Center)
-        }
-        Text(text, style = style, color = fill, textAlign = TextAlign.Center)
-    }
-}
-
-/** The ready-made looks as small tiles, the one in use marked by the accent. */
-@Composable
-private fun LookPicker(current: SubLook, onPick: (SubLook) -> Unit) {
-    val looks = remember { SubLook.entries.filter { it != SubLook.CUSTOM } }
-    val fontScale = LocalDensity.current.fontScale
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
-        val columns = if ((maxWidth - 24.dp) / looks.size >= 76.dp * fontScale.coerceAtLeast(1f)) looks.size else 2
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            looks.chunked(columns).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    row.forEach { look -> LookTile(look, look == current, { onPick(look) }, Modifier.weight(1f).fillMaxHeight()) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LookTile(look: SubLook, chosen: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
-            )
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF263238))
-                .padding(horizontal = 10.dp, vertical = 8.dp)
-        ) {
-            SubtitleSample("Aa", look.color!!, look.box!!, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium))
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            lookLabel(look),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun Swatch(fill: Color) {
-    Box(modifier = Modifier.size(22.dp).background(fill, CircleShape))
-}
-
-@Composable
-private fun boxSwatch(box: SubBox): Color =
-    if (box == SubBox.NONE) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f) else boxColor(box).compositeOver(VIDEO_TONE)
-
-private val VIDEO_TONE = Color(0xFF6E7F8F)
-
-private fun textColor(color: SubColor): Color = Color(0xFF000000 or color.rgb.toLong())
-
-private fun boxColor(box: SubBox): Color =
-    if (box == SubBox.NONE) Color.Transparent else Color((box.alpha.toLong() shl 24) or box.rgb.toLong())
-
-@Composable
-internal fun lookLabel(look: SubLook): String = stringResource(
-    when (look) {
-        SubLook.CYAN_BOX -> R.string.subtitles_color_cyan
-        SubLook.WHITE_BOX -> R.string.subtitles_color_white
-        SubLook.CLASSIC -> R.string.subtitles_look_classic
-        SubLook.YELLOW -> R.string.subtitles_color_yellow
-        SubLook.CUSTOM -> R.string.subtitles_look_custom
-    }
-)
-
-@Composable
-private fun colorLabel(color: SubColor): String = stringResource(
-    when (color) {
-        SubColor.WHITE -> R.string.subtitles_color_white
-        SubColor.CYAN -> R.string.subtitles_color_cyan
-        SubColor.YELLOW -> R.string.subtitles_color_yellow
-        SubColor.GREEN -> R.string.subtitles_color_green
-        SubColor.PINK -> R.string.subtitles_color_pink
-    }
-)
-
-@Composable
-private fun boxLabel(box: SubBox): String = stringResource(
-    when (box) {
-        SubBox.NONE -> R.string.subtitles_box_none
-        SubBox.DARK -> R.string.subtitles_box_dark
-        SubBox.BLACK -> R.string.subtitles_box_black
-        SubBox.NAVY -> R.string.subtitles_box_navy
-        SubBox.TEAL -> R.string.subtitles_box_teal
-    }
-)
-
-@Composable
-private fun sizeLabel(size: SubSize): String = stringResource(
-    when (size) {
-        SubSize.SMALL -> R.string.subtitles_size_small
-        SubSize.MEDIUM -> R.string.subtitles_size_medium
-        SubSize.LARGE -> R.string.subtitles_size_large
-    }
-)
 
 /** One line for the Processing row: what happens to subtitles, burn first. */
 @Composable

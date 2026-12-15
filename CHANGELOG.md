@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Captions in the player: a Captions row in the player menu picks the language (Off, uploaded, auto captions, more languages), and a Player captions screen in Playback settings sets whether they start on, the language and their look (on, in the original language, Cyan on black by default). Downloaded videos show the captions inside them.
 - Turkish translation, offered in the app language picker and in Android's per-app language settings.
 - Urdu translation, offered in the app language picker and in Android's per-app language settings.
 - Korean translation, offered in the app language picker and in Android's per-app language settings.

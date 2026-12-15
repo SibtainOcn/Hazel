@@ -960,8 +960,8 @@
     <string name="whats_new_highlights_title">이번 업데이트 내용</string>
     <string name="whats_new_saved_title">저장됨 탭과 Hazel에 저장</string>
     <string name="whats_new_saved_desc">새 공유 항목: 링크를 지금 저장하고 나중에 저장됨 탭에서 다운로드하세요.</string>
-    <string name="whats_new_languages_title">새 언어</string>
-    <string name="whats_new_languages_desc">터키어, 우르두어, 한국어가 추가되었어요.</string>
+    <string name="whats_new_subtitles_title">자막 새 디자인</string>
+    <string name="whats_new_subtitles_desc">스타일과 언어를 한곳에서 설정하는 자막 화면, 그리고 플레이어 자막.</string>
     <string name="whats_new_tags_title">태그와 그룹</string>
     <string name="whats_new_tags_desc">다운로드 시트의 조정이나 모든 다운로드에서 바로 태그를 붙이거나 태그의 파일을 숨기세요.</string>
     <string name="whats_new_archive_title">보관</string>
@@ -1279,6 +1279,16 @@
     <string name="player_more_options">더 많은 옵션</string>
     <string name="player_audio_original_of">%1$s (원본)</string>
     <string name="player_audio_descriptive">%1$s (화면 해설)</string>
+    <string name="player_captions">자막</string>
+    <string name="player_captions_off">끔</string>
+    <string name="player_captions_more">다른 언어</string>
+    <string name="player_caption_style">자막 스타일</string>
+    <string name="player_captions_title">플레이어 자막</string>
+    <string name="player_captions_show">자막 표시</string>
+    <string name="player_captions_show_hint">플레이어에서 자막을 켜거나 끄면 이 설정도 바뀝니다</string>
+    <string name="player_caption_language">자막 언어</string>
+    <string name="player_captions_summary_on">켬 · %1$s</string>
+    <string name="player_caption_track">트랙 %1$d</string>
     <string name="fetch_settings_play_quality_value">최대 %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube, SoundCloud, Bandcamp에서 가장 빨라요. 그 외에는 yt-dlp가 처리해요.</string>
     <string name="fetch_settings_engine_ytdlp_summary">시작은 다소 느리지만 yt-dlp가 지원하는 모든 사이트에서 작동해요.</string>

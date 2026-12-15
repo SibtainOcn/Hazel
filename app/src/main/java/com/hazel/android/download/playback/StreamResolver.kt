@@ -44,7 +44,9 @@ data class PlayableStream(
     /** Which of [audioTracks] is playing. */
     val audioTrackId: String? = null,
     /** The language asked for in settings, which a manifest starts on when it has it. */
-    val preferredLanguage: String? = null
+    val preferredLanguage: String? = null,
+    /** The caption tracks the source lists; empty when it has none. */
+    val captions: List<CaptionTrack> = emptyList()
 ) {
     /** A manifest the player reads itself, holding any sound tracks inside it. */
     val isAdaptive: Boolean get() = audioUrl == null && (isHls || isDash)
@@ -208,7 +210,8 @@ object StreamResolver {
         return result?.copy(
             heights = heights,
             audioTracks = if (playingTrack != null) tracks else emptyList(),
-            audioTrackId = playingTrack?.id
+            audioTrackId = playingTrack?.id,
+            captions = Captions.fromYtDlp(media)
         )
     }
 

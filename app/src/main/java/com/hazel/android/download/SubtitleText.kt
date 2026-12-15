@@ -2,6 +2,9 @@ package com.hazel.android.download
 
 import java.util.Locale
 
+/** A caption line and when it shows, in milliseconds. */
+data class TimedLine(val startMs: Long, val endMs: Long, val text: String)
+
 /** Subtitle text rewritten in Kotlin, where the bundled ffmpeg would read it wrong or not at all. */
 internal object SubtitleText {
 
@@ -176,6 +179,19 @@ internal object SubtitleText {
         }
         return out.toString()
     }
+
+    /** SRT as timed lines, in milliseconds, with the kept tags taken out for plain drawing. */
+    fun srtLines(srt: String): List<TimedLine> =
+        srt.replace("\r\n", "\n").trim().split(Regex("\n{2,}")).mapNotNull { block ->
+            val lines = block.lines()
+            val timing = lines.indexOfFirst { CUE_TIME.containsMatchIn(it) }
+            if (timing < 0) return@mapNotNull null
+            val match = CUE_TIME.find(lines[timing]) ?: return@mapNotNull null
+            val from = seconds(match.groupValues[1]) ?: return@mapNotNull null
+            val to = seconds(match.groupValues[2]) ?: return@mapNotNull null
+            val text = lines.drop(timing + 1).map { TAG.replace(it, "").trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+            TimedLine(Math.round(from * 1000), Math.round(to * 1000), text).takeIf { text.isNotEmpty() && it.endMs > it.startMs }
+        }.sortedBy { it.startMs }
 
     /** Whether SRT, or ASS when [ass], has a line to show. */
     fun hasCues(text: String, ass: Boolean): Boolean =

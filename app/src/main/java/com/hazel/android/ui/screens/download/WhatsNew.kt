@@ -33,7 +33,7 @@ import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
@@ -237,7 +237,7 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 private fun HighlightsStep() {
     val items = listOf(
         Highlight(Icons.Outlined.BookmarkAdd, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_saved_title, R.string.whats_new_saved_desc),
-        Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc),
+        Highlight(Icons.Outlined.Subtitles, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_subtitles_title, R.string.whats_new_subtitles_desc),
         Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tags_title, R.string.whats_new_tags_desc),
         Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
         Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc),
