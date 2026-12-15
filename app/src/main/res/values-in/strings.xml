@@ -515,11 +515,11 @@
     <string name="tags_hide_on">Sembunyikan unduhannya</string>
     <string name="tags_hide_off">Berhenti menyembunyikan unduhannya</string>
     <string name="tags_row_hides">%1$s · Menyembunyikan unduhan baru</string>
-    <string name="tags_hide_dialog_title">Sembunyikan unduhan bertag “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Sembunyikan “%1$s” dari galeri?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="other">Unduhan baru dengan tag ini pindah ke folder Hidden, di luar aplikasi galeri. %1$d unduhan sudah memilikinya.</item>
+        <item quantity="other">Unduhan baru bertag “%2$s” akan disembunyikan dari aplikasi galeri. Anda sudah punya %1$d unduhan dengan tag ini.</item>
     </plurals>
-    <string name="tags_hide_existing">Sembunyikan juga</string>
+    <string name="tags_hide_existing">Sembunyikan semua</string>
     <string name="tags_hide_new_only">Hanya yang baru</string>
     <string name="tags_hide_toast_on">Tag “%1$s” sekarang disembunyikan</string>
     <string name="tags_hide_toast_off">Tag “%1$s” tidak lagi disembunyikan</string>
@@ -907,11 +907,19 @@
     <string name="whats_new_languages_title">Bahasa baru</string>
     <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
     <string name="whats_new_tags_title">Tag dan grup</string>
-    <string name="whats_new_tags_desc">Atur unduhan dengan tag sendiri, atau beri tag otomatis pada unduhan baru.</string>
+    <string name="whats_new_tags_desc">Beri tag pada unduhan atau sembunyikan file sebuah tag, langsung dari Sesuaikan di lembar unduhan atau dari Semua Unduhan.</string>
     <string name="whats_new_archive_title">Arsip</string>
     <string name="whats_new_archive_desc">Rapikan daftar unduhan tanpa menghapus apa pun.</string>
     <string name="whats_new_hide_title">Sembunyikan dari galeri</string>
-    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel.</string>
+    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel. Kini di Sesuaikan saat mengunduh, dan di Semua Unduhan.</string>
+    <string name="whats_new_grid_title">Tata letak kisi baru di unduhan</string>
+    <string name="whats_new_grid_desc">Lihat Semua Unduhan sebagai kisi foto, diurutkan per bulan.</string>
+    <string name="whats_new_install_title">Pasang pembaruan sesuai cara Anda</string>
+    <string name="whats_new_install_desc">Perbarui Hazel diam-diam, dengan Shizuku atau root, atau otomatis.</string>
+    <string name="whats_new_cut_title">Potong lebih mudah</string>
+    <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
+    <string name="whats_new_burn_title">Tanam subtitel</string>
+    <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

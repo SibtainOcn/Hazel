@@ -77,10 +77,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads settings: Hidden folder rows carry a Read only pill.
 - Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
 - Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
+- Hiding a tag asks in plainer words, with New ones only and Hide all as pill buttons.
 - Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.
-- What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
+- What's new for 2.3.21-nightly.5 shows nine rows: Saved, new languages, tags, Archive, Hide from gallery, grid layout, install methods, easier cuts and burned subtitles.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.

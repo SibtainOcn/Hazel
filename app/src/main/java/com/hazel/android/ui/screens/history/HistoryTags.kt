@@ -30,7 +30,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.EqualWidthActions
+import com.hazel.android.ui.screens.preferences.DialogButton
+import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
-import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.ExpressiveTextField
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
@@ -458,13 +465,7 @@ internal fun TagActions(
                     }
                 }
             }
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = { Text(stringResource(R.string.tags_hide_dialog_title, tag), fontWeight = FontWeight.Bold) },
-                text = { Text(pluralStringResource(R.plurals.tags_hide_dialog_body, now.shown.size, now.shown.size)) },
-                confirmButton = { TextButton(onClick = { hideFrom(true) }) { Text(stringResource(R.string.tags_hide_existing)) } },
-                dismissButton = { TextButton(onClick = { hideFrom(false) }) { Text(stringResource(R.string.tags_hide_new_only)) } }
-            )
+            HideTagDialog(tag = tag, count = now.shown.size, onDismiss = onDismiss, onChoose = hideFrom)
         }
         is TagStep.ConfirmDelete -> DeleteFilesDialog(
             entries = now.entries,
@@ -484,4 +485,43 @@ private sealed interface TagStep {
     data object Rename : TagStep
     class AskHide(val shown: List<HistoryEntry>) : TagStep
     class ConfirmDelete(val entries: List<HistoryEntry>) : TagStep
+}
+
+/** Asks whether hiding [tag] covers only new downloads or also the [count] it already has. */
+@Composable
+private fun HideTagDialog(tag: String, count: Int, onDismiss: () -> Unit, onChoose: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(modifier = Modifier.glassBackdrop(shape), shape = shape, color = colors.surfaceContainerHigh) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.primary.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.HideImage, contentDescription = null, tint = colors.primary, modifier = Modifier.size(26.dp))
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.tags_hide_dialog_title, tag),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    pluralStringResource(R.plurals.tags_hide_dialog_body, count, count, tag),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                EqualWidthActions {
+                    DialogButton(stringResource(R.string.tags_hide_new_only), filled = false, onClick = { onChoose(false) })
+                    DialogButton(stringResource(R.string.tags_hide_existing), filled = true, onClick = { onChoose(true) })
+                }
+            }
+        }
+    }
 }

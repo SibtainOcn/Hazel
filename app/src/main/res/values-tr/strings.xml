@@ -521,12 +521,12 @@
     <string name="tags_hide_on">İndirmelerini gizle</string>
     <string name="tags_hide_off">İndirmelerini gizlemeyi bırak</string>
     <string name="tags_row_hides">%1$s · Yeni indirmeleri gizler</string>
-    <string name="tags_hide_dialog_title">“%1$s” etiketli indirmeler gizlensin mi?</string>
+    <string name="tags_hide_dialog_title">“%1$s” galeriden gizlensin mi?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
-        <item quantity="other">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
+        <item quantity="one">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
+        <item quantity="other">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
     </plurals>
-    <string name="tags_hide_existing">Onları da gizle</string>
+    <string name="tags_hide_existing">Tümünü gizle</string>
     <string name="tags_hide_new_only">Yalnızca yeniler</string>
     <string name="tags_hide_toast_on">“%1$s” etiketi artık gizli</string>
     <string name="tags_hide_toast_off">“%1$s” etiketi artık gizli değil</string>
@@ -956,11 +956,19 @@
     <string name="whats_new_languages_title">Yeni diller</string>
     <string name="whats_new_languages_desc">Türkçe, Urduca ve Korece eklendi.</string>
     <string name="whats_new_tags_title">Etiketler ve gruplar</string>
-    <string name="whats_new_tags_desc">İndirmeleri kendi etiketlerinizle düzenleyin veya yenileri otomatik etiketleyin.</string>
+    <string name="whats_new_tags_desc">İndirmeleri etiketleyin veya bir etiketin dosyalarını gizleyin; indirme sayfasındaki Ayarla’dan ya da Tüm İndirmeler’den.</string>
     <string name="whats_new_archive_title">Arşiv</string>
     <string name="whats_new_archive_desc">Hiçbir şey silmeden indirme listenizi toparlayın.</string>
     <string name="whats_new_hide_title">Galeriden gizle</string>
-    <string name="whats_new_hide_desc">Galeriniz derli toplu kalsın, dosyalarınız Hazel’de dursun.</string>
+    <string name="whats_new_hide_desc">Galeriniz derli toplu kalsın, dosyalarınız Hazel’de dursun. Artık indirirken Ayarla’da ve Tüm İndirmeler’de.</string>
+    <string name="whats_new_grid_title">İndirmelerde yeni ızgara düzeni</string>
+    <string name="whats_new_grid_desc">Tüm İndirmeler’i aya göre sıralı fotoğraf ızgarası olarak görün.</string>
+    <string name="whats_new_install_title">Güncellemeleri istediğiniz gibi yükleyin</string>
+    <string name="whats_new_install_desc">Hazel’i sessizce, Shizuku veya root ile ya da otomatik güncelleyin.</string>
+    <string name="whats_new_cut_title">Daha kolay kesim</string>
+    <string name="whats_new_cut_desc">Süreleri sayı tuşlarıyla yazın veya tekerlekleri kaydırın; kesim yöntemi tek bir seçim.</string>
+    <string name="whats_new_burn_title">Altyazı gömme</string>
+    <string name="whats_new_burn_desc">Altyazıyı seçtiğiniz dilde videonun içine çizin.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>

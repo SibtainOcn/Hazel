@@ -529,14 +529,14 @@
     <string name="tags_hide_on">Masquer ses téléchargements</string>
     <string name="tags_hide_off">Ne plus masquer ses téléchargements</string>
     <string name="tags_row_hides">%1$s · Masque les nouveaux téléchargements</string>
-    <string name="tags_hide_dialog_title">Masquer les téléchargements avec « %1$s » ?</string>
+    <string name="tags_hide_dialog_title">Masquer « %1$s » de votre galerie ?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargement l\'a déjà.</item>
-        <item quantity="many">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
-        <item quantity="other">Les nouveaux téléchargements avec cette étiquette vont dans le dossier Hidden, hors des galeries. %1$d téléchargements l\'ont déjà.</item>
+        <item quantity="one">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargement avec cette étiquette.</item>
+        <item quantity="many">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
+        <item quantity="other">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargements avec cette étiquette.</item>
     </plurals>
-    <string name="tags_hide_existing">Les masquer aussi</string>
-    <string name="tags_hide_new_only">Seulement les nouveaux</string>
+    <string name="tags_hide_existing">Tout masquer</string>
+    <string name="tags_hide_new_only">Nouveaux seulement</string>
     <string name="tags_hide_toast_on">Le tag « %1$s » est maintenant masqué</string>
     <string name="tags_hide_toast_off">Le tag « %1$s » n’est plus masqué</string>
     <string name="sheet_picks_incognito">Indisponible en navigation privée</string>
@@ -957,11 +957,19 @@
     <string name="whats_new_languages_title">Nouvelles langues</string>
     <string name="whats_new_languages_desc">Turc, ourdou et coréen ajoutés.</string>
     <string name="whats_new_tags_title">Étiquettes et groupes</string>
-    <string name="whats_new_tags_desc">Classez vos téléchargements avec vos étiquettes, ou étiquetez les nouveaux automatiquement.</string>
+    <string name="whats_new_tags_desc">Étiquetez des téléchargements ou masquez les fichiers d\'une étiquette, depuis Ajuster dans la fiche de téléchargement ou depuis Tous les téléchargements.</string>
     <string name="whats_new_archive_title">Archive</string>
     <string name="whats_new_archive_desc">Rangez votre liste de téléchargements sans rien supprimer.</string>
     <string name="whats_new_hide_title">Masquer de la galerie</string>
-    <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel.</string>
+    <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel. Désormais dans Ajuster au téléchargement et dans Tous les téléchargements.</string>
+    <string name="whats_new_grid_title">Nouvelle grille dans les téléchargements</string>
+    <string name="whats_new_grid_desc">Affichez Tous les téléchargements en grille de photos, triée par mois.</string>
+    <string name="whats_new_install_title">Installez les mises à jour à votre façon</string>
+    <string name="whats_new_install_desc">Mettez Hazel à jour en silence, avec Shizuku ou root, ou automatiquement.</string>
+    <string name="whats_new_cut_title">Découpes plus simples</string>
+    <string name="whats_new_cut_desc">Saisissez les temps au pavé numérique ou faites défiler les roues ; un seul choix de méthode de découpe.</string>
+    <string name="whats_new_burn_title">Incruster les sous-titres</string>
+    <string name="whats_new_burn_desc">Dessinez les sous-titres dans la vidéo, dans la langue choisie.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>

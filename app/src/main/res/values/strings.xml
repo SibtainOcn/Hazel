@@ -540,13 +540,13 @@
     <string name="tags_hide_on">Hide its downloads</string>
     <string name="tags_hide_off">Stop hiding its downloads</string>
     <string name="tags_row_hides">%1$s · Hides new downloads</string>
-    <string name="tags_hide_dialog_title">Hide downloads tagged “%1$s”?</string>
+    <string name="tags_hide_dialog_title">Hide “%1$s” from your gallery?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d download already has it.</item>
-        <item quantity="other">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d downloads already have it.</item>
+        <item quantity="one">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d download with this tag.</item>
+        <item quantity="other">New downloads tagged “%2$s” will be hidden from gallery apps. You already have %1$d downloads with this tag.</item>
     </plurals>
-    <string name="tags_hide_existing">Hide them too</string>
-    <string name="tags_hide_new_only">Only new ones</string>
+    <string name="tags_hide_existing">Hide all</string>
+    <string name="tags_hide_new_only">New ones only</string>
     <string name="tags_hide_toast_on">Tag “%1$s” is now hidden</string>
     <string name="tags_hide_toast_off">Tag “%1$s” is no longer hidden</string>
     <string name="sheet_picks_incognito">Not available while incognito</string>
@@ -1003,11 +1003,19 @@
     <string name="whats_new_languages_title">New languages</string>
     <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
     <string name="whats_new_tags_title">Tags and groups</string>
-    <string name="whats_new_tags_desc">Organize downloads with your own tags, or tag new ones automatically.</string>
+    <string name="whats_new_tags_desc">Tag downloads or hide a tag\'s files, right from Adjust in the download sheet or from All Downloads.</string>
     <string name="whats_new_archive_title">Archive</string>
     <string name="whats_new_archive_desc">Tidy up your downloads list without deleting anything.</string>
     <string name="whats_new_hide_title">Hide from gallery</string>
-    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel.</string>
+    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel. Now in Adjust when downloading, and in All Downloads.</string>
+    <string name="whats_new_grid_title">New grid layout in downloads</string>
+    <string name="whats_new_grid_desc">See All Downloads as a photo grid, sorted by month.</string>
+    <string name="whats_new_install_title">Install updates your way</string>
+    <string name="whats_new_install_desc">Update Hazel silently, with Shizuku or root, or automatically.</string>
+    <string name="whats_new_cut_title">Easier cuts</string>
+    <string name="whats_new_cut_desc">Type times on the number pad or scroll the wheels; one simple cut method choice.</string>
+    <string name="whats_new_burn_title">Burn subtitles</string>
+    <string name="whats_new_burn_desc">Draw subtitles into the video, in the language you pick.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>

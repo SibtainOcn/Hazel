@@ -529,13 +529,13 @@
     <string name="tags_hide_on">Ocultar sus descargas</string>
     <string name="tags_hide_off">Dejar de ocultar sus descargas</string>
     <string name="tags_row_hides">%1$s · Oculta las nuevas descargas</string>
-    <string name="tags_hide_dialog_title">¿Ocultar las descargas con “%1$s”?</string>
+    <string name="tags_hide_dialog_title">¿Ocultar “%1$s” de tu galería?</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descarga ya la tiene.</item>
-        <item quantity="many">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
-        <item quantity="other">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
+        <item quantity="one">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descarga con esta etiqueta.</item>
+        <item quantity="many">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
+        <item quantity="other">Las nuevas descargas con “%2$s” se ocultarán de las apps de galería. Ya tienes %1$d descargas con esta etiqueta.</item>
     </plurals>
-    <string name="tags_hide_existing">Ocultarlas también</string>
+    <string name="tags_hide_existing">Ocultar todo</string>
     <string name="tags_hide_new_only">Solo las nuevas</string>
     <string name="tags_hide_toast_on">La etiqueta «%1$s» ahora está oculta</string>
     <string name="tags_hide_toast_off">La etiqueta «%1$s» ya no está oculta</string>
@@ -957,11 +957,19 @@
     <string name="whats_new_languages_title">Nuevos idiomas</string>
     <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
     <string name="whats_new_tags_title">Etiquetas y grupos</string>
-    <string name="whats_new_tags_desc">Organiza las descargas con tus etiquetas o etiqueta las nuevas automáticamente.</string>
+    <string name="whats_new_tags_desc">Etiqueta descargas u oculta los archivos de una etiqueta, desde Ajustar en la hoja de descarga o desde Todas las descargas.</string>
     <string name="whats_new_archive_title">Archivo</string>
     <string name="whats_new_archive_desc">Ordena tu lista de descargas sin borrar nada.</string>
     <string name="whats_new_hide_title">Ocultar de la galería</string>
-    <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel.</string>
+    <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel. Ahora en Ajustar al descargar y en Todas las descargas.</string>
+    <string name="whats_new_grid_title">Nueva vista en cuadrícula en descargas</string>
+    <string name="whats_new_grid_desc">Ve Todas las descargas como una cuadrícula de fotos, ordenada por mes.</string>
+    <string name="whats_new_install_title">Instala las actualizaciones a tu manera</string>
+    <string name="whats_new_install_desc">Actualiza Hazel en silencio, con Shizuku o root, o automáticamente.</string>
+    <string name="whats_new_cut_title">Cortes más fáciles</string>
+    <string name="whats_new_cut_desc">Escribe los tiempos en el teclado numérico o gira las ruedas; una sola elección de método de corte.</string>
+    <string name="whats_new_burn_title">Grabar subtítulos</string>
+    <string name="whats_new_burn_desc">Dibuja los subtítulos en el video, en el idioma que elijas.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

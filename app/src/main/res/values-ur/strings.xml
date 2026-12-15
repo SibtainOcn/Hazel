@@ -521,12 +521,12 @@
     <string name="tags_hide_on">اس کے ڈاؤن لوڈز چھپائیں</string>
     <string name="tags_hide_off">اس کے ڈاؤن لوڈز چھپانا بند کریں</string>
     <string name="tags_row_hides">%1$s · نئے ڈاؤن لوڈز چھپاتا ہے</string>
-    <string name="tags_hide_dialog_title">“%1$s” ٹیگ والے ڈاؤن لوڈز چھپائیں؟</string>
+    <string name="tags_hide_dialog_title">“%1$s” کو گیلری سے چھپائیں؟</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="one">اس ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس سے دور Hidden فولڈر میں جائیں گے۔ %1$d ڈاؤن لوڈ پر یہ پہلے سے ہے۔</item>
-        <item quantity="other">اس ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس سے دور Hidden فولڈر میں جائیں گے۔ %1$d ڈاؤن لوڈز پر یہ پہلے سے ہے۔</item>
+        <item quantity="one">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والا %1$d ڈاؤن لوڈ پہلے سے موجود ہے۔</item>
+        <item quantity="other">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والے %1$d ڈاؤن لوڈز پہلے سے موجود ہیں۔</item>
     </plurals>
-    <string name="tags_hide_existing">انہیں بھی چھپائیں</string>
+    <string name="tags_hide_existing">سب چھپائیں</string>
     <string name="tags_hide_new_only">صرف نئے</string>
     <string name="tags_hide_toast_on">ٹیگ “%1$s” اب چھپا ہوا ہے</string>
     <string name="tags_hide_toast_off">ٹیگ “%1$s” اب چھپا ہوا نہیں ہے</string>
@@ -956,11 +956,19 @@
     <string name="whats_new_languages_title">نئی زبانیں</string>
     <string name="whats_new_languages_desc">ترکی، اردو اور کوریائی شامل کی گئیں۔</string>
     <string name="whats_new_tags_title">ٹیگز اور گروپس</string>
-    <string name="whats_new_tags_desc">اپنے ٹیگز سے ڈاؤن لوڈز ترتیب دیں، یا نئے ڈاؤن لوڈز پر خودکار ٹیگ لگائیں۔</string>
+    <string name="whats_new_tags_desc">ڈاؤن لوڈز پر ٹیگ لگائیں یا کسی ٹیگ کی فائلیں چھپائیں، سیدھے ڈاؤن لوڈ شیٹ کے Adjust سے یا All Downloads سے۔</string>
     <string name="whats_new_archive_title">آرکائیو</string>
     <string name="whats_new_archive_desc">کچھ بھی حذف کیے بغیر اپنی ڈاؤن لوڈ فہرست صاف کریں۔</string>
     <string name="whats_new_hide_title">گیلری سے چھپائیں</string>
-    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔</string>
+    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔ اب ڈاؤن لوڈ کرتے وقت Adjust میں اور All Downloads میں بھی۔</string>
+    <string name="whats_new_grid_title">ڈاؤن لوڈز میں نیا گرڈ لے آؤٹ</string>
+    <string name="whats_new_grid_desc">All Downloads کو مہینے کے حساب سے فوٹو گرڈ میں دیکھیں۔</string>
+    <string name="whats_new_install_title">اپنے طریقے سے اپڈیٹس انسٹال کریں</string>
+    <string name="whats_new_install_desc">Hazel کو خاموشی سے، Shizuku یا روٹ سے، یا خودکار اپڈیٹ کریں۔</string>
+    <string name="whats_new_cut_title">آسان کٹ</string>
+    <string name="whats_new_cut_desc">نمبر پیڈ پر وقت لکھیں یا وہیل گھمائیں؛ کٹ کا طریقہ ایک ہی جگہ چنیں۔</string>
+    <string name="whats_new_burn_title">سب ٹائٹلز برن کریں</string>
+    <string name="whats_new_burn_desc">سب ٹائٹلز کو اپنی چنی زبان میں ویڈیو میں ہی شامل کریں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

@@ -515,11 +515,11 @@
     <string name="tags_hide_on">このタグのダウンロードを非表示</string>
     <string name="tags_hide_off">このタグのダウンロードを非表示にしない</string>
     <string name="tags_row_hides">%1$s · 新しいダウンロードを非表示</string>
-    <string name="tags_hide_dialog_title">「%1$s」のダウンロードを非表示にしますか？</string>
+    <string name="tags_hide_dialog_title">「%1$s」をギャラリーから隠しますか？</string>
     <plurals name="tags_hide_dialog_body">
-        <item quantity="other">このタグの新しいダウンロードはHidden フォルダに移り、ギャラリーアプリに出ません。すでに %1$d 件に付いています。</item>
+        <item quantity="other">「%2$s」タグの新しいダウンロードはギャラリーアプリに表示されません。このタグのダウンロードはすでに %1$d 件あります。</item>
     </plurals>
-    <string name="tags_hide_existing">これらも非表示</string>
+    <string name="tags_hide_existing">すべて隠す</string>
     <string name="tags_hide_new_only">新しいものだけ</string>
     <string name="tags_hide_toast_on">タグ「%1$s」を非表示にしました</string>
     <string name="tags_hide_toast_off">タグ「%1$s」の非表示を解除しました</string>
@@ -907,11 +907,19 @@
     <string name="whats_new_languages_title">新しい言語</string>
     <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
     <string name="whats_new_tags_title">タグとグループ</string>
-    <string name="whats_new_tags_desc">自分のタグでダウンロードを整理。新しいものには自動でタグ付けもできます。</string>
+    <string name="whats_new_tags_desc">ダウンロードシートの「調整」や「すべてのダウンロード」から、タグ付けやタグのファイルの非表示ができます。</string>
     <string name="whats_new_archive_title">アーカイブ</string>
     <string name="whats_new_archive_desc">何も削除せずに、ダウンロード一覧をすっきり整理。</string>
     <string name="whats_new_hide_title">ギャラリーから隠す</string>
-    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。</string>
+    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。ダウンロード時の「調整」と「すべてのダウンロード」から使えます。</string>
+    <string name="whats_new_grid_title">ダウンロードに新しいグリッド表示</string>
+    <string name="whats_new_grid_desc">「すべてのダウンロード」を月ごとの写真グリッドで表示。</string>
+    <string name="whats_new_install_title">アップデートを好きな方法でインストール</string>
+    <string name="whats_new_install_desc">Hazel をサイレント、Shizuku、root、または自動でアップデート。</string>
+    <string name="whats_new_cut_title">もっと簡単にカット</string>
+    <string name="whats_new_cut_desc">時間はテンキーで入力するかホイールで選択。カット方法もひとつの選択だけ。</string>
+    <string name="whats_new_burn_title">字幕の焼き込み</string>
+    <string name="whats_new_burn_desc">選んだ言語の字幕を動画に焼き込みます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>
