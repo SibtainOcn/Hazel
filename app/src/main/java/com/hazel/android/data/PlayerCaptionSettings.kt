@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.map
 
 /**
  * How the player shows captions. Kept apart from the burn's style, so a burned look and the
- * player's never change each other. Off by default: no caption is fetched until asked for.
+ * player's never change each other. On by default; a video without captions fetches nothing.
  */
 data class PlayerCaptionPrefs(
-    val on: Boolean = false,
+    val on: Boolean = true,
     val language: BurnLanguagePref = BurnLanguagePref.ORIGINAL,
     val color: SubColor = SubColor.CYAN,
     val box: SubBox = SubBox.BLACK,
