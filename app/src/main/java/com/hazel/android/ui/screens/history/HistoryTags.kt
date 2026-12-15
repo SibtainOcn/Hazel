@@ -332,8 +332,14 @@ internal fun TagActions(
                     ) {
                         val shown = tagged.filter { !it.hidden }
                         when {
-                            hides -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, false) }; onDismiss() }
-                            shown.isEmpty() -> { scope.launch { DownloadHistoryRepository.setTagHides(context, tag, true) }; onDismiss() }
+                            hides || shown.isEmpty() -> {
+                                val on = !hides
+                                scope.launch {
+                                    DownloadHistoryRepository.setTagHides(context, tag, on)
+                                    DownloadToasts.say(context, resources.getString(if (on) R.string.tags_hide_toast_on else R.string.tags_hide_toast_off, tag))
+                                }
+                                onDismiss()
+                            }
                             else -> step = TagStep.AskHide(shown)
                         }
                     }
@@ -372,6 +378,8 @@ internal fun TagActions(
                             if (failed > 0) resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed)
                             else resources.getQuantityString(R.plurals.history_toast_hidden, moved, moved)
                         )
+                    } else {
+                        DownloadToasts.say(context, resources.getString(R.string.tags_hide_toast_on, tag))
                     }
                 }
             }

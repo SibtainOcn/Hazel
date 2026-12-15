@@ -537,6 +537,8 @@
     </plurals>
     <string name="tags_hide_existing">Ocultar esses também</string>
     <string name="tags_hide_new_only">Só os novos</string>
+    <string name="tags_hide_toast_on">A tag “%1$s” agora está oculta</string>
+    <string name="tags_hide_toast_off">A tag “%1$s” não está mais oculta</string>
     <string name="sheet_picks_incognito">Indisponível no modo anônimo</string>
     <string name="sheet_picks_hidden_by_tag">Oculto pela tag</string>
     <string name="sheet_picks_hidden_by_tag_note">Oculto por causa da tag “%1$s”</string>

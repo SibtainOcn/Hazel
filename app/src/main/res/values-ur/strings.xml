@@ -528,6 +528,8 @@
     </plurals>
     <string name="tags_hide_existing">انہیں بھی چھپائیں</string>
     <string name="tags_hide_new_only">صرف نئے</string>
+    <string name="tags_hide_toast_on">ٹیگ “%1$s” اب چھپا ہوا ہے</string>
+    <string name="tags_hide_toast_off">ٹیگ “%1$s” اب چھپا ہوا نہیں ہے</string>
     <string name="sheet_picks_incognito">پوشیدہ موڈ میں دستیاب نہیں</string>
     <string name="sheet_picks_hidden_by_tag">ٹیگ سے چھپا</string>
     <string name="sheet_picks_hidden_by_tag_note">ٹیگ “%1$s” کی وجہ سے چھپا</string>

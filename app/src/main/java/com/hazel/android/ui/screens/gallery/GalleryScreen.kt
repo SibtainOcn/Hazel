@@ -695,6 +695,7 @@ fun GalleryScreen(
             GalleryHoldDialog(
                 post = post,
                 item = item,
+                scope = scope,
                 onDismiss = { held = null },
                 onView = { viewing = postIndex to position },
                 onDownload = { openItem(postIndex, position) }
