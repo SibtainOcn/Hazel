@@ -89,6 +89,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.hazel.android.HazelApp
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
@@ -151,6 +153,11 @@ fun SearchScreen(
         .collectAsState(initial = emptyList())
 
     var text by remember { mutableStateOf(initialQuery) }
+    // Opens on the last search, all selected so typing replaces it; the field keeps the
+    // keyboard's own state, and text set from outside puts the cursor at its end.
+    var fieldValue by remember { mutableStateOf(TextFieldValue(initialQuery, TextRange(0, initialQuery.length))) }
+    val shownValue = if (fieldValue.text == text) fieldValue else TextFieldValue(text, TextRange(text.length))
+    val untouched = initialQuery.isNotEmpty() && text == initialQuery
     var queued by remember { mutableStateOf(listOf<String>()) }
 
     // Everything already downloaded, so a repeat can be raised before the link is read.
@@ -184,11 +191,13 @@ fun SearchScreen(
     if (guideOpen) SearchGuideScreen(onBack = { guideOpen = false })
 
     // Links already queued are hidden from the list, and what is being typed filters it.
-    val suggestions = remember(history, text, queued) {
-        history.filter { it !in queued && it.contains(text.trim(), ignoreCase = true) }
+    // The last search, still as it opened, leaves every past search in view.
+    val filterBy = if (untouched) "" else text.trim()
+    val suggestions = remember(history, filterBy, queued) {
+        history.filter { it !in queued && it.contains(filterBy, ignoreCase = true) }
     }
 
-    val typingWords = text.isNotBlank() && !isLinks(text)
+    val typingWords = text.isNotBlank() && !untouched && !isLinks(text)
 
     // Google's completions for words being typed, asked for once typing pauses.
     var remote by remember { mutableStateOf(listOf<String>()) }
@@ -381,7 +390,10 @@ fun SearchScreen(
         val optionsPrefs = rememberSearchOptionsPrefs()
         if (menuOpen) {
             SearchOptionsSheet(
-                onClearResults = onClearResults,
+                onClearResults = {
+                    if (untouched) text = ""
+                    onClearResults()
+                },
                 onDismiss = { menuOpen = false },
                 imagesFirst = images,
                 onCleared = statusToast::show,
@@ -495,8 +507,11 @@ fun SearchScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     androidx.compose.foundation.text.BasicTextField(
-                        value = text,
-                        onValueChange = { text = it },
+                        value = shownValue,
+                        onValueChange = {
+                            fieldValue = it
+                            text = it.text
+                        },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
@@ -668,7 +683,7 @@ fun SearchScreen(
             //
             // Offered only with nothing entered, which is the moment it stands for, and
             // held clear of the keyboard that is up for as long as this screen is.
-            if (text.isBlank() && queued.isEmpty()) {
+            if ((text.isBlank() || untouched) && queued.isEmpty()) {
                 PasteButton(
                     stamp = rememberClipStamp(),
                     onClick = { pasteAndSearch() },
