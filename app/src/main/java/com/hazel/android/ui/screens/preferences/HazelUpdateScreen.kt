@@ -53,6 +53,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -72,7 +73,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
 import com.hazel.android.ui.components.AlertDialog
-import com.hazel.android.update.ApkInstaller
+import com.hazel.android.util.DefaultPlayers
 import com.hazel.android.update.DebugInfo
 import com.hazel.android.update.InstallMethod
 import com.hazel.android.update.HazelUpdateViewModel
@@ -84,6 +85,8 @@ import com.hazel.android.update.UpdateWavyProgress
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.openInAppBrowser
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -310,6 +313,24 @@ fun HazelUpdateScreen(
             val installMethod by viewModel.installMethod.collectAsState()
             val installApp by viewModel.installApp.collectAsState()
             val autoInstall by viewModel.autoInstall.collectAsState()
+            if (!isFdroid) {
+                val methodLine = if (installMethod == InstallMethod.APP) {
+                    val appLabel by produceState<String?>(null, installApp) {
+                        value = installApp?.let { pkg -> withContext(Dispatchers.IO) { DefaultPlayers.labelOf(context, pkg) } }
+                    }
+                    appLabel ?: stringResource(installMethod.label)
+                } else stringResource(installMethod.label)
+                ComponentGroup(
+                    R.string.upd_section_install,
+                    listOf(
+                        ComponentLink(
+                            Icons.Filled.InstallMobile, stringResource(R.string.upd_install_method_title),
+                            methodLine, fresh = false
+                        ) { methodSheetOpen = true }
+                    )
+                )
+            }
+
             ToggleGroup(
                 R.string.upd_section_automatic,
                 buildList {
@@ -358,22 +379,6 @@ fun HazelUpdateScreen(
                     }
                 }
             )
-
-            if (!isFdroid) {
-                val methodLine = if (installMethod == InstallMethod.APP) {
-                    installApp?.let { pkg -> remember(pkg) { ApkInstaller.installerApps(context).firstOrNull { it.packageName == pkg }?.label } }
-                        ?: stringResource(installMethod.label)
-                } else stringResource(installMethod.label)
-                ComponentGroup(
-                    R.string.upd_section_install,
-                    listOf(
-                        ComponentLink(
-                            Icons.Filled.InstallMobile, stringResource(R.string.upd_install_method_title),
-                            methodLine, fresh = false
-                        ) { methodSheetOpen = true }
-                    )
-                )
-            }
 
             ComponentGroup(
                 R.string.upd_section_source,

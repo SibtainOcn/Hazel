@@ -89,6 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel update install methods show each installer app with its own icon, read in the background.
 - Runtimes: Deno is a read-only row like the others, with a JavaScript runtime row under it showing and switching the current choice.
 - Cookies: the account sheet's "Saved in Downloads" toast shows above the sheet.
+- Hazel update: Install method sits above the automatic update switches.
+- Settings rows use a gem shape in place of the four-leaf clover behind their icons.
 
 ## [2.3.20] - 2026-12-03
 ### Added

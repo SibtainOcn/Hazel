@@ -261,7 +261,7 @@ private val rowIconShapes = listOf(
     MaterialShapes.Cookie4Sided,
     MaterialShapes.Sunny,
     MaterialShapes.Cookie4Sided,
-    MaterialShapes.Clover4Leaf
+    MaterialShapes.Gem
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
