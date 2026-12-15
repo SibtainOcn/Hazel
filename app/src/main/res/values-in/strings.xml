@@ -572,9 +572,11 @@
     <plurals name="history_access_back">
         <item quantity="other">%d file bisa dibuka lagi</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">“%2$s” akan dilepas dari %1$d unduhan. Unduhannya tetap ada.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">“%2$s” ada di %1$d unduhan.</item>
     </plurals>
+    <string name="history_tag_delete_only">Hapus tag saja</string>
+    <string name="history_tag_delete_files">Hapus tag dan file</string>
     <plurals name="history_group_count">
         <item quantity="other">%d unduhan</item>
     </plurals>

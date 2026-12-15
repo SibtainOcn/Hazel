@@ -610,11 +610,13 @@
         <item quantity="many">%d arquivos abrem novamente</item>
         <item quantity="other">%d arquivos abrem novamente</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” sairá de %1$d download. O download continua.</item>
-        <item quantity="many">“%2$s” sairá de %1$d downloads. Os downloads continuam.</item>
-        <item quantity="other">“%2$s” sairá de %1$d downloads. Os downloads continuam.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” está em %1$d download.</item>
+        <item quantity="many">“%2$s” está em %1$d downloads.</item>
+        <item quantity="other">“%2$s” está em %1$d downloads.</item>
     </plurals>
+    <string name="history_tag_delete_only">Remover só a tag</string>
+    <string name="history_tag_delete_files">Apagar tag e arquivos</string>
     <plurals name="history_group_count">
         <item quantity="one">%d download</item>
         <item quantity="many">%d downloads</item>

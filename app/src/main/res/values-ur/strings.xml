@@ -590,10 +590,12 @@
         <item quantity="one">%d فائل دوبارہ کھلتی ہے</item>
         <item quantity="other">%d فائلیں دوبارہ کھلتی ہیں</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ سے ہٹ جائے گا۔ ڈاؤن لوڈ رہے گا۔</item>
-        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز سے ہٹ جائے گا۔ ڈاؤن لوڈز رہیں گے۔</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ پر ہے۔</item>
+        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز پر ہے۔</item>
     </plurals>
+    <string name="history_tag_delete_only">صرف ٹیگ ہٹائیں</string>
+    <string name="history_tag_delete_files">ٹیگ اور فائلیں حذف کریں</string>
     <plurals name="history_group_count">
         <item quantity="one">%d ڈاؤن لوڈ</item>
         <item quantity="other">%d ڈاؤن لوڈز</item>

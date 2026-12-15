@@ -571,9 +571,11 @@
     <plurals name="history_access_back">
         <item quantity="other">파일 %d개를 다시 열 수 있습니다</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">다운로드 %1$d개에서 ‘%2$s’ 태그를 뺍니다. 다운로드는 그대로 남습니다.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">“%2$s” 태그가 %1$d개 다운로드에 있습니다.</item>
     </plurals>
+    <string name="history_tag_delete_only">태그만 제거</string>
+    <string name="history_tag_delete_files">태그와 파일 삭제</string>
     <plurals name="history_group_count">
         <item quantity="other">다운로드 %d개</item>
     </plurals>

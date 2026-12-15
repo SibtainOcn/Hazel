@@ -572,9 +572,11 @@
     <plurals name="history_access_back">
         <item quantity="other">%d 件のファイルを再び開けます</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">%1$d 件のダウンロードから「%2$s」を外します。ダウンロードは残ります。</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">「%2$s」は %1$d 件のダウンロードに付いています。</item>
     </plurals>
+    <string name="history_tag_delete_only">タグだけ外す</string>
+    <string name="history_tag_delete_files">タグとファイルを削除</string>
     <plurals name="history_group_count">
         <item quantity="other">%d 件のダウンロード</item>
     </plurals>

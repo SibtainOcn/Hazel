@@ -591,10 +591,12 @@
         <item quantity="one">%d फ़ाइल फिर से खुलती है</item>
         <item quantity="other">%d फ़ाइलें फिर से खुलती हैं</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बना रहेगा।</item>
-        <item quantity="other">“%2$s” %1$d डाउनलोड से हटेगा। डाउनलोड बने रहेंगे।</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” %1$d डाउनलोड पर है।</item>
+        <item quantity="other">“%2$s” %1$d डाउनलोड पर है।</item>
     </plurals>
+    <string name="history_tag_delete_only">सिर्फ़ टैग हटाएँ</string>
+    <string name="history_tag_delete_files">टैग और फ़ाइलें मिटाएँ</string>
     <plurals name="history_group_count">
         <item quantity="one">%d डाउनलोड</item>
         <item quantity="other">%d डाउनलोड</item>

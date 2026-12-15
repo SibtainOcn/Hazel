@@ -609,10 +609,12 @@
         <item quantity="one">%d file opens again</item>
         <item quantity="other">%d files open again</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s” comes off %1$d download. The download stays.</item>
-        <item quantity="other">“%2$s” comes off %1$d downloads. The downloads stay.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” is on %1$d download.</item>
+        <item quantity="other">“%2$s” is on %1$d downloads.</item>
     </plurals>
+    <string name="history_tag_delete_only">Remove tag only</string>
+    <string name="history_tag_delete_files">Delete tag and files</string>
     <plurals name="history_group_count">
         <item quantity="one">%d download</item>
         <item quantity="other">%d downloads</item>

@@ -34,7 +34,10 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.MenuTone
+import com.hazel.android.download.DownloadToasts
+import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.ui.screens.history.DeleteTagDialog
+import com.hazel.android.ui.screens.history.rememberFileDeleter
 import com.hazel.android.ui.screens.history.RenameTagSheet
 import kotlinx.coroutines.launch
 
@@ -51,6 +54,8 @@ fun TagsScreen(onBack: () -> Unit) {
     val setAutoTags: (AutoTagRules) -> Unit = { rules -> scope.launch { SettingsRepository.setAutoTagRules(context, rules) } }
     var renaming by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    val presence = rememberPresence(history)
+    val deleteFiles = rememberFileDeleter(presence) { text, _ -> DownloadToasts.say(context, text) }
 
     SettingsScreen(title = stringResource(R.string.history_tags_title), onBack = onBack) {
         ConnectedRows(listOf {
@@ -167,7 +172,8 @@ fun TagsScreen(onBack: () -> Unit) {
             tag = tag,
             count = count,
             onDismiss = { deleting = null },
-            onDelete = { scope.launch { DownloadHistoryRepository.deleteTag(context, tag) } }
+            onDelete = { scope.launch { DownloadHistoryRepository.deleteTag(context, tag) } },
+            onDeleteFiles = { deleteFiles(history.filter { e -> e.tags.any { it.equals(tag, ignoreCase = true) } }) }
         )
     }
 }

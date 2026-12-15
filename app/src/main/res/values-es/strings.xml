@@ -610,11 +610,13 @@
         <item quantity="many">%d archivos se pueden abrir de nuevo</item>
         <item quantity="other">%d archivos se pueden abrir de nuevo</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">Se quitará «%2$s» de %1$d descarga. La descarga se queda.</item>
-        <item quantity="many">Se quitará «%2$s» de %1$d descargas. Las descargas se quedan.</item>
-        <item quantity="other">Se quitará «%2$s» de %1$d descargas. Las descargas se quedan.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” está en %1$d descarga.</item>
+        <item quantity="many">“%2$s” está en %1$d descargas.</item>
+        <item quantity="other">“%2$s” está en %1$d descargas.</item>
     </plurals>
+    <string name="history_tag_delete_only">Quitar solo la etiqueta</string>
+    <string name="history_tag_delete_files">Borrar etiqueta y archivos</string>
     <plurals name="history_group_count">
         <item quantity="one">%d descarga</item>
         <item quantity="many">%d descargas</item>

@@ -572,9 +572,11 @@
     <plurals name="history_access_back">
         <item quantity="other">%d 个文件可以重新打开</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="other">将从 %1$d 个下载中移除“%2$s”。下载内容会保留。</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="other">“%2$s”用于 %1$d 个下载。</item>
     </plurals>
+    <string name="history_tag_delete_only">仅移除标签</string>
+    <string name="history_tag_delete_files">删除标签和文件</string>
     <plurals name="history_group_count">
         <item quantity="other">%d 个下载</item>
     </plurals>

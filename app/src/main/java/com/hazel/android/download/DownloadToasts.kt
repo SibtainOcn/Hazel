@@ -49,6 +49,12 @@ object DownloadToasts {
 
     fun queued(context: Context, waits: Boolean) = show(context, if (waits) Kind.STANDBY else Kind.SECURED)
 
+    /** Says [text] in the app's pill when the app is in front, else as a system toast. */
+    fun say(context: Context, text: String) {
+        val app = context.applicationContext
+        main.post { host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+    }
+
     fun show(context: Context, kind: Kind) {
         val app = context.applicationContext
         main.post {

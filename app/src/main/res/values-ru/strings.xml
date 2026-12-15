@@ -629,12 +629,14 @@
         <item quantity="many">%d файлов снова открываются</item>
         <item quantity="other">%d файла снова открываются</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">Тег «%2$s» снимется с %1$d загрузки. Загрузка останется.</item>
-        <item quantity="few">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
-        <item quantity="many">Тег «%2$s» снимется с %1$d загрузок. Загрузки останутся.</item>
-        <item quantity="other">Тег «%2$s» снимется с %1$d загрузки. Загрузки останутся.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">Тег «%2$s» стоит на %1$d загрузке.</item>
+        <item quantity="few">Тег «%2$s» стоит на %1$d загрузках.</item>
+        <item quantity="many">Тег «%2$s» стоит на %1$d загрузках.</item>
+        <item quantity="other">Тег «%2$s» стоит на %1$d загрузках.</item>
     </plurals>
+    <string name="history_tag_delete_only">Убрать только тег</string>
+    <string name="history_tag_delete_files">Удалить тег и файлы</string>
     <plurals name="history_group_count">
         <item quantity="one">%d загрузка</item>
         <item quantity="few">%d загрузки</item>

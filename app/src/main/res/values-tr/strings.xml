@@ -590,10 +590,12 @@
         <item quantity="one">%d dosya yeniden açılabiliyor</item>
         <item quantity="other">%d dosya yeniden açılabiliyor</item>
     </plurals>
-    <plurals name="history_tag_delete_body">
-        <item quantity="one">“%2$s”, %1$d indirmeden kaldırılacak. İndirme kalır.</item>
-        <item quantity="other">“%2$s”, %1$d indirmeden kaldırılacak. İndirmeler kalır.</item>
+    <plurals name="history_tag_delete_choice">
+        <item quantity="one">“%2$s” %1$d indirmede var.</item>
+        <item quantity="other">“%2$s” %1$d indirmede var.</item>
     </plurals>
+    <string name="history_tag_delete_only">Yalnızca etiketi kaldır</string>
+    <string name="history_tag_delete_files">Etiketi ve dosyaları sil</string>
     <plurals name="history_group_count">
         <item quantity="one">%d indirme</item>
         <item quantity="other">%d indirme</item>
