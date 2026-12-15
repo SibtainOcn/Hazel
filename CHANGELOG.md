@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
+- Hazel's image viewer swipes through every downloaded picture of the same gallery post, with a thumbnail row.
 - All Downloads item menu has Show file and Share.
 - Software update: Install method (Android installer by default, Silent update, Shizuku or Sui, Root, or another installer app) and Install updates automatically for the methods that need no tap; both travel in backups.
 - All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
