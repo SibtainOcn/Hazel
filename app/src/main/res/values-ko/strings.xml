@@ -142,12 +142,8 @@
     <string name="search_options_results">결과</string>
     <string name="search_options_history">기록</string>
     <string name="search_clear_history">검색 기록 지우기</string>
-    <string name="search_under_maintenance">점검 중</string>
     <string name="search_options_title">검색 옵션</string>
-    <string name="search_web_title">웹에서 검색</string>
     <string name="label_beta">베타</string>
-    <string name="search_web_notice">Hazel이 다운로드할 수 있는 모든 사이트에서 동영상을 찾아요. 일부 사이트에서는 재생이나 다운로드가 작동하지 않을 수 있어요.</string>
-    <string name="search_web_continue">계속</string>
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>
