@@ -25,7 +25,8 @@ feat/xyz  --(PR, merge commit)-->  nightly-core  --(PR, merge commit)-->  main  
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
 | [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly-core`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
-| [labels.yml](labels.yml) | Pull requests opened, updated or merged; a finished Release run | Adds `translation`, `documentation`, `github_actions`, `dependencies` and `Testing Required` from a pull request's files; `Awaiting Release` on a merge into `nightly-core` (and the issues it fixes); removes `Awaiting Release` after a stable release |
+| [labels.yml](labels.yml) | Pull requests opened, updated or merged | Adds `translation`, `documentation`, `github_actions`, `dependencies` and `Testing Required` from a pull request's files; `Awaiting Release` on a merge into `nightly-core` (and the issues it fixes); |
+| [labels-release.yml](labels-release.yml) | A finished Release run | Removes `Awaiting Release` after a stable release |
 
 Pushes to `main` and `nightly-core` run CI too: those runs write the Gradle cache that pull
 requests read. They queue instead of cancelling each other, because a run cancelled mid-restore
@@ -41,7 +42,7 @@ still saves a cache with missing jars.
   On a pull request into `main` it also fails while `app/src/test/java/com/hazel/android/temp/`
   holds any file: temporary tests are deleted or moved into the core tests before a release.
   [scripts/test_summary.py](../scripts/test_summary.py) writes the counts to the job summary
-  and posts them as the **Test results** check, e.g. `230/230 passed · 10s`, with each failing
+  and posts them as the **Test results** status, e.g. `230/230 passed · 10s`, with each failing
   test flagged on its file.
 - **Build APK:** debug on pull requests (unsigned, universal). Release on a push to `main`
   (signed, arm64-v8a uploaded for 3 days).
