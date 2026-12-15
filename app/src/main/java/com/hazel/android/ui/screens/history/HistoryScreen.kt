@@ -1223,7 +1223,6 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
     }
 }
 
-/** The list key of the group of untagged downloads, which no tag can take. */
 internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhide else R.string.history_card_hide
 
 internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage
