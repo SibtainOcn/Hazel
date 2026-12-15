@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads opens and shares the video itself, not a subtitle file saved beside it.
 - Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
+- Cookies: the account sheet's Export button shows a check mark when the file is saved and takes one tap per save.
 - Tag actions: Rename, Hide its downloads and Delete tag and files open their next step again instead of doing nothing; hiding or unhiding a tag says so in a toast.
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 

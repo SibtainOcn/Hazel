@@ -45,6 +45,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.CheckCircle
+import kotlinx.coroutines.delay
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.outlined.Circle
 import com.hazel.android.ui.theme.accentTint
@@ -155,12 +159,13 @@ fun CookiesScreen(onBack: () -> Unit) {
     var exporting by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<CookieEntry?>(null) }
-    val saveToDownloads = { chosen: List<CookieEntry> ->
+    val saveToDownloads = { chosen: List<CookieEntry>, done: (Boolean) -> Unit ->
         val text = CookieRepository.exportText(chosen)
         val name = chosen.singleOrNull()?.let { exportName(CookieRepository.summaryOf(it).site) } ?: "cookies.txt"
         scope.launch {
             val saved = writeToDownloads(context, name, text)
             DownloadToasts.say(context, resources.getString(if (saved) R.string.cookies_toast_saved_downloads else R.string.cookies_toast_export_failed))
+            done(saved)
         }
         Unit
     }
@@ -243,7 +248,7 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onEnabledChange = { on -> scope.launch { CookieRepository.setEnabled(context, entry.id, on) } },
             onSignOut = { pendingSignOut = entry },
-            onExport = { saveToDownloads(listOf(entry)) },
+            onExport = { done -> saveToDownloads(listOf(entry), done) },
             onDelete = { pendingDelete = entry },
             onOpen = {
                 openId = null
@@ -311,7 +316,7 @@ fun CookiesScreen(onBack: () -> Unit) {
             },
             onSave = { chosen ->
                 exporting = false
-                saveToDownloads(chosen)
+                saveToDownloads(chosen) {}
             },
             onDismiss = { exporting = false }
         )
@@ -692,7 +697,7 @@ private fun AccountSheet(
     onCopy: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onSignOut: () -> Unit,
-    onExport: () -> Unit,
+    onExport: (done: (Boolean) -> Unit) -> Unit,
     onDelete: () -> Unit,
     onOpen: () -> Unit,
     onDismiss: () -> Unit
@@ -708,6 +713,15 @@ private fun AccountSheet(
     var url by remember { mutableStateOf(entry.url) }
     var showCookies by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
+    var exportBusy by remember { mutableStateOf(false) }
+    var exportMark by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(exportMark) {
+        if (exportMark != null) {
+            delay(1500)
+            exportMark = null
+            exportBusy = false
+        }
+    }
     val name = title.ifBlank { SignInBrowser.nameOf(site) ?: summary.site.ifBlank { stringResource(R.string.cookies_row_fallback_name) } }
     val now = System.currentTimeMillis()
 
@@ -736,8 +750,20 @@ private fun AccountSheet(
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                SheetIconAction(Icons.Filled.IosShare, MenuTone.Info, stringResource(R.string.cookies_menu_export), onExport)
-                SheetIconAction(Icons.Filled.Delete, MenuTone.Danger, stringResource(R.string.cookies_delete_one_confirm), onDelete)
+                SheetIconAction(
+                    icon = when (exportMark) {
+                        true -> Icons.Filled.Check
+                        false -> Icons.Filled.ErrorOutline
+                        null -> Icons.Filled.IosShare
+                    },
+                    tone = MenuTone.Info,
+                    label = stringResource(R.string.cookies_menu_export),
+                    enabled = !exportBusy
+                ) {
+                    exportBusy = true
+                    onExport { saved -> exportMark = saved }
+                }
+                SheetIconAction(Icons.Filled.Delete, MenuTone.Danger, stringResource(R.string.cookies_delete_one_confirm), onClick = onDelete)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -898,9 +924,22 @@ private fun writeClipboard(context: Context, text: String, sensitive: Boolean = 
 }
 
 @Composable
-private fun SheetIconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, tone: MenuTone, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(46.dp).semantics { contentDescription = label }) {
-        ToneBadge(icon, tone, size = 40.dp)
+private fun SheetIconAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tone: MenuTone,
+    label: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(46.dp).semantics { contentDescription = label }) {
+        androidx.compose.animation.AnimatedContent(
+            targetState = icon,
+            transitionSpec = {
+                (androidx.compose.animation.scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith
+                    (androidx.compose.animation.scaleOut(targetScale = 0.6f) + fadeOut())
+            },
+            label = "sheetAction"
+        ) { shown -> ToneBadge(shown, tone, size = 40.dp) }
     }
 }
 
