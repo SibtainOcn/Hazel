@@ -3,8 +3,6 @@ Thanks for contributing! Before you submit:
 
 - Base branch: `nightly-core`, not `main`. If it says main, change it at the top of this page.
 - Small fix (typo, one-line change)? Fill in "What this changes" and delete the rest.
-- Translating? Please use Weblate instead of a pull request:
-  https://hosted.weblate.org/engage/hazel/
 - Text inside these comment marks is hidden in the published PR. You can leave it or
   delete it.
 - Delete any section that does not apply.

@@ -10,6 +10,7 @@ import datetime as dt, json, os, pathlib, sys, urllib.request
 
 REPO = sys.argv[2] if len(sys.argv) > 2 else 'SibtainOcn/Hazel'
 W, H = 800, 400
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 LEFT, RIGHT, TOP, BOTTOM = 56, 32, 72, 84
 
 # GitHub octicon star, as used by the website's star count.
@@ -61,7 +62,8 @@ def smooth(points):
 
 def draw(dates):
     c = COLORS
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(IST)
+    dates = [d.astimezone(IST) for d in dates]
     start = dates[0].replace(hour=0, minute=0, second=0, microsecond=0)
     span = max((now - start).total_seconds(), 1)
     total = len(dates)
@@ -97,11 +99,11 @@ def draw(dates):
     for n in range(0, top + 1, step):
         out.append(f'<line x1="{LEFT}" x2="{W - RIGHT}" y1="{y(n):.1f}" y2="{y(n):.1f}" stroke="{c["grid"]}" stroke-width="1"/>')
         out.append(f'<text x="{LEFT - 10}" y="{y(n) + 4:.1f}" text-anchor="end" font-size="12" fill="{c["muted"]}">{n:,}</text>')
-    month = dt.datetime(start.year, start.month, 1, tzinfo=dt.timezone.utc)
+    month = dt.datetime(start.year, start.month, 1, tzinfo=IST)
     months = []
     while month <= now:
         months.append(month)
-        month = dt.datetime(month.year + month.month // 12, month.month % 12 + 1, 1, tzinfo=dt.timezone.utc)
+        month = dt.datetime(month.year + month.month // 12, month.month % 12 + 1, 1, tzinfo=IST)
     # Full month names on the x axis, at most six; overlapping labels are skipped.
     every = max(1, -(-len(months) // 6))
     last_at = -1e9
