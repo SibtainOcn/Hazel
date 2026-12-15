@@ -117,6 +117,9 @@ enum class HistorySort(@param:androidx.annotation.StringRes val labelRes: Int, v
     SIZE(com.hazel.android.R.string.history_sort_size, true)
 }
 
+/** How the downloads list draws its entries: artwork cards, compact rows, or a photo grid. */
+enum class HistoryLayout { CARDS, ROWS, GRID }
+
 /** Which of the downloads list's files it shows, by whether they are still on the device. */
 enum class HistoryStatus(@param:androidx.annotation.StringRes val labelRes: Int) {
     ALL(com.hazel.android.R.string.history_status_all),
@@ -292,6 +295,12 @@ object DownloadHistoryRepository {
     /** Takes a tag off every download, which ends its group; the downloads stay. */
     suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
         if (ready(context).deleteTag(tag)) changed()
+    }
+
+    suspend fun mediaRatios(context: Context): Map<Long, Float> = withContext(Dispatchers.IO) { ready(context).ratios() }
+
+    suspend fun saveMediaSizes(context: Context, sizes: Map<Long, Pair<Int, Int>>) = withContext(Dispatchers.IO) {
+        if (sizes.isNotEmpty()) ready(context).putSizes(sizes)
     }
 
     /** [entry]'s tags with the ones the user's rules give it: its author, its site and its kind. */

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Group by tag in All Downloads: each tag shows as a carousel card where its first download stands in the sort, untagged downloads stay as normal cards or rows; tap a card heading to open the whole group.
 - Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
+- Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
 - All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
 - Incognito button takes a ghost shape while on.

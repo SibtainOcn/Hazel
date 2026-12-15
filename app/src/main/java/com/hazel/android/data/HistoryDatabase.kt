@@ -42,6 +42,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         )
         db.execSQL("CREATE INDEX ${TABLE}_completed ON $TABLE(completed_at)")
         createTags(db)
+        createSizes(db)
     }
 
     private fun createTags(db: SQLiteDatabase) {
@@ -49,7 +50,41 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         db.execSQL("CREATE INDEX ${TAGS}_tag ON $TAGS(tag)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    private fun createSizes(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS $SIZES (entry_id INTEGER PRIMARY KEY, w INTEGER NOT NULL, h INTEGER NOT NULL)")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createSizes(db)
+    }
+
+    fun ratios(): Map<Long, Float> =
+        readableDatabase.rawQuery("SELECT entry_id, w, h FROM $SIZES", null).use { c ->
+            HashMap<Long, Float>(c.count * 2).apply {
+                while (c.moveToNext()) {
+                    val h = c.getInt(2)
+                    if (h > 0) put(c.getLong(0), c.getInt(1).toFloat() / h)
+                }
+            }
+        }
+
+    fun putSizes(sizes: Map<Long, Pair<Int, Int>>) = write { db ->
+        val insert = db.compileStatement(
+            "INSERT OR REPLACE INTO $SIZES (entry_id, w, h) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM $TABLE WHERE id = ?)"
+        )
+        try {
+            for ((id, size) in sizes) {
+                insert.bindLong(1, id)
+                insert.bindLong(2, size.first.toLong())
+                insert.bindLong(3, size.second.toLong())
+                insert.bindLong(4, id)
+                insert.executeInsert()
+                insert.clearBindings()
+            }
+        } finally {
+            insert.close()
+        }
+    }
 
     fun readAll(): List<HistoryEntry> {
         val db = readableDatabase
@@ -168,6 +203,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val marks = chunk.joinToString(",") { "?" }
         val args = chunk.map { it.toString() }.toTypedArray()
         db.delete(TAGS, "entry_id IN ($marks)", args)
+        db.delete(SIZES, "entry_id IN ($marks)", args)
         db.delete(TABLE, "id IN ($marks)", args)
     }
 
@@ -286,9 +322,10 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
 
     companion object {
         const val NAME = "history.db"
-        private const val VERSION = 1
+        internal const val VERSION = 2
         private const val TABLE = "entries"
         private const val TAGS = "entry_tags"
+        private const val SIZES = "media_sizes"
         private const val ORDER = "completed_at DESC, id DESC"
         private const val CHUNK = 500
     }

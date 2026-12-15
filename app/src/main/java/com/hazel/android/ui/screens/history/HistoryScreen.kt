@@ -69,6 +69,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.AutoAwesomeMosaic
 import androidx.compose.material.icons.filled.ViewAgenda
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.DropdownMenu
@@ -117,6 +118,7 @@ import com.hazel.android.ui.components.gridColumns
 import com.hazel.android.ui.components.gridItems
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.data.HistoryLayout
 import com.hazel.android.data.HistorySort
 import com.hazel.android.data.HistoryStatus
 import com.hazel.android.data.SettingsRepository
@@ -174,8 +176,9 @@ fun HistoryScreen(
 
     val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
     val history = remember(all, view) { all.filter(view::lists) }
-    val listLayout by remember(context) { SettingsRepository.getHistoryListLayout(context) }
-        .collectAsState(initial = false)
+    val layout by remember(context) { SettingsRepository.getHistoryLayout(context) }
+        .collectAsState(initial = HistoryLayout.CARDS)
+    val listLayout = layout == HistoryLayout.ROWS
     val sortSetting by remember(context) { SettingsRepository.getHistorySort(context) }
         .collectAsState(initial = HistorySort.NEWEST to false)
     val (sort, reversed) = sortSetting
@@ -535,9 +538,16 @@ fun HistoryScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             FlatIconButton(
-                icon = if (listLayout) Icons.Filled.ViewAgenda else Icons.AutoMirrored.Filled.ViewList,
+                icon = when (layout) {
+                    HistoryLayout.CARDS -> Icons.Filled.ViewAgenda
+                    HistoryLayout.ROWS -> Icons.AutoMirrored.Filled.ViewList
+                    HistoryLayout.GRID -> Icons.Filled.AutoAwesomeMosaic
+                },
                 contentDescription = stringResource(R.string.history_layout_toggle),
-                onClick = { scope.launch { SettingsRepository.setHistoryListLayout(context, !listLayout) } }
+                onClick = {
+                    val next = HistoryLayout.entries[(layout.ordinal + 1) % HistoryLayout.entries.size]
+                    scope.launch { SettingsRepository.setHistoryLayout(context, next) }
+                }
             )
             VerticalDivider(modifier = Modifier.height(24.dp))
             KindChip(
@@ -654,12 +664,45 @@ fun HistoryScreen(
                 }
             }
             val shrink = rememberScrollShrink()
+            val photoGrid = layout == HistoryLayout.GRID
+            val ratios = rememberMediaRatios(visible, enabled = photoGrid)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val spacing = if (listLayout) 10.dp else 12.dp
+                val spacing = when {
+                    photoGrid -> GridGap
+                    listLayout -> 10.dp
+                    else -> 12.dp
+                }
+                val sidePadding = if (photoGrid) 12.dp else 20.dp
                 // A wide screen lays the entries out side by side, inside the list's padding.
                 val columns = gridColumns(maxWidth - 40.dp)
                 val grouped = groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()
-                val lines = remember(visible, columns, grouped) { if (grouped) linesOf(visible, columns) else emptyList() }
+                val lines = remember(visible, columns, grouped, photoGrid) {
+                    if (grouped && !photoGrid) linesOf(visible, columns) else emptyList()
+                }
+                val gridWidth = maxWidth - sidePadding * 2
+                val byMonth = sort == HistorySort.NEWEST && !grouped
+                val gridLines = remember(visible, ratios, gridWidth, grouped, byMonth, photoGrid) {
+                    if (!photoGrid) emptyList()
+                    else gridLinesOf(
+                        entries = visible,
+                        ratioOf = { gridRatio(it, ratios) },
+                        width = gridWidth.value,
+                        target = gridRowTarget(gridWidth).value,
+                        gap = GridGap.value,
+                        grouped = grouped,
+                        monthOf = if (byMonth) monthReader() else null
+                    )
+                }
+                val groupCard: @Composable (HistoryLine.Group, Modifier) -> Unit = { line, modifier ->
+                    HistoryGroupCard(
+                        group = line.group,
+                        present = { presence[it.id] ?: true },
+                        onOpenGroup = { tagFilter = line.group.tag },
+                        onOpen = { actionsFor(it).onOpen() },
+                        onHold = { actionsFor(it).onHold() },
+                        modifier = modifier.scrollShrink(shrink)
+                    )
+                }
                 val entryContent: @Composable (HistoryEntry) -> Unit = { entry ->
                     val present = presence[entry.id] ?: true
                     val actions = actionsFor(entry)
@@ -672,20 +715,29 @@ fun HistoryScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing)
                 ) {
-                    if (grouped) {
+                    if (photoGrid) {
+                        items(gridLines, key = { it.key }, contentType = { it.javaClass }) { line ->
+                            when (line) {
+                                is GridLine.Month -> GridMonthHeader(line.at, Modifier.scrollShrink(shrink))
+                                is GridLine.Group -> groupCard(line.line, Modifier.padding(vertical = 6.dp))
+                                is GridLine.Tiles -> GridTilesRow(line, Modifier.scrollShrink(shrink)) { entry, modifier ->
+                                    GridTile(
+                                        entry = entry,
+                                        present = presence[entry.id] ?: true,
+                                        mark = if (selecting) entry.id in selected else null,
+                                        actions = actionsFor(entry),
+                                        modifier = modifier
+                                    )
+                                }
+                            }
+                        }
+                    } else if (grouped) {
                         items(lines, key = { it.key }) { line ->
                             when (line) {
-                                is HistoryLine.Group -> HistoryGroupCard(
-                                    group = line.group,
-                                    present = { presence[it.id] ?: true },
-                                    onOpenGroup = { tagFilter = line.group.tag },
-                                    onOpen = { actionsFor(it).onOpen() },
-                                    onHold = { actionsFor(it).onHold() },
-                                    modifier = Modifier.scrollShrink(shrink)
-                                )
+                                is HistoryLine.Group -> groupCard(line, Modifier)
                                 is HistoryLine.Entries -> if (columns <= 1) entryContent(line.entries.first()) else Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(spacing)
@@ -1377,7 +1429,7 @@ private fun KindMark(entry: HistoryEntry) {
 
 /** The tick on a row while picking: filled when picked, an empty ring when not. */
 @Composable
-private fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: Boolean = false) {
+internal fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: Boolean = false) {
     Box(
         modifier = modifier
             .size(24.dp)
@@ -1431,7 +1483,7 @@ private fun DeletedTag() {
 }
 
 /** Audio, video or picture, as the row and the card both mark it. */
-private fun kindIcon(entry: HistoryEntry) = when {
+internal fun kindIcon(entry: HistoryEntry) = when {
     entry.isImage -> Icons.Filled.Image
     entry.isVideo -> Icons.Filled.Videocam
     else -> Icons.Filled.MusicNote

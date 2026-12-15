@@ -656,16 +656,23 @@ object SettingsRepository {
 
     // ── Downloads list ──
 
+    /** Older versions' rows-or-cards switch, read while no layout is saved under [HISTORY_LAYOUT_KEY]. */
     private val HISTORY_LIST_LAYOUT_KEY = booleanPreferencesKey("history_list_layout")
+    private val HISTORY_LAYOUT_KEY = stringPreferencesKey("history_layout")
     private val HISTORY_SORT_KEY = stringPreferencesKey("history_sort")
     private val HISTORY_SORT_REVERSED_KEY = booleanPreferencesKey("history_sort_reversed")
 
-    /** True for compact rows on the downloads list, false for full artwork cards. */
-    fun getHistoryListLayout(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] ?: false }
+    fun getHistoryLayout(context: Context): Flow<HistoryLayout> =
+        context.dataStore.data.map { prefs ->
+            prefs[HISTORY_LAYOUT_KEY]?.let { saved -> HistoryLayout.entries.firstOrNull { it.name == saved } }
+                ?: if (prefs[HISTORY_LIST_LAYOUT_KEY] == true) HistoryLayout.ROWS else HistoryLayout.CARDS
+        }.distinctUntilChanged()
 
-    suspend fun setHistoryListLayout(context: Context, list: Boolean) {
-        context.dataStore.edit { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] = list }
+    suspend fun setHistoryLayout(context: Context, layout: HistoryLayout) {
+        context.dataStore.edit { prefs ->
+            prefs[HISTORY_LAYOUT_KEY] = layout.name
+            prefs.remove(HISTORY_LIST_LAYOUT_KEY)
+        }
     }
 
     private val AUTO_TAG_AUTHOR_KEY = booleanPreferencesKey("history_auto_tag_author")

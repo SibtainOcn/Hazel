@@ -113,4 +113,27 @@ class HistoryDatabaseTest {
         assertEquals("content://media/42", byId.getValue(1).fileUri)
         assertEquals(entry(2), byId.getValue(2))
     }
+
+    @Test
+    fun `a version 1 database gains media sizes, kept only for listed entries and dropped with them`() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file = context.getDatabasePath("history-v1-test.db").apply { parentFile?.mkdirs(); delete() }
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            old.execSQL("CREATE TABLE entries (id INTEGER PRIMARY KEY, completed_at INTEGER NOT NULL DEFAULT 0)")
+            old.execSQL("CREATE TABLE entry_tags (entry_id INTEGER NOT NULL, tag TEXT NOT NULL, PRIMARY KEY (entry_id, tag))")
+            old.execSQL("INSERT INTO entries (id) VALUES (1), (2)")
+            old.version = 1
+        }
+        val upgraded = HistoryDatabase(context, name = file.name)
+        try {
+            upgraded.putSizes(mapOf(1L to (1080 to 1920), 2L to (1600 to 900), 3L to (10 to 10)))
+            assertEquals(mapOf(1L to 0.5625f, 2L to 1600f / 900f), upgraded.ratios())
+            upgraded.remove(listOf(1L))
+            assertEquals(setOf(2L), upgraded.ratios().keys)
+            assertEquals(HistoryDatabase.VERSION, upgraded.readableDatabase.version)
+        } finally {
+            upgraded.close()
+            context.deleteDatabase(file.name)
+        }
+    }
 }
