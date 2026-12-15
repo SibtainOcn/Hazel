@@ -1125,6 +1125,8 @@
     <string name="options_cut_mode">کاٹنے کا موڈ</string>
     <string name="options_cut_method_tag">طریقہ</string>
     <string name="options_cut_wheel">پہیے سے چنیں</string>
+    <string name="options_cut_kept_length">دورانیے کے اندر رکھا، %1$s</string>
+    <string name="options_cut_max_digits">وقت زیادہ سے زیادہ 99:59:59 تک</string>
     <string name="options_cut_quick">فوری کٹ</string>
     <string name="options_cut_quick_summary">صرف یہ حصہ آہستہ ڈاؤن لوڈ کرتا ہے۔ قریبی کی فریم پر کاٹتا ہے۔</string>
     <string name="options_cut_local">ڈاؤن لوڈ کے بعد ٹرم کریں</string>

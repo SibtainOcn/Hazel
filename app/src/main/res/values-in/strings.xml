@@ -1076,6 +1076,8 @@
     <string name="options_cut_mode">Mode potong</string>
     <string name="options_cut_method_tag">Metode</string>
     <string name="options_cut_wheel">Pilih dengan roda</string>
+    <string name="options_cut_kept_length">Disesuaikan ke durasi, %1$s</string>
+    <string name="options_cut_max_digits">Waktu maksimal 99:59:59</string>
     <string name="options_cut_quick">Potong cepat</string>
     <string name="options_cut_quick_summary">Hanya mengunduh bagian ini, lebih lambat. Memotong di keyframe terdekat.</string>
     <string name="options_cut_local">Potong setelah unduh</string>

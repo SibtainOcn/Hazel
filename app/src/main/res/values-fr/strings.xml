@@ -1130,6 +1130,8 @@
     <string name="options_cut_mode">Mode de coupe</string>
     <string name="options_cut_method_tag">Méthode</string>
     <string name="options_cut_wheel">Choisir sur une roue</string>
+    <string name="options_cut_kept_length">Ramené à la durée, %1$s</string>
+    <string name="options_cut_max_digits">Les durées vont jusqu’à 99:59:59</string>
     <string name="options_cut_quick">Coupe rapide</string>
     <string name="options_cut_quick_summary">Télécharge seulement cette partie, plus lentement. Coupe à l\'image clé la plus proche.</string>
     <string name="options_cut_local">Couper après le téléchargement</string>

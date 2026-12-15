@@ -1125,6 +1125,8 @@
     <string name="options_cut_mode">Kesme modu</string>
     <string name="options_cut_method_tag">Yöntem</string>
     <string name="options_cut_wheel">Çarkla seç</string>
+    <string name="options_cut_kept_length">Süre içinde tutuldu, %1$s</string>
+    <string name="options_cut_max_digits">Süreler en fazla 99:59:59 olur</string>
     <string name="options_cut_quick">Hızlı kesim</string>
     <string name="options_cut_quick_summary">Yalnızca bu kısmı daha yavaş indirir. En yakın anahtar kareden keser.</string>
     <string name="options_cut_local">İndirdikten sonra kırp</string>

@@ -158,6 +158,13 @@ fun CutSheet(
     SideEffect { if (typedRange != null) lastRange = typedRange }
     val barRange = typedRange ?: lastRange
     var wheelOpen by remember { mutableStateOf(false) }
+    val toast = rememberStatusToastState()
+    val keptText = stringResource(R.string.options_cut_kept_length, formatTimestamp(duration))
+    val fullText = stringResource(R.string.options_cut_max_digits)
+    val settle: (String, Double?) -> String = { text, blank ->
+        if (CutTime.pastLength(text, duration)) toast.show(keptText, ok = false)
+        CutTime.commit(text, duration, blank)
+    }
 
     // Playback stays inside the range: reaching the end goes back to the start.
     SideEffect {
@@ -189,6 +196,7 @@ fun CutSheet(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
@@ -291,7 +299,8 @@ fun CutSheet(
                             label = stringResource(R.string.options_cut_start),
                             text = startText,
                             onTextChange = { startText = it },
-                            onCommit = { startText = CutTime.commit(startText, duration) },
+                            onCommit = { startText = settle(startText, 0.0) },
+                            onFull = { toast.show(fullText, ok = false) },
                             shape = RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner),
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
@@ -299,7 +308,8 @@ fun CutSheet(
                             label = stringResource(R.string.options_cut_end),
                             text = endText,
                             onTextChange = { endText = it },
-                            onCommit = { endText = CutTime.commit(endText, duration) },
+                            onCommit = { endText = settle(endText, duration.takeIf { it > 0 }) },
+                            onFull = { toast.show(fullText, ok = false) },
                             shape = if (wheel) RoundedCornerShape(inner) else {
                                 RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
                             },
@@ -380,6 +390,14 @@ fun CutSheet(
                         }
                     }
                 }
+            }
+            StatusToastHost(
+                toast,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 84.dp)
+            )
             }
         }
     }

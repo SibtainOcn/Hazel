@@ -1181,6 +1181,8 @@
     <string name="options_cut_mode">Cut mode</string>
     <string name="options_cut_method_tag">Method</string>
     <string name="options_cut_wheel">Pick on a wheel</string>
+    <string name="options_cut_kept_length">Kept within the length, %1$s</string>
+    <string name="options_cut_max_digits">Times go up to 99:59:59</string>
     <string name="options_cut_quick">Quick cut</string>
     <string name="options_cut_quick_summary">Downloads only this part, more slowly. Cuts at the nearest keyframe.</string>
     <string name="options_cut_local">Trim after download</string>

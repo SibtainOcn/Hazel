@@ -1130,6 +1130,8 @@
     <string name="options_cut_mode">Modo de corte</string>
     <string name="options_cut_method_tag">Método</string>
     <string name="options_cut_wheel">Escolher na roda</string>
+    <string name="options_cut_kept_length">Mantido dentro da duração, %1$s</string>
+    <string name="options_cut_max_digits">Os tempos vão até 99:59:59</string>
     <string name="options_cut_quick">Corte rápido</string>
     <string name="options_cut_quick_summary">Baixa só esta parte, mais devagar. Corta no quadro-chave mais próximo.</string>
     <string name="options_cut_local">Cortar após o download</string>

@@ -1098,6 +1098,8 @@
     <string name="options_cut_mode">자르기 모드</string>
     <string name="options_cut_method_tag">방식</string>
     <string name="options_cut_wheel">휠로 고르기</string>
+    <string name="options_cut_kept_length">길이에 맞췄어요: %1$s</string>
+    <string name="options_cut_max_digits">시간은 99:59:59까지예요</string>
     <string name="options_cut_quick">빠른 자르기</string>
     <string name="options_cut_quick_summary">이 구간만 다운로드하며 속도는 더 느려요. 가장 가까운 키프레임에서 잘라요.</string>
     <string name="options_cut_local">다운로드 후 자르기</string>

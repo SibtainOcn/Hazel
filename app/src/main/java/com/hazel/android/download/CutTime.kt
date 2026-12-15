@@ -1,6 +1,6 @@
 package com.hazel.android.download
 
-/** Cut times typed as digits that fill from the right, like a timer: 1 → 0:01, 130 → 1:30, 12945 → 1:29:45. */
+/** Cut times typed as digits that fill from the right, like a timer: 1 → 0:01, 130 → 1:30, 12945 → 1:29:45; past six digits more are ignored. */
 object CutTime {
 
     private const val MAX_DIGITS = 6
@@ -9,15 +9,24 @@ object CutTime {
     fun digitsOf(text: String): String =
         text.substringBefore('.').filter { it.isDigit() }.trimStart('0').take(MAX_DIGITS)
 
-    /** The digits after [old] became [new] in the field: typed digits are added at the end, a deleted character drops the last one. */
+    /** The digits after [old] became [new] in the field: typed digits are added at the end, a backspace drops a fraction, else the last digit. */
     fun edit(old: String, new: String): String {
         val digits = when {
             new.startsWith(old) -> digitsOf(old) + new.removePrefix(old).filter { it.isDigit() }
-            old.length - new.length == 1 -> digitsOf(old).dropLast(1)
+            new == old.dropLast(1) -> if ('.' in old) digitsOf(old) else digitsOf(old).dropLast(1)
             else -> digitsOf(new)
         }
         return digits.trimStart('0').take(MAX_DIGITS)
     }
+
+    /** Whether [new] adds a digit to a field that already holds all it can take. */
+    fun isFull(old: String, new: String): Boolean =
+        new.startsWith(old) && new.length > old.length && new.removePrefix(old).any { it.isDigit() } &&
+            digitsOf(old).length >= MAX_DIGITS
+
+    /** Whether [text] reaches past [length], so leaving the field brings it back to the length. */
+    fun pastLength(text: String, length: Double): Boolean =
+        length > 0 && text.isNotBlank() && (parseTimestamp(text) ?: total(digitsOf(text))) > length + 0.0005
 
     /** [digits] as the field shows them; blank for none. */
     fun display(digits: String): String {
@@ -30,9 +39,12 @@ object CutTime {
         return if (hours.isEmpty()) "${minutes.toInt()}:$seconds" else "${hours.toInt()}:${minutes.padStart(2, '0')}:$seconds"
     }
 
-    /** What the field holds once it is left: a valid time as it is, else its digits added up (94 s is 1:34), kept within [length] when known. */
-    fun commit(text: String, length: Double): String {
-        if (text.isBlank()) return text
+    /**
+     * What the field holds once it is left: a valid time as it is, else its digits added up (94 s is 1:34), kept
+     * within [length] when known; an empty field takes [blank] when given.
+     */
+    fun commit(text: String, length: Double, blank: Double? = null): String {
+        if (text.isBlank()) return blank?.let { commit(formatTimestamp(it), length) } ?: text
         val seconds = parseTimestamp(text) ?: total(digitsOf(text))
         val kept = if (length > 0) seconds.coerceIn(0.0, length) else seconds.coerceAtLeast(0.0)
         return formatTimestamp(kept)

@@ -1103,6 +1103,8 @@
     <string name="options_cut_mode">कट मोड</string>
     <string name="options_cut_method_tag">तरीका</string>
     <string name="options_cut_wheel">पहिये से चुनें</string>
+    <string name="options_cut_kept_length">लंबाई के भीतर रखा, %1$s</string>
+    <string name="options_cut_max_digits">समय 99:59:59 तक हो सकता है</string>
     <string name="options_cut_quick">तेज़ कट</string>
     <string name="options_cut_quick_summary">सिर्फ़ यह हिस्सा, धीमी रफ़्तार से डाउनलोड करता है। सबसे नज़दीकी कीफ़्रेम पर काटता है।</string>
     <string name="options_cut_local">डाउनलोड के बाद ट्रिम करें</string>

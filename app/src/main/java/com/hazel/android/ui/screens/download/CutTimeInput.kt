@@ -79,6 +79,7 @@ internal fun CutTimeField(
     text: String,
     onTextChange: (String) -> Unit,
     onCommit: () -> Unit,
+    onFull: () -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier
 ) {
@@ -107,7 +108,10 @@ internal fun CutTimeField(
             BasicTextField(
                 value = TextFieldValue(text, TextRange(text.length)),
                 onValueChange = { typed ->
-                    if (typed.text != text) onTextChange(CutTime.display(CutTime.edit(text, typed.text)))
+                    if (typed.text != text) {
+                        if (CutTime.isFull(text, typed.text)) onFull()
+                        onTextChange(CutTime.display(CutTime.edit(text, typed.text)))
+                    }
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -298,13 +302,14 @@ private fun Wheel(count: Int, selected: Int, onSettle: (Int) -> Unit) {
     val scope = rememberCoroutineScope()
     val rowPx = with(LocalDensity.current) { WHEEL_ROW.toPx() }
     val settle by rememberUpdatedState(onSettle)
+    val current by rememberUpdatedState(selected)
     val centre by remember {
         derivedStateOf { state.firstVisibleItemIndex + (state.firstVisibleItemScrollOffset / rowPx).roundToInt() }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.isScrollInProgress }.filter { !it }.collect {
             val index = centre.coerceIn(0, count - 1)
-            if (index != selected) settle(index)
+            if (index != current) settle(index)
         }
     }
     LazyColumn(

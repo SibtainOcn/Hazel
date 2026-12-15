@@ -1076,6 +1076,8 @@
     <string name="options_cut_mode">剪切方式</string>
     <string name="options_cut_method_tag">方式</string>
     <string name="options_cut_wheel">用滚轮选择</string>
+    <string name="options_cut_kept_length">已限制在时长内：%1$s</string>
+    <string name="options_cut_max_digits">时间最多为 99:59:59</string>
     <string name="options_cut_quick">快速剪切</string>
     <string name="options_cut_quick_summary">只下载这一段，速度较慢，在最近的关键帧处剪切。</string>
     <string name="options_cut_local">下载后裁剪</string>

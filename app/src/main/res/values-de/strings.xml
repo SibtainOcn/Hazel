@@ -1103,6 +1103,8 @@
     <string name="options_cut_mode">Schnittmodus</string>
     <string name="options_cut_method_tag">Methode</string>
     <string name="options_cut_wheel">Mit Rad wählen</string>
+    <string name="options_cut_kept_length">Auf die Länge begrenzt, %1$s</string>
+    <string name="options_cut_max_digits">Zeiten gehen bis 99:59:59</string>
     <string name="options_cut_quick">Schneller Schnitt</string>
     <string name="options_cut_quick_summary">Lädt nur diesen Teil, aber langsamer. Schneidet am nächsten Keyframe.</string>
     <string name="options_cut_local">Nach dem Download kürzen</string>
