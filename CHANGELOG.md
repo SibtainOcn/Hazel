@@ -88,6 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cookies: an account sheet has Export and Delete buttons for that account, with its state tag beside the name; Save as file writes the chosen accounts straight to Downloads.
 - Hazel update install methods show each installer app with its own icon, read in the background.
 - Runtimes: Deno is a read-only row like the others, with a JavaScript runtime row under it showing and switching the current choice.
+- Cookies: the account sheet's "Saved in Downloads" toast shows above the sheet.
 
 ## [2.3.20] - 2026-12-03
 ### Added
