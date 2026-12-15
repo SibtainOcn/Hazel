@@ -2,6 +2,8 @@ package com.hazel.android.download
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SubtitleTextTest {
 
@@ -40,5 +42,20 @@ class SubtitleTextTest {
                 "Dialogue: 0,0:00:00.00,0:00:02.25,Default,,0,0,0,,inside, with comma",
             SubtitleText.cutAss(ass, 10.0, 20.0)
         )
+    }
+
+    @Test
+    fun `emoji go, music notes and Hindi joiners stay`() {
+        assertEquals("Party  time ♪", SubtitleText.withoutEmoji("Party 🎉 time ♪"))
+        assertEquals("ok ❤", SubtitleText.withoutEmoji("ok ❤\uFE0F"))
+        assertEquals("क्\u200Dष", SubtitleText.withoutEmoji("क्\u200Dष"))
+    }
+
+    @Test
+    fun `a track with no line to show is noticed`() {
+        assertFalse(SubtitleText.hasCues("", ass = false))
+        assertTrue(SubtitleText.hasCues("1\n00:00:01,000 --> 00:00:02,000\nhi\n", ass = false))
+        assertFalse(SubtitleText.hasCues("[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n", ass = true))
+        assertTrue(SubtitleText.hasCues("Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,hi, there", ass = true))
     }
 }

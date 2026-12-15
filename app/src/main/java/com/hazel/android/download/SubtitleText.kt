@@ -10,6 +10,8 @@ internal object SubtitleText {
     private val TAG = Regex("""</?([a-zA-Z]+)[^>]*>""")
     private val KEPT_TAGS = setOf("i", "b", "u")
     private const val FLASH_SECONDS = 0.05
+    private const val EMOJI_STYLE = '\uFE0F'
+    private val EMOJI = 0x1F000..0x1FAFF
 
     /**
      * WebVTT as SRT, tags other than italic, bold and underline dropped. Rolling auto captions
@@ -65,6 +67,24 @@ internal object SubtitleText {
         TAG.replace(INLINE_TIME.replace(line, "")) { m -> if (m.groupValues[1].lowercase(Locale.ROOT) in KEPT_TAGS) m.value.lowercase(Locale.ROOT) else "" }
             .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
             .trim()
+
+    /** [text] without pictographic emoji and their colour selector; music notes and joiners stay. */
+    fun withoutEmoji(text: String): String {
+        if (text.none { it.isSurrogate() || it == EMOJI_STYLE }) return text
+        val out = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            if (cp != EMOJI_STYLE.code && cp !in EMOJI) out.appendCodePoint(cp)
+            i += Character.charCount(cp)
+        }
+        return out.toString()
+    }
+
+    /** Whether SRT, or ASS when [ass], has a line to show. */
+    fun hasCues(text: String, ass: Boolean): Boolean =
+        if (ass) text.lineSequence().any { it.startsWith("Dialogue:") && it.split(',', limit = 10).getOrNull(9)?.isNotBlank() == true }
+        else text.lineSequence().any { CUE_TIME.containsMatchIn(it) }
 
     /** "1:02:03.250", "02:03,250" or ASS's "1:02:03.25" in seconds. */
     internal fun seconds(stamp: String): Double? {

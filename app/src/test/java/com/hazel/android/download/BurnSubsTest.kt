@@ -39,6 +39,21 @@ class BurnSubsTest {
     }
 
     @Test
+    fun `an mkv keeps its attachments and attaches its cover again`() {
+        val mkv = LocalTrim.parseStreams(
+            "  Stream #0:0: Video: h264, yuv420p, 640x360\n  Stream #0:1: Audio: aac\n  Stream #0:2: Attachment: ttf\n" +
+                "  Stream #0:3: Video: mjpeg, yuvj420p, 320x180 (attached pic)"
+        )
+        val kept = BurnSubs.burnCommand("ffmpeg", "/w/a.mkv", "/w/hazel.burn.mkv", "s.srt", mkv, "hazel.burn.cover.jpg").joinToString(" ")
+        assertTrue("-map 0:0 -map 0:1 -map 0:2 " in kept, kept)
+        assertFalse("0:3" in kept || "attached_pic" in kept, kept)
+        assertTrue("-attach hazel.burn.cover.jpg -metadata:s:t:1 mimetype=image/jpeg -metadata:s:t:1 filename=cover.jpg" in kept, kept)
+        val mp4 = BurnSubs.burnCommand("ffmpeg", "/w/a.mp4", "/w/hazel.burn.mp4", "s.srt", mkv).joinToString(" ")
+        assertFalse("0:2" in mp4 || "-attach" in mp4, mp4)
+        assertTrue("-map 0:3" in mp4 && "-disposition:v:1 attached_pic" in mp4, mp4)
+    }
+
+    @Test
     fun `the duration is read from the listing`() {
         assertEquals(3723.5, BurnSubs.duration("  Duration: 01:02:03.50, start: 0.000000, bitrate: 1 kb/s"))
         assertEquals(0.0, BurnSubs.duration("  Duration: N/A"))

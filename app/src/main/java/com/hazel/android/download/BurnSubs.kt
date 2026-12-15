@@ -107,13 +107,20 @@ object BurnSubs {
         } catch (_: Exception) {
             return Result(false, false, "the subtitles could not be read")
         }
+        if (prepared == null) {
+            Log.i("Hazel", "Burn subtitles: no lines to show, saving the video as it is")
+            if (!keepFiles) deleteSubtitles(dir)
+            return Result(true, false)
+        }
         val output = File(folder, BURN_PREFIX + source.extension)
+        val cover = if (output.extension.lowercase(Locale.ROOT) == "mkv") coverFile(ffmpeg, env, source, folder, listing, streams) else null
         val fonts = fontsConfig(context)
         val result = run(
-            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams),
+            burnCommand(ffmpeg.absolutePath, source.absolutePath, output.absolutePath, prepared.name, streams, cover?.name),
             env, fonts, folder, output, duration(listing), onProgress
         )
         prepared.delete()
+        cover?.delete()
         if (!result.ok || output.length() <= 0L) {
             output.delete()
             return if (result.ok) Result(false, false, "ffmpeg wrote nothing") else result
@@ -131,9 +138,11 @@ object BurnSubs {
 
     /**
      * The track as the filter reads it, under a plain name in the video's folder: ffmpeg runs
-     * there, so no path has to survive the filter's escaping. WebVTT becomes SRT.
+     * there, so no path has to survive the filter's escaping. WebVTT becomes SRT. Emoji go, since
+     * the phone's only emoji font is in colour, which the filter draws as empty boxes. Null when
+     * no line is left to show.
      */
-    private fun prepare(subtitle: File, folder: File, cut: ClosedFloatingPointRange<Double>?): File {
+    private fun prepare(subtitle: File, folder: File, cut: ClosedFloatingPointRange<Double>?): File? {
         val ext = subtitle.extension.lowercase(Locale.ROOT)
         var text = subtitle.readText().removePrefix("﻿")
         val kind = when (ext) {
@@ -145,23 +154,30 @@ object BurnSubs {
             text = if (kind == "ass") SubtitleText.cutAss(text, cut.start, cut.endInclusive)
             else LocalTrim.cutSubtitles(text, true, cut.start, cut.endInclusive)
         }
+        text = SubtitleText.withoutEmoji(text)
+        if (!SubtitleText.hasCues(text, kind == "ass")) return null
         return File(folder, BURN_PREFIX + "sub." + kind).apply { writeText(text) }
     }
 
     /**
      * The main video goes through the filter; audio and other video tracks are copied, covers
-     * last with their flag set again. Subtitle, data and attachment tracks are left out.
+     * with their flag set again. Subtitle and data tracks are left out, and attachments but in mkv.
      */
     internal fun burnCommand(
         ffmpeg: String,
         source: String,
         output: String,
         subtitle: String,
-        streams: List<LocalTrim.Stream>
+        streams: List<LocalTrim.Stream>,
+        mkvCover: String? = null
     ): List<String> {
         val main = LocalTrim.videoIndex(streams)
         val others = streams.filter { !it.cover && it.index != main && (it.type == "Video" || it.type == "Audio") }
-        val covers = streams.filter { it.cover }
+        val mkv = output.substringAfterLast('.').lowercase(Locale.ROOT) == "mkv"
+        // Matroska keeps its cover, and an ASS track's fonts, as attachments; its writer turns a
+        // flagged cover stream into a video track, so the cover goes back in as a file.
+        val covers = if (mkv) emptyList() else streams.filter { it.cover }
+        val attachments = if (mkv) streams.filter { it.type == "Attachment" } else emptyList()
         val videos = 1 + others.count { it.type == "Video" }
         val webm = output.endsWith(".webm", ignoreCase = true)
         return buildList {
@@ -170,6 +186,7 @@ object BurnSubs {
             add("-map"); add("0:$main")
             others.forEach { add("-map"); add("0:${it.index}") }
             covers.forEach { add("-map"); add("0:${it.index}") }
+            attachments.forEach { add("-map"); add("0:${it.index}") }
             addAll(listOf("-map_metadata", "0", "-map_chapters", "0", "-c", "copy"))
             addAll(listOf("-filter:v:0", "subtitles=$subtitle,format=yuv420p"))
             if (webm) {
@@ -178,9 +195,33 @@ object BurnSubs {
                 addAll(listOf("-c:v:0", "libx264", "-preset", "veryfast", "-crf", "20"))
             }
             covers.indices.forEach { addAll(listOf("-disposition:v:${videos + it}", "attached_pic")) }
+            if (mkv && mkvCover != null) {
+                val ext = mkvCover.substringAfterLast('.')
+                val t = "-metadata:s:t:${attachments.size}"
+                addAll(listOf("-attach", mkvCover, t, "mimetype=image/${if (ext == "jpg") "jpeg" else ext}", t, "filename=cover.$ext"))
+            }
             if (output.substringAfterLast('.').lowercase(Locale.ROOT) in FASTSTART) addAll(listOf("-movflags", "+faststart"))
             add(output)
         }
+    }
+
+    /**
+     * An mkv's cover copied out as the picture it is, to attach again; null when it has none
+     * or the copy fails, and the burned file then goes without it.
+     */
+    private fun coverFile(ffmpeg: File, env: String, source: File, folder: File, listing: String, streams: List<LocalTrim.Stream>): File? {
+        val cover = streams.firstOrNull { it.cover } ?: return null
+        val codec = Regex("""Stream #0:${cover.index}\S*: Video: (\w+)""").find(listing)?.groupValues?.get(1)
+        val file = File(folder, BURN_PREFIX + "cover." + when (codec) { "png" -> "png"; "webp" -> "webp"; else -> "jpg" })
+        val copied = run(
+            listOf(ffmpeg.absolutePath, "-y", "-hide_banner", "-loglevel", "error", "-i", source.absolutePath,
+                "-map", "0:${cover.index}", "-c", "copy", "-frames:v", "1", "-f", "image2", file.absolutePath),
+            env, null, folder, file, 0.0
+        ) {}
+        if (copied.ok && file.length() > 0L) return file
+        file.delete()
+        Log.w("Hazel", "Burn subtitles: the mkv cover could not be kept")
+        return null
     }
 
     internal fun duration(listing: String): Double {
