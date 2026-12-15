@@ -74,7 +74,7 @@ internal fun TagChips(
         var open by remember { mutableStateOf(false) }
         Box {
             FlatChip(
-                label = "$tag · $count",
+                label = "$tag Â· $count",
                 icon = Icons.Filled.Sell,
                 selected = tag.equals(picked, ignoreCase = true),
                 onClick = { onPick(tag) },
