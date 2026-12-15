@@ -522,6 +522,10 @@
     <string name="history_access_none">Ninguno de estos archivos está en esa carpeta</string>
     <string name="history_card_tags">Etiquetas</string>
     <string name="history_tags_title">Etiquetas</string>
+    <string name="tags_row_summary">Agrupar por etiqueta, etiquetas automáticas y tus etiquetas</string>
+    <string name="tags_group_by_description">Muestra cada etiqueta como carrusel en Todas las descargas</string>
+    <string name="tags_yours_title">Tus etiquetas</string>
+    <string name="tags_yours_empty">Aún no hay etiquetas. Etiqueta descargas desde Todas las descargas.</string>
     <string name="history_tags_new_hint">Nueva etiqueta o grupo</string>
     <string name="history_tags_add">Añadir etiqueta</string>
     <string name="history_tags_done">Listo</string>

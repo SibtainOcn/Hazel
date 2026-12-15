@@ -515,6 +515,10 @@
     <string name="history_access_none">Keine dieser Dateien liegt in diesem Ordner</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Nach Tag gruppieren, Auto-Tags und deine Tags</string>
+    <string name="tags_group_by_description">Zeigt jeden Tag als Karussell in Alle Downloads</string>
+    <string name="tags_yours_title">Deine Tags</string>
+    <string name="tags_yours_empty">Noch keine Tags. Tagge Downloads in Alle Downloads.</string>
     <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
     <string name="history_tags_add">Tag hinzufügen</string>
     <string name="history_tags_done">Fertig</string>

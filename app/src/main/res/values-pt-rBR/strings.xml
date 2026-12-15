@@ -522,6 +522,10 @@
     <string name="history_access_none">Nenhum desses arquivos está nessa pasta</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Agrupar por tag, tags automáticas e suas tags</string>
+    <string name="tags_group_by_description">Mostra cada tag como carrossel em Todos os downloads</string>
+    <string name="tags_yours_title">Suas tags</string>
+    <string name="tags_yours_empty">Ainda sem tags. Marque downloads em Todos os downloads.</string>
     <string name="history_tags_new_hint">Nova tag ou grupo</string>
     <string name="history_tags_add">Adicionar tag</string>
     <string name="history_tags_done">Concluído</string>

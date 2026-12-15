@@ -514,6 +514,10 @@
     <string name="history_access_none">ان میں سے کوئی فائل اس فولڈر میں نہیں ہے</string>
     <string name="history_card_tags">ٹیگز</string>
     <string name="history_tags_title">ٹیگز</string>
+    <string name="tags_row_summary">ٹیگ کے لحاظ سے گروپ، خودکار ٹیگ اور آپ کے ٹیگ</string>
+    <string name="tags_group_by_description">تمام ڈاؤن لوڈز میں ہر ٹیگ کو کیروسل کی صورت دکھائیں</string>
+    <string name="tags_yours_title">آپ کے ٹیگ</string>
+    <string name="tags_yours_empty">ابھی کوئی ٹیگ نہیں۔ تمام ڈاؤن لوڈز سے ڈاؤن لوڈز کو ٹیگ کریں۔</string>
     <string name="history_tags_new_hint">نیا ٹیگ یا گروپ</string>
     <string name="history_tags_add">ٹیگ شامل کریں</string>
     <string name="history_tags_done">ہو گیا</string>

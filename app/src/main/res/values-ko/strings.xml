@@ -507,6 +507,10 @@
     <string name="history_access_none">이 파일들이 그 폴더에 없습니다</string>
     <string name="history_card_tags">태그</string>
     <string name="history_tags_title">태그</string>
+    <string name="tags_row_summary">태그별 그룹, 자동 태그 및 내 태그</string>
+    <string name="tags_group_by_description">모든 다운로드에서 각 태그를 캐러셀로 표시</string>
+    <string name="tags_yours_title">내 태그</string>
+    <string name="tags_yours_empty">아직 태그가 없습니다. 모든 다운로드에서 다운로드에 태그를 지정하세요.</string>
     <string name="history_tags_new_hint">새 태그 또는 그룹</string>
     <string name="history_tags_add">태그 추가</string>
     <string name="history_tags_done">완료</string>

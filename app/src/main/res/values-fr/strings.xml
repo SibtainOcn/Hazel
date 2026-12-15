@@ -522,6 +522,10 @@
     <string name="history_access_none">Aucun de ces fichiers ne se trouve dans ce dossier</string>
     <string name="history_card_tags">Étiquettes</string>
     <string name="history_tags_title">Étiquettes</string>
+    <string name="tags_row_summary">Grouper par étiquette, étiquettes auto et vos étiquettes</string>
+    <string name="tags_group_by_description">Affiche chaque étiquette en carrousel dans Tous les téléchargements</string>
+    <string name="tags_yours_title">Vos étiquettes</string>
+    <string name="tags_yours_empty">Aucune étiquette pour l\'instant. Étiquetez des téléchargements depuis Tous les téléchargements.</string>
     <string name="history_tags_new_hint">Nouvelle étiquette ou groupe</string>
     <string name="history_tags_add">Ajouter l\'étiquette</string>
     <string name="history_tags_done">OK</string>

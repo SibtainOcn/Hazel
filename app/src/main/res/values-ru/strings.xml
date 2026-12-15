@@ -529,6 +529,10 @@
     <string name="history_access_none">Ни одного из этих файлов нет в этой папке</string>
     <string name="history_card_tags">Теги</string>
     <string name="history_tags_title">Теги</string>
+    <string name="tags_row_summary">Группировка по тегам, автотеги и ваши теги</string>
+    <string name="tags_group_by_description">Показывать каждый тег каруселью во всех загрузках</string>
+    <string name="tags_yours_title">Ваши теги</string>
+    <string name="tags_yours_empty">Тегов пока нет. Добавьте теги к загрузкам во всех загрузках.</string>
     <string name="history_tags_new_hint">Новый тег или группа</string>
     <string name="history_tags_add">Добавить тег</string>
     <string name="history_tags_done">Готово</string>

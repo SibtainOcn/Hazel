@@ -508,6 +508,10 @@
     <string name="history_access_none">该文件夹中没有这些文件</string>
     <string name="history_card_tags">标签</string>
     <string name="history_tags_title">标签</string>
+    <string name="tags_row_summary">按标签分组、自动标签和你的标签</string>
+    <string name="tags_group_by_description">在所有下载中将每个标签显示为轮播</string>
+    <string name="tags_yours_title">你的标签</string>
+    <string name="tags_yours_empty">还没有标签。请在所有下载中为下载添加标签。</string>
     <string name="history_tags_new_hint">新标签或分组</string>
     <string name="history_tags_add">添加标签</string>
     <string name="history_tags_done">完成</string>

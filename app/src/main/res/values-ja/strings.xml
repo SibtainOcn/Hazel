@@ -508,6 +508,10 @@
     <string name="history_access_none">そのフォルダにはこれらのファイルがありません</string>
     <string name="history_card_tags">タグ</string>
     <string name="history_tags_title">タグ</string>
+    <string name="tags_row_summary">タグでグループ化、自動タグ、あなたのタグ</string>
+    <string name="tags_group_by_description">すべてのダウンロードで各タグをカルーセル表示</string>
+    <string name="tags_yours_title">あなたのタグ</string>
+    <string name="tags_yours_empty">タグはまだありません。すべてのダウンロードからタグを付けてください。</string>
     <string name="history_tags_new_hint">新しいタグまたはグループ</string>
     <string name="history_tags_add">タグを追加</string>
     <string name="history_tags_done">完了</string>

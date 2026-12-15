@@ -515,6 +515,10 @@
     <string name="history_access_none">इनमें से कोई फ़ाइल उस फ़ोल्डर में नहीं है</string>
     <string name="history_card_tags">टैग</string>
     <string name="history_tags_title">टैग</string>
+    <string name="tags_row_summary">टैग से समूह, ऑटो टैग और आपके टैग</string>
+    <string name="tags_group_by_description">सभी डाउनलोड में हर टैग को कैरोसेल के रूप में दिखाएँ</string>
+    <string name="tags_yours_title">आपके टैग</string>
+    <string name="tags_yours_empty">अभी कोई टैग नहीं। सभी डाउनलोड से डाउनलोड को टैग करें।</string>
     <string name="history_tags_new_hint">नया टैग या समूह</string>
     <string name="history_tags_add">टैग जोड़ें</string>
     <string name="history_tags_done">हो गया</string>

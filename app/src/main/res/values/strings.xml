@@ -533,6 +533,10 @@
     <string name="history_access_none">None of these files are in that folder</string>
     <string name="history_card_tags">Tags</string>
     <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Group by tag, auto tags and your tags</string>
+    <string name="tags_group_by_description">Show each tag as a carousel in All Downloads</string>
+    <string name="tags_yours_title">Your tags</string>
+    <string name="tags_yours_empty">No tags yet. Tag downloads from All Downloads.</string>
     <string name="history_tags_new_hint">New tag or group</string>
     <string name="history_tags_add">Add tag</string>
     <string name="history_tags_done">Done</string>
