@@ -43,8 +43,12 @@ class PlayerActivity : ComponentActivity() {
         /** Set by Hazel's download notification, so the app chosen for the file's kind is used. */
         const val EXTRA_DOWNLOAD = "hazel.player.download"
 
+        /** Ids of the downloads listed where the picture was opened, in their order, to swipe through. */
+        private const val EXTRA_IMAGES = "hazel.player.images"
+        private const val MAX_IMAGES = 4000
+
         /** Shows a downloaded picture in Hazel's viewer; the caller has already offered it to a chosen app. */
-        fun viewImage(context: android.content.Context, fileUri: String, mimeType: String) {
+        fun viewImage(context: android.content.Context, fileUri: String, mimeType: String, listed: LongArray? = null) {
             if (fileUri.isBlank()) {
                 Toast.makeText(context, R.string.media_open_unknown_location, Toast.LENGTH_SHORT).show()
                 return
@@ -53,6 +57,7 @@ class PlayerActivity : ComponentActivity() {
                 .setClass(context, PlayerActivity::class.java)
                 .setDataAndType(Uri.parse(fileUri), mimeType)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            listed?.takeIf { it.size in 2..MAX_IMAGES }?.let { intent.putExtra(EXTRA_IMAGES, it) }
             runCatching { context.startActivity(intent) }
                 .onFailure { Toast.makeText(context, R.string.image_viewer_failed, Toast.LENGTH_SHORT).show() }
         }
@@ -85,7 +90,7 @@ class PlayerActivity : ComponentActivity() {
                 glassStyle = GlassStyle.fromKey(style!!)
             ) {
                 if (image != null) {
-                    key(image.images[image.start].uri) { ImageViewer(image.images, image.start, onClose = ::close) }
+                    key(image.images[image.start].uri, image.images.size) { ImageViewer(image.images, image.start, onClose = ::close) }
                 } else if (current != null) {
                     key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
                 }
@@ -132,7 +137,7 @@ class PlayerActivity : ComponentActivity() {
                 }
             }
             if (image) {
-                showImage(file.uri, type, uri)
+                showImage(file.uri, type, uri, intent.getLongArrayExtra(EXTRA_IMAGES))
                 return@launch
             }
             // Hazel's own download keeps its record, so Show file and Properties are offered.
@@ -149,7 +154,7 @@ class PlayerActivity : ComponentActivity() {
         return true
     }
 
-    private suspend fun showImage(fileUri: String, type: String, uri: Uri) {
+    private suspend fun showImage(fileUri: String, type: String, uri: Uri, listed: LongArray?) {
         // Light bar icons over the black viewer, whatever the system theme.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -158,7 +163,7 @@ class PlayerActivity : ComponentActivity() {
         media = null
         picture = Pictures(listOf(ViewerImage(fileUri, type, "")), 0)
         val post = withContext(Dispatchers.IO) {
-            runCatching { postImages(DownloadHistoryRepository.getHistory(this@PlayerActivity).first(), fileUri) }
+            runCatching { viewerImages(DownloadHistoryRepository.getHistory(this@PlayerActivity).first(), listed, fileUri) }
                 .getOrDefault(emptyList())
         }
         if (picture?.images?.singleOrNull()?.uri != fileUri) return

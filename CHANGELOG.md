@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
-- Hazel's image viewer swipes through every downloaded picture of the same gallery post, with a thumbnail row.
+- Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
 - All Downloads item menu has Show file and Share.
 - Software update: Install method (Android installer by default, Silent update, Shizuku or Sui, Root, or another installer app) and Install updates automatically for the methods that need no tap; both travel in backups.
 - All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
 - Tags and Hide from gallery chips in the Adjust row of the video, image, multi-link and Download all sheets, for that download only.
 - Tags screen: each tag can hide its downloads, moving new ones to the Hidden folder and optionally the ones already tagged.
+- Tag actions open in one dialog from a held tag chip or a tag on the Tags screen: Rename, Move left / right (chips), Hide its downloads, Remove tag only, Delete tag and files; the chip order is kept for chips, tag carousels and the Tags screen, and travels in backups.
+- All Downloads menu has a Tags row that opens the Tags screen.
 - All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, without a back button.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
 - Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
@@ -44,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
+- All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
+- All Downloads item sheet and Properties open without redrawing the list or stalling on picked or SD card folders, and follow changes to the item while open; the save location screen no longer stalls as it opens.
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
 - Opus and Ogg files trimmed after download keep their cover art, unchanged.
@@ -65,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
+- All Downloads item sheet shows at most three lines of the title.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
@@ -72,7 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 - Saved cards show Download first and the menu button after it.
 - Cut: times are typed as digits on the number pad (130 is 1:30) or picked on wheels, and the slider and fields no longer reset each other.
-- Cut: Precise cuts is removed; the method is one Method row with Quick cut and Trim after download.
+- Cut: Precise cuts is removed; the method is one Method row that opens a dialog with Quick cut and Trim after download.
 - Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
 - Home and Gallery headers slide away while scrolling down and come back on any scroll up.
 - The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.

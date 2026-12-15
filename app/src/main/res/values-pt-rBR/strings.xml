@@ -546,8 +546,8 @@
     <string name="history_tags_empty">Ainda não há tags. Digite um nome para criar uma.</string>
     <string name="history_tag_rename">Renomear</string>
     <string name="history_tag_rename_title">Renomear tag</string>
-    <string name="history_tag_delete">Remover tag</string>
-    <string name="history_tag_delete_title">Remover tag?</string>
+    <string name="history_tag_move_left">Mover para a esquerda</string>
+    <string name="history_tag_move_right">Mover para a direita</string>
     <string name="history_group_by_tag">Agrupar por tag</string>
     <string name="history_group_open">Abrir grupo</string>
     <string name="history_archived_title">Arquivados</string>
@@ -623,11 +623,6 @@
         <item quantity="one">%d arquivo abre novamente</item>
         <item quantity="many">%d arquivos abrem novamente</item>
         <item quantity="other">%d arquivos abrem novamente</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” está em %1$d download.</item>
-        <item quantity="many">“%2$s” está em %1$d downloads.</item>
-        <item quantity="other">“%2$s” está em %1$d downloads.</item>
     </plurals>
     <string name="history_tag_delete_only">Remover só a tag</string>
     <string name="history_tag_delete_files">Apagar tag e arquivos</string>
@@ -1004,6 +999,7 @@
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
     <string name="storage_locations_gallery">Galeria</string>
+    <string name="storage_hidden_section">Arquivos ocultos</string>
     <string name="gallery_settings_description">Como imagens e publicações são salvas e buscadas</string>
     <string name="gallery_settings_save_folder">Pasta de salvamento</string>
     <string name="gallery_settings_image_size">Tamanho da imagem</string>

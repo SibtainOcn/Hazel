@@ -186,13 +186,19 @@ private class PropertiesFeedback(val message: String)
 
 /** The title, the picture with its length, and who posted it; the item sheet draws the same. */
 @Composable
-internal fun EntryHeader(entry: HistoryEntry, present: Boolean, facts: MediaFacts = MediaFacts(), modifier: Modifier = Modifier) {
+internal fun EntryHeader(
+    entry: HistoryEntry,
+    present: Boolean,
+    facts: MediaFacts = MediaFacts(),
+    modifier: Modifier = Modifier,
+    titleLines: Int = 4
+) {
     Column(modifier = modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             entry.title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            maxLines = 4,
+            maxLines = titleLines,
             overflow = TextOverflow.Ellipsis
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

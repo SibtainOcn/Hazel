@@ -537,8 +537,8 @@
     <string name="history_tags_empty">ابھی کوئی ٹیگ نہیں۔ بنانے کے لیے نام لکھیں۔</string>
     <string name="history_tag_rename">نام بدلیں</string>
     <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
-    <string name="history_tag_delete">ٹیگ ہٹائیں</string>
-    <string name="history_tag_delete_title">ٹیگ ہٹائیں؟</string>
+    <string name="history_tag_move_left">بائیں طرف لے جائیں</string>
+    <string name="history_tag_move_right">دائیں طرف لے جائیں</string>
     <string name="history_group_by_tag">ٹیگ کے لحاظ سے گروپ</string>
     <string name="history_group_open">گروپ کھولیں</string>
     <string name="history_archived_title">آرکائیو</string>
@@ -602,10 +602,6 @@
     <plurals name="history_access_back">
         <item quantity="one">%d فائل دوبارہ کھلتی ہے</item>
         <item quantity="other">%d فائلیں دوبارہ کھلتی ہیں</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” %1$d ڈاؤن لوڈ پر ہے۔</item>
-        <item quantity="other">“%2$s” %1$d ڈاؤن لوڈز پر ہے۔</item>
     </plurals>
     <string name="history_tag_delete_only">صرف ٹیگ ہٹائیں</string>
     <string name="history_tag_delete_files">ٹیگ اور فائلیں حذف کریں</string>
@@ -1000,6 +996,7 @@
     <string name="storage_locations_speed_limit_description">ڈاؤن لوڈ زیادہ سے زیادہ کتنی رفتار سے چل سکتا ہے</string>
     <string name="storage_locations_no_limit">کوئی حد نہیں</string>
     <string name="storage_locations_gallery">گیلری</string>
+    <string name="storage_hidden_section">چھپی ہوئی فائلیں</string>
     <string name="gallery_settings_description">تصاویر اور پوسٹس کیسے محفوظ اور تلاش کی جاتی ہیں</string>
     <string name="gallery_settings_save_folder">محفوظ کرنے کا فولڈر</string>
     <string name="gallery_settings_image_size">تصویر کا سائز</string>

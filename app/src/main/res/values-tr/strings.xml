@@ -537,8 +537,8 @@
     <string name="history_tags_empty">Henüz etiket yok. Oluşturmak için bir ad yazın.</string>
     <string name="history_tag_rename">Yeniden adlandır</string>
     <string name="history_tag_rename_title">Etiketi yeniden adlandır</string>
-    <string name="history_tag_delete">Etiketi kaldır</string>
-    <string name="history_tag_delete_title">Etiket kaldırılsın mı?</string>
+    <string name="history_tag_move_left">Sola taşı</string>
+    <string name="history_tag_move_right">Sağa taşı</string>
     <string name="history_group_by_tag">Etikete göre grupla</string>
     <string name="history_group_open">Grubu aç</string>
     <string name="history_archived_title">Arşivlenenler</string>
@@ -602,10 +602,6 @@
     <plurals name="history_access_back">
         <item quantity="one">%d dosya yeniden açılabiliyor</item>
         <item quantity="other">%d dosya yeniden açılabiliyor</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="one">“%2$s” %1$d indirmede var.</item>
-        <item quantity="other">“%2$s” %1$d indirmede var.</item>
     </plurals>
     <string name="history_tag_delete_only">Yalnızca etiketi kaldır</string>
     <string name="history_tag_delete_files">Etiketi ve dosyaları sil</string>
@@ -1000,6 +996,7 @@
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>
+    <string name="storage_hidden_section">Gizli dosyalar</string>
     <string name="gallery_settings_description">Görsellerin ve gönderilerin nasıl kaydedileceği ve aranacağı</string>
     <string name="gallery_settings_save_folder">Kayıt klasörü</string>
     <string name="gallery_settings_image_size">Görsel boyutu</string>

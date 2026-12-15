@@ -13,6 +13,10 @@ import android.provider.MediaStore
 import android.util.Log
 import com.hazel.android.data.DownloadHistoryRepository.HiddenMove
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.data.dataStore
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -57,6 +61,7 @@ object HiddenFiles {
     private suspend fun move(context: Context, entries: List<HistoryEntry>, hide: Boolean): Map<Long, HiddenMove> =
         withContext(Dispatchers.IO) {
             val moved = HashMap<Long, HiddenMove>(entries.size)
+            val made = HashSet<String>()
             for (entry in entries) {
                 val uri = Uri.parse(entry.fileUri)
                 val result = runCatching {
@@ -67,7 +72,7 @@ object HiddenFiles {
                             else -> showMedia(context, uri, entry)
                         }
                         Kind.FILE -> if (hide) hideFile(context, uri, entry) else showFile(context, uri, entry)
-                        Kind.TREE -> if (hide) hideDocument(context, uri, entry) else showDocument(context, uri, entry)
+                        Kind.TREE -> if (hide) hideDocument(context, uri, entry, made) else showDocument(context, uri, entry)
                         null -> null
                     }
                 }.onFailure { Log.w(TAG, "Could not ${if (hide) "hide" else "show"} ${entry.fileName}: ${it.javaClass.simpleName}") }
@@ -75,8 +80,86 @@ object HiddenFiles {
                 if (result != null) moved[entry.id] = result
             }
             if (moved.isNotEmpty()) MediaPresence.forget()
+            if (made.isNotEmpty()) runCatching { rememberFolders(context, made) }
+                .onFailure { Log.w(TAG, "Hidden folders not recorded: ${it.javaClass.simpleName}") }
             moved
         }
+
+    /** A Hidden folder that holds hidden files: the public one ([file]) or one inside a picked folder ([tree]). */
+    class Place(val label: String, val file: File?, val tree: Uri?)
+
+    const val FOLDERS_KEY_NAME = "download_tree_hidden_folders"
+    private val FOLDERS_KEY = stringSetPreferencesKey(FOLDERS_KEY_NAME)
+
+    private suspend fun rememberFolders(context: Context, folders: Set<String>) {
+        context.dataStore.edit { prefs -> prefs[FOLDERS_KEY] = prefs[FOLDERS_KEY].orEmpty() + folders }
+    }
+
+    /**
+     * Every Hidden folder that still holds a hidden file, from the folders Hazel hid files into and
+     * the hidden [entries]; a folder that is gone is forgotten, an empty one is left on disk.
+     */
+    suspend fun places(context: Context, entries: List<HistoryEntry>): List<Place> = withContext(Dispatchers.IO) {
+        val resolver = context.contentResolver
+        val saved = runCatching { context.dataStore.data.first()[FOLDERS_KEY].orEmpty() }.getOrDefault(emptySet())
+        val folders = LinkedHashMap<String, Uri>()
+        val listed = HashMap<String, MutableList<HistoryEntry>>()
+        val public = ArrayList<HistoryEntry>()
+        saved.forEach { runCatching { Uri.parse(it) }.getOrNull()?.let { uri -> folders.putIfAbsent(folderKey(uri), uri) } }
+        for (entry in entries) {
+            if (!entry.hidden || entry.fileUri.isBlank()) continue
+            val uri = Uri.parse(entry.fileUri)
+            if (!MediaStoreHelper.isDocumentInTree(uri.pathSegments)) {
+                public += entry
+                continue
+            }
+            val folder = runCatching {
+                val id = DocumentsContract.getDocumentId(uri).substringBeforeLast('/', "").takeIf { it.isNotEmpty() }
+                id?.let { DocumentsContract.buildDocumentUriUsingTree(treeOf(uri), it) }
+            }.getOrNull() ?: continue
+            val key = folderKey(folder)
+            folders.putIfAbsent(key, folder)
+            listed.getOrPut(key) { ArrayList() } += entry
+        }
+        val places = ArrayList<Place>()
+        val publicDir = publicHiddenDir()
+        val publicFiles = runCatching { publicDir.list()?.any { it != NO_MEDIA } == true }.getOrDefault(false)
+        if (publicFiles || public.any { MediaPresence.exists(context, it.fileUri) }) {
+            places += Place(RELATIVE_PATH, publicDir, null)
+        }
+        val gone = HashSet<String>()
+        for ((key, folder) in folders) {
+            val files = runCatching { hiddenFilesIn(resolver, folder) }.getOrNull()
+            val holds = files ?: listed[key].orEmpty().any { MediaPresence.exists(context, it.fileUri) }
+            if (files == null && listed[key].isNullOrEmpty()) gone += folder.toString()
+            if (holds) {
+                val label = runCatching { MediaStoreHelper.describeDocumentId(DocumentsContract.getDocumentId(folder), SdCards::nameOf) }
+                    .getOrDefault(DIR)
+                places += Place(label, null, folder)
+            }
+        }
+        val keep = folders.values.map { it.toString() }.filter { it !in gone }.toSet()
+        if (keep != saved) runCatching { context.dataStore.edit { it[FOLDERS_KEY] = keep } }
+        places
+    }
+
+    private fun folderKey(folder: Uri): String =
+        "${folder.authority}:${runCatching { DocumentsContract.getDocumentId(folder) }.getOrDefault(folder.toString())}"
+
+    /** Whether [folder] holds a file besides its `.nomedia`; null when it cannot be read or is gone. */
+    private fun hiddenFilesIn(resolver: ContentResolver, folder: Uri): Boolean? {
+        val tree = treeOf(folder)
+        val id = DocumentsContract.getDocumentId(folder)
+        return resolver.query(
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, id),
+            arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            null, null, null
+        )?.use { c ->
+            var found = false
+            while (!found && c.moveToNext()) found = c.getString(0)?.let { it != NO_MEDIA } == true
+            found
+        }
+    }
 
     /**
      * After a reinstall Android no longer counts hidden files as Hazel's own, so they cannot be
@@ -351,10 +434,11 @@ object HiddenFiles {
     private fun documentName(resolver: ContentResolver, document: Uri): String? =
         column(resolver, document, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
 
-    private fun hideDocument(context: Context, uri: Uri, entry: HistoryEntry): HiddenMove? {
+    private fun hideDocument(context: Context, uri: Uri, entry: HistoryEntry, made: MutableSet<String>): HiddenMove? {
         val resolver = context.contentResolver
         val tree = treeOf(uri)
         val hidden = hiddenFolder(resolver, tree) ?: return null
+        made += hidden.toString()
         val parent = parentOf(resolver, tree, uri)
         if (DocumentsContract.getDocumentId(parent) == DocumentsContract.getDocumentId(hidden)) return null
         val before = MediaStoreHelper.treeFilePath(uri)

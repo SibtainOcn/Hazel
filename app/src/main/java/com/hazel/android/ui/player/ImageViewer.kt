@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -52,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -65,13 +67,19 @@ private const val MAX_ZOOM = 5f
 
 class ViewerImage(val uri: String, val mimeType: String, val title: String)
 
-/** The other pictures of the gallery post [fileUri] was saved from, in download order; empty when it is not one. */
-internal fun postImages(history: List<HistoryEntry>, fileUri: String): List<HistoryEntry> {
-    val tapped = history.firstOrNull { it.fileUri == fileUri && it.isGallery && it.isImage } ?: return emptyList()
-    return history
-        .filter { it.isGallery && it.isImage && it.url == tapped.url && it.fileUri.isNotBlank() }
-        .sortedWith(compareBy({ it.completedAt }, { it.id }))
-        .distinctBy { it.fileUri }
+/**
+ * The downloaded pictures to swipe through around [fileUri]: those of [ids] in that order (the list
+ * the picture was opened from), else every picture in [history] not archived; empty when [fileUri]
+ * is not among them.
+ */
+internal fun viewerImages(history: List<HistoryEntry>, ids: LongArray?, fileUri: String): List<HistoryEntry> {
+    val source = if (ids != null) {
+        val byId = HashMap<Long, HistoryEntry>(history.size * 2)
+        history.forEach { byId[it.id] = it }
+        ids.asList().mapNotNull { byId[it] }
+    } else history.filter { !it.archived }
+    val images = source.filter { it.isImage && it.fileUri.isNotBlank() }.distinctBy { it.fileUri }
+    return if (images.any { it.fileUri == fileUri }) images else emptyList()
 }
 
 /** Downloaded pictures full screen, swiped through: pinch or double-tap to zoom, share one or open it elsewhere. */
@@ -80,7 +88,7 @@ fun ImageViewer(images: List<ViewerImage>, start: Int, onClose: () -> Unit) {
     if (images.isEmpty()) return
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = start.coerceIn(0, images.lastIndex)) { images.size }
-    val strip = rememberLazyListState()
+    val strip = rememberLazyListState(initialFirstVisibleItemIndex = (pager.currentPage - 2).coerceAtLeast(0))
     val scope = rememberCoroutineScope()
     var zoomed by remember { mutableStateOf(false) }
     BackHandler(onBack = onClose)
@@ -132,8 +140,22 @@ fun ImageViewer(images: List<ViewerImage>, start: Int, onClose: () -> Unit) {
                     )
                 }
             }
-            if (images.size > 1) {
-                Spacer(modifier = Modifier.height(10.dp))
+        }
+        if (images.size > 1) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = 12.dp)
+            ) {
+                Text(
+                    "${pager.currentPage + 1} / ${images.size}",
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.75f),
+                    modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+                )
                 LazyRow(
                     state = strip,
                     contentPadding = PaddingValues(horizontal = 16.dp),

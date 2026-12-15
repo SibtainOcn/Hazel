@@ -530,8 +530,8 @@
     <string name="history_tags_empty">还没有标签。输入名称即可创建。</string>
     <string name="history_tag_rename">重命名</string>
     <string name="history_tag_rename_title">重命名标签</string>
-    <string name="history_tag_delete">移除标签</string>
-    <string name="history_tag_delete_title">要移除标签吗？</string>
+    <string name="history_tag_move_left">左移</string>
+    <string name="history_tag_move_right">右移</string>
     <string name="history_group_by_tag">按标签分组</string>
     <string name="history_group_open">打开分组</string>
     <string name="history_archived_title">已归档</string>
@@ -583,9 +583,6 @@
     </plurals>
     <plurals name="history_access_back">
         <item quantity="other">%d 个文件可以重新打开</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="other">“%2$s”用于 %1$d 个下载。</item>
     </plurals>
     <string name="history_tag_delete_only">仅移除标签</string>
     <string name="history_tag_delete_files">删除标签和文件</string>
@@ -950,6 +947,7 @@
     <string name="storage_locations_speed_limit_description">允许下载达到多快</string>
     <string name="storage_locations_no_limit">不限速</string>
     <string name="storage_locations_gallery">图库</string>
+    <string name="storage_hidden_section">隐藏的文件</string>
     <string name="gallery_settings_description">图片和帖子的保存与搜索方式</string>
     <string name="gallery_settings_save_folder">保存文件夹</string>
     <string name="gallery_settings_image_size">图片尺寸</string>

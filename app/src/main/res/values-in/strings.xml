@@ -530,8 +530,8 @@
     <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
     <string name="history_tag_rename">Ganti nama</string>
     <string name="history_tag_rename_title">Ganti nama tag</string>
-    <string name="history_tag_delete">Hapus tag</string>
-    <string name="history_tag_delete_title">Hapus tag?</string>
+    <string name="history_tag_move_left">Pindah ke kiri</string>
+    <string name="history_tag_move_right">Pindah ke kanan</string>
     <string name="history_group_by_tag">Kelompokkan menurut tag</string>
     <string name="history_group_open">Buka grup</string>
     <string name="history_archived_title">Diarsipkan</string>
@@ -583,9 +583,6 @@
     </plurals>
     <plurals name="history_access_back">
         <item quantity="other">%d file bisa dibuka lagi</item>
-    </plurals>
-    <plurals name="history_tag_delete_choice">
-        <item quantity="other">“%2$s” ada di %1$d unduhan.</item>
     </plurals>
     <string name="history_tag_delete_only">Hapus tag saja</string>
     <string name="history_tag_delete_files">Hapus tag dan file</string>
@@ -950,6 +947,7 @@
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>
+    <string name="storage_hidden_section">File tersembunyi</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
     <string name="gallery_settings_image_size">Ukuran gambar</string>

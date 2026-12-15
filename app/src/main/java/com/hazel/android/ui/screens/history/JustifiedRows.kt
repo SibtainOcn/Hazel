@@ -4,12 +4,15 @@ import com.hazel.android.data.HistoryEntry
 
 internal class JustifiedRow(val start: Int, val end: Int, val height: Float, val full: Boolean)
 
-internal fun clampRatio(ratio: Float): Float = if (ratio.isFinite()) ratio.coerceIn(0.5f, 2.5f) else 1f
+internal fun clampRatio(ratio: Float): Float = if (ratio.isFinite()) ratio.coerceIn(0.5f, 1.8f) else 1f
+
+private const val MAX_STRETCH = 1.15f
 
 /**
  * Breaks [count] items of the given width-over-height [ratio]s, in order, into rows that each
- * fill [width] with [gap] between items, each as near [target] tall as its items allow. The last
- * row keeps [target] rather than stretching to the edge.
+ * fill [width] with [gap] between items, each as near [target] tall as its items allow but never
+ * past [MAX_STRETCH] times it, so wide items pair up instead of filling a row alone. The last row
+ * keeps [target] rather than stretching to the edge.
  */
 internal fun justify(count: Int, ratio: (Int) -> Float, width: Float, target: Float, gap: Float): List<JustifiedRow> {
     if (count <= 0 || width <= 0f || target <= 0f) return emptyList()
@@ -27,7 +30,7 @@ internal fun justify(count: Int, ratio: (Int) -> Float, width: Float, target: Fl
             continue
         }
         val without = if (n > 1) (width - gap * (n - 2)) / sum else Float.MAX_VALUE
-        if (without - target < target - with) {
+        if (without <= target * MAX_STRETCH && without - target < target - with) {
             rows += JustifiedRow(start, i, without, full = true)
             start = i
         } else {
@@ -64,7 +67,8 @@ internal fun gridLinesOf(
     target: Float,
     gap: Float,
     grouped: Boolean,
-    monthOf: ((HistoryEntry) -> Int)?
+    monthOf: ((HistoryEntry) -> Int)?,
+    order: List<String> = emptyList()
 ): List<GridLine> {
     val lines = ArrayList<GridLine>()
     fun rows(run: List<HistoryEntry>) {
@@ -74,7 +78,7 @@ internal fun gridLinesOf(
         }
     }
     when {
-        grouped -> linesOf(entries, Int.MAX_VALUE).forEach { line ->
+        grouped -> linesOf(entries, Int.MAX_VALUE, order).forEach { line ->
             when (line) {
                 is HistoryLine.Group -> lines += GridLine.Group(line)
                 is HistoryLine.Entries -> rows(line.entries)

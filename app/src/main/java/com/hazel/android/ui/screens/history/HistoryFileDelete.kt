@@ -69,3 +69,45 @@ internal fun rememberFileDeleter(
         }
     }
 }
+
+/** Asks before [entries]' files are deleted for good; [presence] tells which are already gone. */
+@Composable
+internal fun DeleteFilesDialog(
+    entries: List<HistoryEntry>,
+    presence: Map<Long, Boolean>,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val goneCount = entries.count { presence[it.id] == false }
+    val fileCount = entries.size - goneCount
+    com.hazel.android.ui.components.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            androidx.compose.material3.Text(
+                androidx.compose.ui.res.stringResource(
+                    if (entries.size == 1) R.string.history_delete_dialog_title else R.string.history_delete_many_title
+                ),
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+        },
+        text = {
+            androidx.compose.material3.Text(
+                if (entries.size == 1) androidx.compose.ui.res.stringResource(R.string.history_delete_dialog_body, entries.single().fileName)
+                else listOfNotNull(
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.history_delete_many_body, fileCount, fileCount).takeIf { fileCount > 0 },
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.history_delete_many_gone, goneCount, goneCount).takeIf { goneCount > 0 }
+                ).joinToString("\n\n")
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onConfirm) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.history_delete_dialog_confirm))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.history_delete_dialog_cancel))
+            }
+        }
+    )
+}

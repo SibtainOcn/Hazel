@@ -135,11 +135,17 @@ object OfflinePlayback {
         _media.value = media
     }
 
-    /** Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was picked. */
-    fun play(context: Context, entry: HistoryEntry) {
+    /**
+     * Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was
+     * picked; a picture swipes on through the other pictures of [listed], the list it was opened from.
+     */
+    fun play(context: Context, entry: HistoryEntry, listed: List<HistoryEntry>? = null) {
         when {
             com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
-            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(context, entry.fileUri, entry.mimeType)
+            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(
+                context, entry.fileUri, entry.mimeType,
+                listed?.let { list -> list.asSequence().filter { it.isImage }.map { it.id }.toList().toLongArray() }
+            )
             else -> play(OfflineMedia.of(entry))
         }
     }

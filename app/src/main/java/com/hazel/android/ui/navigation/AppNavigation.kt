@@ -455,6 +455,7 @@ fun AppNavigation(
             HistoryScreen(
                 view = view,
                 onOpenView = { target -> scope.launch { SettingsRepository.setHistoryView(context, target.name) } },
+                onOpenTags = { navController.navigate("tags_settings") },
                 onTrim = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")

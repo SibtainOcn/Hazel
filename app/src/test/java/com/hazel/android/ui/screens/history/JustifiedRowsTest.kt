@@ -31,4 +31,14 @@ class JustifiedRowsTest {
         assertEquals(target, last.height)
         assertTrue((last.start until last.end).sumOf { (clampRatio(ratios[it]) * target).toDouble() } <= width)
     }
+
+    @Test
+    fun `landscape videos pair up on a phone instead of each filling a row`() {
+        for (width in listOf(296f, 336f, 387f, 576f)) {
+            val target = (width * 0.42f).coerceIn(140f, 240f)
+            val rows = justify(6, { if (it == 5) 2.4f else 16f / 9f }, width, target, 6f)
+            rows.dropLast(1).forEach { assertTrue(it.end - it.start >= 2) }
+        }
+        assertEquals(1.8f, clampRatio(2.4f))
+    }
 }

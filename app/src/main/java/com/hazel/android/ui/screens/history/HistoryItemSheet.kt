@@ -5,6 +5,10 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.util.KeptDownloads
@@ -58,6 +62,8 @@ import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.PreferencesChevron
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 private class SheetAction(
@@ -107,6 +113,51 @@ internal fun HistoryItemSheet(
     }
 }
 
+/**
+ * The sheet for the download whose id is in [held], read here so opening it does not redraw the
+ * list; it follows the live entry and closes when the entry leaves the list.
+ */
+@Composable
+internal fun HeldItemSheet(
+    held: MutableState<Long?>,
+    history: List<HistoryEntry>,
+    presence: Map<Long, Boolean>,
+    selecting: Boolean,
+    actionsFor: (HistoryEntry) -> EntryActions,
+    onSelect: (HistoryEntry) -> Unit
+) {
+    val id = held.value ?: return
+    val entry = remember(id, history) { history.firstOrNull { it.id == id } }
+    if (entry == null) {
+        LaunchedEffect(id) { held.value = null }
+        return
+    }
+    val present = presence[id] != false
+    val actions = remember(entry, present, selecting) { actionsFor(entry) }
+    HistoryItemSheet(
+        entry = entry,
+        present = present,
+        actions = actions,
+        onSelect = { onSelect(entry) },
+        onDismiss = { held.value = null }
+    )
+}
+
+/**
+ * Shows [content] for the download whose id is in [open], read here so opening it does not redraw
+ * the screen behind; it follows the live entry and closes when the entry leaves [history].
+ */
+@Composable
+internal fun OpenEntry(open: MutableState<Long?>, history: List<HistoryEntry>, content: @Composable (HistoryEntry) -> Unit) {
+    val id = open.value ?: return
+    val entry = remember(id, history) { history.firstOrNull { it.id == id } }
+    if (entry == null) {
+        LaunchedEffect(id) { open.value = null }
+        return
+    }
+    content(entry)
+}
+
 /** The sheet's header and actions; [close] hides the sheet, then runs what was picked. */
 @Composable
 internal fun HistoryItemSheetBody(
@@ -117,7 +168,9 @@ internal fun HistoryItemSheetBody(
     close: (() -> Unit) -> Unit
 ) {
     val context = LocalContext.current
-    val placeRes = remember(entry.fileUri, entry.hidden) { placeOf(context, entry) }
+    val placeRes by produceState<Int?>(null, entry.fileUri, entry.hidden) {
+        value = withContext(Dispatchers.IO) { placeOf(context, entry) }
+    }
     val place = placeRes?.let { stringResource(it) }
     val tiles = buildList {
         actions.onFetchAgain?.let { add(SheetAction(R.string.history_card_fetch, Icons.Filled.Refresh, it)) }
@@ -155,6 +208,7 @@ internal fun HistoryItemSheetBody(
         EntryHeader(
             entry,
             present,
+            titleLines = 3,
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .clickable(role = Role.Button, onClickLabel = playLabel) { close(actions.onPlay) }
