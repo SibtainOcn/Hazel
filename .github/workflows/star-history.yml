@@ -1,11 +1,12 @@
 name: Star history
 
-# Redraws the README star history chart daily and publishes star-history.svg on the
+# Redraws the README star history chart daily at 19:00 IST and publishes star-history.svg on the
 # star-history branch. The branch is replaced on each run and holds a single commit.
 
 on:
   schedule:
-    - cron: "15 3 * * *"
+    - cron: "0 19 * * *"
+      timezone: "Asia/Kolkata"
   workflow_dispatch:
 
 permissions:
