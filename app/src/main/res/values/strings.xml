@@ -1187,7 +1187,7 @@
     <string name="options_cut_quick">Quick cut</string>
     <string name="options_cut_quick_summary">Downloads only this part, more slowly. Cuts at the nearest keyframe.</string>
     <string name="options_cut_local">Trim after download</string>
-    <string name="options_cut_local_summary">Downloads the whole file at full speed, then cuts it.</string>
+    <string name="options_cut_local_summary">Downloads the whole file at full speed, then cuts it. Needs room for the whole file.</string>
     <string name="options_cut_local_unavailable">Off while SponsorBlock removes parts, chapters are split or a live stream is taken from the start.</string>
     <string name="options_cut_preview_quality">Preview quality</string>
     <string name="options_cut_invalid">The end must come after the start, within the length</string>

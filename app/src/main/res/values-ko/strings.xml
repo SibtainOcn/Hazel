@@ -1105,7 +1105,7 @@
     <string name="options_cut_quick">빠른 자르기</string>
     <string name="options_cut_quick_summary">이 구간만 다운로드하며 속도는 더 느려요. 가장 가까운 키프레임에서 잘라요.</string>
     <string name="options_cut_local">다운로드 후 자르기</string>
-    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요.</string>
+    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요. 전체 파일만큼의 공간이 필요해요.</string>
     <string name="options_cut_local_unavailable">SponsorBlock 구간 제거, 챕터 분할, 또는 라이브 스트림 처음부터 녹화 시에는 꺼져요.</string>
     <string name="options_cut_preview_quality">미리보기 화질</string>
     <string name="options_cut_invalid">종료 시간은 시작 시간 이후이며 전체 길이 이내여야 해요</string>

@@ -1131,7 +1131,7 @@
     <string name="options_cut_quick">فوری کٹ</string>
     <string name="options_cut_quick_summary">صرف یہ حصہ آہستہ ڈاؤن لوڈ کرتا ہے۔ قریبی کی فریم پر کاٹتا ہے۔</string>
     <string name="options_cut_local">ڈاؤن لوڈ کے بعد ٹرم کریں</string>
-    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔</string>
+    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔ پوری فائل کے لیے جگہ درکار ہے۔</string>
     <string name="options_cut_local_unavailable">جب SponsorBlock حصے ہٹا رہا ہو، ابواب تقسیم ہو رہے ہوں یا لائیو اسٹریم شروع سے لی جا رہی ہو تو یہ آف رہتا ہے۔</string>
     <string name="options_cut_preview_quality">پری ویو کوالٹی</string>
     <string name="options_cut_invalid">اختتام دورانیے کے اندر اور آغاز کے بعد ہونا چاہیے</string>

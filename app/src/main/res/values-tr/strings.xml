@@ -1131,7 +1131,7 @@
     <string name="options_cut_quick">Hızlı kesim</string>
     <string name="options_cut_quick_summary">Yalnızca bu kısmı daha yavaş indirir. En yakın anahtar kareden keser.</string>
     <string name="options_cut_local">İndirdikten sonra kırp</string>
-    <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser.</string>
+    <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser. Tüm dosya için yer gerekir.</string>
     <string name="options_cut_local_unavailable">SponsorBlock bölümleri kaldırırken, bölümler ayrılırken veya bir canlı yayın başından alınırken kapalıdır.</string>
     <string name="options_cut_preview_quality">Önizleme kalitesi</string>
     <string name="options_cut_invalid">Bitiş, süre sınırı içinde ve başlangıçtan sonra olmalıdır</string>

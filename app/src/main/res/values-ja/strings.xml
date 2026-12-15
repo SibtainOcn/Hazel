@@ -1083,7 +1083,7 @@
     <string name="options_cut_quick">クイックカット</string>
     <string name="options_cut_quick_summary">この部分だけを低速でダウンロードし、最も近いキーフレームで切ります。</string>
     <string name="options_cut_local">ダウンロード後にトリミング</string>
-    <string name="options_cut_local_summary">ファイル全体を全速でダウンロードしてから切り出します。</string>
+    <string name="options_cut_local_summary">ファイル全体を全速でダウンロードしてから切り出します。ファイル全体の空き容量が必要です。</string>
     <string name="options_cut_local_unavailable">SponsorBlock で部分を削除する時、チャプターを分割する時、ライブを最初から取得する時は使えません。</string>
     <string name="options_cut_preview_quality">プレビュー画質</string>
     <string name="options_cut_invalid">終了は開始より後で、長さの範囲内にしてください</string>

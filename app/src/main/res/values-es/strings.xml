@@ -1135,7 +1135,7 @@
     <string name="options_cut_quick">Corte rápido</string>
     <string name="options_cut_quick_summary">Descarga solo esta parte, más despacio. Corta en el fotograma clave más cercano.</string>
     <string name="options_cut_local">Recortar tras descargar</string>
-    <string name="options_cut_local_summary">Descarga el archivo completo a toda velocidad y luego lo corta.</string>
+    <string name="options_cut_local_summary">Descarga el archivo completo a toda velocidad y luego lo corta. Necesita espacio para todo el archivo.</string>
     <string name="options_cut_local_unavailable">Desactivado mientras SponsorBlock quita partes, se dividen capítulos o un directo se toma desde el inicio.</string>
     <string name="options_cut_preview_quality">Calidad de vista previa</string>
     <string name="options_cut_invalid">El fin debe ir después del inicio, dentro de la duración</string>

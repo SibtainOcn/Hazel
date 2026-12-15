@@ -1083,7 +1083,7 @@
     <string name="options_cut_quick">Potong cepat</string>
     <string name="options_cut_quick_summary">Hanya mengunduh bagian ini, lebih lambat. Memotong di keyframe terdekat.</string>
     <string name="options_cut_local">Potong setelah unduh</string>
-    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya.</string>
+    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya. Butuh ruang untuk seluruh file.</string>
     <string name="options_cut_local_unavailable">Nonaktif saat SponsorBlock menghapus bagian, bab dipisah, atau siaran langsung diambil dari awal.</string>
     <string name="options_cut_preview_quality">Kualitas pratinjau</string>
     <string name="options_cut_invalid">Akhir harus setelah awal, dalam durasi</string>
