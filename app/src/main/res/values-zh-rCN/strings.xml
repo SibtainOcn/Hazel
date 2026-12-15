@@ -907,11 +907,19 @@
     <string name="whats_new_languages_title">新语言</string>
     <string name="whats_new_languages_desc">新增土耳其语、乌尔都语和韩语。</string>
     <string name="whats_new_tags_title">标签和分组</string>
-    <string name="whats_new_tags_desc">用自定义标签整理下载内容，或为新下载自动添加标签。</string>
+    <string name="whats_new_tags_desc">在下载面板的“调整”或“全部下载”中，直接为下载添加标签或隐藏某个标签的文件。</string>
     <string name="whats_new_archive_title">归档</string>
     <string name="whats_new_archive_desc">整理下载列表，不删除任何内容。</string>
     <string name="whats_new_hide_title">从图库中隐藏</string>
-    <string name="whats_new_hide_desc">让图库保持整洁，文件仍保留在 Hazel 中。</string>
+    <string name="whats_new_hide_desc">让图库保持整洁，文件仍保留在 Hazel 中。现在下载时可在“调整”中使用，也可在“全部下载”中使用。</string>
+    <string name="whats_new_grid_title">下载中的全新网格布局</string>
+    <string name="whats_new_grid_desc">以按月排列的照片网格查看“全部下载”。</string>
+    <string name="whats_new_install_title">按你的方式安装更新</string>
+    <string name="whats_new_install_desc">静默更新 Hazel，或通过 Shizuku、root 更新，也可自动更新。</string>
+    <string name="whats_new_cut_title">剪辑更简单</string>
+    <string name="whats_new_cut_desc">用数字键盘输入时间或滚动滚轮；剪辑方式只需一次选择。</string>
+    <string name="whats_new_burn_title">烧录字幕</string>
+    <string name="whats_new_burn_desc">将你所选语言的字幕直接烧录到视频中。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>

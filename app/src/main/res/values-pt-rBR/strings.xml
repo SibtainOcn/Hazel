@@ -957,11 +957,19 @@
     <string name="whats_new_languages_title">Novos idiomas</string>
     <string name="whats_new_languages_desc">Turco, urdu e coreano adicionados.</string>
     <string name="whats_new_tags_title">Tags e grupos</string>
-    <string name="whats_new_tags_desc">Organize downloads com suas tags ou marque os novos automaticamente.</string>
+    <string name="whats_new_tags_desc">Marque downloads com tags ou oculte os arquivos de uma tag, direto em Ajustar na folha de download ou em Todos os downloads.</string>
     <string name="whats_new_archive_title">Arquivo</string>
     <string name="whats_new_archive_desc">Organize sua lista de downloads sem apagar nada.</string>
     <string name="whats_new_hide_title">Ocultar da galeria</string>
-    <string name="whats_new_hide_desc">Mantenha a galeria limpa; os arquivos continuam no Hazel.</string>
+    <string name="whats_new_hide_desc">Mantenha a galeria limpa; os arquivos continuam no Hazel. Agora em Ajustar ao baixar e em Todos os downloads.</string>
+    <string name="whats_new_grid_title">Novo layout em grade nos downloads</string>
+    <string name="whats_new_grid_desc">Veja Todos os downloads como uma grade de fotos, organizada por mês.</string>
+    <string name="whats_new_install_title">Instale atualizações do seu jeito</string>
+    <string name="whats_new_install_desc">Atualize o Hazel em silêncio, com Shizuku ou root, ou automaticamente.</string>
+    <string name="whats_new_cut_title">Cortes mais fáceis</string>
+    <string name="whats_new_cut_desc">Digite os tempos no teclado numérico ou gire as rodas; uma só escolha de método de corte.</string>
+    <string name="whats_new_burn_title">Gravar legendas</string>
+    <string name="whats_new_burn_desc">Desenhe as legendas no vídeo, no idioma que você escolher.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>

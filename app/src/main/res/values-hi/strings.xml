@@ -932,11 +932,19 @@
     <string name="whats_new_languages_title">नई भाषाएँ</string>
     <string name="whats_new_languages_desc">तुर्की, उर्दू और कोरियाई जोड़ी गईं।</string>
     <string name="whats_new_tags_title">टैग और समूह</string>
-    <string name="whats_new_tags_desc">अपने टैग से डाउनलोड व्यवस्थित करें, या नए डाउनलोड पर टैग अपने-आप लगाएँ।</string>
+    <string name="whats_new_tags_desc">डाउनलोड पर टैग लगाएँ या किसी टैग की फ़ाइलें छिपाएँ, सीधे डाउनलोड शीट के Adjust से या All Downloads से।</string>
     <string name="whats_new_archive_title">संग्रह</string>
     <string name="whats_new_archive_desc">कुछ भी हटाए बिना अपनी डाउनलोड सूची साफ़-सुथरी करें।</string>
     <string name="whats_new_hide_title">गैलरी से छिपाएँ</string>
-    <string name="whats_new_hide_desc">अपनी गैलरी साफ़ रखें, फ़ाइलें Hazel में बनी रहती हैं।</string>
+    <string name="whats_new_hide_desc">अपनी गैलरी साफ़ रखें, फ़ाइलें Hazel में बनी रहती हैं। अब डाउनलोड करते समय Adjust में और All Downloads में भी।</string>
+    <string name="whats_new_grid_title">डाउनलोड में नया ग्रिड लेआउट</string>
+    <string name="whats_new_grid_desc">All Downloads को फ़ोटो ग्रिड में देखें, महीने के क्रम में।</string>
+    <string name="whats_new_install_title">अपने तरीके से अपडेट इंस्टॉल करें</string>
+    <string name="whats_new_install_desc">Hazel को चुपचाप, Shizuku या रूट से, या अपने-आप अपडेट करें।</string>
+    <string name="whats_new_cut_title">आसान कट</string>
+    <string name="whats_new_cut_desc">नंबर पैड पर समय लिखें या व्हील घुमाएँ; कट का तरीका एक ही जगह चुनें।</string>
+    <string name="whats_new_burn_title">सबटाइटल बर्न करें</string>
+    <string name="whats_new_burn_desc">सबटाइटल को वीडियो में ही जोड़ें, अपनी चुनी भाषा में।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>

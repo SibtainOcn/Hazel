@@ -907,11 +907,19 @@
     <string name="whats_new_languages_title">Bahasa baru</string>
     <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
     <string name="whats_new_tags_title">Tag dan grup</string>
-    <string name="whats_new_tags_desc">Atur unduhan dengan tag sendiri, atau beri tag otomatis pada unduhan baru.</string>
+    <string name="whats_new_tags_desc">Beri tag pada unduhan atau sembunyikan file sebuah tag, langsung dari Sesuaikan di lembar unduhan atau dari Semua Unduhan.</string>
     <string name="whats_new_archive_title">Arsip</string>
     <string name="whats_new_archive_desc">Rapikan daftar unduhan tanpa menghapus apa pun.</string>
     <string name="whats_new_hide_title">Sembunyikan dari galeri</string>
-    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel.</string>
+    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel. Kini di Sesuaikan saat mengunduh, dan di Semua Unduhan.</string>
+    <string name="whats_new_grid_title">Tata letak kisi baru di unduhan</string>
+    <string name="whats_new_grid_desc">Lihat Semua Unduhan sebagai kisi foto, diurutkan per bulan.</string>
+    <string name="whats_new_install_title">Pasang pembaruan sesuai cara Anda</string>
+    <string name="whats_new_install_desc">Perbarui Hazel diam-diam, dengan Shizuku atau root, atau otomatis.</string>
+    <string name="whats_new_cut_title">Potong lebih mudah</string>
+    <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
+    <string name="whats_new_burn_title">Tanam subtitel</string>
+    <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

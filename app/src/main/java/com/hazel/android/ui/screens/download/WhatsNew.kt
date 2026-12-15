@@ -28,6 +28,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -74,7 +78,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.3.21-nightly.4"
+    const val RELEASE_ID = "2.3.21-nightly.5"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -236,7 +240,11 @@ private fun HighlightsStep() {
         Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc),
         Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tags_title, R.string.whats_new_tags_desc),
         Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
-        Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc)
+        Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc),
+        Highlight(Icons.Outlined.GridView, MaterialShapes.Square.toShape(), R.string.whats_new_grid_title, R.string.whats_new_grid_desc),
+        Highlight(Icons.Outlined.InstallMobile, MaterialShapes.Pill.toShape(), R.string.whats_new_install_title, R.string.whats_new_install_desc),
+        Highlight(Icons.Outlined.ContentCut, MaterialShapes.Clover4Leaf.toShape(), R.string.whats_new_cut_title, R.string.whats_new_cut_desc),
+        Highlight(Icons.Outlined.ClosedCaption, MaterialShapes.Sunny.toShape(), R.string.whats_new_burn_title, R.string.whats_new_burn_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
         StepTitle(stringResource(R.string.whats_new_highlights_title))

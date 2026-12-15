@@ -907,11 +907,19 @@
     <string name="whats_new_languages_title">新しい言語</string>
     <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
     <string name="whats_new_tags_title">タグとグループ</string>
-    <string name="whats_new_tags_desc">自分のタグでダウンロードを整理。新しいものには自動でタグ付けもできます。</string>
+    <string name="whats_new_tags_desc">ダウンロードシートの「調整」や「すべてのダウンロード」から、タグ付けやタグのファイルの非表示ができます。</string>
     <string name="whats_new_archive_title">アーカイブ</string>
     <string name="whats_new_archive_desc">何も削除せずに、ダウンロード一覧をすっきり整理。</string>
     <string name="whats_new_hide_title">ギャラリーから隠す</string>
-    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。</string>
+    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。ダウンロード時の「調整」と「すべてのダウンロード」から使えます。</string>
+    <string name="whats_new_grid_title">ダウンロードに新しいグリッド表示</string>
+    <string name="whats_new_grid_desc">「すべてのダウンロード」を月ごとの写真グリッドで表示。</string>
+    <string name="whats_new_install_title">アップデートを好きな方法でインストール</string>
+    <string name="whats_new_install_desc">Hazel をサイレント、Shizuku、root、または自動でアップデート。</string>
+    <string name="whats_new_cut_title">もっと簡単にカット</string>
+    <string name="whats_new_cut_desc">時間はテンキーで入力するかホイールで選択。カット方法もひとつの選択だけ。</string>
+    <string name="whats_new_burn_title">字幕の焼き込み</string>
+    <string name="whats_new_burn_desc">選んだ言語の字幕を動画に焼き込みます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

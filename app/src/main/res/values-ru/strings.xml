@@ -982,11 +982,19 @@
     <string name="whats_new_languages_title">Новые языки</string>
     <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
     <string name="whats_new_tags_title">Теги и группы</string>
-    <string name="whats_new_tags_desc">Упорядочивайте загрузки своими тегами или добавляйте теги новым автоматически.</string>
+    <string name="whats_new_tags_desc">Ставьте теги на загрузки или скрывайте файлы тега прямо из «Настроить» в окне загрузки или из «Все загрузки».</string>
     <string name="whats_new_archive_title">Архив</string>
     <string name="whats_new_archive_desc">Наведите порядок в списке загрузок, ничего не удаляя.</string>
     <string name="whats_new_hide_title">Скрыть из галереи</string>
-    <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel.</string>
+    <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel. Теперь в «Настроить» при загрузке и во «Все загрузки».</string>
+    <string name="whats_new_grid_title">Новая сетка в загрузках</string>
+    <string name="whats_new_grid_desc">Смотрите «Все загрузки» сеткой фото по месяцам.</string>
+    <string name="whats_new_install_title">Обновления — как вам удобно</string>
+    <string name="whats_new_install_desc">Обновляйте Hazel тихо, через Shizuku или root, или автоматически.</string>
+    <string name="whats_new_cut_title">Обрезка проще</string>
+    <string name="whats_new_cut_desc">Вводите время на цифровой клавиатуре или крутите колёса; способ обрезки выбирается в одном месте.</string>
+    <string name="whats_new_burn_title">Вшивание субтитров</string>
+    <string name="whats_new_burn_desc">Субтитры прямо в видео, на выбранном языке.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

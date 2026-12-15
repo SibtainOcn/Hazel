@@ -1003,11 +1003,19 @@
     <string name="whats_new_languages_title">New languages</string>
     <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
     <string name="whats_new_tags_title">Tags and groups</string>
-    <string name="whats_new_tags_desc">Organize downloads with your own tags, or tag new ones automatically.</string>
+    <string name="whats_new_tags_desc">Tag downloads or hide a tag\'s files, right from Adjust in the download sheet or from All Downloads.</string>
     <string name="whats_new_archive_title">Archive</string>
     <string name="whats_new_archive_desc">Tidy up your downloads list without deleting anything.</string>
     <string name="whats_new_hide_title">Hide from gallery</string>
-    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel.</string>
+    <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel. Now in Adjust when downloading, and in All Downloads.</string>
+    <string name="whats_new_grid_title">New grid layout in downloads</string>
+    <string name="whats_new_grid_desc">See All Downloads as a photo grid, sorted by month.</string>
+    <string name="whats_new_install_title">Install updates your way</string>
+    <string name="whats_new_install_desc">Update Hazel silently, with Shizuku or root, or automatically.</string>
+    <string name="whats_new_cut_title">Easier cuts</string>
+    <string name="whats_new_cut_desc">Type times on the number pad or scroll the wheels; one simple cut method choice.</string>
+    <string name="whats_new_burn_title">Burn subtitles</string>
+    <string name="whats_new_burn_desc">Draw subtitles into the video, in the language you pick.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>
