@@ -136,6 +136,8 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.processing_audio_codec to null,
         R.string.processing_audio_format to null,
         R.string.options_subtitles_embed to null,
+        R.string.options_subtitles_burn to R.string.options_subtitles_burn_hint,
+        R.string.burn_language_title to null,
         R.string.options_subtitles_save to null,
         R.string.options_subtitles_save_auto to null,
         R.string.processing_delete_subs to R.string.processing_delete_subs_summary,

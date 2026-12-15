@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Paid
@@ -34,6 +35,7 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.AUDIO_CONTAINERS
 import com.hazel.android.download.AUDIO_QUALITY_STEPS
 import com.hazel.android.download.AudioCodec
+import com.hazel.android.download.BurnLanguagePref
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.SponsorBlock
@@ -221,8 +223,30 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     SwitchSettingRow(
                         icon = Icons.Filled.ClosedCaption,
                         title = stringResource(R.string.options_subtitles_embed),
+                        summary = stringResource(R.string.options_subtitles_embed_burning).takeIf { options.burnsSubtitles },
                         checked = options.embedSubs,
+                        enabled = !options.burnsSubtitles,
                         onCheckedChange = { on -> update { it.copy(embedSubs = on) } }
+                    )
+                },
+                {
+                    SwitchSettingRow(
+                        icon = Icons.Filled.Layers,
+                        title = stringResource(R.string.options_subtitles_burn),
+                        summary = if (options.splitByChapters) stringResource(R.string.options_subtitles_burn_split)
+                        else stringResource(R.string.options_subtitles_burn_hint),
+                        checked = options.burnSubs,
+                        enabled = !options.splitByChapters,
+                        onCheckedChange = { on -> update { it.copy(burnSubs = on) } }
+                    )
+                },
+                {
+                    ValueSettingRow(
+                        icon = Icons.Filled.Translate,
+                        title = stringResource(R.string.burn_language_title),
+                        value = burnLanguageLabel(options.burnLanguagePref),
+                        enabled = options.burnsSubtitles,
+                        onClick = { dialog = ProcessingDialog.BURN_LANGUAGE }
                     )
                 },
                 {
@@ -247,7 +271,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.processing_delete_subs),
                         summary = stringResource(R.string.processing_delete_subs_summary),
                         checked = options.deleteSubsAfterEmbed,
-                        enabled = options.embedSubs && !options.writeSubs,
+                        enabled = options.embedsSubtitles && !options.writeSubs,
                         onCheckedChange = { on -> update { it.copy(deleteSubsAfterEmbed = on) } }
                     )
                 },
@@ -256,7 +280,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                         icon = Icons.Filled.Language,
                         title = stringResource(R.string.options_subtitles_languages_title),
                         value = subtitleLanguagesLabel(options.subLanguages),
-                        enabled = options.embedSubs || options.writeSubs || options.writeAutoSubs,
+                        enabled = options.embedsSubtitles || options.writeSubs || options.writeAutoSubs,
                         onClick = { dialog = ProcessingDialog.SUBTITLE_LANGUAGES }
                     )
                 },
@@ -439,6 +463,17 @@ fun ProcessingScreen(onBack: () -> Unit) {
             )
         }
 
+        ProcessingDialog.BURN_LANGUAGE -> SingleChoiceDialog(
+            title = stringResource(R.string.burn_language_title),
+            choices = BurnLanguagePref.entries.map { it to burnLanguageLabel(it) },
+            selected = options.burnLanguagePref,
+            onSelect = { pref ->
+                update { it.copy(burnLanguage = pref.name) }
+                close()
+            },
+            onDismiss = close
+        )
+
         ProcessingDialog.VIDEO_FORMAT -> SingleChoiceDialog(
             title = stringResource(R.string.processing_video_format),
             choices = containerChoices(VIDEO_CONTAINERS, default),
@@ -493,7 +528,7 @@ private fun cutModeLabel(mode: CutMode): Int = when (mode) {
 private enum class ProcessingDialog {
     NONE, INSTANT_SAVE_AS, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
     AUDIO_LANGUAGE, AUDIO_CODEC, AUDIO_FORMAT,
-    SUBTITLE_LANGUAGES, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
+    SUBTITLE_LANGUAGES, BURN_LANGUAGE, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
 }
 
 /**
@@ -503,6 +538,15 @@ private enum class ProcessingDialog {
 internal val COMMON_LANGUAGES = listOf(
     "en", "hi", "es", "pt", "fr", "de", "it", "ru", "ja", "ko", "zh", "ar", "bn", "ta", "te",
     "mr", "ur", "pa", "gu", "kn", "ml", "id", "tr", "vi", "th", "pl", "nl", "uk", "fa"
+)
+
+@Composable
+internal fun burnLanguageLabel(pref: BurnLanguagePref): String = stringResource(
+    when (pref) {
+        BurnLanguagePref.ORIGINAL -> R.string.burn_language_original
+        BurnLanguagePref.ENGLISH -> R.string.burn_language_english
+        BurnLanguagePref.APP -> R.string.burn_language_app
+    }
 )
 
 /** A container list's first entry means "leave it alone", which is stored as blank. */

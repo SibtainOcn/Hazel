@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads asks once to reconnect picked folders, such as an SD card, whose files a reinstall left unopenable.
 - A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
+- Burn subtitles in Processing and the video sheet's Subtitles dialog: one track is drawn into the picture, original language first, then English, or the one picked in Burn language.
 
 ### Fixed
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.

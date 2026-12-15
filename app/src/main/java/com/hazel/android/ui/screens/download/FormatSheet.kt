@@ -308,6 +308,15 @@ fun FormatSheet(
     var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
+    var burnSheetVisible by remember { mutableStateOf(false) }
+    // The track a burn would take, worked out as the download will; null on a link not read yet.
+    val burnKey = remember(info, oneOff.burnPick, options.burnLanguage) {
+        if (!info.hasResolvedFormats) null
+        else com.hazel.android.download.BurnLanguage.resolve(
+            info.subtitles, info.autoCaptions, info.translatedCaptions,
+            oneOff.burnPick, options.burnLanguagePref, java.util.Locale.getDefault().language
+        )
+    }
 
     // Which sections are open, oldest first. Opening one leaves the others as they were, up
     // to [MAX_OPEN_SECTIONS]: past that the one opened longest ago closes, so the sheet never
@@ -638,7 +647,7 @@ fun FormatSheet(
             val thumbnailOn = options.thumbnailBadge > 0
             val bitrateOn = !videoTab && options.audioQuality.isNotBlank()
             val chaptersOn = options.chapterBadge(videoTab) > 0
-            val subtitlesOn = videoTab && options.subtitleBadge > 0
+            val subtitlesOn = videoTab && (options.subtitleBadge > 0 || options.copy(burnSubs = oneOff.burnSubs ?: options.burnSubs).burnsSubtitles)
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val cutOn = oneOff.hasSection
             val liveOn = oneOff.liveFromStart || oneOff.waitForVideo
@@ -814,6 +823,20 @@ fun FormatSheet(
         )
     }
 
+    if (burnSheetVisible) {
+        BurnLanguageSheet(
+            uploaded = info.subtitles,
+            spoken = info.autoCaptions,
+            translated = info.translatedCaptions,
+            selected = burnKey,
+            onPick = { key ->
+                oneOff = oneOff.copy(burnPick = key)
+                burnSheetVisible = false
+            },
+            onDismiss = { burnSheetVisible = false }
+        )
+    }
+
     if (languageSheetVisible) {
         AudioLanguageSheet(
             languages = info.audioLanguages,
@@ -905,7 +928,15 @@ fun FormatSheet(
             onChange = onOptionsChange,
             onDismiss = { openDialog = SheetDialog.NONE },
             available = info.subtitles,
-            availableAuto = info.autoCaptions
+            availableAuto = info.autoCaptions,
+            burn = (oneOff.burnSubs ?: options.burnSubs).takeIf { videoTab },
+            onBurnChange = { oneOff = oneOff.copy(burnSubs = it) },
+            burnLanguage = when {
+                burnKey != null -> com.hazel.android.download.languageLabel(burnKey.removeSuffix("-orig"))
+                info.hasResolvedFormats -> stringResource(R.string.burn_language_none)
+                else -> com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
+            },
+            onBurnLanguage = if (burnKey != null) ({ burnSheetVisible = true }) else null
         )
 
         SheetDialog.FILENAME -> FilenameTemplateSheet(

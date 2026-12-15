@@ -206,7 +206,7 @@ fun LiveStreamDialog(
 
 /**
  * Subtitle handling: embedded into the file, saved alongside it, or both, plus the language
- * selector yt-dlp is given as `--sub-langs`.
+ * selector yt-dlp is given as `--sub-langs`. A burn is set for these downloads only.
  */
 @Composable
 fun SubtitlesDialog(
@@ -216,9 +216,17 @@ fun SubtitlesDialog(
     /** The link's uploaded subtitle keys, offered as chips when it has been read. */
     available: List<String> = emptyList(),
     /** Its auto captions in the spoken language, by key ("en-orig", or "en" with no translations). */
-    availableAuto: List<String> = emptyList()
+    availableAuto: List<String> = emptyList(),
+    /** Burn subtitles for these downloads; null hides the row (audio). */
+    burn: Boolean? = null,
+    onBurnChange: (Boolean) -> Unit = {},
+    /** The track the burn takes, as shown under its row. */
+    burnLanguage: String = "",
+    /** Opens the track picker; null shows the track only. */
+    onBurnLanguage: (() -> Unit)? = null
 ) {
     var languageDialog by remember { mutableStateOf(false) }
+    val burning = burn == true && !options.splitByChapters
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -226,9 +234,35 @@ fun SubtitlesDialog(
         title = { Text(stringResource(R.string.options_subtitles_title), fontWeight = FontWeight.Bold) },
         text = {
             Column {
+                if (burn != null) {
+                    ToggleRow(
+                        label = stringResource(R.string.options_subtitles_burn),
+                        summary = stringResource(R.string.options_subtitles_burn_split).takeIf { options.splitByChapters },
+                        checked = burning,
+                        enabled = !options.splitByChapters,
+                        onCheckedChange = onBurnChange
+                    )
+                    if (burning) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = onBurnLanguage != null) { onBurnLanguage?.invoke() }
+                                .padding(vertical = 6.dp)
+                        ) {
+                            Text(stringResource(R.string.burn_language_title), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                burnLanguage,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                            )
+                        }
+                    }
+                }
                 ToggleRow(
                     label = stringResource(R.string.options_subtitles_embed),
+                    summary = stringResource(R.string.options_subtitles_embed_burning).takeIf { burning },
                     checked = options.embedSubs,
+                    enabled = !burning,
                     onCheckedChange = { onChange(options.copy(embedSubs = it)) }
                 )
                 ToggleRow(
@@ -326,7 +360,9 @@ internal fun ToggleRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** A short line under the label, such as why the switch is off. */
+    summary: String? = null
 ) {
     Row(
         modifier = Modifier
@@ -336,12 +372,20 @@ internal fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f)
+            )
+            if (summary != null) {
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                )
+            }
+        }
         Spacer(modifier = Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }

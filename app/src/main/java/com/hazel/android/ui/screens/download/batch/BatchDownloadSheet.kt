@@ -548,7 +548,7 @@ fun BatchDownloadSheet(
 
             val thumbnailOn = options.thumbnailBadge > 0
             val chaptersOn = options.chapterBadge(isVideo) > 0
-            val subtitlesOn = isVideo && options.subtitleBadge > 0
+            val subtitlesOn = isVideo && (options.subtitleBadge > 0 || options.with(sheetPicks).burnsSubtitles)
             val bitrateOn = !isVideo && options.audioQuality.isNotBlank()
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val filenameOn = options.filenameTemplate.isNotBlank()
@@ -1028,7 +1028,10 @@ fun BatchDownloadSheet(
         BatchSheet.SUBTITLES -> SubtitlesDialog(
             options = options,
             onChange = onOptionsChange,
-            onDismiss = { openSheet = BatchSheet.NONE }
+            onDismiss = { openSheet = BatchSheet.NONE },
+            burn = (sheetPicks.burn ?: options.burnSubs).takeIf { state.videoTab },
+            onBurnChange = { sheetPicks = sheetPicks.copy(burn = it) },
+            burnLanguage = com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
         )
 
         BatchSheet.SPONSORBLOCK -> SponsorBlockDialog(
