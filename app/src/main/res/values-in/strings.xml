@@ -937,8 +937,8 @@
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
     <string name="whats_new_saved_title">Tab Disimpan dan Simpan ke Hazel</string>
     <string name="whats_new_saved_desc">Entri bagikan baru: simpan tautan sekarang, unduh nanti dari tab Disimpan.</string>
-    <string name="whats_new_languages_title">Bahasa baru</string>
-    <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
+    <string name="whats_new_subtitles_title">Teks didesain ulang</string>
+    <string name="whats_new_subtitles_desc">Satu layar teks dengan gaya dan bahasa, serta teks di pemutar.</string>
     <string name="whats_new_tags_title">Tag dan grup</string>
     <string name="whats_new_tags_desc">Beri tag pada unduhan atau sembunyikan file sebuah tag, langsung dari Sesuaikan di lembar unduhan atau dari Semua Unduhan.</string>
     <string name="whats_new_archive_title">Arsip</string>

@@ -962,8 +962,8 @@
     <string name="whats_new_highlights_title">In diesem Update</string>
     <string name="whats_new_saved_title">Tab Gespeichert und In Hazel speichern</string>
     <string name="whats_new_saved_desc">Neuer Teilen-Eintrag: Links jetzt behalten, später im Tab Gespeichert herunterladen.</string>
-    <string name="whats_new_languages_title">Neue Sprachen</string>
-    <string name="whats_new_languages_desc">Türkisch, Urdu und Koreanisch hinzugefügt.</string>
+    <string name="whats_new_subtitles_title">Untertitel neu gestaltet</string>
+    <string name="whats_new_subtitles_desc">Ein Untertitel-Bildschirm mit Stil und Sprachen, dazu Untertitel im Player.</string>
     <string name="whats_new_tags_title">Tags und Gruppen</string>
     <string name="whats_new_tags_desc">Downloads taggen oder die Dateien eines Tags ausblenden, direkt unter Anpassen im Download-Fenster oder in Alle Downloads.</string>
     <string name="whats_new_archive_title">Archiv</string>

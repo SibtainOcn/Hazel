@@ -1033,8 +1033,8 @@
     <string name="whats_new_highlights_title">In this update</string>
     <string name="whats_new_saved_title">Saved tab and Save to Hazel</string>
     <string name="whats_new_saved_desc">New share entry: keep links now, download them later from the Saved tab.</string>
-    <string name="whats_new_languages_title">New languages</string>
-    <string name="whats_new_languages_desc">Turkish, Urdu and Korean added.</string>
+    <string name="whats_new_subtitles_title">Subtitles redesigned</string>
+    <string name="whats_new_subtitles_desc">One Subtitles screen with style and languages, and captions in the player.</string>
     <string name="whats_new_tags_title">Tags and groups</string>
     <string name="whats_new_tags_desc">Tag downloads or hide a tag\'s files, right from Adjust in the download sheet or from All Downloads.</string>
     <string name="whats_new_archive_title">Archive</string>

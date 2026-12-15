@@ -987,8 +987,8 @@
     <string name="whats_new_highlights_title">En esta actualización</string>
     <string name="whats_new_saved_title">Pestaña Guardados y Guardar en Hazel</string>
     <string name="whats_new_saved_desc">Nueva entrada para compartir: guarda enlaces ahora y descárgalos luego desde Guardados.</string>
-    <string name="whats_new_languages_title">Nuevos idiomas</string>
-    <string name="whats_new_languages_desc">Se añadieron turco, urdu y coreano.</string>
+    <string name="whats_new_subtitles_title">Subtítulos renovados</string>
+    <string name="whats_new_subtitles_desc">Una sola pantalla de subtítulos con estilo e idiomas, y subtítulos en el reproductor.</string>
     <string name="whats_new_tags_title">Etiquetas y grupos</string>
     <string name="whats_new_tags_desc">Etiqueta descargas u oculta los archivos de una etiqueta, desde Ajustar en la hoja de descarga o desde Todas las descargas.</string>
     <string name="whats_new_archive_title">Archivo</string>

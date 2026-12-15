@@ -937,8 +937,8 @@
     <string name="whats_new_highlights_title">このアップデートの内容</string>
     <string name="whats_new_saved_title">保存済みタブと Hazel に保存</string>
     <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
-    <string name="whats_new_languages_title">新しい言語</string>
-    <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
+    <string name="whats_new_subtitles_title">字幕を一新</string>
+    <string name="whats_new_subtitles_desc">スタイルと言語をまとめた字幕画面と、プレーヤーの字幕に対応。</string>
     <string name="whats_new_tags_title">タグとグループ</string>
     <string name="whats_new_tags_desc">ダウンロードシートの「調整」や「すべてのダウンロード」から、タグ付けやタグのファイルの非表示ができます。</string>
     <string name="whats_new_archive_title">アーカイブ</string>

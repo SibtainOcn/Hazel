@@ -937,8 +937,8 @@
     <string name="whats_new_highlights_title">本次更新</string>
     <string name="whats_new_saved_title">已保存标签页和保存到 Hazel</string>
     <string name="whats_new_saved_desc">新的分享入口：现在保存链接，稍后在已保存标签页下载。</string>
-    <string name="whats_new_languages_title">新语言</string>
-    <string name="whats_new_languages_desc">新增土耳其语、乌尔都语和韩语。</string>
+    <string name="whats_new_subtitles_title">字幕全新设计</string>
+    <string name="whats_new_subtitles_desc">统一的字幕页面，可设置样式和语言，播放器也支持字幕。</string>
     <string name="whats_new_tags_title">标签和分组</string>
     <string name="whats_new_tags_desc">在下载面板的“调整”或“全部下载”中，直接为下载添加标签或隐藏某个标签的文件。</string>
     <string name="whats_new_archive_title">归档</string>

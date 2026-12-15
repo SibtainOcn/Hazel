@@ -960,8 +960,8 @@
     <string name="whats_new_highlights_title">이번 업데이트 내용</string>
     <string name="whats_new_saved_title">저장됨 탭과 Hazel에 저장</string>
     <string name="whats_new_saved_desc">새 공유 항목: 링크를 지금 저장하고 나중에 저장됨 탭에서 다운로드하세요.</string>
-    <string name="whats_new_languages_title">새 언어</string>
-    <string name="whats_new_languages_desc">터키어, 우르두어, 한국어가 추가되었어요.</string>
+    <string name="whats_new_subtitles_title">자막 새 디자인</string>
+    <string name="whats_new_subtitles_desc">스타일과 언어를 한곳에서 설정하는 자막 화면, 그리고 플레이어 자막.</string>
     <string name="whats_new_tags_title">태그와 그룹</string>
     <string name="whats_new_tags_desc">다운로드 시트의 조정이나 모든 다운로드에서 바로 태그를 붙이거나 태그의 파일을 숨기세요.</string>
     <string name="whats_new_archive_title">보관</string>

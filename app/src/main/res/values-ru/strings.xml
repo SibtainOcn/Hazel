@@ -1012,8 +1012,8 @@
     <string name="whats_new_highlights_title">В этом обновлении</string>
     <string name="whats_new_saved_title">Вкладка «Сохранённые» и «Сохранить в Hazel»</string>
     <string name="whats_new_saved_desc">Новый пункт в меню «Поделиться»: сохраняйте ссылки сейчас, скачивайте позже во вкладке «Сохранённые».</string>
-    <string name="whats_new_languages_title">Новые языки</string>
-    <string name="whats_new_languages_desc">Добавлены турецкий, урду и корейский.</string>
+    <string name="whats_new_subtitles_title">Новые субтитры</string>
+    <string name="whats_new_subtitles_desc">Один экран субтитров со стилем и языками, а также субтитры в плеере.</string>
     <string name="whats_new_tags_title">Теги и группы</string>
     <string name="whats_new_tags_desc">Ставьте теги на загрузки или скрывайте файлы тега прямо из «Настроить» в окне загрузки или из «Все загрузки».</string>
     <string name="whats_new_archive_title">Архив</string>

@@ -987,8 +987,8 @@
     <string name="whats_new_highlights_title">Dans cette mise à jour</string>
     <string name="whats_new_saved_title">Onglet Enregistrés et Garder dans Hazel</string>
     <string name="whats_new_saved_desc">Nouvelle entrée de partage : gardez des liens maintenant, téléchargez-les plus tard depuis Enregistrés.</string>
-    <string name="whats_new_languages_title">Nouvelles langues</string>
-    <string name="whats_new_languages_desc">Turc, ourdou et coréen ajoutés.</string>
+    <string name="whats_new_subtitles_title">Sous-titres repensés</string>
+    <string name="whats_new_subtitles_desc">Un seul écran de sous-titres avec style et langues, et des sous-titres dans le lecteur.</string>
     <string name="whats_new_tags_title">Étiquettes et groupes</string>
     <string name="whats_new_tags_desc">Étiquetez des téléchargements ou masquez les fichiers d\'une étiquette, depuis Ajuster dans la fiche de téléchargement ou depuis Tous les téléchargements.</string>
     <string name="whats_new_archive_title">Archive</string>

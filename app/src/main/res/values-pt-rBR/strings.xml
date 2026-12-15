@@ -987,8 +987,8 @@
     <string name="whats_new_highlights_title">Nesta atualização</string>
     <string name="whats_new_saved_title">Aba Salvos e Salvar no Hazel</string>
     <string name="whats_new_saved_desc">Nova entrada de compartilhamento: guarde links agora e baixe depois na aba Salvos.</string>
-    <string name="whats_new_languages_title">Novos idiomas</string>
-    <string name="whats_new_languages_desc">Turco, urdu e coreano adicionados.</string>
+    <string name="whats_new_subtitles_title">Legendas renovadas</string>
+    <string name="whats_new_subtitles_desc">Uma tela de legendas com estilo e idiomas, e legendas no player.</string>
     <string name="whats_new_tags_title">Tags e grupos</string>
     <string name="whats_new_tags_desc">Marque downloads com tags ou oculte os arquivos de uma tag, direto em Ajustar na folha de download ou em Todos os downloads.</string>
     <string name="whats_new_archive_title">Arquivo</string>

@@ -986,8 +986,8 @@
     <string name="whats_new_highlights_title">Bu güncellemede</string>
     <string name="whats_new_saved_title">Kaydedilenler sekmesi ve Hazel\'e kaydet</string>
     <string name="whats_new_saved_desc">Yeni paylaşım girişi: bağlantıları şimdi saklayın, sonra Kaydedilenler sekmesinden indirin.</string>
-    <string name="whats_new_languages_title">Yeni diller</string>
-    <string name="whats_new_languages_desc">Türkçe, Urduca ve Korece eklendi.</string>
+    <string name="whats_new_subtitles_title">Altyazılar yenilendi</string>
+    <string name="whats_new_subtitles_desc">Stil ve dil seçenekleriyle tek bir altyazı ekranı ve oynatıcıda altyazı.</string>
     <string name="whats_new_tags_title">Etiketler ve gruplar</string>
     <string name="whats_new_tags_desc">İndirmeleri etiketleyin veya bir etiketin dosyalarını gizleyin; indirme sayfasındaki Ayarla’dan ya da Tüm İndirmeler’den.</string>
     <string name="whats_new_archive_title">Arşiv</string>

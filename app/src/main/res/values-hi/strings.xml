@@ -962,8 +962,8 @@
     <string name="whats_new_highlights_title">इस अपडेट में</string>
     <string name="whats_new_saved_title">सहेजे गए टैब और Hazel में सहेजें</string>
     <string name="whats_new_saved_desc">नई शेयर एंट्री: लिंक अभी रखें, बाद में सहेजे गए टैब से डाउनलोड करें।</string>
-    <string name="whats_new_languages_title">नई भाषाएँ</string>
-    <string name="whats_new_languages_desc">तुर्की, उर्दू और कोरियाई जोड़ी गईं।</string>
+    <string name="whats_new_subtitles_title">सबटाइटल नए रूप में</string>
+    <string name="whats_new_subtitles_desc">स्टाइल और भाषाओं के साथ एक सबटाइटल स्क्रीन, और प्लेयर में कैप्शन।</string>
     <string name="whats_new_tags_title">टैग और समूह</string>
     <string name="whats_new_tags_desc">डाउनलोड पर टैग लगाएँ या किसी टैग की फ़ाइलें छिपाएँ, सीधे डाउनलोड शीट के Adjust से या All Downloads से।</string>
     <string name="whats_new_archive_title">संग्रह</string>
