@@ -526,6 +526,20 @@
     <string name="tags_group_by_description">Muestra cada etiqueta como carrusel en Todas las descargas</string>
     <string name="tags_yours_title">Tus etiquetas</string>
     <string name="tags_yours_empty">Aún no hay etiquetas. Etiqueta descargas desde Todas las descargas.</string>
+    <string name="tags_hide_on">Ocultar sus descargas</string>
+    <string name="tags_hide_off">Dejar de ocultar sus descargas</string>
+    <string name="tags_row_hides">%1$s · Oculta las nuevas descargas</string>
+    <string name="tags_hide_dialog_title">¿Ocultar las descargas con “%1$s”?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descarga ya la tiene.</item>
+        <item quantity="many">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
+        <item quantity="other">Las nuevas descargas con esta etiqueta van a la carpeta Hidden, fuera de las galerías. %1$d descargas ya la tienen.</item>
+    </plurals>
+    <string name="tags_hide_existing">Ocultarlas también</string>
+    <string name="tags_hide_new_only">Solo las nuevas</string>
+    <string name="sheet_picks_incognito">No disponible en modo incógnito</string>
+    <string name="sheet_picks_hidden_by_tag">Oculto por etiqueta</string>
+    <string name="sheet_picks_hidden_by_tag_note">Oculto por la etiqueta “%1$s”</string>
     <string name="history_tags_new_hint">Nueva etiqueta o grupo</string>
     <string name="history_tags_add">Añadir etiqueta</string>
     <string name="history_tags_done">Listo</string>

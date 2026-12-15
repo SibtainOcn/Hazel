@@ -533,6 +533,21 @@
     <string name="tags_group_by_description">Показывать каждый тег каруселью во всех загрузках</string>
     <string name="tags_yours_title">Ваши теги</string>
     <string name="tags_yours_empty">Тегов пока нет. Добавьте теги к загрузкам во всех загрузках.</string>
+    <string name="tags_hide_on">Скрывать его загрузки</string>
+    <string name="tags_hide_off">Не скрывать его загрузки</string>
+    <string name="tags_row_hides">%1$s · Скрывает новые загрузки</string>
+    <string name="tags_hide_dialog_title">Скрывать загрузки с тегом «%1$s»?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузки.</item>
+        <item quantity="few">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
+        <item quantity="many">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
+        <item quantity="other">Новые загрузки с этим тегом попадут в папку Hidden, вне галерей. Тег уже есть у %1$d загрузок.</item>
+    </plurals>
+    <string name="tags_hide_existing">Скрыть и их</string>
+    <string name="tags_hide_new_only">Только новые</string>
+    <string name="sheet_picks_incognito">Недоступно в режиме инкогнито</string>
+    <string name="sheet_picks_hidden_by_tag">Скрыто тегом</string>
+    <string name="sheet_picks_hidden_by_tag_note">Скрыто из-за тега «%1$s»</string>
     <string name="history_tags_new_hint">Новый тег или группа</string>
     <string name="history_tags_add">Добавить тег</string>
     <string name="history_tags_done">Готово</string>

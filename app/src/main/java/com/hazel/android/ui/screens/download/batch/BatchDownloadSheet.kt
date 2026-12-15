@@ -192,11 +192,13 @@ fun BatchDownloadSheet(
     /** Reads these links' formats again, with the given reader or the setting's. */
     onRefreshFormats: (List<MediaInfo>, ListingSource?, Boolean) -> Unit = { _, _, _ -> },
     onRemove: (MediaInfo) -> Unit,
-    onDownload: (List<DownloadPlan>) -> Unit,
+    /** The plans, with the tags and Hide picked for all of them. */
+    onDownload: (List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit,
     onDismiss: () -> Unit,
     /** Keeps the links in Saved with what each row is set to, from the arrow beside Download; null hides it. */
-    onSave: ((List<DownloadPlan>) -> Unit)? = null
+    onSave: ((List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null
 ) {
+    var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
@@ -310,9 +312,9 @@ fun BatchDownloadSheet(
         val downloadButton: @Composable (Modifier) -> Unit = { modifier ->
             BatchDownloadButton(
                 enabled = plans.isNotEmpty(),
-                onClick = { onDownload(plans) },
+                onClick = { onDownload(plans, sheetPicks) },
                 modifier = modifier,
-                onSave = onSave?.let { save -> { save(plans) } }
+                onSave = onSave?.let { save -> { save(plans, sheetPicks) } }
             )
         }
 
@@ -571,7 +573,8 @@ fun BatchDownloadSheet(
                         audioLanguageLabel.takeIf { languageOn },
                         sponsorBlockLabel.takeIf { sponsorBlockOn },
                         filenameLabel.takeIf { filenameOn },
-                        cookiesLabel.takeIf { cookiesOn }
+                        cookiesLabel.takeIf { cookiesOn },
+                        com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
                     ).plus(containerLabel).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },
@@ -654,6 +657,12 @@ fun BatchDownloadSheet(
                             icon = Icons.Filled.Cookie,
                             active = cookiesOn,
                             onClick = { openSheet = BatchSheet.COOKIES }
+                        )
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = sheetPicks,
+                            onChange = { sheetPicks = it },
+                            compact = true,
+                            onNote = { feedback = BatchFeedback(it) }
                         )
                     }
                 }

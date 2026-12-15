@@ -145,6 +145,7 @@ internal fun GalleryItemSheet(
     }
 
     var title by rememberSaveable(item.url) { mutableStateOf(defaultTitle(item)) }
+    var picks by remember(item.url) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     var captionOpen by remember { mutableStateOf(false) }
     val hasCaption = item.caption.isNotBlank()
     var author by rememberSaveable(item.url) { mutableStateOf(defaultAuthor(item)) }
@@ -198,7 +199,7 @@ internal fun GalleryItemSheet(
                     label = stringResource(if (confirmAsApply) R.string.format_sheet_ok else R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = options != null,
-                    onClick = { options?.let { onDownload(it, title.trim(), author.trim(), GallerySave.MEDIA) } },
+                    onClick = { options?.let { onDownload(it.with(picks), title.trim(), author.trim(), GallerySave.MEDIA) } },
                     menuDescription = stringResource(if (hasCaption) R.string.caption_save_choices else R.string.save_to_hazel),
                     menu = if (!menuEntries) null else { close ->
                         // With a caption, the arrow also chooses what is saved.
@@ -214,13 +215,13 @@ internal fun GalleryItemSheet(
                                     tone = listOf(MenuTone.Accent, MenuTone.Info, MenuTone.Neutral)[index],
                                     onClick = {
                                         close()
-                                        options?.let { onDownload(it, title.trim(), author.trim(), save) }
+                                        options?.let { onDownload(it.with(picks), title.trim(), author.trim(), save) }
                                     }
                                 )
                             }
                         }
                         onSave?.let { save ->
-                            SaveToHazelItem(close) { options?.let { save(it, title.trim(), author.trim()) } }
+                            SaveToHazelItem(close) { options?.let { save(it.with(picks), title.trim(), author.trim()) } }
                         }
                     }
                 )
@@ -343,7 +344,8 @@ internal fun GalleryItemSheet(
                     metadataLabel.takeIf { current.writeMetadata },
                     captionLabel.takeIf { current.embedCaption && !item.isVideo },
                     postDateLabel.takeIf { current.keepPostDate },
-                    cookiesLabel.takeIf { cookiesOn }
+                    cookiesLabel.takeIf { cookiesOn },
+                    com.hazel.android.ui.screens.download.pickSummary(picks)
                 ).joinToString(", "),
                 expanded = SECTION_ADJUST in openList,
                 onToggle = { toggle(SECTION_ADJUST) }
@@ -397,6 +399,13 @@ internal fun GalleryItemSheet(
                         icon = Icons.Filled.Code,
                         onClick = { showUnderMaintenance(context) }
                     )
+                    if (!confirmAsApply) {
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = picks,
+                            onChange = { picks = it },
+                            onNote = { feedback = Feedback(it) }
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(28.dp))

@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
 /** What a backup can hold, each a set of stored keys. */
 enum class BackupCategory(val id: String, @param:StringRes val label: Int, val keys: Set<String>) {
     SETTINGS("settings", R.string.backup_category_settings, emptySet()),
-    HISTORY("history", R.string.backup_category_history, setOf("download_history")),
+    HISTORY("history", R.string.backup_category_history, setOf("download_history", DownloadHistoryRepository.HIDING_TAGS_NAME)),
     // Shown as Download Activity; the "queue" id and keys are written in existing backup files.
     QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue", SavedRepository.KEY_NAME)),
     FAILED("failed", R.string.backup_category_failed, setOf("failed_downloads")),

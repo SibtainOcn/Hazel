@@ -51,6 +51,8 @@ data class GalleryDownloadRequest(
                 put("skipDownloaded", o.skipDownloaded)
                 put("embedCaption", o.embedCaption)
                 put("retries", o.retries)
+                if (o.tags.isNotEmpty()) put("tags", JSONArray(o.tags))
+                if (o.hideFromGallery) put("hideFromGallery", true)
             })
         }
     }
@@ -61,6 +63,11 @@ data class GalleryDownloadRequest(
 
     /** Stored with a failure, so Retry on the Failed tab sends it back to the gallery queue. */
     fun toPayload(): String = PAYLOAD_PREFIX + toJson()
+
+    val sheetPicks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks
+        get() = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(
+            options?.tags.orEmpty(), options?.hideFromGallery == true
+        )
 
     companion object {
         private const val PAYLOAD_PREFIX = "gallery:"
@@ -106,7 +113,11 @@ data class GalleryDownloadRequest(
                         packZip = o.optBoolean("packZip"),
                         skipDownloaded = o.optBoolean("skipDownloaded"),
                         embedCaption = o.optBoolean("embedCaption"),
-                        retries = o.optInt("retries", GalleryOptions.DEFAULT_RETRIES)
+                        retries = o.optInt("retries", GalleryOptions.DEFAULT_RETRIES),
+                        tags = o.optJSONArray("tags")?.let { a ->
+                            (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }
+                        }.orEmpty(),
+                        hideFromGallery = o.optBoolean("hideFromGallery")
                     )
                 },
                 title = json.optString("title"),

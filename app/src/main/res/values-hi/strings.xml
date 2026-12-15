@@ -519,6 +519,19 @@
     <string name="tags_group_by_description">सभी डाउनलोड में हर टैग को कैरोसेल के रूप में दिखाएँ</string>
     <string name="tags_yours_title">आपके टैग</string>
     <string name="tags_yours_empty">अभी कोई टैग नहीं। सभी डाउनलोड से डाउनलोड को टैग करें।</string>
+    <string name="tags_hide_on">इसके डाउनलोड छिपाएँ</string>
+    <string name="tags_hide_off">इसके डाउनलोड छिपाना बंद करें</string>
+    <string name="tags_row_hides">%1$s · नए डाउनलोड छिपाता है</string>
+    <string name="tags_hide_dialog_title">“%1$s” टैग वाले डाउनलोड छिपाएँ?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
+        <item quantity="other">इस टैग वाले नए डाउनलोड Hidden फ़ोल्डर में जाएँगे, गैलरी ऐप्स से दूर। %1$d डाउनलोड पर यह पहले से है।</item>
+    </plurals>
+    <string name="tags_hide_existing">इन्हें भी छिपाएँ</string>
+    <string name="tags_hide_new_only">सिर्फ़ नए</string>
+    <string name="sheet_picks_incognito">गुप्त मोड में उपलब्ध नहीं</string>
+    <string name="sheet_picks_hidden_by_tag">टैग से छिपा</string>
+    <string name="sheet_picks_hidden_by_tag_note">टैग “%1$s” की वजह से छिपा</string>
     <string name="history_tags_new_hint">नया टैग या समूह</string>
     <string name="history_tags_add">टैग जोड़ें</string>
     <string name="history_tags_done">हो गया</string>

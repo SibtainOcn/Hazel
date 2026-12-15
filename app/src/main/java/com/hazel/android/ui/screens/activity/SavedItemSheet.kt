@@ -74,7 +74,10 @@ fun SavedItemSheet(
         )
     }
     val initialOneOff = remember(queued) {
-        OneOffOptions(queued.options.sectionStart, queued.options.sectionEnd, queued.options.liveFromStart, queued.options.waitForVideo)
+        OneOffOptions(
+            queued.options.sectionStart, queued.options.sectionEnd, queued.options.liveFromStart, queued.options.waitForVideo,
+            queued.options.tags, queued.options.hideFromGallery
+        )
     }
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveDirPicker(saveDirs)

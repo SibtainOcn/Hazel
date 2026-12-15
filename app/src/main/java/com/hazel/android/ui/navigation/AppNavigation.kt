@@ -2,6 +2,7 @@ package com.hazel.android.ui.navigation
 
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.rememberCollapsingHeader
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -140,15 +142,8 @@ private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
-    "history_archived", "history_hidden", "tags_settings"
+    "tags_settings"
 )
-
-/** The route each downloads view opens at. */
-private fun historyRoute(view: HistoryView): String = when (view) {
-    HistoryView.ALL -> Screen.History.route
-    HistoryView.HIDDEN -> "history_hidden"
-    HistoryView.ARCHIVED -> "history_archived"
-}
 
 /**
  * A destination that keeps the room for the bottom bar itself. The room moves with the
@@ -459,18 +454,7 @@ fun AppNavigation(
         val historyScreen: @Composable (HistoryView) -> Unit = { view ->
             HistoryScreen(
                 view = view,
-                onOpenView = { target ->
-                    when {
-                        target == HistoryView.ALL ->
-                            if (!navController.popBackStack(Screen.History.route, inclusive = false)) navController.navigate(Screen.History.route)
-                        view == HistoryView.ALL -> navController.navigate(historyRoute(target)) { launchSingleTop = true }
-                        else -> navController.navigate(historyRoute(target)) {
-                            popUpTo(historyRoute(view)) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    }
-                },
-                onBack = { navController.popBackStack() },
+                onOpenView = { target -> scope.launch { SettingsRepository.setHistoryView(context, target.name) } },
                 onTrim = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")
@@ -558,9 +542,15 @@ fun AppNavigation(
                     }
                 }
             }
-            screen(Screen.History.route) { historyScreen(HistoryView.ALL) }
-            screen(historyRoute(HistoryView.HIDDEN)) { historyScreen(HistoryView.HIDDEN) }
-            screen(historyRoute(HistoryView.ARCHIVED)) { historyScreen(HistoryView.ARCHIVED) }
+            screen(Screen.History.route) {
+                val savedView by remember(context) { SettingsRepository.getHistoryView(context) }.collectAsState(initial = null)
+                savedView?.let(HistoryView::of)?.let { view ->
+                    BackHandler(enabled = view != HistoryView.ALL) {
+                        scope.launch { SettingsRepository.setHistoryView(context, HistoryView.ALL.name) }
+                    }
+                    key(view) { historyScreen(view) }
+                }
+            }
             screen(Screen.Gallery.route) {
                 val header = rememberCollapsingHeader()
                 Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {

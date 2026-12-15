@@ -1,0 +1,121 @@
+package com.hazel.android.ui.screens.download
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
+import com.hazel.android.data.DownloadHistoryRepository.SheetPicks
+import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
+import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.screens.history.DownloadTagsSheet
+import kotlinx.coroutines.launch
+
+/**
+ * The Tags and Hide from gallery chips of a download sheet's Adjust row, for the download
+ * about to start only. Both are quiet while incognito, whose downloads are never listed.
+ */
+@Composable
+internal fun SheetPickChips(
+    picks: SheetPicks,
+    onChange: (SheetPicks) -> Unit,
+    compact: Boolean = false,
+    onNote: ((String) -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
+    val hintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = true)
+    var pickingTags by remember { mutableStateOf(false) }
+    var explainHide by remember { mutableStateOf(false) }
+    val incognitoNote = stringResource(R.string.sheet_picks_incognito)
+    val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
+    val hidingTag = rememberHidingTag(picks.tags)
+    val byTag = hidingTag != null && !picks.hide
+    val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
+
+    OptionChip(
+        label = stringResource(R.string.history_tags_title),
+        icon = Icons.Filled.Sell,
+        active = picks.tags.isNotEmpty() && !incognito,
+        quiet = incognito,
+        compact = compact,
+        onClick = { if (incognito) note(incognitoNote) else pickingTags = true }
+    )
+    OptionChip(
+        label = stringResource(if (byTag && !incognito) R.string.sheet_picks_hidden_by_tag else R.string.history_card_hide),
+        icon = Icons.Filled.HideImage,
+        active = (picks.hide || byTag) && !incognito,
+        quiet = incognito,
+        compact = compact,
+        onClick = {
+            when {
+                incognito -> note(incognitoNote)
+                byTag -> note(byTagNote)
+                picks.hide -> onChange(picks.copy(hide = false))
+                hintSeen -> onChange(picks.copy(hide = true))
+                else -> explainHide = true
+            }
+        }
+    )
+
+    if (pickingTags) {
+        DownloadTagsSheet(
+            picked = picks.tags,
+            onDismiss = { pickingTags = false },
+            onPick = { onChange(picks.copy(tags = it)) }
+        )
+    }
+    if (explainHide) {
+        AlertDialog(
+            onDismissRequest = { explainHide = false },
+            title = { Text(stringResource(R.string.history_hide_dialog_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.history_hide_dialog_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    explainHide = false
+                    scope.launch { SettingsRepository.setHideHintSeen(context) }
+                    onChange(picks.copy(hide = true))
+                }) { Text(stringResource(R.string.history_hide_dialog_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { explainHide = false }) { Text(stringResource(R.string.history_clear_dialog_cancel)) }
+            }
+        )
+    }
+}
+
+/** The first of [tags] whose downloads are hidden by its rule on the Tags screen, or null. */
+@Composable
+internal fun rememberHidingTag(tags: List<String>): String? {
+    val context = LocalContext.current
+    val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
+    return tags.firstOrNull { it.lowercase() in hiding }
+}
+
+/** What the picks add to an Adjust section's summary; null when nothing is picked. */
+@Composable
+internal fun pickSummary(picks: SheetPicks): String? {
+    val byTag = rememberHidingTag(picks.tags) != null
+    return listOfNotNull(
+        stringResource(R.string.history_tags_title).takeIf { picks.tags.isNotEmpty() },
+        when {
+            picks.hide -> stringResource(R.string.history_card_hide)
+            byTag -> stringResource(R.string.sheet_picks_hidden_by_tag)
+            else -> null
+        }
+    ).joinToString(", ").ifEmpty { null }
+}

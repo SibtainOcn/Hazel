@@ -512,6 +512,18 @@
     <string name="tags_group_by_description">Tampilkan setiap tag sebagai karusel di Semua Unduhan</string>
     <string name="tags_yours_title">Tag Anda</string>
     <string name="tags_yours_empty">Belum ada tag. Beri tag pada unduhan dari Semua Unduhan.</string>
+    <string name="tags_hide_on">Sembunyikan unduhannya</string>
+    <string name="tags_hide_off">Berhenti menyembunyikan unduhannya</string>
+    <string name="tags_row_hides">%1$s · Menyembunyikan unduhan baru</string>
+    <string name="tags_hide_dialog_title">Sembunyikan unduhan bertag “%1$s”?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">Unduhan baru dengan tag ini pindah ke folder Hidden, di luar aplikasi galeri. %1$d unduhan sudah memilikinya.</item>
+    </plurals>
+    <string name="tags_hide_existing">Sembunyikan juga</string>
+    <string name="tags_hide_new_only">Hanya yang baru</string>
+    <string name="sheet_picks_incognito">Tidak tersedia saat penyamaran</string>
+    <string name="sheet_picks_hidden_by_tag">Disembunyikan oleh tag</string>
+    <string name="sheet_picks_hidden_by_tag_note">Disembunyikan karena tag “%1$s”</string>
     <string name="history_tags_new_hint">Tag atau grup baru</string>
     <string name="history_tags_add">Tambah tag</string>
     <string name="history_tags_done">Selesai</string>

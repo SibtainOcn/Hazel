@@ -518,6 +518,19 @@
     <string name="tags_group_by_description">Tüm İndirilenler\'de her etiketi bir karusel olarak göster</string>
     <string name="tags_yours_title">Etiketlerin</string>
     <string name="tags_yours_empty">Henüz etiket yok. İndirmeleri Tüm İndirilenler\'den etiketle.</string>
+    <string name="tags_hide_on">İndirmelerini gizle</string>
+    <string name="tags_hide_off">İndirmelerini gizlemeyi bırak</string>
+    <string name="tags_row_hides">%1$s · Yeni indirmeleri gizler</string>
+    <string name="tags_hide_dialog_title">“%1$s” etiketli indirmeler gizlensin mi?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
+        <item quantity="other">Bu etiketli yeni indirmeler galeri uygulamalarının dışında, Hidden klasörüne taşınır. %1$d indirmede zaten var.</item>
+    </plurals>
+    <string name="tags_hide_existing">Onları da gizle</string>
+    <string name="tags_hide_new_only">Yalnızca yeniler</string>
+    <string name="sheet_picks_incognito">Gizli modda kullanılamaz</string>
+    <string name="sheet_picks_hidden_by_tag">Etiketle gizlendi</string>
+    <string name="sheet_picks_hidden_by_tag_note">“%1$s” etiketi nedeniyle gizlendi</string>
     <string name="history_tags_new_hint">Yeni etiket veya grup</string>
     <string name="history_tags_add">Etiket ekle</string>
     <string name="history_tags_done">Bitti</string>

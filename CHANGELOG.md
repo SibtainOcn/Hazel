@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips in their own row under the kind chips, hold a tag chip to rename or remove it, tag and rename in bottom sheets; tags show in Properties and travel in backups.
 - Group by tag in All Downloads: each tag shows as a carousel card where its first download stands in the sort, untagged downloads stay as normal cards or rows; tap a card heading to open the whole group.
 - Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
+- Tags and Hide from gallery chips in the Adjust row of the video, image, multi-link and Download all sheets, for that download only.
+- Tags screen: each tag can hide its downloads, moving new ones to the Hidden folder and optionally the ones already tagged.
+- All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, without a back button.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
 - Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.

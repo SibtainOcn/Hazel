@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.hazel.android.util.HiddenFiles
 import com.hazel.android.util.HistoryThumbnails
 import com.hazel.android.util.LinkKey
 import com.hazel.android.util.MediaDeleter
@@ -194,25 +196,88 @@ object DownloadHistoryRepository {
             .distinctUntilChanged()
             .flowOn(Dispatchers.IO)
 
-    suspend fun record(context: Context, entry: HistoryEntry) = recordAll(context, listOf(entry))
+    suspend fun record(context: Context, entry: HistoryEntry, picks: SheetPicks = SheetPicks.NONE) =
+        recordAll(context, listOf(entry), picks)
 
-    /** One or several finished files in one write, such as the files of one gallery post. */
-    suspend fun recordAll(context: Context, entries: List<HistoryEntry>) = withContext(Dispatchers.IO) {
-        if (entries.isEmpty()) return@withContext
-        val db = ready(context)
-        val rules = runCatching { SettingsRepository.getAutoTagRules(context).first() }.getOrDefault(AutoTagRules())
-        val tagged = if (!rules.any) entries else entries.map { entry ->
-            entry.copy(tags = withAutoTags(entry, rules) { context.getString(it) })
+    /**
+     * One or several finished files in one write, such as the files of one gallery post. [picks]
+     * are the tags and Hide chosen on the download sheet; files whose tags hide them, or that
+     * were picked to hide, move into the Hidden folder once saved.
+     */
+    suspend fun recordAll(context: Context, entries: List<HistoryEntry>, picks: SheetPicks = SheetPicks.NONE) =
+        withContext(Dispatchers.IO) {
+            if (entries.isEmpty()) return@withContext
+            val db = ready(context)
+            val rules = runCatching { SettingsRepository.getAutoTagRules(context).first() }.getOrDefault(AutoTagRules())
+            val tagged = entries.map { entry ->
+                val withPicks = if (picks.tags.isEmpty()) entry else entry.copy(tags = withTags(entry.tags, picks.tags))
+                if (rules.any) withPicks.copy(tags = withAutoTags(withPicks, rules) { context.getString(it) }) else withPicks
+            }
+            val (saved, dropped) = db.record(tagged, LIMIT)
+            changed()
+            context.dataStore.edit { it[UNSEEN_KEY] = true }
+            // Runs after the rows are saved and survives the caller being cancelled.
+            withContext(NonCancellable) {
+                HistoryThumbnails.delete(context, dropped)
+                saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
+                val hiding = if (picks.hide) emptySet() else hidingTags(context).first()
+                val toHide = saved.filter { entry -> picks.hide || entry.tags.any { it.lowercase() in hiding } }
+                if (toHide.isNotEmpty()) {
+                    val failed = runCatching { hideFiles(context, toHide) }.getOrDefault(toHide.size)
+                    if (failed > 0) {
+                        com.hazel.android.download.DownloadToasts.say(
+                            context,
+                            context.resources.getQuantityString(com.hazel.android.R.plurals.history_toast_hide_failed, failed, failed)
+                        )
+                    }
+                }
+            }
+            Unit
         }
-        val (saved, dropped) = db.record(tagged, LIMIT)
-        changed()
-        context.dataStore.edit { it[UNSEEN_KEY] = true }
-        // Runs after the rows are saved and survives the caller being cancelled.
-        withContext(NonCancellable) {
-            HistoryThumbnails.delete(context, dropped)
-            saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
+
+    /** Tags and Hide picked on a download sheet for the files it saves; one-off, never remembered. */
+    data class SheetPicks(val tags: List<String> = emptyList(), val hide: Boolean = false) {
+        val any: Boolean get() = tags.isNotEmpty() || hide
+
+        companion object {
+            val NONE = SheetPicks()
         }
-        Unit
+    }
+
+    private fun withTags(tags: List<String>, add: List<String>): List<String> =
+        (tags + add.mapNotNull(::cleanTag)).distinctBy { it.lowercase() }
+
+    /**
+     * Moves [entries]' files into the Hidden folder and marks every download of the same file
+     * hidden; returns how many could not be hidden (kept inside Hazel, gone, or refused).
+     */
+    suspend fun hideFiles(context: Context, entries: Collection<HistoryEntry>): Int = withContext(Dispatchers.IO) {
+        val targets = entries.filter { !it.hidden }
+        if (targets.isEmpty()) return@withContext 0
+        val moved = HiddenFiles.hide(context, targets)
+        if (moved.isNotEmpty()) {
+            val oldUri = targets.associate { it.id to it.fileUri }
+            val sameFile = ready(context).readAll().groupBy { it.fileUri }
+            val everyEntry = HashMap(moved)
+            moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
+            setHidden(context, everyEntry)
+        }
+        targets.size - moved.size
+    }
+
+    private val HIDING_TAGS_KEY = stringSetPreferencesKey(HIDING_TAGS_NAME)
+    const val HIDING_TAGS_NAME = "history_hiding_tags"
+
+    /** Tags whose new downloads move into the Hidden folder, lowercase. */
+    fun hidingTags(context: Context): Flow<Set<String>> =
+        context.dataStore.data.map { it[HIDING_TAGS_KEY].orEmpty() }.distinctUntilChanged()
+
+    suspend fun setTagHides(context: Context, tag: String, hides: Boolean) {
+        val key = tag.lowercase()
+        context.dataStore.edit { prefs ->
+            val now = prefs[HIDING_TAGS_KEY].orEmpty()
+            prefs[HIDING_TAGS_KEY] = if (hides) now + key else now - key
+        }
     }
 
     /** The whole list in the backup format older versions wrote and read. */
@@ -289,12 +354,22 @@ object DownloadHistoryRepository {
         val name = cleanTag(to) ?: return@withContext false
         ready(context).renameTag(from, name)
         changed()
+        context.dataStore.edit { prefs ->
+            val now = prefs[HIDING_TAGS_KEY].orEmpty()
+            if (from.lowercase() in now) prefs[HIDING_TAGS_KEY] = now - from.lowercase() + name.lowercase()
+        }
         true
+    }
+
+    /** Every tag in use, most used first, for a download sheet's tag picker. */
+    suspend fun tagNames(context: Context): List<String> = withContext(Dispatchers.IO) {
+        runCatching { ready(context).tagNames() }.getOrDefault(emptyList())
     }
 
     /** Takes a tag off every download, which ends its group; the downloads stay. */
     suspend fun deleteTag(context: Context, tag: String) = withContext(Dispatchers.IO) {
         if (ready(context).deleteTag(tag)) changed()
+        setTagHides(context, tag, false)
     }
 
     suspend fun mediaRatios(context: Context): Map<Long, Float> = withContext(Dispatchers.IO) { ready(context).ratios() }

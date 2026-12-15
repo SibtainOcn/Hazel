@@ -7,9 +7,7 @@ import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Unarchive
-import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.Sort
-import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
@@ -165,8 +163,7 @@ fun HistoryScreen(
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
-    onOpenView: (HistoryView) -> Unit = {},
-    onBack: () -> Unit = {}
+    onOpenView: (HistoryView) -> Unit = {}
 ) {
     val archived = view == HistoryView.ARCHIVED
     val context = LocalContext.current
@@ -207,6 +204,7 @@ fun HistoryScreen(
     var deletingTag by remember { mutableStateOf<String?>(null) }
     val tags = remember(history) { DownloadHistoryRepository.tagCounts(history) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
+    val hidingTags by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     LaunchedEffect(tags) {
         if (tagFilter != null && tags.none { it.first.equals(tagFilter, ignoreCase = true) }) tagFilter = null
     }
@@ -402,12 +400,6 @@ fun HistoryScreen(
                 .padding(start = 20.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (view != HistoryView.ALL) {
-                IconButton(onClick = onBack, shape = backButtonShape()) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.cleanup_back))
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-            }
             Box(modifier = Modifier.weight(1f)) {
                 ViewTitle(view, onPick = { if (it != view) onOpenView(it) })
             }
@@ -884,6 +876,7 @@ fun HistoryScreen(
             entries = entries,
             known = remember(all) { DownloadHistoryRepository.tagCounts(all).map { it.first } },
             onDismiss = { editTagsFor = null },
+            hiding = hidingTags,
             onApply = { add, remove ->
                 val ids = entries.mapTo(HashSet()) { it.id }
                 scope.launch { DownloadHistoryRepository.editTags(context, ids, add, remove) }
@@ -1178,6 +1171,10 @@ enum class HistoryView(
         ALL -> !entry.archived
         HIDDEN -> !entry.archived && entry.hidden
         ARCHIVED -> entry.archived
+    }
+
+    companion object {
+        fun of(name: String): HistoryView = entries.firstOrNull { it.name == name } ?: ALL
     }
 }
 

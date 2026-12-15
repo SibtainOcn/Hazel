@@ -537,6 +537,19 @@
     <string name="tags_group_by_description">Show each tag as a carousel in All Downloads</string>
     <string name="tags_yours_title">Your tags</string>
     <string name="tags_yours_empty">No tags yet. Tag downloads from All Downloads.</string>
+    <string name="tags_hide_on">Hide its downloads</string>
+    <string name="tags_hide_off">Stop hiding its downloads</string>
+    <string name="tags_row_hides">%1$s · Hides new downloads</string>
+    <string name="tags_hide_dialog_title">Hide downloads tagged “%1$s”?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d download already has it.</item>
+        <item quantity="other">New downloads with this tag move to the Hidden folder, out of gallery apps. %1$d downloads already have it.</item>
+    </plurals>
+    <string name="tags_hide_existing">Hide them too</string>
+    <string name="tags_hide_new_only">Only new ones</string>
+    <string name="sheet_picks_incognito">Not available while incognito</string>
+    <string name="sheet_picks_hidden_by_tag">Hidden by tag</string>
+    <string name="sheet_picks_hidden_by_tag_note">Hidden because of the tag “%1$s”</string>
     <string name="history_tags_new_hint">New tag or group</string>
     <string name="history_tags_add">Add tag</string>
     <string name="history_tags_done">Done</string>
