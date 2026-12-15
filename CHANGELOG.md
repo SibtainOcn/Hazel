@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
+- All Downloads item sheet opens without a stall on files in picked or SD card folders and follows changes to the item while open.
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
 - Opus and Ogg files trimmed after download keep their cover art, unchanged.
@@ -68,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
 
 ### Changed
+- Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
+- All Downloads item sheet shows at most three lines of the title.
 - What's new for 2.3.21-nightly.4 shows five rows: the Saved tab with Save to Hazel, the new languages, tags and groups, Archive, and Hide from gallery.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.

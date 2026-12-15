@@ -1006,6 +1006,7 @@
     <string name="storage_locations_speed_limit_description">À quelle vitesse un téléchargement peut aller</string>
     <string name="storage_locations_no_limit">Aucune limite</string>
     <string name="storage_locations_gallery">Galerie</string>
+    <string name="storage_hidden_section">Fichiers masqués</string>
     <string name="gallery_settings_description">Comment les images et publications sont enregistrées et cherchées</string>
     <string name="gallery_settings_save_folder">Dossier d\'enregistrement</string>
     <string name="gallery_settings_image_size">Taille d\'image</string>

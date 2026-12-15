@@ -1033,6 +1033,7 @@
     <string name="storage_locations_speed_limit_description">Максимально допустимая скорость загрузки</string>
     <string name="storage_locations_no_limit">Без лимита</string>
     <string name="storage_locations_gallery">Галерея</string>
+    <string name="storage_hidden_section">Скрытые файлы</string>
     <string name="gallery_settings_description">Как сохраняются и ищутся изображения и публикации</string>
     <string name="gallery_settings_save_folder">Папка сохранения</string>
     <string name="gallery_settings_image_size">Размер изображения</string>

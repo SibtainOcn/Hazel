@@ -1056,6 +1056,7 @@
     <string name="storage_locations_speed_limit_description">How fast a download is allowed to go</string>
     <string name="storage_locations_no_limit">No limit</string>
     <string name="storage_locations_gallery">Gallery</string>
+    <string name="storage_hidden_section">Hidden files</string>
     <string name="gallery_settings_description">How images and posts are saved and searched</string>
     <string name="gallery_settings_save_folder">Save folder</string>
     <string name="gallery_settings_image_size">Image size</string>

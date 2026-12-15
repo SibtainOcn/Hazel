@@ -1006,6 +1006,7 @@
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
     <string name="storage_locations_gallery">Galeria</string>
+    <string name="storage_hidden_section">Arquivos ocultos</string>
     <string name="gallery_settings_description">Como imagens e publicações são salvas e buscadas</string>
     <string name="gallery_settings_save_folder">Pasta de salvamento</string>
     <string name="gallery_settings_image_size">Tamanho da imagem</string>

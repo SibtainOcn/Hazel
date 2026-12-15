@@ -194,7 +194,7 @@ fun HistoryScreen(
     var confirmRemoveAll by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var actionFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
-    var held by remember { mutableStateOf<HistoryEntry?>(null) }
+    val held = remember { mutableStateOf<Long?>(null) }
     var properties by remember { mutableStateOf<HistoryEntry?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -320,7 +320,9 @@ fun HistoryScreen(
         }
     }
 
-    val missing = remember(history, presence.toMap()) { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
+    val missing by remember(history) {
+        androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
+    }
     val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
         value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
     }
@@ -354,8 +356,8 @@ fun HistoryScreen(
         val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
         return EntryActions(
             onOpen = if (selecting) toggle else open,
-            onHold = if (selecting) toggle else { { held = entry } },
-            onMenu = { held = entry },
+            onHold = if (selecting) toggle else { { held.value = entry.id } },
+            onMenu = { held.value = entry.id },
             onPlay = open,
             onProperties = { properties = entry },
             onFetchAgain = onFetchAgain?.let { again -> { again(entry) } }.takeIf { entry.url.isNotBlank() },
@@ -843,19 +845,18 @@ fun HistoryScreen(
         )
     }
 
-    held?.let { entry ->
-        HistoryItemSheet(
-            entry = entry,
-            present = presence[entry.id] != false,
-            actions = actionsFor(entry),
-            onSelect = {
-                keyboard?.hide()
-                selected = setOf(entry.id)
-                selecting = true
-            },
-            onDismiss = { held = null }
-        )
-    }
+    HeldItemSheet(
+        held = held,
+        history = history,
+        presence = presence,
+        selecting = selecting,
+        actionsFor = ::actionsFor,
+        onSelect = { entry ->
+            keyboard?.hide()
+            selected = setOf(entry.id)
+            selecting = true
+        }
+    )
 
     actionFor?.let { entries ->
         val one = entries.singleOrNull()

@@ -1002,6 +1002,7 @@
     <string name="storage_locations_speed_limit_description">ڈاؤن لوڈ زیادہ سے زیادہ کتنی رفتار سے چل سکتا ہے</string>
     <string name="storage_locations_no_limit">کوئی حد نہیں</string>
     <string name="storage_locations_gallery">گیلری</string>
+    <string name="storage_hidden_section">چھپی ہوئی فائلیں</string>
     <string name="gallery_settings_description">تصاویر اور پوسٹس کیسے محفوظ اور تلاش کی جاتی ہیں</string>
     <string name="gallery_settings_save_folder">محفوظ کرنے کا فولڈر</string>
     <string name="gallery_settings_image_size">تصویر کا سائز</string>

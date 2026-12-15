@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
@@ -37,8 +39,6 @@ import com.hazel.android.ui.screens.download.rememberSaveKindPicker
 import com.hazel.android.util.FolderUtil
 import com.hazel.android.util.HiddenFiles
 import kotlinx.coroutines.launch
-import android.os.Environment
-import java.io.File
 
 /**
  * Shows all Hazel storage locations with an option to open each in the system file manager.
@@ -57,52 +57,16 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
     // kind it was made for until it is changed or reset.
     val pickSaveDir = rememberSaveKindPicker(saveDirs)
 
+    val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    val hiddenEntries = remember(history) { history.filter { it.hidden } }
+    val hiddenPlaces by produceState(emptyList<HiddenFiles.Place>(), hiddenEntries) {
+        value = runCatching { HiddenFiles.places(context, hiddenEntries) }.getOrDefault(emptyList())
+    }
+
     SettingsScreen(
         title = stringResource(R.string.storage_locations_title),
         onBack = onBack
     ) {
-        // Locations card
-        ConnectedRows(listOf(
-            {
-                // One row per kind: each is saved on its own, the built-in folder until a
-                // folder is picked for it.
-                StorageLocationItem(
-                    icon = Icons.Filled.MusicNote,
-                    title = stringResource(R.string.format_sheet_tab_audio),
-                    path = saveDirs.labelOf(SaveKind.AUDIO),
-                    onClick = { dirDialogFor = SaveKind.AUDIO }
-                )
-            },
-            {
-                StorageLocationItem(
-                    icon = Icons.Filled.Videocam,
-                    title = stringResource(R.string.format_sheet_tab_video),
-                    path = saveDirs.labelOf(SaveKind.VIDEO),
-                    onClick = { dirDialogFor = SaveKind.VIDEO }
-                )
-            },
-            {
-                StorageLocationItem(
-                    icon = Icons.Filled.PhotoLibrary,
-                    title = stringResource(R.string.storage_locations_gallery),
-                    path = saveDirs.labelOf(SaveKind.GALLERY),
-                    onClick = { dirDialogFor = SaveKind.GALLERY }
-                )
-            },
-            {
-                StorageLocationItem(
-                    icon = Icons.Filled.HideImage,
-                    title = stringResource(R.string.history_hidden_title),
-                    path = HiddenFiles.RELATIVE_PATH,
-                    onClick = {
-                        FolderUtil.open(context, File(Environment.getExternalStorageDirectory(), HiddenFiles.RELATIVE_PATH))
-                    }
-                )
-            }
-        ))
-
-        Spacer(modifier = Modifier.height(12.dp))
-
         ConnectedRows(listOf(
             {
                 // Checked as a download starts, not while one runs: stopping a transfer
@@ -131,6 +95,57 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                 trailing = { PreferencesChevron() }
             )
         })
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Locations card
+        ConnectedRows(listOf(
+            {
+                // One row per kind: each is saved on its own, the built-in folder until a
+                // folder is picked for it.
+                StorageLocationItem(
+                    icon = Icons.Filled.MusicNote,
+                    title = stringResource(R.string.format_sheet_tab_audio),
+                    path = saveDirs.labelOf(SaveKind.AUDIO),
+                    onClick = { dirDialogFor = SaveKind.AUDIO }
+                )
+            },
+            {
+                StorageLocationItem(
+                    icon = Icons.Filled.Videocam,
+                    title = stringResource(R.string.format_sheet_tab_video),
+                    path = saveDirs.labelOf(SaveKind.VIDEO),
+                    onClick = { dirDialogFor = SaveKind.VIDEO }
+                )
+            },
+            {
+                StorageLocationItem(
+                    icon = Icons.Filled.PhotoLibrary,
+                    title = stringResource(R.string.storage_locations_gallery),
+                    path = saveDirs.labelOf(SaveKind.GALLERY),
+                    onClick = { dirDialogFor = SaveKind.GALLERY }
+                )
+            }
+        ))
+        if (hiddenPlaces.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            SettingsSection(
+                title = stringResource(R.string.storage_hidden_section),
+                rows = hiddenPlaces.map { place ->
+                    {
+                        StorageLocationItem(
+                            icon = Icons.Filled.HideImage,
+                            title = stringResource(R.string.history_hidden_title),
+                            path = place.label,
+                            onClick = {
+                                place.tree?.let { FolderUtil.openTree(context, it) }
+                                    ?: place.file?.let { FolderUtil.open(context, it) }
+                            }
+                        )
+                    }
+                }
+            )
+        }
     }
 
     dirDialogFor?.let { kind ->

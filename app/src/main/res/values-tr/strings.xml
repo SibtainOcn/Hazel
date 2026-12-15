@@ -1002,6 +1002,7 @@
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>
+    <string name="storage_hidden_section">Gizli dosyalar</string>
     <string name="gallery_settings_description">Görsellerin ve gönderilerin nasıl kaydedileceği ve aranacağı</string>
     <string name="gallery_settings_save_folder">Kayıt klasörü</string>
     <string name="gallery_settings_image_size">Görsel boyutu</string>
