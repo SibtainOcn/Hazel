@@ -15,7 +15,13 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.text.CueGroup
+import com.hazel.android.data.PlayerCaptionPrefs
+import com.hazel.android.data.PlayerCaptionSettings
+import com.hazel.android.download.TimedLine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -88,6 +94,18 @@ class PlaybackController(
     /** Which of [audioTracks] is playing. */
     var audioTrackId by mutableStateOf<String?>(null)
         private set
+    /** The caption tracks this video offers; empty when it has none. */
+    var captionTracks by mutableStateOf(emptyList<CaptionTrack>())
+        private set
+    /** The caption track showing, or null while captions are off. */
+    var captionTrack by mutableStateOf<CaptionTrack?>(null)
+        private set
+    /** The caption line on screen now, or null. */
+    var caption by mutableStateOf<String?>(null)
+        private set
+    /** How captions look and whether they start on, from the settings. */
+    var captionPrefs by mutableStateOf(PlayerCaptionPrefs())
+        private set
 
     /** Called each time the position moves, for a caller that bounds playback to a range. */
     var onProgress: ((Long) -> Unit)? = null
@@ -102,6 +120,14 @@ class PlaybackController(
     private var current: PlayableStream? = null
     /** The track picked in the player for this video, kept through reloads and retries. */
     private var pickedAudio: AudioTrack? = null
+    /** Captions picked in the player for this video: true once picked, [pickedCaption] (a track id) null for Off. */
+    private var captionPicked = false
+    private var pickedCaption: String? = null
+    private var captionJob: Job? = null
+    private var captionTicker: Job? = null
+    private var captionLines: List<TimedLine> = emptyList()
+    /** Lines already fetched for this video, by track id, so a reload or a switch back fetches nothing. */
+    private val fetchedCaptions = mutableMapOf<String, List<TimedLine>>()
 
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
@@ -131,6 +157,8 @@ class PlaybackController(
         override fun onTracksChanged(tracks: Tracks) {
             if (isLocal) {
                 hasVideo = tracks.isTypeSupported(C.TRACK_TYPE_VIDEO)
+                captionTracks = PlayerFactory.embeddedCaptions(tracks)
+                applyCaptions()
                 return
             }
             if (current?.isAdaptive != true) return
@@ -139,6 +167,13 @@ class PlaybackController(
             val picked = pickedAudio?.id
             if (picked != null && picked != audioTrackId && audioTracks.any { it.id == picked }) {
                 PlayerFactory.selectManifestAudio(player, picked)
+            }
+        }
+
+        override fun onCues(cueGroup: CueGroup) {
+            if (captionTrack?.kind == CaptionKind.EMBEDDED) {
+                caption = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }
+                    .joinToString("\n").ifEmpty { null }
             }
         }
 
@@ -165,6 +200,12 @@ class PlaybackController(
                 delay(if (quiet) QUIET_TICK_MS else TICK_MS)
             }
         }
+        scope.launch {
+            PlayerCaptionSettings.get(app).collect { prefs ->
+                captionPrefs = prefs
+                applyCaptions()
+            }
+        }
         // A play engine picked while this player is open applies to it straight away.
         if (!isLocal) engineWatch = scope.launch {
             SettingsRepository.getPlayEngine(app).distinctUntilChanged().drop(1).collect { engine ->
@@ -186,6 +227,10 @@ class PlaybackController(
         stopRead()
         phase = Phase.LOADING
         if (isLocal) {
+            // An embedded track shows only once captions are asked for, again once the file's tracks are known.
+            PlayerFactory.showEmbeddedCaptions(player, null)
+            captionTrack = null
+            caption = null
             runCatching {
                 player.setMediaSource(PlayerFactory.sourceFor(PlayableStream(url = url, engine = ListingSource.YT_DLP), metadata), resumeAt)
                 player.prepare()
@@ -202,6 +247,8 @@ class PlaybackController(
                 heights = stream.heights
                 audioTracks = stream.audioTracks
                 audioTrackId = stream.audioTrackId
+                captionTracks = stream.captions
+                applyCaptions()
                 PlayerFactory.applyCap(player, stream)
                 PlayerFactory.applyAudio(player, stream)
                 player.setMediaSource(PlayerFactory.sourceFor(stream, metadata), resumeAt)
@@ -268,6 +315,58 @@ class PlaybackController(
         player.prepare()
     }
 
+    /**
+     * Shows the caption track [id] ([CaptionTrack.id]) for this video, or none for null. Kept
+     * through reloads, and remembered as captions on or off for the videos after it.
+     */
+    fun selectCaption(id: String?) {
+        if (released) return
+        captionPicked = true
+        pickedCaption = id
+        applyCaptions()
+        scope.launch { PlayerCaptionSettings.update(app) { it.copy(on = id != null) } }
+    }
+
+    /** Puts on the track this video's pick, or else the settings, ask for. */
+    private fun applyCaptions() {
+        if (released) return
+        val wanted = when {
+            !hasVideo -> null
+            captionPicked -> pickedCaption?.let { id -> captionTracks.firstOrNull { it.id == id } }
+            captionPrefs.on -> Captions.choose(captionTracks, captionPrefs.language)
+            else -> null
+        }
+        if (wanted?.id == captionTrack?.id) return
+        captionJob?.cancel()
+        captionTicker?.cancel()
+        captionTrack = wanted
+        caption = null
+        captionLines = emptyList()
+        if (isLocal) PlayerFactory.showEmbeddedCaptions(player, wanted?.takeIf { it.kind == CaptionKind.EMBEDDED }?.url)
+        if (wanted == null || wanted.kind == CaptionKind.EMBEDDED) return
+        captionJob = scope.launch {
+            val lines = fetchedCaptions[wanted.id] ?: withContext(Dispatchers.IO) {
+                PlayerFactory.fetchText(wanted.url)?.let { runCatching { Captions.lines(it, wanted.ext) }.getOrNull() }
+            }?.takeIf { it.isNotEmpty() }?.also { fetchedCaptions[wanted.id] = it }
+            if (released || captionTrack != wanted) return@launch
+            if (lines == null) {
+                // Nothing to show: the menu says Off, and picking the track again tries again.
+                captionTrack = null
+                return@launch
+            }
+            captionLines = lines
+            captionTicker = scope.launch {
+                while (isActive) {
+                    if (!quiet) {
+                        val now = Captions.at(captionLines, player.currentPosition)
+                        if (now != caption) caption = now
+                    }
+                    delay(if (quiet) QUIET_TICK_MS else if (isPlaying) CAPTION_TICK_MS else PAUSED_CAPTION_TICK_MS)
+                }
+            }
+        }
+    }
+
     fun play() {
         if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
         player.play()
@@ -311,6 +410,8 @@ class PlaybackController(
         released = true
         loadJob?.cancel()
         stopRead()
+        captionJob?.cancel()
+        captionTicker?.cancel()
         engineWatch?.cancel()
         ticker?.cancel()
         player.removeListener(listener)
@@ -330,6 +431,10 @@ class PlaybackController(
 
     private companion object {
         const val TICK_MS = 200L
+        /** Often enough that a line appears with the words, not a beat after them. */
+        const val CAPTION_TICK_MS = 100L
+        /** Paused, a seek still shows its line soon. */
+        const val PAUSED_CAPTION_TICK_MS = 250L
         const val QUIET_TICK_MS = 1_000L
     }
 }

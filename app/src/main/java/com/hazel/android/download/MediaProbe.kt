@@ -530,7 +530,7 @@ object MediaProbe {
      * The auto captions in the spoken language. YouTube names that track "<lang>-orig" when it
      * also offers machine translations; a short list with none is the spoken track itself.
      */
-    private fun spokenCaptions(keys: List<String>): List<String> =
+    internal fun spokenCaptions(keys: List<String>): List<String> =
         keys.filter { it.endsWith("-orig") }.ifEmpty { keys.takeIf { it.size <= SPOKEN_CAPTIONS_MAX }.orEmpty() }
 
     private const val SPOKEN_CAPTIONS_MAX = 3

@@ -1305,6 +1305,16 @@
     <string name="player_more_options">Daha fazla seçenek</string>
     <string name="player_audio_original_of">%1$s (orijinal)</string>
     <string name="player_audio_descriptive">%1$s (sesli betimleme)</string>
+    <string name="player_captions">Altyazılar</string>
+    <string name="player_captions_off">Kapalı</string>
+    <string name="player_captions_more">Diğer diller</string>
+    <string name="player_caption_style">Altyazı stili</string>
+    <string name="player_captions_title">Oynatıcı altyazıları</string>
+    <string name="player_captions_show">Altyazıları göster</string>
+    <string name="player_captions_show_hint">Oynatıcıda açıp kapatmak bunu da değiştirir</string>
+    <string name="player_caption_language">Altyazı dili</string>
+    <string name="player_captions_summary_on">Açık · %1$s</string>
+    <string name="player_caption_track">Parça %1$d</string>
     <string name="fetch_settings_play_quality_value">En fazla %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube, SoundCloud ve Bandcamp\'te en hızlısı. Diğer her şeyi yt-dlp halleder.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Başlaması daha yavaştır ancak yt-dlp\'nin desteklediği her sitede çalışır.</string>

@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.HighQuality
@@ -57,6 +58,8 @@ fun FetchSettingsScreen(onBack: () -> Unit) {
         .collectAsState(initial = SettingsRepository.DEFAULT_PLAY_QUALITY)
     val playAudio by remember(context) { SettingsRepository.getPlayAudioLanguage(context) }
         .collectAsState(initial = AudioTracks.ORIGINAL)
+    val captions by remember(context) { com.hazel.android.data.PlayerCaptionSettings.get(context) }
+        .collectAsState(initial = com.hazel.android.data.PlayerCaptionPrefs())
 
     var open by remember { mutableStateOf(Choice.NONE) }
 
@@ -170,6 +173,15 @@ fun FetchSettingsScreen(onBack: () -> Unit) {
                     )
                 },
                 {
+                    ValueSettingRow(
+                        icon = Icons.Filled.ClosedCaption,
+                        title = stringResource(R.string.player_captions),
+                        value = playerCaptionsSummary(captions),
+                        onClick = { open = Choice.CAPTIONS },
+                        trailing = { PreferencesChevron() }
+                    )
+                },
+                {
                     SwitchSettingRow(
                         icon = Icons.Filled.Headphones,
                         title = stringResource(R.string.fetch_settings_play_background),
@@ -243,6 +255,7 @@ fun FetchSettingsScreen(onBack: () -> Unit) {
             onSelect = { scope.launch { SettingsRepository.setPlayQuality(context, it) }; close() },
             onDismiss = close
         )
+        Choice.CAPTIONS -> PlayerCaptionsScreen(onDismiss = close)
         Choice.PLAY_AUDIO -> SingleChoiceDialog(
             title = stringResource(R.string.fetch_settings_play_audio),
             choices = (listOf(AudioTracks.ORIGINAL, AudioTracks.APP) + COMMON_LANGUAGES).map { it to playAudioLabel(it) },
@@ -269,7 +282,7 @@ internal fun engineSummary(engine: ListingSource): String = stringResource(
 )
 
 private enum class Choice {
-    NONE, READ_ENGINE, PATIENCE, SEARCH_SOURCE, SEARCH_ENGINE, SEARCH_RESULTS, PLAY_ENGINE, PLAY_QUALITY, PLAY_AUDIO, SUGGESTIONS
+    NONE, READ_ENGINE, PATIENCE, SEARCH_SOURCE, SEARCH_ENGINE, SEARCH_RESULTS, PLAY_ENGINE, PLAY_QUALITY, PLAY_AUDIO, CAPTIONS, SUGGESTIONS
 }
 
 /**

@@ -110,7 +110,13 @@ fun BurnLanguageSheet(
             ) {
                 items(count = rows.size, key = { rows[it].key }) { index ->
                     val row = rows[index]
-                    BurnRowItem(row = row, onClick = { onPick(row.key) })
+                    LanguageRow(
+                        code = row.key.removeSuffix("-orig"),
+                        label = row.label,
+                        detail = stringResource(row.kind),
+                        selected = row.selected,
+                        onClick = { onPick(row.key) }
+                    )
                 }
             }
         }
@@ -119,13 +125,25 @@ fun BurnLanguageSheet(
 
 private data class BurnRow(val key: String, val label: String, @param:StringRes val kind: Int, val selected: Boolean)
 
+/**
+ * A language in a picker: its code in a shaped badge (or [badge] instead), its name, what kind
+ * of track it is, and a tick when picked.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BurnRowItem(row: BurnRow, onClick: () -> Unit) {
+internal fun LanguageRow(
+    code: String,
+    label: String,
+    detail: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    badge: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = if (row.selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
     ) {
         Row(
             modifier = Modifier
@@ -140,39 +158,46 @@ private fun BurnRowItem(row: BurnRow, onClick: () -> Unit) {
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
-                val code = row.key.removeSuffix("-orig").uppercase()
-                Text(
-                    code,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontSize = when {
-                        code.length > 4 -> 10.sp
-                        code.length == 4 -> 12.sp
-                        else -> 14.sp
-                    },
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                if (badge != null) {
+                    badge()
+                } else {
+                    val shown = code.uppercase()
+                    Text(
+                        shown,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontSize = when {
+                            shown.length > 4 -> 10.sp
+                            shown.length == 4 -> 12.sp
+                            else -> 14.sp
+                        },
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    row.label,
+                    label,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (row.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    stringResource(row.kind),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                )
+                if (detail != null) {
+                    Text(
+                        detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                    )
+                }
             }
 
-            if (row.selected) {
+            trailing?.invoke()
+            if (selected) {
                 Icon(
                     Icons.Filled.Check,
                     contentDescription = null,

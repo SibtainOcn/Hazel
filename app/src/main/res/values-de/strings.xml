@@ -1283,6 +1283,16 @@
     <string name="player_more_options">Weitere Optionen</string>
     <string name="player_audio_original_of">%1$s (Original)</string>
     <string name="player_audio_descriptive">%1$s (Audiodeskription)</string>
+    <string name="player_captions">Untertitel</string>
+    <string name="player_captions_off">Aus</string>
+    <string name="player_captions_more">Weitere Sprachen</string>
+    <string name="player_caption_style">Untertitelstil</string>
+    <string name="player_captions_title">Untertitel im Player</string>
+    <string name="player_captions_show">Untertitel anzeigen</string>
+    <string name="player_captions_show_hint">Ein- oder Ausschalten im Player ändert auch diese Einstellung</string>
+    <string name="player_caption_language">Untertitelsprache</string>
+    <string name="player_captions_summary_on">An · %1$s</string>
+    <string name="player_caption_track">Spur %1$d</string>
     <string name="fetch_settings_play_quality_value">Bis %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">Am schnellsten bei YouTube, SoundCloud und Bandcamp. Alles andere übernimmt yt-dlp.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Startet langsamer und funktioniert auf jeder Seite, die yt-dlp unterstützt.</string>

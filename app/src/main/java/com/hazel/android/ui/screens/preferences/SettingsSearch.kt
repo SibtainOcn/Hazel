@@ -216,6 +216,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_play_with to null,
         R.string.fetch_settings_play_quality to null,
         R.string.fetch_settings_play_audio to null,
+        R.string.player_captions to null,
         R.string.fetch_settings_play_background to null
     )
     on(

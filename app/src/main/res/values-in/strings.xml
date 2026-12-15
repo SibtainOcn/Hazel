@@ -1257,6 +1257,16 @@
     <string name="player_more_options">Opsi lainnya</string>
     <string name="player_audio_original_of">%1$s (asli)</string>
     <string name="player_audio_descriptive">%1$s (deskripsi audio)</string>
+    <string name="player_captions">Teks</string>
+    <string name="player_captions_off">Nonaktif</string>
+    <string name="player_captions_more">Bahasa lainnya</string>
+    <string name="player_caption_style">Gaya teks</string>
+    <string name="player_captions_title">Teks pemutar</string>
+    <string name="player_captions_show">Tampilkan teks</string>
+    <string name="player_captions_show_hint">Menyalakan atau mematikan teks di pemutar juga mengubah ini</string>
+    <string name="player_caption_language">Bahasa teks</string>
+    <string name="player_captions_summary_on">Aktif · %1$s</string>
+    <string name="player_caption_track">Trek %1$d</string>
     <string name="fetch_settings_play_quality_value">Hingga %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">Tercepat di YouTube, SoundCloud, dan Bandcamp. yt-dlp menangani sisanya.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Lebih lambat untuk mulai, dan berfungsi di semua situs yang didukung yt-dlp.</string>

@@ -20,6 +20,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Translate
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -110,6 +111,7 @@ import com.hazel.android.download.languageLabel
 import com.hazel.android.download.playback.AudioTrack
 import com.hazel.android.download.playback.BackgroundPlayback
 import com.hazel.android.download.playback.PlaybackController
+import com.hazel.android.ui.screens.preferences.PlayerCaptionsScreen
 import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
 import kotlinx.coroutines.delay
 
@@ -346,6 +348,10 @@ private fun PlayerArea(
         }
 
         val controlsVisible = showControls && (controlsShown || scrubbing || !controller.isPlaying)
+        val line = controller.caption
+        if (line != null && controller.phase == PlaybackController.Phase.READY && controller.hasVideo) {
+            CaptionLayer(line, controller.captionPrefs, lifted = controlsVisible)
+        }
         if (!controlsVisible && controller.durationMs > 0) {
             // A hairline of progress stays along the foot while the controls are away.
             ProgressLine(
@@ -495,7 +501,9 @@ private fun SeekBar(
                 color = Color.White
             )
             Spacer(modifier = Modifier.weight(1f))
-            if (!controller.isLocal) MoreButton(controller = controller, onMenuChange = onMenuChange)
+            if (!controller.isLocal || controller.captionTracks.isNotEmpty()) {
+                MoreButton(controller = controller, onMenuChange = onMenuChange)
+            }
             barActions?.invoke()
             GlassIcon(
                 icon = if (fullscreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
@@ -626,10 +634,11 @@ internal fun ScrubTime(text: String, fraction: Float, modifier: Modifier = Modif
     }
 }
 
-private enum class PlayerChoice { NONE, QUALITY, AUDIO }
+private enum class PlayerChoice { NONE, QUALITY, AUDIO, CAPTIONS, CAPTION_STYLE }
 
 /**
- * More choices for the playing video: its quality and its audio track, each opening a list.
+ * More choices for the playing video: its quality, its audio track and its captions, each
+ * opening a list. A file on the device offers only the captions inside it.
  * The quality is saved as the playback quality, so later videos start at it. A video with
  * one sound track lists it as the original.
  */
@@ -673,7 +682,7 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             // Offered only when this video has more than one quality to choose from.
-            if (controller.hasVideo && (loading || heights.size > 1)) {
+            if (!controller.isLocal && controller.hasVideo && (loading || heights.size > 1)) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.properties_quality), maxLines = 1) },
                     compact = true,
@@ -686,19 +695,43 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
                     }
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.player_audio_track), maxLines = 1) },
-                compact = true,
-                icon = Icons.Filled.Translate,
-                enabled = !loading,
-                trailingIcon = {
-                    Value(playingTrack?.let { audioTrackLabel(it) } ?: stringResource(R.string.player_audio_original))
-                },
-                onClick = {
-                    menu = false
-                    open = PlayerChoice.AUDIO
-                }
-            )
+            if (!controller.isLocal) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.player_audio_track), maxLines = 1) },
+                    compact = true,
+                    icon = Icons.Filled.Translate,
+                    enabled = !loading,
+                    trailingIcon = {
+                        Value(playingTrack?.let { audioTrackLabel(it) } ?: stringResource(R.string.player_audio_original))
+                    },
+                    onClick = {
+                        menu = false
+                        open = PlayerChoice.AUDIO
+                    }
+                )
+            }
+            // Only for a video that has captions; a source with none shows no row.
+            if (controller.hasVideo && controller.captionTracks.isNotEmpty()) {
+                val showing = controller.captionTrack
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.player_captions), maxLines = 1) },
+                    compact = true,
+                    icon = Icons.Filled.ClosedCaption,
+                    enabled = !loading,
+                    trailingIcon = {
+                        Value(
+                            showing?.let { track ->
+                                track.language?.let(::languageLabel)
+                                    ?: stringResource(R.string.player_caption_track, controller.captionTracks.indexOf(track) + 1)
+                            } ?: stringResource(R.string.player_captions_off)
+                        )
+                    },
+                    onClick = {
+                        menu = false
+                        open = PlayerChoice.CAPTIONS
+                    }
+                )
+            }
         }
     }
 
@@ -710,6 +743,20 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
             title = stringResource(R.string.fetch_settings_play_quality),
             onDismiss = close
         )
+        PlayerChoice.CAPTIONS -> CaptionsSheet(
+            tracks = controller.captionTracks,
+            selected = controller.captionTrack,
+            onPick = { key ->
+                close()
+                controller.selectCaption(key)
+            },
+            onStyle = {
+                controller.pause()
+                open = PlayerChoice.CAPTION_STYLE
+            },
+            onDismiss = close
+        )
+        PlayerChoice.CAPTION_STYLE -> PlayerCaptionsScreen(onDismiss = close)
         PlayerChoice.AUDIO -> {
             val labelled = tracks.map { it to audioTrackLabel(it) }
             // The original first, audio description last, the rest by name.
