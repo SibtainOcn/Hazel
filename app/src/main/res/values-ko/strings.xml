@@ -411,6 +411,10 @@
     <string name="options_chapters_dismiss">닫기</string>
     <string name="options_subtitles_title">자막</string>
     <string name="options_subtitles_embed">자막 포함</string>
+    <string name="options_subtitles_embed_burning">입히는 동안 꺼짐</string>
+    <string name="options_subtitles_burn">자막 입히기</string>
+    <string name="options_subtitles_burn_hint">트랙 하나를 화면에 직접 그립니다. 동영상을 다시 인코딩하므로 시간이 걸립니다.</string>
+    <string name="options_subtitles_burn_split">챕터를 파일로 나누는 동안 꺼짐</string>
     <string name="options_subtitles_save">자막 저장</string>
     <string name="options_subtitles_save_auto">자동 생성 자막 저장</string>
     <string name="options_subtitles_languages_label">자막 언어</string>
@@ -418,6 +422,16 @@
     <string name="options_subtitles_dismiss">닫기</string>
     <string name="options_subtitles_languages_title">자막 언어</string>
     <string name="options_subtitles_languages_hint">yt-dlp 언어 선택자 (예: ko,en,.*-orig). 모든 언어를 받으려면 all을 입력하세요.</string>
+    <string name="burn_language_title">입힐 언어</string>
+    <string name="burn_language_subtitle">동영상에 그려지는 트랙</string>
+    <string name="burn_language_original">원래 언어</string>
+    <string name="burn_language_english">영어</string>
+    <string name="burn_language_app">앱 언어</string>
+    <string name="burn_language_none">이 링크에는 없음</string>
+    <string name="burn_language_kind_original">원본</string>
+    <string name="burn_language_kind_uploaded">업로드됨</string>
+    <string name="burn_language_kind_auto">자동 자막</string>
+    <string name="burn_language_kind_translated">기계 번역</string>
     <string name="options_filename_title">파일 이름 템플릿</string>
     <string name="options_filename_presets">프리셋</string>
     <string name="options_filename_fields">필드 삽입</string>
@@ -1089,6 +1103,8 @@
     <string name="processing_step_cover">커버</string>
     <string name="processing_step_split">분할</string>
     <string name="processing_step_trim">다듬기</string>
+    <string name="processing_step_burn">입히기</string>
+    <string name="processing_step_burn_status">자막 입히는 중</string>
     <string name="processing_step_save">저장</string>
     <string name="options_cut_title">구간 자르기</string>
     <string name="options_cut_start">시작</string>

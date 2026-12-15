@@ -417,6 +417,10 @@
     <string name="options_chapters_dismiss">بند کریں</string>
     <string name="options_subtitles_title">سب ٹائٹلز</string>
     <string name="options_subtitles_embed">سب ٹائٹلز ضم کریں</string>
+    <string name="options_subtitles_embed_burning">برن کرتے وقت بند</string>
+    <string name="options_subtitles_burn">سب ٹائٹل برن کریں</string>
+    <string name="options_subtitles_burn_hint">ایک ٹریک کو تصویر میں ہی لکھ دیتا ہے۔ ویڈیو دوبارہ انکوڈ ہوتی ہے، جس میں وقت لگتا ہے۔</string>
+    <string name="options_subtitles_burn_split">باب الگ فائلوں میں تقسیم ہوتے وقت بند</string>
     <string name="options_subtitles_save">سب ٹائٹلز محفوظ کریں</string>
     <string name="options_subtitles_save_auto">خودکار سب ٹائٹلز محفوظ کریں</string>
     <string name="options_subtitles_languages_label">سب ٹائٹل کی زبانیں</string>
@@ -424,6 +428,16 @@
     <string name="options_subtitles_dismiss">بند کریں</string>
     <string name="options_subtitles_languages_title">سب ٹائٹل کی زبانیں</string>
     <string name="options_subtitles_languages_hint">ایک yt-dlp زبان سلیکٹر، مثلاً en,.*-orig۔ تمام زبانوں کے لیے all استعمال کریں۔</string>
+    <string name="burn_language_title">برن کی زبان</string>
+    <string name="burn_language_subtitle">وہ ٹریک جو ویڈیو میں لکھا جاتا ہے</string>
+    <string name="burn_language_original">اصل زبان</string>
+    <string name="burn_language_english">انگریزی</string>
+    <string name="burn_language_app">ایپ کی زبان</string>
+    <string name="burn_language_none">اس لنک پر کوئی نہیں</string>
+    <string name="burn_language_kind_original">اصل</string>
+    <string name="burn_language_kind_uploaded">اپ لوڈ شدہ</string>
+    <string name="burn_language_kind_auto">خودکار کیپشن</string>
+    <string name="burn_language_kind_translated">مشینی ترجمہ</string>
     <string name="options_filename_title">فائل نام کا ٹیمپلیٹ</string>
     <string name="options_filename_presets">پری سیٹس</string>
     <string name="options_filename_fields">فیلڈ شامل کریں</string>
@@ -1115,6 +1129,8 @@
     <string name="processing_step_cover">کور</string>
     <string name="processing_step_split">تقسیم کریں</string>
     <string name="processing_step_trim">ٹرم کریں</string>
+    <string name="processing_step_burn">برن</string>
+    <string name="processing_step_burn_status">سب ٹائٹل برن ہو رہے ہیں</string>
     <string name="processing_step_save">محفوظ کریں</string>
     <string name="options_cut_title">کاٹیں</string>
     <string name="options_cut_start">آغاز</string>

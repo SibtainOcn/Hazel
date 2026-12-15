@@ -412,6 +412,10 @@
     <string name="options_chapters_dismiss">閉じる</string>
     <string name="options_subtitles_title">字幕</string>
     <string name="options_subtitles_embed">字幕を埋め込む</string>
+    <string name="options_subtitles_embed_burning">焼き込み中はオフ</string>
+    <string name="options_subtitles_burn">字幕を焼き込む</string>
+    <string name="options_subtitles_burn_hint">1 つのトラックを映像に描き込みます。動画を再エンコードするため時間がかかります。</string>
+    <string name="options_subtitles_burn_split">チャプターをファイルに分割している間はオフ</string>
     <string name="options_subtitles_save">字幕を保存</string>
     <string name="options_subtitles_save_auto">自動生成字幕を保存</string>
     <string name="options_subtitles_languages_label">字幕の言語</string>
@@ -419,6 +423,16 @@
     <string name="options_subtitles_dismiss">閉じる</string>
     <string name="options_subtitles_languages_title">字幕の言語</string>
     <string name="options_subtitles_languages_hint">yt-dlp の言語指定。例：en,.*-orig。all ですべての言語。</string>
+    <string name="burn_language_title">焼き込む言語</string>
+    <string name="burn_language_subtitle">動画に描き込むトラック</string>
+    <string name="burn_language_original">元の言語</string>
+    <string name="burn_language_english">英語</string>
+    <string name="burn_language_app">アプリの言語</string>
+    <string name="burn_language_none">このリンクにはありません</string>
+    <string name="burn_language_kind_original">元の言語</string>
+    <string name="burn_language_kind_uploaded">アップロード</string>
+    <string name="burn_language_kind_auto">自動字幕</string>
+    <string name="burn_language_kind_translated">機械翻訳</string>
     <string name="options_filename_title">ファイル名テンプレート</string>
     <string name="options_filename_presets">プリセット</string>
     <string name="options_filename_fields">フィールドを挿入</string>
@@ -1067,6 +1081,8 @@
     <string name="processing_step_cover">カバー</string>
     <string name="processing_step_split">分割</string>
     <string name="processing_step_trim">トリム</string>
+    <string name="processing_step_burn">焼き込み</string>
+    <string name="processing_step_burn_status">字幕を焼き込み中</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">カット</string>
     <string name="options_cut_start">開始</string>

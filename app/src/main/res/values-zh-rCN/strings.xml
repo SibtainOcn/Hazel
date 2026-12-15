@@ -412,6 +412,10 @@
     <string name="options_chapters_dismiss">知道了</string>
     <string name="options_subtitles_title">字幕</string>
     <string name="options_subtitles_embed">把字幕嵌入文件</string>
+    <string name="options_subtitles_embed_burning">烧录时关闭</string>
+    <string name="options_subtitles_burn">烧录字幕</string>
+    <string name="options_subtitles_burn_hint">把一条字幕画进画面。视频会重新编码，需要一些时间。</string>
+    <string name="options_subtitles_burn_split">章节拆分为文件时关闭</string>
     <string name="options_subtitles_save">保存字幕</string>
     <string name="options_subtitles_save_auto">保存自动生成的字幕</string>
     <string name="options_subtitles_languages_label">字幕语言</string>
@@ -419,6 +423,16 @@
     <string name="options_subtitles_dismiss">知道了</string>
     <string name="options_subtitles_languages_title">字幕语言</string>
     <string name="options_subtitles_languages_hint">yt-dlp 语言选择器，例如 en,.*-orig。输入 all 选择全部语言。</string>
+    <string name="burn_language_title">烧录语言</string>
+    <string name="burn_language_subtitle">画进视频的字幕轨道</string>
+    <string name="burn_language_original">原始语言</string>
+    <string name="burn_language_english">英语</string>
+    <string name="burn_language_app">应用语言</string>
+    <string name="burn_language_none">此链接没有字幕</string>
+    <string name="burn_language_kind_original">原始</string>
+    <string name="burn_language_kind_uploaded">上传</string>
+    <string name="burn_language_kind_auto">自动字幕</string>
+    <string name="burn_language_kind_translated">机器翻译</string>
     <string name="options_filename_title">文件名模板</string>
     <string name="options_filename_presets">预设</string>
     <string name="options_filename_fields">插入字段</string>
@@ -1067,6 +1081,8 @@
     <string name="processing_step_cover">封面</string>
     <string name="processing_step_split">分割</string>
     <string name="processing_step_trim">裁剪</string>
+    <string name="processing_step_burn">烧录</string>
+    <string name="processing_step_burn_status">正在烧录字幕</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">剪切</string>
     <string name="options_cut_start">开始</string>

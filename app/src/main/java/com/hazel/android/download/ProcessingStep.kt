@@ -24,6 +24,7 @@ enum class ProcessingStep(@param:StringRes val label: Int, val marker: String?) 
     COVER(R.string.processing_step_cover, "[embedthumbnail]"),
     SPLIT(R.string.processing_step_split, "[splitchapters]"),
     TRIM(R.string.processing_step_trim, null),
+    BURN(R.string.processing_step_burn, null),
     SAVE(R.string.processing_step_save, null);
 
     companion object {

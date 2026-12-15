@@ -417,6 +417,10 @@
     <string name="options_chapters_dismiss">Kapat</string>
     <string name="options_subtitles_title">Altyazılar</string>
     <string name="options_subtitles_embed">Altyazıları göm</string>
+    <string name="options_subtitles_embed_burning">Yakarken kapalı</string>
+    <string name="options_subtitles_burn">Altyazıları yak</string>
+    <string name="options_subtitles_burn_hint">Bir parçayı görüntünün içine çizer. Video yeniden kodlanır, bu biraz sürer.</string>
+    <string name="options_subtitles_burn_split">Bölümler dosyalara ayrılırken kapalı</string>
     <string name="options_subtitles_save">Altyazıları kaydet</string>
     <string name="options_subtitles_save_auto">Otomatik altyazıları kaydet</string>
     <string name="options_subtitles_languages_label">Altyazı dilleri</string>
@@ -424,6 +428,16 @@
     <string name="options_subtitles_dismiss">Kapat</string>
     <string name="options_subtitles_languages_title">Altyazı dilleri</string>
     <string name="options_subtitles_languages_hint">Bir yt-dlp dil seçicisi, ör. en,.*-orig. Tüm diller için all kullanın.</string>
+    <string name="burn_language_title">Yakılacak dil</string>
+    <string name="burn_language_subtitle">Videoya çizilen parça</string>
+    <string name="burn_language_original">Orijinal dil</string>
+    <string name="burn_language_english">İngilizce</string>
+    <string name="burn_language_app">Uygulama dili</string>
+    <string name="burn_language_none">Bu bağlantıda yok</string>
+    <string name="burn_language_kind_original">Orijinal</string>
+    <string name="burn_language_kind_uploaded">Yüklenen</string>
+    <string name="burn_language_kind_auto">Otomatik altyazı</string>
+    <string name="burn_language_kind_translated">Makine çevirisi</string>
     <string name="options_filename_title">Dosya adı şablonu</string>
     <string name="options_filename_presets">Ön ayarlar</string>
     <string name="options_filename_fields">Alan ekle</string>
@@ -1115,6 +1129,8 @@
     <string name="processing_step_cover">Kapak</string>
     <string name="processing_step_split">Ayır</string>
     <string name="processing_step_trim">Kırp</string>
+    <string name="processing_step_burn">Yak</string>
+    <string name="processing_step_burn_status">Altyazılar yakılıyor</string>
     <string name="processing_step_save">Kaydet</string>
     <string name="options_cut_title">Kes</string>
     <string name="options_cut_start">Başlangıç</string>

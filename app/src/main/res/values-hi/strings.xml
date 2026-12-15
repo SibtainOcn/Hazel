@@ -418,6 +418,10 @@
     <string name="options_chapters_dismiss">हटाएँ</string>
     <string name="options_subtitles_title">उपशीर्षक</string>
     <string name="options_subtitles_embed">उपशीर्षक फ़ाइल में जोड़ें</string>
+    <string name="options_subtitles_embed_burning">बर्न करते समय बंद</string>
+    <string name="options_subtitles_burn">उपशीर्षक बर्न करें</string>
+    <string name="options_subtitles_burn_hint">एक ट्रैक को तस्वीर में ही लिख देता है। वीडियो फिर से एन्कोड होता है, जिसमें समय लगता है।</string>
+    <string name="options_subtitles_burn_split">चैप्टर अलग फ़ाइलों में बँटते समय बंद</string>
     <string name="options_subtitles_save">उपशीर्षक सहेजें</string>
     <string name="options_subtitles_save_auto">अपने आप बने उपशीर्षक सहेजें</string>
     <string name="options_subtitles_languages_label">उपशीर्षक की भाषाएँ</string>
@@ -425,6 +429,16 @@
     <string name="options_subtitles_dismiss">हटाएँ</string>
     <string name="options_subtitles_languages_title">उपशीर्षक की भाषाएँ</string>
     <string name="options_subtitles_languages_hint">yt-dlp भाषा चयनकर्ता, जैसे en,.*-orig। हर भाषा के लिए all लिखें।</string>
+    <string name="burn_language_title">बर्न की भाषा</string>
+    <string name="burn_language_subtitle">वह ट्रैक जो वीडियो में लिखा जाता है</string>
+    <string name="burn_language_original">मूल भाषा</string>
+    <string name="burn_language_english">अंग्रेज़ी</string>
+    <string name="burn_language_app">ऐप की भाषा</string>
+    <string name="burn_language_none">इस लिंक पर कोई नहीं</string>
+    <string name="burn_language_kind_original">मूल</string>
+    <string name="burn_language_kind_uploaded">अपलोड किए गए</string>
+    <string name="burn_language_kind_auto">स्वचालित कैप्शन</string>
+    <string name="burn_language_kind_translated">मशीन अनुवाद</string>
     <string name="options_filename_title">फ़ाइल नाम टेम्पलेट</string>
     <string name="options_filename_presets">प्रीसेट</string>
     <string name="options_filename_fields">फ़ील्ड जोड़ें</string>
@@ -1093,6 +1107,8 @@
     <string name="processing_step_cover">कवर</string>
     <string name="processing_step_split">बाँटना</string>
     <string name="processing_step_trim">ट्रिम</string>
+    <string name="processing_step_burn">बर्न</string>
+    <string name="processing_step_burn_status">उपशीर्षक बर्न हो रहे हैं</string>
     <string name="processing_step_save">सहेजना</string>
     <string name="options_cut_title">काटें</string>
     <string name="options_cut_start">शुरुआत</string>

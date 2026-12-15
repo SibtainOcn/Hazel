@@ -424,6 +424,10 @@
     <string name="options_chapters_dismiss">Descartar</string>
     <string name="options_subtitles_title">Subtítulos</string>
     <string name="options_subtitles_embed">Incrustar los subtítulos</string>
+    <string name="options_subtitles_embed_burning">Desactivado al incrustar en la imagen</string>
+    <string name="options_subtitles_burn">Grabar subtítulos</string>
+    <string name="options_subtitles_burn_hint">Dibuja una pista en la imagen. El vídeo se vuelve a codificar, lo que tarda un rato.</string>
+    <string name="options_subtitles_burn_split">Desactivado mientras los capítulos se dividen en archivos</string>
     <string name="options_subtitles_save">Guardar los subtítulos</string>
     <string name="options_subtitles_save_auto">Guardar los subtítulos automáticos</string>
     <string name="options_subtitles_languages_label">Idiomas de los subtítulos</string>
@@ -431,6 +435,16 @@
     <string name="options_subtitles_dismiss">Descartar</string>
     <string name="options_subtitles_languages_title">Idiomas de los subtítulos</string>
     <string name="options_subtitles_languages_hint">Un selector de idioma de yt-dlp, p. ej. en,.*-orig. Usa all para todos los idiomas.</string>
+    <string name="burn_language_title">Idioma a grabar</string>
+    <string name="burn_language_subtitle">La pista que se dibuja en el vídeo</string>
+    <string name="burn_language_original">Idioma original</string>
+    <string name="burn_language_english">Inglés</string>
+    <string name="burn_language_app">Idioma de la app</string>
+    <string name="burn_language_none">Ninguno en este enlace</string>
+    <string name="burn_language_kind_original">Original</string>
+    <string name="burn_language_kind_uploaded">Subidos</string>
+    <string name="burn_language_kind_auto">Subtítulos automáticos</string>
+    <string name="burn_language_kind_translated">Traducción automática</string>
     <string name="options_filename_title">Plantilla del nombre de archivo</string>
     <string name="options_filename_presets">Plantillas</string>
     <string name="options_filename_fields">Insertar un campo</string>
@@ -1119,6 +1133,8 @@
     <string name="processing_step_cover">Portada</string>
     <string name="processing_step_split">Dividir</string>
     <string name="processing_step_trim">Recortar</string>
+    <string name="processing_step_burn">Grabar</string>
+    <string name="processing_step_burn_status">Grabando subtítulos</string>
     <string name="processing_step_save">Guardar</string>
     <string name="options_cut_title">Recortar</string>
     <string name="options_cut_start">Inicio</string>

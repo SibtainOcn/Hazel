@@ -418,6 +418,10 @@
     <string name="options_chapters_dismiss">Schließen</string>
     <string name="options_subtitles_title">Untertitel</string>
     <string name="options_subtitles_embed">Untertitel einbetten</string>
+    <string name="options_subtitles_embed_burning">Aus, solange eingebrannt wird</string>
+    <string name="options_subtitles_burn">Untertitel einbrennen</string>
+    <string name="options_subtitles_burn_hint">Zeichnet eine Spur ins Bild. Das Video wird neu kodiert, das dauert eine Weile.</string>
+    <string name="options_subtitles_burn_split">Aus, solange Kapitel in Dateien geteilt werden</string>
     <string name="options_subtitles_save">Untertitel speichern</string>
     <string name="options_subtitles_save_auto">Automatische Untertitel speichern</string>
     <string name="options_subtitles_languages_label">Untertitelsprachen</string>
@@ -425,6 +429,16 @@
     <string name="options_subtitles_dismiss">Schließen</string>
     <string name="options_subtitles_languages_title">Untertitelsprachen</string>
     <string name="options_subtitles_languages_hint">Ein yt-dlp-Sprachfilter, z. B. en,.*-orig. all wählt jede Sprache.</string>
+    <string name="burn_language_title">Sprache zum Einbrennen</string>
+    <string name="burn_language_subtitle">Die Spur, die ins Video gezeichnet wird</string>
+    <string name="burn_language_original">Originalsprache</string>
+    <string name="burn_language_english">Englisch</string>
+    <string name="burn_language_app">App-Sprache</string>
+    <string name="burn_language_none">Keine bei diesem Link</string>
+    <string name="burn_language_kind_original">Original</string>
+    <string name="burn_language_kind_uploaded">Hochgeladen</string>
+    <string name="burn_language_kind_auto">Automatische Untertitel</string>
+    <string name="burn_language_kind_translated">Maschinell übersetzt</string>
     <string name="options_filename_title">Dateinamen-Vorlage</string>
     <string name="options_filename_presets">Vorlagen</string>
     <string name="options_filename_fields">Feld einfügen</string>
@@ -1093,6 +1107,8 @@
     <string name="processing_step_cover">Cover</string>
     <string name="processing_step_split">Teilen</string>
     <string name="processing_step_trim">Kürzen</string>
+    <string name="processing_step_burn">Einbrennen</string>
+    <string name="processing_step_burn_status">Untertitel werden eingebrannt</string>
     <string name="processing_step_save">Speichern</string>
     <string name="options_cut_title">Schneiden</string>
     <string name="options_cut_start">Start</string>

@@ -128,6 +128,8 @@ object SettingsRepository {
         val writeAutoSubs = booleanPreferencesKey("${prefix}write_auto_subs")
         val subLanguages = stringPreferencesKey("${prefix}sub_languages")
         val deleteSubsAfterEmbed = booleanPreferencesKey("${prefix}delete_subs_after_embed")
+        val burnSubs = booleanPreferencesKey("${prefix}burn_subs")
+        val burnLanguage = stringPreferencesKey("${prefix}burn_language")
         val useSponsorBlock = booleanPreferencesKey("${prefix}use_sponsorblock")
         val sponsorBlockApiUrl = stringPreferencesKey("${prefix}sponsorblock_api_url")
         val preferredAudioLanguage = stringPreferencesKey("${prefix}preferred_audio_language")
@@ -158,6 +160,8 @@ object SettingsRepository {
             subLanguages = (this[keys.subLanguages] ?: defaults.subLanguages)
                 .takeUnless { it == DownloadOptions.LEGACY_SUB_LANGUAGES } ?: defaults.subLanguages,
             deleteSubsAfterEmbed = this[keys.deleteSubsAfterEmbed] ?: defaults.deleteSubsAfterEmbed,
+            burnSubs = this[keys.burnSubs] ?: defaults.burnSubs,
+            burnLanguage = this[keys.burnLanguage] ?: defaults.burnLanguage,
             useSponsorBlock = this[keys.useSponsorBlock] ?: defaults.useSponsorBlock,
             sponsorBlockApiUrl = this[keys.sponsorBlockApiUrl] ?: defaults.sponsorBlockApiUrl,
             preferredAudioLanguage = this[keys.preferredAudioLanguage] ?: defaults.preferredAudioLanguage,
@@ -186,6 +190,8 @@ object SettingsRepository {
         this[keys.writeAutoSubs] = options.writeAutoSubs
         this[keys.subLanguages] = options.subLanguages
         this[keys.deleteSubsAfterEmbed] = options.deleteSubsAfterEmbed
+        this[keys.burnSubs] = options.burnSubs
+        this[keys.burnLanguage] = options.burnLanguage
         this[keys.useSponsorBlock] = options.useSponsorBlock
         this[keys.sponsorBlockApiUrl] = options.sponsorBlockApiUrl
         this[keys.preferredAudioLanguage] = options.preferredAudioLanguage

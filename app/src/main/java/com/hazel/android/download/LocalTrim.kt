@@ -28,7 +28,8 @@ object LocalTrim {
 
     /** Written once the file is cut, so a resumed run never cuts it twice. A dot file: the save purges it. */
     internal const val DONE_MARKER = ".hazel.trimmed"
-    private val TEXT_SUBTITLES = setOf("srt", "vtt")
+    private val ASS_SUBTITLES = setOf("ass", "ssa")
+    private val TEXT_SUBTITLES = setOf("srt", "vtt") + ASS_SUBTITLES
     private val FORMAT_FRAGMENT = Regex("""\.f\d+[\w-]*\.\w+$""")
 
     @Volatile private var stopped = false
@@ -274,16 +275,19 @@ object LocalTrim {
     private const val VP9_CRF = "20"
     private val H264_CONTAINERS = setOf("mp4", "m4v", "mov", "mkv", "3gp", "ts", "m2ts", "mts", "flv", "avi")
 
-    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
+    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = parseStreams(listingOf(ffmpeg, env, source))
+
+    /** `ffmpeg -i`'s report on [source]; blank when it could not be read. */
+    internal fun listingOf(ffmpeg: File, env: String, source: File): String = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", source.absolutePath)
             .redirectErrorStream(true)
             .apply { environment()["LD_LIBRARY_PATH"] = env }
             .start()
         val listing = p.inputStream.bufferedReader().use { readListing(it) }
         if (!waitFor(p, 30_000L)) p.destroy()
-        parseStreams(listing)
+        listing
     } catch (_: Exception) {
-        emptyList()
+        ""
     }
 
     /**
@@ -294,7 +298,8 @@ object LocalTrim {
         // Includes files in folders from the user's output template.
         StagedFiles.list(dir).map { it.file }
             .filter { f ->
-                f.name != DONE_MARKER && !f.name.startsWith(TRIM_PREFIX) &&
+                f.name != DONE_MARKER && f.name != BurnSubs.DONE_MARKER &&
+                    !f.name.startsWith(TRIM_PREFIX) && !f.name.startsWith(BurnSubs.BURN_PREFIX) &&
                     !f.name.endsWith(".part") && !f.name.endsWith(".ytdl") && !f.name.endsWith(".temp") &&
                     f.extension.lowercase() !in CutProgress.SIDE_FILE_EXTENSIONS
             }
@@ -310,7 +315,11 @@ object LocalTrim {
             .filter { it.extension.lowercase() in TEXT_SUBTITLES }
             .forEach { sub ->
                 try {
-                    sub.writeText(cutSubtitles(sub.readText(), sub.extension.lowercase() == "srt", start, end))
+                    val ext = sub.extension.lowercase()
+                    sub.writeText(
+                        if (ext in ASS_SUBTITLES) SubtitleText.cutAss(sub.readText(), start, end)
+                        else cutSubtitles(sub.readText(), ext == "srt", start, end)
+                    )
                 } catch (e: Exception) {
                     Log.w("Hazel", "Could not trim ${sub.name}: ${e.message}")
                 }

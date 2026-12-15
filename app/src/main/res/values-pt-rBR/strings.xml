@@ -424,6 +424,10 @@
     <string name="options_chapters_dismiss">Dispensar</string>
     <string name="options_subtitles_title">Legendas</string>
     <string name="options_subtitles_embed">Embutir as legendas</string>
+    <string name="options_subtitles_embed_burning">Desligado ao gravar na imagem</string>
+    <string name="options_subtitles_burn">Gravar legendas</string>
+    <string name="options_subtitles_burn_hint">Desenha uma faixa na imagem. O vídeo é codificado de novo, o que leva um tempo.</string>
+    <string name="options_subtitles_burn_split">Desligado enquanto os capítulos são divididos em arquivos</string>
     <string name="options_subtitles_save">Salvar as legendas</string>
     <string name="options_subtitles_save_auto">Salvar as legendas automáticas</string>
     <string name="options_subtitles_languages_label">Idiomas das legendas</string>
@@ -431,6 +435,16 @@
     <string name="options_subtitles_dismiss">Dispensar</string>
     <string name="options_subtitles_languages_title">Idiomas das legendas</string>
     <string name="options_subtitles_languages_hint">Um seletor de idioma do yt-dlp, ex. en,.*-orig. Use all para todos os idiomas.</string>
+    <string name="burn_language_title">Idioma a gravar</string>
+    <string name="burn_language_subtitle">A faixa desenhada no vídeo</string>
+    <string name="burn_language_original">Idioma original</string>
+    <string name="burn_language_english">Inglês</string>
+    <string name="burn_language_app">Idioma do app</string>
+    <string name="burn_language_none">Nenhuma neste link</string>
+    <string name="burn_language_kind_original">Original</string>
+    <string name="burn_language_kind_uploaded">Enviadas</string>
+    <string name="burn_language_kind_auto">Legendas automáticas</string>
+    <string name="burn_language_kind_translated">Tradução automática</string>
     <string name="options_filename_title">Modelo do nome do arquivo</string>
     <string name="options_filename_presets">Predefinições</string>
     <string name="options_filename_fields">Inserir um campo</string>
@@ -1119,6 +1133,8 @@
     <string name="processing_step_cover">Capa</string>
     <string name="processing_step_split">Dividir</string>
     <string name="processing_step_trim">Cortar</string>
+    <string name="processing_step_burn">Gravar</string>
+    <string name="processing_step_burn_status">Gravando legendas</string>
     <string name="processing_step_save">Salvar</string>
     <string name="options_cut_title">Cortar</string>
     <string name="options_cut_start">Início</string>

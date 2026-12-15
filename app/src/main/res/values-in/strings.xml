@@ -412,6 +412,10 @@
     <string name="options_chapters_dismiss">Tutup</string>
     <string name="options_subtitles_title">Subtitel</string>
     <string name="options_subtitles_embed">Sematkan subtitel</string>
+    <string name="options_subtitles_embed_burning">Nonaktif saat dibakar</string>
+    <string name="options_subtitles_burn">Bakar subtitle</string>
+    <string name="options_subtitles_burn_hint">Menggambar satu trek ke dalam gambar. Video dienkode ulang, jadi butuh waktu.</string>
+    <string name="options_subtitles_burn_split">Nonaktif saat bab dipisah menjadi file</string>
     <string name="options_subtitles_save">Simpan subtitel</string>
     <string name="options_subtitles_save_auto">Simpan subtitel otomatis</string>
     <string name="options_subtitles_languages_label">Bahasa subtitel</string>
@@ -419,6 +423,16 @@
     <string name="options_subtitles_dismiss">Tutup</string>
     <string name="options_subtitles_languages_title">Bahasa subtitel</string>
     <string name="options_subtitles_languages_hint">Pemilih bahasa yt-dlp, mis. en,.*-orig. Gunakan all untuk semua bahasa.</string>
+    <string name="burn_language_title">Bahasa yang dibakar</string>
+    <string name="burn_language_subtitle">Trek yang digambar ke dalam video</string>
+    <string name="burn_language_original">Bahasa asli</string>
+    <string name="burn_language_english">Inggris</string>
+    <string name="burn_language_app">Bahasa aplikasi</string>
+    <string name="burn_language_none">Tidak ada di tautan ini</string>
+    <string name="burn_language_kind_original">Asli</string>
+    <string name="burn_language_kind_uploaded">Diunggah</string>
+    <string name="burn_language_kind_auto">Teks otomatis</string>
+    <string name="burn_language_kind_translated">Terjemahan mesin</string>
     <string name="options_filename_title">Templat nama file</string>
     <string name="options_filename_presets">Preset</string>
     <string name="options_filename_fields">Sisipkan kolom</string>
@@ -1067,6 +1081,8 @@
     <string name="processing_step_cover">Sampul</string>
     <string name="processing_step_split">Pisah</string>
     <string name="processing_step_trim">Potong</string>
+    <string name="processing_step_burn">Bakar</string>
+    <string name="processing_step_burn_status">Membakar subtitle</string>
     <string name="processing_step_save">Simpan</string>
     <string name="options_cut_title">Potong</string>
     <string name="options_cut_start">Mulai</string>

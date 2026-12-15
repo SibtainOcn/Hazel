@@ -431,6 +431,10 @@
     <string name="options_chapters_dismiss">Dismiss</string>
     <string name="options_subtitles_title">Subtitles</string>
     <string name="options_subtitles_embed">Embed subtitles</string>
+    <string name="options_subtitles_embed_burning">Off while burning</string>
+    <string name="options_subtitles_burn">Burn subtitles</string>
+    <string name="options_subtitles_burn_hint">Draws one track into the picture. The video is encoded again, which takes a while.</string>
+    <string name="options_subtitles_burn_split">Off while chapters are split into files</string>
     <string name="options_subtitles_save">Save subtitles</string>
     <string name="options_subtitles_save_auto">Save automatic subtitles</string>
     <string name="options_subtitles_languages_label">Subtitle languages</string>
@@ -438,6 +442,16 @@
     <string name="options_subtitles_dismiss">Dismiss</string>
     <string name="options_subtitles_languages_title">Subtitle languages</string>
     <string name="options_subtitles_languages_hint">A yt-dlp language selector, e.g. en,.*-orig. Use all for every language.</string>
+    <string name="burn_language_title">Burn language</string>
+    <string name="burn_language_subtitle">The track drawn into the video</string>
+    <string name="burn_language_original">Original language</string>
+    <string name="burn_language_english">English</string>
+    <string name="burn_language_app">App language</string>
+    <string name="burn_language_none">None on this link</string>
+    <string name="burn_language_kind_original">Original</string>
+    <string name="burn_language_kind_uploaded">Uploaded</string>
+    <string name="burn_language_kind_auto">Auto captions</string>
+    <string name="burn_language_kind_translated">Machine translated</string>
     <string name="options_filename_title">Filename template</string>
     <string name="options_filename_presets">Presets</string>
     <string name="options_filename_fields">Insert a field</string>
@@ -1171,6 +1185,8 @@
     <string name="processing_step_cover">Cover</string>
     <string name="processing_step_split">Split</string>
     <string name="processing_step_trim">Trim</string>
+    <string name="processing_step_burn">Burn</string>
+    <string name="processing_step_burn_status">Burning subtitles</string>
     <string name="processing_step_save">Save</string>
     <string name="options_cut_title">Cut</string>
     <string name="options_cut_start">Start</string>

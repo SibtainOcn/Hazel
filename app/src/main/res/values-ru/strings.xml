@@ -430,6 +430,10 @@
     <string name="options_chapters_dismiss">Закрыть</string>
     <string name="options_subtitles_title">Субтитры</string>
     <string name="options_subtitles_embed">Встроить субтитры</string>
+    <string name="options_subtitles_embed_burning">Выключено при вшивании</string>
+    <string name="options_subtitles_burn">Вшить субтитры</string>
+    <string name="options_subtitles_burn_hint">Рисует одну дорожку прямо в изображении. Видео кодируется заново, это займёт время.</string>
+    <string name="options_subtitles_burn_split">Выключено, пока главы делятся на файлы</string>
     <string name="options_subtitles_save">Сохранить субтитры</string>
     <string name="options_subtitles_save_auto">Сохранять автосубтитры</string>
     <string name="options_subtitles_languages_label">Языки субтитров</string>
@@ -437,6 +441,16 @@
     <string name="options_subtitles_dismiss">Закрыть</string>
     <string name="options_subtitles_languages_title">Языки субтитров</string>
     <string name="options_subtitles_languages_hint">Выбор языков yt-dlp, напр. en,.*-orig. all — все языки.</string>
+    <string name="burn_language_title">Язык для вшивания</string>
+    <string name="burn_language_subtitle">Дорожка, которая рисуется в видео</string>
+    <string name="burn_language_original">Язык оригинала</string>
+    <string name="burn_language_english">Английский</string>
+    <string name="burn_language_app">Язык приложения</string>
+    <string name="burn_language_none">Нет у этой ссылки</string>
+    <string name="burn_language_kind_original">Оригинал</string>
+    <string name="burn_language_kind_uploaded">Загруженные</string>
+    <string name="burn_language_kind_auto">Автосубтитры</string>
+    <string name="burn_language_kind_translated">Машинный перевод</string>
     <string name="options_filename_title">Шаблон имени файла</string>
     <string name="options_filename_presets">Шаблоны</string>
     <string name="options_filename_fields">Вставить поле</string>
@@ -1144,6 +1158,8 @@
     <string name="processing_step_cover">Обложка</string>
     <string name="processing_step_split">Разбивка</string>
     <string name="processing_step_trim">Обрезка</string>
+    <string name="processing_step_burn">Вшивание</string>
+    <string name="processing_step_burn_status">Вшиваются субтитры</string>
     <string name="processing_step_save">Сохранение</string>
     <string name="options_cut_title">Обрезать</string>
     <string name="options_cut_start">Начало</string>

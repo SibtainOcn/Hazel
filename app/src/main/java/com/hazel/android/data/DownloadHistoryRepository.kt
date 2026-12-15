@@ -235,8 +235,12 @@ object DownloadHistoryRepository {
             Unit
         }
 
-    /** Tags and Hide picked on a download sheet for the files it saves; one-off, never remembered. */
-    data class SheetPicks(val tags: List<String> = emptyList(), val hide: Boolean = false) {
+    /**
+     * Tags and Hide picked on a download sheet for the files it saves, and a batch's burn
+     * subtitles choice (null follows the setting); one-off, never remembered.
+     */
+    data class SheetPicks(val tags: List<String> = emptyList(), val hide: Boolean = false, val burn: Boolean? = null) {
+        /** Whether there is anything for the history entries. */
         val any: Boolean get() = tags.isNotEmpty() || hide
 
         companion object {

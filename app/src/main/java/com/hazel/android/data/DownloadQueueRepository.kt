@@ -293,6 +293,9 @@ object DownloadQueueRepository {
         put("writeAutoSubs", options.writeAutoSubs)
         put("subLanguages", options.subLanguages)
         put("deleteSubsAfterEmbed", options.deleteSubsAfterEmbed)
+        if (options.burnSubs) put("burnSubs", true)
+        if (options.burnLanguage.isNotBlank()) put("burnLanguage", options.burnLanguage)
+        if (options.burnPick.isNotBlank()) put("burnPick", options.burnPick)
         put("useSponsorBlock", options.useSponsorBlock)
         put("sponsorBlockApiUrl", options.sponsorBlockApiUrl)
         put("sectionStart", options.sectionStart)
@@ -330,6 +333,9 @@ object DownloadQueueRepository {
             subLanguages = json.optString("subLanguages")
                 .ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES },
             deleteSubsAfterEmbed = json.optBoolean("deleteSubsAfterEmbed", true),
+            burnSubs = json.optBoolean("burnSubs"),
+            burnLanguage = json.optString("burnLanguage"),
+            burnPick = json.optString("burnPick"),
             useSponsorBlock = json.optBoolean("useSponsorBlock", true),
             sponsorBlockApiUrl = json.optString("sponsorBlockApiUrl"),
             sectionStart = json.optDouble("sectionStart", -1.0),
