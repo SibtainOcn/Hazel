@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -72,6 +73,10 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.coerceIn
+import com.hazel.android.HazelApp
+import kotlinx.coroutines.Dispatchers
 
 /** The tags of the shown downloads as chips: a tap narrows the list to one, a hold opens its actions. */
 @Composable
@@ -162,11 +167,11 @@ internal fun TagsSheet(
     val onAll = remember(entries) {
         known.filter { tag -> entries.all { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }
     }
-    TagPickerSheet(onAll, known, hiding, onDismiss) { ticked ->
+    TagPickerSheet(onAll, known, known, hiding, onDismiss, onDone = { ticked ->
         val add = ticked.filter { tag -> onAll.none { it.equals(tag, ignoreCase = true) } }
         val remove = onAll.filter { tag -> ticked.none { it.equals(tag, ignoreCase = true) } }
         if (add.isNotEmpty() || remove.isNotEmpty()) onApply(add, remove)
-    }
+    })
 }
 
 /**
@@ -180,20 +185,28 @@ internal fun DownloadTagsSheet(picked: List<String>, onDismiss: () -> Unit, onPi
     val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     val loaded = known ?: return
     val all = remember(loaded, picked) { (picked + loaded).distinctBy { it.lowercase() } }
-    TagPickerSheet(picked, all, hiding, onDismiss, onPick)
+    TagPickerSheet(picked, all, loaded, hiding, onDismiss, onPick, keepPicks = true)
 }
 
 @Composable
 private fun TagPickerSheet(
     initial: List<String>,
     known: List<String>,
+    saved: List<String>,
     hiding: Set<String>,
     onDismiss: () -> Unit,
-    onDone: (List<String>) -> Unit
+    onDone: (List<String>) -> Unit,
+    keepPicks: Boolean = false
 ) {
+    val context = LocalContext.current
     val options = remember(known) { mutableStateListOf<String>().apply { addAll(known) } }
     val ticked = remember(initial) { mutableStateListOf<String>().apply { addAll(initial) } }
+    val stored = remember(saved) { mutableStateMapOf<String, String>().apply { saved.forEach { put(it.lowercase(), it) } } }
+    var picksNow by remember(initial) { mutableStateOf(initial) }
     var typed by remember { mutableStateOf("") }
+    var held by remember { mutableStateOf<String?>(null) }
+    val deleteFiles = rememberFileDeleter(emptyMap()) { text, _ -> DownloadToasts.say(context, text) }
+    val listHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp.coerceIn(160.dp, 360.dp)
 
     fun addTyped() {
         val name = DownloadHistoryRepository.cleanTag(typed) ?: return
@@ -207,7 +220,10 @@ private fun TagPickerSheet(
     TagSheetFrame(
         title = stringResource(R.string.history_tags_title),
         canFinish = true,
-        onDismiss = onDismiss,
+        onDismiss = {
+            if (keepPicks && picksNow != initial) onDone(picksNow)
+            onDismiss()
+        },
         onFinish = {
             addTyped()
             onDone(ticked.toList())
@@ -236,7 +252,7 @@ private fun TagPickerSheet(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.heightIn(max = 360.dp).padding(top = 12.dp),
+                modifier = Modifier.heightIn(max = listHeight).padding(top = 12.dp),
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -253,12 +269,67 @@ private fun TagPickerSheet(
                         },
                         onClick = {
                             if (on) ticked.removeAll { it.equals(tag, ignoreCase = true) } else ticked.add(tag)
-                        }
+                        },
+                        onLongClick = if (tag.lowercase() in stored) { { held = tag } } else null
                     )
                 }
             }
         }
     }
+
+    held?.let { shown ->
+        val tag = stored[shown.lowercase()] ?: shown
+        PickerTagActions(
+            tag = tag,
+            deleteFiles = deleteFiles,
+            onDismiss = { held = null },
+            onRenamed = { name ->
+                val was = tag.lowercase()
+                val i = options.indexOfFirst { it.lowercase() == was }
+                if (i >= 0) options[i] = name
+                options.removeAll { it.equals(name, ignoreCase = true) && it !== name }
+                if (ticked.removeAll { it.lowercase() == was } && ticked.none { it.equals(name, ignoreCase = true) }) ticked.add(name)
+                picksNow = picksNow.map { if (it.lowercase() == was) name else it }.distinctBy { it.lowercase() }
+                stored.remove(was)
+                stored[name.lowercase()] = name
+            },
+            onRemoved = {
+                val was = tag.lowercase()
+                options.removeAll { it.lowercase() == was }
+                ticked.removeAll { it.lowercase() == was }
+                picksNow = picksNow.filter { it.lowercase() != was }
+                stored.remove(was)
+            }
+        )
+    }
+}
+
+/**
+ * The Tags screen's actions for a tag held in a picker. Work runs in the app's scope, so a
+ * rename or a hide that moves files finishes even if the picker closes first.
+ */
+@Composable
+private fun PickerTagActions(
+    tag: String,
+    deleteFiles: (List<HistoryEntry>) -> Unit,
+    onDismiss: () -> Unit,
+    onRenamed: (String) -> Unit,
+    onRemoved: () -> Unit
+) {
+    val context = LocalContext.current
+    val history by remember(context) { DownloadHistoryRepository.getHistory(context) }
+        .collectAsState(initial = null as List<HistoryEntry>?)
+    val scope = remember { CoroutineScope(HazelApp.instance.applicationScope.coroutineContext + Dispatchers.Main.immediate) }
+    TagActions(
+        tag = tag,
+        history = history ?: return,
+        presence = emptyMap(),
+        scope = scope,
+        deleteFiles = deleteFiles,
+        onDismiss = onDismiss,
+        onRenamed = onRenamed,
+        onRemoved = onRemoved
+    )
 }
 
 /** Asks for a tag's new name. */
@@ -361,7 +432,7 @@ internal fun TagActions(
             tag = tag,
             onDismiss = onDismiss,
             onRename = { name ->
-                scope.launch { if (DownloadHistoryRepository.renameTag(context, tag, name)) onRenamed(name) }
+                scope.launch { DownloadHistoryRepository.renameTag(context, tag, name)?.let(onRenamed) }
             }
         )
         is TagStep.AskHide -> {
