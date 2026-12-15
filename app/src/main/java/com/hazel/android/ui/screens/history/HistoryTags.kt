@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +76,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.coerceIn
 import com.hazel.android.HazelApp
 import kotlinx.coroutines.Dispatchers
+import androidx.compose.material.icons.filled.Check
+import com.hazel.android.ui.screens.download.SheetDownloadPill
 
 /** The tags of the shown downloads as chips: a tap narrows the list to one, a hold opens its actions. */
 @Composable
@@ -142,9 +143,12 @@ private fun TagSheetFrame(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                Button(onClick = finish, enabled = canFinish, modifier = Modifier.heightIn(min = 44.dp)) {
-                    Text(stringResource(R.string.history_tags_done), fontWeight = FontWeight.SemiBold)
-                }
+                SheetDownloadPill(
+                    label = stringResource(R.string.history_tags_done),
+                    icon = Icons.Filled.Check,
+                    enabled = canFinish,
+                    onClick = finish
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             content()
