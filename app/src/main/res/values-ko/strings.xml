@@ -974,6 +974,7 @@
     <string name="storage_locations_no_limit">제한 없음</string>
     <string name="storage_locations_gallery">갤러리</string>
     <string name="storage_hidden_section">숨긴 파일</string>
+    <string name="storage_hidden_read_only">읽기 전용</string>
     <string name="gallery_settings_description">이미지와 게시물을 저장하고 검색하는 방법</string>
     <string name="gallery_settings_save_folder">저장 폴더</string>
     <string name="gallery_settings_image_size">이미지 크기</string>

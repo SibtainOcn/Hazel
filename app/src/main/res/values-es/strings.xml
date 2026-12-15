@@ -1004,6 +1004,7 @@
     <string name="storage_locations_no_limit">Sin límite</string>
     <string name="storage_locations_gallery">Galería</string>
     <string name="storage_hidden_section">Archivos ocultos</string>
+    <string name="storage_hidden_read_only">Solo lectura</string>
     <string name="gallery_settings_description">Cómo se guardan y buscan imágenes y publicaciones</string>
     <string name="gallery_settings_save_folder">Carpeta de guardado</string>
     <string name="gallery_settings_image_size">Tamaño de imagen</string>

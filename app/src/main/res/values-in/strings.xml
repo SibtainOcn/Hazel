@@ -952,6 +952,7 @@
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>
     <string name="storage_hidden_section">File tersembunyi</string>
+    <string name="storage_hidden_read_only">Hanya baca</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
     <string name="gallery_settings_image_size">Ukuran gambar</string>

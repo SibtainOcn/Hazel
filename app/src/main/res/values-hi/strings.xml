@@ -978,6 +978,7 @@
     <string name="storage_locations_no_limit">कोई सीमा नहीं</string>
     <string name="storage_locations_gallery">गैलरी</string>
     <string name="storage_hidden_section">छिपी हुई फ़ाइलें</string>
+    <string name="storage_hidden_read_only">केवल पढ़ने के लिए</string>
     <string name="gallery_settings_description">तस्वीरें और पोस्ट कैसे सहेजे और खोजे जाते हैं</string>
     <string name="gallery_settings_save_folder">सहेजने का फ़ोल्डर</string>
     <string name="gallery_settings_image_size">तस्वीर का आकार</string>
