@@ -31,8 +31,11 @@ object MediaKeys {
     private fun keysOf(url: String, mediaKey: String?): List<String> =
         listOfNotNull(mediaKey?.takeIf { it.isNotBlank() }, LinkKey.canonical(url).takeIf { it.isNotBlank() })
 
+    // Two ids decide alone: one page (a post, a tweet) can hold several media under one link.
+    private fun agree(key: String?, otherKey: String?) = key.isNullOrBlank() || otherKey.isNullOrBlank() || key == otherKey
+
     fun same(url: String, mediaKey: String?, otherUrl: String, otherKey: String?): Boolean =
-        keysOf(url, mediaKey).any { it in keysOf(otherUrl, otherKey) }
+        agree(mediaKey, otherKey) && keysOf(url, mediaKey).any { it in keysOf(otherUrl, otherKey) }
 
     /** Whole downloads only: gallery files and clips never stand for the media. */
     class Index(history: List<HistoryEntry>) {
@@ -50,7 +53,7 @@ object MediaKeys {
             keysOf(url, mediaKey)
                 .flatMap { byKey[it].orEmpty() }
                 .distinctBy { it.id }
-                .filter { isVideo == null || it.isVideo == isVideo }
+                .filter { (isVideo == null || it.isVideo == isVideo) && agree(mediaKey, it.mediaKey) }
                 .sortedByDescending { it.completedAt }
     }
 }

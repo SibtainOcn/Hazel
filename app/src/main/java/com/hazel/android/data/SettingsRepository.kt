@@ -571,7 +571,6 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[PLAY_AUDIO_KEY] = language }
     }
 
-    /** Whether Home's player keeps playing, with a media notification, once the app is left. Off by default. */
     fun getRepeatChoice(context: Context): Flow<com.hazel.android.download.RepeatChoice> =
         context.dataStore.data.map { prefs -> com.hazel.android.download.RepeatChoice.byId(prefs[REPEAT_KEY]) }
 
@@ -579,6 +578,7 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[REPEAT_KEY] = choice.id }
     }
 
+    /** Whether Home's player keeps playing, with a media notification, once the app is left. Off by default. */
     fun getPlayInBackground(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[PLAY_BACKGROUND_KEY] ?: false }
 

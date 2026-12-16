@@ -207,8 +207,8 @@ fun BatchDownloadSheet(
     // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
     val state = remember { BatchDownloadState() }
     var addedBack by remember { mutableStateOf(emptySet<String>()) }
-    val leftOut = remember(results, onDevice, addedBack, state.videoTab) {
-        if (onDevice.isEmpty()) emptyList()
+    val leftOut = remember(results, onDevice, addedBack, state.videoTab, options.splitByChapters) {
+        if (onDevice.isEmpty() || options.splitByChapters) emptyList()
         else results.filter { info -> info.url !in addedBack && onDevice[info.url]?.any { it.isVideo == state.videoTab } == true }
     }
     val included = remember(results, leftOut) {

@@ -212,6 +212,7 @@ object InfoCache {
                                 put("uploader", entry.uploader)
                                 put("thumbnail", entry.thumbnail ?: JSONObject.NULL)
                                 put("duration", entry.durationSeconds)
+                                entry.mediaKey?.let { put("key", it) }
                             }
                         )
                     }
@@ -244,7 +245,8 @@ object InfoCache {
                         uploader = entry.optString("uploader"),
                         thumbnail = entry.optString("thumbnail")
                             .takeIf { it.isNotBlank() && it != "null" },
-                        durationSeconds = entry.optInt("duration")
+                        durationSeconds = entry.optInt("duration"),
+                        mediaKey = entry.optString("key").takeIf { it.isNotBlank() }
                     )
                 }
             }.filter { it.url.isNotBlank() }

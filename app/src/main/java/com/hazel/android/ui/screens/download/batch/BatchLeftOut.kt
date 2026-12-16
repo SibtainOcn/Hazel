@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -166,7 +167,7 @@ internal fun LeftOutSheet(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = LEFT_OUT_LIST_MAX)
+                .heightIn(max = minOf(LEFT_OUT_LIST_MAX, (LocalConfiguration.current.screenHeightDp * 0.5f).dp))
                 .keepFlingInSheet(),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -233,9 +234,9 @@ private fun LeftOutRow(info: MediaInfo, copy: HistoryEntry?, shape: androidx.com
             FilledTonalButton(
                 onClick = onAddBack,
                 contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = Modifier.height(36.dp)
+                modifier = Modifier.heightIn(min = 36.dp)
             ) {
-                Text(stringResource(R.string.batch_add_back), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.batch_add_back), style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
     }

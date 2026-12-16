@@ -125,6 +125,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(
         R.string.processing_title, "processing",
+        R.string.already_downloaded_title to R.string.repeat_description,
         R.string.processing_instant_save_as to null,
         R.string.processing_sheet_opens_on to null,
         R.string.processing_use_sponsorblock to R.string.processing_use_sponsorblock_summary,

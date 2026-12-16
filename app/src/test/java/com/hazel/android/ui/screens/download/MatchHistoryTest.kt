@@ -38,4 +38,20 @@ class MatchHistoryTest {
 
         assertEquals(mapOf("https://player.vimeo.com/video/76979871" to listOf(1L)), found.mapValues { e -> e.value.map { it.id } })
     }
+
+    @Test
+    fun `another media on the same page is not a repeat`() {
+        val tweet = "https://x.com/u/status/1"
+        val history = listOf(
+            HistoryEntry(
+                id = 1, url = tweet, title = "", author = "", thumbnail = null, durationSeconds = 0,
+                fileName = "", fileUri = "", savedPath = "", isVideo = true, sizeBytes = 0, completedAt = 0,
+                mediaKey = "twitter/10"
+            )
+        )
+        fun card(key: String) = MediaInfo(tweet, "", "", null, 0, emptyList(), emptyList(), mediaKey = key)
+
+        assertEquals(emptyMap<String, Any>(), matchHistory(listOf(card("twitter/11")), history))
+        assertEquals(listOf(1L), matchHistory(listOf(card("twitter/10")), history)[tweet]?.map { it.id })
+    }
 }
