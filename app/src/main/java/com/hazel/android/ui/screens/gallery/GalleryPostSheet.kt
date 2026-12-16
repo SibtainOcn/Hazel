@@ -197,6 +197,8 @@ internal fun GalleryPostSheet(
     var opened by remember { mutableStateOf<GalleryItem?>(null) }
     var videoPicks by remember(items) { mutableStateOf(emptyMap<Int, VideoDownload>()) }
     var sheetPicks by remember(items) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     fun pickedVideo(index: Int): VideoDownload? = videoPicks[index]?.let {
         if (!sheetPicks.any) it
         else VideoDownload(it.read, it.plan, it.options.copy(tags = sheetPicks.tags, hideFromGallery = sheetPicks.hide))
@@ -230,7 +232,6 @@ internal fun GalleryPostSheet(
         query = ""
         searchOpen = false
     }
-    val focusManager = LocalFocusManager.current
     val bounds = remember { SearchBounds() }
 
     // What Download takes: the ticked files, or every file of the chosen kind when none are.
@@ -271,6 +272,8 @@ internal fun GalleryPostSheet(
         onDismiss = onDismiss,
         sheetMaxWidth = if (twoPane) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth
     ) {
+        // Read here, in the window the search field is drawn in, which a share host's sheet may be.
+        val focusManager = LocalFocusManager.current
         Box(
             modifier = Modifier.endsSearchOnTouchOutside(searchOpen, bounds) {
                 if (query.isBlank()) closeSearch() else focusManager.clearFocus()
@@ -540,6 +543,7 @@ internal fun GalleryPostSheet(
                         com.hazel.android.ui.screens.download.SheetPickChips(
                             picks = sheetPicks,
                             onChange = { sheetPicks = it },
+                            open = pickOpen,
                             compact = true,
                             onNote = { feedback = Feedback(it) }
                         )
@@ -693,7 +697,7 @@ internal fun GalleryPostSheet(
     }
 
     // A sheet of its own even when this list fills a share host's sheet, never drawn over it.
-    opened?.let { item -> CompositionLocalProvider(LocalInHostSheet provides false) {
+    opened?.let { item -> CompositionLocalProvider(LocalHostSheet provides null) {
         GalleryItemSheet(
             item = item,
             postUrl = postUrl,
@@ -722,6 +726,12 @@ internal fun GalleryPostSheet(
             }
         )
     } } }
+
+    com.hazel.android.ui.screens.download.SheetPickWindows(
+        open = pickOpen,
+        picks = sheetPicks,
+        onChange = { sheetPicks = it }
+    )
 
     when (dialog) {
         PostDialog.NONE -> Unit

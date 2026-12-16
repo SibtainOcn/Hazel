@@ -372,6 +372,12 @@ fun FormatSheet(
     // unless the keyboard would cover the field; then the sheet rises by that much only.
     val keyboard = rememberSheetKeyboard()
 
+    // Tags and Hide: the chips are inside the sheet, what they open is shown beside it.
+    val pickOpen = rememberSheetPickOpen()
+    val picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery)
+    val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
+        { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.liftedOverKeyboard(keyboard),
@@ -768,11 +774,8 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.COOKIES)
                     )
-                    val picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery)
-                    val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
-                        { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
                     if (!confirmAsApply) {
-                        SheetTagsChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
+                        SheetTagsChip(picks = picks, open = pickOpen, onNote = { feedback = Feedback(it) })
                     }
                     OptionChip(
                         label = extraArgsLabel,
@@ -781,7 +784,7 @@ fun FormatSheet(
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
                     if (!confirmAsApply) {
-                        SheetHideChip(picks = picks, onChange = onPicks, onNote = { feedback = Feedback(it) })
+                        SheetHideChip(picks = picks, onChange = onPicks, open = pickOpen, onNote = { feedback = Feedback(it) })
                     }
                 }
             }
@@ -803,6 +806,8 @@ fun FormatSheet(
         }
       }
     }
+
+    SheetPickWindows(open = pickOpen, picks = picks, onChange = onPicks)
 
     if (formatSheetVisible) {
         FormatSelectionSheet(

@@ -33,7 +33,11 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -149,12 +153,21 @@ internal fun saveGalleryOptions(context: Context, options: GalleryOptions) {
     HazelApp.instance.applicationScope.launch { SettingsRepository.setGalleryOptions(app, options) }
 }
 
-/** True inside a sheet a host already shows, so a gallery sheet fills it instead of opening its own. */
-internal val LocalInHostSheet = staticCompositionLocalOf { false }
+/** A sheet a host already shows, which a gallery sheet fills instead of opening its own. */
+@Stable
+internal class HostSheet {
+    var content: (@Composable () -> Unit)? by mutableStateOf(null)
+}
 
 /**
- * A gallery sheet's frame: its own bottom sheet, or, inside a host's ([LocalInHostSheet]), a
- * plain column there. Sheets opened from inside it get frames of their own again.
+ * Set by a host that shows [HostSheet.content] in its sheet. The gallery sheet is composed
+ * beside that sheet, so the dialogs it opens get windows of their own.
+ */
+internal val LocalHostSheet = staticCompositionLocalOf<HostSheet?> { null }
+
+/**
+ * A gallery sheet's frame: its own bottom sheet, or, with a [LocalHostSheet], a plain column
+ * the host draws in its sheet. Sheets opened from inside it get frames of their own again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,9 +177,14 @@ internal fun GallerySheetFrame(
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (LocalInHostSheet.current) {
-        Column(modifier) {
-            CompositionLocalProvider(LocalInHostSheet provides false) { content() }
+    val host = LocalHostSheet.current
+    if (host != null) {
+        val latest by rememberUpdatedState(content)
+        val latestModifier by rememberUpdatedState(modifier)
+        val shown = remember<@Composable () -> Unit> { { Column(latestModifier) { latest() } } }
+        DisposableEffect(host) {
+            host.content = shown
+            onDispose { if (host.content === shown) host.content = null }
         }
         return
     }
