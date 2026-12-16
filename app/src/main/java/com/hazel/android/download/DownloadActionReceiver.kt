@@ -73,9 +73,10 @@ class DownloadActionReceiver : BroadcastReceiver() {
                     val pending = goAsync()
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
-                            DownloadQueueRepository.load(app).filter { it.paused }.forEach {
-                                DownloadQueueRepository.remove(app, it.url)
-                                runCatching { workDirsFor(it.url).forEach { dir -> dir.deleteRecursively() } }
+                            val paused = DownloadQueueRepository.load(app).filter { it.paused }
+                            DownloadQueueRepository.remove(app, paused.mapTo(HashSet()) { it.id })
+                            paused.forEach {
+                                runCatching { workDirsFor(it.id).forEach { dir -> dir.deleteRecursively() } }
                             }
                         } finally {
                             pending.finish()

@@ -101,7 +101,7 @@ fun WaitingItemSheet(
             val picked = openedDirs?.let { it.of(format.hasVideo) != shown } == true
             val treeUri = if (!picked && format.hasVideo == item.hasVideo) item.treeUri else shown.uri
             scope.launch {
-                when (downloadViewModel.adjustQueued(item.url, plan, options, treeUri)) {
+                when (downloadViewModel.adjustQueued(item.id, plan, options, treeUri)) {
                     // Would start the link over: asked first, with the sheet still up.
                     QueueAdjust.NEEDS_CONFIRM -> pending = PendingAdjust(plan, options, treeUri)
                     else -> onDismiss()
@@ -122,7 +122,7 @@ fun WaitingItemSheet(
                 TextButton(onClick = {
                     pending = null
                     scope.launch {
-                        downloadViewModel.adjustQueued(item.url, adjust.plan, adjust.options, adjust.treeUri, confirmed = true)
+                        downloadViewModel.adjustQueued(item.id, adjust.plan, adjust.options, adjust.treeUri, confirmed = true)
                         onDismiss()
                     }
                 }) { Text(stringResource(R.string.activity_adjust_restart_confirm)) }

@@ -151,12 +151,15 @@ object BackupRepository {
         "update_notify_off_applied", GlassDefaultMigration.SETTLED_NAME
     )
 
-    /** Which list entries are the same entry, per key; null compares whole values. */
+    /**
+     * Which list entries are the same entry, per key; null compares whole values. Fields split
+     * by "|" are tried in turn, the first one an entry has deciding.
+     */
     private val IDENTITY = mapOf(
         "download_history" to "id",
-        "download_queue" to "url",
+        "download_queue" to "id",
         "gallery_queue" to "id",
-        "failed_downloads" to "url",
+        "failed_downloads" to "entryId|url",
         SavedRepository.KEY_NAME to "url",
         "cookie_entries" to "url",
         "search_history" to null,
@@ -521,7 +524,8 @@ object BackupRepository {
                         SavedRepository.KEY_NAME -> SavedRepository.withoutFolders(entry.optString("v"))
                         else -> entry.optString("v")
                     }
-                    prefs[key] = if (name in IDENTITY) mergeLists(prefs[key], incoming, IDENTITY[name]) else incoming
+                    val current = if (name == "download_queue") prefs[key]?.let(::withQueueIds) else prefs[key]
+                    prefs[key] = if (name in IDENTITY) mergeLists(current, incoming, IDENTITY[name]) else incoming
                 }
             }
         }
@@ -537,17 +541,35 @@ object BackupRepository {
             array.optJSONObject(i)?.apply {
                 put("paused", true)
                 put("treeUri", "")
+                giveQueueId(this)
             }
         }
         array.toString()
     }.getOrDefault(queue)
 
+    private fun withQueueIds(queue: String): String = runCatching {
+        val array = JSONArray(queue)
+        for (i in 0 until array.length()) array.optJSONObject(i)?.let(::giveQueueId)
+        array.toString()
+    }.getOrDefault(queue)
+
+    /**
+     * Gives an entry saved before queue entries had ids the one its link gives, as reading the
+     * queue does, so a backup and the device's own copy of the same entry match.
+     */
+    private fun giveQueueId(item: JSONObject) {
+        if (!QueueIds.isValid(item.optString("id"))) item.put("id", QueueIds.legacy(item.optString("url")))
+    }
+
     /** What the device has, then each entry of the backup it does not have yet. */
     internal fun mergeLists(current: String?, incoming: String, identity: String?): String {
         val mine = runCatching { JSONArray(current ?: "[]") }.getOrElse { JSONArray() }
         val theirs = runCatching { JSONArray(incoming) }.getOrElse { return current ?: incoming }
+        val fields = identity?.split('|').orEmpty()
         fun idOf(item: Any?): String = when {
-            identity != null && item is JSONObject -> "${item.opt(identity)}"
+            identity != null && item is JSONObject -> fields
+                .firstOrNull { item.optString(it).isNotBlank() }
+                ?.let { "$it:${item.opt(it)}" } ?: "$identity:"
             else -> item.toString()
         }
         val seen = (0 until mine.length()).map { idOf(mine.opt(it)) }.toMutableSet()
