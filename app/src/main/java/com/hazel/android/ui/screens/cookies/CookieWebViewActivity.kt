@@ -594,6 +594,7 @@ class CookieWebViewActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configure(view: WebView) {
+        view.isHapticFeedbackEnabled = com.hazel.android.util.HapticSwitch.on
         // A wrap-content height makes the WebView lay pages out at zero height: 100vh is 0 and
         // sign-in forms sized by it (X, Instagram) collapse to nothing.
         view.layoutParams = android.view.ViewGroup.LayoutParams(

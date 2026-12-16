@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.HapticGate
 import androidx.compose.runtime.getValue
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
@@ -91,7 +92,7 @@ fun HoldDialog(
     onSave: (() -> Unit)? = null
 ) {
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        MediaHoldCard(title, subtitle, thumbnail, fullScreen, onPlay, onDownload, onOpen, onProperties, onSave)
+        HapticGate { MediaHoldCard(title, subtitle, thumbnail, fullScreen, onPlay, onDownload, onOpen, onProperties, onSave) }
     }
 }
 
@@ -179,7 +180,7 @@ fun HoldMenuDialog(
     items: List<HoldItem>
 ) {
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        HoldSurface(title, subtitle, thumbnail) { HoldGrid(main, items) }
+        HapticGate { HoldSurface(title, subtitle, thumbnail) { HoldGrid(main, items) } }
     }
 }
 

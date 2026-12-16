@@ -595,6 +595,7 @@ private fun FormatRail(
         ) {
             // One connected group: the outer ends of the column are round and the corners
             // between stops are tight. The chosen stop rounds off on its own.
+            val haptics = rememberHaptics()
             stops.forEachIndexed { index, stop ->
                 // Keyed, so a stop keeps its own animation state when others arrive above
                 // it while the formats are read, instead of inheriting its neighbour's.
@@ -606,7 +607,10 @@ private fun FormatRail(
                         selected = stop.key == activeKey,
                         first = index == 0,
                         last = index == stops.lastIndex,
-                        onClick = { onPick(stop.key) }
+                        onClick = {
+                            onPick(stop.key)
+                            if (stop.key != activeKey) haptics.pick()
+                        }
                     )
                 }
             }

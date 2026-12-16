@@ -21,6 +21,7 @@ import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.hazel.android.util.HapticSwitch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
 
 /**
@@ -58,12 +59,15 @@ fun rememberSwipeThresholdHaptic(state: SwipeToDismissBoxState, fraction: Float)
     val haptics = rememberHaptics()
     var width by remember { mutableIntStateOf(0) }
     LaunchedEffect(state, fraction) {
+        var past: Boolean? = null
         snapshotFlow {
-            val offset = abs(runCatching { state.requireOffset() }.getOrDefault(0f))
-            // A row resting fully swiped, as after a rotation, is past already and plays nothing.
-            if (width > 0 && offset >= width * fraction) offset < width else null
-        }.distinctUntilChanged { old, new -> (old == null) == (new == null) }.collect { dragging ->
-            if (dragging == true) haptics.threshold()
+            val offset = runCatching { state.requireOffset() }.getOrNull()
+            if (width > 0 && offset != null) abs(offset) >= width * fraction else null
+        }.filterNotNull().distinctUntilChanged().collect { now ->
+            // The first reading only sets the start, so a row resting fully swiped, as after a
+            // rotation, plays nothing; a fling that jumps to the end in one frame still ticks.
+            if (now && past == false) haptics.threshold()
+            past = now
         }
     }
     return Modifier.onSizeChanged { width = it.width }
