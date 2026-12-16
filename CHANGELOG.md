@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
 - All Downloads item menu has Show file and Share.
 - All Downloads: while picking several, drag sideways or diagonally across the grid, or hold and move in any layout, to pick or unpick a run; holding near the top or bottom scrolls.
+- All Downloads: tag carousels stay while picking several, with a tick on each download and on the carousel to pick the whole tag; a held tag has Archive (Unarchive in Archived), and its Archive and Delete tag and files cover only the view it was held in.
 - All Downloads shows a one-time tip about dragging the first time you select, and What's new lists it.
 - Temporary files: Clear everything is a tonal split button whose arrow picks several categories to clear; size pills drop the delete mark, and Saved link reads and Downloads artwork use darker blues.
 - Colourful icons in Appearance, off by default: settings icons take fixed colours by kind for Dark, Light and Glass; buttons and switches keep the accent. Temporary files rows are always colourful.

@@ -144,6 +144,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -682,9 +683,6 @@ fun HistoryScreen(
             }
         } else {
             val listState = rememberLazyListState()
-            val dragSelect = rememberDragSelect(listState, selecting, visible, { selected }, { selected = it }) {
-                if (!dragTipGridSeen || !dragTipListSeen) scope.launch { SettingsRepository.setDragTipSeen(context) }
-            }
             val newestId = history.maxOfOrNull { it.id }
             var seenNewest by remember { mutableStateOf(newestId) }
             LaunchedEffect(newestId) {
@@ -710,7 +708,7 @@ fun HistoryScreen(
                 val sidePadding = if (photoGrid) 12.dp else 20.dp
                 // A wide screen lays the entries out side by side, inside the list's padding.
                 val columns = gridColumns(maxWidth - 40.dp)
-                val grouped = groupByTag && tagFilter == null && !selecting && tags.isNotEmpty()
+                val grouped = groupByTag && tagFilter == null && tags.isNotEmpty()
                 val lines = remember(visible, columns, grouped, photoGrid, tagOrder) {
                     if (grouped && !photoGrid) linesOf(visible, columns, tagOrder) else emptyList()
                 }
@@ -729,6 +727,17 @@ fun HistoryScreen(
                         order = tagOrder
                     )
                 }
+                // Downloads in a carousel are picked from the carousel, so a drag runs over the rest in the order shown.
+                val dragOrder = remember(visible, lines, gridLines, grouped, photoGrid) {
+                    when {
+                        !grouped -> visible
+                        photoGrid -> gridLines.flatMap { (it as? GridLine.Tiles)?.entries.orEmpty() }
+                        else -> lines.flatMap { (it as? HistoryLine.Entries)?.entries.orEmpty() }
+                    }
+                }
+                val dragSelect = rememberDragSelect(listState, selecting, dragOrder, { selected }, { selected = it }) {
+                    if (!dragTipGridSeen || !dragTipListSeen) scope.launch { SettingsRepository.setDragTipSeen(context) }
+                }
                 val groupCard: @Composable (HistoryLine.Group, Modifier) -> Unit = { line, modifier ->
                     HistoryGroupCard(
                         group = line.group,
@@ -736,7 +745,12 @@ fun HistoryScreen(
                         onOpenGroup = { tagFilter = line.group.tag },
                         onOpen = { actionsFor(it).onOpen() },
                         onHold = { actionsFor(it).onHold() },
-                        modifier = modifier.scrollShrink(shrink)
+                        modifier = modifier.scrollShrink(shrink),
+                        picked = if (selecting) { entry -> entry.id in selected } else null,
+                        onPickGroup = {
+                            val ids = line.group.entries.mapTo(LinkedHashSet()) { it.id }
+                            selected = if (selected.containsAll(ids)) selected - ids else selected + ids
+                        }
                     )
                 }
                 val entryContent: @Composable (HistoryEntry) -> Unit = { entry ->
@@ -953,7 +967,8 @@ fun HistoryScreen(
                 scope.launch { DownloadHistoryRepository.moveTag(context, shown, tag, step) }
             },
             onRenamed = { name -> tagFilter = name },
-            onRemoved = { if (tag.equals(tagFilter, ignoreCase = true)) tagFilter = null }
+            onRemoved = { if (tag.equals(tagFilter, ignoreCase = true)) tagFilter = null },
+            view = view
         )
     }
 
@@ -1457,18 +1472,19 @@ private fun KindMark(entry: HistoryEntry) {
     }
 }
 
-/** The tick on a row while picking: filled when picked, an empty ring when not. */
+/** The tick on a row while picking: filled when picked, a dash when [partial], an empty ring when not. */
 @Composable
-internal fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: Boolean = false) {
+internal fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage: Boolean = false, partial: Boolean = false) {
+    val filled = chosen || partial
     Box(
         modifier = modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (chosen) MaterialTheme.colorScheme.primary else if (onImage) Color.Black.copy(alpha = 0.25f) else Color.Transparent)
+            .background(if (filled) MaterialTheme.colorScheme.primary else if (onImage) Color.Black.copy(alpha = 0.25f) else Color.Transparent)
             .border(
                 2.dp,
                 when {
-                    chosen -> MaterialTheme.colorScheme.primary
+                    filled -> MaterialTheme.colorScheme.primary
                     onImage -> Color.White.copy(alpha = 0.85f)
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -1476,9 +1492,9 @@ internal fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage:
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (chosen) {
+        if (filled) {
             Icon(
-                Icons.Filled.Check,
+                if (chosen) Icons.Filled.Check else Icons.Filled.Remove,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(16.dp)
