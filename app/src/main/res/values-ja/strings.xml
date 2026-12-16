@@ -146,7 +146,6 @@
     <string name="search_empty_history">検索とリンクの履歴がここに表示されます</string>
     <string name="search_no_matches">一致するものはありません</string>
     <string name="search_remove">削除</string>
-    <string name="search_all">すべて検索</string>
     <string name="search_remove_confirm_body">検索履歴から削除しますか？</string>
     <string name="search_remove_from_list_body">このリンクをリストから削除しますか？</string>
     <string name="search_entry_copied">クリップボードにコピーしました</string>

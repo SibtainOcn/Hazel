@@ -228,6 +228,8 @@ fun SearchScreen(
     // A link already in the list, even spelled differently, is not added twice. When that is
     // all the field holds it stays put and says so, rather than vanishing as if added.
     fun queueCurrent() {
+        // Words are never queued as links, prefilled or typed.
+        if (!isLinks(text)) return
         val typed = typedLinks()
         val entries = typed.filterNot { link -> queued.any { it == link || LinkKey.sameMedia(it, link) } }
             .distinctBy { LinkKey.canonical(it).ifBlank { it } }
@@ -281,7 +283,9 @@ fun SearchScreen(
             searchWords(text)
             return
         }
-        val all = (queued + typedLinks()).filter { it.isNotBlank() }.distinct()
+        // Words left in the field beside queued links are not read as links.
+        val typed = if (isLinks(text)) typedLinks() else emptyList()
+        val all = (queued + typed).filter { it.isNotBlank() }.distinct()
         if (all.isEmpty()) return
 
         scope.launch {
@@ -445,19 +449,10 @@ fun SearchScreen(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                // Reads every queued link, offered only while there are some.
-                if (queued.isNotEmpty()) {
-                    CookieButton(onClick = { submit() }) {
-                        Icon(
-                            painterResource(R.drawable.ic_search),
-                            contentDescription = stringResource(R.string.search_all),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                }
-                Spacer(modifier = Modifier.width(2.dp))
-                GuideMenuPill(
+                Spacer(modifier = Modifier.width(8.dp))
+                SearchHeaderGroup(
+                    canSearch = text.isNotBlank() || queued.isNotEmpty(),
+                    onSearch = { submit() },
                     onGuide = { guideOpen = true },
                     onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)
@@ -470,8 +465,7 @@ fun SearchScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // The same margin both sides, unless add stands in the right one.
-                    .padding(start = 12.dp, end = if (text.isNotBlank() && !typingWords) 4.dp else 12.dp, bottom = 12.dp),
+                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
             Surface(
@@ -556,9 +550,20 @@ fun SearchScreen(
                 }
             }
             // Parks the typed link so another can be entered.
-            if (text.isNotBlank() && !typingWords) {
-                IconButton(onClick = { queueCurrent() }) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.search_add_link))
+            if (isLinks(text)) {
+                Spacer(modifier = Modifier.width(8.dp))
+                val addPress = remember { MutableInteractionSource() }
+                Surface(
+                    onClick = { queueCurrent() },
+                    shape = RoundedCornerShape(16.dp),
+                    color = com.hazel.android.ui.theme.accentTint(),
+                    contentColor = com.hazel.android.ui.theme.accentInk(),
+                    interactionSource = addPress,
+                    modifier = Modifier.pressScale(addPress, pressed = 0.92f).size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.search_add_link))
+                    }
                 }
             }
             }

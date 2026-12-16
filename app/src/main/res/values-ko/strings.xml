@@ -146,7 +146,6 @@
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>
-    <string name="search_all">모두 검색</string>
     <string name="search_remove_confirm_body">검색 기록에서 제거할까요?</string>
     <string name="search_remove_from_list_body">목록에서 이 링크를 제거할까요?</string>
     <string name="search_entry_copied">클립보드에 복사됨</string>

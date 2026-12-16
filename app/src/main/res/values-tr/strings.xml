@@ -147,7 +147,6 @@
     <string name="search_empty_history">Aramalarınız ve bağlantılarınız burada görünecek</string>
     <string name="search_no_matches">Eşleşme yok</string>
     <string name="search_remove">Kaldır</string>
-    <string name="search_all">Tümünde ara</string>
     <string name="search_remove_confirm_body">Arama geçmişinden kaldırılsın mı?</string>
     <string name="search_remove_from_list_body">Bu bağlantı listeden kaldırılsın mı?</string>
     <string name="search_entry_copied">Panoya kopyalandı</string>
