@@ -172,6 +172,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Ya descargado</string>
     <string name="already_downloaded_body">Este enlace ya está guardado en este dispositivo.</string>
+    <string name="repeat_description">Cuando el mismo contenido se guarda otra vez del mismo tipo (audio o video)</string>
+    <string name="repeat_ask">Preguntar</string>
+    <string name="repeat_skip">Omitir</string>
+    <string name="repeat_keep_both">Conservar ambos</string>
+    <string name="repeat_also_queued">También está en la cola</string>
     <string name="already_downloaded_video">Vídeo</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Conservarlo</string>
@@ -877,6 +882,25 @@
         <item quantity="many">%d de enlaces</item>
         <item quantity="other">%d enlaces</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d ya descargado, omitido</item>
+        <item quantity="many">%d ya descargados, omitidos</item>
+        <item quantity="other">%d ya descargados, omitidos</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d ya está en la cola</item>
+        <item quantity="many">%d ya están en la cola</item>
+        <item quantity="other">%d ya están en la cola</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d ya está descargado</item>
+        <item quantity="many">Los %d ya están descargados</item>
+        <item quantity="other">Los %d ya están descargados</item>
+    </plurals>
+    <string name="batch_left_out_show">Ver</string>
+    <string name="batch_left_out_subtitle">Fuera de esta descarga</string>
+    <string name="batch_add_back">Volver a añadir</string>
+    <string name="batch_add_all_back">Añadir todos</string>
     <string name="batch_card_download_type">Tipo de descarga para este enlace</string>
     <string name="batch_card_remove">Quitar</string>
 

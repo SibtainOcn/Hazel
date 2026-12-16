@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Paid
@@ -32,6 +33,7 @@ import com.hazel.android.download.AUDIO_QUALITY_STEPS
 import com.hazel.android.download.AudioCodec
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.DownloadOptions
+import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.SponsorBlock
 import com.hazel.android.download.VIDEO_CONTAINERS
 import com.hazel.android.download.VideoCodec
@@ -60,6 +62,8 @@ fun ProcessingScreen(onBack: () -> Unit) {
         .collectAsState(initial = DownloadOptions())
     val instantAudioOnly by remember(context) { SettingsRepository.getInstantAudioOnly(context) }
         .collectAsState(initial = false)
+    val repeatChoice by remember(context) { SettingsRepository.getRepeatChoice(context) }
+        .collectAsState(initial = RepeatChoice.ASK)
 
     var dialog by remember { mutableStateOf(ProcessingDialog.NONE) }
     val close = { dialog = ProcessingDialog.NONE }
@@ -108,6 +112,22 @@ fun ProcessingScreen(onBack: () -> Unit) {
         SettingsSection(
             title = stringResource(R.string.processing_section_general),
             rows = listOf<@Composable () -> Unit>(
+                {
+                    val repeatChoices = listOf(
+                        RepeatChoice.ASK to stringResource(R.string.repeat_ask),
+                        RepeatChoice.SKIP to stringResource(R.string.repeat_skip),
+                        RepeatChoice.KEEP_BOTH to stringResource(R.string.repeat_keep_both)
+                    )
+                    LimitDropdownRow(
+                        icon = Icons.Filled.LibraryAddCheck,
+                        title = stringResource(R.string.already_downloaded_title),
+                        description = stringResource(R.string.repeat_description),
+                        choices = repeatChoices,
+                        selected = repeatChoice,
+                        selectedLabel = repeatChoices.first { it.first == repeatChoice }.second,
+                        onSelect = { scope.launch { SettingsRepository.setRepeatChoice(context, it) } }
+                    )
+                },
                 {
                     SwitchSettingRow(
                         icon = Icons.Filled.Paid,

@@ -160,7 +160,7 @@ object SavedDownloads {
             downloads.announceQueued(app)
         }
         plan.media.groupBy { it.options to it.treeUri }.forEach { (key, queued) ->
-            downloads.startBatch(app, queued.map { it.toPlan() }, key.first, key.second, announce = false)
+            downloads.startBatchWithoutRepeats(app, queued.map { it.toPlan() }, key.first, key.second)
         }
         // Video unless it was saved as audio, whatever Instant Video is set to.
         plan.instantMedia.forEach {

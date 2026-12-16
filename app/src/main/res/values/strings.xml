@@ -182,6 +182,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Already downloaded</string>
     <string name="already_downloaded_body">This link is already saved on this device.</string>
+    <string name="repeat_description">When the same media is saved again as the same kind (audio or video)</string>
+    <string name="repeat_ask">Ask</string>
+    <string name="repeat_skip">Skip</string>
+    <string name="repeat_keep_both">Keep both</string>
+    <string name="repeat_also_queued">Also in the queue</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Keep it</string>
@@ -910,6 +915,22 @@
         <item quantity="one">%d link</item>
         <item quantity="other">%d links</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d already downloaded, left out</item>
+        <item quantity="other">%d already downloaded, left out</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d already in the queue</item>
+        <item quantity="other">%d already in the queue</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d is already downloaded</item>
+        <item quantity="other">All %d are already downloaded</item>
+    </plurals>
+    <string name="batch_left_out_show">Show</string>
+    <string name="batch_left_out_subtitle">Left out of this download</string>
+    <string name="batch_add_back">Add back</string>
+    <string name="batch_add_all_back">Add all back</string>
     <string name="batch_card_download_type">Download type for this link</string>
     <string name="batch_card_remove">Remove</string>
 

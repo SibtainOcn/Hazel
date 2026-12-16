@@ -28,6 +28,7 @@ import com.hazel.android.download.MediaFormat
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.SavedDownloads
 import com.hazel.android.ui.screens.download.FormatSheet
+import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -81,6 +82,7 @@ fun SavedItemSheet(
     }
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveDirPicker(saveDirs)
+    val repeatGuard = rememberRepeatGuard(saveDirs)
     val openedDirs by produceState<SaveDirs?>(initialValue = null) {
         value = runCatching { SettingsRepository.getSaveDirs(context).first() }.getOrNull()
     }
@@ -108,9 +110,11 @@ fun SavedItemSheet(
         onPickSaveDir = pickSaveDir,
         onResetSaveDir = { isVideo -> scope.launch { SettingsRepository.resetSaveDir(context, isVideo) } },
         onDownload = { format, audioLanguage, title, author, oneOff ->
-            val (plan, treeUri) = planFor(format, audioLanguage, title, author)
-            downloadViewModel.startBatch(context, listOf(plan), options.with(oneOff), treeUri)
-            onDismiss()
+            repeatGuard.check(cached, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = onDismiss) {
+                val (plan, treeUri) = planFor(format, audioLanguage, title, author)
+                downloadViewModel.startBatch(context, listOf(plan), options.with(oneOff), treeUri)
+                onDismiss()
+            }
         },
         onSave = { format, audioLanguage, title, author, oneOff ->
             val (plan, treeUri) = planFor(format, audioLanguage, title, author)

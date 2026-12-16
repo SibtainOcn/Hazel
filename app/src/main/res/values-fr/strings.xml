@@ -172,6 +172,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Déjà téléchargé</string>
     <string name="already_downloaded_body">Ce lien est déjà enregistré sur cet appareil.</string>
+    <string name="repeat_description">Quand le même média est de nouveau enregistré du même type (audio ou vidéo)</string>
+    <string name="repeat_ask">Demander</string>
+    <string name="repeat_skip">Ignorer</string>
+    <string name="repeat_keep_both">Garder les deux</string>
+    <string name="repeat_also_queued">Aussi dans la file</string>
     <string name="already_downloaded_video">Vidéo</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Le garder</string>
@@ -877,6 +882,25 @@
         <item quantity="many">%d de liens</item>
         <item quantity="other">%d liens</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d déjà téléchargé, mis de côté</item>
+        <item quantity="many">%d déjà téléchargés, mis de côté</item>
+        <item quantity="other">%d déjà téléchargés, mis de côté</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d déjà dans la file</item>
+        <item quantity="many">%d déjà dans la file</item>
+        <item quantity="other">%d déjà dans la file</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d est déjà téléchargé</item>
+        <item quantity="many">Les %d sont déjà téléchargés</item>
+        <item quantity="other">Les %d sont déjà téléchargés</item>
+    </plurals>
+    <string name="batch_left_out_show">Voir</string>
+    <string name="batch_left_out_subtitle">Mis de côté pour ce téléchargement</string>
+    <string name="batch_add_back">Réintégrer</string>
+    <string name="batch_add_all_back">Tout réintégrer</string>
     <string name="batch_card_download_type">Type de téléchargement pour ce lien</string>
     <string name="batch_card_remove">Retirer</string>
 

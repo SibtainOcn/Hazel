@@ -481,7 +481,7 @@ fun AppNavigation(
                                 .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
                         )
                     } else {
-                        downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
+                        downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo, checkRepeats = false)
                     }
                 },
                 onFetchAgain = { entry ->

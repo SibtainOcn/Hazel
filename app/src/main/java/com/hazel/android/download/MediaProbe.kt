@@ -316,7 +316,8 @@ object MediaProbe {
                 json.optString("uploader_id")
             ),
             thumbnail = thumb,
-            durationSeconds = resolveDuration(json)
+            durationSeconds = resolveDuration(json),
+            mediaKey = MediaKeys.of(json)
         )
     }
 
@@ -333,7 +334,8 @@ object MediaProbe {
         thumbnail = entry.thumbnail,
         durationSeconds = entry.durationSeconds,
         videoFormats = listOf(BEST_VIDEO),
-        audioFormats = listOf(BEST_AUDIO)
+        audioFormats = listOf(BEST_AUDIO),
+        mediaKey = entry.mediaKey
     )
 
     /**
@@ -522,7 +524,8 @@ object MediaProbe {
             autoCaptions = spokenCaptions(media.optJSONObject("automatic_captions").keyList()),
             translatedCaptions = media.optJSONObject("automatic_captions").keyList().let { keys ->
                 keys - spokenCaptions(keys).toSet()
-            }
+            },
+            mediaKey = MediaKeys.of(media) ?: MediaKeys.of(root)
         )
     }
 

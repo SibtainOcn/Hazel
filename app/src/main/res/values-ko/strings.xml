@@ -168,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">이미 다운로드함</string>
     <string name="already_downloaded_body">이 링크는 이미 이 기기에 저장되어 있어요.</string>
+    <string name="repeat_description">같은 미디어를 같은 종류(오디오 또는 동영상)로 다시 저장할 때</string>
+    <string name="repeat_ask">묻기</string>
+    <string name="repeat_skip">건너뛰기</string>
+    <string name="repeat_keep_both">둘 다 유지</string>
+    <string name="repeat_also_queued">대기열에도 있어요</string>
     <string name="already_downloaded_video">동영상</string>
     <string name="already_downloaded_audio">오디오</string>
     <string name="already_downloaded_keep">유지</string>
@@ -840,6 +845,19 @@
     <plurals name="batch_links">
         <item quantity="other">링크 %d개</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="other">%d개는 이미 다운로드해서 제외</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="other">%d개는 이미 대기열에 있어요</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">%d개 모두 이미 다운로드했어요</item>
+    </plurals>
+    <string name="batch_left_out_show">보기</string>
+    <string name="batch_left_out_subtitle">이번 다운로드에서 제외됨</string>
+    <string name="batch_add_back">다시 추가</string>
+    <string name="batch_add_all_back">모두 다시 추가</string>
     <string name="batch_card_download_type">이 링크의 다운로드 유형</string>
     <string name="batch_card_remove">제거</string>
 

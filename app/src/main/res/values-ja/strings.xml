@@ -168,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">ダウンロード済み</string>
     <string name="already_downloaded_body">このリンクはすでにこの端末に保存されています。</string>
+    <string name="repeat_description">同じメディアを同じ種類（音声または動画）でもう一度保存するとき</string>
+    <string name="repeat_ask">確認する</string>
+    <string name="repeat_skip">スキップ</string>
+    <string name="repeat_keep_both">両方残す</string>
+    <string name="repeat_also_queued">キューにもあります</string>
     <string name="already_downloaded_video">動画</string>
     <string name="already_downloaded_audio">音声</string>
     <string name="already_downloaded_keep">そのままにする</string>
@@ -825,6 +830,19 @@
     <plurals name="batch_links">
         <item quantity="other">%d 件のリンク</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="other">%d 件はダウンロード済みのため除外</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="other">%d 件はすでにキューにあります</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">%d 件すべてダウンロード済みです</item>
+    </plurals>
+    <string name="batch_left_out_show">表示</string>
+    <string name="batch_left_out_subtitle">今回のダウンロードから除外</string>
+    <string name="batch_add_back">戻す</string>
+    <string name="batch_add_all_back">すべて戻す</string>
     <string name="batch_card_download_type">このリンクのダウンロード形式</string>
     <string name="batch_card_remove">削除</string>
 

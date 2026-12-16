@@ -174,6 +174,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Уже загружено</string>
     <string name="already_downloaded_body">Эта ссылка уже сохранена на этом устройстве.</string>
+    <string name="repeat_description">Когда то же медиа снова сохраняется того же типа (аудио или видео)</string>
+    <string name="repeat_ask">Спрашивать</string>
+    <string name="repeat_skip">Пропускать</string>
+    <string name="repeat_keep_both">Оставлять оба</string>
+    <string name="repeat_also_queued">Уже в очереди</string>
     <string name="already_downloaded_video">Видео</string>
     <string name="already_downloaded_audio">Аудио</string>
     <string name="already_downloaded_keep">Оставить</string>
@@ -903,6 +908,28 @@
         <item quantity="many">%d ссылок</item>
         <item quantity="other">%d ссылок</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d уже загружено, пропущено</item>
+        <item quantity="few">%d уже загружены, пропущены</item>
+        <item quantity="many">%d уже загружено, пропущено</item>
+        <item quantity="other">%d уже загружено, пропущено</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d уже в очереди</item>
+        <item quantity="few">%d уже в очереди</item>
+        <item quantity="many">%d уже в очереди</item>
+        <item quantity="other">%d уже в очереди</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d уже загружено</item>
+        <item quantity="few">Все %d уже загружены</item>
+        <item quantity="many">Все %d уже загружены</item>
+        <item quantity="other">Все %d уже загружены</item>
+    </plurals>
+    <string name="batch_left_out_show">Показать</string>
+    <string name="batch_left_out_subtitle">Не войдут в эту загрузку</string>
+    <string name="batch_add_back">Вернуть</string>
+    <string name="batch_add_all_back">Вернуть все</string>
     <string name="batch_card_download_type">Тип загрузки для этой ссылки</string>
     <string name="batch_card_remove">Удалить</string>
 

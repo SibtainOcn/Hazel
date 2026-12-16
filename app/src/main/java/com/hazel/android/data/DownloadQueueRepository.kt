@@ -55,6 +55,7 @@ data class QueuedDownload(
     val requiresSignIn: Boolean = false,
     /** The post a file link was taken from, which history records in its place. */
     val pageUrl: String? = null,
+    val mediaKey: String? = null,
     /** The soundtrack chosen for it, for a source that published more than one. */
     val audioLanguage: String? = null,
     /** The settings this link was asked for under, so a later change does not rewrite it. */
@@ -237,6 +238,7 @@ object DownloadQueueRepository {
         put("treeUri", item.treeUri)
         put("requiresSignIn", item.requiresSignIn)
         put("pageUrl", item.pageUrl ?: JSONObject.NULL)
+        item.mediaKey?.let { put("mediaKey", it) }
         put("audioLanguage", item.audioLanguage ?: JSONObject.NULL)
         put("options", encodeOptions(item.options))
         put("paused", item.paused)
@@ -276,6 +278,7 @@ object DownloadQueueRepository {
             treeUri = item.optString("treeUri"),
             requiresSignIn = item.optBoolean("requiresSignIn"),
             pageUrl = item.optString("pageUrl").takeIf { it.startsWith("http") },
+            mediaKey = item.optString("mediaKey").takeIf { it.isNotBlank() },
             audioLanguage = item.optString("audioLanguage").takeIf {
                 it.isNotBlank() && it != "null"
             },
@@ -455,7 +458,8 @@ fun QueuedDownload.toPlan(): DownloadPlan {
             mergeAudio
         ),
         requiresSignIn = requiresSignIn,
-        pageUrl = pageUrl
+        pageUrl = pageUrl,
+        mediaKey = mediaKey
     )
 
     return DownloadPlan(info, format, title, author, audioLanguage)
@@ -488,6 +492,7 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         treeUri = treeUri,
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
+        mediaKey = info.mediaKey,
         audioLanguage = audioLanguage,
         options = if (format.hasVideo) options.withBurnTrack(info) else options
     )

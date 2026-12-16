@@ -168,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">已经下载过</string>
     <string name="already_downloaded_body">这个链接已经保存在本设备上。</string>
+    <string name="repeat_description">同一媒体以相同类型（音频或视频）再次保存时</string>
+    <string name="repeat_ask">询问</string>
+    <string name="repeat_skip">跳过</string>
+    <string name="repeat_keep_both">保留两份</string>
+    <string name="repeat_also_queued">也在队列中</string>
     <string name="already_downloaded_video">视频</string>
     <string name="already_downloaded_audio">音频</string>
     <string name="already_downloaded_keep">保留</string>
@@ -825,6 +830,19 @@
     <plurals name="batch_links">
         <item quantity="other">%d 个链接</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="other">%d 个已下载，已跳过</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="other">%d 个已在队列中</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">全部 %d 个都已下载</item>
+    </plurals>
+    <string name="batch_left_out_show">查看</string>
+    <string name="batch_left_out_subtitle">未包含在本次下载中</string>
+    <string name="batch_add_back">加回</string>
+    <string name="batch_add_all_back">全部加回</string>
     <string name="batch_card_download_type">这个链接的下载类型</string>
     <string name="batch_card_remove">移除</string>
 

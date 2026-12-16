@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Zaten indirildi</string>
     <string name="already_downloaded_body">Bu bağlantı bu cihazda zaten kayıtlı.</string>
+    <string name="repeat_description">Aynı medya aynı türde (ses veya video) yeniden kaydedildiğinde</string>
+    <string name="repeat_ask">Sor</string>
+    <string name="repeat_skip">Atla</string>
+    <string name="repeat_keep_both">İkisini de tut</string>
+    <string name="repeat_also_queued">Kuyrukta da var</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Ses</string>
     <string name="already_downloaded_keep">Kalsın</string>
@@ -867,6 +872,22 @@
         <item quantity="one">%d bağlantı</item>
         <item quantity="other">%d bağlantı</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d zaten indirildi, dışarıda bırakıldı</item>
+        <item quantity="other">%d zaten indirildi, dışarıda bırakıldı</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d zaten kuyrukta</item>
+        <item quantity="other">%d zaten kuyrukta</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d zaten indirildi</item>
+        <item quantity="other">%d öğenin tümü zaten indirildi</item>
+    </plurals>
+    <string name="batch_left_out_show">Göster</string>
+    <string name="batch_left_out_subtitle">Bu indirmenin dışında bırakıldı</string>
+    <string name="batch_add_back">Geri ekle</string>
+    <string name="batch_add_all_back">Tümünü geri ekle</string>
     <string name="batch_card_download_type">Bu bağlantı için indirme türü</string>
     <string name="batch_card_remove">Kaldır</string>
 

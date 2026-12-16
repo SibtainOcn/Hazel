@@ -193,14 +193,28 @@ fun BatchDownloadSheet(
     onDownload: (List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit,
     onDismiss: () -> Unit,
     /** Keeps the links in Saved with what each row is set to, from the arrow beside Download; null hides it. */
-    onSave: ((List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null
+    onSave: ((List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null,
+    /** Each link's copies still on the device; a link with one of the set's kind is left out until added back. */
+    onDevice: Map<String, List<com.hazel.android.data.HistoryEntry>> = emptyMap(),
+    /** Links of the set already queued, which the host has left out. */
+    inQueue: Int = 0
 ) {
     var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
 
-    val state = rememberBatchDownloadState(results)
+    // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
+    val state = remember { BatchDownloadState() }
+    var addedBack by remember { mutableStateOf(emptySet<String>()) }
+    val leftOut = remember(results, onDevice, addedBack, state.videoTab) {
+        if (onDevice.isEmpty()) emptyList()
+        else results.filter { info -> info.url !in addedBack && onDevice[info.url]?.any { it.isVideo == state.videoTab } == true }
+    }
+    val included = remember(results, leftOut) {
+        if (leftOut.isEmpty()) results else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out } }
+    }
+    state.results = included
     // The set starts from the download settings, and follows them if they change.
     LaunchedEffect(
         options.videoQuality, options.preferredVideoCodec,
@@ -229,9 +243,9 @@ fun BatchDownloadSheet(
     // Closing the search clears it, so the whole set is back the moment the field goes.
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val shown = remember(results, query) {
+    val shown = remember(included, query) {
         val q = query.trim()
-        if (q.isEmpty()) results else results.filter { it.matches(q) }
+        if (q.isEmpty()) included else included.filter { it.matches(q) }
     }
     val closeSearch = {
         query = ""
@@ -342,7 +356,7 @@ fun BatchDownloadSheet(
                                 state.selected.size
                             )
                         } else {
-                            pluralStringResource(R.plurals.batch_links, results.size, results.size)
+                            pluralStringResource(R.plurals.batch_links, included.size, included.size)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -488,6 +502,21 @@ fun BatchDownloadSheet(
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (!searchOpen) {
+                    if (included.isEmpty() && leftOut.isNotEmpty()) {
+                        item(key = LEFT_OUT_KEY) {
+                            AllDownloadedCard(
+                                count = leftOut.size,
+                                onShow = { openSheet = BatchSheet.LEFT_OUT },
+                                onDownloadAgain = { addedBack = addedBack + leftOut.map { it.url } }
+                            )
+                        }
+                    } else if (leftOut.isNotEmpty() || inQueue > 0) {
+                        item(key = LEFT_OUT_KEY) {
+                            LeftOutLines(leftOut.size, inQueue) { openSheet = BatchSheet.LEFT_OUT }
+                        }
+                    }
+                }
                 items(shown, key = { info -> info.url }) { info ->
                     val format = state.formatOf(info)
                     Box(modifier = Modifier.scrollShrink(shrink)) {
@@ -988,6 +1017,22 @@ fun BatchDownloadSheet(
 
         // Sign-ins are kept per site; a set from one playlist is one site, so its first link
         // stands for where to sign in.
+        BatchSheet.LEFT_OUT -> if (leftOut.isEmpty()) {
+            LaunchedEffect(Unit) { openSheet = BatchSheet.NONE }
+        } else {
+            LeftOutSheet(
+                leftOut = leftOut,
+                copies = onDevice,
+                isVideo = state.videoTab,
+                onAddBack = { info -> addedBack = addedBack + info.url },
+                onAddAllBack = {
+                    addedBack = addedBack + leftOut.map { it.url }
+                    openSheet = BatchSheet.NONE
+                },
+                onDismiss = { openSheet = BatchSheet.NONE }
+            )
+        }
+
         BatchSheet.COOKIES -> CookiesDialog(
             url = results.firstOrNull()?.url.orEmpty(),
             onDismiss = { openSheet = BatchSheet.NONE }
@@ -1276,8 +1321,10 @@ private class BatchFeedback(val message: String)
 /** Which sheet the buttons or a row's type button has opened, if any. */
 private enum class BatchSheet {
     NONE, TYPE, ITEM_TYPE, QUALITY, AUDIO_FORMAT, BITRATE, CONTAINER, SAVE_DIR, AUDIO_LANGUAGE,
-    THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES
+    THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES, LEFT_OUT
 }
+
+private const val LEFT_OUT_KEY = "#left-out"
 
 /** The row among [choices] that stands for the set's current audio choice. */
 private fun currentAudioChoice(

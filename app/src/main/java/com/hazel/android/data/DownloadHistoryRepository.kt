@@ -71,7 +71,11 @@ data class HistoryEntry(
     /** Where a hidden file was before, so Show in gallery puts it back. */
     val hiddenFrom: String? = null,
     /** The user's tags; each tag is also a group of the downloads that carry it. */
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    /** [com.hazel.android.download.MediaKeys.of]; null on records made before it. */
+    val mediaKey: String? = null,
+    /** A cut or one chapter's file, so it never counts as the whole media. */
+    val clip: Boolean = false
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -403,7 +407,8 @@ object DownloadHistoryRepository {
             // A post's files share its link, so for them the file is what repeats. Entries with
             // no link (trimmed files) are never duplicates of each other.
             .groupBy {
-                Triple(LinkKey.canonical(it.url).ifBlank { "#${it.id}" }, it.isVideo, if (it.isGallery) it.fileName else "")
+                val media = if (it.clip) "#${it.id}" else it.mediaKey ?: LinkKey.canonical(it.url).ifBlank { "#${it.id}" }
+                Triple(media, it.isVideo, if (it.isGallery) it.fileName else "")
             }
             .values
             .flatMap { group -> group.drop(1) }
@@ -559,6 +564,8 @@ object DownloadHistoryRepository {
                     if (entry.archived) put("archived", true)
                     if (entry.hidden) put("hidden", true)
                     entry.hiddenFrom?.let { put("hiddenFrom", it) }
+                    entry.mediaKey?.let { put("mediaKey", it) }
+                    if (entry.clip) put("clip", true)
                     if (entry.tags.isNotEmpty()) put("tags", JSONArray(entry.tags))
                     sizes[entry.id]?.let { (w, h) ->
                         put("w", w)
@@ -598,6 +605,8 @@ object DownloadHistoryRepository {
                         archived = json.optBoolean("archived"),
                         hidden = json.optBoolean("hidden"),
                         hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() },
+                        mediaKey = json.optString("mediaKey").takeIf { it.isNotBlank() },
+                        clip = json.optBoolean("clip"),
                         tags = json.optJSONArray("tags")?.let { list ->
                             (0 until list.length()).mapNotNull { cleanTag(list.optString(it)) }.distinctBy { it.lowercase() }
                         }.orEmpty()

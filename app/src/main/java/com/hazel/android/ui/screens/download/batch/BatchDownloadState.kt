@@ -1,11 +1,9 @@
 package com.hazel.android.ui.screens.download.batch
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.hazel.android.download.BatchAudioFormats
 import com.hazel.android.download.DownloadOptions
@@ -319,18 +317,4 @@ class BatchDownloadState {
     fun invertSelection() {
         selected = results.map { it.url }.toSet() - selected
     }
-}
-
-/**
- * Holds the batch choices for as long as the sheet is open.
- *
- * The state outlives a change to the results on purpose: links read in the background come
- * back as a new list, and rebuilding here would drop every choice the user had made a
- * moment earlier and close whatever sheet was open on top.
- */
-@Composable
-fun rememberBatchDownloadState(results: List<MediaInfo>): BatchDownloadState {
-    val state = remember { BatchDownloadState() }
-    state.results = results
-    return state
 }

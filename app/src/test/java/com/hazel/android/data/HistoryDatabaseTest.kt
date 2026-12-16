@@ -147,6 +147,9 @@ class HistoryDatabaseTest {
         assertEquals("t1", byId.getValue(1).title)
         assertEquals("content://media/42", byId.getValue(1).fileUri)
         assertEquals(entry(2), byId.getValue(2))
+        val keyed = entry(3).copy(mediaKey = "vimeo/76979871", clip = true)
+        db.record(listOf(keyed), limit = 10)
+        assertEquals(keyed, db.readAll().first { it.id == 3L })
     }
 
     @Test

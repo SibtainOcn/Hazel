@@ -8,7 +8,7 @@ import org.junit.Test
 class MatchHistoryTest {
 
     @Test
-    fun `a card finds its first record whatever spelling the link has`() {
+    fun `a card finds every record of its media whatever spelling the link has`() {
         fun entry(id: Long, url: String) = HistoryEntry(
             id = id, url = url, title = "", author = "", thumbnail = null, durationSeconds = 0,
             fileName = "", fileUri = "", savedPath = "", isVideo = true, sizeBytes = 0, completedAt = 0
@@ -18,6 +18,24 @@ class MatchHistoryTest {
 
         val found = matchHistory(listOf(card("https://youtube.com/watch?v=abc&list=L"), card("https://youtu.be/zzz")), history)
 
-        assertEquals(mapOf("https://youtube.com/watch?v=abc&list=L" to 1L), found.mapValues { it.value.id })
+        assertEquals(mapOf("https://youtube.com/watch?v=abc&list=L" to listOf(1L, 2L)), found.mapValues { e -> e.value.map { it.id } })
+    }
+
+    @Test
+    fun `the site id matches across links and a clip never stands for the whole`() {
+        fun entry(id: Long, url: String, key: String?, clip: Boolean = false) = HistoryEntry(
+            id = id, url = url, title = "", author = "", thumbnail = null, durationSeconds = 0,
+            fileName = "", fileUri = "", savedPath = "", isVideo = true, sizeBytes = 0, completedAt = 0,
+            mediaKey = key, clip = clip
+        )
+        fun card(url: String, key: String?) = MediaInfo(url, "", "", null, 0, emptyList(), emptyList(), mediaKey = key)
+        val history = listOf(
+            entry(1, "https://vimeo.com/channels/staff/76979871", "vimeo/76979871"),
+            entry(2, "https://vimeo.com/111", "vimeo/111", clip = true)
+        )
+
+        val found = matchHistory(listOf(card("https://player.vimeo.com/video/76979871", "vimeo/76979871"), card("https://vimeo.com/111", "vimeo/111")), history)
+
+        assertEquals(mapOf("https://player.vimeo.com/video/76979871" to listOf(1L)), found.mapValues { e -> e.value.map { it.id } })
     }
 }
