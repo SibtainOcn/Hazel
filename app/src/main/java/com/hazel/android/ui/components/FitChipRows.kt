@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -34,7 +35,13 @@ data class FitChip(val key: String, val label: String, val selected: Boolean)
  * only past a full row.
  */
 @Composable
-fun FitChipRows(chips: List<FitChip>, onToggle: (FitChip) -> Unit, modifier: Modifier = Modifier) {
+fun FitChipRows(
+    chips: List<FitChip>,
+    onToggle: (FitChip) -> Unit,
+    modifier: Modifier = Modifier,
+    selectedFill: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedInk: Color = MaterialTheme.colorScheme.primary
+) {
     if (chips.isEmpty()) return
     val density = LocalDensity.current
     val base = MaterialTheme.typography.labelLarge
@@ -43,7 +50,6 @@ fun FitChipRows(chips: List<FitChip>, onToggle: (FitChip) -> Unit, modifier: Mod
         fontWeight = FontWeight.SemiBold
     )
     val measurer = rememberTextMeasurer()
-    val selectedFill = MaterialTheme.colorScheme.primaryContainer
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val total = constraints.maxWidth
         val labels = chips.map { it.label }
@@ -65,7 +71,7 @@ fun FitChipRows(chips: List<FitChip>, onToggle: (FitChip) -> Unit, modifier: Mod
                             onCheckedChange = { onToggle(chip) },
                             shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
                             color = if (chip.selected) selectedFill else sheetButtonColor,
-                            contentColor = if (chip.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            contentColor = if (chip.selected) selectedInk else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
                             Row(

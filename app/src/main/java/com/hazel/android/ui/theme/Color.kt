@@ -108,14 +108,12 @@ data class AccentColor(
     val dark: Color,           // primary in dark theme
     val light: Color,          // primary in light theme
     val containerDark: Color,  // primaryContainer in dark
-    val containerLight: Color, // primaryContainer in light
-    val onDark: Color = Color.Unspecified // onPrimary in dark, the dark background when unset
+    val containerLight: Color  // primaryContainer in light
 )
 
 val AccentColors = listOf(
     AccentColor("White",      Color(0xFFE0E0E0), Color(0xFF616161), Color(0xFF1A1A1A), Color(0xFFF5F5F5)),
     AccentColor("Teal",       Color(0xFF009688), Color(0xFF00695C), Color(0xFF001F1B), Color(0xFFB2DFDB)),
-    AccentColor("Mist",       Color(0xFFA9C7FF), Color(0xFF415F91), Color(0xFF1B2A3F), Color(0xFFD6E3FF), Color(0xFF0D2A52)),
     AccentColor("Blush",      Color(0xFFFFB1C8), Color(0xFFA3264F), Color(0xFF3A0F1E), Color(0xFFFFE3EC)),
     AccentColor("Powder",     Color(0xFFA8CBFF), Color(0xFF2B5C9E), Color(0xFF0E2440), Color(0xFFDCEBFF)),
     AccentColor("Sage",       Color(0xFFA8E0B8), Color(0xFF2F6B45), Color(0xFF0E2A18), Color(0xFFDDF3E3)),

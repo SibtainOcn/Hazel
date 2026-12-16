@@ -35,7 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads menu has a Tags row that opens the Tags screen.
 - All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, and Hidden and Archived have a back button to All.
 - Auto tags in Downloads settings: new downloads can be tagged by author or site, for all of them or only the ones picked in a sheet of suggestions; all off by default.
-- Mist accent colour, third in the accent list.
 - Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
 - All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.

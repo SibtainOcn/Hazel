@@ -17,7 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +52,8 @@ import com.hazel.android.ui.components.FitChip
 import com.hazel.android.ui.components.FitChipRows
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.screens.cookies.SignInBrowser
-import com.hazel.android.ui.theme.sheetButtonColor
+import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.theme.LocalDarkTheme
 
 internal enum class AutoTagScope { AUTHOR, SITE }
 
@@ -77,6 +78,12 @@ internal fun authorSuggestions(history: List<HistoryEntry>): List<String> {
     return counts.values.sortedByDescending { it.second }.take(AUTO_TAG_SUGGESTIONS).map { it.first }
 }
 
+/** The picked-state blue of the auto tag label and sheet, the same whatever the accent. */
+private object PickBlue {
+    val fill: Color @Composable get() = if (LocalDarkTheme.current) Color(0xFF1B2A3F) else Color(0xFFD6E3FF)
+    val ink: Color @Composable get() = if (LocalDarkTheme.current) Color(0xFFA9C7FF) else Color(0xFF2B5C9E)
+}
+
 /** What a rule applies to, under its switch; opens [AutoTagScopeSheet]. */
 @Composable
 internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
@@ -84,16 +91,16 @@ internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(top = 8.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clip(RoundedCornerShape(14.dp))
+            .background(PickBlue.fill)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+            .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
     ) {
         Text(
             text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            color = PickBlue.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
@@ -101,8 +108,8 @@ internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp)
+            tint = PickBlue.ink,
+            modifier = Modifier.size(18.dp)
         )
     }
 }
@@ -154,11 +161,26 @@ internal fun AutoTagScopeSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
-            Text(
-                stringResource(if (site) R.string.auto_tag_site_sheet_title else R.string.auto_tag_author_sheet_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(if (site) R.string.auto_tag_site_sheet_title else R.string.auto_tag_author_sheet_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp)
+                )
+                SheetDownloadPill(
+                    label = stringResource(R.string.language_confirm),
+                    icon = Icons.Filled.Check,
+                    enabled = true,
+                    onClick = {
+                        if (!only) {
+                            onSave(emptySet())
+                        } else if (addField()) {
+                            onSave(picked.toSet())
+                        }
+                    }
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             ScopeToggle(
                 allLabel = stringResource(if (site) R.string.auto_tag_scope_all_sites else R.string.auto_tag_scope_all_authors),
@@ -177,7 +199,7 @@ internal fun AutoTagScopeSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 8.dp)
                     )
-                    FitChipRows(chips = chips, onToggle = { chip ->
+                    FitChipRows(chips = chips, selectedFill = PickBlue.fill, selectedInk = PickBlue.ink, onToggle = { chip ->
                         if (chip.selected) picked.removeAll { keyOf(it) == chip.key }
                         else shown.firstOrNull { keyOf(it) == chip.key }?.let { picked += it }
                     })
@@ -206,32 +228,19 @@ internal fun AutoTagScopeSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            Spacer(modifier = Modifier.height(18.dp))
-            Button(
-                onClick = {
-                    if (!only) {
-                        onSave(emptySet())
-                    } else if (addField()) {
-                        onSave(picked.toSet())
-                    }
-                },
-                shape = RoundedCornerShape(26.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
-                Text(stringResource(R.string.history_tags_done))
-            }
         }
     }
 }
 
 @Composable
 private fun ScopeToggle(allLabel: String, only: Boolean, onChange: (Boolean) -> Unit) {
+    val selectedTab = if (LocalDarkTheme.current) Color(0xFF0D0D0D) else Color.White
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             .padding(4.dp)
     ) {
         listOf(false to allLabel, true to stringResource(R.string.auto_tag_scope_only)).forEach { (value, label) ->
@@ -247,7 +256,7 @@ private fun ScopeToggle(allLabel: String, only: Boolean, onChange: (Boolean) -> 
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (chosen) sheetButtonColor else Color.Transparent)
+                    .background(if (chosen) selectedTab else Color.Transparent)
                     .selectable(selected = chosen, role = Role.RadioButton) { onChange(value) }
                     .heightIn(min = 40.dp)
                     .padding(horizontal = 8.dp, vertical = 10.dp)
