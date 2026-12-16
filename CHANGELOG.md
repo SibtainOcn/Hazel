@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cut times read back correctly on devices whose language writes digits in its own script.
 - All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
 - All Downloads grid crops wide videos and images to fit three per row on phones; tall items keep their shape.
+- All Downloads grid no longer reshuffles and blinks on the first open after a restore, and a gallery picture slow to load no longer stays blank.
 - All Downloads item sheet and Properties open without redrawing the list or stalling on picked or SD card folders, and follow changes to the item while open; the save location screen no longer stalls as it opens.
 - A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
 - Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.

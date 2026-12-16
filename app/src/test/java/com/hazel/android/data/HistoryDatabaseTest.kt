@@ -54,6 +54,21 @@ class HistoryDatabaseTest {
     }
 
     @Test
+    fun `tile shapes go out in a backup and come back with a restore, and skipped files get a fresh try`() {
+        val backup = DownloadHistoryRepository.encode(listOf(entry(1), entry(2)), mapOf(1L to (300 to 600)))
+        val sizes = DownloadHistoryRepository.decodeSizes(backup)
+        assertEquals(mapOf(1L to (300 to 600)), sizes)
+        db.record(listOf(entry(1)), limit = 5)
+        db.putSizes(sizes)
+        assertEquals(mapOf(1L to 0.5f), db.ratios())
+
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.hazel.android.util.HistoryThumbnails.markNothingFound(context, 9002L)
+        com.hazel.android.util.HistoryThumbnails.forgetNothingFound(context)
+        assertEquals(false, com.hazel.android.util.HistoryThumbnails.recentlyFoundNothing(context, 9002L))
+    }
+
+    @Test
     fun `archived entries are never trimmed and survive emptying the list`() {
         db.record(listOf(entry(1), entry(2)), limit = 5)
         db.setArchived(listOf(1L), archived = true)

@@ -13,21 +13,13 @@ import android.os.Build
 import android.util.Size
 import coil3.SingletonImageLoader
 import com.hazel.android.download.NetworkProxy.throughProxy
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
@@ -47,14 +39,15 @@ object HistoryThumbnails {
 
     internal const val NOTHING_FOUND_TTL_MS = 3L * 24 * 60 * 60 * 1000
 
-    /** A row stops waiting after this; the read carries on and is kept. */
-    private const val READ_WAIT_MS = 10_000L
-
-    private val readPermits = Semaphore(3)
+    /**
+     * Longest one file may hold a read slot. A file that makes the platform reader stall gives
+     * its slot back after this and counts as giving nothing, so it cannot hold up the rest.
+     */
+    private const val READ_LIMIT_MS = 20_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val inFlight = ConcurrentHashMap<Long, Deferred<File?>>()
+    private val reads = SharedReads<File>(permits = 3, limitMs = READ_LIMIT_MS, scope = scope)
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -154,6 +147,9 @@ object HistoryThumbnails {
      * Artwork for a saved file the way a gallery shows it. Reads are shared per entry, limited
      * to three at once, and a file that gives nothing is skipped for [NOTHING_FOUND_TTL_MS] so
      * scrolling does not re-read it.
+     *
+     * The caller waits as long as the read takes and shows a placeholder meanwhile; see
+     * [SharedReads] for rows that scroll away and files that stall.
      */
     suspend fun fromSystem(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? {
         cached(context, id)?.let { return it }
@@ -161,22 +157,16 @@ object HistoryThumbnails {
         if (recentlyFoundNothing(context, id)) return null
 
         val appContext = context.applicationContext
-        val read = inFlight.computeIfAbsent(id) {
-            scope.async(start = CoroutineStart.LAZY) {
-                try {
-                    readPermits.withPermit { readFile(appContext, id, fileUri, isVideo) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-            }.also { started -> started.invokeOnCompletion { inFlight.remove(id, started) } }
+        return reads.get(id, onStall = { markNothingFound(appContext, id) }) {
+            readFile(appContext, id, fileUri, isVideo)
         }
-        read.start()
-        return withTimeoutOrNull(READ_WAIT_MS) { read.await() }
     }
 
-    private fun readFile(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? {
+    private fun readFile(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? = attempt {
+        readFileOrThrow(context, id, fileUri, isVideo)
+    }
+
+    private fun readFileOrThrow(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? {
         val uri = runCatching { Uri.parse(fileUri) }.getOrNull() ?: return null
         val bitmap = if (isImage(context, uri)) {
             attempt { platformThumbnail(context, uri, isVideo = false).takeIf { uri.scheme == ContentResolver.SCHEME_CONTENT } }
@@ -327,6 +317,11 @@ object HistoryThumbnails {
         }
     }
 
+    /** Gives every entry skipped for [NOTHING_FOUND_TTL_MS] a fresh try, as after a restore. */
+    fun forgetNothingFound(context: Context) {
+        attempt { root(context).listFiles { file -> file.name.endsWith(".none") }?.forEach { it.delete() } }
+    }
+
     internal fun recentlyFoundNothing(context: Context, id: Long, now: Long = System.currentTimeMillis()): Boolean {
         val marker = markerFile(context, id)
         if (!marker.isFile) return false
@@ -366,7 +361,7 @@ object HistoryThumbnails {
 
     fun clearAll(context: Context) {
         attempt { root(context).deleteRecursively() }
-        inFlight.clear()
+        reads.clear()
     }
 
     /** Null instead of failing: full or unplugged storage, undecodable files, oversized covers. Never wraps suspension. */
