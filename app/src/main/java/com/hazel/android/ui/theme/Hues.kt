@@ -34,13 +34,14 @@ val LocalRowIndex = compositionLocalOf { -1 }
 
 /**
  * [hue] in the current theme. A hue within a few degrees of the accent gives way to the next
- * one, passing over [skip], so a category never looks like a button.
+ * one, passing over [skip], so a category never looks like a button. [always] keeps it
+ * colourful when Colourful icons is off.
  */
 @Composable
 @ReadOnlyComposable
-fun hueColor(hue: Hue, skip: Hue? = null): Color {
+fun hueColor(hue: Hue, skip: Hue? = null, always: Boolean = false): Color {
     val primary = MaterialTheme.colorScheme.primary
-    if (!LocalColourfulIcons.current) return primary
+    if (!always && !LocalColourfulIcons.current) return primary
     val dark = LocalDarkTheme.current
     val shade = { h: Hue -> if (dark) h.dark else h.light }
     val own = shade(hue)

@@ -730,7 +730,7 @@ private fun ClearSplitButton(
     }
 }
 
-/** A distinct hue per category, shared by its icon and its segment of the usage bar. */
+/** A distinct hue per category, shared by its icon and its segment of the usage bar; colourful whatever Colourful icons says. */
 @Composable
 private fun categoryColor(id: String): Color = hueColor(
     when (id) {
@@ -742,7 +742,8 @@ private fun categoryColor(id: String): Color = hueColor(
         TempStorage.GALLERY -> Hue.Crimson
         TempStorage.KEPT -> Hue.Cream
         else -> Hue.Violet
-    }
+    },
+    always = true
 )
 
 private fun categoryIcon(id: String): ImageVector = when (id) {
