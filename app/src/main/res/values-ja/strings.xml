@@ -477,6 +477,10 @@
     <string name="cleanup_auto_clean_off">オフ</string>
     <string name="cleanup_header_description">アプリの作業ファイル。ダウンロードしたファイルはここから削除されません。</string>
     <string name="cleanup_action_clear_everything">すべて削除</string>
+    <string name="cleanup_action_choose">消去する項目を選ぶ</string>
+    <string name="cleanup_action_clear_picked">選択した項目を消去</string>
+    <string name="cleanup_action_clear_picked_size">%1$s を消去</string>
+    <string name="cleanup_action_stop_picking">選択をやめる</string>
     <string name="cleanup_category_link_data_label">リンクデータキャッシュ</string>
     <string name="cleanup_category_link_data_description">リンクの再読み込みを速くします。</string>
     <string name="cleanup_category_partial_downloads_label">未完了のダウンロード</string>

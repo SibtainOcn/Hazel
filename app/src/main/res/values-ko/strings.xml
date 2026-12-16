@@ -476,6 +476,10 @@
     <string name="cleanup_auto_clean_off">끄기</string>
     <string name="cleanup_header_description">앱에서 사용하는 작업 파일이에요. 다운로드한 파일은 여기에서 삭제되지 않아요.</string>
     <string name="cleanup_action_clear_everything">모두 지우기</string>
+    <string name="cleanup_action_choose">지울 항목 선택</string>
+    <string name="cleanup_action_clear_picked">선택 항목 지우기</string>
+    <string name="cleanup_action_clear_picked_size">%1$s 지우기</string>
+    <string name="cleanup_action_stop_picking">선택 그만하기</string>
     <string name="cleanup_category_link_data_label">링크 데이터 캐시</string>
     <string name="cleanup_category_link_data_description">링크를 다시 읽을 때 더 빨라져요.</string>
     <string name="cleanup_category_partial_downloads_label">완료되지 않은 다운로드</string>

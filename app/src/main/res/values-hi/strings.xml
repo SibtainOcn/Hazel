@@ -484,6 +484,10 @@
     <string name="cleanup_auto_clean_off">बंद</string>
     <string name="cleanup_header_description">ऐप की कार्य फ़ाइलें। आपके डाउनलोड यहाँ से कभी नहीं हटते।</string>
     <string name="cleanup_action_clear_everything">सब कुछ मिटाएँ</string>
+    <string name="cleanup_action_choose">चुनें क्या साफ़ करना है</string>
+    <string name="cleanup_action_clear_picked">चुने हुए साफ़ करें</string>
+    <string name="cleanup_action_clear_picked_size">%1$s साफ़ करें</string>
+    <string name="cleanup_action_stop_picking">चुनना बंद करें</string>
     <string name="cleanup_category_link_data_label">लिंक डेटा कैश</string>
     <string name="cleanup_category_link_data_description">लिंक दोबारा पढ़ना तेज़ करता है।</string>
     <string name="cleanup_category_partial_downloads_label">अधूरे डाउनलोड</string>

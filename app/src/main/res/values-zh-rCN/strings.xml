@@ -477,6 +477,10 @@
     <string name="cleanup_auto_clean_off">关闭</string>
     <string name="cleanup_header_description">应用的工作文件。你的下载内容不会在此被删除。</string>
     <string name="cleanup_action_clear_everything">全部清除</string>
+    <string name="cleanup_action_choose">选择要清除的内容</string>
+    <string name="cleanup_action_clear_picked">清除所选</string>
+    <string name="cleanup_action_clear_picked_size">清除 %1$s</string>
+    <string name="cleanup_action_stop_picking">停止选择</string>
     <string name="cleanup_category_link_data_label">链接数据缓存</string>
     <string name="cleanup_category_link_data_description">让再次读取链接更快。</string>
     <string name="cleanup_category_partial_downloads_label">未完成的下载</string>
