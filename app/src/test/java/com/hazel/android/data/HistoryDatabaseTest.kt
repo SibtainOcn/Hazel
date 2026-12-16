@@ -69,12 +69,13 @@ class HistoryDatabaseTest {
     }
 
     @Test
-    fun `hide new downloads hides downloads only, never converter or trimmer files`() {
+    fun `hide new downloads hides downloads only, never converter or trimmer files, and an unticked sheet wins`() {
         val none = DownloadHistoryRepository.SheetPicks.NONE
         assertEquals(true, DownloadHistoryRepository.hidesAll(none, download = true) { true })
         assertEquals(false, DownloadHistoryRepository.hidesAll(none, download = false) { true })
         assertEquals(false, DownloadHistoryRepository.hidesAll(none, download = true) { false })
         assertEquals(true, DownloadHistoryRepository.hidesAll(DownloadHistoryRepository.SheetPicks(hide = true), download = false) { false })
+        assertEquals(false, DownloadHistoryRepository.hidesAll(DownloadHistoryRepository.SheetPicks(hide = false), download = true) { true })
     }
 
     @Test

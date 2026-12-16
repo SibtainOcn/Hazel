@@ -86,9 +86,10 @@ internal fun SheetHideChip(
     val incognitoNote = stringResource(R.string.sheet_picks_incognito)
     val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
     val hidingTag = rememberHidingTag(picks.tags)
-    val byTag = hidingTag != null && !picks.hide
+    val hide = rememberHidePick(picks)
+    val byTag = hidingTag != null && !hide
     val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
-    val hiding = (picks.hide || byTag) && !incognito
+    val hiding = (hide || byTag) && !incognito
 
     OptionChip(
         label = stringResource(if (byTag && !incognito) R.string.sheet_picks_hidden_by_tag else R.string.history_card_hide),
@@ -100,7 +101,7 @@ internal fun SheetHideChip(
             when {
                 incognito -> note(incognitoNote)
                 byTag -> note(byTagNote)
-                picks.hide -> onChange(picks.copy(hide = false))
+                hide -> onChange(picks.copy(hide = false))
                 hintSeen -> onChange(picks.copy(hide = true))
                 else -> explainHide = true
             }
@@ -125,6 +126,14 @@ internal fun SheetHideChip(
     }
 }
 
+/** Whether [picks] hide: as ticked or unticked on the sheet, otherwise as Hide new downloads says. */
+@Composable
+internal fun rememberHidePick(picks: SheetPicks): Boolean {
+    val context = LocalContext.current
+    val hideNew by remember(context) { SettingsRepository.getHideNewDownloads(context) }.collectAsState(initial = false)
+    return picks.hide ?: hideNew
+}
+
 /** The first of [tags] whose downloads are hidden by its rule on the Tags screen, or null. */
 @Composable
 internal fun rememberHidingTag(tags: List<String>): String? {
@@ -137,10 +146,11 @@ internal fun rememberHidingTag(tags: List<String>): String? {
 @Composable
 internal fun pickSummary(picks: SheetPicks): String? {
     val byTag = rememberHidingTag(picks.tags) != null
+    val hide = rememberHidePick(picks)
     return listOfNotNull(
         stringResource(R.string.history_tags_title).takeIf { picks.tags.isNotEmpty() },
         when {
-            picks.hide -> stringResource(R.string.history_card_hide)
+            hide -> stringResource(R.string.history_card_hide)
             byTag -> stringResource(R.string.sheet_picks_hidden_by_tag)
             else -> null
         }

@@ -94,8 +94,8 @@ data class DownloadOptions(
     val waitForVideo: Boolean = false,
     /** Tags picked on the sheet, added to the download's history entry. */
     val tags: List<String> = emptyList(),
-    /** Picked on the sheet: the saved file moves into the Hidden folder. */
-    val hideFromGallery: Boolean = false,
+    /** Ticked (true) or unticked (false) on the sheet; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null,
     /** The subtitle key picked on the sheet to burn; blank follows [burnLanguage]. */
     val burnPick: String = "",
     /**
@@ -212,7 +212,8 @@ data class OneOffOptions(
     val liveFromStart: Boolean = false,
     val waitForVideo: Boolean = false,
     val tags: List<String> = emptyList(),
-    val hideFromGallery: Boolean = false,
+    /** Hide for this download; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null,
     /** Burn subtitles for this download; null follows the Processing setting. */
     val burnSubs: Boolean? = null,
     /** The subtitle key to burn; blank follows the Processing setting. */

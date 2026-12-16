@@ -242,17 +242,20 @@ object DownloadHistoryRepository {
             Unit
         }
 
-    /** Whether every saved file hides: picked on the sheet, or a download while Hide new downloads is on. */
+    /**
+     * Whether every saved file hides: as ticked or unticked on the sheet, otherwise for a
+     * download while Hide new downloads is on.
+     */
     internal inline fun hidesAll(picks: SheetPicks, download: Boolean, hideNewDownloads: () -> Boolean): Boolean =
-        picks.hide || download && hideNewDownloads()
+        picks.hide ?: (download && hideNewDownloads())
 
     /**
      * Tags and Hide picked on a download sheet for the files it saves, and a batch's burn
      * subtitles choice (null follows the setting); one-off, never remembered.
      */
-    data class SheetPicks(val tags: List<String> = emptyList(), val hide: Boolean = false, val burn: Boolean? = null) {
+    data class SheetPicks(val tags: List<String> = emptyList(), val hide: Boolean? = null, val burn: Boolean? = null) {
         /** Whether there is anything for the history entries. */
-        val any: Boolean get() = tags.isNotEmpty() || hide
+        val any: Boolean get() = tags.isNotEmpty() || hide != null
 
         companion object {
             val NONE = SheetPicks()

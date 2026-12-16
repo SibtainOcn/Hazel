@@ -51,8 +51,8 @@ data class GalleryOptions(
     val retries: Int = DEFAULT_RETRIES,
     /** Tags picked on the sheet for this download only; never saved as a default. */
     val tags: List<String> = emptyList(),
-    /** Picked on the sheet for this download only: saved files move into the Hidden folder. */
-    val hideFromGallery: Boolean = false
+    /** Ticked (true) or unticked (false) on the sheet for this download only; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null
 ) {
     fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): GalleryOptions =
         copy(tags = picks.tags, hideFromGallery = picks.hide)
