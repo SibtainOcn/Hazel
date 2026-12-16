@@ -58,17 +58,24 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         if (oldVersion < 2) createSizes(db)
     }
 
-    fun ratios(): Map<Long, Float> =
+    fun ratios(): Map<Long, Float> = sizes().mapValues { (_, size) -> size.first.toFloat() / size.second }
+
+    fun sizes(): Map<Long, Pair<Int, Int>> =
         readableDatabase.rawQuery("SELECT entry_id, w, h FROM $SIZES", null).use { c ->
-            HashMap<Long, Float>(c.count * 2).apply {
+            HashMap<Long, Pair<Int, Int>>(c.count * 2).apply {
                 while (c.moveToNext()) {
+                    val w = c.getInt(1)
                     val h = c.getInt(2)
-                    if (h > 0) put(c.getLong(0), c.getInt(1).toFloat() / h)
+                    if (w > 0 && h > 0) put(c.getLong(0), w to h)
                 }
             }
         }
 
-    fun putSizes(sizes: Map<Long, Pair<Int, Int>>) = write { db ->
+    fun putSizes(sizes: Map<Long, Pair<Int, Int>>) {
+        if (sizes.isNotEmpty()) writeSizes(sizes)
+    }
+
+    private fun writeSizes(sizes: Map<Long, Pair<Int, Int>>) = write { db ->
         val insert = db.compileStatement(
             "INSERT OR REPLACE INTO $SIZES (entry_id, w, h) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM $TABLE WHERE id = ?)"
         )

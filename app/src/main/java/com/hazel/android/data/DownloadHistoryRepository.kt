@@ -219,17 +219,20 @@ object DownloadHistoryRepository {
             // Runs after the rows are saved and survives the caller being cancelled.
             withContext(NonCancellable) {
                 HistoryThumbnails.delete(context, dropped)
-                saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
                 val hiding = if (picks.hide) emptySet() else hidingTags(context).first()
                 val toHide = saved.filter { entry -> picks.hide || entry.tags.any { it.lowercase() in hiding } }
-                if (toHide.isNotEmpty()) {
-                    val failed = runCatching { hideFiles(context, toHide) }.getOrDefault(toHide.size)
-                    if (failed > 0) {
-                        com.hazel.android.download.DownloadToasts.say(
-                            context,
-                            context.resources.getQuantityString(com.hazel.android.R.plurals.history_toast_hide_failed, failed, failed)
-                        )
-                    }
+                // Hidden before anything reads the file, so gallery apps see it no longer than the move takes.
+                val moved = if (toHide.isEmpty()) emptyMap()
+                else runCatching { hideMoving(context, toHide) }.getOrDefault(emptyMap())
+                val failed = toHide.size - moved.size
+                if (failed > 0) {
+                    com.hazel.android.download.DownloadToasts.say(
+                        context,
+                        context.resources.getQuantityString(com.hazel.android.R.plurals.history_toast_hide_failed, failed, failed)
+                    )
+                }
+                saved.forEach {
+                    HistoryThumbnails.store(context, it.id, it.thumbnail, moved[it.id]?.fileUri ?: it.fileUri, it.isVideo)
                 }
             }
             Unit
@@ -256,8 +259,13 @@ object DownloadHistoryRepository {
      * hidden; returns how many could not be hidden (kept inside Hazel, gone, or refused).
      */
     suspend fun hideFiles(context: Context, entries: Collection<HistoryEntry>): Int = withContext(Dispatchers.IO) {
+        entries.count { !it.hidden } - hideMoving(context, entries).size
+    }
+
+    /** [hideFiles], answering where each moved file is now, keyed by id. */
+    private suspend fun hideMoving(context: Context, entries: Collection<HistoryEntry>): Map<Long, HiddenMove> {
         val targets = entries.filter { !it.hidden }
-        if (targets.isEmpty()) return@withContext 0
+        if (targets.isEmpty()) return emptyMap()
         val moved = HiddenFiles.hide(context, targets)
         if (moved.isNotEmpty()) {
             val oldUri = targets.associate { it.id to it.fileUri }
@@ -266,7 +274,7 @@ object DownloadHistoryRepository {
             moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
             setHidden(context, everyEntry)
         }
-        targets.size - moved.size
+        return moved
     }
 
     private val HIDING_TAGS_KEY = stringSetPreferencesKey(HIDING_TAGS_NAME)
@@ -336,7 +344,10 @@ object DownloadHistoryRepository {
     }
 
     /** The whole list in the backup format older versions wrote and read. */
-    suspend fun backupJson(context: Context): String = withContext(Dispatchers.IO) { encode(ready(context).readAll()) }
+    suspend fun backupJson(context: Context): String = withContext(Dispatchers.IO) {
+        val db = ready(context)
+        encode(db.readAll(), db.sizes())
+    }
 
     /** Adds a backup's entries the device does not have yet and their tags; the device's own entries otherwise stay as they are. */
     suspend fun restoreBackup(context: Context, raw: String) = withContext(Dispatchers.IO) {
@@ -344,9 +355,14 @@ object DownloadHistoryRepository {
         if (incoming.isEmpty()) return@withContext
         val db = ready(context)
         val dropped = db.addMissing(incoming, LIMIT)
+        // Shapes the grid would otherwise re-measure from every file on first open.
+        val measured = db.sizes().keys
+        db.putSizes(decodeSizes(raw).filterKeys { it !in measured })
         changed()
         HistoryThumbnails.prune(context, db.ids())
         if (dropped.isNotEmpty()) HistoryThumbnails.delete(context, dropped)
+        // A file that gave nothing before the restore gets a fresh try.
+        HistoryThumbnails.forgetNothingFound(context)
     }
 
     /** Where a file recorded under an old address now is. */
@@ -512,7 +528,7 @@ object DownloadHistoryRepository {
             outcome.copy(consentUris = unique.filter { it.id in outcome.consentIds }.map { Uri.parse(it.fileUri) })
         }
 
-    private fun encode(entries: List<HistoryEntry>): String {
+    internal fun encode(entries: List<HistoryEntry>, sizes: Map<Long, Pair<Int, Int>> = emptyMap()): String {
         val array = JSONArray()
         entries.forEach { entry ->
             array.put(
@@ -539,6 +555,10 @@ object DownloadHistoryRepository {
                     if (entry.hidden) put("hidden", true)
                     entry.hiddenFrom?.let { put("hiddenFrom", it) }
                     if (entry.tags.isNotEmpty()) put("tags", JSONArray(entry.tags))
+                    sizes[entry.id]?.let { (w, h) ->
+                        put("w", w)
+                        put("h", h)
+                    }
                 }
             )
         }
@@ -580,6 +600,22 @@ object DownloadHistoryRepository {
                 }
             }.let(::uniqueIds)
         }.getOrDefault(emptyList())
+    }
+
+    /** Width and height by id, for entries whose backup carries them. */
+    internal fun decodeSizes(raw: String?): Map<Long, Pair<Int, Int>> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val array = JSONArray(raw)
+            val out = HashMap<Long, Pair<Int, Int>>()
+            for (index in 0 until array.length()) {
+                val json = array.optJSONObject(index) ?: continue
+                val w = json.optInt("w")
+                val h = json.optInt("h")
+                if (w > 0 && h > 0) out.putIfAbsent(json.optLong("id"), w to h)
+            }
+            out
+        }.getOrDefault(emptyMap())
     }
 
     /** Gives a repeated id in older records the next free one, the same way on every read. */
