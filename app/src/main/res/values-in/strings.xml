@@ -477,6 +477,10 @@
     <string name="cleanup_auto_clean_off">Mati</string>
     <string name="cleanup_header_description">File kerja aplikasi. Unduhanmu tidak pernah dihapus dari sini.</string>
     <string name="cleanup_action_clear_everything">Hapus semua</string>
+    <string name="cleanup_action_choose">Pilih yang akan dihapus</string>
+    <string name="cleanup_action_clear_picked">Hapus pilihan</string>
+    <string name="cleanup_action_clear_picked_size">Hapus %1$s</string>
+    <string name="cleanup_action_stop_picking">Berhenti memilih</string>
     <string name="cleanup_category_link_data_label">Cache data tautan</string>
     <string name="cleanup_category_link_data_description">Membaca ulang tautan jadi lebih cepat.</string>
     <string name="cleanup_category_partial_downloads_label">Unduhan belum selesai</string>

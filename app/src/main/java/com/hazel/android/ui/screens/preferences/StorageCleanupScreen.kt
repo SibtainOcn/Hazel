@@ -3,6 +3,7 @@ package com.hazel.android.ui.screens.preferences
 import com.hazel.android.ui.components.backButtonShape
 import androidx.compose.material.icons.outlined.Collections
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,9 +33,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Downloading
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -45,8 +47,9 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.hazel.android.ui.components.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import com.hazel.android.ui.components.DropdownMenu
+import com.hazel.android.ui.components.DropdownMenuItem
+import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,7 +86,6 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatFileSize
-import com.hazel.android.ui.theme.InfoBlue
 import com.hazel.android.ui.theme.SuccessGreen
 import com.hazel.android.ui.theme.WarningAmber
 import com.hazel.android.util.AutoClean
@@ -100,8 +102,9 @@ import kotlinx.coroutines.launch
  *
  * Each category has its own colour, used for its icon and for its share of the bar in the
  * summary card, so the bar reads as a key to the list below it. Rows that hold something
- * carry a delete mark in their size chip, which is what tells the user a row can be tapped;
- * an empty row shows its size as plain text and cannot be tapped.
+ * show their size in a tinted pill and can be tapped; an empty row shows its size as plain
+ * text and cannot be tapped. The arrow beside Clear everything switches the rows to picking,
+ * so several can be cleared at once.
  *
  * The title bar, the summary and Clear everything stay put; the categories scroll
  * between them, so the main action is always in reach however long the list runs at a
@@ -118,6 +121,9 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     var categories by remember { mutableStateOf(sample ?: emptyList()) }
     var confirming by remember { mutableStateOf<TempCategory?>(null) }
     var confirmingAll by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(emptySet<String>()) }
+    var confirmingPicked by remember { mutableStateOf(false) }
     var confirmingMove by remember { mutableStateOf<TempCategory?>(null) }
     var choosingAutoClean by remember { mutableStateOf(false) }
     val autoCleanMb by remember(context) { SettingsRepository.getAutoCleanMb(context) }.collectAsState(initial = 0)
@@ -131,6 +137,16 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     // Kept downloads are the user's media, so they are moved rather than cleared and stay out of the totals.
     val clearable = categories.filterNot { it.id == TempStorage.KEPT }
     val total = clearable.sumOf { it.bytes }
+    // A row emptied elsewhere (auto clean, a single clear) drops out of the picks.
+    val pickable = clearable.filter { it.bytes > 0 }.map { it.id }.toSet()
+    val livePicked = picked intersect pickable
+    val pickedBytes = clearable.filter { it.id in livePicked }.sumOf { it.bytes }
+    val stopPicking = {
+        picking = false
+        picked = emptySet()
+    }
+    BackHandler(enabled = picking) { stopPicking() }
+    LaunchedEffect(total) { if (total == 0L && picking) stopPicking() }
     val busy = stringResource(R.string.gallery_settings_clear_record_busy)
     val toastBusy = { Toast.makeText(context, busy, Toast.LENGTH_SHORT).show() }
 
@@ -198,8 +214,14 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                         category = category,
                         first = index == 0,
                         last = index == categories.lastIndex,
+                        picking = picking,
+                        picked = category.id in livePicked,
                         onClick = {
-                            if (category.id == TempStorage.KEPT) confirmingMove = category else confirming = category
+                            when {
+                                picking -> picked = if (category.id in livePicked) livePicked - category.id else livePicked + category.id
+                                category.id == TempStorage.KEPT -> confirmingMove = category
+                                else -> confirming = category
+                            }
                         }
                     )
                 }
@@ -209,7 +231,18 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
         }
 
         Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
-            ClearEverythingButton(enabled = total > 0, onClick = { confirmingAll = true })
+            ClearSplitButton(
+                picking = picking,
+                label = if (picking) {
+                    if (livePicked.isEmpty()) stringResource(R.string.cleanup_action_clear_picked)
+                    else stringResource(R.string.cleanup_action_clear_picked_size, formatFileSize(pickedBytes))
+                } else stringResource(R.string.cleanup_action_clear_everything),
+                enabled = if (picking) livePicked.isNotEmpty() else total > 0,
+                arrowEnabled = picking || total > 0,
+                onClick = { if (picking) confirmingPicked = true else confirmingAll = true },
+                onPick = { picking = true },
+                onStopPicking = stopPicking
+            )
         }
     }
 
@@ -282,7 +315,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     if (confirmingAll) {
         AlertDialog(
             onDismissRequest = { confirmingAll = false },
-            icon = { Icon(Icons.Filled.DeleteSweep, contentDescription = null) },
+            icon = { Icon(Icons.Outlined.CleaningServices, contentDescription = null) },
             title = { Text(stringResource(R.string.cleanup_confirm_all_title), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
@@ -305,6 +338,38 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
             },
             dismissButton = {
                 TextButton(onClick = { confirmingAll = false }) { Text(stringResource(R.string.cleanup_confirm_all_cancel)) }
+            }
+        )
+    }
+
+    if (confirmingPicked) {
+        AlertDialog(
+            onDismissRequest = { confirmingPicked = false },
+            icon = { Icon(Icons.Outlined.CleaningServices, contentDescription = null) },
+            title = { Text(stringResource(R.string.cleanup_confirm_category_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    stringResource(
+                        if (clearable.any { it.id in livePicked && !it.safeToClear }) R.string.cleanup_confirm_category_unsafe
+                        else R.string.cleanup_confirm_category_safe,
+                        formatFileSize(pickedBytes).ifBlank { "0 KB" }
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val ids = livePicked.toList()
+                    confirmingPicked = false
+                    stopPicking()
+                    scope.launch {
+                        val cleared = ids.map { TempStorage.clear(context, it) }
+                        if (false in cleared) toastBusy()
+                        refresh()
+                    }
+                }) { Text(stringResource(R.string.cleanup_confirm_clear)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingPicked = false }) { Text(stringResource(R.string.cleanup_confirm_cancel)) }
             }
         )
     }
@@ -383,8 +448,9 @@ private fun UsageBar(categories: List<TempCategory>, total: Long) {
 
 /**
  * One category as a tile: its icon on a coloured shape, the name and what it is, then the size
- * centred at the end. A tile that holds something has a delete mark in its size chip, which is
- * what tells the user it can be tapped; an empty one shows its size as plain grey text.
+ * centred at the end. A tile that holds something shows its size in a tinted pill and can be
+ * tapped; an empty one shows its size as plain grey text. While [picking], a tap picks it
+ * instead and its badge turns into a check; empty tiles and kept downloads cannot be picked.
  *
  * At large font sizes the icon and chip sit in a line above the text instead, so the text
  * keeps the full width of the tile and a long word is never broken to fit beside them.
@@ -397,9 +463,12 @@ private fun CategoryTile(
     category: TempCategory,
     first: Boolean,
     last: Boolean,
+    picking: Boolean,
+    picked: Boolean,
     onClick: () -> Unit
 ) {
     val hasFiles = category.bytes > 0
+    val tappable = hasFiles && !(picking && category.id == TempStorage.KEPT)
     val accent = categoryColor(category.id)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -413,8 +482,11 @@ private fun CategoryTile(
     val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 
     val container by animateColorAsState(
-        if (hasFiles) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.surfaceContainerLow,
+        when {
+            picked -> accent.copy(alpha = 0.16f)
+            tappable -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
         label = "container"
     )
 
@@ -423,32 +495,31 @@ private fun CategoryTile(
         .clip(shape)
         .background(container)
         .clickable(
-            enabled = hasFiles,
+            enabled = tappable,
             interactionSource = interaction,
             indication = androidx.compose.material3.ripple(),
-            role = Role.Button,
-            onClickLabel = stringResource(R.string.cleanup_confirm_clear),
+            role = if (picking) Role.Checkbox else Role.Button,
+            onClickLabel = if (picking) null else stringResource(R.string.cleanup_confirm_clear),
             onClick = onClick
         )
         .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
 
     if (compact) {
         Row(modifier = tile, verticalAlignment = Alignment.CenterVertically) {
-            CategoryBadge(category.id, accent, hasFiles)
+            CategoryBadge(category.id, accent, tappable, picked)
             Spacer(modifier = Modifier.width(14.dp))
             CategoryText(category, modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.width(12.dp))
-            SizeChip(bytes = category.bytes, accent = accent, clearable = category.id != TempStorage.KEPT)
+            SizeChip(bytes = category.bytes, accent = accent)
         }
     } else {
         Column(modifier = tile) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CategoryBadge(category.id, accent, hasFiles)
+                CategoryBadge(category.id, accent, tappable, picked)
                 Spacer(modifier = Modifier.width(10.dp))
                 SizeChip(
                     bytes = category.bytes,
                     accent = accent,
-                    clearable = category.id != TempStorage.KEPT,
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
@@ -458,22 +529,32 @@ private fun CategoryTile(
     }
 }
 
-/** The category's icon on its scalloped, tinted badge. */
+/** The category's icon on its scalloped, tinted badge; a check on a filled badge once picked. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CategoryBadge(id: String, accent: Color, hasFiles: Boolean) {
+private fun CategoryBadge(id: String, accent: Color, active: Boolean, picked: Boolean) {
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(MaterialShapes.Cookie9Sided.toShape())
-            .background(accent.copy(alpha = if (hasFiles) 0.18f else 0.08f)),
+            .background(
+                when {
+                    picked -> accent
+                    active -> accent.copy(alpha = 0.18f)
+                    else -> accent.copy(alpha = 0.08f)
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            categoryIcon(id),
+            if (picked) Icons.Filled.Check else categoryIcon(id),
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = if (hasFiles) accent else accent.copy(alpha = 0.5f)
+            tint = when {
+                picked -> MaterialTheme.colorScheme.surface
+                active -> accent
+                else -> accent.copy(alpha = 0.5f)
+            }
         )
     }
 }
@@ -498,13 +579,12 @@ private fun CategoryText(category: TempCategory, modifier: Modifier = Modifier) 
 }
 
 /**
- * The size as a pill, with a delete mark in it while there is something to clear. Never
- * wider than its slot: a size too long for it ends in an ellipsis rather than wrapping.
+ * The size as a tinted pill while there is something to clear. Never wider than its slot:
+ * a size too long for it ends in an ellipsis rather than wrapping.
  */
 @Composable
-private fun SizeChip(bytes: Long, accent: Color, clearable: Boolean = true, modifier: Modifier = Modifier) {
+private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) {
     val hasFiles = bytes > 0
-    val marked = hasFiles && clearable
     // Nothing to clear: the size as plain grey text, no pill.
     if (!hasFiles) {
         Text(
@@ -518,40 +598,17 @@ private fun SizeChip(bytes: Long, accent: Color, clearable: Boolean = true, modi
         )
         return
     }
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = if (hasFiles) accent.copy(alpha = 0.16f)
-        else MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        Row(
-            modifier = Modifier.padding(
-                start = if (marked) 5.dp else 8.dp,
-                end = 7.dp,
-                top = 2.dp,
-                bottom = 2.dp
-            ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (marked) {
-                Icon(
-                    Icons.Outlined.Delete,
-                    contentDescription = null,
-                    modifier = Modifier.size(12.dp),
-                    tint = accent
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-            }
-            Text(
-                formatFileSize(bytes).ifBlank { "0 KB" },
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (hasFiles) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+    Surface(modifier = modifier, shape = CircleShape, color = accent.copy(alpha = 0.16f)) {
+        Text(
+            formatFileSize(bytes),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = accent,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
 }
 
@@ -596,34 +653,80 @@ private fun AutoCleanChip(mb: Int, onClick: () -> Unit, modifier: Modifier = Mod
     }
 }
 
-/** The pinned destructive action, compact, with the expressive press-to-squircle shape morph. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * The pinned action as a tonal split button: the pill clears everything, or what is picked
+ * while [picking]; the arrow opens "Choose what to clear", and while picking it ends picking.
+ */
 @Composable
-private fun ClearEverythingButton(enabled: Boolean, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
-        ),
-        contentPadding = ButtonDefaults.contentPaddingFor(48.dp)
-    ) {
-        Icon(
-            Icons.Filled.DeleteSweep,
-            contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.iconSizeFor(48.dp))
-        )
-        Spacer(modifier = Modifier.width(ButtonDefaults.iconSpacingFor(48.dp)))
-        Text(
-            stringResource(R.string.cleanup_action_clear_everything),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
-        )
+private fun ClearSplitButton(
+    picking: Boolean,
+    label: String,
+    enabled: Boolean,
+    arrowEnabled: Boolean,
+    onClick: () -> Unit,
+    onPick: () -> Unit,
+    onStopPicking: () -> Unit
+) {
+    // A tint of the accent rather than a container tone: glass surfaces are see-through.
+    val tint = MaterialTheme.colorScheme.primary
+    Row(modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp),
+            color = tint.copy(alpha = if (enabled) 0.18f else 0.08f),
+            contentColor = if (enabled) tint else tint.copy(alpha = 0.45f),
+            modifier = Modifier.weight(1f).fillMaxHeight()
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Outlined.CleaningServices, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(3.dp))
+        Box {
+            var open by remember { mutableStateOf(false) }
+            Surface(
+                onClick = { if (picking) onStopPicking() else open = true },
+                enabled = arrowEnabled,
+                shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 26.dp, bottomEnd = 26.dp),
+                color = tint.copy(alpha = if (arrowEnabled) 0.18f else 0.08f),
+                contentColor = if (arrowEnabled) tint else tint.copy(alpha = 0.45f),
+                modifier = Modifier.size(width = 56.dp, height = 52.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (picking) Icons.Filled.Close else Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(
+                            if (picking) R.string.cleanup_action_stop_picking else R.string.cleanup_action_choose
+                        )
+                    )
+                }
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.cleanup_action_choose)) },
+                    icon = Icons.Outlined.Checklist,
+                    tone = MenuTone.Accent,
+                    compact = true,
+                    onClick = {
+                        open = false
+                        onPick()
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -631,8 +734,8 @@ private fun ClearEverythingButton(enabled: Boolean, onClick: () -> Unit) {
 @Composable
 private fun categoryColor(id: String): Color = when (id) {
     "ytdlp_cache" -> MaterialTheme.colorScheme.primary
-    TempStorage.LINK_READS -> InfoBlue
-    TempStorage.HISTORY_THUMBS -> MaterialTheme.colorScheme.tertiary
+    TempStorage.LINK_READS -> LinkReadsBlue
+    TempStorage.HISTORY_THUMBS -> ArtworkIndigo
     "partial_downloads" -> WarningAmber
     "converted" -> SuccessGreen
     TempStorage.GALLERY -> GalleryPink
@@ -643,6 +746,8 @@ private fun categoryColor(id: String): Color = when (id) {
 private val OtherCacheViolet = Color(0xFFB388FF)
 private val GalleryPink = Color(0xFFF48FB1)
 private val KeptTeal = Color(0xFF80CBC4)
+private val LinkReadsBlue = Color(0xFF1E6FE0)
+private val ArtworkIndigo = Color(0xFF4757C9)
 
 private fun categoryIcon(id: String): ImageVector = when (id) {
     "ytdlp_cache" -> Icons.Outlined.Link

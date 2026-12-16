@@ -491,6 +491,10 @@
     <string name="cleanup_auto_clean_off">Désactivé</string>
     <string name="cleanup_header_description">Fichiers de travail de l’app. Vos téléchargements ne sont jamais supprimés ici.</string>
     <string name="cleanup_action_clear_everything">Tout effacer</string>
+    <string name="cleanup_action_choose">Choisir quoi effacer</string>
+    <string name="cleanup_action_clear_picked">Effacer la sélection</string>
+    <string name="cleanup_action_clear_picked_size">Effacer %1$s</string>
+    <string name="cleanup_action_stop_picking">Arrêter de choisir</string>
     <string name="cleanup_category_link_data_label">Cache des données de liens</string>
     <string name="cleanup_category_link_data_description">Accélère la relecture d’un lien.</string>
     <string name="cleanup_category_partial_downloads_label">Téléchargements inachevés</string>

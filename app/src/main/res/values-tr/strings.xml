@@ -483,6 +483,10 @@
     <string name="cleanup_auto_clean_off">Kapalı</string>
     <string name="cleanup_header_description">Uygulamanın kullandığı çalışma dosyaları. İndirmeleriniz buradan asla silinmez.</string>
     <string name="cleanup_action_clear_everything">Her şeyi temizle</string>
+    <string name="cleanup_action_choose">Neyin temizleneceğini seç</string>
+    <string name="cleanup_action_clear_picked">Seçilenleri temizle</string>
+    <string name="cleanup_action_clear_picked_size">%1$s temizle</string>
+    <string name="cleanup_action_stop_picking">Seçmeyi bitir</string>
     <string name="cleanup_category_link_data_label">Bağlantı verisi önbelleği</string>
     <string name="cleanup_category_link_data_description">Bir bağlantıyı tekrar okumayı hızlandırır.</string>
     <string name="cleanup_category_partial_downloads_label">Tamamlanmamış indirmeler</string>

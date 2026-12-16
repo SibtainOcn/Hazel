@@ -484,6 +484,10 @@
     <string name="cleanup_auto_clean_off">Aus</string>
     <string name="cleanup_header_description">Arbeitsdateien der App. Deine Downloads werden hier nie gelöscht.</string>
     <string name="cleanup_action_clear_everything">Alles löschen</string>
+    <string name="cleanup_action_choose">Auswählen, was gelöscht wird</string>
+    <string name="cleanup_action_clear_picked">Auswahl löschen</string>
+    <string name="cleanup_action_clear_picked_size">%1$s löschen</string>
+    <string name="cleanup_action_stop_picking">Auswahl beenden</string>
     <string name="cleanup_category_link_data_label">Cache der Linkdaten</string>
     <string name="cleanup_category_link_data_description">Macht erneutes Lesen eines Links schneller.</string>
     <string name="cleanup_category_partial_downloads_label">Unfertige Downloads</string>
