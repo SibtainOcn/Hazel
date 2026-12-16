@@ -563,6 +563,10 @@ object HazelUpdater {
             try {
                 delay(OVERLAY_CHECK_DELAY_MS)
                 checkUpdatesSilently(app, OVERLAY_CHECK_GAP_MS)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("Hazel", "Update check from a share sheet failed: ${e.javaClass.simpleName}")
             } finally {
                 overlayCheck.set(false)
             }
@@ -676,19 +680,27 @@ object HazelUpdater {
      */
     private suspend fun installInBackground(app: Context, release: ReleaseInfo) {
         heldRelease.set(release)
-        if (!installWaiting.compareAndSet(false, true)) return
-        try {
-            val ready = UpdateInstallGate.awaitClear {
-                heldRelease.get()?.let { unattendedInstall(app, it) } != null
+        // One waiter at a time; a release handed over just as it finishes is taken up, not dropped.
+        while (heldRelease.get() != null && installWaiting.compareAndSet(false, true)) {
+            try {
+                val ready = UpdateInstallGate.awaitClear {
+                    heldRelease.get()?.let { unattendedInstall(app, it) } != null
+                }
+                val held = heldRelease.getAndSet(null)
+                val install = if (ready && held != null) unattendedInstall(app, held) else null
+                if (install != null) {
+                    val (apk, method, installer) = install
+                    val outcome = ApkInstaller.install(app, apk, method, installer)
+                    if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                heldRelease.set(null)
+                android.util.Log.w("Hazel", "Background update install failed: ${e.javaClass.simpleName}")
+            } finally {
+                installWaiting.set(false)
             }
-            val held = heldRelease.get()
-            if (!ready || held == null) return
-            val (apk, method, installer) = unattendedInstall(app, held) ?: return
-            val outcome = ApkInstaller.install(app, apk, method, installer)
-            if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
-        } finally {
-            heldRelease.set(null)
-            installWaiting.set(false)
         }
     }
 
