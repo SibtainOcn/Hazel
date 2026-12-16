@@ -84,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Beta tag is gone from the Images tab of search options and from the Gallery tab.
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
+- Properties: tapping the title and picture plays the file (or views the picture), as the item sheet does; the Play button is replaced by Link, which opens the usual Open / Copy dialog.
 - Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.
 - Downloads settings: Hidden folder rows carry a Read only pill.
 - Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.

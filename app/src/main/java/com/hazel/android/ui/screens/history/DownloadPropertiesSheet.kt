@@ -33,11 +33,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Image
 import com.hazel.android.ui.components.CaptionSheet
 import com.hazel.android.util.CaptionMetadata
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
@@ -80,8 +78,10 @@ import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
+import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.screens.download.FEEDBACK_MS
 import com.hazel.android.ui.screens.download.FeedbackToast
+import com.hazel.android.ui.screens.download.LinkOptionsDialog
 import com.hazel.android.util.MediaFacts
 import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaProbeFacts
@@ -92,7 +92,8 @@ import kotlinx.coroutines.delay
  *
  * Opens at half height. The title leads, the picture and who posted it sit under it, then
  * the quick figures, the actions on the file, the facts in groups, and the ways to get it
- * again. Actions that need the file are dimmed once it has gone.
+ * again. The header plays the file (or views an image) as the item sheet's does. Actions
+ * that need the file are dimmed once it has gone.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,6 +140,7 @@ fun DownloadPropertiesSheet(
         delay(FEEDBACK_MS)
         feedback = null
     }
+    var linkOpen by remember { mutableStateOf(false) }
     val copied = stringResource(R.string.properties_copied)
     val copy: (String) -> Unit = remember(copied) {
         { text -> if (copyText(context, text)) feedback = PropertiesFeedback(copied) }
@@ -157,9 +159,21 @@ fun DownloadPropertiesSheet(
                     .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                EntryHeader(entry, present, facts)
+                val playLabel = stringResource(if (entry.isImage) R.string.gallery_view else R.string.format_sheet_play)
+                EntryHeader(
+                    entry,
+                    present,
+                    facts,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .clickable(enabled = present, role = Role.Button, onClickLabel = playLabel) {
+                            onDismiss()
+                            // A file already playing in Hazel is on screen behind this sheet.
+                            if (OfflinePlayback.playerOf(entry.fileUri) == null) OfflinePlayback.play(context, entry)
+                        }
+                )
                 StatTiles(entry, facts)
-                FileActions(entry, present)
+                FileActions(entry, present, onLink = { linkOpen = true })
                 Details(entry, facts, caption, tags, onOpenText = { heading, text -> fullText = heading to text }, onCopy = copy)
                 if (entry.url.isNotBlank() && (onDownloadAgain != null || onFetchAgain != null)) {
                     AgainGroup(onDownloadAgain, onFetchAgain)
@@ -180,6 +194,13 @@ fun DownloadPropertiesSheet(
         }
     }
     fullText?.let { (heading, text) -> CaptionSheet(text, entry.title, onDismiss = { fullText = null }, heading = heading) }
+    if (linkOpen) {
+        LinkOptionsDialog(
+            links = listOf(entry.url),
+            onFeedback = { feedback = PropertiesFeedback(it) },
+            onDismiss = { linkOpen = false }
+        )
+    }
 }
 
 private class PropertiesFeedback(val message: String)
@@ -306,29 +327,12 @@ private fun StatTiles(entry: HistoryEntry, facts: MediaFacts) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FileActions(entry: HistoryEntry, present: Boolean) {
+private fun FileActions(entry: HistoryEntry, present: Boolean, onLink: () -> Unit) {
     val context = LocalContext.current
-    val primary = MaterialTheme.colorScheme.primary
     val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        // An image is viewed, not played. The file already playing in Hazel pauses and resumes here.
-        val active = com.hazel.android.ui.components.player.OfflinePlayback.playerOf(entry.fileUri)
-        val playing = active?.isPlaying == true
-        CookieAction(
-            when {
-                entry.isImage -> Icons.Filled.Image
-                playing -> Icons.Filled.Pause
-                else -> Icons.Filled.PlayArrow
-            },
-            when {
-                entry.isImage -> R.string.gallery_view
-                playing -> R.string.player_pause
-                else -> R.string.format_sheet_play
-            },
-            present, primary, MaterialTheme.colorScheme.onPrimary
-        ) {
-            if (active != null) active.toggle() else com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry)
-        }
+        // The page the file came from; dimmed for a file with none, such as a trimmed export.
+        CookieAction(Icons.Filled.Link, R.string.sheet_link_title, entry.url.isNotBlank(), neutral, MaterialTheme.colorScheme.onSurface, onClick = onLink)
         CookieAction(androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_open_app), R.string.media_open_chooser, present, neutral, MaterialTheme.colorScheme.onSurface) {
             MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
         }
