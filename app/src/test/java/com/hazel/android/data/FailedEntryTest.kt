@@ -10,9 +10,9 @@ class FailedEntryTest {
 
     private val url = "https://example.com/watch?v=123"
 
-    private fun failure(entryId: String? = null, id: Long = 1L, link: String = url) = FailedDownload(
+    private fun failure(entryId: String? = null, id: Long = 1L, link: String = url, failedAt: Long = 1L) = FailedDownload(
         id = id, url = link, title = "t", author = "a", thumbnail = null, isVideo = true,
-        errorLog = "HTTP 403", entryId = entryId
+        errorLog = "HTTP 403", failedAt = failedAt, entryId = entryId
     )
 
     @Test
@@ -81,5 +81,51 @@ class FailedEntryTest {
         val ids = FailedDownloadRepository.decode(raw).map { it.id }
         assertEquals(listOf(5L, 8L, 7L), ids)
         assertEquals(ids, FailedDownloadRepository.decode(raw).map { it.id })
+    }
+
+    @Test
+    fun anIncognitoFailureHidesTheOlderSavedFailureItReplaces() {
+        val held = failure(id = 2L, failedAt = 20L)
+        assertEquals(listOf(held), FailedDownloadRepository.listed(listOf(failure(id = 1L, failedAt = 10L)), listOf(held)))
+    }
+
+    @Test
+    fun aNewerSavedFailureStaysListedBesideAnOlderIncognitoOne() {
+        val saved = failure(id = 1L, failedAt = 30L)
+        val held = failure(id = 2L, failedAt = 20L)
+        assertEquals(listOf(held, saved), FailedDownloadRepository.listed(listOf(saved), listOf(held)))
+    }
+
+    @Test
+    fun anIncognitoFailureHidesOnlyTheSavedOneSharingItsIdOrEntry() {
+        val sameId = failure("00000000000000a1", id = 4L, failedAt = 30L)
+        val otherEntry = failure("00000000000000a2", id = 5L)
+        val held = failure("00000000000000a3", id = 4L, failedAt = 20L)
+        assertEquals(listOf(held, otherEntry), FailedDownloadRepository.listed(listOf(sameId, otherEntry), listOf(held)))
+    }
+
+    @Test
+    fun retryingAnEntrysFailureMakesItTheLinksOwn() = with(FailedDownloadRepository) {
+        val tapped = failure("00000000000000a1", id = 1L)
+        val other = failure("00000000000000a2", id = 2L)
+        val claimed = listOf(tapped, other, failure(id = 3L)).claimedFor(1L, url)
+        assertEquals(listOf(tapped.copy(entryId = null), other), claimed)
+        assertNull(listOf(tapped).claimedFor(1L, "https://example.com/other"))
+        assertNull(listOf(tapped).claimedFor(9L, url))
+    }
+
+    @Test
+    fun aFinishedEntrySettlesItsOwnFailureAndTheLinksButNoOtherEntrys() = with(FailedDownloadRepository) {
+        assertTrue(failure("00000000000000a1").settledBy("00000000000000a1", url))
+        assertTrue(failure().settledBy("00000000000000a1", url))
+        assertFalse(failure("00000000000000a2").settledBy("00000000000000a1", url))
+        assertFalse(failure().settledBy("00000000000000a1", "https://example.com/other"))
+    }
+
+    @Test
+    fun aFailureRecordedUnderATakenIdGetsAnUnusedOne() = with(FailedDownloadRepository) {
+        val others = listOf(failure(id = 5L), failure(id = 9L))
+        assertEquals(10L, failure(id = 5L).freeOf(others).id)
+        assertEquals(6L, failure(id = 6L).freeOf(others).id)
     }
 }

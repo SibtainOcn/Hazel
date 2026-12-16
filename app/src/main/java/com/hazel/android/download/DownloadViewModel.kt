@@ -2059,13 +2059,9 @@ class DownloadViewModel : ViewModel() {
             val cancelled = isBatchCancelled
             var givenUpOnDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
-                if (cancelled) {
-                    givenUpOnDisk = saved.map { it.id }
-                    emptyList()
-                } else synchronized(queue) {
-                    val inHand = queue.mapTo(HashSet()) { it.id }
-                    saved.filter { it.paused && it.id !in inHand } + queue
-                }
+                val sweep = synchronized(queue) { QueueSweep.afterRun(saved, queue.toList(), cancelled) }
+                givenUpOnDisk = sweep.givenUp
+                sweep.written
             }
             if (cancelled) {
                 // Paused downloads are given up with the rest, their partial files and their
@@ -2206,9 +2202,9 @@ class DownloadViewModel : ViewModel() {
             var onDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
                 // Anything in the queue by now was asked for after the cancel.
-                val added = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
-                onDisk = saved.map { it.id }.filterNot { it in added }
-                saved.filter { it.id in added }
+                val sweep = QueueSweep.afterCancelAll(saved, synchronized(queue) { queue.mapTo(HashSet()) { it.id } })
+                onDisk = sweep.givenUp
+                sweep.written
             }
             discardWorkOf(givenUp + onDisk)
         }
@@ -2714,9 +2710,7 @@ class DownloadViewModel : ViewModel() {
             val later = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
             _state.value.activeId?.let { later += it }
             takenId?.let { later += it }
-            DownloadQueueRepository.load(context)
-                .filter { !it.paused && it.id !in kept && it.id !in later }
-                .forEach { cleared += it.id }
+            cleared += QueueSweep.clearedOnDisk(DownloadQueueRepository.load(context), kept + later)
             DownloadQueueRepository.remove(context, cleared)
             // Each entry has its own folder, which no later download of the link takes up.
             discardWorkOf(cleared)

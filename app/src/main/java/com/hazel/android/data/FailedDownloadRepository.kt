@@ -64,10 +64,7 @@ object FailedDownloadRepository {
                     decode(raw)
                 }
             }
-            .combine(unsaved) { saved, held ->
-                // A failure recorded in incognito stands in for an older saved one it replaces.
-                (held + saved.filterNot { old -> held.any { old.id == it.id || (old.replacedBy(it) && old.failedAt <= it.failedAt) } }).take(LIMIT)
-            }
+            .combine(unsaved) { saved, held -> listed(saved, held) }
             .flowOn(Dispatchers.Default)
 
     suspend fun record(context: Context, entry: FailedDownload) = withContext(Dispatchers.IO) {
@@ -154,19 +151,28 @@ object FailedDownloadRepository {
      * own failures give way to it.
      */
     suspend fun standForLink(context: Context, id: Long, url: String) = withContext(Dispatchers.IO) {
-        fun List<FailedDownload>.claimed(): List<FailedDownload>? {
-            if (none { it.id == id && same(it.url, url) }) return null
-            return mapNotNull { if (it.id == id) it.copy(entryId = null) else it.takeUnless { other -> other.isLinks(url) } }
-        }
-        unsaved.update { held -> held.claimed() ?: held }
+        unsaved.update { held -> held.claimedFor(id, url) ?: held }
         context.dataStore.edit { prefs ->
-            decode(prefs[FAILED_KEY]).claimed()?.let { prefs[FAILED_KEY] = encode(it) }
+            decode(prefs[FAILED_KEY]).claimedFor(id, url)?.let { prefs[FAILED_KEY] = encode(it) }
         }
     }
 
+    /** These failures with [id] made its link's own, or null when [id] is not listed for [url]. */
+    internal fun List<FailedDownload>.claimedFor(id: Long, url: String): List<FailedDownload>? {
+        if (none { it.id == id && same(it.url, url) }) return null
+        return mapNotNull { if (it.id == id) it.copy(entryId = null) else it.takeUnless { other -> other.isLinks(url) } }
+    }
+
+    /** The saved failures and the incognito ones [held], as listed. */
+    internal fun listed(saved: List<FailedDownload>, held: List<FailedDownload>): List<FailedDownload> =
+        // A failure recorded in incognito stands in for an older saved one it replaces.
+        (held + saved.filterNot { old -> held.any { old.id == it.id || (old.replacedBy(it) && old.failedAt <= it.failedAt) } }).take(LIMIT)
+
     /** A queue entry finished: its own failure goes, and the link's, but no other entry's. */
     suspend fun removeSettled(context: Context, entryId: String, url: String) =
-        removeWhere(context) { it.entryId == entryId || it.isLinks(url) }
+        removeWhere(context) { it.settledBy(entryId, url) }
+
+    internal fun FailedDownload.settledBy(entryId: String, url: String) = this.entryId == entryId || isLinks(url)
 
     private suspend fun removeWhere(context: Context, matches: (FailedDownload) -> Boolean) = withContext(Dispatchers.IO) {
         unsaved.update { held -> held.filterNot(matches) }
@@ -192,7 +198,7 @@ object FailedDownloadRepository {
      * This failure under an id none of [others] has: two failures recorded in the same
      * millisecond would otherwise share one, and the Failed list is keyed by it.
      */
-    private fun FailedDownload.freeOf(others: List<FailedDownload>): FailedDownload =
+    internal fun FailedDownload.freeOf(others: List<FailedDownload>): FailedDownload =
         if (others.none { it.id == id }) this else copy(id = others.maxOf { it.id } + 1)
 
     /** Repeated ids, as a merged backup can hold, are given unused ones. */
