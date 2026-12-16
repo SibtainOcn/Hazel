@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,30 +27,46 @@ import com.hazel.android.ui.screens.history.DownloadTagsSheet
 import kotlinx.coroutines.launch
 
 /**
+ * What the Tags and Hide from gallery chips have open. The chips sit inside a sheet and only
+ * set this; the sheet shows what it holds through [SheetPickWindows] beside itself. A sheet
+ * or dialog opened inside another sheet's window can leave that sheet ignoring every touch
+ * after it closes (SheetWindowsTest).
+ */
+@Stable
+internal class SheetPickOpen {
+    var tags by mutableStateOf(false)
+    var hideAsk by mutableStateOf(false)
+}
+
+@Composable
+internal fun rememberSheetPickOpen(): SheetPickOpen = remember { SheetPickOpen() }
+
+/**
  * The Tags and Hide from gallery chips of a download sheet's Adjust row, for the download
  * about to start only. Both are quiet while incognito, whose downloads are never listed.
+ * What they open is shown by [SheetPickWindows], called beside the sheet.
  */
 @Composable
 internal fun SheetPickChips(
     picks: SheetPicks,
     onChange: (SheetPicks) -> Unit,
+    open: SheetPickOpen,
     compact: Boolean = true,
     onNote: ((String) -> Unit)? = null
 ) {
-    SheetTagsChip(picks, onChange, compact, onNote)
-    SheetHideChip(picks, onChange, compact, onNote)
+    SheetTagsChip(picks, open, compact, onNote)
+    SheetHideChip(picks, onChange, open, compact, onNote)
 }
 
 @Composable
 internal fun SheetTagsChip(
     picks: SheetPicks,
-    onChange: (SheetPicks) -> Unit,
+    open: SheetPickOpen,
     compact: Boolean = true,
     onNote: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
-    var pickingTags by remember { mutableStateOf(false) }
     val incognitoNote = stringResource(R.string.sheet_picks_incognito)
     val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
 
@@ -60,29 +77,21 @@ internal fun SheetTagsChip(
         quiet = incognito,
         compact = compact,
         count = picks.tags.size,
-        onClick = { if (incognito) note(incognitoNote) else pickingTags = true }
+        onClick = { if (incognito) note(incognitoNote) else open.tags = true }
     )
-    if (pickingTags) {
-        DownloadTagsSheet(
-            picked = picks.tags,
-            onDismiss = { pickingTags = false },
-            onPick = { onChange(picks.copy(tags = it)) }
-        )
-    }
 }
 
 @Composable
 internal fun SheetHideChip(
     picks: SheetPicks,
     onChange: (SheetPicks) -> Unit,
+    open: SheetPickOpen,
     compact: Boolean = true,
     onNote: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
     val hintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = true)
-    var explainHide by remember { mutableStateOf(false) }
     val incognitoNote = stringResource(R.string.sheet_picks_incognito)
     val note: (String) -> Unit = onNote ?: { DownloadToasts.say(context, it) }
     val hidingTag = rememberHidingTag(picks.tags)
@@ -103,24 +112,45 @@ internal fun SheetHideChip(
                 byTag -> note(byTagNote)
                 hide -> onChange(picks.copy(hide = false))
                 hintSeen -> onChange(picks.copy(hide = true))
-                else -> explainHide = true
+                else -> open.hideAsk = true
             }
         }
     )
-    if (explainHide) {
+}
+
+/**
+ * The Tags sheet and the first-use Hide from gallery explanation the chips opened. Call it
+ * beside the sheet, never inside its content.
+ */
+@Composable
+internal fun SheetPickWindows(
+    open: SheetPickOpen,
+    picks: SheetPicks,
+    onChange: (SheetPicks) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    if (open.tags) {
+        DownloadTagsSheet(
+            picked = picks.tags,
+            onDismiss = { open.tags = false },
+            onPick = { onChange(picks.copy(tags = it)) }
+        )
+    }
+    if (open.hideAsk) {
         AlertDialog(
-            onDismissRequest = { explainHide = false },
+            onDismissRequest = { open.hideAsk = false },
             title = { Text(stringResource(R.string.history_hide_dialog_title), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.history_hide_dialog_body)) },
             confirmButton = {
                 TextButton(onClick = {
-                    explainHide = false
+                    open.hideAsk = false
                     scope.launch { SettingsRepository.setHideHintSeen(context) }
                     onChange(picks.copy(hide = true))
                 }) { Text(stringResource(R.string.history_hide_dialog_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { explainHide = false }) { Text(stringResource(R.string.history_clear_dialog_cancel)) }
+                TextButton(onClick = { open.hideAsk = false }) { Text(stringResource(R.string.history_clear_dialog_cancel)) }
             }
         )
     }

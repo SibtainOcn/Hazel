@@ -200,6 +200,8 @@ fun BatchDownloadSheet(
     inQueue: Int = 0
 ) {
     var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
@@ -691,6 +693,7 @@ fun BatchDownloadSheet(
                         com.hazel.android.ui.screens.download.SheetPickChips(
                             picks = sheetPicks,
                             onChange = { sheetPicks = it },
+                            open = pickOpen,
                             compact = true,
                             onNote = { feedback = BatchFeedback(it) }
                         )
@@ -882,6 +885,12 @@ fun BatchDownloadSheet(
     // It is the single download sheet, not a second version of it: the same tabs, fields
     // and quality row, with its action handing the choice back to the set instead of
     // starting a download of its own.
+    com.hazel.android.ui.screens.download.SheetPickWindows(
+        open = pickOpen,
+        picks = sheetPicks,
+        onChange = { sheetPicks = it }
+    )
+
     if (focused != null && openSheet == BatchSheet.NONE) {
         FormatSheet(
             info = focused,
