@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">پہلے سے ڈاؤن لوڈ ہے</string>
     <string name="already_downloaded_body">یہ لنک اس ڈیوائس پر پہلے سے محفوظ ہے۔</string>
+    <string name="repeat_description">جب وہی میڈیا اسی قسم (آڈیو یا ویڈیو) میں دوبارہ محفوظ ہو</string>
+    <string name="repeat_ask">پوچھیں</string>
+    <string name="repeat_skip">چھوڑ دیں</string>
+    <string name="repeat_keep_both">دونوں رکھیں</string>
+    <string name="repeat_also_queued">قطار میں بھی ہے</string>
     <string name="already_downloaded_video">ویڈیو</string>
     <string name="already_downloaded_audio">آڈیو</string>
     <string name="already_downloaded_keep">رہنے دیں</string>
@@ -867,6 +872,22 @@
         <item quantity="one">%d لنک</item>
         <item quantity="other">%d لنکس</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d پہلے سے ڈاؤن لوڈ ہے، چھوڑ دیا گیا</item>
+        <item quantity="other">%d پہلے سے ڈاؤن لوڈ ہیں، چھوڑ دیے گئے</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d پہلے سے قطار میں ہے</item>
+        <item quantity="other">%d پہلے سے قطار میں ہیں</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d پہلے سے ڈاؤن لوڈ ہے</item>
+        <item quantity="other">تمام %d پہلے سے ڈاؤن لوڈ ہیں</item>
+    </plurals>
+    <string name="batch_left_out_show">دیکھیں</string>
+    <string name="batch_left_out_subtitle">اس ڈاؤن لوڈ سے باہر رکھے گئے</string>
+    <string name="batch_add_back">واپس شامل کریں</string>
+    <string name="batch_add_all_back">سب واپس شامل کریں</string>
     <string name="batch_card_download_type">اس لنک کے لیے ڈاؤن لوڈ کی قسم</string>
     <string name="batch_card_remove">ہٹائیں</string>
 

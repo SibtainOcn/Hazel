@@ -30,4 +30,17 @@ class BatchPickSurvivesReadTest {
         assertEquals(step.formatId, state.formatOf(state.results.single())?.formatId)
         assertEquals(true, state.isAdjusted(state.results.single()))
     }
+
+    @Test
+    fun `a pick on a link left out for now is kept for when it comes back`() {
+        val other = unread.copy(url = "https://youtu.be/video00002")
+        val state = BatchDownloadState().apply { show(listOf(unread, other), listOf(unread, other)) }
+        val step = ladder.first { GenericFormats.ceilingOf(it) == 720 }
+        state.setFormat(unread, step)
+
+        state.show(listOf(other), listOf(unread, other))
+        state.show(listOf(unread, other), listOf(unread, other))
+
+        assertEquals(step.formatId, state.formatOf(unread)?.formatId)
+    }
 }

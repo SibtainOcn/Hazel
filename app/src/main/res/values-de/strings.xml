@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Schon heruntergeladen</string>
     <string name="already_downloaded_body">Dieser Link ist bereits auf diesem Gerät gespeichert.</string>
+    <string name="repeat_description">Wenn dasselbe Medium erneut als gleiche Art (Audio oder Video) gespeichert wird</string>
+    <string name="repeat_ask">Fragen</string>
+    <string name="repeat_skip">Überspringen</string>
+    <string name="repeat_keep_both">Beide behalten</string>
+    <string name="repeat_also_queued">Auch in der Warteschlange</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Behalten</string>
@@ -851,6 +856,22 @@
         <item quantity="one">%d Link</item>
         <item quantity="other">%d Links</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="one">%d schon heruntergeladen, ausgelassen</item>
+        <item quantity="other">%d schon heruntergeladen, ausgelassen</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="one">%d schon in der Warteschlange</item>
+        <item quantity="other">%d schon in der Warteschlange</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d ist schon heruntergeladen</item>
+        <item quantity="other">Alle %d sind schon heruntergeladen</item>
+    </plurals>
+    <string name="batch_left_out_show">Anzeigen</string>
+    <string name="batch_left_out_subtitle">Bei diesem Download ausgelassen</string>
+    <string name="batch_add_back">Wieder aufnehmen</string>
+    <string name="batch_add_all_back">Alle wieder aufnehmen</string>
     <string name="batch_card_download_type">Download-Art für diesen Link</string>
     <string name="batch_card_remove">Entfernen</string>
 

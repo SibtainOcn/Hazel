@@ -100,9 +100,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.hazel.android.HazelApp
 import com.hazel.android.R
-import com.hazel.android.data.DownloadHistoryRepository
-import com.hazel.android.data.HistoryEntry
-import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
@@ -119,7 +116,6 @@ import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.util.LinkKey
-import com.hazel.android.util.MediaOpener
 import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -167,24 +163,12 @@ fun SearchScreen(
     val untouched = initialQuery.isNotEmpty() && text == initialQuery
     var queued by remember { mutableStateOf(listOf<String>()) }
 
-    // Everything already downloaded, so a repeat can be raised before the link is read.
-    val downloaded by remember(context) { DownloadHistoryRepository.getHistory(context) }
-        .collectAsState(initial = emptyList())
-
-    // The links waiting on an answer, paired with the copy already on the device.
-    var pendingDuplicate by remember {
-        mutableStateOf<Pair<List<String>, HistoryEntry>?>(null)
-    }
-
     var menuOpen by remember { mutableStateOf(false) }
     val statusToast = rememberStatusToastState()
     // The remembered link a long press asked to remove, until the dialog is answered.
     var removing by remember { mutableStateOf<String?>(null) }
     // The same for a link in the list waiting to be read.
     var removingQueued by remember { mutableStateOf<String?>(null) }
-
-    // Needed only to open the folder a repeat warning refers to.
-    val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
 
     val source by remember(context) { SettingsRepository.getSearchSource(context) }.collectAsState(initial = SearchSource.DEFAULT)
     val suggestionsOn by remember(context) { SettingsRepository.getSearchSuggestions(context) }.collectAsState(initial = false)
@@ -318,23 +302,7 @@ fun SearchScreen(
         val all = (queued + typed).filter { it.isNotBlank() }.distinct()
         if (all.isEmpty()) return
 
-        scope.launch {
-            // Raised here rather than after the link has been read, because this is where
-            // the choice still costs nothing: going back means editing the field that is
-            // already open, and leaving it means the seconds of reading are never spent.
-            //
-            // Matched on what the link points at rather than on how it is spelled, so a
-            // share link and an address-bar link for the same video count as one. Only a
-            // copy still on the device counts: an entry whose file has since been deleted
-            // is no reason to stop anyone downloading it again.
-            val existing = all.firstNotNullOfOrNull { link ->
-                downloaded
-                    .firstOrNull { LinkKey.sameMedia(it.url, link) }
-                    ?.takeIf { DownloadHistoryRepository.fileExists(context, it) }
-            }
-
-            if (existing != null) pendingDuplicate = all to existing else startSearch(all)
-        }
+        startSearch(all)
     }
 
     /**
@@ -342,8 +310,7 @@ fun SearchScreen(
      *
      * A link almost always arrives by being copied somewhere else, so the field's first act
      * is nearly always a paste followed by a confirm. This is those two steps as one. It
-     * goes through [submit], so a paste of several links is split the same way a typed one
-     * is and a link already downloaded still raises the same warning.
+     * goes through [submit], so a paste of several links is split the same way a typed one is.
      */
     fun pasteAndSearch() = scope.launch {
         val pasted = clipboard.getClipEntry()?.clipData
@@ -383,20 +350,6 @@ fun SearchScreen(
         BackHandler(enabled = true) { onDismiss() }
         BackHandler(enabled = selecting) { selected = emptySet() }
 
-        pendingDuplicate?.let { (links, existing) ->
-            AlreadyDownloadedDialog(
-                entry = existing,
-                onPlay = { com.hazel.android.ui.components.player.OfflinePlayback.play(context, existing) },
-                onOpenLocation = {
-                    MediaOpener.openLocation(context, saveDirs.of(existing.isVideo).uri, existing.isVideo)
-                },
-                onDownloadAgain = {
-                    pendingDuplicate = null
-                    startSearch(links)
-                },
-                onDismiss = { pendingDuplicate = null }
-            )
-        }
 
         removing?.let { entry ->
             val kind = historyKind
@@ -777,8 +730,7 @@ fun SearchScreen(
             // A link is nearly always copied somewhere else first, so the opening move on
             // this screen is a paste and then a confirm. This is the two of them at once.
             // It goes through the same submit the field does, so a paste holding several
-            // links is split the way a typed one is and a link already downloaded still
-            // raises the same warning.
+            // links is split the way a typed one is.
             //
             // Offered only with nothing entered, which is the moment it stands for, and
             // held clear of the keyboard that is up for as long as this screen is.

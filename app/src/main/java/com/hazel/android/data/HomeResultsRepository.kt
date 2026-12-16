@@ -43,6 +43,7 @@ object HomeResultsRepository {
                     put("uploader", info.uploader)
                     put("thumbnail", info.thumbnail ?: "")
                     put("duration", info.durationSeconds)
+                    info.mediaKey?.let { put("key", it) }
                 })
             }
             val text = JSONObject()
@@ -79,7 +80,8 @@ object HomeResultsRepository {
                     title = item.optString("title").ifBlank { url },
                     uploader = item.optString("uploader"),
                     thumbnail = item.optString("thumbnail").takeIf { it.isNotBlank() },
-                    durationSeconds = item.optInt("duration")
+                    durationSeconds = item.optInt("duration"),
+                    mediaKey = item.optString("key").takeIf { it.isNotBlank() }
                 )
             )
         }

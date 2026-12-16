@@ -92,7 +92,8 @@ class TrimmerViewModel : ViewModel() {
                         savedPath = result.savedPath,
                         isVideo = result.isVideo,
                         sizeBytes = result.sizeBytes,
-                        completedAt = System.currentTimeMillis()
+                        completedAt = System.currentTimeMillis(),
+                        clip = true
                     )
                     if (!SettingsRepository.getIncognito(app).first()) DownloadHistoryRepository.record(app, entry)
                     FileTrimmer.discard(prepared.work)

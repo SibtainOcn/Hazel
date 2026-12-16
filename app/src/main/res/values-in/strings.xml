@@ -168,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Sudah diunduh</string>
     <string name="already_downloaded_body">Tautan ini sudah tersimpan di perangkat ini.</string>
+    <string name="repeat_description">Saat media yang sama disimpan lagi dengan jenis yang sama (audio atau video)</string>
+    <string name="repeat_ask">Tanya</string>
+    <string name="repeat_skip">Lewati</string>
+    <string name="repeat_keep_both">Simpan keduanya</string>
+    <string name="repeat_also_queued">Juga ada di antrean</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Simpan saja</string>
@@ -825,6 +830,19 @@
     <plurals name="batch_links">
         <item quantity="other">%d tautan</item>
     </plurals>
+    <plurals name="batch_left_out">
+        <item quantity="other">%d sudah diunduh, dilewati</item>
+    </plurals>
+    <plurals name="batch_in_queue">
+        <item quantity="other">%d sudah ada di antrean</item>
+    </plurals>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">Semua %d sudah diunduh</item>
+    </plurals>
+    <string name="batch_left_out_show">Lihat</string>
+    <string name="batch_left_out_subtitle">Tidak ikut diunduh kali ini</string>
+    <string name="batch_add_back">Tambahkan lagi</string>
+    <string name="batch_add_all_back">Tambahkan semua</string>
     <string name="batch_card_download_type">Jenis unduhan untuk tautan ini</string>
     <string name="batch_card_remove">Hapus</string>
 

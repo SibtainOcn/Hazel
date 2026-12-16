@@ -11,8 +11,12 @@ import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlassSolid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.hazel.android.ui.screens.download.rememberListedRecords
+import com.hazel.android.ui.screens.download.rememberRepeatChoice
+import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
 import androidx.compose.ui.res.stringResource
+import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.GenericFormats
 import android.app.Activity
 import android.content.Context
@@ -301,6 +305,8 @@ class ShareOverlayActivity : ComponentActivity() {
                 }
 
                 val pickSaveDir = rememberSaveDirPicker(saveDirs)
+                val repeatGuard = rememberRepeatGuard(saveDirs)
+                val repeatChoice = rememberRepeatChoice()
 
                 val resetSaveDir: (Boolean) -> Unit = { isVideo ->
                     scope.launch { SettingsRepository.resetSaveDir(this@ShareOverlayActivity, isVideo) }
@@ -335,6 +341,7 @@ class ShareOverlayActivity : ComponentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val readHere = readStarted && state.url == url
                         val results = if (readHere) state.results else emptyList()
+                        val listed = rememberListedRecords(results)
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
                         // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
                         val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
@@ -428,6 +435,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             results.size > 1 -> BatchDownloadSheet(
                                 results = results,
+                                onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present,
                                 sourceUrl = url,
                                 options = options,
                                 onOptionsChange = { changed ->
@@ -481,34 +489,37 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        if (resolved != null) {
-                                            settleTappedFailure(url)
-                                            downloadViewModel.startDownload(
-                                                context = applicationContext,
-                                                format = format,
-                                                options = options.with(oneOff),
-                                                title = title,
-                                                author = author,
-                                                audioLanguage = audioLanguage,
-                                                info = resolved,
-                                                saveDirs = saveDirs
-                                            )
-                                        } else {
-                                            // Not read yet: the choice waits for the read and
-                                            // starts the moment it lands.
-                                            downloadViewModel.downloadOnceRead(
-                                                context = applicationContext,
-                                                url = url,
-                                                format = format,
-                                                options = options.with(oneOff),
-                                                title = title,
-                                                author = author,
-                                                audioLanguage = audioLanguage,
-                                                treeUri = saveDirs.of(format.hasVideo).uri,
-                                                onQueued = tappedFailureSettler(url)
-                                            )
+                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
+                                            if (resolved != null) {
+                                                settleTappedFailure(url)
+                                                downloadViewModel.startDownload(
+                                                    context = applicationContext,
+                                                    format = format,
+                                                    options = options.with(oneOff),
+                                                    title = title,
+                                                    author = author,
+                                                    audioLanguage = audioLanguage,
+                                                    info = resolved,
+                                                    saveDirs = saveDirs
+                                                )
+                                            } else {
+                                                // Not read yet: the choice waits for the read and
+                                                // starts the moment it lands.
+                                                downloadViewModel.downloadOnceRead(
+                                                    context = applicationContext,
+                                                    url = url,
+                                                    format = format,
+                                                    options = options.with(oneOff),
+                                                    title = title,
+                                                    author = author,
+                                                    audioLanguage = audioLanguage,
+                                                    treeUri = saveDirs.of(format.hasVideo).uri,
+                                                    checkRepeats = !approved,
+                                                    onQueued = tappedFailureSettler(url)
+                                                )
+                                            }
+                                            closeOverlay()
                                         }
-                                        closeOverlay()
                                     },
                                     onDismiss = { closeOverlay() },
                                     onSave = { format, audioLanguage, title, author, oneOff ->

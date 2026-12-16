@@ -94,7 +94,8 @@ fun WaitingItemSheet(
         // The one-off fields are not offered when adjusting, so the link's own cut and live
         // settings are kept as they were queued rather than cleared.
         onDownload = { format, audioLanguage, title, author, _ ->
-            val plan = DownloadPlan(cached, format, title.ifBlank { item.title }, author.ifBlank { item.author }, audioLanguage)
+            val info = cached.copy(pageUrl = cached.pageUrl ?: item.pageUrl, mediaKey = cached.mediaKey ?: item.mediaKey)
+            val plan = DownloadPlan(info, format, title.ifBlank { item.title }, author.ifBlank { item.author }, audioLanguage)
             // The link stays in its own folder, unless a folder was picked here or it now saves
             // as the other kind; then it goes where the sheet shows, as a new download would.
             val shown = saveDirs.of(format.hasVideo)

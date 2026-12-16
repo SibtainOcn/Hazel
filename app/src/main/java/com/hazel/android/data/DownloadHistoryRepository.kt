@@ -71,7 +71,11 @@ data class HistoryEntry(
     /** Where a hidden file was before, so Show in gallery puts it back. */
     val hiddenFrom: String? = null,
     /** The user's tags; each tag is also a group of the downloads that carry it. */
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    /** [com.hazel.android.download.MediaKeys.of]; null on records made before it. */
+    val mediaKey: String? = null,
+    /** A cut or one chapter's file, so it never counts as the whole media. */
+    val clip: Boolean = false
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -398,16 +402,22 @@ object DownloadHistoryRepository {
      * The entries that repeat an earlier download: the same media, saved as the same kind.
      * The newest record of each is the one kept.
      */
-    fun duplicatesIn(entries: List<HistoryEntry>): Set<Long> =
-        entries.sortedByDescending { it.completedAt }
+    fun duplicatesIn(entries: List<HistoryEntry>): Set<Long> {
+        val kept = HashMap<Triple<String, Boolean, String>, MutableList<HistoryEntry>>()
+        val repeats = mutableSetOf<Long>()
+        entries.sortedByDescending { it.completedAt }.forEach { entry ->
             // A post's files share its link, so for them the file is what repeats. Entries with
-            // no link (trimmed files) are never duplicates of each other.
-            .groupBy {
-                Triple(LinkKey.canonical(it.url).ifBlank { "#${it.id}" }, it.isVideo, if (it.isGallery) it.fileName else "")
-            }
-            .values
-            .flatMap { group -> group.drop(1) }
-            .mapTo(mutableSetOf()) { it.id }
+            // no link (trimmed files) and clips are never duplicates of each other. A record from
+            // before media ids matches by link, as Already downloaded does.
+            val key = entry.mediaKey?.takeIf { it.isNotBlank() }
+            val names = if (entry.clip) emptyList() else listOfNotNull(key, LinkKey.canonical(entry.url).takeIf { it.isNotBlank() })
+            val slots = names.ifEmpty { listOf("#${entry.id}") }.map { Triple(it, entry.isVideo, if (entry.isGallery) entry.fileName else "") }
+            val earlier = slots.flatMap { kept[it].orEmpty() }
+            if (earlier.any { it.mediaKey.isNullOrBlank() || key == null || it.mediaKey == key }) repeats += entry.id
+            else slots.forEach { kept.getOrPut(it) { ArrayList(1) }.add(entry) }
+        }
+        return repeats
+    }
 
     /** Empties All Downloads, or the archive when [archived]; the other list stays. */
     suspend fun clear(context: Context, archived: Boolean = false) = withContext(Dispatchers.IO) {
@@ -559,6 +569,8 @@ object DownloadHistoryRepository {
                     if (entry.archived) put("archived", true)
                     if (entry.hidden) put("hidden", true)
                     entry.hiddenFrom?.let { put("hiddenFrom", it) }
+                    entry.mediaKey?.let { put("mediaKey", it) }
+                    if (entry.clip) put("clip", true)
                     if (entry.tags.isNotEmpty()) put("tags", JSONArray(entry.tags))
                     sizes[entry.id]?.let { (w, h) ->
                         put("w", w)
@@ -570,7 +582,7 @@ object DownloadHistoryRepository {
         return array.toString()
     }
 
-    private fun decode(raw: String?): List<HistoryEntry> {
+    internal fun decode(raw: String?): List<HistoryEntry> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val array = JSONArray(raw)
@@ -598,6 +610,8 @@ object DownloadHistoryRepository {
                         archived = json.optBoolean("archived"),
                         hidden = json.optBoolean("hidden"),
                         hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() },
+                        mediaKey = json.optString("mediaKey").takeIf { it.isNotBlank() },
+                        clip = json.optBoolean("clip"),
                         tags = json.optJSONArray("tags")?.let { list ->
                             (0 until list.length()).mapNotNull { cleanTag(list.optString(it)) }.distinctBy { it.lowercase() }
                         }.orEmpty()

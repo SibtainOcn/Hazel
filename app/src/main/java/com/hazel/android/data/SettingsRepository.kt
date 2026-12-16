@@ -384,6 +384,7 @@ object SettingsRepository {
     private val PLAY_QUALITY_KEY = intPreferencesKey("play_quality")
     private val PLAY_AUDIO_KEY = stringPreferencesKey("play_audio_language")
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
+    private val REPEAT_KEY = stringPreferencesKey("repeat_downloads")
     private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
     private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
     private val IMAGE_VIEWER_KEY = stringPreferencesKey("default_image_viewer")
@@ -568,6 +569,13 @@ object SettingsRepository {
 
     suspend fun setPlayAudioLanguage(context: Context, language: String) {
         context.dataStore.edit { prefs -> prefs[PLAY_AUDIO_KEY] = language }
+    }
+
+    fun getRepeatChoice(context: Context): Flow<com.hazel.android.download.RepeatChoice> =
+        context.dataStore.data.map { prefs -> com.hazel.android.download.RepeatChoice.byId(prefs[REPEAT_KEY]) }
+
+    suspend fun setRepeatChoice(context: Context, choice: com.hazel.android.download.RepeatChoice) {
+        context.dataStore.edit { prefs -> prefs[REPEAT_KEY] = choice.id }
     }
 
     /** Whether Home's player keeps playing, with a media notification, once the app is left. Off by default. */

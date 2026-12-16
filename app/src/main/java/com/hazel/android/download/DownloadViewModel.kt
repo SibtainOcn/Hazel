@@ -516,6 +516,8 @@ class DownloadViewModel : ViewModel() {
     /** The entry the run last took from the queue, set before it is shown as downloading. */
     @Volatile private var takenId: String? = null
 
+    @Volatile private var taken: QueuedDownload? = null
+
     /**
      * The folder the download in hand works in: one per queue entry, under the temporary
      * downloads folder, so nothing done to one download touches another's files, even another
@@ -581,6 +583,13 @@ class DownloadViewModel : ViewModel() {
     /** Whether a run is working through the queue, whatever the screen's state says. */
     private fun isRunning(): Boolean = synchronized(queue) { runOwner != null }
 
+    /** Whether the same media and kind is waiting, paused or running. */
+    fun inQueue(url: String, mediaKey: String?, isVideo: Boolean): Boolean {
+        val running = taken?.takeIf { it.id == takenId }
+        val all = synchronized(queue) { queue.toList() } + listOfNotNull(running)
+        return all.any { it.hasVideo == isVideo && MediaKeys.same(it.pageUrl ?: it.url, it.mediaKey, url, mediaKey) }
+    }
+
     /**
      * Resolves a shared URL in complete isolation from previous search/download queries.
      *
@@ -627,6 +636,8 @@ class DownloadViewModel : ViewModel() {
         author: String,
         audioLanguage: String?,
         treeUri: String,
+        /** False when the user already chose to download it again; the read link is checked otherwise. */
+        checkRepeats: Boolean = true,
         onQueued: (() -> Unit)? = null
     ) {
         val app = context.applicationContext
@@ -647,15 +658,19 @@ class DownloadViewModel : ViewModel() {
                             DownloadPlan(info, it, info.title, info.uploader, audioLanguage)
                         }
                     }
-                    if (plans.isNotEmpty()) {
+                    val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
+                    if (kept.isNotEmpty()) {
                         onQueued?.invoke()
-                        startBatch(app, plans, options, treeUri)
+                        startBatch(app, kept, options, treeUri)
                     }
                 }
 
                 results.size == 1 -> {
                     val info = results.first()
                     val chosen = GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                    if (checkRepeats && Repeats.withoutRepeats(app, listOf(DownloadPlan(info, chosen, title, author, audioLanguage)), options).isEmpty()) {
+                        return@launch
+                    }
                     onQueued?.invoke()
                     startDownload(
                         context = app,
@@ -713,7 +728,9 @@ class DownloadViewModel : ViewModel() {
         /** False when the caller says it once for several. */
         announce: Boolean = true,
         /** True for a retry of a failure: a link already being read for a retry is not read again. */
-        retry: Boolean = false
+        retry: Boolean = false,
+        /** False for an explicit Download again, which is never held back as a repeat. */
+        checkRepeats: Boolean = true
     ) {
         val app = context.applicationContext
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
@@ -735,6 +752,7 @@ class DownloadViewModel : ViewModel() {
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             var failure: String? = null
             var cancelled = false
+            var allSkipped = false
             // Read before anything can fail, so a failure is filed under the kind it was.
             val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
             try {
@@ -789,7 +807,8 @@ class DownloadViewModel : ViewModel() {
                         results = items,
                         savedAside = false
                     ) }
-                    startBatch(app, plans, options, saveDirs = dirs, announce = false)
+                    val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
+                    if (kept.isNotEmpty()) startBatch(app, kept, options, saveDirs = dirs, announce = false) else allSkipped = true
                 }
             } catch (e: CancellationException) {
                 cancelled = true
@@ -804,8 +823,8 @@ class DownloadViewModel : ViewModel() {
                     instantReads.isEmpty()
                 }
                 // Let go of the service only when nothing else is holding it: no other
-                // Instant read waiting and no download running or queued.
-                if ((failure != null || cancelled) && idle && synchronized(queue) { runOwner == null && queue.isEmpty() }) {
+                // Instant read waiting and no download running or waiting to run; paused ones need no service.
+                if ((failure != null || cancelled || allSkipped) && idle && synchronized(queue) { runOwner == null && queue.none { !it.paused } }) {
                     DownloadService.stop(app)
                 }
             }
@@ -1560,6 +1579,15 @@ class DownloadViewModel : ViewModel() {
         )
     }
 
+    /** [startBatch] less the links already on the device, as the Already downloaded setting says. */
+    fun startBatchWithoutRepeats(context: Context, plans: List<DownloadPlan>, options: DownloadOptions, treeUri: String) {
+        val app = context.applicationContext
+        viewModelScope.launch {
+            val kept = Repeats.withoutRepeats(app, plans, options)
+            if (kept.isNotEmpty()) startBatch(app, kept, options, treeUri, announce = false)
+        }
+    }
+
     /** The queue toast, said when Download is pressed, even while the link is still being read. */
     fun announceQueued(context: Context) {
         val waits = synchronized(queue) { runOwner != null } || DownloadToasts.anythingInHand()
@@ -1772,7 +1800,7 @@ class DownloadViewModel : ViewModel() {
                 // is let go only once it has closed, below.
                 val next = synchronized(queue) {
                     val index = queue.indexOfFirst { !it.paused }
-                    if (index >= 0) queue.removeAt(index).also { takenId = it.id } else null
+                    if (index >= 0) queue.removeAt(index).also { takenId = it.id; taken = it } else null
                 } ?: break
                 val plan = next.toPlan()
                 val options = next.options
@@ -2061,6 +2089,7 @@ class DownloadViewModel : ViewModel() {
             // still holds the queue, so nothing is taken out of it in between.
             // A pause written down by an earlier session is only on disk, and stays written down.
             takenId = null
+            taken = null
             val cancelled = isBatchCancelled
             var givenUpOnDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
@@ -3643,7 +3672,9 @@ class DownloadViewModel : ViewModel() {
                     formatLabel = plan.format.shortLabel,
                     codec = plan.format.codecLabel,
                     bitrateKbps = plan.format.bitrateKbps,
-                    embedded = embeddedExtras(options, plan.format.hasVideo)
+                    embedded = embeddedExtras(options, plan.format.hasVideo),
+                    mediaKey = info.mediaKey,
+                    clip = options.hasSection || options.splitByChapters
                 ),
                 DownloadHistoryRepository.SheetPicks(options.tags, options.hideFromGallery),
                 download = true
