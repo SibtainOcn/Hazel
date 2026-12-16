@@ -1,5 +1,6 @@
 package com.hazel.android.download
 
+import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.MediaSearch
 import com.hazel.android.download.extractor.SearchSource
@@ -147,5 +148,17 @@ class PlayAndSearchTest {
         assertEquals("example.com" to "", linkParts("https://example.com"))
         // Not an address: shown whole rather than lost.
         assertEquals("not a link" to "", linkParts("not a link"))
+    }
+
+    @Test
+    fun `history filter groups links by site and leaves words out`() {
+        assertEquals("youtube.com", SearchHistoryRepository.siteOf("https://m.youtube.com/watch?v=x"))
+        assertEquals("youtube.com", SearchHistoryRepository.siteOf("youtu.be/abc"))
+        assertEquals("music.youtube.com", SearchHistoryRepository.siteOf("https://music.youtube.com/watch?v=x"))
+        assertEquals("instagram.com", SearchHistoryRepository.siteOf("https://www.instagram.com/reel/C9x/"))
+        assertNull(SearchHistoryRepository.siteOf("lofi beats"))
+        assertNull(SearchHistoryRepository.siteOf("lofi"))
+        assertEquals("example.com", SearchHistoryRepository.siteOf("https://example.com/a|b"))
+        assertEquals("m.me", SearchHistoryRepository.siteOf("https://m.me/page"))
     }
 }

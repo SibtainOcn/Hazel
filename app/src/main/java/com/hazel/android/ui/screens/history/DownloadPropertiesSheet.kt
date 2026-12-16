@@ -354,11 +354,11 @@ internal fun CookieAction(
     container: androidx.compose.ui.graphics.Color,
     content: androidx.compose.ui.graphics.Color,
     shape: Shape = MaterialShapes.Cookie7Sided.toShape(),
+    modifier: Modifier = Modifier.width(80.dp),
     onClick: () -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .width(80.dp)
+        modifier = modifier
             .alpha(if (enabled) 1f else 0.38f)
             .clip(RoundedCornerShape(20.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)

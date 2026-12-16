@@ -154,6 +154,11 @@
     <string name="search_paste">붙여넣기</string>
     <string name="search_nothing_to_paste">붙여넣을 내용이 없어요</string>
     <string name="search_dismiss">닫기</string>
+    <string name="search_filter_site">사이트별 필터</string>
+    <string name="search_filter_words">검색어</string>
+    <plurals name="search_remove_selected">
+        <item quantity="other">검색 기록에서 %d개 항목을 삭제할까요?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">검색 기록을 지울까요?</string>
     <string name="search_clear_history_confirm_body">저장된 모든 검색 링크가 제거돼요. 이 작업은 되돌릴 수 없어요.</string>
     <string name="search_results_cleared">검색 결과를 지웠어요</string>

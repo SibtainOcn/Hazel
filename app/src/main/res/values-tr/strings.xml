@@ -155,6 +155,12 @@
     <string name="search_paste">Yapıştır</string>
     <string name="search_nothing_to_paste">Yapıştırılacak bir şey yok</string>
     <string name="search_dismiss">Kapat</string>
+    <string name="search_filter_site">Siteye göre filtrele</string>
+    <string name="search_filter_words">Kelimeler</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Arama geçmişinden %d kayıt kaldırılsın mı?</item>
+        <item quantity="other">Arama geçmişinden %d kayıt kaldırılsın mı?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Arama geçmişi temizlensin mi?</string>
     <string name="search_clear_history_confirm_body">Kayıtlı tüm arama bağlantıları kaldırılacak. Bu işlem geri alınamaz.</string>
     <string name="search_results_cleared">Arama sonuçları temizlendi</string>
