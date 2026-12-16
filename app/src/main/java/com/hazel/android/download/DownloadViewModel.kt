@@ -626,7 +626,8 @@ class DownloadViewModel : ViewModel() {
         title: String,
         author: String,
         audioLanguage: String?,
-        treeUri: String
+        treeUri: String,
+        onQueued: (() -> Unit)? = null
     ) {
         val app = context.applicationContext
         viewModelScope.launch {
@@ -646,12 +647,16 @@ class DownloadViewModel : ViewModel() {
                             DownloadPlan(info, it, info.title, info.uploader, audioLanguage)
                         }
                     }
-                    if (plans.isNotEmpty()) startBatch(app, plans, options, treeUri)
+                    if (plans.isNotEmpty()) {
+                        onQueued?.invoke()
+                        startBatch(app, plans, options, treeUri)
+                    }
                 }
 
                 results.size == 1 -> {
                     val info = results.first()
                     val chosen = GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                    onQueued?.invoke()
                     startDownload(
                         context = app,
                         format = chosen,
