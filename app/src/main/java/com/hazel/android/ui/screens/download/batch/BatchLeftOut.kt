@@ -154,7 +154,7 @@ internal fun AllDownloadedCard(count: Int, onShow: () -> Unit, onDownloadAgain: 
 internal fun LeftOutSheet(
     leftOut: List<MediaInfo>,
     copies: Map<String, List<HistoryEntry>>,
-    isVideo: Boolean,
+    isVideo: (MediaInfo) -> Boolean,
     onAddBack: (MediaInfo) -> Unit,
     onAddAllBack: () -> Unit,
     onDismiss: () -> Unit
@@ -172,7 +172,7 @@ internal fun LeftOutSheet(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             itemsIndexed(leftOut, key = { _, info -> info.url }) { index, info ->
-                val copy = copies[info.url]?.firstOrNull { it.isVideo == isVideo }
+                val copy = copies[info.url]?.firstOrNull { it.isVideo == isVideo(info) }
                 LeftOutRow(info, copy, rowShape(index, leftOut.size)) { onAddBack(info) }
             }
         }

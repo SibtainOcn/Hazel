@@ -635,7 +635,9 @@ class DownloadViewModel : ViewModel() {
         title: String,
         author: String,
         audioLanguage: String?,
-        treeUri: String
+        treeUri: String,
+        /** False when the user already chose to download it again; the read link is checked otherwise. */
+        checkRepeats: Boolean = true
     ) {
         val app = context.applicationContext
         viewModelScope.launch {
@@ -655,12 +657,16 @@ class DownloadViewModel : ViewModel() {
                             DownloadPlan(info, it, info.title, info.uploader, audioLanguage)
                         }
                     }
-                    if (plans.isNotEmpty()) startBatch(app, plans, options, treeUri)
+                    val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
+                    if (kept.isNotEmpty()) startBatch(app, kept, options, treeUri)
                 }
 
                 results.size == 1 -> {
                     val info = results.first()
                     val chosen = GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                    if (checkRepeats && Repeats.withoutRepeats(app, listOf(DownloadPlan(info, chosen, title, author, audioLanguage)), options).isEmpty()) {
+                        return@launch
+                    }
                     startDownload(
                         context = app,
                         format = chosen,

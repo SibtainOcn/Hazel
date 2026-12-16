@@ -182,6 +182,9 @@ class BatchDownloadState {
     /** Whether a link is heading for a video file, which its own format decides. */
     fun isVideo(info: MediaInfo): Boolean = formatOf(info)?.hasVideo ?: videoTab
 
+    /** The kind a link is set to, without working out its default format: its own pick, else the tab. */
+    fun rowIsVideo(info: MediaInfo): Boolean = formatFor[info.url]?.hasVideo ?: videoTab
+
     /**
      * One plan per link, in list order. Links with no usable format are left out.
      *

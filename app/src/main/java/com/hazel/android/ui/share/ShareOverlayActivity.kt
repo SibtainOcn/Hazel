@@ -489,7 +489,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) {
+                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
                                             if (resolved != null) {
                                                 // A choice made before the read lands may yet be dropped, so only one
                                                 // that is queued now settles the tapped failure.
@@ -515,7 +515,8 @@ class ShareOverlayActivity : ComponentActivity() {
                                                     title = title,
                                                     author = author,
                                                     audioLanguage = audioLanguage,
-                                                    treeUri = saveDirs.of(format.hasVideo).uri
+                                                    treeUri = saveDirs.of(format.hasVideo).uri,
+                                                    checkRepeats = !approved
                                                 )
                                             }
                                             closeOverlay()
