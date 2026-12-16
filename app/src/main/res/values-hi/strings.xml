@@ -1145,6 +1145,8 @@
     <string name="options_cut_title">काटें</string>
     <string name="options_cut_start">शुरुआत</string>
     <string name="options_cut_end">अंत</string>
+    <string name="options_cut_enter_start">शुरुआत लिखें</string>
+    <string name="options_cut_enter_end">अंत लिखें</string>
     <string name="options_cut_mode">कट मोड</string>
     <string name="options_cut_method_tag">तरीका</string>
     <string name="options_cut_wheel">पहिये से चुनें</string>
@@ -1255,8 +1257,8 @@
     <string name="player_retry">फिर कोशिश करें</string>
     <string name="player_mute">आवाज़ बंद करें</string>
     <string name="player_unmute">आवाज़ चालू करें</string>
-    <string name="options_cut_start_here">यहां से शुरू</string>
-    <string name="options_cut_end_here">यहां तक</string>
+    <string name="options_cut_start_here">शुरुआत सेट करें</string>
+    <string name="options_cut_end_here">अंत सेट करें</string>
     <string name="options_cut_jump_start">शुरुआत पर जाएं</string>
     <string name="options_cut_jump_end">अंत पर जाएं</string>
     <string name="fetch_settings_screen_description">लिंक कैसे पढ़े जाएँ, खोज और मीडिया प्लेबैक। डाउनलोड हमेशा yt-dlp से होते हैं।</string>

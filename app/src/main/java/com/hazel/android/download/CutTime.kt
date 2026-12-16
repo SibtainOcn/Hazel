@@ -28,15 +28,19 @@ object CutTime {
     fun pastLength(text: String, length: Double): Boolean =
         length > 0 && text.isNotBlank() && (parseTimestamp(text) ?: total(digitsOf(text))) > length + 0.0005
 
-    /** [digits] as the field shows them; blank for none. */
-    fun display(digits: String): String {
+    /** [digits] as the field shows them, in the shape of [length] when known so typing never reshapes the time; blank for none. */
+    fun display(digits: String, length: Double = 0.0): String {
         if (digits.isEmpty()) return ""
-        val padded = digits.padStart(3, '0')
+        val shape = TimeShape.of(length)
+        val padded = digits.padStart(6, '0')
         val seconds = padded.takeLast(2)
-        val rest = padded.dropLast(2)
-        val minutes = rest.takeLast(2)
-        val hours = rest.dropLast(2)
-        return if (hours.isEmpty()) "${minutes.toInt()}:$seconds" else "${hours.toInt()}:${minutes.padStart(2, '0')}:$seconds"
+        val minutes = padded.takeLast(4).take(2)
+        val hours = padded.dropLast(4).trimStart('0')
+        return if (hours.isNotEmpty() || shape.hourDigits > 0) {
+            "${hours.padStart(shape.hourDigits.coerceAtLeast(1), '0')}:$minutes:$seconds"
+        } else {
+            "${minutes.trimStart('0').padStart(shape.minuteDigits, '0')}:$seconds"
+        }
     }
 
     /**
@@ -47,7 +51,7 @@ object CutTime {
         if (text.isBlank()) return blank?.let { commit(formatTimestamp(it), length) } ?: text
         val seconds = parseTimestamp(text) ?: total(digitsOf(text))
         val kept = if (length > 0) seconds.coerceIn(0.0, length) else seconds.coerceAtLeast(0.0)
-        return formatTimestamp(kept)
+        return formatTimestamp(kept, length)
     }
 
     private fun total(digits: String): Double {

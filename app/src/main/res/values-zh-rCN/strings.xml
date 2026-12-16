@@ -1119,6 +1119,8 @@
     <string name="options_cut_title">剪切</string>
     <string name="options_cut_start">开始</string>
     <string name="options_cut_end">结束</string>
+    <string name="options_cut_enter_start">输入开始</string>
+    <string name="options_cut_enter_end">输入结束</string>
     <string name="options_cut_mode">剪切方式</string>
     <string name="options_cut_method_tag">方式</string>
     <string name="options_cut_wheel">用滚轮选择</string>
@@ -1229,8 +1231,8 @@
     <string name="player_retry">重试</string>
     <string name="player_mute">静音</string>
     <string name="player_unmute">取消静音</string>
-    <string name="options_cut_start_here">从这里开始</string>
-    <string name="options_cut_end_here">到这里结束</string>
+    <string name="options_cut_start_here">设为开始</string>
+    <string name="options_cut_end_here">设为结束</string>
     <string name="options_cut_jump_start">跳到开头</string>
     <string name="options_cut_jump_end">跳到结尾</string>
     <string name="fetch_settings_screen_description">链接读取、搜索和媒体播放方式。下载始终使用 yt-dlp。</string>

@@ -1145,6 +1145,8 @@
     <string name="options_cut_title">Schneiden</string>
     <string name="options_cut_start">Start</string>
     <string name="options_cut_end">Ende</string>
+    <string name="options_cut_enter_start">Start eingeben</string>
+    <string name="options_cut_enter_end">Ende eingeben</string>
     <string name="options_cut_mode">Schnittmodus</string>
     <string name="options_cut_method_tag">Methode</string>
     <string name="options_cut_wheel">Mit Rad wählen</string>
@@ -1255,8 +1257,8 @@
     <string name="player_retry">Erneut versuchen</string>
     <string name="player_mute">Stummschalten</string>
     <string name="player_unmute">Ton an</string>
-    <string name="options_cut_start_here">Hier beginnen</string>
-    <string name="options_cut_end_here">Hier enden</string>
+    <string name="options_cut_start_here">Start setzen</string>
+    <string name="options_cut_end_here">Ende setzen</string>
     <string name="options_cut_jump_start">Zum Anfang</string>
     <string name="options_cut_jump_end">Zum Ende</string>
     <string name="fetch_settings_screen_description">Wie Links gelesen, Suchen ausgeführt und Medien abgespielt werden. Downloads nutzen immer yt-dlp.</string>

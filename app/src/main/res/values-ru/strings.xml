@@ -1196,6 +1196,8 @@
     <string name="options_cut_title">Обрезать</string>
     <string name="options_cut_start">Начало</string>
     <string name="options_cut_end">Конец</string>
+    <string name="options_cut_enter_start">Ввести начало</string>
+    <string name="options_cut_enter_end">Ввести конец</string>
     <string name="options_cut_mode">Режим обрезки</string>
     <string name="options_cut_method_tag">Способ</string>
     <string name="options_cut_wheel">Выбрать колесом</string>
@@ -1306,8 +1308,8 @@
     <string name="player_retry">Повторить</string>
     <string name="player_mute">Выключить звук</string>
     <string name="player_unmute">Включить звук</string>
-    <string name="options_cut_start_here">Начать здесь</string>
-    <string name="options_cut_end_here">Закончить здесь</string>
+    <string name="options_cut_start_here">Задать начало</string>
+    <string name="options_cut_end_here">Задать конец</string>
     <string name="options_cut_jump_start">К началу</string>
     <string name="options_cut_jump_end">К концу</string>
     <string name="fetch_settings_screen_description">Как читаются ссылки, работает поиск и воспроизведение. Загрузки всегда через yt-dlp.</string>

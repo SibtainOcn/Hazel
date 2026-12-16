@@ -224,16 +224,37 @@ data class OneOffOptions(
 
 /**
  * A time as the cut fields show it: "1:02:03.250" or "2:03.250", the milliseconds only
- * when there are any.
+ * when there are any. With a known [length] it takes the length's shape, so 0 on a
+ * 2:22:29 video is "0:00:00" and on a 45:00 one "00:00".
  */
-fun formatTimestamp(seconds: Double): String {
+fun formatTimestamp(seconds: Double, length: Double = 0.0): String {
     val totalMillis = Math.round(seconds.coerceAtLeast(0.0) * 1000)
     val h = totalMillis / 3_600_000
     val m = (totalMillis % 3_600_000) / 60_000
     val s = (totalMillis % 60_000) / 1000
     val ms = totalMillis % 1000
-    val clock = if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
+    val shape = TimeShape.of(length)
+    val clock = if (h > 0 || shape.hourDigits > 0) {
+        "%0${shape.hourDigits.coerceAtLeast(1)}d:%02d:%02d".format(Locale.ROOT, h, m, s)
+    } else {
+        "%0${shape.minuteDigits}d:%02d".format(Locale.ROOT, m, s)
+    }
     return if (ms > 0) "%s.%03d".format(Locale.ROOT, clock, ms) else clock
+}
+
+/** How many hour and minute digits a time on media of a given length shows. */
+data class TimeShape(val hourDigits: Int, val minuteDigits: Int) {
+    companion object {
+        fun of(length: Double): TimeShape {
+            val whole = Math.round(length.coerceAtLeast(0.0))
+            val hours = whole / 3600
+            return when {
+                hours > 0 -> TimeShape(hours.toString().length, 2)
+                whole >= 600 -> TimeShape(0, 2)
+                else -> TimeShape(0, 1)
+            }
+        }
+    }
 }
 
 /**

@@ -1167,6 +1167,8 @@
     <string name="options_cut_title">کاٹیں</string>
     <string name="options_cut_start">آغاز</string>
     <string name="options_cut_end">اختتام</string>
+    <string name="options_cut_enter_start">آغاز درج کریں</string>
+    <string name="options_cut_enter_end">اختتام درج کریں</string>
     <string name="options_cut_mode">کاٹنے کا موڈ</string>
     <string name="options_cut_method_tag">طریقہ</string>
     <string name="options_cut_wheel">پہیے سے چنیں</string>
@@ -1277,8 +1279,8 @@
     <string name="player_retry">دوبارہ کوشش کریں</string>
     <string name="player_mute">خاموش کریں</string>
     <string name="player_unmute">آواز چلائیں</string>
-    <string name="options_cut_start_here">یہاں سے شروع کریں</string>
-    <string name="options_cut_end_here">یہاں ختم کریں</string>
+    <string name="options_cut_start_here">آغاز مقرر کریں</string>
+    <string name="options_cut_end_here">اختتام مقرر کریں</string>
     <string name="options_cut_jump_start">آغاز پر جائیں</string>
     <string name="options_cut_jump_end">اختتام پر جائیں</string>
     <string name="fetch_settings_screen_description">لنکس کیسے پڑھے جاتے ہیں، تلاش کیسے چلتی ہے اور میڈیا کیسے چلتا ہے۔ ڈاؤن لوڈز ہمیشہ yt-dlp استعمال کرتے ہیں۔</string>

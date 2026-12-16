@@ -82,6 +82,7 @@ private fun wheelScale(): Float = LocalDensity.current.fontScale.coerceIn(1f, 2f
 internal fun CutTimeField(
     label: String,
     text: String,
+    length: Double,
     onTextChange: (String) -> Unit,
     onCommit: () -> Unit,
     onFull: () -> Unit,
@@ -115,7 +116,7 @@ internal fun CutTimeField(
                 onValueChange = { typed ->
                     if (typed.text != text) {
                         if (CutTime.isFull(text, typed.text)) onFull()
-                        onTextChange(CutTime.display(CutTime.edit(text, typed.text)))
+                        onTextChange(CutTime.display(CutTime.edit(text, typed.text), length))
                     }
                 },
                 singleLine = true,

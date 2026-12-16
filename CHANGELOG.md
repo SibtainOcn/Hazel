@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
+- Cut times follow the video's length, so start and end look alike (0:00:00 on long videos) and typing no longer reshapes them.
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
@@ -80,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.
 - Downloads settings: Hidden folder rows carry a Read only pill.
 - Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
 - Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
