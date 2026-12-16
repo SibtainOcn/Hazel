@@ -148,7 +148,6 @@
     <string name="search_empty_history">Tus búsquedas y enlaces aparecerán aquí</string>
     <string name="search_no_matches">Sin coincidencias</string>
     <string name="search_remove">Quitar</string>
-    <string name="search_all">Buscar todo</string>
     <string name="search_remove_confirm_body">¿Quitar del historial de búsqueda?</string>
     <string name="search_remove_from_list_body">¿Quitar este enlace de la lista?</string>
     <string name="search_entry_copied">Copiado al portapapeles</string>

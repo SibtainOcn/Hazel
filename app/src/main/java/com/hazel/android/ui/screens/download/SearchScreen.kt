@@ -451,8 +451,8 @@ fun SearchScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 SearchHeaderGroup(
-                    // Reads every queued link, offered only while there are some.
-                    onSearchAll = if (queued.isNotEmpty()) ({ submit() }) else null,
+                    canSearch = text.isNotBlank() || queued.isNotEmpty(),
+                    onSearch = { submit() },
                     onGuide = { guideOpen = true },
                     onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)

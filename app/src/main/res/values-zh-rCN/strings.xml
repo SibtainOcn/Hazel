@@ -146,7 +146,6 @@
     <string name="search_empty_history">你的搜索和链接会显示在这里</string>
     <string name="search_no_matches">没有匹配项</string>
     <string name="search_remove">移除</string>
-    <string name="search_all">全部搜索</string>
     <string name="search_remove_confirm_body">要从搜索记录中移除吗？</string>
     <string name="search_remove_from_list_body">要从列表中移除此链接吗？</string>
     <string name="search_entry_copied">已复制到剪贴板</string>

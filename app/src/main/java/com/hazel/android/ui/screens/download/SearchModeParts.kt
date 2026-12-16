@@ -38,12 +38,6 @@ import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.components.SegmentIconButton
 import com.hazel.android.ui.components.SegmentPosition
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,42 +74,34 @@ internal fun MediaGallerySwitch(gallery: Boolean, onGallery: (Boolean) -> Unit, 
 }
 
 /**
- * The search screen's header buttons as one connected group: search all (only while links
- * are queued, filled with the accent), the "i" guide, and the menu.
+ * The search screen's header buttons as one connected group: search (what is typed or
+ * queued; dimmed while there is nothing), the "i" guide, and the menu.
  */
 @Composable
 internal fun SearchHeaderGroup(
-    onSearchAll: (() -> Unit)?,
+    canSearch: Boolean,
+    onSearch: () -> Unit,
     onGuide: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        AnimatedVisibility(
-            visible = onSearchAll != null,
-            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
-            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
+        SegmentIconButton(
+            onClick = onSearch,
+            position = SegmentPosition.First,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH,
+            enabled = canSearch
         ) {
-            // Kept while it leaves, so the exit does not lose its click.
-            val last = remember { mutableStateOf(onSearchAll) }
-            if (onSearchAll != null) last.value = onSearchAll
-            SegmentIconButton(
-                onClick = { last.value?.invoke() },
-                position = SegmentPosition.First,
-                size = HEADER_SEGMENT_HEIGHT,
-                width = HEADER_SEGMENT_WIDTH,
-                selected = true
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_search),
-                    contentDescription = stringResource(R.string.search_all),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            Icon(
+                painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.fetch_settings_search),
+                modifier = Modifier.size(20.dp)
+            )
         }
         SegmentIconButton(
             onClick = onGuide,
-            position = if (onSearchAll != null) SegmentPosition.Middle else SegmentPosition.First,
+            position = SegmentPosition.Middle,
             size = HEADER_SEGMENT_HEIGHT,
             width = HEADER_SEGMENT_WIDTH
         ) {

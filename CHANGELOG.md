@@ -84,7 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Beta tag is gone from the Images tab of search options and from the Gallery tab.
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
-- Search: the header buttons form one connected group (Search all joins it while links are queued), and Add link is a tinted button.
+- Search: the header buttons form one connected group with Search always there (dimmed when there is nothing to search), and Add link is a tinted button.
 - Search: Add link shows only for links, so words (including text the screen opens with) are never queued as links.
 - Temporary Files: each row's size sits centred at the right; empty rows show it as plain grey text.
 - Properties: tapping the title and picture plays the file (or views the picture), as the item sheet does; the Play button is replaced by Link, which opens the usual Open / Copy dialog.

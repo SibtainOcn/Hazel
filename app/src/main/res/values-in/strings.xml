@@ -146,7 +146,6 @@
     <string name="search_empty_history">Pencarian dan tautan Anda akan muncul di sini</string>
     <string name="search_no_matches">Tidak ada yang cocok</string>
     <string name="search_remove">Hapus</string>
-    <string name="search_all">Cari semua</string>
     <string name="search_remove_confirm_body">Hapus dari riwayat penelusuran?</string>
     <string name="search_remove_from_list_body">Hapus tautan ini dari daftar?</string>
     <string name="search_entry_copied">Disalin ke papan klip</string>

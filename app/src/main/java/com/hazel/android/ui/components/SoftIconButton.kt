@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -94,6 +95,7 @@ fun SegmentIconButton(
     size: Dp = 44.dp,
     width: Dp = size,
     selected: Boolean = false,
+    enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -103,9 +105,12 @@ fun SegmentIconButton(
     val end = if (position == SegmentPosition.Last) outer else inner
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .pressScale(interaction, pressed = 0.92f)
-            .size(width = width, height = size),
+            .size(width = width, height = size)
+            // Dimmed while there is nothing for it to do.
+            .graphicsLayer { alpha = if (enabled) 1f else 0.38f },
         shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
         color = if (selected) MaterialTheme.colorScheme.primary else com.hazel.android.ui.theme.accentTint(),
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else com.hazel.android.ui.theme.accentInk(),

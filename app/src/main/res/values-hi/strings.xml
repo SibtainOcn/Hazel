@@ -147,7 +147,6 @@
     <string name="search_empty_history">आपकी खोजें और लिंक यहां दिखेंगे</string>
     <string name="search_no_matches">कोई मेल नहीं</string>
     <string name="search_remove">हटाएँ</string>
-    <string name="search_all">सब खोजें</string>
     <string name="search_remove_confirm_body">खोज इतिहास से हटाएँ?</string>
     <string name="search_remove_from_list_body">इस लिंक को सूची से हटाएँ?</string>
     <string name="search_entry_copied">क्लिपबोर्ड पर कॉपी किया गया</string>

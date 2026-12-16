@@ -147,7 +147,6 @@
     <string name="search_empty_history">آپ کی تلاشیں اور لنکس یہاں دکھائی دیں گے</string>
     <string name="search_no_matches">کوئی مماثلت نہیں ملی</string>
     <string name="search_remove">ہٹائیں</string>
-    <string name="search_all">سب تلاش کریں</string>
     <string name="search_remove_confirm_body">تلاش کی سرگزشت سے ہٹائیں؟</string>
     <string name="search_remove_from_list_body">یہ لنک فہرست سے ہٹائیں؟</string>
     <string name="search_entry_copied">کلپ بورڈ پر کاپی ہو گیا</string>

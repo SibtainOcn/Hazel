@@ -149,7 +149,6 @@
     <string name="search_empty_history">Здесь появятся ваши запросы и ссылки</string>
     <string name="search_no_matches">Совпадений нет</string>
     <string name="search_remove">Удалить</string>
-    <string name="search_all">Искать везде</string>
     <string name="search_remove_confirm_body">Удалить из истории поиска?</string>
     <string name="search_remove_from_list_body">Убрать эту ссылку из списка?</string>
     <string name="search_entry_copied">Скопировано в буфер обмена</string>
