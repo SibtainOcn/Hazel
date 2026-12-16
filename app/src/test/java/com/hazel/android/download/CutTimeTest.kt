@@ -41,6 +41,19 @@ class CutTimeTest {
     }
 
     @Test
+    fun `times take the shape of the media length while typing and settled`() {
+        val long = 2 * 3600 + 22 * 60 + 29.0
+        assertEquals(listOf("0:00:01", "0:00:13", "0:01:30"), listOf("1", "13", "130").map { CutTime.display(it, long) })
+        assertEquals("0:00:00", formatTimestamp(0.0, long))
+        assertEquals("00:00:00", formatTimestamp(0.0, 10 * 3600.0))
+        assertEquals("05:00", formatTimestamp(300.0, 45 * 60.0))
+        assertEquals("0:04", formatTimestamp(4.0, 300.0))
+        assertEquals("1:02:03", formatTimestamp(3723.0))
+        assertEquals("0:58:00", CutTime.commit("58:00", long))
+        assertEquals(3723.0, parseTimestamp(formatTimestamp(3723.0, 10 * 3600.0))!!, 0.0)
+    }
+
+    @Test
     fun `a full field and a time past the length are told apart`() {
         assertTrue(CutTime.isFull("12:34:56", "12:34:567"))
         assertFalse(CutTime.isFull("1:23:45", "1:23:456"))

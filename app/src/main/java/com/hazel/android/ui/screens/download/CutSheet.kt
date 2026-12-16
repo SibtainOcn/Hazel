@@ -135,12 +135,12 @@ fun CutSheet(
         ?: (controller.durationMs / 1000.0).takeIf { it > 0 }
         ?: 0.0
 
-    var startText by remember { mutableStateOf(formatTimestamp(initialStart)) }
+    var startText by remember { mutableStateOf(formatTimestamp(initialStart, duration)) }
     var endText by remember {
         mutableStateOf(
             when {
-                current.hasSection -> formatTimestamp(current.sectionEnd)
-                durationSeconds > 0 -> formatTimestamp(durationSeconds.toDouble())
+                current.hasSection -> formatTimestamp(current.sectionEnd, duration)
+                durationSeconds > 0 -> formatTimestamp(durationSeconds.toDouble(), duration)
                 else -> ""
             }
         )
@@ -148,7 +148,9 @@ fun CutSheet(
 
     // Media whose length was unknown until the player read it gets its end filled in then.
     LaunchedEffect(duration) {
-        if (endText.isBlank() && duration > 0) endText = formatTimestamp(duration)
+        if (duration <= 0) return@LaunchedEffect
+        startText = parseTimestamp(startText)?.let { formatTimestamp(it, duration) } ?: startText
+        endText = parseTimestamp(endText)?.let { formatTimestamp(it, duration) } ?: formatTimestamp(duration, duration)
     }
 
     val start = parseTimestamp(startText)
@@ -233,6 +235,7 @@ fun CutSheet(
                     if (export != null) ExportDetails(export) else Spacer(modifier = Modifier.height(6.dp))
                     PreviewControls(
                         controller = controller,
+                        length = duration,
                         onJumpStart = { start?.let { controller.seekTo((it * 1000).toLong()) } },
                         onJumpEnd = {
                             end?.let { controller.seekTo((maxOf(start ?: 0.0, it - END_PREVIEW_SECONDS) * 1000).toLong()) }
@@ -247,8 +250,8 @@ fun CutSheet(
                             duration = duration,
                             positionSeconds = controller.positionMs / 1000.0,
                             onRangeChange = { range ->
-                                if (range.start != shown.start) startText = formatTimestamp(range.start.toDouble())
-                                if (range.endInclusive != shown.endInclusive) endText = formatTimestamp(range.endInclusive.toDouble())
+                                if (range.start != shown.start) startText = formatTimestamp(range.start.toDouble(), duration)
+                                if (range.endInclusive != shown.endInclusive) endText = formatTimestamp(range.endInclusive.toDouble(), duration)
                             },
                             onSeek = { seconds -> controller.seekTo((seconds * 1000).toLong()) },
                             endPreviewSeconds = END_PREVIEW_SECONDS,
@@ -257,13 +260,13 @@ fun CutSheet(
                         LeftToRight {
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    formatTimestamp(0.0),
+                                    formatTimestamp(0.0, duration),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    formatTimestamp(duration),
+                                    formatTimestamp(duration, duration),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                                 )
@@ -283,11 +286,11 @@ fun CutSheet(
                     EqualWidthActions(spacing = 8.dp) {
                         FlatChip(
                             label = stringResource(R.string.options_cut_start_here),
-                            onClick = { startText = formatTimestamp(controller.positionMs / 1000.0) }
+                            onClick = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) }
                         )
                         FlatChip(
                             label = stringResource(R.string.options_cut_end_here),
-                            onClick = { endText = formatTimestamp(controller.positionMs / 1000.0) }
+                            onClick = { endText = formatTimestamp(controller.positionMs / 1000.0, duration) }
                         )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -302,6 +305,7 @@ fun CutSheet(
                         CutTimeField(
                             label = stringResource(R.string.options_cut_start),
                             text = startText,
+                            length = duration,
                             onTextChange = { startText = it },
                             onCommit = { startText = settle(startText, 0.0) },
                             onFull = { toast.show(fullText, ok = false) },
@@ -311,6 +315,7 @@ fun CutSheet(
                         CutTimeField(
                             label = stringResource(R.string.options_cut_end),
                             text = endText,
+                            length = duration,
                             onTextChange = { endText = it },
                             onCommit = { endText = settle(endText, duration.takeIf { it > 0 }) },
                             onFull = { toast.show(fullText, ok = false) },
@@ -333,8 +338,8 @@ fun CutSheet(
                         start = start ?: barRange?.start?.toDouble() ?: 0.0,
                         end = end ?: barRange?.endInclusive?.toDouble() ?: duration,
                         onDone = { from, to ->
-                            startText = formatTimestamp(from)
-                            endText = formatTimestamp(to)
+                            startText = formatTimestamp(from, duration)
+                            endText = formatTimestamp(to, duration)
                             wheelOpen = false
                         },
                         onDismiss = { wheelOpen = false }
@@ -562,6 +567,7 @@ private fun PreviewQuality(controller: PlaybackController, modifier: Modifier = 
 @Composable
 private fun PreviewControls(
     controller: PlaybackController,
+    length: Double,
     onJumpStart: () -> Unit,
     onJumpEnd: () -> Unit
 ) = LeftToRight {
@@ -582,7 +588,7 @@ private fun PreviewControls(
         }
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            formatTimestamp(controller.positionMs / 1000.0).substringBefore('.'),
+            formatTimestamp(controller.positionMs / 1000.0, length).substringBefore('.'),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
