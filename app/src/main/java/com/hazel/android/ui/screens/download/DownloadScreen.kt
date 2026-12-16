@@ -816,6 +816,7 @@ fun DownloadScreen(
 
     // A failure notification that was tapped opens on its dialog.
     var tappedFailure by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.errorLog == null) { if (state.errorLog == null) tappedFailure = null }
     LaunchedEffect(pendingFailure) {
         pendingFailure?.let {
             tappedFailure = it.message.hashCode()

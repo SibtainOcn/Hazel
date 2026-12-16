@@ -45,6 +45,7 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.AdvancedSettingsStore
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.ui.components.FlatChip
+import com.hazel.android.ui.components.rememberHaptics
 import kotlinx.coroutines.launch
 
 /**
@@ -71,6 +72,7 @@ fun ProxyScreen(onBack: () -> Unit) {
     var user by rememberSaveable { mutableStateOf(saved?.user.orEmpty()) }
     var password by rememberSaveable { mutableStateOf(saved?.password.orEmpty()) }
     var showPassword by remember { mutableStateOf(false) }
+    val haptics = rememberHaptics()
     // Mistakes are pointed out once Save has been tried, not while the first field is typed.
     var tried by remember { mutableStateOf(false) }
 
@@ -110,7 +112,7 @@ fun ProxyScreen(onBack: () -> Unit) {
                             FlatChip(
                                 label = schemeName(kind),
                                 selected = kind == scheme,
-                                onClick = { scheme = kind },
+                                onClick = { if (kind != scheme) haptics.pick(); scheme = kind },
                                 leading = if (kind == scheme) {
                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                 } else null

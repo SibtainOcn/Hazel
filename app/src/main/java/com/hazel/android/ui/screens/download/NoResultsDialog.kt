@@ -386,6 +386,7 @@ fun SignInPrompt(viewModel: com.hazel.android.download.DownloadViewModel) {
             signIn.launch(CookieWebViewActivity.intent(context, com.hazel.android.util.siteRootOf(current.info.url)))
         },
         onContinueAnyway = {},
-        onDismiss = viewModel::dismissSignIn
+        onDismiss = viewModel::dismissSignIn,
+        rejectOnShow = true
     )
 }

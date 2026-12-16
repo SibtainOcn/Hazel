@@ -120,6 +120,7 @@ import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.preferences.ActionSettingRow
 import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
 import com.hazel.android.ui.screens.preferences.ConnectedRows
@@ -1055,6 +1056,7 @@ private fun AccountPickSheet(
     var chosen by remember(entries) { mutableStateOf(if (allChosen) entries.map { it.id }.toSet() else emptySet()) }
     val picked = entries.filter { it.id in chosen }
     val scheme = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
@@ -1075,7 +1077,10 @@ private fun AccountPickSheet(
                     val top = if (index == 0) 20.dp else 6.dp
                     val bottom = if (index == entries.lastIndex) 20.dp else 6.dp
                     Surface(
-                        onClick = { chosen = if (on) chosen - entry.id else chosen + entry.id },
+                        onClick = {
+                            chosen = if (on) chosen - entry.id else chosen + entry.id
+                            haptics.toggle(!on)
+                        },
                         shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
                         color = if (on) accentTint() else sheetButtonColor,
                         modifier = Modifier.fillMaxWidth()

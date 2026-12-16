@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hazel.android.gallery.GallerySearchSite
 import com.hazel.android.ui.components.PickChip
+import com.hazel.android.ui.components.rememberHaptics
 
 /**
  * The sites an image word search can go to. None is picked until one is tapped, and tapping
@@ -23,6 +24,7 @@ internal fun GallerySiteRow(
     onSelect: (GallerySearchSite?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = rememberHaptics()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -35,7 +37,10 @@ internal fun GallerySiteRow(
             PickChip(
                 label = site.label,
                 selected = site == selected,
-                onClick = { onSelect(if (site == selected) null else site) }
+                onClick = {
+                    onSelect(if (site == selected) null else site)
+                    if (site == selected) haptics.pick()
+                }
             )
         }
     }

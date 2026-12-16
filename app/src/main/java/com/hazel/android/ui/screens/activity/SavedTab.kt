@@ -71,10 +71,7 @@ internal fun savedCardActions(
     onDownloaded: () -> Unit = {}
 ) = SavedCardActions(
     onOpen = { if (picking) onPick() else onOpen() },
-    onDownload = {
-        SavedDownloads.download(context, listOf(item))
-        onDownloaded()
-    },
+    onDownload = { if (SavedDownloads.download(context, listOf(item))) onDownloaded() },
     onCopyLink = { copySavedLinks(context, listOf(item.url)) },
     onShareLink = { shareSavedLink(context, item.url) },
     onOpenInBrowser = { openSavedInBrowser(context, item.url) },

@@ -67,6 +67,7 @@ import com.hazel.android.R
 import com.hazel.android.download.CutTime
 import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.rememberHaptics
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -177,6 +178,7 @@ internal fun CutWheelSheet(
 ) {
     val max = length.toInt().coerceAtLeast(1)
     var editingEnd by remember { mutableStateOf(false) }
+    val haptics = rememberHaptics()
     var startValue by remember { mutableIntStateOf(start.toInt().coerceIn(0, max)) }
     var endValue by remember { mutableIntStateOf(end.toInt().coerceIn(0, max)) }
     var startTouched by remember { mutableStateOf(false) }
@@ -203,7 +205,7 @@ internal fun CutWheelSheet(
                     val outer = 22.dp
                     val inner = 6.dp
                     Surface(
-                        onClick = { editingEnd = isEnd },
+                        onClick = { if (!chosen) haptics.pick(); editingEnd = isEnd },
                         shape = if (chosen) RoundedCornerShape(outer) else if (!isEnd) {
                             RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
                         } else {

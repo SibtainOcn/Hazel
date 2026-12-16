@@ -52,6 +52,7 @@ import com.hazel.android.download.SubColor
 import com.hazel.android.download.SubLook
 import com.hazel.android.download.SubSize
 import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.components.rememberHaptics
 
 // The subtitle style pieces shared by the Subtitles screen (burned subtitles) and the
 // Player captions screen, each with its own settings.
@@ -222,6 +223,7 @@ internal fun SubtitleSample(text: String, color: SubColor, box: SubBox, style: T
 @Composable
 private fun LookPicker(current: SubLook, onPick: (SubLook) -> Unit) {
     val looks = remember { SubLook.entries.filter { it != SubLook.CUSTOM } }
+    val haptics = rememberHaptics()
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
         val columns = if ((maxWidth - 24.dp) / looks.size >= 76.dp * fontScale.coerceAtLeast(1f)) looks.size else 2
@@ -231,7 +233,9 @@ private fun LookPicker(current: SubLook, onPick: (SubLook) -> Unit) {
                     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    row.forEach { look -> LookTile(look, look == current, { onPick(look) }, Modifier.weight(1f).fillMaxHeight()) }
+                    row.forEach { look ->
+                        LookTile(look, look == current, { if (look != current) haptics.pick(); onPick(look) }, Modifier.weight(1f).fillMaxHeight())
+                    }
                 }
             }
         }

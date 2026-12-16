@@ -3,6 +3,7 @@ package com.hazel.android.ui.screens.history
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.MenuItemSize
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
@@ -1276,9 +1277,10 @@ private fun KindChip(
 ) {
     val tint = kind?.takeIf { !selected && com.hazel.android.ui.theme.LocalColourfulIcons.current }
         ?.let { com.hazel.android.ui.theme.hueColor(it.hue) }
+    val haptics = rememberHaptics()
     FlatChip(
         label = label,
-        onClick = onClick,
+        onClick = { onClick(); haptics.pick() },
         icon = icon,
         selected = selected,
         leading = tint?.let { { Icon(icon, contentDescription = null, tint = it, modifier = Modifier.size(16.dp)) } }

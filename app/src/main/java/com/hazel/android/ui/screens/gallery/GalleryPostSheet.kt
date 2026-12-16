@@ -90,6 +90,7 @@ import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.keepFlingInSheet
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
 import com.hazel.android.ui.screens.download.BadgeTone
@@ -186,6 +187,7 @@ internal fun GalleryPostSheet(
         options = it
         saveGalleryOptions(context, it)
     }
+    val haptics = rememberHaptics()
 
     var kept by remember(items) { mutableStateOf(initialPicks?.let { wanted -> items.filter { it.index in wanted }.ifEmpty { null } } ?: items) }
     var filter by remember { mutableStateOf(GalleryFilter.ALL) }
@@ -512,20 +514,25 @@ internal fun GalleryPostSheet(
                         }
                         OptionChip(skipLabel, Icons.Filled.SkipNext, active = current.skipDownloaded, compact = true) {
                             update(current.copy(skipDownloaded = !current.skipDownloaded))
+                            haptics.toggle(!current.skipDownloaded)
                         }
                         OptionChip(metadataLabel, Icons.Filled.DataObject, active = current.writeMetadata, compact = true) {
                             update(current.copy(writeMetadata = !current.writeMetadata))
+                            haptics.toggle(!current.writeMetadata)
                         }
                         if (items.any { it.caption.isNotBlank() }) {
                             OptionChip(stringResource(R.string.gallery_caption), Icons.Filled.FormatQuote, active = current.embedCaption, compact = true) {
                                 update(current.copy(embedCaption = !current.embedCaption))
+                                haptics.toggle(!current.embedCaption)
                             }
                         }
                         OptionChip(postDateLabel, Icons.Filled.Schedule, active = current.keepPostDate, compact = true) {
                             update(current.copy(keepPostDate = !current.keepPostDate))
+                            haptics.toggle(!current.keepPostDate)
                         }
                         OptionChip(zipLabel, Icons.Filled.FolderZip, active = current.packZip, compact = true) {
                             update(current.copy(packZip = !current.packZip))
+                            haptics.toggle(!current.packZip)
                         }
                         OptionChip(cookiesLabel, Icons.Filled.Cookie, active = cookiesOn, compact = true) {
                             dialog = PostDialog.COOKIES

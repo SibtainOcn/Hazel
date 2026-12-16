@@ -231,6 +231,12 @@ fun DownloadActivityScreen(
         downloadViewModel.retryFailed(context, item)
     }
 
+    // A failure that never read its link opens its sheet instead of queueing anything.
+    fun tapRetry(item: FailedDownload) {
+        retry(item)
+        if (!GalleryDownloadRequest.isRead(item.queuedPayload)) haptics.confirm()
+    }
+
     // Back from signing in from a failure's log, the failure is tried again with the new cookies.
     var signingIn by remember { mutableStateOf<FailedDownload?>(null) }
     val signInLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -294,6 +300,7 @@ fun DownloadActivityScreen(
         if (due.isEmpty()) return
         Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
         downloadViewModel.retryAllFailed(context, due)
+        if (due.any { !GalleryDownloadRequest.isRead(it.queuedPayload) }) haptics.confirm()
     }
 
     val pagerState = rememberPagerState(pageCount = { ActivityTab.entries.size })
@@ -386,8 +393,7 @@ fun DownloadActivityScreen(
                 savedPicked = if (savedPicking.size == all.size) emptySet() else all
             },
             onDownload = {
-                SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())
-                haptics.confirm()
+                if (SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())) haptics.confirm()
                 savedPicked = null
             },
             onCopy = { copySavedLinks(context, savedList.filter { it.url in savedPicking }.map { it.url }) },
@@ -475,8 +481,7 @@ fun DownloadActivityScreen(
                                 enabled = savedList.isNotEmpty(),
                                 onClick = {
                                     menuOpen = false
-                                    SavedDownloads.download(context, savedList.reversed())
-                                    haptics.confirm()
+                                    if (SavedDownloads.download(context, savedList.reversed())) haptics.confirm()
                                 }
                             )
                             DropdownMenuItem(
@@ -734,7 +739,7 @@ fun DownloadActivityScreen(
                             onLongPress = { toggle(item.id) },
                             onOpen = { if (picked != null) toggle(item.id) else reopen(item) },
                             onViewLog = { viewLog = item },
-                            onRetry = { retry(item) },
+                            onRetry = { tapRetry(item) },
                             onLink = { linkFor = item.url },
                             onDismiss = { confirmRemovePicked = setOf(item.id) }
                         )
@@ -829,7 +834,7 @@ fun DownloadActivityScreen(
             },
             onRetry = {
                 viewLog = null
-                retry(item)
+                tapRetry(item)
             },
             onCopy = {
                 copyToClipboard(context, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))
