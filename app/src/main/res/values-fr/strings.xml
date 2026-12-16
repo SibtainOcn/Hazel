@@ -973,6 +973,8 @@
     <string name="appearance_off">Désactivé</string>
     <string name="appearance_accent_color">Couleur d\'accent</string>
     <string name="appearance_glass">Effet verre</string>
+    <string name="appearance_colourful_icons">Icônes colorées</string>
+    <string name="appearance_colourful_icons_summary">Couleurs par type ; les boutons gardent l\'accent</string>
     <string name="glass_style_title">Style de verre</string>
     <string name="glass_style_aurora">Aurore</string>
     <string name="glass_style_accent">Accent</string>

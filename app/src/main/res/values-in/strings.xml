@@ -921,6 +921,8 @@
     <string name="appearance_off">Mati</string>
     <string name="appearance_accent_color">Warna Aksen</string>
     <string name="appearance_glass">Efek kaca</string>
+    <string name="appearance_colourful_icons">Ikon berwarna</string>
+    <string name="appearance_colourful_icons_summary">Warna per jenis; tombol tetap memakai aksen</string>
     <string name="glass_style_title">Gaya kaca</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Aksen</string>

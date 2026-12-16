@@ -971,6 +971,8 @@
     <string name="appearance_off">Kapalı</string>
     <string name="appearance_accent_color">Vurgu rengi</string>
     <string name="appearance_glass">Cam efekti</string>
+    <string name="appearance_colourful_icons">Renkli simgeler</string>
+    <string name="appearance_colourful_icons_summary">Türe göre renkler; düğmeler vurgu rengini korur</string>
     <string name="glass_style_title">Cam stili</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Vurgu</string>

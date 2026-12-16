@@ -999,6 +999,8 @@
     <string name="appearance_off">Выкл.</string>
     <string name="appearance_accent_color">Цветовой акцент</string>
     <string name="appearance_glass">Эффект стекла</string>
+    <string name="appearance_colourful_icons">Цветные значки</string>
+    <string name="appearance_colourful_icons_summary">Цвета по типу; кнопки остаются в акцентном цвете</string>
     <string name="glass_style_title">Стиль стекла</string>
     <string name="glass_style_aurora">Сияние</string>
     <string name="glass_style_accent">Акцент</string>

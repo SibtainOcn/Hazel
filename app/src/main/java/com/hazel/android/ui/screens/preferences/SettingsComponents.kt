@@ -167,7 +167,11 @@ internal fun ConnectedRows(
                     .fillMaxWidth()
                     .clip(groupShape(index, rows.size))
                     .background(color)
-            ) { row() }
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.hazel.android.ui.theme.LocalRowIndex provides index
+                ) { row() }
+            }
         }
     }
 }
@@ -270,11 +274,12 @@ private val rowIconShapes = listOf(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
+    val hue = com.hazel.android.ui.theme.rowHueColor(icon.name)
     if (!LocalShapedSettingIcons.current) {
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            tint = hue.copy(alpha = alpha),
             modifier = Modifier.size(20.dp)
         )
         return
@@ -284,13 +289,13 @@ internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
         modifier = Modifier
             .size(40.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f * alpha)),
+            .background(hue.copy(alpha = 0.16f * alpha)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            tint = hue.copy(alpha = alpha),
             modifier = Modifier.size(20.dp)
         )
     }

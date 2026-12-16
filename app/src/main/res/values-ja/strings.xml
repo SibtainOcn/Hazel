@@ -921,6 +921,8 @@
     <string name="appearance_off">オフ</string>
     <string name="appearance_accent_color">アクセントカラー</string>
     <string name="appearance_glass">ガラス効果</string>
+    <string name="appearance_colourful_icons">カラーアイコン</string>
+    <string name="appearance_colourful_icons_summary">種類ごとに色分け。ボタンはアクセントカラーのまま</string>
     <string name="glass_style_title">ガラスのスタイル</string>
     <string name="glass_style_aurora">オーロラ</string>
     <string name="glass_style_accent">アクセント</string>

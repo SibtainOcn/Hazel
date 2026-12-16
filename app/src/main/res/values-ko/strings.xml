@@ -944,6 +944,8 @@
     <string name="appearance_off">끄기</string>
     <string name="appearance_accent_color">강조 색상</string>
     <string name="appearance_glass">글래스 효과</string>
+    <string name="appearance_colourful_icons">컬러 아이콘</string>
+    <string name="appearance_colourful_icons_summary">종류별 색상, 버튼은 강조 색상 유지</string>
     <string name="glass_style_title">글래스 스타일</string>
     <string name="glass_style_aurora">오로라</string>
     <string name="glass_style_accent">강조색</string>

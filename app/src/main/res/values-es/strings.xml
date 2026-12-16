@@ -973,6 +973,8 @@
     <string name="appearance_off">Desactivado</string>
     <string name="appearance_accent_color">Color de acento</string>
     <string name="appearance_glass">Efecto cristal</string>
+    <string name="appearance_colourful_icons">Iconos de colores</string>
+    <string name="appearance_colourful_icons_summary">Colores por tipo; los botones mantienen el acento</string>
     <string name="glass_style_title">Estilo de cristal</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Acento</string>

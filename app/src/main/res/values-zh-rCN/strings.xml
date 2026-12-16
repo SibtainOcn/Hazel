@@ -921,6 +921,8 @@
     <string name="appearance_off">关闭</string>
     <string name="appearance_accent_color">强调色</string>
     <string name="appearance_glass">玻璃效果</string>
+    <string name="appearance_colourful_icons">彩色图标</string>
+    <string name="appearance_colourful_icons_summary">按类别着色；按钮保持强调色</string>
     <string name="glass_style_title">玻璃样式</string>
     <string name="glass_style_aurora">极光</string>
     <string name="glass_style_accent">强调色</string>

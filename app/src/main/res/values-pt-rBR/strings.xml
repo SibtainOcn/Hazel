@@ -973,6 +973,8 @@
     <string name="appearance_off">Desligado</string>
     <string name="appearance_accent_color">Cor de destaque</string>
     <string name="appearance_glass">Efeito vidro</string>
+    <string name="appearance_colourful_icons">Ícones coloridos</string>
+    <string name="appearance_colourful_icons_summary">Cores por tipo; os botões mantêm o destaque</string>
     <string name="glass_style_title">Estilo do vidro</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Destaque</string>

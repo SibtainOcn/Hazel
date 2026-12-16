@@ -2,6 +2,7 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.AutoAwesome
 import com.hazel.android.ui.components.glassStyleLabel
 import com.hazel.android.ui.components.GlassStyleSwatch
@@ -35,6 +36,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import kotlinx.coroutines.launch
 import com.hazel.android.ui.components.AccentPickerDialog
 import com.hazel.android.ui.theme.AccentColors
 import com.hazel.android.download.DownloadTurn
@@ -79,6 +82,9 @@ fun AppearanceScreen(
     var iconPickerVisible by remember { mutableStateOf(false) }
     var pendingIcon by remember { mutableStateOf<AppIcon?>(null) }
     val currentAccent = AccentColors.find { it.name == accentName } ?: AccentColors.first()
+    val colourful by remember(context) { SettingsRepository.isColourfulIcons(context) }.collectAsState(initial = true)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val setColourful = { on: Boolean -> scope.launch { SettingsRepository.setColourfulIcons(context, on) }; Unit }
 
     SettingsScreen(title = stringResource(R.string.appearance_title), onBack = onBack) {
         ConnectedRows(listOf(
@@ -187,6 +193,27 @@ fun AppearanceScreen(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { iconPickerVisible = true }
                 )
+            },
+            {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.appearance_colourful_icons)) },
+                    supportingContent = { Text(stringResource(R.string.appearance_colourful_icons_summary)) },
+                    leadingContent = {
+                        ShapedIcon(Icons.Outlined.ColorLens, MaterialShapes.Cookie7Sided.toShape(), 40.dp)
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = colourful,
+                            onCheckedChange = setColourful,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { setColourful(!colourful) }
+                )
             }
         ))
 
@@ -207,6 +234,7 @@ fun AppearanceScreen(
                 if (accentName != SettingsRepository.DEFAULT_ACCENT) onAccentChanged(SettingsRepository.DEFAULT_ACCENT)
                 if (!glassEnabled) onToggleGlass()
                 if (glassStyle != GlassStyle.DEFAULT) onGlassStyleChanged(GlassStyle.DEFAULT)
+                if (!colourful) setColourful(true)
                 resetVisible = false
             },
             onDismiss = { resetVisible = false }

@@ -1018,6 +1018,8 @@
     <string name="appearance_off">Off</string>
     <string name="appearance_accent_color">Accent Color</string>
     <string name="appearance_glass">Glass effect</string>
+    <string name="appearance_colourful_icons">Colourful icons</string>
+    <string name="appearance_colourful_icons_summary">Colours by kind; buttons keep the accent</string>
     <string name="glass_style_title">Glass style</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Accent</string>

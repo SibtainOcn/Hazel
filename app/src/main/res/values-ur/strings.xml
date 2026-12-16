@@ -971,6 +971,8 @@
     <string name="appearance_off">آف</string>
     <string name="appearance_accent_color">ایکسینٹ رنگ</string>
     <string name="appearance_glass">گلاس ایفیکٹ</string>
+    <string name="appearance_colourful_icons">رنگین آئیکن</string>
+    <string name="appearance_colourful_icons_summary">قسم کے مطابق رنگ؛ بٹن ایکسنٹ رنگ میں رہتے ہیں</string>
     <string name="glass_style_title">گلاس اسٹائل</string>
     <string name="glass_style_aurora">ارورا</string>
     <string name="glass_style_accent">ایکسینٹ</string>

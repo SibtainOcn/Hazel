@@ -947,6 +947,8 @@
     <string name="appearance_off">Aus</string>
     <string name="appearance_accent_color">Akzentfarbe</string>
     <string name="appearance_glass">Glaseffekt</string>
+    <string name="appearance_colourful_icons">Farbige Symbole</string>
+    <string name="appearance_colourful_icons_summary">Farben nach Art; Schaltflächen behalten die Akzentfarbe</string>
     <string name="glass_style_title">Glasstil</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Akzent</string>
