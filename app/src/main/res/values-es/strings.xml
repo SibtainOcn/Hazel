@@ -1032,6 +1032,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Descargas</string>
     <string name="storage_locations_wifi_only_description">Las descargas esperan en vez de tirar de los datos móviles</string>
+    <string name="hide_new_downloads">Ocultar todas las descargas nuevas</string>
+    <string name="hide_new_downloads_description">Cada descarga nueva va a la carpeta Ocultos, fuera de las apps de galería</string>
     <string name="auto_tag_title">Etiquetar descargas nuevas</string>
     <string name="auto_tag_author">Por autor</string>
     <string name="auto_tag_author_description">Etiqueta cada descarga con su canal o cuenta</string>

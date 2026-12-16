@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.ListItem
@@ -52,6 +53,7 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
 
     val wifiOnly by remember(context) { SettingsRepository.getWifiOnly(context) }.collectAsState(initial = false)
+    val hideNew by remember(context) { SettingsRepository.getHideNewDownloads(context) }.collectAsState(initial = false)
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     // The kind whose folder is being looked at or chosen, or null when none is.
     var dirDialogFor by remember { mutableStateOf<SaveKind?>(null) }
@@ -87,6 +89,18 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                     checked = wifiOnly,
                     onCheckedChange = { enabled ->
                         scope.launch { SettingsRepository.setWifiOnly(context, enabled) }
+                    }
+                )
+            },
+            {
+                // Downloads only: files the converter and trimmer make stay where they are.
+                SwitchSettingRow(
+                    icon = Icons.Filled.VisibilityOff,
+                    title = stringResource(R.string.hide_new_downloads),
+                    summary = stringResource(R.string.hide_new_downloads_description),
+                    checked = hideNew,
+                    onCheckedChange = { enabled ->
+                        scope.launch { SettingsRepository.setHideNewDownloads(context, enabled) }
                     }
                 )
             }

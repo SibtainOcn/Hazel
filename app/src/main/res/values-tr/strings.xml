@@ -1029,6 +1029,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">İndirmeler</string>
     <string name="storage_locations_wifi_only_description">İndirmeler mobil veri yerine Wi-Fi bekler</string>
+    <string name="hide_new_downloads">Tüm yeni indirmeleri gizle</string>
+    <string name="hide_new_downloads_description">Her yeni indirme Gizli klasörüne gider, galeri uygulamalarında görünmez</string>
     <string name="auto_tag_title">Yeni indirmeleri etiketle</string>
     <string name="auto_tag_author">Yazara göre</string>
     <string name="auto_tag_author_description">Her indirmeyi kanalı veya hesabıyla etiketle</string>

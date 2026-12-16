@@ -1006,6 +1006,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">डाउनलोड</string>
     <string name="storage_locations_wifi_only_description">डाउनलोड मोबाइल डेटा पर चलने के बजाय इंतज़ार करते हैं</string>
+    <string name="hide_new_downloads">सभी नए डाउनलोड छिपाएँ</string>
+    <string name="hide_new_downloads_description">हर नया डाउनलोड छिपे हुए फ़ोल्डर में जाता है, गैलरी ऐप्स से दूर</string>
     <string name="auto_tag_title">नए डाउनलोड पर टैग लगाएँ</string>
     <string name="auto_tag_author">लेखक के अनुसार</string>
     <string name="auto_tag_author_description">हर डाउनलोड पर उसके चैनल या खाते का टैग</string>

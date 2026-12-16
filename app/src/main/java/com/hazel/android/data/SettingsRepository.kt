@@ -771,6 +771,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[WIFI_ONLY_KEY] = enabled }
     }
 
+    private val HIDE_NEW_DOWNLOADS_KEY = booleanPreferencesKey("hide_new_downloads")
+
+    /** Whether every new download moves into the Hidden folder once saved; off unless turned on. */
+    fun getHideNewDownloads(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HIDE_NEW_DOWNLOADS_KEY] ?: false }
+
+    suspend fun setHideNewDownloads(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HIDE_NEW_DOWNLOADS_KEY] = enabled }
+    }
+
     private val AUTO_CLEAN_MB_KEY = intPreferencesKey("auto_clean_mb")
 
     /** Size in MB the self-refilling caches are kept under (Temporary files); 0 = off. */

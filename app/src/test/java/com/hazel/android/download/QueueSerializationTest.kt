@@ -12,31 +12,33 @@ import org.junit.Test
 
 class QueueSerializationTest {
 
+    private fun queuedWith(options: DownloadOptions) = QueuedDownload(
+        url = "https://example.com/watch?v=123",
+        title = "Test Song",
+        author = "Test Artist",
+        thumbnail = "https://example.com/thumb.jpg",
+        durationSeconds = 240,
+        formatId = "320",
+        selector = "320",
+        formatLabel = "320 KBPS AUDIO",
+        ext = "m4a",
+        hasVideo = false,
+        hasAudio = true,
+        isGeneric = false,
+        fileSizeBytes = 1234567L,
+        mergeAudioSelector = null,
+        mergeAudioSizeBytes = 0L,
+        treeUri = "",
+        requiresSignIn = false,
+        pageUrl = "https://example.com/post/1",
+        audioLanguage = null,
+        options = options,
+        paused = false
+    )
+
     @Test
     fun `queued download encodes and decodes accurately`() {
-        val queued = QueuedDownload(
-            url = "https://example.com/watch?v=123",
-            title = "Test Song",
-            author = "Test Artist",
-            thumbnail = "https://example.com/thumb.jpg",
-            durationSeconds = 240,
-            formatId = "320",
-            selector = "320",
-            formatLabel = "320 KBPS AUDIO",
-            ext = "m4a",
-            hasVideo = false,
-            hasAudio = true,
-            isGeneric = false,
-            fileSizeBytes = 1234567L,
-            mergeAudioSelector = null,
-            mergeAudioSizeBytes = 0L,
-            treeUri = "",
-            requiresSignIn = false,
-            pageUrl = "https://example.com/post/1",
-            audioLanguage = null,
-            options = DownloadOptions(audioContainer = "m4a", tags = listOf("Music", "Live"), hideFromGallery = true),
-            paused = false
-        )
+        val queued = queuedWith(DownloadOptions(audioContainer = "m4a", tags = listOf("Music", "Live"), hideFromGallery = true))
 
         val encoded = DownloadQueueRepository.encodeItem(queued)
         val decoded = DownloadQueueRepository.decodeItem(encoded)
@@ -64,6 +66,15 @@ class QueueSerializationTest {
         )
         val back = com.hazel.android.gallery.queue.GalleryDownloadRequest.fromPayload(request.toPayload())
         assertEquals(request.sheetPicks, back?.sheetPicks)
+        // Unticked under Hide new downloads stays unticked; untouched stays untouched and follows the switch.
+        for (hide in listOf(false, null)) {
+            val picked = com.hazel.android.gallery.queue.GalleryDownloadRequest(
+                "https://example.com/p/2", options = com.hazel.android.gallery.GalleryOptions(hideFromGallery = hide)
+            )
+            assertEquals(hide, com.hazel.android.gallery.queue.GalleryDownloadRequest.fromPayload(picked.toPayload())?.sheetPicks?.hide)
+            val video = queuedWith(DownloadOptions(hideFromGallery = hide))
+            assertEquals(hide, DownloadQueueRepository.decodeItem(DownloadQueueRepository.encodeItem(video))?.options?.hideFromGallery)
+        }
     }
 
     @Test

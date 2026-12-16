@@ -980,6 +980,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
+    <string name="hide_new_downloads">新しいダウンロードをすべて非表示</string>
+    <string name="hide_new_downloads_description">新しいダウンロードはすべて非表示フォルダに入り、ギャラリーアプリに表示されません</string>
     <string name="auto_tag_title">新しいダウンロードにタグ付け</string>
     <string name="auto_tag_author">作成者別</string>
     <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>

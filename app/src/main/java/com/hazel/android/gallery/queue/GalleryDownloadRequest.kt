@@ -52,7 +52,7 @@ data class GalleryDownloadRequest(
                 put("embedCaption", o.embedCaption)
                 put("retries", o.retries)
                 if (o.tags.isNotEmpty()) put("tags", JSONArray(o.tags))
-                if (o.hideFromGallery) put("hideFromGallery", true)
+                o.hideFromGallery?.let { put("hideFromGallery", it) }
             })
         }
     }
@@ -66,7 +66,7 @@ data class GalleryDownloadRequest(
 
     val sheetPicks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks
         get() = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(
-            options?.tags.orEmpty(), options?.hideFromGallery == true
+            options?.tags.orEmpty(), options?.hideFromGallery
         )
 
     companion object {
@@ -117,7 +117,7 @@ data class GalleryDownloadRequest(
                         tags = o.optJSONArray("tags")?.let { a ->
                             (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }
                         }.orEmpty(),
-                        hideFromGallery = o.optBoolean("hideFromGallery")
+                        hideFromGallery = if (o.has("hideFromGallery")) o.optBoolean("hideFromGallery") else null
                     )
                 },
                 title = json.optString("title"),

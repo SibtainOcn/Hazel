@@ -1058,6 +1058,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Загрузки</string>
     <string name="storage_locations_wifi_only_description">Загрузки приостанавливаются, чтобы не расходовать мобильные данные</string>
+    <string name="hide_new_downloads">Скрывать все новые загрузки</string>
+    <string name="hide_new_downloads_description">Каждая новая загрузка попадает в папку «Скрытые» и не видна в галереях</string>
     <string name="auto_tag_title">Теги для новых загрузок</string>
     <string name="auto_tag_author">По автору</string>
     <string name="auto_tag_author_description">Тег с каналом или аккаунтом каждой загрузки</string>
