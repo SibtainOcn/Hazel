@@ -626,7 +626,8 @@ class DownloadViewModel : ViewModel() {
         title: String,
         author: String,
         audioLanguage: String?,
-        treeUri: String
+        treeUri: String,
+        onQueued: (() -> Unit)? = null
     ) {
         val app = context.applicationContext
         viewModelScope.launch {
@@ -646,12 +647,16 @@ class DownloadViewModel : ViewModel() {
                             DownloadPlan(info, it, info.title, info.uploader, audioLanguage)
                         }
                     }
-                    if (plans.isNotEmpty()) startBatch(app, plans, options, treeUri)
+                    if (plans.isNotEmpty()) {
+                        onQueued?.invoke()
+                        startBatch(app, plans, options, treeUri)
+                    }
                 }
 
                 results.size == 1 -> {
                     val info = results.first()
                     val chosen = GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                    onQueued?.invoke()
                     startDownload(
                         context = app,
                         format = chosen,
@@ -2202,7 +2207,10 @@ class DownloadViewModel : ViewModel() {
             var onDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
                 // Anything in the queue by now was asked for after the cancel.
-                val sweep = QueueSweep.afterCancelAll(saved, synchronized(queue) { queue.mapTo(HashSet()) { it.id } })
+                val added = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+                takenId?.let { added += it }
+                _state.value.activeId?.let { added += it }
+                val sweep = QueueSweep.afterCancelAll(saved, added)
                 onDisk = sweep.givenUp
                 sweep.written
             }
@@ -2338,6 +2346,11 @@ class DownloadViewModel : ViewModel() {
         if ((_state.value.isDownloading || isRunning()) && _state.value.activeId == id) {
             // Cancel ONLY this active download item (do NOT set isBatchCancelled)
             isCancelled = true
+            // Asked to start over with a new choice: the copy waiting to be taken goes too.
+            if (restartId == id && synchronized(queue) { queue.removeAll { it.id == id } }) {
+                restartId = null
+                markBatch(id, BatchState.FAILED, "Cancelled")
+            }
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     YtDlpEngine.stop(processId)
@@ -2542,8 +2555,8 @@ class DownloadViewModel : ViewModel() {
                 queue.removeAll { it.id == id }
                 queue.addFirst(fresh)
             }
-            runCatching { DownloadQueueRepository.replace(app, fresh) }
             restartId = id
+            runCatching { DownloadQueueRepository.replace(app, fresh) }
             withContext(Dispatchers.IO) {
                 try {
                     YtDlpEngine.stop(processId)
