@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -74,28 +75,47 @@ internal fun MediaGallerySwitch(gallery: Boolean, onGallery: (Boolean) -> Unit, 
 }
 
 /**
- * The search screen's header buttons as one connected group: search (what is typed or
- * queued; dimmed while there is nothing), the "i" guide, and the menu.
+ * The search screen's header buttons as one connected group: search (only while links are
+ * queued, to read them all), the site filter (filled with the accent while one site is
+ * picked), the "i" guide, and the menu.
  */
 @Composable
 internal fun SearchHeaderGroup(
-    canSearch: Boolean,
+    showSearch: Boolean,
     onSearch: () -> Unit,
+    filterActive: Boolean,
+    canFilter: Boolean,
+    onFilter: () -> Unit,
     onGuide: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        if (showSearch) {
+            SegmentIconButton(
+                onClick = onSearch,
+                position = SegmentPosition.First,
+                size = HEADER_SEGMENT_HEIGHT,
+                width = HEADER_SEGMENT_WIDTH
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.fetch_settings_search),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
         SegmentIconButton(
-            onClick = onSearch,
-            position = SegmentPosition.First,
+            onClick = onFilter,
+            position = if (showSearch) SegmentPosition.Middle else SegmentPosition.First,
             size = HEADER_SEGMENT_HEIGHT,
             width = HEADER_SEGMENT_WIDTH,
-            enabled = canSearch
+            selected = filterActive,
+            enabled = canFilter
         ) {
             Icon(
-                painterResource(R.drawable.ic_search),
-                contentDescription = stringResource(R.string.fetch_settings_search),
+                Icons.Outlined.FilterAlt,
+                contentDescription = stringResource(R.string.search_filter_site),
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -105,7 +125,7 @@ internal fun SearchHeaderGroup(
             size = HEADER_SEGMENT_HEIGHT,
             width = HEADER_SEGMENT_WIDTH
         ) {
-            Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("i", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         SegmentIconButton(
             onClick = onMenu,
@@ -116,14 +136,14 @@ internal fun SearchHeaderGroup(
             Icon(
                 painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.search_more),
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
 }
 
-private val HEADER_SEGMENT_HEIGHT = 48.dp
-private val HEADER_SEGMENT_WIDTH = 52.dp
+private val HEADER_SEGMENT_HEIGHT = 44.dp
+private val HEADER_SEGMENT_WIDTH = 46.dp
 
 /**
  * What Media and Gallery each find, what profile links and pasted links do, and when to sign

@@ -155,6 +155,12 @@
     <string name="search_paste">پیسٹ کریں</string>
     <string name="search_nothing_to_paste">پیسٹ کرنے کے لیے کچھ نہیں ہے</string>
     <string name="search_dismiss">بند کریں</string>
+    <string name="search_filter_site">سائٹ کے لحاظ سے فلٹر کریں</string>
+    <string name="search_filter_words">الفاظ</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">تلاش کی سرگزشت سے %d اندراج ہٹائیں؟</item>
+        <item quantity="other">تلاش کی سرگزشت سے %d اندراجات ہٹائیں؟</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">تلاش کی سرگزشت صاف کریں؟</string>
     <string name="search_clear_history_confirm_body">محفوظ کردہ تمام تلاش کے لنکس ہٹا دیے جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="search_results_cleared">تلاش کے نتائج صاف ہو گئے</string>

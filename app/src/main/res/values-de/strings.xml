@@ -155,6 +155,12 @@
     <string name="search_paste">Einfügen</string>
     <string name="search_nothing_to_paste">Nichts zum Einfügen da</string>
     <string name="search_dismiss">Verwerfen</string>
+    <string name="search_filter_site">Nach Website filtern</string>
+    <string name="search_filter_words">Wörter</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">%d Eintrag aus dem Suchverlauf entfernen?</item>
+        <item quantity="other">%d Einträge aus dem Suchverlauf entfernen?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Suchverlauf löschen?</string>
     <string name="search_clear_history_confirm_body">Alle gespeicherten Suchlinks werden entfernt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="search_results_cleared">Suchergebnisse gelöscht</string>

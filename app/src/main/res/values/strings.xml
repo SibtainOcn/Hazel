@@ -167,6 +167,12 @@
     <string name="search_paste">Paste</string>
     <string name="search_nothing_to_paste">Nothing to paste</string>
     <string name="search_dismiss">Dismiss</string>
+    <string name="search_filter_site">Filter by site</string>
+    <string name="search_filter_words">Words</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Remove %d entry from search history?</item>
+        <item quantity="other">Remove %d entries from search history?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Clear search history?</string>
     <string name="search_clear_history_confirm_body">All saved search links will be removed. This cannot be undone.</string>
     <string name="search_results_cleared">Search results cleared</string>

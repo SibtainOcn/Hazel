@@ -156,6 +156,13 @@
     <string name="search_paste">Coller</string>
     <string name="search_nothing_to_paste">Rien à coller</string>
     <string name="search_dismiss">Ignorer</string>
+    <string name="search_filter_site">Filtrer par site</string>
+    <string name="search_filter_words">Mots</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Retirer %d entrée de l’historique de recherche ?</item>
+        <item quantity="many">Retirer %d entrées de l’historique de recherche ?</item>
+        <item quantity="other">Retirer %d entrées de l’historique de recherche ?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Effacer l\'historique de recherche ?</string>
     <string name="search_clear_history_confirm_body">Tous les liens de recherche enregistrés seront supprimés. Cette action est irréversible.</string>
     <string name="search_results_cleared">Résultats effacés</string>

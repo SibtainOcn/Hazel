@@ -156,6 +156,13 @@
     <string name="search_paste">Colar</string>
     <string name="search_nothing_to_paste">Não há nada para colar</string>
     <string name="search_dismiss">Dispensar</string>
+    <string name="search_filter_site">Filtrar por site</string>
+    <string name="search_filter_words">Palavras</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Remover %d item do histórico de pesquisa?</item>
+        <item quantity="many">Remover %d itens do histórico de pesquisa?</item>
+        <item quantity="other">Remover %d itens do histórico de pesquisa?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Apagar o histórico de pesquisa?</string>
     <string name="search_clear_history_confirm_body">Todos os links de pesquisa salvos serão removidos. Essa ação não pode ser desfeita.</string>
     <string name="search_results_cleared">Resultados limpos</string>

@@ -155,6 +155,12 @@
     <string name="search_paste">चिपकाएँ</string>
     <string name="search_nothing_to_paste">चिपकाने के लिए कुछ नहीं है</string>
     <string name="search_dismiss">खारिज करें</string>
+    <string name="search_filter_site">साइट के अनुसार फ़िल्टर करें</string>
+    <string name="search_filter_words">शब्द</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">खोज इतिहास से %d प्रविष्टि हटाएँ?</item>
+        <item quantity="other">खोज इतिहास से %d प्रविष्टियाँ हटाएँ?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">खोज इतिहास मिटाएँ?</string>
     <string name="search_clear_history_confirm_body">सभी सहेजे गए खोज लिंक हटा दिए जाएँगे। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="search_results_cleared">खोज परिणाम साफ़ किए गए</string>

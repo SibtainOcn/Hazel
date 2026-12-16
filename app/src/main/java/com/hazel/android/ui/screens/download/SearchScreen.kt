@@ -72,8 +72,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.pluralStringResource
+import com.hazel.android.ui.screens.history.CookieAction
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -186,6 +192,21 @@ fun SearchScreen(
     var images by remember { mutableStateOf(imagesFirst) }
     val historyKind = if (images) SearchHistoryKind.GALLERY else SearchHistoryKind.MEDIA
     val history = if (images) galleryHistory else mediaHistory
+    // Picked Recent rows; picking ends once none are left. Each tab picks and filters alone.
+    var selected by remember(images) { mutableStateOf(emptySet<String>()) }
+    val selecting = selected.isNotEmpty()
+    var removingSelected by remember { mutableStateOf(false) }
+    // The site Recent is narrowed to: null for all of it, WORDS_FILTER for plain words.
+    var siteFilter by remember(images) { mutableStateOf<String?>(null) }
+    var siteDialogOpen by remember { mutableStateOf(false) }
+    val sites = remember(history) { history.associateWith { SearchHistoryRepository.siteOf(it) ?: WORDS_FILTER } }
+    val siteCounts = remember(sites) {
+        sites.values.groupingBy { it }.eachCount().toList()
+            .sortedWith(compareBy<Pair<String, Int>> { it.first == WORDS_FILTER }.thenByDescending { it.second })
+    }
+    // A site whose last entry has gone stops narrowing the list.
+    val activeSite = siteFilter?.takeIf { key -> siteCounts.any { it.first == key } }
+    LaunchedEffect(activeSite) { if (activeSite == null) siteFilter = null }
     val gallerySite by remember(context) { SettingsRepository.getGallerySearchSitePicked(context) }
         .collectAsState(initial = null)
     var guideOpen by remember { mutableStateOf(false) }
@@ -194,8 +215,17 @@ fun SearchScreen(
     // Links already queued are hidden from the list, and what is being typed filters it.
     // The last search, still as it opened, leaves every past search in view.
     val filterBy = if (untouched) "" else text.trim()
-    val suggestions = remember(history, filterBy, queued) {
-        history.filter { it !in queued && it.contains(filterBy, ignoreCase = true) }
+    val suggestions = remember(history, filterBy, queued, activeSite) {
+        history.filter {
+            it !in queued && it.contains(filterBy, ignoreCase = true) && (activeSite == null || sites[it] == activeSite)
+        }
+    }
+    // Picks follow what Recent shows, so every action works on rows in view.
+    LaunchedEffect(suggestions) {
+        if (selected.isNotEmpty()) selected = selected intersect suggestions.toSet()
+    }
+    fun toggle(entry: String) {
+        selected = if (entry in selected) selected - entry else selected + entry
     }
 
     val typingWords = text.isNotBlank() && !untouched && !isLinks(text)
@@ -351,6 +381,7 @@ fun SearchScreen(
     ) {
         DialogSystemBars()
         BackHandler(enabled = true) { onDismiss() }
+        BackHandler(enabled = selecting) { selected = emptySet() }
 
         pendingDuplicate?.let { (links, existing) ->
             AlreadyDownloadedDialog(
@@ -377,7 +408,37 @@ fun SearchScreen(
                         SearchHistoryRepository.remove(context.applicationContext, entry, kind)
                     }
                 },
-                onDismiss = { removing = null }
+                onDismiss = { removing = null },
+                onSelect = {
+                    removing = null
+                    selected = selected + entry
+                }
+            )
+        }
+
+        if (removingSelected) {
+            val kind = historyKind
+            val gone = selected
+            RemoveEntriesDialog(
+                count = gone.size,
+                onConfirm = {
+                    removingSelected = false
+                    selected = emptySet()
+                    HazelApp.instance.applicationScope.launch(Dispatchers.IO) {
+                        SearchHistoryRepository.removeAll(context.applicationContext, gone, kind)
+                    }
+                },
+                onDismiss = { removingSelected = false }
+            )
+        }
+
+        if (siteDialogOpen) {
+            SiteFilterDialog(
+                counts = siteCounts,
+                total = history.size,
+                current = activeSite,
+                onPick = { siteFilter = it },
+                onDismiss = { siteDialogOpen = false }
             )
         }
 
@@ -422,7 +483,23 @@ fun SearchScreen(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // ── Title row: back, the screen's name, and the search options ──
-            Row(
+            // While rows are picked, the actions on them take its place.
+            if (selecting) {
+                SearchSelectionBar(
+                    count = selected.size,
+                    allChosen = selected.size == suggestions.size,
+                    onClose = { selected = emptySet() },
+                    onToggleAll = {
+                        selected = if (selected.size == suggestions.size) emptySet() else suggestions.toSet()
+                    },
+                    onCopy = {
+                        copyEntries(context, resources, suggestions.filter { it in selected })
+                        selected = emptySet()
+                    },
+                    onRemove = { removingSelected = true },
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 44.dp)
+                )
+            } else Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -451,8 +528,11 @@ fun SearchScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 SearchHeaderGroup(
-                    canSearch = text.isNotBlank() || queued.isNotEmpty(),
+                    showSearch = queued.isNotEmpty(),
                     onSearch = { submit() },
+                    filterActive = activeSite != null,
+                    canFilter = history.isNotEmpty(),
+                    onFilter = { siteDialogOpen = true },
                     onGuide = { guideOpen = true },
                     onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)
@@ -658,16 +738,28 @@ fun SearchScreen(
                         )
                     }
                     itemsIndexed(suggestions, key = { _, it -> it }) { index, entry ->
-                        HistoryRow(
+                        SwipeActionsRow(
                             shape = groupShape(index, suggestions.size),
-                            query = entry,
-                            onUse = {
-                                text = entry
-                                submit()
-                            },
-                            onFill = { text = entry },
-                            onRemove = { removing = entry }
-                        )
+                            removeAsked = removing == entry,
+                            onSwipeToStart = { selected = selected + entry },
+                            onSwipeToEnd = { removing = entry },
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.dp)
+                        ) { swiping ->
+                            HistoryRow(
+                                query = entry,
+                                picked = if (selecting) entry in selected else null,
+                                solid = swiping,
+                                onUse = {
+                                    if (selecting) toggle(entry)
+                                    else {
+                                        text = entry
+                                        submit()
+                                    }
+                                },
+                                onFill = { text = entry },
+                                onHold = { if (selecting) toggle(entry) else removing = entry }
+                            )
+                        }
                     }
                     items(remoteShown, key = { "suggestion:$it" }) { hint ->
                         SuggestionRow(
@@ -690,7 +782,7 @@ fun SearchScreen(
             //
             // Offered only with nothing entered, which is the moment it stands for, and
             // held clear of the keyboard that is up for as long as this screen is.
-            if ((text.isBlank() || untouched) && queued.isEmpty()) {
+            if ((text.isBlank() || untouched) && queued.isEmpty() && !selecting) {
                 PasteButton(
                     stamp = rememberClipStamp(),
                     onClick = { pasteAndSearch() },
@@ -790,16 +882,17 @@ internal fun linkParts(link: String): Pair<String, String> {
 }
 
 /**
- * Asks before taking a link away, raised by holding its row: from the search history by
- * default, or from wherever [body] says. The entry heads the dialog, so it is plain which
- * one goes.
+ * What can be done with a link, raised by holding its row: copy or share it, start picking
+ * several ([onSelect], when given), or remove it from the search history by default, or from
+ * wherever [body] says. The entry heads the dialog, so it is plain which one is meant.
  */
 @Composable
 internal fun RemoveEntryDialog(
     entry: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    body: String = stringResource(R.string.search_remove_confirm_body)
+    body: String = stringResource(R.string.search_remove_confirm_body),
+    onSelect: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -823,32 +916,90 @@ internal fun RemoveEntryDialog(
                     )
                 }
                 Text(body, style = MaterialTheme.typography.bodyMedium)
+                // Same cookie tiles as a download's sheet; Remove waits in the group below.
+                val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
+                val ink = MaterialTheme.colorScheme.onSurface
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    val tile = Modifier.weight(1f)
+                    if (onSelect != null) {
+                        CookieAction(Icons.Filled.Checklist, R.string.history_menu_select, true, neutral, ink, modifier = tile, onClick = onSelect)
+                    }
+                    CookieAction(ImageVector.vectorResource(R.drawable.ic_copy), R.string.sheet_link_copy, true, neutral, ink, modifier = tile) {
+                        copyEntries(context, resources, listOf(entry))
+                        onDismiss()
+                    }
+                    CookieAction(ImageVector.vectorResource(R.drawable.ic_share), R.string.properties_share, true, neutral, ink, modifier = tile) {
+                        shareEntries(context, listOf(entry))
+                        onDismiss()
+                    }
+                }
             }
         },
         confirmButton = {
-            val removeColors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            ConnectedDialogButtons(
+                listOf(
+                    DialogAction(stringResource(R.string.search_remove), removeButtonColors(), onConfirm),
+                    DialogAction(stringResource(R.string.search_dismiss), tonalButtonColors(), onDismiss)
+                )
             )
-            val tonal = androidx.compose.material3.ButtonDefaults.buttonColors(
-                containerColor = com.hazel.android.ui.theme.accentTint(),
-                contentColor = com.hazel.android.ui.theme.accentInk()
-            )
-            val buttons = listOf(
-                DialogAction(stringResource(R.string.search_remove), removeColors, onConfirm),
-                DialogAction(stringResource(R.string.sheet_link_copy), tonal) {
-                    copySheetLink(context, entry)
-                    // Android 13 and later show their own notice of a copy.
-                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
-                    }
-                    onDismiss()
-                },
-                DialogAction(stringResource(R.string.search_dismiss), tonal, onDismiss)
-            )
-            ConnectedDialogButtons(buttons)
         }
     )
+}
+
+/** Asks once before the picked entries leave the search history together. */
+@Composable
+internal fun RemoveEntriesDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+        text = {
+            Text(
+                pluralStringResource(R.plurals.search_remove_selected, count, count),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        },
+        confirmButton = {
+            ConnectedDialogButtons(
+                listOf(
+                    DialogAction(stringResource(R.string.search_remove), removeButtonColors(), onConfirm),
+                    DialogAction(stringResource(R.string.search_dismiss), tonalButtonColors(), onDismiss)
+                )
+            )
+        }
+    )
+}
+
+@Composable
+private fun removeButtonColors() = androidx.compose.material3.ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer
+)
+
+@Composable
+private fun tonalButtonColors() = androidx.compose.material3.ButtonDefaults.buttonColors(
+    containerColor = accentTint(),
+    contentColor = accentInk()
+)
+
+/** Puts [entries] on the clipboard, one per line. */
+internal fun copyEntries(context: android.content.Context, resources: android.content.res.Resources, entries: List<String>) {
+    copySheetLink(context, entries.joinToString("\n"))
+    // Android 13 and later show their own notice of a copy.
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** Hands [entries] to another app as text, one per line. */
+internal fun shareEntries(context: android.content.Context, entries: List<String>) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_TEXT, entries.joinToString("\n"))
+    runCatching {
+        context.startActivity(
+            android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
 }
 
 private class DialogAction(val label: String, val colors: androidx.compose.material3.ButtonColors, val onClick: () -> Unit)
@@ -912,33 +1063,37 @@ private fun DialogButton(action: DialogAction, shapes: androidx.compose.material
 }
 
 /**
- * One remembered link. The row searches it, holding it asks to forget it, and the arrow puts
- * it in the field for editing.
+ * One remembered link. The row searches it, holding it offers what can be done with it, and
+ * the arrow puts it in the field for editing. While rows are being picked ([picked] not
+ * null) a tap or hold picks it instead, and a tick takes the arrow's place.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryRow(
-    shape: androidx.compose.ui.graphics.Shape,
     query: String,
+    picked: Boolean?,
+    solid: Boolean,
     onUse: () -> Unit,
     onFill: () -> Unit,
-    onRemove: () -> Unit
+    onHold: () -> Unit
 ) {
-    // One row of the joined Recent group: tight corners between rows, round at its ends.
-    // Pressed, it squeezes slightly and lights up, the way the app's other controls answer.
+    // Its shape comes from the swipe wrapper around it. Pressed, it squeezes slightly and
+    // lights up, the way the app's other controls answer.
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 1.dp)
             .pressScale(interaction, pressed = 0.97f)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            // Solid while dragged, so the swipe's colour only shows in the gap it leaves.
+            .background(
+                (if (picked == true) accentTint() else MaterialTheme.colorScheme.surfaceContainerLow)
+                    .let { if (solid) it.compositeOver(com.hazel.android.ui.theme.opaqueSurface()) else it }
+            )
             .combinedClickable(
                 interactionSource = interaction,
                 indication = androidx.compose.material3.ripple(),
                 onClick = onUse,
-                onLongClick = onRemove
+                onLongClick = onHold
             )
             .padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -965,7 +1120,10 @@ private fun HistoryRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        FillArrow(onFill)
+        if (picked == null) FillArrow(onFill)
+        else Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            com.hazel.android.ui.components.CookieTick(selected = picked, showEmpty = true)
+        }
     }
 }
 

@@ -157,6 +157,14 @@
     <string name="search_paste">Вставить</string>
     <string name="search_nothing_to_paste">Буфер обмена пуст</string>
     <string name="search_dismiss">Закрыть</string>
+    <string name="search_filter_site">Фильтр по сайту</string>
+    <string name="search_filter_words">Слова</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Удалить %d запись из истории поиска?</item>
+        <item quantity="few">Удалить %d записи из истории поиска?</item>
+        <item quantity="many">Удалить %d записей из истории поиска?</item>
+        <item quantity="other">Удалить %d записи из истории поиска?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Очистить историю поиска?</string>
     <string name="search_clear_history_confirm_body">Все сохраненные ссылки поиска будут удалены. Это действие нельзя отменить.</string>
     <string name="search_results_cleared">Результаты очищены</string>
