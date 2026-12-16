@@ -1176,7 +1176,7 @@
     <string name="advanced_reset_body">Cada opção desta tela volta a ficar desligada ou vazia.</string>
     <string name="appearance_reset">Redefinir aparência</string>
     <string name="appearance_reset_title">Redefinir a aparência?</string>
-    <string name="appearance_reset_body">Tema, destaque e vidro voltam para escuro, White e Floresta.</string>
+    <string name="appearance_reset_body">Tema escuro, destaque branco, sem vidro e ícones simples. O ícone do app não muda.</string>
     <string name="app_icon_title">Ícone do app</string>
     <string name="app_icon_classic">Clássico</string>
     <string name="app_icon_white">Branco</string>

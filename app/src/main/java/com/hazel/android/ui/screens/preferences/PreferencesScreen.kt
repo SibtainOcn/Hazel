@@ -250,7 +250,7 @@ fun PreferencesScreen(
                     )
                 },
                 { PreferenceRow(stringResource(R.string.preferences_downloads), Icons.Filled.Folder, com.hazel.android.ui.theme.Hue.Amber, onClick = onNavigateToStorageLocations) },
-                { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, com.hazel.android.ui.theme.Hue.Teal, onClick = onNavigateToCookies) },
+                { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, com.hazel.android.ui.theme.Hue.Cream, onClick = onNavigateToCookies) },
                 { PreferenceRow(stringResource(R.string.tools_title), Icons.Filled.Handyman, com.hazel.android.ui.theme.Hue.Green, onClick = onNavigateToTools) },
                 {
                     // The running total beside the arrow, visible without opening the screen.

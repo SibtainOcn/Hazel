@@ -82,7 +82,7 @@ fun AppearanceScreen(
     var iconPickerVisible by remember { mutableStateOf(false) }
     var pendingIcon by remember { mutableStateOf<AppIcon?>(null) }
     val currentAccent = AccentColors.find { it.name == accentName } ?: AccentColors.first()
-    val colourful by remember(context) { SettingsRepository.isColourfulIcons(context) }.collectAsState(initial = true)
+    val colourful by remember(context) { SettingsRepository.isColourfulIcons(context) }.collectAsState(initial = false)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val setColourful = { on: Boolean -> scope.launch { SettingsRepository.setColourfulIcons(context, on) }; Unit }
 
@@ -230,11 +230,7 @@ fun AppearanceScreen(
             body = stringResource(R.string.appearance_reset_body),
             confirm = stringResource(R.string.format_sheet_reset),
             onConfirm = {
-                if (!isDarkTheme) onToggleTheme()
-                if (accentName != SettingsRepository.DEFAULT_ACCENT) onAccentChanged(SettingsRepository.DEFAULT_ACCENT)
-                if (!glassEnabled) onToggleGlass()
-                if (glassStyle != GlassStyle.DEFAULT) onGlassStyleChanged(GlassStyle.DEFAULT)
-                if (!colourful) setColourful(true)
+                scope.launch { SettingsRepository.resetAppearance(context) }
                 resetVisible = false
             },
             onDismiss = { resetVisible = false }

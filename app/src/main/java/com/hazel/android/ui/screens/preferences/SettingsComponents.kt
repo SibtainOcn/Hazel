@@ -273,8 +273,8 @@ private val rowIconShapes = listOf(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
-    val hue = com.hazel.android.ui.theme.rowHueColor(icon.name)
+internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f, tint: Color? = null) {
+    val hue = tint ?: com.hazel.android.ui.theme.rowHueColor(icon.name)
     if (!LocalShapedSettingIcons.current) {
         Icon(
             icon,

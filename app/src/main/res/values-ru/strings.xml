@@ -1204,7 +1204,7 @@
     <string name="advanced_reset_body">Все параметры на этом экране снова станут выключенными или пустыми.</string>
     <string name="appearance_reset">Сбросить оформление</string>
     <string name="appearance_reset_title">Сбросить оформление?</string>
-    <string name="appearance_reset_body">Тема, акцент и стекло вернутся к тёмной теме, White и «Лесу».</string>
+    <string name="appearance_reset_body">Тёмная тема, белый акцент, без стекла и простые значки. Значок приложения не меняется.</string>
     <string name="app_icon_title">Значок приложения</string>
     <string name="app_icon_classic">Классический</string>
     <string name="app_icon_white">Белый</string>

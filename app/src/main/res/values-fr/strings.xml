@@ -1176,7 +1176,7 @@
     <string name="advanced_reset_body">Chaque option de cet écran redevient désactivée ou vide.</string>
     <string name="appearance_reset">Réinitialiser l\'apparence</string>
     <string name="appearance_reset_title">Réinitialiser l\'apparence ?</string>
-    <string name="appearance_reset_body">Le thème, l\'accent et le verre reviennent à sombre, White et Forêt.</string>
+    <string name="appearance_reset_body">Thème sombre, accent blanc, sans verre et icônes unies. L\'icône de l\'appli reste.</string>
     <string name="app_icon_title">Icône de l\'app</string>
     <string name="app_icon_classic">Classique</string>
     <string name="app_icon_white">Blanc</string>

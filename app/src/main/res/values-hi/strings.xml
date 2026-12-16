@@ -1147,7 +1147,7 @@
     <string name="advanced_reset_body">इस स्क्रीन का हर विकल्प फिर से बंद या खाली हो जाएगा।</string>
     <string name="appearance_reset">रूप-रंग रीसेट करें</string>
     <string name="appearance_reset_title">रूप-रंग रीसेट करें?</string>
-    <string name="appearance_reset_body">थीम, एक्सेंट और ग्लास फिर से डार्क, White और फ़ॉरेस्ट हो जाएंगे।</string>
+    <string name="appearance_reset_body">डार्क थीम, सफ़ेद एक्सेंट, बिना ग्लास और सादे आइकन। ऐप आइकन वही रहता है।</string>
     <string name="app_icon_title">ऐप आइकन</string>
     <string name="app_icon_classic">क्लासिक</string>
     <string name="app_icon_white">सफ़ेद</string>

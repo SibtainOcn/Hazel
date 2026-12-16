@@ -740,7 +740,7 @@ private fun categoryColor(id: String): Color = hueColor(
         "partial_downloads" -> Hue.Amber
         "converted" -> Hue.Green
         TempStorage.GALLERY -> Hue.Pink
-        TempStorage.KEPT -> Hue.Teal
+        TempStorage.KEPT -> Hue.Cream
         else -> Hue.Violet
     }
 )

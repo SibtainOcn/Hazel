@@ -1140,7 +1140,7 @@
     <string name="advanced_reset_body">이 화면의 모든 옵션이 꺼지거나 비워져요.</string>
     <string name="appearance_reset">화면 테마 초기화</string>
     <string name="appearance_reset_title">화면 테마를 초기화할까요?</string>
-    <string name="appearance_reset_body">테마, 강조 색상, 글래스 스타일이 다크, 화이트, 포레스트로 돌아가요.</string>
+    <string name="appearance_reset_body">다크 테마, 흰색 강조 색상, 유리 효과 없음, 단색 아이콘. 앱 아이콘은 그대로입니다.</string>
     <string name="app_icon_title">앱 아이콘</string>
     <string name="app_icon_classic">클래식</string>
     <string name="app_icon_white">화이트</string>

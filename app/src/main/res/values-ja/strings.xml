@@ -1118,7 +1118,7 @@
     <string name="advanced_reset_body">この画面のすべての項目がオフまたは空に戻ります。</string>
     <string name="appearance_reset">外観をリセット</string>
     <string name="appearance_reset_title">外観をリセットしますか？</string>
-    <string name="appearance_reset_body">テーマ、アクセント、ガラスがダーク、White、フォレストに戻ります。</string>
+    <string name="appearance_reset_body">ダークテーマ、白のアクセント、ガラスなし、単色アイコン。アプリアイコンはそのまま。</string>
     <string name="app_icon_title">アプリアイコン</string>
     <string name="app_icon_classic">クラシック</string>
     <string name="app_icon_white">ホワイト</string>

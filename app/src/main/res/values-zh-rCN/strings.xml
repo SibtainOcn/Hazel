@@ -1118,7 +1118,7 @@
     <string name="advanced_reset_body">此页面上的每个选项都将恢复为关闭或空白。</string>
     <string name="appearance_reset">重置外观</string>
     <string name="appearance_reset_title">重置外观？</string>
-    <string name="appearance_reset_body">主题、强调色和玻璃效果将恢复为深色、White和森林。</string>
+    <string name="appearance_reset_body">深色主题、白色强调色、关闭玻璃效果、单色图标。应用图标保持不变。</string>
     <string name="app_icon_title">应用图标</string>
     <string name="app_icon_classic">经典</string>
     <string name="app_icon_white">白色</string>

@@ -20,13 +20,14 @@ enum class Hue(val dark: Color, val light: Color) {
     Pink(Color(0xFFF48FB1), Color(0xFFC2185B)),
     Green(Color(0xFF4CAF50), Color(0xFF2E7D32)),
     Violet(Color(0xFFB388FF), Color(0xFF6D28D9)),
-    Teal(Color(0xFF80CBC4), Color(0xFF00796B)),
+    Crimson(Color(0xFFDC143C), Color(0xFFB00E30)),
+    Cream(Color(0xFFEAD7B7), Color(0xFF8A6A3B)),
     Indigo(Color(0xFF4757C9), Color(0xFF3949AB)),
     Cyan(Color(0xFF4DD0E1), Color(0xFF00838F))
 }
 
 /** Colourful icons in Appearance: off paints every [Hue] in the accent, as before. */
-val LocalColourfulIcons = compositionLocalOf { true }
+val LocalColourfulIcons = compositionLocalOf { false }
 
 /** A row's place in its group, so neighbouring rows take different hues; -1 outside a group. */
 val LocalRowIndex = compositionLocalOf { -1 }
@@ -51,9 +52,16 @@ fun hueColor(hue: Hue): Color {
 @ReadOnlyComposable
 fun rowHueColor(key: String): Color {
     val index = LocalRowIndex.current
-    val slot = if (index >= 0) index else Math.floorMod(key.hashCode(), Hue.entries.size)
-    return hueColor(Hue.entries[slot % Hue.entries.size])
+    return if (index >= 0) hueColor(Hue.entries[index % Hue.entries.size]) else keyHueColor(key)
 }
+
+/** The hue [key] always gets, whatever group it sits in. */
+@Composable
+@ReadOnlyComposable
+fun keyHueColor(key: String): Color = hueColor(Hue.entries[Math.floorMod(key.hashCode(), Hue.entries.size)])
+
+/** Audio, video or picture, the same in every list and filter. */
+enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Pink) }
 
 /** Both saturated and under 20 degrees apart; greys and whites never clash. */
 internal fun tooClose(a: Color, b: Color): Boolean {

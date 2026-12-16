@@ -99,7 +99,7 @@ fun HazelTheme(
     val context = androidx.compose.ui.platform.LocalContext.current
     val colourful by androidx.compose.runtime.remember(context) {
         com.hazel.android.data.SettingsRepository.isColourfulIcons(context)
-    }.collectAsState(initial = true)
+    }.collectAsState(initial = false)
     CompositionLocalProvider(
         LocalColourfulIcons provides colourful,
         LocalGlass provides glass,

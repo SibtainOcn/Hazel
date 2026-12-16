@@ -1169,7 +1169,7 @@
     <string name="advanced_reset_body">اس اسکرین کا ہر اختیار آف یا خالی حالت پر واپس آ جائے گا۔</string>
     <string name="appearance_reset">ظاہری شکل ری سیٹ کریں</string>
     <string name="appearance_reset_title">ظاہری شکل ری سیٹ کریں؟</string>
-    <string name="appearance_reset_body">تھیم، ایکسینٹ اور گلاس واپس ڈارک، سفید اور جنگل پر آ جائیں گے۔</string>
+    <string name="appearance_reset_body">ڈارک تھیم، سفید ایکسنٹ، بغیر گلاس اور سادہ آئیکن۔ ایپ آئیکن وہی رہتا ہے۔</string>
     <string name="app_icon_title">ایپ آئیکن</string>
     <string name="app_icon_classic">کلاسک</string>
     <string name="app_icon_white">سفید</string>

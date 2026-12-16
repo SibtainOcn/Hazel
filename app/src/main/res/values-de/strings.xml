@@ -1147,7 +1147,7 @@
     <string name="advanced_reset_body">Jede Option auf dieser Seite wird wieder aus oder leer.</string>
     <string name="appearance_reset">Darstellung zurücksetzen</string>
     <string name="appearance_reset_title">Darstellung zurücksetzen?</string>
-    <string name="appearance_reset_body">Design, Akzent und Glas werden wieder Dunkel, White und Wald.</string>
+    <string name="appearance_reset_body">Dunkles Design, weiße Akzentfarbe, kein Glas und schlichte Symbole. Das App-Symbol bleibt.</string>
     <string name="app_icon_title">App-Symbol</string>
     <string name="app_icon_classic">Klassisch</string>
     <string name="app_icon_white">Weiß</string>

@@ -1176,7 +1176,7 @@
     <string name="advanced_reset_body">Cada opción de esta pantalla vuelve a desactivada o vacía.</string>
     <string name="appearance_reset">Restablecer apariencia</string>
     <string name="appearance_reset_title">¿Restablecer la apariencia?</string>
-    <string name="appearance_reset_body">El tema, el acento y el cristal vuelven a oscuro, White y Bosque.</string>
+    <string name="appearance_reset_body">Tema oscuro, acento blanco, sin cristal e iconos sin color. El icono de la app no cambia.</string>
     <string name="app_icon_title">Icono de la app</string>
     <string name="app_icon_classic">Clásico</string>
     <string name="app_icon_white">Blanco</string>

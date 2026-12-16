@@ -1225,7 +1225,7 @@
     <string name="advanced_reset_body">Every option on this screen goes back to off or empty.</string>
     <string name="appearance_reset">Reset appearance</string>
     <string name="appearance_reset_title">Reset appearance?</string>
-    <string name="appearance_reset_body">Theme, accent and glass go back to dark, White and Forest.</string>
+    <string name="appearance_reset_body">Dark theme, White accent, no glass and plain icons. The app icon stays.</string>
     <string name="app_icon_title">App icon</string>
     <string name="app_icon_classic">Classic</string>
     <string name="app_icon_white">White</string>
