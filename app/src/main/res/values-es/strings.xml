@@ -610,6 +610,9 @@
     <string name="history_toast_move_failed">No se pudo mover. Se queda en Hazel.</string>
     <string name="history_menu_select">Seleccionar</string>
     <string name="history_menu_select_all">Seleccionar todo</string>
+    <string name="history_drag_tip_title">Elige varios más rápido</string>
+    <string name="history_drag_tip_grid">Arrastra de lado o en diagonal sobre los elementos para elegir una serie.</string>
+    <string name="history_drag_tip_list">Mantén pulsado un elemento y muévete arriba o abajo para elegir una serie.</string>
     <string name="history_select_none">Deseleccionar todo</string>
     <string name="history_select_close">Cancelar selección</string>
     <string name="history_delete_many_title">Eliminar archivos</string>
@@ -1032,6 +1035,8 @@
     <string name="whats_new_hide_desc">Mantén limpia tu galería; los archivos siguen en Hazel. Ahora en Ajustar al descargar y en Todas las descargas.</string>
     <string name="whats_new_grid_title">Nueva vista en cuadrícula en descargas</string>
     <string name="whats_new_grid_desc">Ve Todas las descargas como una cuadrícula de fotos, ordenada por mes.</string>
+    <string name="whats_new_drag_title">Arrastra para seleccionar</string>
+    <string name="whats_new_drag_desc">Al seleccionar en Todas las descargas, arrastra sobre los elementos para elegir una serie de una vez.</string>
     <string name="whats_new_install_title">Instala las actualizaciones a tu manera</string>
     <string name="whats_new_install_desc">Actualiza Hazel en silencio, con Shizuku o root, o automáticamente.</string>
     <string name="whats_new_cut_title">Cortes más fáciles</string>

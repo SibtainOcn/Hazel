@@ -20,6 +20,18 @@ internal object HistorySelection {
         return selected.filterTo(LinkedHashSet()) { it in ids }
     }
 
+    /** [base] with the entries [from] to [to] of [visible], either way round, picked or unpicked by [select]. */
+    fun range(base: Set<Long>, visible: List<HistoryEntry>, from: Int, to: Int, select: Boolean): Set<Long> {
+        val start = minOf(from, to).coerceAtLeast(0)
+        val end = maxOf(from, to).coerceAtMost(visible.lastIndex)
+        if (start > end) return base
+        val out = LinkedHashSet(base)
+        for (i in start..end) {
+            if (select) out += visible[i].id else out -= visible[i].id
+        }
+        return out
+    }
+
     /** The entries an action applies to: only selected ones that are on the list now. */
     fun targets(selected: Set<Long>, visible: List<HistoryEntry>): List<HistoryEntry> =
         visible.filter { it.id in selected }

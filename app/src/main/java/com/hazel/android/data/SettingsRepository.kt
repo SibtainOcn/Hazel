@@ -768,6 +768,20 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[HIDE_HINT_SEEN_KEY] = true }
     }
 
+    private val DRAG_TIP_GRID_KEY = booleanPreferencesKey("history_drag_tip_grid_seen")
+    private val DRAG_TIP_LIST_KEY = booleanPreferencesKey("history_drag_tip_list_seen")
+
+    /** Whether the tip on drag-selecting in the grid, or in cards and rows, was already shown or used. */
+    fun getDragTipSeen(context: Context, grid: Boolean): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[if (grid) DRAG_TIP_GRID_KEY else DRAG_TIP_LIST_KEY] ?: false }
+
+    suspend fun setDragTipSeen(context: Context, grid: Boolean? = null) {
+        context.dataStore.edit { prefs ->
+            if (grid != false) prefs[DRAG_TIP_GRID_KEY] = true
+            if (grid != true) prefs[DRAG_TIP_LIST_KEY] = true
+        }
+    }
+
     /**
      * How the downloads list is ordered, and whether that order is reversed. Each order has
      * a natural direction: newest, A to Z, largest first.

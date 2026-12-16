@@ -592,6 +592,9 @@
     <string name="history_toast_move_failed">无法移动，文件仍保留在 Hazel 中。</string>
     <string name="history_menu_select">选择</string>
     <string name="history_menu_select_all">全选</string>
+    <string name="history_drag_tip_title">更快地选择多个</string>
+    <string name="history_drag_tip_grid">在项目上横向或斜向拖动，即可连续选择。</string>
+    <string name="history_drag_tip_list">按住一个项目，再上下移动，即可连续选择。</string>
     <string name="history_select_none">取消全选</string>
     <string name="history_select_close">取消选择</string>
     <string name="history_delete_many_title">删除文件</string>
@@ -974,6 +977,8 @@
     <string name="whats_new_hide_desc">让图库保持整洁，文件仍保留在 Hazel 中。现在下载时可在“调整”中使用，也可在“全部下载”中使用。</string>
     <string name="whats_new_grid_title">下载中的全新网格布局</string>
     <string name="whats_new_grid_desc">以按月排列的照片网格查看“全部下载”。</string>
+    <string name="whats_new_drag_title">拖动选择</string>
+    <string name="whats_new_drag_desc">在“全部下载”中选择时，在项目上拖动即可一次连续选择。</string>
     <string name="whats_new_install_title">按你的方式安装更新</string>
     <string name="whats_new_install_desc">静默更新 Hazel，或通过 Shizuku、root 更新，也可自动更新。</string>
     <string name="whats_new_cut_title">剪辑更简单</string>

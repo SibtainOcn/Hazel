@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
 - Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
 - All Downloads item menu has Show file and Share.
+- All Downloads: while picking several, drag sideways or diagonally across the grid, or hold and move in any layout, to pick or unpick a run; holding near the top or bottom scrolls.
+- All Downloads shows a one-time tip about dragging the first time you select, and What's new lists it.
 - Temporary files: Clear everything is a tonal split button whose arrow picks several categories to clear; size pills drop the delete mark, and Saved link reads and Downloads artwork use darker blues.
 - Colourful icons in Appearance, off by default: settings icons and Temporary files rows take fixed colours by kind for Dark, Light and Glass; buttons and switches keep the accent.
 - Already downloaded setting (Ask, Skip, Keep both): a repeat of the same media as the same kind is caught when Download is tapped, by site id across any site; Download all leaves repeats out with a Show list to add them back.

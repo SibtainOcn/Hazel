@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Swipe
 import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Subtitles
@@ -232,6 +233,7 @@ private fun HighlightsStep(version: String) {
         Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
         Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc),
         Highlight(Icons.Outlined.GridView, MaterialShapes.Square.toShape(), R.string.whats_new_grid_title, R.string.whats_new_grid_desc),
+        Highlight(Icons.Outlined.Swipe, MaterialShapes.SoftBurst.toShape(), R.string.whats_new_drag_title, R.string.whats_new_drag_desc),
         Highlight(Icons.Outlined.InstallMobile, MaterialShapes.Pill.toShape(), R.string.whats_new_install_title, R.string.whats_new_install_desc),
         Highlight(Icons.Outlined.ContentCut, MaterialShapes.Clover4Leaf.toShape(), R.string.whats_new_cut_title, R.string.whats_new_cut_desc),
         Highlight(Icons.Outlined.ClosedCaption, MaterialShapes.Sunny.toShape(), R.string.whats_new_burn_title, R.string.whats_new_burn_desc),
