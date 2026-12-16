@@ -812,8 +812,8 @@ class DownloadViewModel : ViewModel() {
                     instantReads.isEmpty()
                 }
                 // Let go of the service only when nothing else is holding it: no other
-                // Instant read waiting and no download running or queued.
-                if ((failure != null || cancelled || allSkipped) && idle && synchronized(queue) { runOwner == null && queue.isEmpty() }) {
+                // Instant read waiting and no download running or waiting to run; paused ones need no service.
+                if ((failure != null || cancelled || allSkipped) && idle && synchronized(queue) { runOwner == null && queue.none { !it.paused } }) {
                     DownloadService.stop(app)
                 }
             }

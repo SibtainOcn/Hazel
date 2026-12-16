@@ -577,7 +577,7 @@ object DownloadHistoryRepository {
         return array.toString()
     }
 
-    private fun decode(raw: String?): List<HistoryEntry> {
+    internal fun decode(raw: String?): List<HistoryEntry> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val array = JSONArray(raw)

@@ -214,7 +214,7 @@ fun BatchDownloadSheet(
     val included = remember(results, leftOut) {
         if (leftOut.isEmpty()) results else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out } }
     }
-    state.results = included
+    state.show(included, results)
     // The set starts from the download settings, and follows them if they change.
     LaunchedEffect(
         options.videoQuality, options.preferredVideoCodec,
