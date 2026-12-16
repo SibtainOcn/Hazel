@@ -4,7 +4,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,8 +36,14 @@ import com.hazel.android.R
 import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
-import com.hazel.android.ui.components.SoftIconPill
-import com.hazel.android.ui.components.SoftPillButton
+import com.hazel.android.ui.components.SegmentIconButton
+import com.hazel.android.ui.components.SegmentPosition
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +51,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.hazel.android.ui.components.pressScale
 
 /**
  * Which engine the search screen talks to, as the download sheet's Audio / Video tabs:
@@ -75,31 +79,54 @@ internal fun MediaGallerySwitch(gallery: Boolean, onGallery: (Boolean) -> Unit, 
     }
 }
 
-/** A header button on a seven-sided cookie, as the search screen's "i" and three dots are. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * The search screen's header buttons as one connected group: search all (only while links
+ * are queued, filled with the accent), the "i" guide, and the menu.
+ */
 @Composable
-internal fun CookieButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Surface(
-        onClick = onClick,
-        shape = MaterialShapes.Cookie7Sided.toShape(),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        interactionSource = interaction,
-        modifier = modifier.pressScale(interaction, pressed = 0.9f).size(44.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) { content() }
-    }
-}
-
-/** The search screen's "i" (the guide to what each side finds) and its menu, on one shared pill. */
-@Composable
-internal fun GuideMenuPill(onGuide: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
-    SoftIconPill(modifier = modifier) {
-        SoftPillButton(onClick = onGuide) {
+internal fun SearchHeaderGroup(
+    onSearchAll: (() -> Unit)?,
+    onGuide: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        AnimatedVisibility(
+            visible = onSearchAll != null,
+            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
+            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
+        ) {
+            // Kept while it leaves, so the exit does not lose its click.
+            val last = remember { mutableStateOf(onSearchAll) }
+            if (onSearchAll != null) last.value = onSearchAll
+            SegmentIconButton(
+                onClick = { last.value?.invoke() },
+                position = SegmentPosition.First,
+                size = HEADER_SEGMENT_HEIGHT,
+                width = HEADER_SEGMENT_WIDTH,
+                selected = true
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.search_all),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        SegmentIconButton(
+            onClick = onGuide,
+            position = if (onSearchAll != null) SegmentPosition.Middle else SegmentPosition.First,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH
+        ) {
             Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
-        SoftPillButton(onClick = onMenu) {
+        SegmentIconButton(
+            onClick = onMenu,
+            position = SegmentPosition.Last,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH
+        ) {
             Icon(
                 painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.search_more),
@@ -108,6 +135,9 @@ internal fun GuideMenuPill(onGuide: () -> Unit, onMenu: () -> Unit, modifier: Mo
         }
     }
 }
+
+private val HEADER_SEGMENT_HEIGHT = 48.dp
+private val HEADER_SEGMENT_WIDTH = 52.dp
 
 /**
  * What Media and Gallery each find, what profile links and pasted links do, and when to sign

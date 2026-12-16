@@ -92,6 +92,7 @@ fun SegmentIconButton(
     position: SegmentPosition,
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
+    width: Dp = size,
     selected: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -104,7 +105,7 @@ fun SegmentIconButton(
         onClick = onClick,
         modifier = modifier
             .pressScale(interaction, pressed = 0.92f)
-            .size(size),
+            .size(width = width, height = size),
         shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
         color = if (selected) MaterialTheme.colorScheme.primary else com.hazel.android.ui.theme.accentTint(),
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else com.hazel.android.ui.theme.accentInk(),

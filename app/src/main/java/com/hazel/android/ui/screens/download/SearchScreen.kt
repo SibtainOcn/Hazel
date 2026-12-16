@@ -445,19 +445,10 @@ fun SearchScreen(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                // Reads every queued link, offered only while there are some.
-                if (queued.isNotEmpty()) {
-                    CookieButton(onClick = { submit() }) {
-                        Icon(
-                            painterResource(R.drawable.ic_search),
-                            contentDescription = stringResource(R.string.search_all),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                }
-                Spacer(modifier = Modifier.width(2.dp))
-                GuideMenuPill(
+                Spacer(modifier = Modifier.width(8.dp))
+                SearchHeaderGroup(
+                    // Reads every queued link, offered only while there are some.
+                    onSearchAll = if (queued.isNotEmpty()) ({ submit() }) else null,
                     onGuide = { guideOpen = true },
                     onMenu = { menuOpen = true },
                     modifier = Modifier.padding(end = 8.dp)
@@ -470,8 +461,7 @@ fun SearchScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // The same margin both sides, unless add stands in the right one.
-                    .padding(start = 12.dp, end = if (text.isNotBlank() && !typingWords) 4.dp else 12.dp, bottom = 12.dp),
+                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
             Surface(
@@ -557,8 +547,19 @@ fun SearchScreen(
             }
             // Parks the typed link so another can be entered.
             if (text.isNotBlank() && !typingWords) {
-                IconButton(onClick = { queueCurrent() }) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.search_add_link))
+                Spacer(modifier = Modifier.width(8.dp))
+                val addPress = remember { MutableInteractionSource() }
+                Surface(
+                    onClick = { queueCurrent() },
+                    shape = RoundedCornerShape(16.dp),
+                    color = com.hazel.android.ui.theme.accentTint(),
+                    contentColor = com.hazel.android.ui.theme.accentInk(),
+                    interactionSource = addPress,
+                    modifier = Modifier.pressScale(addPress, pressed = 0.92f).size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.search_add_link))
+                    }
                 }
             }
             }

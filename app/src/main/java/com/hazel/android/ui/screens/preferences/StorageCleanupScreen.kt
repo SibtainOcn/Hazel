@@ -101,7 +101,7 @@ import kotlinx.coroutines.launch
  * Each category has its own colour, used for its icon and for its share of the bar in the
  * summary card, so the bar reads as a key to the list below it. Rows that hold something
  * carry a delete mark in their size chip, which is what tells the user a row can be tapped;
- * an empty row has a plain chip and cannot be tapped.
+ * an empty row shows its size as plain text and cannot be tapped.
  *
  * The title bar, the summary and Clear everything stay put; the categories scroll
  * between them, so the main action is always in reach however long the list runs at a
@@ -382,9 +382,9 @@ private fun UsageBar(categories: List<TempCategory>, total: Long) {
 }
 
 /**
- * One category as a tile: its icon on a coloured shape with the size under it, then the name
- * and what it is. A tile that holds something has a delete mark in its size chip, which is
- * what tells the user it can be tapped; an empty one has a plain grey chip.
+ * One category as a tile: its icon on a coloured shape, the name and what it is, then the size
+ * centred at the end. A tile that holds something has a delete mark in its size chip, which is
+ * what tells the user it can be tapped; an empty one shows its size as plain grey text.
  *
  * At large font sizes the icon and chip sit in a line above the text instead, so the text
  * keeps the full width of the tile and a long word is never broken to fit beside them.
@@ -433,17 +433,12 @@ private fun CategoryTile(
         .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
 
     if (compact) {
-        Row(modifier = tile, verticalAlignment = Alignment.Top) {
-            Column(
-                modifier = Modifier.width(88.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                CategoryBadge(category.id, accent, hasFiles)
-                Spacer(modifier = Modifier.height(6.dp))
-                SizeChip(bytes = category.bytes, accent = accent, clearable = category.id != TempStorage.KEPT)
-            }
-            Spacer(modifier = Modifier.width(10.dp))
+        Row(modifier = tile, verticalAlignment = Alignment.CenterVertically) {
+            CategoryBadge(category.id, accent, hasFiles)
+            Spacer(modifier = Modifier.width(14.dp))
             CategoryText(category, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(12.dp))
+            SizeChip(bytes = category.bytes, accent = accent, clearable = category.id != TempStorage.KEPT)
         }
     } else {
         Column(modifier = tile) {
@@ -510,6 +505,19 @@ private fun CategoryText(category: TempCategory, modifier: Modifier = Modifier) 
 private fun SizeChip(bytes: Long, accent: Color, clearable: Boolean = true, modifier: Modifier = Modifier) {
     val hasFiles = bytes > 0
     val marked = hasFiles && clearable
+    // Nothing to clear: the size as plain grey text, no pill.
+    if (!hasFiles) {
+        Text(
+            formatFileSize(bytes).ifBlank { "0 KB" },
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+            modifier = modifier.padding(horizontal = 7.dp)
+        )
+        return
+    }
     Surface(
         modifier = modifier,
         shape = CircleShape,
