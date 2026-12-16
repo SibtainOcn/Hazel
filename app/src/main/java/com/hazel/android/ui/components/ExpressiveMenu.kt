@@ -80,8 +80,8 @@ fun DropdownMenu(
 }
 
 /**
- * What a menu item does, which picks its badge's shape. Every badge is in the accent, so it
- * follows the chosen accent, dark or light and glass.
+ * What a menu item does, which picks its badge's shape. With Colourful icons each badge takes
+ * a palette colour by its icon, and Danger takes the error red; otherwise every badge is in the accent.
  */
 enum class MenuTone { Accent, Info, Neutral, Danger }
 
@@ -107,7 +107,11 @@ fun ToneBadge(
     size: androidx.compose.ui.unit.Dp = 38.dp,
     shape: Shape = tone.shape()
 ) {
-    val color = MaterialTheme.colorScheme.primary
+    val color = when {
+        tone != MenuTone.Danger -> com.hazel.android.ui.theme.menuHueColor(icon.name)
+        com.hazel.android.ui.theme.LocalColourfulIcons.current -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
+    }
     val dark = LocalDarkTheme.current
     Box(
         modifier = modifier

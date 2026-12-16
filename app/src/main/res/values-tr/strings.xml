@@ -971,6 +971,8 @@
     <string name="appearance_off">Kapalı</string>
     <string name="appearance_accent_color">Vurgu rengi</string>
     <string name="appearance_glass">Cam efekti</string>
+    <string name="appearance_colourful_icons">Renkli simgeler</string>
+    <string name="appearance_colourful_icons_summary">Türe göre renkler; düğmeler vurgu rengini korur</string>
     <string name="glass_style_title">Cam stili</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Vurgu</string>
@@ -1010,6 +1012,8 @@
     <string name="whats_new_cut_desc">Süreleri sayı tuşlarıyla yazın veya tekerlekleri kaydırın; kesim yöntemi tek bir seçim.</string>
     <string name="whats_new_burn_title">Altyazı gömme</string>
     <string name="whats_new_burn_desc">Altyazıyı seçtiğiniz dilde videonun içine çizin.</string>
+    <string name="whats_new_colourful_title">Renkli simgeler</string>
+    <string name="whats_new_colourful_desc">Ayar simgeleri için sabit renkler, Görünüm bölümünde.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>
@@ -1167,7 +1171,7 @@
     <string name="advanced_reset_body">Bu ekrandaki tüm seçenekler kapalı veya boş duruma döner.</string>
     <string name="appearance_reset">Görünümü sıfırla</string>
     <string name="appearance_reset_title">Görünüm sıfırlansın mı?</string>
-    <string name="appearance_reset_body">Tema, vurgu ve cam ayarları koyu, Beyaz ve Orman olarak sıfırlanır.</string>
+    <string name="appearance_reset_body">Koyu tema, beyaz vurgu, cam yok ve düz simgeler. Uygulama simgesi aynı kalır.</string>
     <string name="app_icon_title">Uygulama simgesi</string>
     <string name="app_icon_classic">Klasik</string>
     <string name="app_icon_white">Beyaz</string>

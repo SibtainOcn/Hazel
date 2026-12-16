@@ -973,6 +973,8 @@
     <string name="appearance_off">Desactivado</string>
     <string name="appearance_accent_color">Color de acento</string>
     <string name="appearance_glass">Efecto cristal</string>
+    <string name="appearance_colourful_icons">Iconos de colores</string>
+    <string name="appearance_colourful_icons_summary">Colores por tipo; los botones mantienen el acento</string>
     <string name="glass_style_title">Estilo de cristal</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Acento</string>
@@ -1012,6 +1014,8 @@
     <string name="whats_new_cut_desc">Escribe los tiempos en el teclado numérico o gira las ruedas; una sola elección de método de corte.</string>
     <string name="whats_new_burn_title">Grabar subtítulos</string>
     <string name="whats_new_burn_desc">Dibuja los subtítulos en el video, en el idioma que elijas.</string>
+    <string name="whats_new_colourful_title">Iconos de colores</string>
+    <string name="whats_new_colourful_desc">Colores fijos para los iconos de ajustes, en Apariencia.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>
@@ -1174,7 +1178,7 @@
     <string name="advanced_reset_body">Cada opción de esta pantalla vuelve a desactivada o vacía.</string>
     <string name="appearance_reset">Restablecer apariencia</string>
     <string name="appearance_reset_title">¿Restablecer la apariencia?</string>
-    <string name="appearance_reset_body">El tema, el acento y el cristal vuelven a oscuro, White y Bosque.</string>
+    <string name="appearance_reset_body">Tema oscuro, acento blanco, sin cristal e iconos sin color. El icono de la app no cambia.</string>
     <string name="app_icon_title">Icono de la app</string>
     <string name="app_icon_classic">Clásico</string>
     <string name="app_icon_white">Blanco</string>

@@ -1018,6 +1018,8 @@
     <string name="appearance_off">Off</string>
     <string name="appearance_accent_color">Accent Color</string>
     <string name="appearance_glass">Glass effect</string>
+    <string name="appearance_colourful_icons">Colourful icons</string>
+    <string name="appearance_colourful_icons_summary">Colours by kind; buttons keep the accent</string>
     <string name="glass_style_title">Glass style</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Accent</string>
@@ -1057,6 +1059,8 @@
     <string name="whats_new_cut_desc">Type times on the number pad or scroll the wheels; one simple cut method choice.</string>
     <string name="whats_new_burn_title">Burn subtitles</string>
     <string name="whats_new_burn_desc">Draw subtitles into the video, in the language you pick.</string>
+    <string name="whats_new_colourful_title">Colourful icons</string>
+    <string name="whats_new_colourful_desc">Fixed colours for settings icons, in Appearance.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>
@@ -1223,7 +1227,7 @@
     <string name="advanced_reset_body">Every option on this screen goes back to off or empty.</string>
     <string name="appearance_reset">Reset appearance</string>
     <string name="appearance_reset_title">Reset appearance?</string>
-    <string name="appearance_reset_body">Theme, accent and glass go back to dark, White and Forest.</string>
+    <string name="appearance_reset_body">Dark theme, White accent, no glass and plain icons. The app icon stays.</string>
     <string name="app_icon_title">App icon</string>
     <string name="app_icon_classic">Classic</string>
     <string name="app_icon_white">White</string>

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.DeleteSweep
+import com.hazel.android.ui.theme.MediaKind
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.screens.preferences.ChoiceRow
@@ -577,18 +578,21 @@ fun HistoryScreen(
             KindChip(
                 label = stringResource(R.string.properties_kind_audio),
                 icon = Icons.Filled.MusicNote,
+                kind = MediaKind.Audio,
                 selected = showAudio,
                 onClick = { showAudio = !showAudio }
             )
             KindChip(
                 label = stringResource(R.string.properties_kind_video),
                 icon = Icons.Filled.Videocam,
+                kind = MediaKind.Video,
                 selected = showVideo,
                 onClick = { showVideo = !showVideo }
             )
             KindChip(
                 label = stringResource(R.string.properties_kind_image),
                 icon = Icons.Filled.Image,
+                kind = MediaKind.Image,
                 selected = showImages,
                 onClick = { showImages = !showImages }
             )
@@ -1233,9 +1237,18 @@ private fun KindChip(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    kind: MediaKind? = null
 ) {
-    FlatChip(label = label, onClick = onClick, icon = icon, selected = selected)
+    val tint = kind?.takeIf { !selected && com.hazel.android.ui.theme.LocalColourfulIcons.current }
+        ?.let { com.hazel.android.ui.theme.hueColor(it.hue) }
+    FlatChip(
+        label = label,
+        onClick = onClick,
+        icon = icon,
+        selected = selected,
+        leading = tint?.let { { Icon(icon, contentDescription = null, tint = it, modifier = Modifier.size(16.dp)) } }
+    )
 }
 
 /** A finished download at full width, its artwork behind its details. */
@@ -1309,7 +1322,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CardKindMark(kindIcon(entry))
+                CardKindMark(kindIcon(entry), mediaKind(entry))
                 if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
@@ -1395,12 +1408,15 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
     }
 }
 
-/** The row's audio, video or picture mark on a six-sided cookie in a tint of the accent. */
+/** The row's audio, video or picture mark on a six-sided cookie, in its kind's colour or a tint of the accent. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun KindMark(entry: HistoryEntry) {
-    val fill = com.hazel.android.ui.theme.accentTint()
-    val tint = com.hazel.android.ui.theme.accentInk()
+    val colourful = com.hazel.android.ui.theme.LocalColourfulIcons.current
+    val hue = com.hazel.android.ui.theme.hueColor(mediaKind(entry).hue)
+    val dark = com.hazel.android.ui.theme.LocalDarkTheme.current
+    val fill = if (colourful) hue.copy(alpha = if (dark) 0.22f else 0.16f) else com.hazel.android.ui.theme.accentTint()
+    val tint = if (colourful) hue else com.hazel.android.ui.theme.accentInk()
     Box(
         modifier = Modifier
             .size(36.dp)
@@ -1482,4 +1498,10 @@ internal fun kindIcon(entry: HistoryEntry) = when {
     entry.isImage -> Icons.Filled.Image
     entry.isVideo -> Icons.Filled.Videocam
     else -> Icons.Filled.MusicNote
+}
+
+internal fun mediaKind(entry: HistoryEntry) = when {
+    entry.isImage -> MediaKind.Image
+    entry.isVideo -> MediaKind.Video
+    else -> MediaKind.Audio
 }

@@ -175,7 +175,7 @@ internal fun GridTile(entry: HistoryEntry, present: Boolean, mark: Boolean?, act
         if (!entry.isImage) {
             val length = formatDuration(entry.durationSeconds)
             Box(modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)) {
-                if (length.isNotBlank()) CardTag(length) else CardKindMark(kindIcon(entry))
+                if (length.isNotBlank()) CardTag(length) else CardKindMark(kindIcon(entry), mediaKind(entry))
             }
         }
         if (mark == true) {

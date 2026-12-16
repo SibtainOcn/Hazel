@@ -37,6 +37,7 @@ object SettingsRepository {
     private val DARK_THEME_KEY = booleanPreferencesKey("dark_theme")
     private val ACCENT_COLOR_KEY = stringPreferencesKey("accent_color")
     internal val GLASS_KEY = booleanPreferencesKey("glass_theme")
+    private val COLOURFUL_ICONS_KEY = booleanPreferencesKey("colourful_icons")
     private val GLASS_STYLE_KEY = stringPreferencesKey("glass_style")
     private val FILENAME_TEMPLATE_KEY = stringPreferencesKey("filename_template")
     private val EMBED_THUMBNAIL_KEY = booleanPreferencesKey("embed_thumbnail")
@@ -65,6 +66,24 @@ object SettingsRepository {
 
     suspend fun setGlassEnabled(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[GLASS_KEY] = enabled }
+    }
+
+    /** Reset appearance, in one write: dark, White, no glass, the default glass style, plain icons. */
+    suspend fun resetAppearance(context: Context) {
+        context.dataStore.edit { prefs ->
+            prefs[DARK_THEME_KEY] = true
+            prefs[ACCENT_COLOR_KEY] = DEFAULT_ACCENT
+            prefs[GLASS_KEY] = false
+            prefs[GLASS_STYLE_KEY] = com.hazel.android.ui.theme.GlassStyle.DEFAULT.key
+            prefs[COLOURFUL_ICONS_KEY] = false
+        }
+    }
+
+    fun isColourfulIcons(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[COLOURFUL_ICONS_KEY] ?: false }
+
+    suspend fun setColourfulIcons(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[COLOURFUL_ICONS_KEY] = on }
     }
 
     fun getGlassStyle(context: Context): Flow<String> {

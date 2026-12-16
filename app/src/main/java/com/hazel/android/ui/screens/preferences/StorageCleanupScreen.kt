@@ -86,8 +86,8 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.formatFileSize
-import com.hazel.android.ui.theme.SuccessGreen
-import com.hazel.android.ui.theme.WarningAmber
+import com.hazel.android.ui.theme.Hue
+import com.hazel.android.ui.theme.hueColor
 import com.hazel.android.util.AutoClean
 import com.hazel.android.util.TempCategory
 import com.hazel.android.util.TempStorage
@@ -551,7 +551,7 @@ private fun CategoryBadge(id: String, accent: Color, active: Boolean, picked: Bo
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = when {
-                picked -> MaterialTheme.colorScheme.surface
+                picked -> if (com.hazel.android.ui.theme.LocalDarkTheme.current) Color.Black else Color.White
                 active -> accent
                 else -> accent.copy(alpha = 0.5f)
             }
@@ -732,22 +732,18 @@ private fun ClearSplitButton(
 
 /** A distinct hue per category, shared by its icon and its segment of the usage bar. */
 @Composable
-private fun categoryColor(id: String): Color = when (id) {
-    "ytdlp_cache" -> MaterialTheme.colorScheme.primary
-    TempStorage.LINK_READS -> LinkReadsBlue
-    TempStorage.HISTORY_THUMBS -> ArtworkIndigo
-    "partial_downloads" -> WarningAmber
-    "converted" -> SuccessGreen
-    TempStorage.GALLERY -> GalleryPink
-    TempStorage.KEPT -> KeptTeal
-    else -> OtherCacheViolet
-}
-
-private val OtherCacheViolet = Color(0xFFB388FF)
-private val GalleryPink = Color(0xFFF48FB1)
-private val KeptTeal = Color(0xFF80CBC4)
-private val LinkReadsBlue = Color(0xFF1E6FE0)
-private val ArtworkIndigo = Color(0xFF4757C9)
+private fun categoryColor(id: String): Color = hueColor(
+    when (id) {
+        "ytdlp_cache" -> Hue.Cyan
+        TempStorage.LINK_READS -> Hue.Blue
+        TempStorage.HISTORY_THUMBS -> Hue.Indigo
+        "partial_downloads" -> Hue.Amber
+        "converted" -> Hue.Green
+        TempStorage.GALLERY -> Hue.Crimson
+        TempStorage.KEPT -> Hue.Cream
+        else -> Hue.Violet
+    }
+)
 
 private fun categoryIcon(id: String): ImageVector = when (id) {
     "ytdlp_cache" -> Icons.Outlined.Link

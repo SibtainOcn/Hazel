@@ -129,6 +129,7 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                     icon = Icons.Filled.MusicNote,
                     title = stringResource(R.string.format_sheet_tab_audio),
                     path = saveDirs.labelOf(SaveKind.AUDIO),
+                    kind = com.hazel.android.ui.theme.MediaKind.Audio,
                     onClick = { dirDialogFor = SaveKind.AUDIO }
                 )
             },
@@ -137,6 +138,7 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                     icon = Icons.Filled.Videocam,
                     title = stringResource(R.string.format_sheet_tab_video),
                     path = saveDirs.labelOf(SaveKind.VIDEO),
+                    kind = com.hazel.android.ui.theme.MediaKind.Video,
                     onClick = { dirDialogFor = SaveKind.VIDEO }
                 )
             },
@@ -145,6 +147,7 @@ fun StorageLocationsScreen(onBack: () -> Unit, onOpenTags: () -> Unit = {}) {
                     icon = Icons.Filled.PhotoLibrary,
                     title = stringResource(R.string.storage_locations_gallery),
                     path = saveDirs.labelOf(SaveKind.GALLERY),
+                    kind = com.hazel.android.ui.theme.MediaKind.Image,
                     onClick = { dirDialogFor = SaveKind.GALLERY }
                 )
             }
@@ -199,6 +202,7 @@ private fun StorageLocationItem(
     title: String,
     path: String,
     tag: String? = null,
+    kind: com.hazel.android.ui.theme.MediaKind? = null,
     onClick: () -> Unit
 ) {
     ListItem(
@@ -211,7 +215,7 @@ private fun StorageLocationItem(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
             )
         },
-        leadingContent = { SettingIcon(icon) },
+        leadingContent = { SettingIcon(icon, tint = kind?.let { com.hazel.android.ui.theme.hueColor(it.hue) }) },
         trailingContent = tag?.let { { PillTag(it) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)

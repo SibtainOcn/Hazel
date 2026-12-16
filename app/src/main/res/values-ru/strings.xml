@@ -999,6 +999,8 @@
     <string name="appearance_off">Выкл.</string>
     <string name="appearance_accent_color">Цветовой акцент</string>
     <string name="appearance_glass">Эффект стекла</string>
+    <string name="appearance_colourful_icons">Цветные значки</string>
+    <string name="appearance_colourful_icons_summary">Цвета по типу; кнопки остаются в акцентном цвете</string>
     <string name="glass_style_title">Стиль стекла</string>
     <string name="glass_style_aurora">Сияние</string>
     <string name="glass_style_accent">Акцент</string>
@@ -1038,6 +1040,8 @@
     <string name="whats_new_cut_desc">Вводите время на цифровой клавиатуре или крутите колёса; способ обрезки выбирается в одном месте.</string>
     <string name="whats_new_burn_title">Вшивание субтитров</string>
     <string name="whats_new_burn_desc">Субтитры прямо в видео, на выбранном языке.</string>
+    <string name="whats_new_colourful_title">Цветные значки</string>
+    <string name="whats_new_colourful_desc">Постоянные цвета для значков настроек, в разделе «Оформление».</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>
@@ -1202,7 +1206,7 @@
     <string name="advanced_reset_body">Все параметры на этом экране снова станут выключенными или пустыми.</string>
     <string name="appearance_reset">Сбросить оформление</string>
     <string name="appearance_reset_title">Сбросить оформление?</string>
-    <string name="appearance_reset_body">Тема, акцент и стекло вернутся к тёмной теме, White и «Лесу».</string>
+    <string name="appearance_reset_body">Тёмная тема, белый акцент, без стекла и простые значки. Значок приложения не меняется.</string>
     <string name="app_icon_title">Значок приложения</string>
     <string name="app_icon_classic">Классический</string>
     <string name="app_icon_white">Белый</string>

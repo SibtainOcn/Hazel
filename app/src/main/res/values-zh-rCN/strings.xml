@@ -921,6 +921,8 @@
     <string name="appearance_off">关闭</string>
     <string name="appearance_accent_color">强调色</string>
     <string name="appearance_glass">玻璃效果</string>
+    <string name="appearance_colourful_icons">彩色图标</string>
+    <string name="appearance_colourful_icons_summary">按类别着色；按钮保持强调色</string>
     <string name="glass_style_title">玻璃样式</string>
     <string name="glass_style_aurora">极光</string>
     <string name="glass_style_accent">强调色</string>
@@ -960,6 +962,8 @@
     <string name="whats_new_cut_desc">用数字键盘输入时间或滚动滚轮；剪辑方式只需一次选择。</string>
     <string name="whats_new_burn_title">烧录字幕</string>
     <string name="whats_new_burn_desc">将你所选语言的字幕直接烧录到视频中。</string>
+    <string name="whats_new_colourful_title">彩色图标</string>
+    <string name="whats_new_colourful_desc">为设置图标使用固定颜色，在外观中开启。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>
@@ -1116,7 +1120,7 @@
     <string name="advanced_reset_body">此页面上的每个选项都将恢复为关闭或空白。</string>
     <string name="appearance_reset">重置外观</string>
     <string name="appearance_reset_title">重置外观？</string>
-    <string name="appearance_reset_body">主题、强调色和玻璃效果将恢复为深色、White和森林。</string>
+    <string name="appearance_reset_body">深色主题、白色强调色、关闭玻璃效果、单色图标。应用图标保持不变。</string>
     <string name="app_icon_title">应用图标</string>
     <string name="app_icon_classic">经典</string>
     <string name="app_icon_white">白色</string>

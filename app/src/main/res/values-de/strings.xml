@@ -947,6 +947,8 @@
     <string name="appearance_off">Aus</string>
     <string name="appearance_accent_color">Akzentfarbe</string>
     <string name="appearance_glass">Glaseffekt</string>
+    <string name="appearance_colourful_icons">Farbige Symbole</string>
+    <string name="appearance_colourful_icons_summary">Farben nach Art; Schaltflächen behalten die Akzentfarbe</string>
     <string name="glass_style_title">Glasstil</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Akzent</string>
@@ -986,6 +988,8 @@
     <string name="whats_new_cut_desc">Zeiten auf dem Ziffernblock eingeben oder an den Rädern drehen; eine einfache Wahl der Schnittmethode.</string>
     <string name="whats_new_burn_title">Untertitel einbrennen</string>
     <string name="whats_new_burn_desc">Untertitel ins Video zeichnen, in der Sprache deiner Wahl.</string>
+    <string name="whats_new_colourful_title">Farbige Symbole</string>
+    <string name="whats_new_colourful_desc">Feste Farben für Einstellungssymbole, unter Darstellung.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>
@@ -1145,7 +1149,7 @@
     <string name="advanced_reset_body">Jede Option auf dieser Seite wird wieder aus oder leer.</string>
     <string name="appearance_reset">Darstellung zurücksetzen</string>
     <string name="appearance_reset_title">Darstellung zurücksetzen?</string>
-    <string name="appearance_reset_body">Design, Akzent und Glas werden wieder Dunkel, White und Wald.</string>
+    <string name="appearance_reset_body">Dunkles Design, weiße Akzentfarbe, kein Glas und schlichte Symbole. Das App-Symbol bleibt.</string>
     <string name="app_icon_title">App-Symbol</string>
     <string name="app_icon_classic">Klassisch</string>
     <string name="app_icon_white">Weiß</string>

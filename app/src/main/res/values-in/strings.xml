@@ -921,6 +921,8 @@
     <string name="appearance_off">Mati</string>
     <string name="appearance_accent_color">Warna Aksen</string>
     <string name="appearance_glass">Efek kaca</string>
+    <string name="appearance_colourful_icons">Ikon berwarna</string>
+    <string name="appearance_colourful_icons_summary">Warna per jenis; tombol tetap memakai aksen</string>
     <string name="glass_style_title">Gaya kaca</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Aksen</string>
@@ -960,6 +962,8 @@
     <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
     <string name="whats_new_burn_title">Tanam subtitel</string>
     <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
+    <string name="whats_new_colourful_title">Ikon berwarna</string>
+    <string name="whats_new_colourful_desc">Warna tetap untuk ikon pengaturan, di Tampilan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -1116,7 +1120,7 @@
     <string name="advanced_reset_body">Setiap opsi di layar ini kembali mati atau kosong.</string>
     <string name="appearance_reset">Atur ulang tampilan</string>
     <string name="appearance_reset_title">Atur ulang tampilan?</string>
-    <string name="appearance_reset_body">Tema, aksen, dan kaca kembali ke gelap, White, dan Hutan.</string>
+    <string name="appearance_reset_body">Tema gelap, aksen putih, tanpa kaca, dan ikon polos. Ikon aplikasi tetap.</string>
     <string name="app_icon_title">Ikon aplikasi</string>
     <string name="app_icon_classic">Klasik</string>
     <string name="app_icon_white">Putih</string>

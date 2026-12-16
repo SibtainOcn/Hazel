@@ -228,13 +228,18 @@ private val CardOverlayFill = Color.Black.copy(alpha = 0.6f)
 /** The card's audio, video or picture mark. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CardKindMark(icon: ImageVector) {
+internal fun CardKindMark(icon: ImageVector, kind: com.hazel.android.ui.theme.MediaKind) {
     Box(
         modifier = Modifier
             .size(28.dp)
             .background(CardOverlayFill, MaterialShapes.Cookie9Sided.toShape()),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = if (com.hazel.android.ui.theme.LocalColourfulIcons.current) kind.hue.dark else Color.White
+        )
     }
 }

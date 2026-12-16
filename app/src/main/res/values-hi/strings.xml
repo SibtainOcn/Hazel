@@ -947,6 +947,8 @@
     <string name="appearance_off">बंद</string>
     <string name="appearance_accent_color">एक्सेंट रंग</string>
     <string name="appearance_glass">ग्लास इफ़ेक्ट</string>
+    <string name="appearance_colourful_icons">रंगीन आइकन</string>
+    <string name="appearance_colourful_icons_summary">प्रकार के अनुसार रंग; बटन एक्सेंट रंग में रहते हैं</string>
     <string name="glass_style_title">ग्लास स्टाइल</string>
     <string name="glass_style_aurora">ऑरोरा</string>
     <string name="glass_style_accent">एक्सेंट</string>
@@ -986,6 +988,8 @@
     <string name="whats_new_cut_desc">नंबर पैड पर समय लिखें या व्हील घुमाएँ; कट का तरीका एक ही जगह चुनें।</string>
     <string name="whats_new_burn_title">सबटाइटल बर्न करें</string>
     <string name="whats_new_burn_desc">सबटाइटल को वीडियो में ही जोड़ें, अपनी चुनी भाषा में।</string>
+    <string name="whats_new_colourful_title">रंगीन आइकन</string>
+    <string name="whats_new_colourful_desc">सेटिंग्स आइकन के लिए तय रंग, दिखावट में।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>
@@ -1145,7 +1149,7 @@
     <string name="advanced_reset_body">इस स्क्रीन का हर विकल्प फिर से बंद या खाली हो जाएगा।</string>
     <string name="appearance_reset">रूप-रंग रीसेट करें</string>
     <string name="appearance_reset_title">रूप-रंग रीसेट करें?</string>
-    <string name="appearance_reset_body">थीम, एक्सेंट और ग्लास फिर से डार्क, White और फ़ॉरेस्ट हो जाएंगे।</string>
+    <string name="appearance_reset_body">डार्क थीम, सफ़ेद एक्सेंट, बिना ग्लास और सादे आइकन। ऐप आइकन वही रहता है।</string>
     <string name="app_icon_title">ऐप आइकन</string>
     <string name="app_icon_classic">क्लासिक</string>
     <string name="app_icon_white">सफ़ेद</string>

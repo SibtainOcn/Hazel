@@ -921,6 +921,8 @@
     <string name="appearance_off">オフ</string>
     <string name="appearance_accent_color">アクセントカラー</string>
     <string name="appearance_glass">ガラス効果</string>
+    <string name="appearance_colourful_icons">カラーアイコン</string>
+    <string name="appearance_colourful_icons_summary">種類ごとに色分け。ボタンはアクセントカラーのまま</string>
     <string name="glass_style_title">ガラスのスタイル</string>
     <string name="glass_style_aurora">オーロラ</string>
     <string name="glass_style_accent">アクセント</string>
@@ -960,6 +962,8 @@
     <string name="whats_new_cut_desc">時間はテンキーで入力するかホイールで選択。カット方法もひとつの選択だけ。</string>
     <string name="whats_new_burn_title">字幕の焼き込み</string>
     <string name="whats_new_burn_desc">選んだ言語の字幕を動画に焼き込みます。</string>
+    <string name="whats_new_colourful_title">カラーアイコン</string>
+    <string name="whats_new_colourful_desc">設定アイコンに固定の色を付けます。外観で設定できます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>
@@ -1116,7 +1120,7 @@
     <string name="advanced_reset_body">この画面のすべての項目がオフまたは空に戻ります。</string>
     <string name="appearance_reset">外観をリセット</string>
     <string name="appearance_reset_title">外観をリセットしますか？</string>
-    <string name="appearance_reset_body">テーマ、アクセント、ガラスがダーク、White、フォレストに戻ります。</string>
+    <string name="appearance_reset_body">ダークテーマ、白のアクセント、ガラスなし、単色アイコン。アプリアイコンはそのまま。</string>
     <string name="app_icon_title">アプリアイコン</string>
     <string name="app_icon_classic">クラシック</string>
     <string name="app_icon_white">ホワイト</string>

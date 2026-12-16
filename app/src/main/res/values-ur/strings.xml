@@ -971,6 +971,8 @@
     <string name="appearance_off">آف</string>
     <string name="appearance_accent_color">ایکسینٹ رنگ</string>
     <string name="appearance_glass">گلاس ایفیکٹ</string>
+    <string name="appearance_colourful_icons">رنگین آئیکن</string>
+    <string name="appearance_colourful_icons_summary">قسم کے مطابق رنگ؛ بٹن ایکسنٹ رنگ میں رہتے ہیں</string>
     <string name="glass_style_title">گلاس اسٹائل</string>
     <string name="glass_style_aurora">ارورا</string>
     <string name="glass_style_accent">ایکسینٹ</string>
@@ -1010,6 +1012,8 @@
     <string name="whats_new_cut_desc">نمبر پیڈ پر وقت لکھیں یا وہیل گھمائیں؛ کٹ کا طریقہ ایک ہی جگہ چنیں۔</string>
     <string name="whats_new_burn_title">سب ٹائٹلز برن کریں</string>
     <string name="whats_new_burn_desc">سب ٹائٹلز کو اپنی چنی زبان میں ویڈیو میں ہی شامل کریں۔</string>
+    <string name="whats_new_colourful_title">رنگین آئیکن</string>
+    <string name="whats_new_colourful_desc">سیٹنگز آئیکنز کے لیے مقررہ رنگ، ظاہری شکل میں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>
@@ -1167,7 +1171,7 @@
     <string name="advanced_reset_body">اس اسکرین کا ہر اختیار آف یا خالی حالت پر واپس آ جائے گا۔</string>
     <string name="appearance_reset">ظاہری شکل ری سیٹ کریں</string>
     <string name="appearance_reset_title">ظاہری شکل ری سیٹ کریں؟</string>
-    <string name="appearance_reset_body">تھیم، ایکسینٹ اور گلاس واپس ڈارک، سفید اور جنگل پر آ جائیں گے۔</string>
+    <string name="appearance_reset_body">ڈارک تھیم، سفید ایکسنٹ، بغیر گلاس اور سادہ آئیکن۔ ایپ آئیکن وہی رہتا ہے۔</string>
     <string name="app_icon_title">ایپ آئیکن</string>
     <string name="app_icon_classic">کلاسک</string>
     <string name="app_icon_white">سفید</string>
