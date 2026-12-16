@@ -359,7 +359,7 @@ fun HistoryScreen(
         val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
         return EntryActions(
             onOpen = if (selecting) toggle else open,
-            onHold = if (selecting) toggle else { { held.value = entry.id } },
+            onHold = if (selecting) { {} } else { { held.value = entry.id } },
             onMenu = { held.value = entry.id },
             onPlay = open,
             onProperties = { properties.value = entry.id },
@@ -677,6 +677,7 @@ fun HistoryScreen(
             }
         } else {
             val listState = rememberLazyListState()
+            val dragSelect = rememberDragSelect(listState, selecting, visible, { selected }, { selected = it })
             val newestId = history.maxOfOrNull { it.id }
             var seenNewest by remember { mutableStateOf(newestId) }
             LaunchedEffect(newestId) {
@@ -735,14 +736,14 @@ fun HistoryScreen(
                     val present = presence[entry.id] ?: true
                     val actions = actionsFor(entry)
                     val mark = if (selecting) entry.id in selected else null
-                    Box(modifier = Modifier.scrollShrink(shrink)) {
+                    Box(modifier = Modifier.scrollShrink(shrink).dragSelectTarget(dragSelect, entry.id)) {
                         if (listLayout) HistoryRow(entry, present, mark, actions)
                         else HistoryCard(entry, present, mark, actions)
                     }
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().nestedScroll(shrink),
+                    modifier = Modifier.fillMaxSize().nestedScroll(shrink).dragSelect(dragSelect, sideways = photoGrid || columns > 1),
                     contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing)
                 ) {
@@ -757,7 +758,7 @@ fun HistoryScreen(
                                         present = presence[entry.id] ?: true,
                                         mark = if (selecting) entry.id in selected else null,
                                         actions = actionsFor(entry),
-                                        modifier = modifier
+                                        modifier = modifier.dragSelectTarget(dragSelect, entry.id)
                                     )
                                 }
                             }
