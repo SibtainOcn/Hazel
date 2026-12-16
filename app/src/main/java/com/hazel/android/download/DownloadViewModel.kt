@@ -71,7 +71,9 @@ data class BatchItem(
     val state: BatchState = BatchState.QUEUED,
     val error: String? = null,
     /** A link Hazel Instant is still reading, before it has a download of its own. */
-    val reading: Boolean = false
+    val reading: Boolean = false,
+    /** Its queue entry's id; a link still being read has no entry yet and is given its own. */
+    val id: String = url
 )
 
 /**
@@ -110,6 +112,8 @@ data class DownloadState(
      * must not rename, retitle or re-file a download that is already running.
      */
     val active: MediaInfo? = null,
+    /** The queue entry [active] belongs to, as the same link can be queued more than once. */
+    val activeId: String? = null,
     val progress: Float = 0f,
     /** A cut still waiting for ffmpeg's first report: shown as a moving line plus [liveBytes]. */
     val unmeasured: Boolean = false,
@@ -177,7 +181,7 @@ data class DownloadState(
      */
     val savedAside: Boolean = false,
     /**
-     * Links resumed with parts already on disk that have not started again yet.
+     * Queue entries, by id, resumed with parts already on disk that have not started again yet.
      *
      * They are part way through, so they stay on the Running tab beside the download in hand
      * rather than going back among the links that have not started; they are also first in
@@ -420,7 +424,8 @@ class DownloadViewModel : ViewModel() {
                     BatchItem(
                         url = it.url,
                         title = it.title,
-                        state = if (it.paused) BatchState.PAUSED else BatchState.QUEUED
+                        state = if (it.paused) BatchState.PAUSED else BatchState.QUEUED,
+                        id = it.id
                     )
                 }
             ) }
@@ -450,18 +455,18 @@ class DownloadViewModel : ViewModel() {
             // The storage roots are asked for once, not once per link.
             val roots = runCatching { com.hazel.android.util.SdCards.workRoots() }.getOrDefault(emptyList())
             val partWay = unsorted.filter { item ->
-                roots.any { root -> bytesIn(File(root, workDirName(item.url))) > 0L }
+                roots.any { root -> bytesIn(File(root, workDirName(item.id))) > 0L }
             }
             val owed = partWay + (unsorted - partWay.toSet())
             if (partWay.isNotEmpty()) {
-                _state.update { s -> s.copy(resuming = s.resuming + partWay.map { it.url }) }
+                _state.update { s -> s.copy(resuming = s.resuming + partWay.map { it.id }) }
             }
 
             // A queue held by Pause all stays held: what is waiting is shown, not started.
             if (held) {
                 holdRun = true
                 synchronized(queue) {
-                    owed.filter { saved -> queue.none { it.url == saved.url } }
+                    owed.filter { saved -> queue.none { it.id == saved.id } }
                         .forEach { queue.addLast(it) }
                 }
                 return@launch
@@ -471,7 +476,7 @@ class DownloadViewModel : ViewModel() {
                 // Straight into the queue rather than back through the front door: they are
                 // already written down, and enqueuing them again would only rewrite them.
                 // A resume from the notification can reach the queue first, as this starts.
-                owed.filter { saved -> queue.none { it.url == saved.url } }
+                owed.filter { saved -> queue.none { it.id == saved.id } }
                     .forEach { queue.addLast(it) }
             }
             runQueue(app, resumed = true)
@@ -493,15 +498,16 @@ class DownloadViewModel : ViewModel() {
     @Volatile private var holdRun = false
 
     /**
-     * The link whose download is being stopped to start over with a new choice, from its own
+     * The entry whose download is being stopped to start over with a new choice, from its own
      * sheet. The run throws away what that download fetched, and does not count it settled,
      * and takes it again from the head of the queue, where the new choice is waiting.
      */
-    @Volatile private var restartUrl: String? = null
+    @Volatile private var restartId: String? = null
 
     /**
-     * The folder the download in hand works in: one per link, under the temporary downloads
-     * folder, so nothing done to one download touches another's files.
+     * The folder the download in hand works in: one per queue entry, under the temporary
+     * downloads folder, so nothing done to one download touches another's files, even another
+     * download of the same link.
      *
      * They used to share one folder, and everything that tidies up after a download works
      * on a whole folder: the partial files of a paused download were deleted when the next
@@ -520,9 +526,11 @@ class DownloadViewModel : ViewModel() {
         if (isDownloadWorkDir(dir)) runCatching { dir.deleteRecursively() }
     }
 
-    /** Throws away the working folders of [urls] on every storage, and nothing else. */
-    private fun discardWorkOf(urls: Collection<String>) {
-        urls.distinct().forEach { url -> workDirsFor(url).forEach { runCatching { it.deleteRecursively() } } }
+    /** Throws away the working folders of the entries [ids] on every storage, and nothing else. */
+    private fun discardWorkOf(ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        val roots = com.hazel.android.util.SdCards.workRoots()
+        ids.distinct().forEach { id -> roots.forEach { runCatching { File(it, workDirName(id)).deleteRecursively() } } }
     }
 
     // Persistent yt-dlp cache, shared with MediaProbe so the player data resolved while
@@ -849,16 +857,22 @@ class DownloadViewModel : ViewModel() {
     ) {
         val app = context.applicationContext
         // On the Running tab as being read from the moment Download is pressed, and its
-        // Cancel stops the wait. Replaced by the real entry once the download starts. One
-        // wait per link, as with Instant, so pressing Download twice is one download.
-        val waiting = BatchItem(url = info.url, title = title.ifBlank { info.title.ifBlank { info.url } }, reading = true)
+        // Cancel stops the wait. Replaced by the real entry once the download starts. Each
+        // press is its own wait, so a second choice for the link is not lost.
+        val waitId = "wait_" + com.hazel.android.data.QueueIds.next()
+        val waiting = BatchItem(
+            url = info.url,
+            title = title.ifBlank { info.title.ifBlank { info.url } },
+            reading = true,
+            id = waitId
+        )
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             val self = coroutineContext.job
             var dropped = false
             val dropWaiting = {
                 if (!dropped) {
                     dropped = true
-                    instantJobs.remove(info.url, self)
+                    instantJobs.remove(waitId, self)
                     _state.update { s -> s.copy(batch = s.batch - waiting) }
                 }
             }
@@ -885,7 +899,7 @@ class DownloadViewModel : ViewModel() {
                 dropWaiting()
             }
         }
-        if (instantJobs.putIfAbsent(info.url, job) != null) return
+        instantJobs[waitId] = job
         announceQueued(app)
         _state.update { it.copy(batch = it.batch + waiting) }
         job.start()
@@ -1563,6 +1577,8 @@ class DownloadViewModel : ViewModel() {
         val queued = plans.map {
             it.toQueued(options, saveDirs?.of(it.format.hasVideo)?.uri ?: treeUri)
         }
+        // Each request is its own entry, even for a link already running or waiting: another
+        // choice for it, or the same one asked for again, is one more download.
         val alreadyRunning = synchronized(queue) {
             queue.addAll(queued)
             runOwner != null
@@ -1583,9 +1599,7 @@ class DownloadViewModel : ViewModel() {
             // The run in flight picks these up on its own. Only the list the screen shows
             // needs saying, so the new links appear as waiting rather than as nothing.
             _state.update { s -> s.copy(
-                batch = s.batch + plans.map {
-                    BatchItem(url = it.info.url, title = it.title)
-                }
+                batch = s.batch + queued.map { BatchItem(url = it.url, title = it.title, id = it.id) }
             ) }
             return
         }
@@ -1611,9 +1625,8 @@ class DownloadViewModel : ViewModel() {
             // What is still owed from before (a paused download, links waiting behind it)
             // stays on the list next to the new links rather than vanishing from it.
             batch = s.batch.filter {
-                (it.state == BatchState.PAUSED || it.state == BatchState.QUEUED) &&
-                    plans.none { plan -> plan.info.url == it.url }
-            } + plans.map { BatchItem(url = it.info.url, title = it.title) }
+                it.state == BatchState.PAUSED || it.state == BatchState.QUEUED
+            } + queued.map { BatchItem(url = it.url, title = it.title, id = it.id) }
         ) }
 
         runQueue(context.applicationContext, resumed = false)
@@ -1712,7 +1725,7 @@ class DownloadViewModel : ViewModel() {
                 val plan = next.toPlan()
                 val options = next.options
                 downloadTreeUri = next.treeUri
-                downloadDir = workDirFor(plan.info.url, next.treeUri)
+                downloadDir = workDirFor(next.id, next.treeUri)
 
                 // The download uses the site credentials configured for this URL so that
                 // both the metadata probe and the download execute with matching access.
@@ -1724,10 +1737,10 @@ class DownloadViewModel : ViewModel() {
 
                 isCancelled = false
                 isPaused = false
-                if (restartUrl == plan.info.url) restartUrl = null
-                PausedShares.forget(plan.info.url)
+                if (restartId == next.id) restartId = null
+                PausedShares.forget(next.id)
                 downloadIsVideo = plan.format.hasVideo
-                markBatch(plan.info.url, BatchState.DOWNLOADING, title = plan.title)
+                markBatch(next.id, BatchState.DOWNLOADING, title = plan.title, url = plan.info.url)
 
                 // Trim after download is an ordinary download until its Trim stage.
                 cutRun = options.cutsWhileDownloading
@@ -1759,6 +1772,7 @@ class DownloadViewModel : ViewModel() {
                 _state.update { s -> s.copy(
                     isDownloading = true,
                     active = plan.info,
+                    activeId = next.id,
                     progress = progressFloor,
                     unmeasured = liveRun,
                     liveBytes = 0L,
@@ -1819,7 +1833,7 @@ class DownloadViewModel : ViewModel() {
                         val replayed = InfoCache.infoJsonFor(plan.info.url) != null
                         val dropSignIn = planAccess.hasCookies && !plan.info.requiresSignIn
                         if ((!replayed && !dropSignIn) || isCancelled || isBatchCancelled || isPaused ||
-                            restartUrl == plan.info.url) throw e
+                            restartId == next.id) throw e
 
                         InfoCache.invalidate(plan.info.url)
                         purgeFragments()
@@ -1843,7 +1857,7 @@ class DownloadViewModel : ViewModel() {
                                 runWith(planAccess)
                             } catch (again: Exception) {
                                 if (!dropSignIn || isCancelled || isBatchCancelled || isPaused ||
-                                    restartUrl == plan.info.url) throw again
+                                    restartId == next.id) throw again
                                 purgeFragments()
                                 runWith(SiteAccess.NONE)
                             }
@@ -1852,8 +1866,8 @@ class DownloadViewModel : ViewModel() {
                         }
                     }
 
-                    if (restartUrl == plan.info.url && !isBatchCancelled) {
-                        restartUrl = null
+                    if (restartId == next.id && !isBatchCancelled) {
+                        restartId = null
                         discardWorkDir()
                         continue
                     }
@@ -1868,13 +1882,13 @@ class DownloadViewModel : ViewModel() {
                         // Cancelled, so nothing it left is kept. Publishing it put a half-made
                         // file in Downloads and a history entry for a cancelled download.
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         break
                     }
 
                     if (isCancelled) {
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         isCancelled = false
                         continue
                     }
@@ -1882,15 +1896,15 @@ class DownloadViewModel : ViewModel() {
                     if (options.trimsAfterDownload) trimLocally(app, plan, options)
                     if (burnKeys.isNotEmpty()) burnLocally(app, plan, options, burnKeys)
                     finishDownload(app, plan, options)
-                    markBatch(plan.info.url, BatchState.DONE)
+                    markBatch(next.id, BatchState.DONE)
                     downloadScope.launch {
                         com.hazel.android.data.FailedDownloadRepository.removeByUrl(app, plan.info.url)
                         // A gallery video's post page is the link its read failure was listed under.
                         plan.info.pageUrl?.let { com.hazel.android.data.FailedDownloadRepository.removeByUrl(app, it, readsOnly = true) }
                     }
                 } catch (_: CancellationException) {
-                    if (restartUrl == plan.info.url && !isBatchCancelled) {
-                        restartUrl = null
+                    if (restartId == next.id && !isBatchCancelled) {
+                        restartId = null
                         discardWorkDir()
                         continue
                     }
@@ -1903,21 +1917,21 @@ class DownloadViewModel : ViewModel() {
                         // Cancelled, so nothing it left is kept. Publishing it put a half-made
                         // file in Downloads and a history entry for a cancelled download.
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         break
                     }
                     if (isCancelled) {
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         isCancelled = false
                         continue
                     }
                     discardWorkDir()
-                    markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                    markBatch(next.id, BatchState.FAILED, "Cancelled")
                     break
                 } catch (e: Exception) {
-                    if (restartUrl == plan.info.url && !isBatchCancelled) {
-                        restartUrl = null
+                    if (restartId == next.id && !isBatchCancelled) {
+                        restartId = null
                         discardWorkDir()
                         continue
                     }
@@ -1931,13 +1945,13 @@ class DownloadViewModel : ViewModel() {
                         // Cancelled, so nothing it left is kept. Publishing it put a half-made
                         // file in Downloads and a history entry for a cancelled download.
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         break
                     }
 
                     if (isCancelled) {
                         discardWorkDir()
-                        markBatch(plan.info.url, BatchState.FAILED, "Cancelled")
+                        markBatch(next.id, BatchState.FAILED, "Cancelled")
                         isCancelled = false
                         continue
                     }
@@ -1977,7 +1991,7 @@ class DownloadViewModel : ViewModel() {
                     // that item and the batch carries on. A retry starts clean.
                     discardWorkDir()
                     markBatch(
-                        plan.info.url,
+                        next.id,
                         BatchState.FAILED,
                         sanitizeError(e.message ?: "Download failed")
                     )
@@ -2000,7 +2014,7 @@ class DownloadViewModel : ViewModel() {
                 // Paused downloads are given up with the rest, their partial files and their
                 // notification with them. Only their own folders go: a gallery download may
                 // be running beside a paused one.
-                val givenUp = synchronized(queue) { queue.map { it.url }.also { queue.clear() } }
+                val givenUp = synchronized(queue) { queue.map { it.id }.also { queue.clear() } }
                 discardWorkDir()
                 discardWorkOf(givenUp)
                 PausedShares.clear()
@@ -2059,7 +2073,7 @@ class DownloadViewModel : ViewModel() {
             item.copy(paused = true, fileSizeBytes = pausedTotal(downloadDir, reported))
         } else item.copy(paused = true)
         synchronized(queue) { queue.addFirst(held) }
-        markBatch(item.url, BatchState.PAUSED)
+        markBatch(item.id, BatchState.PAUSED)
         _state.update { s -> s.copy(
             status = "Paused",
             isProcessing = false,
@@ -2097,7 +2111,7 @@ class DownloadViewModel : ViewModel() {
      */
     private fun discardHeldDownload() {
         val app = HazelApp.instance
-        discardWorkOf(synchronized(queue) { queue.map { it.url } })
+        discardWorkOf(synchronized(queue) { queue.map { it.id } })
         PausedShares.clear()
         DownloadNotificationHelper.cancelProgress(app)
         DownloadNotificationHelper.cancelPaused(app)
@@ -2124,6 +2138,7 @@ class DownloadViewModel : ViewModel() {
             },
             isDownloading = false,
             active = null,
+            activeId = null,
             isProcessing = false,
             progress = 0f,
             status = ""
@@ -2135,13 +2150,20 @@ class DownloadViewModel : ViewModel() {
     }
 
     /**
-     * Records where one link has got to. Given a [title], a link the list has no entry for
-     * is added to it rather than left off, so whatever the run is working on has a card.
+     * Records where one queue entry has got to. Given a [title] and its [url], an entry the
+     * list has none for is added to it rather than left off, so whatever the run is working on
+     * has a card.
      */
-    private fun markBatch(url: String, state: BatchState, error: String? = null, title: String? = null) {
+    private fun markBatch(
+        id: String,
+        state: BatchState,
+        error: String? = null,
+        title: String? = null,
+        url: String? = null
+    ) {
         _state.update { s -> s.copy(
-            batch = s.batch.marking(url, state, error, title),
-            resuming = if (state == BatchState.QUEUED) s.resuming else s.resuming - url
+            batch = s.batch.marking(id, state, error, title, url),
+            resuming = if (state == BatchState.QUEUED) s.resuming else s.resuming - id
         ) }
 
         // Taken off the written-down queue once it is settled either way. A link kept there
@@ -2149,7 +2171,7 @@ class DownloadViewModel : ViewModel() {
         // not settled: it is still owed, and staying on the record is the point of it.
         if (state == BatchState.DONE || state == BatchState.FAILED) {
             downloadScope.launch {
-                DownloadQueueRepository.remove(HazelApp.instance, url)
+                DownloadQueueRepository.remove(HazelApp.instance, id)
             }
         }
     }
@@ -2165,6 +2187,7 @@ class DownloadViewModel : ViewModel() {
         _state.update { s -> s.copy(
             isDownloading = false,
             active = null,
+            activeId = null,
             isComplete = done > 0,
             status = "",
             isProcessing = false,
@@ -2219,19 +2242,20 @@ class DownloadViewModel : ViewModel() {
      *
      * If the item is still waiting in the queue, it removes it from the queue
      * and disk queue record, without disturbing the active download.
+     *
+     * [id] is the entry's queue id, or the card id of a link still being read.
      */
-    fun cancelItem(url: String) {
+    fun cancelItem(id: String) {
         // A link still being read has nothing downloading yet: stopping the read is
         // the whole of it.
-        instantJobs[url]?.let { job ->
+        instantJobs[id]?.let { job ->
             job.cancel()
             runCatching {
-                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}")
+                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(id)}")
             }
             return
         }
-        val activeInfo = _state.value.active
-        if ((_state.value.isDownloading || isRunning()) && activeInfo?.url == url) {
+        if ((_state.value.isDownloading || isRunning()) && _state.value.activeId == id) {
             // Cancel ONLY this active download item (do NOT set isBatchCancelled)
             isCancelled = true
             viewModelScope.launch(Dispatchers.IO) {
@@ -2244,17 +2268,14 @@ class DownloadViewModel : ViewModel() {
             val app = HazelApp.instance
             // Its own folder only: another download may be running beside it, and its
             // partial files are in a folder of their own.
-            runCatching { workDirsFor(url).forEach { it.deleteRecursively() } }
-            PausedShares.forget(url)
+            runCatching { workDirsFor(id).forEach { it.deleteRecursively() } }
+            PausedShares.forget(id)
             synchronized(queue) {
-                queue.removeAll { it.url == url }
+                queue.removeAll { it.id == id }
             }
-            downloadScope.launch {
-                DownloadQueueRepository.remove(app, url)
-            }
-            markBatch(url, BatchState.FAILED, "Cancelled")
+            markBatch(id, BatchState.FAILED, "Cancelled")
             val remainingPaused = synchronized(queue) { queue.any { it.paused } } ||
-                    _state.value.batch.any { it.url != url && it.state == BatchState.PAUSED }
+                    _state.value.batch.any { it.id != id && it.state == BatchState.PAUSED }
             if (!remainingPaused) {
                 DownloadNotificationHelper.cancelPaused(app)
                 downloadScope.launch {
@@ -2262,7 +2283,7 @@ class DownloadViewModel : ViewModel() {
                 }
             }
             val hasActiveOrQueued = synchronized(queue) { queue.isNotEmpty() } ||
-                    _state.value.batch.any { it.url != url && (it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED || it.state == BatchState.QUEUED) }
+                    _state.value.batch.any { it.id != id && (it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED || it.state == BatchState.QUEUED) }
             if (!hasActiveOrQueued && !_state.value.isDownloading && !isRunning()) {
                 _state.update { s -> s.copy(
                     isDownloading = false,
@@ -2370,9 +2391,8 @@ class DownloadViewModel : ViewModel() {
             isProcessing = false,
             eta = "",
             status = "",
-            active = s.active?.takeIf { active ->
-                s.batch.any { it.url == active.url && it.state == BatchState.PAUSED }
-            }
+            active = s.active?.takeIf { pausedInHand(s) },
+            activeId = s.activeId?.takeIf { pausedInHand(s) }
         ) }
         val waiting = synchronized(queue) {
             queue.firstOrNull()?.takeIf { queue.none { it.paused } }
@@ -2386,8 +2406,11 @@ class DownloadViewModel : ViewModel() {
         )
     }
 
+    private fun pausedInHand(s: DownloadState): Boolean =
+        s.activeId != null && s.batch.any { it.id == s.activeId && it.state == BatchState.PAUSED }
+
     /**
-     * Changes what a link still in the queue will download as, from its own sheet.
+     * Changes what an entry still in the queue will download as, from its own sheet.
      *
      * A link still waiting takes the new choice as it is; nothing of it is on disk yet. One
      * that has fetched something starts over for a change to its streams, since what it
@@ -2398,22 +2421,22 @@ class DownloadViewModel : ViewModel() {
      * for any change, as what it is saving was fixed when it started.
      */
     suspend fun adjustQueued(
-        url: String,
+        id: String,
         plan: DownloadPlan,
         options: DownloadOptions,
         treeUri: String,
         confirmed: Boolean = false
     ): QueueAdjust {
         val app = HazelApp.instance
-        val running = _state.value.isDownloading && _state.value.active?.url == url &&
-            _state.value.batch.none { it.url == url && it.state == BatchState.PAUSED }
+        val running = _state.value.isDownloading && _state.value.activeId == id &&
+            _state.value.batch.none { it.id == id && it.state == BatchState.PAUSED }
 
-        val saved = runCatching { DownloadQueueRepository.load(app) }
-            .getOrDefault(emptyList())
-            .firstOrNull { it.url == url }
-        val current = synchronized(queue) { queue.firstOrNull { it.url == url } } ?: saved
+        val current = synchronized(queue) { queue.firstOrNull { it.id == id } }
+            ?: runCatching { DownloadQueueRepository.load(app) }
+                .getOrDefault(emptyList())
+                .firstOrNull { it.id == id }
             ?: return QueueAdjust.GONE
-        val wanted = plan.toQueued(options, treeUri).copy(paused = current.paused)
+        val wanted = plan.toQueued(options, treeUri).copy(paused = current.paused, id = current.id)
         // A list read again can report the same streams with other sizes or names; that alone
         // is no change, and must not start a running link over.
         val sameChoice = wanted.copy(
@@ -2435,11 +2458,11 @@ class DownloadViewModel : ViewModel() {
             // run sees the request, drops what was fetched and takes this next.
             val fresh = wanted.copy(paused = false)
             synchronized(queue) {
-                queue.removeAll { it.url == url }
+                queue.removeAll { it.id == id }
                 queue.addFirst(fresh)
             }
             runCatching { DownloadQueueRepository.replace(app, fresh) }
-            restartUrl = url
+            restartId = id
             withContext(Dispatchers.IO) {
                 try {
                     YtDlpEngine.stop(processId)
@@ -2447,19 +2470,19 @@ class DownloadViewModel : ViewModel() {
             }
         } else {
             synchronized(queue) {
-                val index = queue.indexOfFirst { it.url == url }
+                val index = queue.indexOfFirst { it.id == id }
                 if (index >= 0) queue[index] = wanted
             }
             runCatching { DownloadQueueRepository.replace(app, wanted) }
             if (startsOver) {
                 withContext(Dispatchers.IO) {
-                    runCatching { workDirsFor(url).forEach { it.deleteRecursively() } }
-                    PausedShares.forget(url)
+                    runCatching { workDirsFor(id).forEach { it.deleteRecursively() } }
+                    PausedShares.forget(id)
                 }
             }
         }
         _state.update { s -> s.copy(
-            batch = s.batch.map { if (it.url == url) it.copy(title = wanted.title) else it }
+            batch = s.batch.map { if (it.id == id) it.copy(title = wanted.title) else it }
         ) }
         return QueueAdjust.APPLIED
     }
@@ -2472,17 +2495,17 @@ class DownloadViewModel : ViewModel() {
      * by one stay paused. A queue held by Pause all moves again, since asking for a download
      * is asking for the queue to move.
      */
-    fun resumeItem(url: String) {
+    fun resumeItem(id: String) {
         val app = HazelApp.instance
         releaseHold()
         downloadScope.launch {
             val saved = runCatching { DownloadQueueRepository.load(app) }
                 .getOrDefault(emptyList())
-                .firstOrNull { it.url == url }
+                .firstOrNull { it.id == id }
             // Only a link that is paused: one downloading or waiting is already on its way,
             // and putting it at the head again would download it twice.
             val item = synchronized(queue) {
-                val index = queue.indexOfFirst { it.url == url }
+                val index = queue.indexOfFirst { it.id == id }
                 when {
                     index >= 0 && queue[index].paused ->
                         queue.removeAt(index).copy(paused = false).also { queue.addFirst(it) }
@@ -2492,9 +2515,9 @@ class DownloadViewModel : ViewModel() {
                 }
             } ?: return@launch
 
-            runCatching { DownloadQueueRepository.setPaused(app, url, false) }
-            markBatch(url, BatchState.QUEUED, title = item.title)
-            _state.update { s -> s.copy(resuming = s.resuming + url) }
+            runCatching { DownloadQueueRepository.setPaused(app, id, false) }
+            markBatch(id, BatchState.QUEUED, title = item.title, url = item.url)
+            _state.update { s -> s.copy(resuming = s.resuming + id) }
             val stillPaused = synchronized(queue) { queue.any { it.paused } }
             if (!stillPaused) DownloadNotificationHelper.cancelPaused(app)
             runQueue(app, resumed = !_state.value.isDownloading)
@@ -2520,13 +2543,13 @@ class DownloadViewModel : ViewModel() {
             // again, even if it has not caught up with them yet.
             val inHand = _state.value.batch
                 .filter { it.state != BatchState.PAUSED && it.state != BatchState.QUEUED }
-                .mapTo(mutableSetOf()) { it.url }
-            _state.value.active?.url?.takeIf { _state.value.isDownloading }?.let { inHand += it }
+                .mapTo(mutableSetOf()) { it.id }
+            _state.value.activeId?.takeIf { _state.value.isDownloading }?.let { inHand += it }
 
             val resumed = mutableSetOf<String>()
             val anything = synchronized(queue) {
                 val fromDisk = pending.filter { saved ->
-                    saved.url !in inHand && queue.none { it.url == saved.url }
+                    saved.id !in inHand && queue.none { it.id == saved.id }
                 }
                 // Links part way through, paused here or in an earlier session, go first,
                 // so what is half done is finished before anything new begins. The rest
@@ -2534,7 +2557,7 @@ class DownloadViewModel : ViewModel() {
                 val partWay = (queue.filter { it.paused } + fromDisk.filter { it.paused })
                     .map { it.copy(paused = false) }
                 val waiting = queue.filterNot { it.paused } + fromDisk.filterNot { it.paused }
-                partWay.mapTo(resumed) { it.url }
+                partWay.mapTo(resumed) { it.id }
                 queue.clear()
                 queue.addAll(partWay + waiting)
                 queue.isNotEmpty()
@@ -2558,21 +2581,14 @@ class DownloadViewModel : ViewModel() {
         _state.update { it.keepingRun() }
     }
 
-    /** Removes an item from the waiting queue. */
-    fun removeQueued(context: Context, url: String) {
-        synchronized(queue) {
-            val iterator = queue.iterator()
-            while (iterator.hasNext()) {
-                if (iterator.next().url == url) {
-                    iterator.remove()
-                }
-            }
-        }
+    /** Removes one entry from the waiting queue. */
+    fun removeQueued(context: Context, id: String) {
+        synchronized(queue) { queue.removeAll { it.id == id } }
         _state.update { s -> s.copy(
-            batch = s.batch.filterNot { it.url == url }
+            batch = s.batch.filterNot { it.id == id }
         ) }
         downloadScope.launch {
-            DownloadQueueRepository.remove(context, url)
+            DownloadQueueRepository.remove(context, id)
         }
     }
 
@@ -2587,20 +2603,20 @@ class DownloadViewModel : ViewModel() {
         val cleared = synchronized(queue) {
             val waiting = queue.filter { !it.paused }
             queue.removeAll { !it.paused }
-            waiting.map { it.url }
+            waiting.map { it.id }
         }.toMutableSet()
-        // A waiting link written down by an earlier session is only on disk.
-        val activeUrl = _state.value.active?.url?.takeIf { _state.value.isDownloading }
+        // A waiting entry written down by an earlier session is only on disk.
+        val activeId = _state.value.activeId?.takeIf { _state.value.isDownloading }
         _state.update { s -> s.copy(
             batch = s.batch.filterNot {
-                it.state == BatchState.QUEUED || it.url in cleared
+                it.state == BatchState.QUEUED || it.id in cleared
             }
         ) }
         downloadScope.launch {
             DownloadQueueRepository.load(context)
-                .filter { !it.paused && it.url != activeUrl }
-                .forEach { cleared += it.url }
-            cleared.forEach { DownloadQueueRepository.remove(context, it) }
+                .filter { !it.paused && it.id != activeId }
+                .forEach { cleared += it.id }
+            DownloadQueueRepository.remove(context, cleared)
         }
     }
 
@@ -3660,6 +3676,7 @@ class DownloadViewModel : ViewModel() {
         _state.update { s -> s.copy(
             isDownloading = false,
             active = null,
+            activeId = null,
             progress = 0f,
             status = "",
             isProcessing = false,
@@ -3995,22 +4012,21 @@ data class SaveFallback(
 }
 
 /**
- * The working folder of the download for [url]: the same one every time that link is
- * resumed, and never shared with another link. It sits on the SD card when [treeUri] saves
- * to one, so the download's working space is taken from the card, and internally otherwise.
+ * The working folder of the queue entry [id]: the same one every time that entry is resumed,
+ * and never shared with another entry, even one for the same link. It sits on the SD card
+ * when [treeUri] saves to one, so the download's working space is taken from the card, and
+ * internally otherwise.
  */
-internal fun workDirFor(url: String, treeUri: String = ""): File =
-    File(com.hazel.android.util.SdCards.workRootFor(treeUri), workDirName(url))
+internal fun workDirFor(id: String, treeUri: String = ""): File =
+    File(com.hazel.android.util.SdCards.workRootFor(treeUri), workDirName(id))
 
-/** The working folder [url] may have on each storage, for throwing all of them away. */
-internal fun workDirsFor(url: String): List<File> =
-    com.hazel.android.util.SdCards.workRoots().map { File(it, workDirName(url)) }
+/** The working folder the entry [id] may have on each storage, for throwing all of them away. */
+internal fun workDirsFor(id: String): List<File> =
+    com.hazel.android.util.SdCards.workRoots().map { File(it, workDirName(id)) }
 
-internal fun workDirName(url: String): String {
-    val digest = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray())
-    val key = digest.take(8).joinToString("") { "%02x".format(it) }
-    return "dl_$key"
-}
+/** An entry's id is the folder's name; anything else is reduced to that form first. */
+internal fun workDirName(id: String): String =
+    "dl_" + if (com.hazel.android.data.QueueIds.isValid(id)) id else com.hazel.android.data.QueueIds.legacy(id)
 
 /** True only for one link's own working folder, never a work root or another engine's folder. */
 internal fun isDownloadWorkDir(dir: File): Boolean = WORK_DIR_NAME.matches(dir.name)
@@ -4049,6 +4065,7 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
     return DownloadState(
         isDownloading = isDownloading,
         active = active,
+        activeId = activeId,
         progress = progress,
         totalBytes = totalBytes,
         eta = eta,
@@ -4066,19 +4083,20 @@ internal fun DownloadState.keepingRun(running: Boolean): DownloadState {
 }
 
 /**
- * The list with one link moved to [state]. Given a [title], a link the list has no entry
- * for is added rather than left off, so whatever the run is working on has a card.
+ * The list with the entry [id] moved to [state]. Given a [title] and its [url], an entry the
+ * list has none for is added rather than left off, so whatever the run is working on has a card.
  */
 internal fun List<BatchItem>.marking(
-    url: String,
+    id: String,
     state: BatchState,
     error: String? = null,
-    title: String? = null
+    title: String? = null,
+    url: String? = null
 ): List<BatchItem> =
-    if (title != null && none { it.url == url }) {
-        this + BatchItem(url = url, title = title, state = state, error = error)
+    if (title != null && url != null && none { it.id == id }) {
+        this + BatchItem(url = url, title = title, state = state, error = error, id = id)
     } else map {
-        if (it.url == url) it.copy(state = state, error = error) else it
+        if (it.id == id) it.copy(state = state, error = error) else it
     }
 
 /** How a run ended, counted off its list. A cancelled item is not counted as a failure. */
@@ -4131,12 +4149,12 @@ internal fun pausedFraction(item: QueuedDownload): Float {
     if (item.options.cutsWhileDownloading) return 0f
     val expected = item.fileSizeBytes + item.mergeAudioSizeBytes
     if (expected <= 0L) return 0f
-    val onDisk = workDirsFor(item.url).sumOf { bytesIn(it) }
+    val onDisk = workDirsFor(item.id).sumOf { bytesIn(it) }
     return (onDisk.toFloat() / expected).coerceIn(0f, 0.99f)
 }
 
 /**
- * What [pausedFraction] found, kept for as long as the link stays paused.
+ * What [pausedFraction] found, kept by entry for as long as it stays paused.
  *
  * A paused link's files do not change until it runs again, but its card is drawn afresh each
  * time the Running tab comes back into view, and a long queue can hold hundreds of them. Each
@@ -4151,18 +4169,18 @@ internal object PausedShares {
 
     /** The share already measured for [item], or null when it has to be read from disk. */
     fun cached(item: QueuedDownload): Float? =
-        known[item.url]?.takeIf { it.first == expected(item) }?.second
+        known[item.id]?.takeIf { it.first == expected(item) }?.second
 
     /** The share of [item] on disk, measured at most once while it stays paused. Reads the disk. */
     fun measure(item: QueuedDownload): Float = cached(item) ?: run {
         val share = try { pausedFraction(item) } catch (_: Exception) { 0f }
         if (known.size >= MAX_KEPT) known.clear()
-        known[item.url] = expected(item) to share
+        known[item.id] = expected(item) to share
         share
     }
 
-    fun forget(url: String) {
-        known.remove(url)
+    fun forget(id: String) {
+        known.remove(id)
     }
 
     fun clear() = known.clear()

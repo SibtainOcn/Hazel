@@ -154,7 +154,7 @@ object BackupRepository {
     /** Which list entries are the same entry, per key; null compares whole values. */
     private val IDENTITY = mapOf(
         "download_history" to "id",
-        "download_queue" to "url",
+        "download_queue" to "id",
         "gallery_queue" to "id",
         "failed_downloads" to "url",
         SavedRepository.KEY_NAME to "url",
@@ -521,7 +521,8 @@ object BackupRepository {
                         SavedRepository.KEY_NAME -> SavedRepository.withoutFolders(entry.optString("v"))
                         else -> entry.optString("v")
                     }
-                    prefs[key] = if (name in IDENTITY) mergeLists(prefs[key], incoming, IDENTITY[name]) else incoming
+                    val current = if (name == "download_queue") prefs[key]?.let(::withQueueIds) else prefs[key]
+                    prefs[key] = if (name in IDENTITY) mergeLists(current, incoming, IDENTITY[name]) else incoming
                 }
             }
         }
@@ -537,10 +538,25 @@ object BackupRepository {
             array.optJSONObject(i)?.apply {
                 put("paused", true)
                 put("treeUri", "")
+                giveQueueId(this)
             }
         }
         array.toString()
     }.getOrDefault(queue)
+
+    private fun withQueueIds(queue: String): String = runCatching {
+        val array = JSONArray(queue)
+        for (i in 0 until array.length()) array.optJSONObject(i)?.let(::giveQueueId)
+        array.toString()
+    }.getOrDefault(queue)
+
+    /**
+     * Gives an entry saved before queue entries had ids the one its link gives, as reading the
+     * queue does, so a backup and the device's own copy of the same entry match.
+     */
+    private fun giveQueueId(item: JSONObject) {
+        if (!QueueIds.isValid(item.optString("id"))) item.put("id", QueueIds.legacy(item.optString("url")))
+    }
 
     /** What the device has, then each entry of the backup it does not have yet. */
     internal fun mergeLists(current: String?, incoming: String, identity: String?): String {

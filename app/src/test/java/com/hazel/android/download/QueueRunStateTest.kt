@@ -120,6 +120,26 @@ class QueueRunStateTest {
         assertTrue(marked.all { it.state == BatchState.DONE })
     }
 
+    @Test
+    fun `marking one entry of a link queued twice leaves the other`() {
+        val twice = listOf(
+            BatchItem("https://example.com/a", "a", id = "00000000000000a1"),
+            BatchItem("https://example.com/a", "a", id = "00000000000000a2")
+        )
+        val marked = twice.marking("00000000000000a2", BatchState.PAUSED)
+        assertEquals(listOf(BatchState.QUEUED, BatchState.PAUSED), marked.map { it.state })
+    }
+
+    @Test
+    fun `marking an entry the list lacks adds it as its own card`() {
+        val one = listOf(BatchItem("https://example.com/a", "a", id = "00000000000000a1"))
+        val added = one.marking(
+            "00000000000000a2", BatchState.DOWNLOADING, title = "a", url = "https://example.com/a"
+        )
+        assertEquals(listOf("00000000000000a1", "00000000000000a2"), added.map { it.id })
+        assertEquals(BatchState.DOWNLOADING, added.last().state)
+    }
+
     // ── RunCounts ──
 
     private fun items(done: Int, failed: Int, cancelled: Int, waiting: Int = 0) =

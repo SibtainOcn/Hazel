@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
 - Downloads with a repeated title, like Facebook reels, keep saving after Android stops numbering the name at 32; ones an older version left inside Hazel move to Kept (#408).
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+- The same link queued more than once, with another choice or the same one, is now a download of its own in Download Activity and can be paused, resumed or cancelled alone (#177).
 - All Downloads opens and shares the video itself, not a subtitle file saved beside it.
 - Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.

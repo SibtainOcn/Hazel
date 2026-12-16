@@ -66,8 +66,31 @@ data class QueuedDownload(
      * but not started again on its own: a pause is a decision, and a launch undoing it
      * would make the button mean nothing.
      */
-    val paused: Boolean = false
+    val paused: Boolean = false,
+    /**
+     * This entry's own name in the queue. The same link can wait more than once, with another
+     * choice or the same one asked for again, so every action on one entry goes by this.
+     */
+    val id: String = QueueIds.next()
 )
+
+/** Names for queue entries: 16 hex digits, the form a download's work folder is named in. */
+object QueueIds {
+    private val FORM = Regex("[0-9a-f]{16}")
+
+    fun next(): String = java.util.UUID.randomUUID().toString().replace("-", "").take(16)
+
+    /**
+     * The name an entry saved before entries had names is given: taken from its link, the way
+     * its work folder was named then, so a download paused before the update keeps its files.
+     */
+    fun legacy(url: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray())
+        return digest.take(8).joinToString("") { "%02x".format(it) }
+    }
+
+    fun isValid(id: String?): Boolean = id != null && FORM.matches(id)
+}
 
 /**
  * The download queue, kept on disk.
@@ -130,21 +153,24 @@ object DownloadQueueRepository {
         }
     }
 
-    /** Adds to the end of the queue, ignoring a link already waiting there. */
+    /**
+     * Adds to the end of the queue. A link already waiting is added again as its own entry:
+     * each request is one download. Only an entry already written down is skipped.
+     */
     suspend fun add(context: Context, items: List<QueuedDownload>) = withContext(Dispatchers.IO) {
         if (items.isEmpty()) return@withContext
         context.dataStore.edit { prefs ->
-            val existing = decode(prefs[QUEUE_KEY])
-            val known = existing.mapTo(mutableSetOf()) { it.url }
-            val merged = existing + items.filterNot { it.url in known }
-            prefs[QUEUE_KEY] = encode(merged)
+            prefs[QUEUE_KEY] = encode(appending(decode(prefs[QUEUE_KEY]), items))
         }
     }
 
-    /** Takes one link out, whether it finished, failed for good, or was cancelled. */
-    suspend fun remove(context: Context, url: String) = withContext(Dispatchers.IO) {
+    /** Takes one entry out, whether it finished, failed for good, or was cancelled. */
+    suspend fun remove(context: Context, id: String) = remove(context, setOf(id))
+
+    suspend fun remove(context: Context, ids: Set<String>) = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext
         context.dataStore.edit { prefs ->
-            val remaining = decode(prefs[QUEUE_KEY]).filterNot { it.url == url }
+            val remaining = decode(prefs[QUEUE_KEY]).filterNot { it.id in ids }
             if (remaining.isEmpty()) prefs.remove(QUEUE_KEY)
             else prefs[QUEUE_KEY] = encode(remaining)
         }
@@ -169,20 +195,20 @@ object DownloadQueueRepository {
         context.dataStore.edit { prefs -> prefs.remove(QUEUE_KEY) }
     }
 
-    /** Puts [item] in place of the record with its address, if one is still there. */
+    /** Puts [item] in place of the record with its id, if one is still there. */
     suspend fun replace(context: Context, item: QueuedDownload) = withContext(Dispatchers.IO) {
         context.dataStore.edit { prefs ->
             val existing = decode(prefs[QUEUE_KEY])
-            if (existing.none { it.url == item.url }) return@edit
-            prefs[QUEUE_KEY] = encode(existing.map { if (it.url == item.url) item else it })
+            if (existing.none { it.id == item.id }) return@edit
+            prefs[QUEUE_KEY] = encode(existing.map { if (it.id == item.id) item else it })
         }
     }
 
-    /** Marks one link as stopped on purpose, or as owed again. */
-    suspend fun setPaused(context: Context, url: String, paused: Boolean) = withContext(Dispatchers.IO) {
+    /** Marks one entry as stopped on purpose, or as owed again. */
+    suspend fun setPaused(context: Context, id: String, paused: Boolean) = withContext(Dispatchers.IO) {
         context.dataStore.edit { prefs ->
             val updated = decode(prefs[QUEUE_KEY]).map {
-                if (it.url == url) it.copy(paused = paused) else it
+                if (it.id == id) it.copy(paused = paused) else it
             }
             if (updated.isEmpty()) prefs.remove(QUEUE_KEY)
             else prefs[QUEUE_KEY] = encode(updated)
@@ -199,6 +225,7 @@ object DownloadQueueRepository {
     }
 
     fun encodeItem(item: QueuedDownload): String = JSONObject().apply {
+        put("id", item.id)
         put("url", item.url)
         put("title", item.title)
         put("author", item.author)
@@ -233,6 +260,7 @@ object DownloadQueueRepository {
     private fun decodeObject(item: JSONObject): QueuedDownload? {
         val url = item.optString("url").takeIf { it.isNotBlank() } ?: return null
         return QueuedDownload(
+            id = item.optString("id").takeIf(QueueIds::isValid) ?: QueueIds.legacy(url),
             url = url,
             title = item.optString("title"),
             author = item.optString("author"),
@@ -264,7 +292,7 @@ object DownloadQueueRepository {
         )
     }
 
-    private fun encode(items: List<QueuedDownload>): String {
+    internal fun encode(items: List<QueuedDownload>): String {
         val array = JSONArray()
         items.forEach { item ->
             array.put(JSONObject(encodeItem(item)))
@@ -272,14 +300,33 @@ object DownloadQueueRepository {
         return array.toString()
     }
 
-    private fun decode(raw: String?): List<QueuedDownload> {
+    internal fun decode(raw: String?): List<QueuedDownload> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { index ->
+            distinctIds((0 until array.length()).mapNotNull { index ->
                 array.optJSONObject(index)?.let { decodeObject(it) }
-            }
+            })
         }.getOrDefault(emptyList())
+    }
+
+    /**
+     * [items] with no id given twice. Only a damaged record repeats one; the repeat is named
+     * from the id and how many came before it, so it reads back under the same name each time.
+     */
+    private fun distinctIds(items: List<QueuedDownload>): List<QueuedDownload> {
+        val seen = HashMap<String, Int>(items.size)
+        return items.map { item ->
+            val before = seen[item.id] ?: 0
+            seen[item.id] = before + 1
+            if (before == 0) item else item.copy(id = QueueIds.legacy("${item.id}#$before"))
+        }
+    }
+
+    /** [existing] followed by each of [items] not already written down, in order. */
+    internal fun appending(existing: List<QueuedDownload>, items: List<QueuedDownload>): List<QueuedDownload> {
+        val known = existing.mapTo(HashSet(existing.size + items.size)) { it.id }
+        return existing + items.filter { known.add(it.id) }
     }
 
     private fun encodeOptions(options: DownloadOptions) = JSONObject().apply {
