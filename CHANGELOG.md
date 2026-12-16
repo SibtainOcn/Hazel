@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Captions in the trimmer and in gallery videos, with a CC button to turn them on or off when the video has any.
 - Hazel updates are also checked when a share sheet or the player opens (at most every 6 hours), so people who only share to Hazel still get them; the check on opening the app runs at most once an hour.
 - Search history: hold a Recent entry for Select, Copy, Share and Remove; swipe left to start picking several (select all, copy, remove), swipe right to remove; filter Recent by site from the header.
 - Captions in the player: a Captions row in the player menu picks the language (Off, uploaded, auto captions, more languages), and a Player captions screen in Playback settings sets whether they start on, the language and their look (on, in the original language, Cyan on black by default). Downloaded videos show the captions inside them.

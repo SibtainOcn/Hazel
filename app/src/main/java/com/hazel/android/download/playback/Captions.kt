@@ -1,5 +1,6 @@
 package com.hazel.android.download.playback
 
+import androidx.media3.common.text.Cue
 import com.hazel.android.download.BurnLanguage
 import com.hazel.android.download.BurnLanguagePref
 import com.hazel.android.download.MediaProbe
@@ -79,6 +80,10 @@ object Captions {
         ) ?: return null
         return tracks.firstOrNull { it.key == key && it.kind == CaptionKind.UPLOADED } ?: tracks.firstOrNull { it.key == key }
     }
+
+    /** The text of the cues on screen now, one line each; null when they hold none. */
+    fun cueText(cues: List<Cue>): String? =
+        cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { null }
 
     /** A caption file as lines in speech order, one at a time, each [flow]ed for the player. */
     fun lines(text: String, ext: String): List<TimedLine> {
