@@ -348,9 +348,8 @@ private fun PlayerArea(
         }
 
         val controlsVisible = showControls && (controlsShown || scrubbing || !controller.isPlaying)
-        val line = controller.caption
-        if (line != null && controller.phase == PlaybackController.Phase.READY && controller.hasVideo) {
-            CaptionLayer(line, controller.captionPrefs, lifted = controlsVisible)
+        if (controller.phase == PlaybackController.Phase.READY && controller.hasVideo) {
+            CaptionLayer(controller.caption, controller.captionPrefs, lifted = controlsVisible)
         }
         if (!controlsVisible && controller.durationMs > 0) {
             // A hairline of progress stays along the foot while the controls are away.

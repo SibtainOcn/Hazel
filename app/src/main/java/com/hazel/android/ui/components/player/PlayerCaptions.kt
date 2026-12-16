@@ -1,7 +1,10 @@
 package com.hazel.android.ui.components.player
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -61,26 +64,35 @@ import com.hazel.android.ui.theme.sheetBlackColor
 /** Smallest a caption is drawn, so a small card player can still be read. */
 private val MIN_CAPTION_HEIGHT = 11.dp
 
+/** How long a caption line takes to fade in or out: quick, so it never trails the speech. */
+private const val CAPTION_FADE_MS = 150
+
 /**
  * The caption line over the picture, in the style from the settings, sized by the player's
- * height as a burn is by the video's. It rises above the controls while they show. Draws
- * nothing and takes no touches, so taps still reach the player.
+ * height as a burn is by the video's. It rises above the controls while they show, and a new
+ * line fades in as the last fades out. Draws nothing for a null [text] and takes no touches,
+ * so taps still reach the player.
  */
 @Composable
-internal fun CaptionLayer(text: String, prefs: PlayerCaptionPrefs, lifted: Boolean, modifier: Modifier = Modifier) {
+internal fun CaptionLayer(text: String?, prefs: PlayerCaptionPrefs, lifted: Boolean, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         val lineHeight = captionHeight(maxHeight, prefs.size).coerceAtLeast(MIN_CAPTION_HEIGHT)
         val fontSize = with(LocalDensity.current) { lineHeight.toSp() }
         val bottom by animateDpAsState(if (lifted) CONTROLS_CLEARANCE else maxHeight * 0.06f, label = "captionLift")
-        SubtitleSample(
-            text = text,
-            color = prefs.color,
-            box = prefs.box,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize, lineHeight = fontSize * 1.2f, fontWeight = FontWeight.Medium),
-            modifier = Modifier
-                .padding(bottom = bottom)
-                .widthIn(max = maxWidth * 0.88f)
-        )
+        val style = MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize, lineHeight = fontSize * 1.2f, fontWeight = FontWeight.Medium)
+        val widest = maxWidth * 0.88f
+        Crossfade(
+            targetState = text,
+            animationSpec = tween(CAPTION_FADE_MS),
+            modifier = Modifier.fillMaxSize().padding(bottom = bottom),
+            label = "captionFade"
+        ) { shown ->
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                if (shown != null) {
+                    SubtitleSample(text = shown, color = prefs.color, box = prefs.box, style = style, modifier = Modifier.widthIn(max = widest))
+                }
+            }
+        }
     }
 }
 
@@ -102,12 +114,16 @@ internal fun CaptionsSheet(
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var more by rememberSaveable { mutableStateOf(false) }
-    val (main, translated) = remember(tracks) { tracks.partition { it.kind != CaptionKind.TRANSLATED } }
     val original = remember(tracks) {
         BurnLanguage.original(
             tracks.filter { it.kind == CaptionKind.UPLOADED }.map { it.key },
             tracks.filter { it.kind == CaptionKind.AUTO }.map { it.key }
         )
+    }
+    // The original language leads, the rest keep the source's order.
+    val (main, translated) = remember(tracks, original) {
+        val (spoken, other) = tracks.partition { it.kind != CaptionKind.TRANSLATED }
+        spoken.sortedBy { if (it.key == original) 0 else 1 } to other
     }
     val sortedTranslated = remember(translated) { translated.sortedBy { languageLabel(it.language.orEmpty()) } }
 
