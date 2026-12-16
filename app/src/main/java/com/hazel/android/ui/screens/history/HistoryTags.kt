@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -367,9 +369,10 @@ internal fun RenameTagSheet(tag: String, onDismiss: () -> Unit, onRename: (Strin
 
 /**
  * Everything one tag can do, in one dialog, from a held chip or the Tags screen: rename, move
- * (chips only, when [place] gives its index and the number of chips), hide its downloads, remove
- * it, or delete it with its files after the usual confirmation. Work runs in the screen's [scope]
- * and files go through the screen's [deleteFiles], so both outlive this dialog.
+ * (chips only, when [place] gives its index and the number of chips), archive its downloads, hide
+ * them, remove it, or delete it with its files after the usual confirmation. Archiving and deleting
+ * files cover only the downloads [view] lists, or all of them without one. Work runs in the screen's
+ * [scope] and files go through the screen's [deleteFiles], so both outlive this dialog.
  */
 @Composable
 internal fun TagActions(
@@ -382,13 +385,17 @@ internal fun TagActions(
     place: Pair<Int, Int>? = null,
     onMove: (Int) -> Unit = {},
     onRenamed: (String) -> Unit = {},
-    onRemoved: () -> Unit = {}
+    onRemoved: () -> Unit = {},
+    view: HistoryView? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     var step by remember(tag) { mutableStateOf<TagStep>(TagStep.Menu) }
     val tagged = remember(history, tag) { history.filter { e -> e.tags.any { it.equals(tag, ignoreCase = true) } } }
+    val listed = remember(tagged, view) { if (view == null) tagged else tagged.filter(view::lists) }
+    val unarchive = if (view == null) listed.isNotEmpty() && listed.all { it.archived } else view == HistoryView.ARCHIVED
+    val toArchive = remember(listed, unarchive) { listed.filter { it.archived == unarchive } }
     val hides = tag.lowercase() in hiding
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val left = if (rtl) 1 else -1
@@ -405,6 +412,27 @@ internal fun TagActions(
                     if (index - left in 0 until size) {
                         add(ActionOption(R.string.history_tag_move_right, Icons.Filled.KeyboardDoubleArrowRight, MenuTone.Neutral) { onMove(-left); onDismiss() })
                     }
+                }
+                if (toArchive.isNotEmpty()) {
+                    add(
+                        ActionOption(
+                            if (unarchive) R.string.history_card_unarchive else R.string.history_card_archive,
+                            if (unarchive) Icons.Filled.Unarchive else Icons.Filled.Archive,
+                            MenuTone.Accent
+                        ) {
+                            val ids = toArchive.mapTo(HashSet()) { it.id }
+                            scope.launch {
+                                DownloadHistoryRepository.setArchived(context, ids, !unarchive)
+                                DownloadToasts.say(
+                                    context,
+                                    resources.getQuantityString(
+                                        if (unarchive) R.plurals.history_toast_unarchived else R.plurals.history_toast_archived, ids.size, ids.size
+                                    )
+                                )
+                            }
+                            onDismiss()
+                        }
+                    )
                 }
                 add(
                     ActionOption(
@@ -431,9 +459,9 @@ internal fun TagActions(
                     scope.launch { DownloadHistoryRepository.deleteTag(context, tag) }
                     onDismiss()
                 })
-                if (tagged.isNotEmpty()) {
+                if (listed.isNotEmpty()) {
                     add(ActionOption(R.string.history_tag_delete_files, Icons.Filled.DeleteForever, MenuTone.Danger) {
-                        step = TagStep.ConfirmDelete(tagged)
+                        step = TagStep.ConfirmDelete(listed)
                     })
                 }
             },

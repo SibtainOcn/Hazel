@@ -104,7 +104,8 @@ internal fun linesOf(entries: List<HistoryEntry>, columns: Int, order: List<Stri
 
 /**
  * One group as a card: its tag and size over its downloads in an M3 multi-browse carousel, as
- * the Gallery tab shows a post. Tapping the heading opens the whole group as a list.
+ * the Gallery tab shows a post. Tapping the heading opens the whole group as a list; while
+ * picking ([picked] set), each download carries its mark and the heading picks the whole group.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -114,10 +115,13 @@ internal fun HistoryGroupCard(
     onOpenGroup: (() -> Unit)?,
     onOpen: (HistoryEntry) -> Unit,
     onHold: (HistoryEntry) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    picked: ((HistoryEntry) -> Boolean)? = null,
+    onPickGroup: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
     val count = group.entries.size
+    val pickedCount = if (picked == null) 0 else group.entries.count(picked)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -152,7 +156,13 @@ internal fun HistoryGroupCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (onOpenGroup != null) {
+                    if (picked != null) {
+                        SelectMark(
+                            chosen = pickedCount == count,
+                            partial = pickedCount in 1 until count,
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
+                    } else if (onOpenGroup != null) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = stringResource(R.string.history_group_open),
@@ -161,8 +171,9 @@ internal fun HistoryGroupCard(
                     }
                 }
             }
-            if (onOpenGroup != null) {
-                Surface(onClick = onOpenGroup, shape = RoundedCornerShape(14.dp), color = Color.Transparent) { heading() }
+            val onHeading = if (picked != null) onPickGroup else onOpenGroup
+            if (onHeading != null) {
+                Surface(onClick = onHeading, shape = RoundedCornerShape(14.dp), color = Color.Transparent) { heading() }
             } else heading()
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -196,6 +207,11 @@ internal fun HistoryGroupCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
                     )
+                    if (picked != null) {
+                        val chosen = picked(entry)
+                        if (chosen) Box(modifier = Modifier.fillMaxSize().background(colors.primary.copy(alpha = 0.22f)))
+                        SelectMark(chosen, Modifier.align(Alignment.TopEnd).padding(8.dp), onImage = true)
+                    }
                 }
             }
             if (count > 1) {
