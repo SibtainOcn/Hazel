@@ -1255,7 +1255,9 @@
     <string name="options_cut_end_here">종료 지정</string>
     <string name="options_cut_jump_start">시작 지점으로 이동</string>
     <string name="options_cut_jump_end">종료 지점으로 이동</string>
-    <string name="fetch_settings_screen_description">링크 읽기, 검색 실행 및 미디어 재생 방식이에요. 다운로드는 항상 yt-dlp를 사용해요.</string>
+    <string name="fetch_settings_reading_description">링크를 읽는 방식. 다운로드에는 항상 yt-dlp를 사용합니다.</string>
+    <string name="preferences_search_playback">검색 및 재생</string>
+    <string name="search_playback_description">검색 위치와 미디어 재생 방식.</string>
     <string name="fetch_settings_read_with">링크 읽기 엔진</string>
     <string name="fetch_settings_patience">느린 연결 대응</string>
     <string name="fetch_settings_search">검색</string>

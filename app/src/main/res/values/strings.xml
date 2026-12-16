@@ -1337,7 +1337,9 @@
     <string name="options_cut_end_here">Set end</string>
     <string name="options_cut_jump_start">Go to start</string>
     <string name="options_cut_jump_end">Go to end</string>
-    <string name="fetch_settings_screen_description">How links are read, searches run and media plays. Downloads always use yt-dlp.</string>
+    <string name="fetch_settings_reading_description">How links are read. Downloads always use yt-dlp.</string>
+    <string name="preferences_search_playback">Search and playback</string>
+    <string name="search_playback_description">Where searches run and how media plays.</string>
     <string name="fetch_settings_read_with">Read links with</string>
     <string name="fetch_settings_patience">Slow connections</string>
     <string name="fetch_settings_search">Search</string>

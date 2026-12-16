@@ -1310,7 +1310,9 @@
     <string name="options_cut_end_here">Задать конец</string>
     <string name="options_cut_jump_start">К началу</string>
     <string name="options_cut_jump_end">К концу</string>
-    <string name="fetch_settings_screen_description">Как читаются ссылки, работает поиск и воспроизведение. Загрузки всегда через yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Как читаются ссылки. Для загрузок всегда используется yt-dlp.</string>
+    <string name="preferences_search_playback">Поиск и воспроизведение</string>
+    <string name="search_playback_description">Где выполняется поиск и как воспроизводятся медиа.</string>
     <string name="fetch_settings_read_with">Читать ссылки через</string>
     <string name="fetch_settings_patience">Медленные соединения</string>
     <string name="fetch_settings_search">Поиск</string>

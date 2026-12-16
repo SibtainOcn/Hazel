@@ -1285,7 +1285,9 @@
     <string name="options_cut_end_here">Fijar fin</string>
     <string name="options_cut_jump_start">Ir al inicio</string>
     <string name="options_cut_jump_end">Ir al final</string>
-    <string name="fetch_settings_screen_description">Cómo se leen los enlaces, se busca y se reproduce. Las descargas siempre usan yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Cómo se leen los enlaces. Las descargas siempre usan yt-dlp.</string>
+    <string name="preferences_search_playback">Búsqueda y reproducción</string>
+    <string name="search_playback_description">Dónde se busca y cómo se reproduce el contenido.</string>
     <string name="fetch_settings_read_with">Leer enlaces con</string>
     <string name="fetch_settings_patience">Conexiones lentas</string>
     <string name="fetch_settings_search">Búsqueda</string>

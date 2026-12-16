@@ -1233,7 +1233,9 @@
     <string name="options_cut_end_here">終了に設定</string>
     <string name="options_cut_jump_start">開始位置へ</string>
     <string name="options_cut_jump_end">終了位置へ</string>
-    <string name="fetch_settings_screen_description">リンクの読み取り、検索、メディア再生の設定。ダウンロードは常に yt-dlp。</string>
+    <string name="fetch_settings_reading_description">リンクの読み込み方法。ダウンロードには常に yt-dlp を使用します。</string>
+    <string name="preferences_search_playback">検索と再生</string>
+    <string name="search_playback_description">検索先とメディアの再生方法。</string>
     <string name="fetch_settings_read_with">リンクの読み取り</string>
     <string name="fetch_settings_patience">遅い接続</string>
     <string name="fetch_settings_search">検索</string>

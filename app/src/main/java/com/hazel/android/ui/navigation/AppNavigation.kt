@@ -140,7 +140,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
-    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
+    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
     "tags_settings"
 )
@@ -616,6 +616,7 @@ fun AppNavigation(
                 com.hazel.android.ui.screens.preferences.MediaSettingsScreen(
                     onBack = { navController.popBackStack() },
                     onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
+                    onNavigateToSearchPlayback = { navController.navigate("search_playback") },
                     onNavigateToAdvanced = { navController.navigate("advanced") },
                     onNavigateToProcessing = { navController.navigate("processing") }
                 )
@@ -654,6 +655,9 @@ fun AppNavigation(
             }
             screen("fetch_settings") {
                 FetchSettingsScreen(onBack = { navController.popBackStack() })
+            }
+            screen("search_playback") {
+                com.hazel.android.ui.screens.preferences.SearchPlaybackSettingsScreen(onBack = { navController.popBackStack() })
             }
             screen("sponsor") {
                 SponsorScreen(
