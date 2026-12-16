@@ -147,6 +147,8 @@ internal fun GalleryItemSheet(
     var title by rememberSaveable(item.url) { mutableStateOf(defaultTitle(item)) }
     var picks by remember(item.url) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     var captionOpen by remember { mutableStateOf(false) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     val hasCaption = item.caption.isNotBlank()
     var author by rememberSaveable(item.url) { mutableStateOf(defaultAuthor(item)) }
 
@@ -403,6 +405,7 @@ internal fun GalleryItemSheet(
                         com.hazel.android.ui.screens.download.SheetPickChips(
                             picks = picks,
                             onChange = { picks = it },
+                            open = pickOpen,
                             onNote = { feedback = Feedback(it) }
                         )
                     }
@@ -410,7 +413,6 @@ internal fun GalleryItemSheet(
             }
             Spacer(modifier = Modifier.height(28.dp))
         }
-        if (captionOpen) CaptionSheet(item.caption, title.trim(), onDismiss = { captionOpen = false })
 
         // What the link and incognito buttons did, over the sheet, wherever it is scrolled.
         androidx.compose.animation.AnimatedVisibility(
@@ -425,6 +427,11 @@ internal fun GalleryItemSheet(
         }
       }
     }
+
+    // Beside the sheet, never inside it: a window opened inside the sheet's own can leave
+    // the sheet ignoring touches once it closes.
+    if (captionOpen) CaptionSheet(item.caption, title.trim(), onDismiss = { captionOpen = false })
+    com.hazel.android.ui.screens.download.SheetPickWindows(open = pickOpen, picks = picks, onChange = { picks = it })
 
     when (dialog) {
         ItemDialog.NONE -> Unit

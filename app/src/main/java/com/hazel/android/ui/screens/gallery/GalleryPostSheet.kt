@@ -195,6 +195,8 @@ internal fun GalleryPostSheet(
     var opened by remember { mutableStateOf<GalleryItem?>(null) }
     var videoPicks by remember(items) { mutableStateOf(emptyMap<Int, VideoDownload>()) }
     var sheetPicks by remember(items) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     fun pickedVideo(index: Int): VideoDownload? = videoPicks[index]?.let {
         if (!sheetPicks.any) it
         else VideoDownload(it.read, it.plan, it.options.copy(tags = sheetPicks.tags, hideFromGallery = sheetPicks.hide))
@@ -533,6 +535,7 @@ internal fun GalleryPostSheet(
                         com.hazel.android.ui.screens.download.SheetPickChips(
                             picks = sheetPicks,
                             onChange = { sheetPicks = it },
+                            open = pickOpen,
                             compact = true,
                             onNote = { feedback = Feedback(it) }
                         )
@@ -715,6 +718,12 @@ internal fun GalleryPostSheet(
             }
         )
     } } }
+
+    com.hazel.android.ui.screens.download.SheetPickWindows(
+        open = pickOpen,
+        picks = sheetPicks,
+        onChange = { sheetPicks = it }
+    )
 
     when (dialog) {
         PostDialog.NONE -> Unit
