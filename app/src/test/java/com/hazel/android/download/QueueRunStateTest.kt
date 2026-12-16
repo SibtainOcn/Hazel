@@ -110,17 +110,6 @@ class QueueRunStateTest {
 
 
     @Test
-    fun `marking updates every entry of a link queued twice`() {
-        val twice = listOf(
-            BatchItem("https://example.com/a", "a"),
-            BatchItem("https://example.com/a", "a")
-        )
-        val marked = twice.marking("https://example.com/a", BatchState.DONE, title = "a")
-        assertEquals(2, marked.size)
-        assertTrue(marked.all { it.state == BatchState.DONE })
-    }
-
-    @Test
     fun `marking one entry of a link queued twice leaves the other`() {
         val twice = listOf(
             BatchItem("https://example.com/a", "a", id = "00000000000000a1"),

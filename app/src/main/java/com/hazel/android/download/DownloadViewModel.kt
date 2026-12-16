@@ -416,10 +416,11 @@ class DownloadViewModel : ViewModel() {
             // A link the user paused is shown as paused and left alone. Only what was
             // still owed when the app went away is picked up, which is the difference
             // between carrying on and overriding a decision already made.
+            // One card per link on Home, however many entries the link has in the queue.
+            val restored = plans.map { it.info }.distinctBy { it.url }
+            val restoredUrls = restored.mapTo(HashSet()) { it.url }
             _state.update { s -> s.copy(
-                results = plans.map { it.info } + s.results.filterNot { existing ->
-                    plans.any { it.info.url == existing.url }
-                },
+                results = restored + s.results.filterNot { it.url in restoredUrls },
                 batch = pending.map {
                     BatchItem(
                         url = it.url,
@@ -1598,9 +1599,13 @@ class DownloadViewModel : ViewModel() {
         if (alreadyRunning) {
             // The run in flight picks these up on its own. Only the list the screen shows
             // needs saying, so the new links appear as waiting rather than as nothing.
-            _state.update { s -> s.copy(
-                batch = s.batch + queued.map { BatchItem(url = it.url, title = it.title, id = it.id) }
-            ) }
+            // The run may already have taken one of them and given it a card.
+            _state.update { s ->
+                val known = s.batch.mapTo(HashSet()) { it.id }
+                s.copy(batch = s.batch + queued.filter { it.id !in known }.map {
+                    BatchItem(url = it.url, title = it.title, id = it.id)
+                })
+            }
             return
         }
 
