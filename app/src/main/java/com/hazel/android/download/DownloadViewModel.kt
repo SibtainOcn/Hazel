@@ -2346,6 +2346,11 @@ class DownloadViewModel : ViewModel() {
         if ((_state.value.isDownloading || isRunning()) && _state.value.activeId == id) {
             // Cancel ONLY this active download item (do NOT set isBatchCancelled)
             isCancelled = true
+            // Asked to start over with a new choice: the copy waiting to be taken goes too.
+            if (restartId == id && synchronized(queue) { queue.removeAll { it.id == id } }) {
+                restartId = null
+                markBatch(id, BatchState.FAILED, "Cancelled")
+            }
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     YtDlpEngine.stop(processId)
@@ -2550,8 +2555,8 @@ class DownloadViewModel : ViewModel() {
                 queue.removeAll { it.id == id }
                 queue.addFirst(fresh)
             }
-            runCatching { DownloadQueueRepository.replace(app, fresh) }
             restartId = id
+            runCatching { DownloadQueueRepository.replace(app, fresh) }
             withContext(Dispatchers.IO) {
                 try {
                     YtDlpEngine.stop(processId)
