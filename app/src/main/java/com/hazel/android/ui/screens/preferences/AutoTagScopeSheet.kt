@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -235,6 +236,7 @@ internal fun AutoTagScopeSheet(
 @Composable
 private fun ScopeToggle(allLabel: String, only: Boolean, onChange: (Boolean) -> Unit) {
     val selectedTab = if (LocalDarkTheme.current) Color(0xFF0D0D0D) else Color.White
+    val haptics = rememberHaptics()
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
@@ -257,7 +259,7 @@ private fun ScopeToggle(allLabel: String, only: Boolean, onChange: (Boolean) -> 
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (chosen) selectedTab else Color.Transparent)
-                    .selectable(selected = chosen, role = Role.RadioButton) { onChange(value) }
+                    .selectable(selected = chosen, role = Role.RadioButton) { onChange(value); if (!chosen) haptics.pick() }
                     .heightIn(min = 40.dp)
                     .padding(horizontal = 8.dp, vertical = 10.dp)
             )

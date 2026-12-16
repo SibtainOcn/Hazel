@@ -1,10 +1,18 @@
 package com.hazel.android.ui.components
 
 import android.view.View
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -12,6 +20,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.hazel.android.util.HapticSwitch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 
 /**
  * The app's haptic moments, one effect per kind of action. Each plays only while Haptic feedback
@@ -19,7 +29,6 @@ import com.hazel.android.util.HapticSwitch
  */
 @Stable
 class Haptics internal constructor(private val view: View) {
-    fun longPress() = play(HapticFeedbackConstantsCompat.LONG_PRESS)
     fun toggle(on: Boolean) = play(if (on) HapticFeedbackConstantsCompat.TOGGLE_ON else HapticFeedbackConstantsCompat.TOGGLE_OFF)
     fun pick() = play(HapticFeedbackConstantsCompat.SEGMENT_TICK)
     fun confirm() = play(HapticFeedbackConstantsCompat.CONFIRM)
@@ -38,6 +47,26 @@ class Haptics internal constructor(private val view: View) {
 fun rememberHaptics(): Haptics {
     val view = LocalView.current
     return remember(view) { Haptics(view) }
+}
+
+/**
+ * A tick when a swipe row is dragged past [fraction] of its width, where letting go acts. The
+ * returned modifier measures the row, so it goes on the row's SwipeToDismissBox.
+ */
+@Composable
+fun rememberSwipeThresholdHaptic(state: SwipeToDismissBoxState, fraction: Float): Modifier {
+    val haptics = rememberHaptics()
+    var width by remember { mutableIntStateOf(0) }
+    LaunchedEffect(state, fraction) {
+        snapshotFlow {
+            val offset = abs(runCatching { state.requireOffset() }.getOrDefault(0f))
+            // A row resting fully swiped, as after a rotation, is past already and plays nothing.
+            if (width > 0 && offset >= width * fraction) offset < width else null
+        }.distinctUntilChanged { old, new -> (old == null) == (new == null) }.collect { dragging ->
+            if (dragging == true) haptics.threshold()
+        }
+    }
+    return Modifier.onSizeChanged { width = it.width }
 }
 
 /**

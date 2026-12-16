@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.ui.res.vectorResource
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.theme.sheetButtonColor
@@ -824,6 +825,7 @@ private fun FilterGroup(title: String, labels: List<String>, selected: Int, onSe
     val outer = 20.dp
     val inner = 6.dp
     val mark = MaterialShapes.Cookie9Sided.toShape()
+    val haptics = rememberHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         labels.forEachIndexed { index, label ->
             val on = index == selected
@@ -838,7 +840,7 @@ private fun FilterGroup(title: String, labels: List<String>, selected: Int, onSe
                         if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
                     )
-                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(index) })
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(index); if (!on) haptics.pick() })
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

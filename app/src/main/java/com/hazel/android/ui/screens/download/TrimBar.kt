@@ -104,7 +104,7 @@ internal fun TrimBar(
                         moved += abs(dx)
                         if (!dragging && moved > slop) {
                             dragging = true
-                            if (grip != 0) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (grip != 0) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                         }
                         if (dragging) {
                             val at = secondsAt(change.position.x)
@@ -113,7 +113,7 @@ internal fun TrimBar(
                                 1 -> {
                                     val next = at.coerceIn(0.0, end - gap)
                                     val limit = next == 0.0 || next == end - gap
-                                    if (limit && !atLimit) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    if (limit && !atLimit) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                                     atLimit = limit
                                     start = next
                                     currentChange(start.toFloat()..end.toFloat())
@@ -121,7 +121,7 @@ internal fun TrimBar(
                                 2 -> {
                                     val next = at.coerceIn(start + gap, duration)
                                     val limit = next == duration || next == start + gap
-                                    if (limit && !atLimit) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    if (limit && !atLimit) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                                     atLimit = limit
                                     end = next
                                     currentChange(start.toFloat()..end.toFloat())

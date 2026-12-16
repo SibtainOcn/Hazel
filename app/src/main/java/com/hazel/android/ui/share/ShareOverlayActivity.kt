@@ -408,6 +408,7 @@ class ShareOverlayActivity : ComponentActivity() {
                             mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO -> {
                                 val haptics = rememberHaptics()
                                 LaunchedEffect(Unit) {
+                                    com.hazel.android.util.HapticSwitch.settle(applicationContext)
                                     haptics.confirm()
                                     closeOverlay()
                                 }

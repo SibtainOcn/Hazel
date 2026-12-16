@@ -120,12 +120,13 @@ import kotlinx.coroutines.withContext
 @Composable
 private fun ActivityTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val haptics = rememberHaptics()
     val fill by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else accentTint(),
         label = "chipFill"
     )
     Surface(
-        onClick = onClick,
+        onClick = { onClick(); if (!selected) haptics.pick() },
         interactionSource = interaction,
         shape = RoundedCornerShape(14.dp),
         color = fill,
@@ -188,6 +189,7 @@ fun DownloadActivityScreen(
     onOpenCookies: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val haptics = rememberHaptics()
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -385,6 +387,7 @@ fun DownloadActivityScreen(
             },
             onDownload = {
                 SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())
+                haptics.confirm()
                 savedPicked = null
             },
             onCopy = { copySavedLinks(context, savedList.filter { it.url in savedPicking }.map { it.url }) },
@@ -441,7 +444,6 @@ fun DownloadActivityScreen(
                     )
                 }
                 // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
-                val haptics = rememberHaptics()
                 com.hazel.android.ui.components.SoftPillButton(
                     onClick = {
                         com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast)
@@ -474,6 +476,7 @@ fun DownloadActivityScreen(
                                 onClick = {
                                     menuOpen = false
                                     SavedDownloads.download(context, savedList.reversed())
+                                    haptics.confirm()
                                 }
                             )
                             DropdownMenuItem(
@@ -751,7 +754,8 @@ fun DownloadActivityScreen(
                                 actions = savedCardActions(
                                     context, item, picking = savedPicked != null,
                                     onOpen = { openSaved(item) },
-                                    onPick = { toggleSaved(item.url) }
+                                    onPick = { toggleSaved(item.url) },
+                                    onDownloaded = haptics::confirm
                                 )
                             )
                         }

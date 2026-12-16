@@ -126,7 +126,7 @@ internal class DragSelect(
         val next = HistorySelection.range(from, entries, anchor, index, select)
         if (next != now) {
             onSelect(next)
-            if (!quiet) haptics?.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (!quiet) haptics?.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
     }
 
