@@ -228,6 +228,8 @@ fun SearchScreen(
     // A link already in the list, even spelled differently, is not added twice. When that is
     // all the field holds it stays put and says so, rather than vanishing as if added.
     fun queueCurrent() {
+        // Words are never queued as links, prefilled or typed.
+        if (!isLinks(text)) return
         val typed = typedLinks()
         val entries = typed.filterNot { link -> queued.any { it == link || LinkKey.sameMedia(it, link) } }
             .distinctBy { LinkKey.canonical(it).ifBlank { it } }
@@ -281,7 +283,9 @@ fun SearchScreen(
             searchWords(text)
             return
         }
-        val all = (queued + typedLinks()).filter { it.isNotBlank() }.distinct()
+        // Words left in the field beside queued links are not read as links.
+        val typed = if (isLinks(text)) typedLinks() else emptyList()
+        val all = (queued + typed).filter { it.isNotBlank() }.distinct()
         if (all.isEmpty()) return
 
         scope.launch {
@@ -546,7 +550,7 @@ fun SearchScreen(
                 }
             }
             // Parks the typed link so another can be entered.
-            if (text.isNotBlank() && !typingWords) {
+            if (isLinks(text)) {
                 Spacer(modifier = Modifier.width(8.dp))
                 val addPress = remember { MutableInteractionSource() }
                 Surface(
