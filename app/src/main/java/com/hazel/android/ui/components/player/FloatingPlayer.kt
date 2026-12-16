@@ -329,6 +329,7 @@ private fun MiniCard(
         }
         if (controller.hasVideo) {
             PlayerSurface(player = if (attached) controller.player else null, modifier = Modifier.fillMaxSize())
+            CaptionLayer(controller.caption, controller.captionPrefs, lifted = false)
         }
         AnimatedVisibility(visible = controls, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.18f))) {
