@@ -610,6 +610,9 @@
     <string name="history_toast_move_failed">Impossible de le déplacer. Il reste dans Hazel.</string>
     <string name="history_menu_select">Sélectionner</string>
     <string name="history_menu_select_all">Tout sélectionner</string>
+    <string name="history_drag_tip_title">Choisir plusieurs plus vite</string>
+    <string name="history_drag_tip_grid">Glissez sur le côté ou en diagonale sur les éléments pour en choisir une série.</string>
+    <string name="history_drag_tip_list">Maintenez un élément, puis déplacez vers le haut ou le bas pour en choisir une série.</string>
     <string name="history_select_none">Tout désélectionner</string>
     <string name="history_select_close">Annuler la sélection</string>
     <string name="history_delete_many_title">Supprimer les fichiers</string>
@@ -1032,6 +1035,8 @@
     <string name="whats_new_hide_desc">Gardez votre galerie propre, vos fichiers restent dans Hazel. Désormais dans Ajuster au téléchargement et dans Tous les téléchargements.</string>
     <string name="whats_new_grid_title">Nouvelle grille dans les téléchargements</string>
     <string name="whats_new_grid_desc">Affichez Tous les téléchargements en grille de photos, triée par mois.</string>
+    <string name="whats_new_drag_title">Glisser pour sélectionner</string>
+    <string name="whats_new_drag_desc">Pendant la sélection dans Tous les téléchargements, glissez sur les éléments pour en choisir une série d\'un geste.</string>
     <string name="whats_new_install_title">Installez les mises à jour à votre façon</string>
     <string name="whats_new_install_desc">Mettez Hazel à jour en silence, avec Shizuku ou root, ou automatiquement.</string>
     <string name="whats_new_cut_title">Découpes plus simples</string>

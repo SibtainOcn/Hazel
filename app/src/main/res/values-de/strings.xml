@@ -601,6 +601,9 @@
     <string name="history_toast_move_failed">Konnte nicht verschoben werden. Die Datei bleibt in Hazel.</string>
     <string name="history_menu_select">Auswählen</string>
     <string name="history_menu_select_all">Alle auswählen</string>
+    <string name="history_drag_tip_title">Schneller mehrere auswählen</string>
+    <string name="history_drag_tip_grid">Seitlich oder schräg über Einträge ziehen, um eine Reihe auszuwählen.</string>
+    <string name="history_drag_tip_list">Einen Eintrag halten, dann nach oben oder unten ziehen, um eine Reihe auszuwählen.</string>
     <string name="history_select_none">Auswahl aufheben</string>
     <string name="history_select_close">Auswahl beenden</string>
     <string name="history_delete_many_title">Dateien löschen</string>
@@ -1003,6 +1006,8 @@
     <string name="whats_new_hide_desc">Halte deine Galerie aufgeräumt, die Dateien bleiben in Hazel. Jetzt unter Anpassen beim Download und in Alle Downloads.</string>
     <string name="whats_new_grid_title">Neue Rasteransicht in Downloads</string>
     <string name="whats_new_grid_desc">Alle Downloads als Fotoraster, nach Monat sortiert.</string>
+    <string name="whats_new_drag_title">Zum Auswählen ziehen</string>
+    <string name="whats_new_drag_desc">Beim Auswählen in Alle Downloads über Einträge ziehen und eine Reihe in einem Zug auswählen.</string>
     <string name="whats_new_install_title">Updates nach deinem Wunsch installieren</string>
     <string name="whats_new_install_desc">Hazel still, mit Shizuku oder Root oder automatisch aktualisieren.</string>
     <string name="whats_new_cut_title">Einfacher schneiden</string>

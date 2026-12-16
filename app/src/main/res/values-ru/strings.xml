@@ -619,6 +619,9 @@
     <string name="history_toast_move_failed">Не удалось переместить. Файл остаётся в Hazel.</string>
     <string name="history_menu_select">Выбрать</string>
     <string name="history_menu_select_all">Выбрать все</string>
+    <string name="history_drag_tip_title">Выбирайте несколько быстрее</string>
+    <string name="history_drag_tip_grid">Проведите в сторону или по диагонали по элементам, чтобы выбрать их подряд.</string>
+    <string name="history_drag_tip_list">Удерживайте элемент, затем ведите вверх или вниз, чтобы выбрать подряд.</string>
     <string name="history_select_none">Снять выделение</string>
     <string name="history_select_close">Отменить выбор</string>
     <string name="history_delete_many_title">Удалить файлы</string>
@@ -1061,6 +1064,8 @@
     <string name="whats_new_hide_desc">В галерее порядок, а файлы остаются в Hazel. Теперь в «Настроить» при загрузке и во «Все загрузки».</string>
     <string name="whats_new_grid_title">Новая сетка в загрузках</string>
     <string name="whats_new_grid_desc">Смотрите «Все загрузки» сеткой фото по месяцам.</string>
+    <string name="whats_new_drag_title">Выбор перетаскиванием</string>
+    <string name="whats_new_drag_desc">При выборе во «Всех загрузках» проведите по элементам, чтобы выбрать несколько за одно движение.</string>
     <string name="whats_new_install_title">Обновления — как вам удобно</string>
     <string name="whats_new_install_desc">Обновляйте Hazel тихо, через Shizuku или root, или автоматически.</string>
     <string name="whats_new_cut_title">Обрезка проще</string>

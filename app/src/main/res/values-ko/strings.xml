@@ -591,6 +591,9 @@
     <string name="history_toast_move_failed">옮기지 못했어요. Hazel 안에 그대로 있어요.</string>
     <string name="history_menu_select">선택</string>
     <string name="history_menu_select_all">모두 선택</string>
+    <string name="history_drag_tip_title">여러 항목을 더 빠르게 선택</string>
+    <string name="history_drag_tip_grid">항목 위를 옆이나 대각선으로 드래그하면 여러 개를 한 번에 선택합니다.</string>
+    <string name="history_drag_tip_list">항목을 길게 누른 채 위아래로 움직이면 여러 개를 한 번에 선택합니다.</string>
     <string name="history_select_none">선택 해제</string>
     <string name="history_select_close">선택 취소</string>
     <string name="history_delete_many_title">파일 삭제</string>
@@ -997,6 +1000,8 @@
     <string name="whats_new_hide_desc">파일은 Hazel에 두고 갤러리는 깔끔하게 유지하세요. 이제 다운로드할 때 조정과 모든 다운로드에서 쓸 수 있어요.</string>
     <string name="whats_new_grid_title">다운로드의 새 그리드 레이아웃</string>
     <string name="whats_new_grid_desc">모든 다운로드를 월별 사진 그리드로 보세요.</string>
+    <string name="whats_new_drag_title">드래그해서 선택</string>
+    <string name="whats_new_drag_desc">모든 다운로드에서 선택 중에 항목 위를 드래그하면 한 번에 여러 개를 선택합니다.</string>
     <string name="whats_new_install_title">원하는 방식으로 업데이트 설치</string>
     <string name="whats_new_install_desc">Hazel을 조용히, Shizuku나 루트로, 또는 자동으로 업데이트하세요.</string>
     <string name="whats_new_cut_title">더 쉬운 자르기</string>

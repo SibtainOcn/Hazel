@@ -600,6 +600,9 @@
     <string name="history_toast_move_failed">Taşınamadı. Hazel\'da kalıyor.</string>
     <string name="history_menu_select">Seç</string>
     <string name="history_menu_select_all">Tümünü seç</string>
+    <string name="history_drag_tip_title">Birden fazlasını daha hızlı seçin</string>
+    <string name="history_drag_tip_grid">Bir dizi seçmek için öğelerin üzerinde yana ya da çapraz sürükleyin.</string>
+    <string name="history_drag_tip_list">Bir öğeyi basılı tutun, sonra bir dizi seçmek için yukarı ya da aşağı kaydırın.</string>
     <string name="history_select_none">Seçimi kaldır</string>
     <string name="history_select_close">Seçimi iptal et</string>
     <string name="history_delete_many_title">Dosyaları sil</string>
@@ -1027,6 +1030,8 @@
     <string name="whats_new_hide_desc">Galeriniz derli toplu kalsın, dosyalarınız Hazel’de dursun. Artık indirirken Ayarla’da ve Tüm İndirmeler’de.</string>
     <string name="whats_new_grid_title">İndirmelerde yeni ızgara düzeni</string>
     <string name="whats_new_grid_desc">Tüm İndirmeler’i aya göre sıralı fotoğraf ızgarası olarak görün.</string>
+    <string name="whats_new_drag_title">Sürükleyerek seçin</string>
+    <string name="whats_new_drag_desc">Tüm İndirmeler’de seçim yaparken bir diziyi tek harekette seçmek için öğelerin üzerinde sürükleyin.</string>
     <string name="whats_new_install_title">Güncellemeleri istediğiniz gibi yükleyin</string>
     <string name="whats_new_install_desc">Hazel’i sessizce, Shizuku veya root ile ya da otomatik güncelleyin.</string>
     <string name="whats_new_cut_title">Daha kolay kesim</string>

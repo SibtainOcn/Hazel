@@ -592,6 +592,9 @@
     <string name="history_toast_move_failed">移動できませんでした。Hazel 内に残ります。</string>
     <string name="history_menu_select">選択</string>
     <string name="history_menu_select_all">すべて選択</string>
+    <string name="history_drag_tip_title">複数をすばやく選択</string>
+    <string name="history_drag_tip_grid">項目の上を横または斜めになぞると、まとめて選択できます。</string>
+    <string name="history_drag_tip_list">項目を長押しして上下に動かすと、まとめて選択できます。</string>
     <string name="history_select_none">すべての選択を解除</string>
     <string name="history_select_close">選択をキャンセル</string>
     <string name="history_delete_many_title">ファイルを削除</string>
@@ -974,6 +977,8 @@
     <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。ダウンロード時の「調整」と「すべてのダウンロード」から使えます。</string>
     <string name="whats_new_grid_title">ダウンロードに新しいグリッド表示</string>
     <string name="whats_new_grid_desc">「すべてのダウンロード」を月ごとの写真グリッドで表示。</string>
+    <string name="whats_new_drag_title">なぞって選択</string>
+    <string name="whats_new_drag_desc">「すべてのダウンロード」で選択中に項目をなぞると、まとめて選択できます。</string>
     <string name="whats_new_install_title">アップデートを好きな方法でインストール</string>
     <string name="whats_new_install_desc">Hazel をサイレント、Shizuku、root、または自動でアップデート。</string>
     <string name="whats_new_cut_title">もっと簡単にカット</string>

@@ -45,6 +45,7 @@ internal class DragSelect(
     internal var visible: List<HistoryEntry> = emptyList()
     internal var selection: () -> Set<Long> = { emptySet() }
     internal var onSelect: (Set<Long>) -> Unit = {}
+    internal var onDragged: () -> Unit = {}
     internal var haptics: HapticFeedback? = null
 
     private var entries: List<HistoryEntry> = emptyList()
@@ -53,6 +54,7 @@ internal class DragSelect(
     private var current = -1
     private var base: Set<Long>? = null
     private var select = true
+    private var spread = false
     private var point = Offset.Zero
     private var speed = 0f
     private var scrolling: Job? = null
@@ -77,6 +79,7 @@ internal class DragSelect(
         current = anchor
         point = at
         base = null
+        spread = false
         apply(anchor, quiet = held)
         return true
     }
@@ -88,6 +91,8 @@ internal class DragSelect(
     }
 
     fun end() {
+        if (spread) onDragged()
+        spread = false
         speed = 0f
         scrolling?.cancel()
         scrolling = null
@@ -108,6 +113,7 @@ internal class DragSelect(
         val index = entryAt(inside)?.let { order[it] } ?: return
         if (index == current) return
         current = index
+        spread = true
         apply(index)
     }
 
@@ -160,7 +166,8 @@ internal fun rememberDragSelect(
     enabled: Boolean,
     visible: List<HistoryEntry>,
     selection: () -> Set<Long>,
-    onSelect: (Set<Long>) -> Unit
+    onSelect: (Set<Long>) -> Unit,
+    onDragged: () -> Unit
 ): DragSelect? {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -172,6 +179,7 @@ internal fun rememberDragSelect(
         drag.visible = visible
         drag.selection = selection
         drag.onSelect = onSelect
+        drag.onDragged = onDragged
         drag.haptics = haptics
     }
     return drag.takeIf { enabled }

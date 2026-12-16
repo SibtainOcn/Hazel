@@ -53,6 +53,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.SwipeVertical
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -214,6 +216,9 @@ fun HistoryScreen(
     }
     var accessDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val hideHintSeen by remember(context) { SettingsRepository.getHideHintSeen(context) }.collectAsState(initial = false)
+    val gridTip = layout == HistoryLayout.GRID
+    val dragTipGridSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = true) }.collectAsState(initial = true)
+    val dragTipListSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = false) }.collectAsState(initial = true)
 
     val presence = rememberPresence(history)
 
@@ -677,7 +682,9 @@ fun HistoryScreen(
             }
         } else {
             val listState = rememberLazyListState()
-            val dragSelect = rememberDragSelect(listState, selecting, visible, { selected }, { selected = it })
+            val dragSelect = rememberDragSelect(listState, selecting, visible, { selected }, { selected = it }) {
+                if (!dragTipGridSeen || !dragTipListSeen) scope.launch { SettingsRepository.setDragTipSeen(context) }
+            }
             val newestId = history.maxOfOrNull { it.id }
             var seenNewest by remember { mutableStateOf(newestId) }
             LaunchedEffect(newestId) {
@@ -795,6 +802,17 @@ fun HistoryScreen(
                     ) { dismissSearch() }
             )
         }
+        com.hazel.android.ui.components.FeatureTip(
+            visible = selecting && visible.isNotEmpty() && !(if (gridTip) dragTipGridSeen else dragTipListSeen),
+            icon = if (gridTip) Icons.Outlined.Swipe else Icons.Outlined.SwipeVertical,
+            title = stringResource(R.string.history_drag_tip_title),
+            text = stringResource(if (gridTip) R.string.history_drag_tip_grid else R.string.history_drag_tip_list),
+            onDismiss = { scope.launch { SettingsRepository.setDragTipSeen(context, gridTip) } },
+            nudge = if (gridTip) androidx.compose.ui.unit.DpOffset(5.dp, 0.dp) else androidx.compose.ui.unit.DpOffset(0.dp, 5.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
+        )
         StatusToastHost(
             statusToast,
             Modifier

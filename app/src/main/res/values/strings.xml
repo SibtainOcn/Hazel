@@ -619,6 +619,9 @@
     <string name="history_toast_move_failed">Couldn\'t move it. It stays in Hazel.</string>
     <string name="history_menu_select">Select</string>
     <string name="history_menu_select_all">Select all</string>
+    <string name="history_drag_tip_title">Pick several faster</string>
+    <string name="history_drag_tip_grid">Drag sideways or diagonally across items to pick a run.</string>
+    <string name="history_drag_tip_list">Hold an item, then move up or down to pick a run.</string>
     <string name="history_select_none">Deselect all</string>
     <string name="history_select_close">Cancel selection</string>
     <string name="history_delete_many_title">Delete files</string>
@@ -1074,6 +1077,8 @@
     <string name="whats_new_hide_desc">Keep your gallery clean while your files stay in Hazel. Now in Adjust when downloading, and in All Downloads.</string>
     <string name="whats_new_grid_title">New grid layout in downloads</string>
     <string name="whats_new_grid_desc">See All Downloads as a photo grid, sorted by month.</string>
+    <string name="whats_new_drag_title">Drag to select</string>
+    <string name="whats_new_drag_desc">While selecting in All Downloads, drag across items to pick a run in one move.</string>
     <string name="whats_new_install_title">Install updates your way</string>
     <string name="whats_new_install_desc">Update Hazel silently, with Shizuku or root, or automatically.</string>
     <string name="whats_new_cut_title">Easier cuts</string>

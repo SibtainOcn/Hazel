@@ -592,6 +592,9 @@
     <string name="history_toast_move_failed">Tidak bisa dipindahkan. File tetap di Hazel.</string>
     <string name="history_menu_select">Pilih</string>
     <string name="history_menu_select_all">Pilih semua</string>
+    <string name="history_drag_tip_title">Pilih beberapa lebih cepat</string>
+    <string name="history_drag_tip_grid">Seret ke samping atau diagonal melintasi item untuk memilih sederet item.</string>
+    <string name="history_drag_tip_list">Tahan satu item, lalu gerakkan ke atas atau bawah untuk memilih sederet item.</string>
     <string name="history_select_none">Batalkan semua pilihan</string>
     <string name="history_select_close">Batalkan pilihan</string>
     <string name="history_delete_many_title">Hapus file</string>
@@ -974,6 +977,8 @@
     <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel. Kini di Sesuaikan saat mengunduh, dan di Semua Unduhan.</string>
     <string name="whats_new_grid_title">Tata letak kisi baru di unduhan</string>
     <string name="whats_new_grid_desc">Lihat Semua Unduhan sebagai kisi foto, diurutkan per bulan.</string>
+    <string name="whats_new_drag_title">Seret untuk memilih</string>
+    <string name="whats_new_drag_desc">Saat memilih di Semua Unduhan, seret melintasi item untuk memilih sederet item sekaligus.</string>
     <string name="whats_new_install_title">Pasang pembaruan sesuai cara Anda</string>
     <string name="whats_new_install_desc">Perbarui Hazel diam-diam, dengan Shizuku atau root, atau otomatis.</string>
     <string name="whats_new_cut_title">Potong lebih mudah</string>

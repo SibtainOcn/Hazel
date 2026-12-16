@@ -600,6 +600,9 @@
     <string name="history_toast_move_failed">منتقل نہیں ہو سکی۔ یہ Hazel میں ہی رہے گی۔</string>
     <string name="history_menu_select">منتخب کریں</string>
     <string name="history_menu_select_all">سب منتخب کریں</string>
+    <string name="history_drag_tip_title">کئی آئٹمز تیزی سے منتخب کریں</string>
+    <string name="history_drag_tip_grid">کئی آئٹمز ایک ساتھ منتخب کرنے کے لیے ان پر سائیڈ یا ترچھا گھسیٹیں۔</string>
+    <string name="history_drag_tip_list">کسی آئٹم کو دبائے رکھیں، پھر اوپر یا نیچے لے جا کر کئی منتخب کریں۔</string>
     <string name="history_select_none">سب غیر منتخب کریں</string>
     <string name="history_select_close">انتخاب منسوخ کریں</string>
     <string name="history_delete_many_title">فائلیں حذف کریں</string>
@@ -1027,6 +1030,8 @@
     <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔ اب ڈاؤن لوڈ کرتے وقت Adjust میں اور All Downloads میں بھی۔</string>
     <string name="whats_new_grid_title">ڈاؤن لوڈز میں نیا گرڈ لے آؤٹ</string>
     <string name="whats_new_grid_desc">All Downloads کو مہینے کے حساب سے فوٹو گرڈ میں دیکھیں۔</string>
+    <string name="whats_new_drag_title">گھسیٹ کر منتخب کریں</string>
+    <string name="whats_new_drag_desc">All Downloads میں انتخاب کے دوران آئٹمز پر انگلی گھسیٹ کر ایک ساتھ کئی منتخب کریں۔</string>
     <string name="whats_new_install_title">اپنے طریقے سے اپڈیٹس انسٹال کریں</string>
     <string name="whats_new_install_desc">Hazel کو خاموشی سے، Shizuku یا روٹ سے، یا خودکار اپڈیٹ کریں۔</string>
     <string name="whats_new_cut_title">آسان کٹ</string>
