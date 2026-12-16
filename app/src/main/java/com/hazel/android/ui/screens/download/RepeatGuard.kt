@@ -29,7 +29,8 @@ import kotlinx.coroutines.withContext
 
 /** Runs a sheet's Download through the Already downloaded setting; the sheet stays open while it asks. */
 fun interface RepeatGuard {
-    fun check(info: MediaInfo, isVideo: Boolean, clip: Boolean, skipped: () -> Unit, start: () -> Unit)
+    /** [start] is told whether the user chose to download a copy already on the device. */
+    fun check(info: MediaInfo, isVideo: Boolean, clip: Boolean, skipped: () -> Unit, start: (approved: Boolean) -> Unit)
 }
 
 /** Each listed link's history records: [all] of them, and those whose file is [present]. */
@@ -63,7 +64,7 @@ fun rememberRepeatChoice(): RepeatChoice {
 fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pending by remember { mutableStateOf<Pair<HistoryEntry, () -> Unit>?>(null) }
+    var pending by remember { mutableStateOf<Pair<HistoryEntry, (Boolean) -> Unit>?>(null) }
 
     pending?.let { (entry, start) ->
         AlreadyDownloadedDialog(
@@ -72,7 +73,7 @@ fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
             onOpenLocation = { MediaOpener.openLocation(context, saveDirs.of(entry.isVideo).uri, entry.isVideo) },
             onDownloadAgain = {
                 pending = null
-                start()
+                start(true)
             },
             onDismiss = { pending = null }
         )
@@ -82,7 +83,7 @@ fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
         var checking = false
         RepeatGuard { info, isVideo, clip, skipped, start ->
             if (clip) {
-                start()
+                start(false)
                 return@RepeatGuard
             }
             if (checking) return@RepeatGuard
@@ -96,7 +97,7 @@ fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
                             if (DownloadViewModelHolder.get().inQueue(info.pageUrl ?: info.url, info.mediaKey, isVideo)) {
                                 DownloadToasts.show(context, DownloadToasts.Kind.ALSO_QUEUED)
                             }
-                            start()
+                            start(false)
                         }
                         choice == RepeatChoice.SKIP -> {
                             DownloadToasts.show(context, DownloadToasts.Kind.REPEAT_SKIPPED)

@@ -31,6 +31,7 @@ class QueueSerializationTest {
         treeUri = "",
         requiresSignIn = false,
         pageUrl = "https://example.com/post/1",
+        mediaKey = "soundcloud/123",
         audioLanguage = null,
         options = options,
         paused = false
@@ -54,6 +55,7 @@ class QueueSerializationTest {
         assertEquals(queued.hasVideo, decoded?.hasVideo)
         assertEquals(queued.fileSizeBytes, decoded?.fileSizeBytes)
         assertEquals(queued.pageUrl, decoded?.toPlan()?.info?.pageUrl)
+        assertEquals("soundcloud/123", decoded?.toPlan()?.info?.mediaKey)
         assertEquals(listOf("Music", "Live"), decoded?.options?.tags)
         assertEquals(true, decoded?.options?.hideFromGallery)
     }

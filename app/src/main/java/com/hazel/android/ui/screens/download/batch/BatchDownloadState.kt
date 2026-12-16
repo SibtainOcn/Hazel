@@ -43,7 +43,8 @@ class BatchDownloadState {
         set(value) {
             if (value == resultsState.value) return
             resultsState.value = value
-            val urls = value.mapTo(mutableSetOf()) { it.url }
+            val shown = value.mapTo(mutableSetOf()) { it.url }
+            val urls = shown + held
             if (formatFor.keys.any { it !in urls }) {
                 formatFor = formatFor.filterKeys { it in urls }
             }
@@ -56,10 +57,18 @@ class BatchDownloadState {
             if (languageFor.keys.any { it !in urls }) {
                 languageFor = languageFor.filterKeys { it in urls }
             }
-            if (selected.any { it !in urls }) {
-                selected = selected.filterTo(mutableSetOf()) { it in urls }
+            if (selected.any { it !in shown }) {
+                selected = selected.filterTo(mutableSetOf()) { it in shown }
             }
         }
+
+    /** Links of the set left out of [results] for now, whose own choices wait for them to come back. */
+    private var held: Set<String> = emptySet()
+
+    fun show(shown: List<MediaInfo>, all: List<MediaInfo>) {
+        held = if (shown.size == all.size) emptySet() else all.mapTo(HashSet()) { it.url }
+        results = shown
+    }
 
     /** The batch default: video when true, audio when false. */
     var videoTab by mutableStateOf(true)
@@ -172,6 +181,9 @@ class BatchDownloadState {
 
     /** Whether a link is heading for a video file, which its own format decides. */
     fun isVideo(info: MediaInfo): Boolean = formatOf(info)?.hasVideo ?: videoTab
+
+    /** The kind a link is set to, without working out its default format: its own pick, else the tab. */
+    fun rowIsVideo(info: MediaInfo): Boolean = formatFor[info.url]?.hasVideo ?: videoTab
 
     /**
      * One plan per link, in list order. Links with no usable format are left out.

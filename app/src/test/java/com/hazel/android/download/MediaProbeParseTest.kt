@@ -319,6 +319,10 @@ class MediaProbeParseTest {
         assertEquals("https://www.instagram.com/", headers["Referer"])
     }
 
-
+    @Test
+    fun `the site id is read for repeats, never from the generic extractor`() {
+        assertEquals("vimeo/76979871", parse("""{"title": "a", "extractor_key": "Vimeo", "id": "76979871"}""").mediaKey)
+        assertNull(parse("""{"title": "a", "extractor_key": "Generic", "id": "page"}""").mediaKey)
+        assertEquals("youtube/abc", MediaKeys.of(JSONObject("""{"ie_key": "Youtube", "id": "abc"}""")))
+    }
 }
-

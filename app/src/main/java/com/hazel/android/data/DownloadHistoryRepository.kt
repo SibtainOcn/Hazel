@@ -402,17 +402,22 @@ object DownloadHistoryRepository {
      * The entries that repeat an earlier download: the same media, saved as the same kind.
      * The newest record of each is the one kept.
      */
-    fun duplicatesIn(entries: List<HistoryEntry>): Set<Long> =
-        entries.sortedByDescending { it.completedAt }
+    fun duplicatesIn(entries: List<HistoryEntry>): Set<Long> {
+        val kept = HashMap<Triple<String, Boolean, String>, MutableList<HistoryEntry>>()
+        val repeats = mutableSetOf<Long>()
+        entries.sortedByDescending { it.completedAt }.forEach { entry ->
             // A post's files share its link, so for them the file is what repeats. Entries with
-            // no link (trimmed files) are never duplicates of each other.
-            .groupBy {
-                val media = if (it.clip) "#${it.id}" else it.mediaKey ?: LinkKey.canonical(it.url).ifBlank { "#${it.id}" }
-                Triple(media, it.isVideo, if (it.isGallery) it.fileName else "")
-            }
-            .values
-            .flatMap { group -> group.drop(1) }
-            .mapTo(mutableSetOf()) { it.id }
+            // no link (trimmed files) and clips are never duplicates of each other. A record from
+            // before media ids matches by link, as Already downloaded does.
+            val key = entry.mediaKey?.takeIf { it.isNotBlank() }
+            val names = if (entry.clip) emptyList() else listOfNotNull(key, LinkKey.canonical(entry.url).takeIf { it.isNotBlank() })
+            val slots = names.ifEmpty { listOf("#${entry.id}") }.map { Triple(it, entry.isVideo, if (entry.isGallery) entry.fileName else "") }
+            val earlier = slots.flatMap { kept[it].orEmpty() }
+            if (earlier.any { it.mediaKey.isNullOrBlank() || key == null || it.mediaKey == key }) repeats += entry.id
+            else slots.forEach { kept.getOrPut(it) { ArrayList(1) }.add(entry) }
+        }
+        return repeats
+    }
 
     /** Empties All Downloads, or the archive when [archived]; the other list stays. */
     suspend fun clear(context: Context, archived: Boolean = false) = withContext(Dispatchers.IO) {
@@ -577,7 +582,7 @@ object DownloadHistoryRepository {
         return array.toString()
     }
 
-    private fun decode(raw: String?): List<HistoryEntry> {
+    internal fun decode(raw: String?): List<HistoryEntry> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val array = JSONArray(raw)
