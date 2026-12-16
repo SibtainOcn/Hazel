@@ -47,7 +47,7 @@ fun TagsScreen(onBack: () -> Unit) {
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }.collectAsState(initial = AutoTagRules())
-    val setAutoTags: (AutoTagRules) -> Unit = { rules -> scope.launch { SettingsRepository.setAutoTagRules(context, rules) } }
+    val setAutoTags: ((AutoTagRules) -> AutoTagRules) -> Unit = { change -> scope.launch { SettingsRepository.updateAutoTagRules(context, change) } }
     var tagMenu by remember { mutableStateOf<String?>(null) }
     var scopeSheet by remember { mutableStateOf<AutoTagScope?>(null) }
     val suggestions by produceState(emptyList<String>() to emptyList<String>(), history) {
@@ -78,7 +78,7 @@ fun TagsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_author),
                         summary = stringResource(R.string.auto_tag_author_description),
                         checked = autoTags.author,
-                        onCheckedChange = { setAutoTags(autoTags.copy(author = it)) },
+                        onCheckedChange = { on -> setAutoTags { it.copy(author = on) } },
                         footer = if (autoTags.author) {
                             {
                                 AutoTagScopePill(
@@ -96,7 +96,7 @@ fun TagsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_site),
                         summary = stringResource(R.string.auto_tag_site_description),
                         checked = autoTags.site,
-                        onCheckedChange = { setAutoTags(autoTags.copy(site = it)) },
+                        onCheckedChange = { on -> setAutoTags { it.copy(site = on) } },
                         footer = if (autoTags.site) {
                             {
                                 AutoTagScopePill(
@@ -153,7 +153,7 @@ fun TagsScreen(onBack: () -> Unit) {
             chosen = if (site) autoTags.sites else autoTags.authors,
             suggestions = if (site) suggestions.second else suggestions.first,
             onSave = { chosen ->
-                setAutoTags(if (site) autoTags.copy(sites = chosen) else autoTags.copy(authors = chosen))
+                setAutoTags { if (site) it.copy(sites = chosen) else it.copy(authors = chosen) }
                 scopeSheet = null
             },
             onDismiss = { scopeSheet = null }

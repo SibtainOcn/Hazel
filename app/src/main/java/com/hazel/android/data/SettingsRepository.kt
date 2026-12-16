@@ -689,17 +689,19 @@ object SettingsRepository {
 
     /** Which tags new downloads get by themselves; all off unless the user turns them on. */
     fun getAutoTagRules(context: Context): Flow<AutoTagRules> =
-        context.dataStore.data.map { prefs ->
-            AutoTagRules(
-                author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
-                site = prefs[AUTO_TAG_SITE_KEY] ?: false,
-                authors = prefs[AUTO_TAG_AUTHORS_KEY].orEmpty(),
-                sites = prefs[AUTO_TAG_SITES_KEY].orEmpty()
-            )
-        }
+        context.dataStore.data.map(::autoTagRules)
 
-    suspend fun setAutoTagRules(context: Context, rules: AutoTagRules) {
+    private fun autoTagRules(prefs: Preferences) = AutoTagRules(
+        author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
+        site = prefs[AUTO_TAG_SITE_KEY] ?: false,
+        authors = prefs[AUTO_TAG_AUTHORS_KEY].orEmpty(),
+        sites = prefs[AUTO_TAG_SITES_KEY].orEmpty()
+    )
+
+    /** Changes the stored rules with [change], read in the same write so no earlier change is lost. */
+    suspend fun updateAutoTagRules(context: Context, change: (AutoTagRules) -> AutoTagRules) {
         context.dataStore.edit { prefs ->
+            val rules = change(autoTagRules(prefs))
             prefs[AUTO_TAG_AUTHOR_KEY] = rules.author
             prefs[AUTO_TAG_SITE_KEY] = rules.site
             prefs[AUTO_TAG_AUTHORS_KEY] = rules.authors

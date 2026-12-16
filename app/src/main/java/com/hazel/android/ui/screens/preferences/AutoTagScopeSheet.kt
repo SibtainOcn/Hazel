@@ -25,6 +25,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -124,11 +125,12 @@ internal fun AutoTagScopeSheet(
     val keyOf: (String) -> String? = if (site) AutoTagRules::siteKey else AutoTagRules::authorKey
     var only by remember { mutableStateOf(chosen.isNotEmpty()) }
     val picked = remember { mutableStateListOf<String>().apply { addAll(chosen) } }
-    val shown = remember {
-        mutableStateListOf<String>().apply {
-            addAll(chosen)
-            suggestions.filter { s -> none { keyOf(it) == keyOf(s) } }
-                .take((AUTO_TAG_SUGGESTIONS - size).coerceAtLeast(0)).forEach(::add)
+    val added = remember { mutableStateListOf<String>() }
+    val shown by remember(suggestions) {
+        derivedStateOf {
+            val kept = (added + chosen).distinctBy(keyOf)
+            kept + suggestions.filter { s -> kept.none { keyOf(it) == keyOf(s) } }
+                .take((AUTO_TAG_SUGGESTIONS - kept.size).coerceAtLeast(0))
         }
     }
     var field by remember { mutableStateOf("") }
@@ -144,7 +146,7 @@ internal fun AutoTagScopeSheet(
             return false
         }
         val key = keyOf(value)
-        if (shown.none { keyOf(it) == key }) shown.add(0, value)
+        if (shown.none { keyOf(it) == key }) added.add(0, value)
         if (key !in pickedKeys()) picked += value
         field = ""
         return true
