@@ -1075,7 +1075,7 @@
     <string name="processing_video_format">동영상 형식</string>
     <string name="processing_video_codec">선호하는 동영상 코덱</string>
     <string name="processing_video_quality">동영상 화질</string>
-    <string name="processing_instant_save_as">즉시 저장 형식</string>
+    <string name="processing_instant_save_as">즉시 동영상 저장 형식</string>
     <string name="processing_instant_audio_only">오디오만</string>
     <string name="processing_section_kind">오디오 또는 동영상</string>
     <string name="processing_sheet_opens_on">다운로드 시트 기본 탭</string>

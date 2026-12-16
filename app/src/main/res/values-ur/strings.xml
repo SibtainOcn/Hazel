@@ -1101,7 +1101,7 @@
     <string name="processing_video_format">ویڈیو فارمیٹ</string>
     <string name="processing_video_codec">ترجیحی ویڈیو کوڈیک</string>
     <string name="processing_video_quality">ویڈیو کوالٹی</string>
-    <string name="processing_instant_save_as">فوری محفوظ بطور</string>
+    <string name="processing_instant_save_as">فوری ویڈیو محفوظ بطور</string>
     <string name="processing_instant_audio_only">صرف آڈیو</string>
     <string name="processing_section_kind">آڈیو یا ویڈیو</string>
     <string name="processing_sheet_opens_on">ڈاؤن لوڈ شیٹ اس پر کھلتی ہے</string>
