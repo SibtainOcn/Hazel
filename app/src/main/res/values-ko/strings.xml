@@ -1009,8 +1009,22 @@
     <string name="auto_tag_author_description">각 다운로드에 채널이나 계정 이름으로 태그</string>
     <string name="auto_tag_site">사이트별</string>
     <string name="auto_tag_site_description">youtube.com처럼 가져온 사이트로 태그</string>
-    <string name="auto_tag_type">종류별</string>
-    <string name="auto_tag_type_description">오디오, 동영상, 이미지로 태그</string>
+    <string name="auto_tag_scope_all_sites">모든 사이트</string>
+    <string name="auto_tag_scope_all_authors">모든 작성자</string>
+    <string name="auto_tag_scope_only">이것만</string>
+    <string name="auto_tag_site_sheet_title">사이트별 태그</string>
+    <string name="auto_tag_author_sheet_title">작성자별 태그</string>
+    <string name="auto_tag_your_sites">내 사이트</string>
+    <string name="auto_tag_from_downloads">내 다운로드에서</string>
+    <string name="auto_tag_site_field">다른 사이트, example.com</string>
+    <string name="auto_tag_author_field">다른 작성자 또는 채널</string>
+    <string name="auto_tag_site_invalid">example.com 같은 사이트를 입력하세요</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">사이트 %d개</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">작성자 %d명</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">다운로드 최대 허용 속도</string>
     <string name="storage_locations_no_limit">제한 없음</string>
     <string name="storage_locations_gallery">갤러리</string>

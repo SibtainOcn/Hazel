@@ -683,6 +683,8 @@ object SettingsRepository {
 
     private val AUTO_TAG_AUTHOR_KEY = booleanPreferencesKey("history_auto_tag_author")
     private val AUTO_TAG_SITE_KEY = booleanPreferencesKey("history_auto_tag_site")
+    private val AUTO_TAG_AUTHORS_KEY = stringSetPreferencesKey("history_auto_tag_authors")
+    private val AUTO_TAG_SITES_KEY = stringSetPreferencesKey("history_auto_tag_sites")
     private val AUTO_TAG_TYPE_KEY = booleanPreferencesKey("history_auto_tag_type")
 
     /** Which tags new downloads get by themselves; all off unless the user turns them on. */
@@ -691,7 +693,8 @@ object SettingsRepository {
             AutoTagRules(
                 author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
                 site = prefs[AUTO_TAG_SITE_KEY] ?: false,
-                type = prefs[AUTO_TAG_TYPE_KEY] ?: false
+                authors = prefs[AUTO_TAG_AUTHORS_KEY].orEmpty(),
+                sites = prefs[AUTO_TAG_SITES_KEY].orEmpty()
             )
         }
 
@@ -699,7 +702,10 @@ object SettingsRepository {
         context.dataStore.edit { prefs ->
             prefs[AUTO_TAG_AUTHOR_KEY] = rules.author
             prefs[AUTO_TAG_SITE_KEY] = rules.site
-            prefs[AUTO_TAG_TYPE_KEY] = rules.type
+            prefs[AUTO_TAG_AUTHORS_KEY] = rules.authors
+            prefs[AUTO_TAG_SITES_KEY] = rules.sites
+            // By type was removed; its switch is dropped once the rules are saved again.
+            prefs.remove(AUTO_TAG_TYPE_KEY)
         }
     }
 

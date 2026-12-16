@@ -122,15 +122,19 @@ class HistoryDatabaseTest {
     }
 
     @Test
-    fun `auto tags add only the rules turned on, without repeating a tag already there`() {
-        val video = entry(1).copy(author = "  Some   Channel ", tags = listOf("youtube.com"), url = "https://www.youtube.com/watch?v=x")
-        val text = { _: Int -> "Video" }
-        assertEquals(listOf("youtube.com"), DownloadHistoryRepository.withAutoTags(video, AutoTagRules(), text))
+    fun `auto tags add only the rules turned on and the listed authors and sites`() {
+        val video = entry(1).copy(author = "  Some   Channel ", tags = listOf("Trip"), url = "https://m.youtube.com/watch?v=x")
+        val on = AutoTagRules(author = true, site = true)
+        assertEquals(listOf("Trip"), DownloadHistoryRepository.withAutoTags(video, AutoTagRules()))
+        assertEquals(listOf("Trip", "Some Channel", "m.youtube.com"), DownloadHistoryRepository.withAutoTags(video, on))
         assertEquals(
-            listOf("youtube.com", "Some Channel", "Video"),
-            DownloadHistoryRepository.withAutoTags(video, AutoTagRules(author = true, site = true, type = true), text)
+            listOf("Trip", "Some Channel", "m.youtube.com"),
+            DownloadHistoryRepository.withAutoTags(video, on.copy(authors = setOf("some channel"), sites = setOf("youtube.com")))
         )
-        assertEquals(emptyList<String>(), DownloadHistoryRepository.withAutoTags(entry(2).copy(url = ""), AutoTagRules(author = true, site = true), text))
+        assertEquals(listOf("Trip"), DownloadHistoryRepository.withAutoTags(video, on.copy(authors = setOf("Other"), sites = setOf("tube.com"))))
+        assertEquals(emptyList<String>(), DownloadHistoryRepository.withAutoTags(entry(2).copy(url = ""), on))
+        assertEquals("news.example.org", AutoTagRules.siteKey(" HTTPS://www.News.Example.org:443/a?b "))
+        assertEquals(null, AutoTagRules.siteKey("youtube"))
     }
 
     @Test

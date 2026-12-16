@@ -1,0 +1,255 @@
+package com.hazel.android.ui.screens.preferences
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.hazel.android.R
+import com.hazel.android.data.AutoTagRules
+import com.hazel.android.data.DownloadHistoryRepository
+import com.hazel.android.data.HistoryEntry
+import com.hazel.android.ui.components.ExpressiveTextField
+import com.hazel.android.ui.components.FitChip
+import com.hazel.android.ui.components.FitChipRows
+import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.screens.cookies.SignInBrowser
+import com.hazel.android.ui.theme.sheetButtonColor
+
+internal enum class AutoTagScope { AUTHOR, SITE }
+
+internal const val AUTO_TAG_SUGGESTIONS = 6
+
+/** Sites seen in [history], most used first, then common sites, up to [AUTO_TAG_SUGGESTIONS]. */
+internal fun siteSuggestions(history: List<HistoryEntry>): List<String> {
+    val seen = history.mapNotNull { AutoTagRules.siteKey(it.site) }
+        .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
+    val common = SignInBrowser.QUICK_SITES.mapNotNull { (_, home) -> AutoTagRules.siteKey(home) }
+    return (seen + common).distinct().take(AUTO_TAG_SUGGESTIONS)
+}
+
+/** Authors seen in [history], most used first, up to [AUTO_TAG_SUGGESTIONS]; none for a new user. */
+internal fun authorSuggestions(history: List<HistoryEntry>): List<String> {
+    val counts = LinkedHashMap<String, Pair<String, Int>>()
+    for (entry in history) {
+        val name = DownloadHistoryRepository.cleanTag(entry.author) ?: continue
+        val key = name.lowercase()
+        counts[key] = (counts[key]?.first ?: name) to ((counts[key]?.second ?: 0) + 1)
+    }
+    return counts.values.sortedByDescending { it.second }.take(AUTO_TAG_SUGGESTIONS).map { it.first }
+}
+
+/** What a rule applies to, under its switch; opens [AutoTagScopeSheet]. */
+@Composable
+internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+/**
+ * Whether a rule tags every author or site, or only the chosen ones: [suggestions] from the
+ * user's downloads as chips, and a field for any other. [onSave] gets an empty set for all.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AutoTagScopeSheet(
+    scope: AutoTagScope,
+    chosen: Set<String>,
+    suggestions: List<String>,
+    onSave: (Set<String>) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val site = scope == AutoTagScope.SITE
+    val keyOf: (String) -> String? = if (site) AutoTagRules::siteKey else AutoTagRules::authorKey
+    var only by remember { mutableStateOf(chosen.isNotEmpty()) }
+    val picked = remember { mutableStateListOf<String>().apply { addAll(chosen) } }
+    val shown = remember {
+        mutableStateListOf<String>().apply {
+            addAll(chosen)
+            suggestions.filter { s -> none { keyOf(it) == keyOf(s) } }
+                .take((AUTO_TAG_SUGGESTIONS - size).coerceAtLeast(0)).forEach(::add)
+        }
+    }
+    var field by remember { mutableStateOf("") }
+    var fieldError by remember { mutableStateOf(false) }
+    val names = remember { SignInBrowser.QUICK_SITES.associate { (name, home) -> AutoTagRules.siteKey(home) to name } }
+
+    fun pickedKeys() = picked.mapNotNull(keyOf).toSet()
+    fun addField(): Boolean {
+        if (field.isBlank()) return true
+        val value = if (site) AutoTagRules.siteKey(field) else DownloadHistoryRepository.cleanTag(field)
+        if (value == null) {
+            fieldError = true
+            return false
+        }
+        val key = keyOf(value)
+        if (shown.none { keyOf(it) == key }) shown.add(0, value)
+        if (key !in pickedKeys()) picked += value
+        field = ""
+        return true
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
+            Text(
+                stringResource(if (site) R.string.auto_tag_site_sheet_title else R.string.auto_tag_author_sheet_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            ScopeToggle(
+                allLabel = stringResource(if (site) R.string.auto_tag_scope_all_sites else R.string.auto_tag_scope_all_authors),
+                only = only,
+                onChange = { only = it }
+            )
+            if (only) {
+                val chips = shown.map { value ->
+                    val key = keyOf(value).orEmpty()
+                    FitChip(key = key, label = if (site) names[key] ?: value else value, selected = key in pickedKeys())
+                }
+                if (chips.isNotEmpty()) {
+                    Text(
+                        stringResource(if (site) R.string.auto_tag_your_sites else R.string.auto_tag_from_downloads),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 8.dp)
+                    )
+                    FitChipRows(chips = chips, onToggle = { chip ->
+                        if (chip.selected) picked.removeAll { keyOf(it) == chip.key }
+                        else shown.firstOrNull { keyOf(it) == chip.key }?.let { picked += it }
+                    })
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                ExpressiveTextField(
+                    value = field,
+                    onValueChange = {
+                        field = it
+                        fieldError = false
+                    },
+                    placeholder = {
+                        Text(stringResource(if (site) R.string.auto_tag_site_field else R.string.auto_tag_author_field))
+                    },
+                    isError = fieldError,
+                    supportingText = if (fieldError) {
+                        { Text(stringResource(R.string.auto_tag_site_invalid)) }
+                    } else null,
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = if (site) KeyboardType.Uri else KeyboardType.Text,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { addField() }),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Button(
+                onClick = {
+                    if (!only) {
+                        onSave(emptySet())
+                    } else if (addField()) {
+                        onSave(picked.toSet())
+                    }
+                },
+                shape = RoundedCornerShape(26.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                Text(stringResource(R.string.history_tags_done))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScopeToggle(allLabel: String, only: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+            .padding(4.dp)
+    ) {
+        listOf(false to allLabel, true to stringResource(R.string.auto_tag_scope_only)).forEach { (value, label) ->
+            val chosen = value == only
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (chosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (chosen) sheetButtonColor else Color.Transparent)
+                    .selectable(selected = chosen, role = Role.RadioButton) { onChange(value) }
+                    .heightIn(min = 40.dp)
+                    .padding(horizontal = 8.dp, vertical = 10.dp)
+            )
+        }
+    }
+}

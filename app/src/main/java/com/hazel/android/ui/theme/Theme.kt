@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -26,7 +27,7 @@ fun HazelTheme(
     val baseScheme = if (darkTheme) {
         darkColorScheme(
             primary = accent.dark,
-            onPrimary = DarkBackground,
+            onPrimary = accent.onDark.takeOrElse { DarkBackground },
             primaryContainer = accent.containerDark,
             onPrimaryContainer = accent.dark,
             secondary = accent.dark.copy(alpha = 0.8f),

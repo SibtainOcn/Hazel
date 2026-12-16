@@ -1090,8 +1090,24 @@
     <string name="auto_tag_author_description">Tag each download with its channel or account</string>
     <string name="auto_tag_site">By site</string>
     <string name="auto_tag_site_description">Tag with the site it came from, such as youtube.com</string>
-    <string name="auto_tag_type">By type</string>
-    <string name="auto_tag_type_description">Tag as audio, video or image</string>
+    <string name="auto_tag_scope_all_sites">All sites</string>
+    <string name="auto_tag_scope_all_authors">All authors</string>
+    <string name="auto_tag_scope_only">Only these</string>
+    <string name="auto_tag_site_sheet_title">Tag by site</string>
+    <string name="auto_tag_author_sheet_title">Tag by author</string>
+    <string name="auto_tag_your_sites">Your sites</string>
+    <string name="auto_tag_from_downloads">From your downloads</string>
+    <string name="auto_tag_site_field">Other site, example.com</string>
+    <string name="auto_tag_author_field">Other author or channel</string>
+    <string name="auto_tag_site_invalid">Enter a site such as example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="other">%d sites</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d author</item>
+        <item quantity="other">%d authors</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">How fast a download is allowed to go</string>
     <string name="storage_locations_no_limit">No limit</string>
     <string name="storage_locations_gallery">Gallery</string>

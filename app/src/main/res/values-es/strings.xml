@@ -1039,8 +1039,26 @@
     <string name="auto_tag_author_description">Etiqueta cada descarga con su canal o cuenta</string>
     <string name="auto_tag_site">Por sitio</string>
     <string name="auto_tag_site_description">Etiqueta con el sitio de origen, como youtube.com</string>
-    <string name="auto_tag_type">Por tipo</string>
-    <string name="auto_tag_type_description">Etiqueta como audio, video o imagen</string>
+    <string name="auto_tag_scope_all_sites">Todos los sitios</string>
+    <string name="auto_tag_scope_all_authors">Todos los autores</string>
+    <string name="auto_tag_scope_only">Solo estos</string>
+    <string name="auto_tag_site_sheet_title">Etiquetar por sitio</string>
+    <string name="auto_tag_author_sheet_title">Etiquetar por autor</string>
+    <string name="auto_tag_your_sites">Tus sitios</string>
+    <string name="auto_tag_from_downloads">De tus descargas</string>
+    <string name="auto_tag_site_field">Otro sitio, example.com</string>
+    <string name="auto_tag_author_field">Otro autor o canal</string>
+    <string name="auto_tag_site_invalid">Escribe un sitio como example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d sitio</item>
+        <item quantity="many">%d sitios</item>
+        <item quantity="other">%d sitios</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d autor</item>
+        <item quantity="many">%d autores</item>
+        <item quantity="other">%d autores</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">A qué velocidad se le permite ir a una descarga</string>
     <string name="storage_locations_no_limit">Sin límite</string>
     <string name="storage_locations_gallery">Galería</string>
