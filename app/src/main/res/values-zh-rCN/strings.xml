@@ -980,6 +980,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">下载</string>
     <string name="storage_locations_wifi_only_description">下载会等待，而不使用移动数据</string>
+    <string name="hide_new_downloads">隐藏所有新下载</string>
+    <string name="hide_new_downloads_description">每个新下载都会放入“已隐藏”文件夹，不在图库应用中显示</string>
     <string name="auto_tag_title">为新下载添加标签</string>
     <string name="auto_tag_author">按作者</string>
     <string name="auto_tag_author_description">用频道或账号为每个下载加标签</string>

@@ -1002,6 +1002,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">다운로드</string>
     <string name="storage_locations_wifi_only_description">모바일 데이터에서는 다운로드하지 않고 대기해요</string>
+    <string name="hide_new_downloads">새 다운로드 모두 숨기기</string>
+    <string name="hide_new_downloads_description">새 다운로드는 모두 숨김 폴더로 이동해 갤러리 앱에 표시되지 않습니다</string>
     <string name="auto_tag_title">새 다운로드에 태그 달기</string>
     <string name="auto_tag_author">작성자별</string>
     <string name="auto_tag_author_description">각 다운로드에 채널이나 계정 이름으로 태그</string>

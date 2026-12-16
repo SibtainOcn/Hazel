@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
 - Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
 - Hide from gallery in All Downloads: files move to a Hidden folder gallery apps skip, with Show in gallery to undo; the title opens All, Hidden and Archived views.
+- Hide all new downloads in Preferences > Downloads: every new download goes to the Hidden folder; converted and trimmed files stay where they are.
 - Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips in their own row under the kind chips, hold a tag chip to rename or remove it, tag and rename in bottom sheets; tags show in Properties and travel in backups.
 - Group by tag in All Downloads: each tag shows as a carousel card where its first download stands in the sort, untagged downloads stay as normal cards or rows; tap a card heading to open the whole group.
 - Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
@@ -32,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tags screen: each tag can hide its downloads, moving new ones to the Hidden folder and optionally the ones already tagged.
 - Tag actions open in one dialog from a held tag chip or a tag on the Tags screen: Rename, Move left / right (chips), Hide its downloads, Remove tag only, Delete tag and files; the chip order is kept for chips, tag carousels and the Tags screen, and travels in backups.
 - All Downloads menu has a Tags row that opens the Tags screen.
-- All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, without a back button.
+- All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, and Hidden and Archived have a back button to All.
 - Auto tags in Downloads settings: new downloads can be tagged by author, site or type; all off by default.
 - Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
 - All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
@@ -99,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.
+- All Downloads ⋮ menu rows are more compact.
 - What's new for 2.3.21-nightly.5 shows nine rows: Saved, new languages, tags, Archive, Hide from gallery, grid layout, install methods, easier cuts and burned subtitles.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.

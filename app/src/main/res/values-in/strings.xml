@@ -980,6 +980,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Unduhan</string>
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
+    <string name="hide_new_downloads">Sembunyikan semua unduhan baru</string>
+    <string name="hide_new_downloads_description">Setiap unduhan baru masuk ke folder Tersembunyi, tidak terlihat di aplikasi galeri</string>
     <string name="auto_tag_title">Beri tag unduhan baru</string>
     <string name="auto_tag_author">Menurut pembuat</string>
     <string name="auto_tag_author_description">Beri tag setiap unduhan dengan kanal atau akunnya</string>

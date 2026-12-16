@@ -7,6 +7,7 @@ import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.DeleteSweep
 import com.hazel.android.ui.theme.tonalFill
@@ -404,6 +405,16 @@ fun HistoryScreen(
                 .padding(start = 20.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Hidden and Archived are views inside All Downloads; back returns to it, as the system back does.
+            if (view != HistoryView.ALL) {
+                IconButton(onClick = { onOpenView(HistoryView.ALL) }, shape = com.hazel.android.ui.components.backButtonShape()) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBackIos,
+                        contentDescription = stringResource(R.string.settings_back)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             Box(modifier = Modifier.weight(1f)) {
                 ViewTitle(view, onPick = { if (it != view) onOpenView(it) })
             }
@@ -455,6 +466,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.Checklist,
                             tone = MenuTone.Accent,
                             enabled = visible.isNotEmpty(),
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -467,6 +479,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.SelectAll,
                             tone = MenuTone.Accent,
                             enabled = visible.isNotEmpty(),
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -478,6 +491,7 @@ fun HistoryScreen(
                             text = { Text(stringResource(R.string.history_tags_title)) },
                             icon = Icons.Filled.Sell,
                             tone = MenuTone.Accent,
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -489,6 +503,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.DeleteSweep,
                             tone = MenuTone.Danger,
                             enabled = history.isNotEmpty(),
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 confirmRemoveAll = true
@@ -499,6 +514,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.RemoveCircleOutline,
                             tone = MenuTone.Neutral,
                             enabled = history.any { presence[it.id] == false && it.id !in unreachable },
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 val gone = history.filter { presence[it.id] == false && it.id !in unreachable }.mapTo(mutableSetOf()) { it.id }
@@ -510,6 +526,7 @@ fun HistoryScreen(
                             icon = ImageVector.vectorResource(R.drawable.ic_copy),
                             tone = MenuTone.Info,
                             enabled = history.size > 1,
+                            compact = true,
                             onClick = {
                                 menuOpen = false
                                 val repeats = DownloadHistoryRepository.duplicatesIn(history)

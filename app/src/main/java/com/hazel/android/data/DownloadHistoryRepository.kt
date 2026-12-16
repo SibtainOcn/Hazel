@@ -196,15 +196,16 @@ object DownloadHistoryRepository {
             .distinctUntilChanged()
             .flowOn(Dispatchers.IO)
 
-    suspend fun record(context: Context, entry: HistoryEntry, picks: SheetPicks = SheetPicks.NONE) =
-        recordAll(context, listOf(entry), picks)
+    suspend fun record(context: Context, entry: HistoryEntry, picks: SheetPicks = SheetPicks.NONE, download: Boolean = false) =
+        recordAll(context, listOf(entry), picks, download)
 
     /**
      * One or several finished files in one write, such as the files of one gallery post. [picks]
      * are the tags and Hide chosen on the download sheet; files whose tags hide them, or that
-     * were picked to hide, move into the Hidden folder once saved.
+     * were picked to hide, move into the Hidden folder once saved. A [download] (not a file the
+     * converter or trimmer made) also moves there when Hide new downloads is on.
      */
-    suspend fun recordAll(context: Context, entries: List<HistoryEntry>, picks: SheetPicks = SheetPicks.NONE) =
+    suspend fun recordAll(context: Context, entries: List<HistoryEntry>, picks: SheetPicks = SheetPicks.NONE, download: Boolean = false) =
         withContext(Dispatchers.IO) {
             if (entries.isEmpty()) return@withContext
             val db = ready(context)
@@ -219,8 +220,11 @@ object DownloadHistoryRepository {
             // Runs after the rows are saved and survives the caller being cancelled.
             withContext(NonCancellable) {
                 HistoryThumbnails.delete(context, dropped)
-                val hiding = if (picks.hide) emptySet() else hidingTags(context).first()
-                val toHide = saved.filter { entry -> picks.hide || entry.tags.any { it.lowercase() in hiding } }
+                val hideAll = hidesAll(picks, download) {
+                    runCatching { SettingsRepository.getHideNewDownloads(context).first() }.getOrDefault(false)
+                }
+                val hiding = if (hideAll) emptySet() else hidingTags(context).first()
+                val toHide = saved.filter { entry -> hideAll || entry.tags.any { it.lowercase() in hiding } }
                 // Hidden before anything reads the file, so gallery apps see it no longer than the move takes.
                 val moved = if (toHide.isEmpty()) emptyMap()
                 else runCatching { hideMoving(context, toHide) }.getOrDefault(emptyMap())
@@ -237,6 +241,10 @@ object DownloadHistoryRepository {
             }
             Unit
         }
+
+    /** Whether every saved file hides: picked on the sheet, or a download while Hide new downloads is on. */
+    internal inline fun hidesAll(picks: SheetPicks, download: Boolean, hideNewDownloads: () -> Boolean): Boolean =
+        picks.hide || download && hideNewDownloads()
 
     /**
      * Tags and Hide picked on a download sheet for the files it saves, and a batch's burn

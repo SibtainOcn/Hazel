@@ -189,6 +189,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.storage_locations_title, "storage_locations",
         R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description,
+        R.string.hide_new_downloads to R.string.hide_new_downloads_description,
         R.string.history_tags_title to R.string.tags_row_summary
     )
     on(

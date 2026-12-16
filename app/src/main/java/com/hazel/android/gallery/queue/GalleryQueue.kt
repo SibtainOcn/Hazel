@@ -243,7 +243,7 @@ object GalleryQueue {
                 work.await()
             }
             withContext(NonCancellable) {
-                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks)
+                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks, download = true)
                 FailedDownloadRepository.removeByUrl(app, request.url)
                 request.retryOf?.let { FailedDownloadRepository.removeByUrl(app, it) }
                 finish(request, saved = true)
@@ -253,7 +253,7 @@ object GalleryQueue {
             }
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
-                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks)
+                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks, download = true)
                 DownloadNotificationHelper.showCancelled(app)
             }
             // Only this job was stopped; the queue carries on unless the app scope itself ended.
@@ -264,7 +264,7 @@ object GalleryQueue {
             Log.w(TAG, "Gallery download failed: ${failure?.kind ?: e.javaClass.simpleName}")
             finish(request, saved = false)
             withContext(NonCancellable) {
-                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks)
+                if (!incognito) DownloadHistoryRepository.recordAll(app, entries.asReversed(), request.sheetPicks, download = true)
                 // This failure takes the place of the one it retried.
                 request.retryOf?.let { FailedDownloadRepository.removeByUrl(app, it) }
                 FailedDownloadRepository.record(

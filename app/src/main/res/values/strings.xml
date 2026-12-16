@@ -1083,6 +1083,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads wait rather than run on mobile data</string>
+    <string name="hide_new_downloads">Hide all new downloads</string>
+    <string name="hide_new_downloads_description">Each new download goes to the Hidden folder, out of gallery apps</string>
     <string name="auto_tag_title">Tag new downloads</string>
     <string name="auto_tag_author">By author</string>
     <string name="auto_tag_author_description">Tag each download with its channel or account</string>

@@ -1006,6 +1006,8 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads warten, statt über mobile Daten zu laufen</string>
+    <string name="hide_new_downloads">Alle neuen Downloads ausblenden</string>
+    <string name="hide_new_downloads_description">Jeder neue Download kommt in den Ordner Ausgeblendet, außer Sicht von Galerie-Apps</string>
     <string name="auto_tag_title">Neue Downloads taggen</string>
     <string name="auto_tag_author">Nach Urheber</string>
     <string name="auto_tag_author_description">Jeden Download mit seinem Kanal oder Konto taggen</string>
