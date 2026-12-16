@@ -2207,7 +2207,10 @@ class DownloadViewModel : ViewModel() {
             var onDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
                 // Anything in the queue by now was asked for after the cancel.
-                val sweep = QueueSweep.afterCancelAll(saved, synchronized(queue) { queue.mapTo(HashSet()) { it.id } })
+                val added = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+                takenId?.let { added += it }
+                _state.value.activeId?.let { added += it }
+                val sweep = QueueSweep.afterCancelAll(saved, added)
                 onDisk = sweep.givenUp
                 sweep.written
             }
