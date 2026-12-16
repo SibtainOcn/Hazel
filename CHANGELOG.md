@@ -82,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- The Beta tag is gone from the Images tab of search options and from the Gallery tab.
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
 - Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.
 - Downloads settings: Hidden folder rows carry a Read only pill.

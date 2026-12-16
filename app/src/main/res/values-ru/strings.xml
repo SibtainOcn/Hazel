@@ -146,7 +146,6 @@
     <string name="search_options_history">История</string>
     <string name="search_clear_history">Очистить историю поиска</string>
     <string name="search_options_title">Параметры поиска</string>
-    <string name="label_beta">Бета</string>
     <string name="search_empty_history">Здесь появятся ваши запросы и ссылки</string>
     <string name="search_no_matches">Совпадений нет</string>
     <string name="search_remove">Удалить</string>

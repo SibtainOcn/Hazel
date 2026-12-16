@@ -143,7 +143,6 @@
     <string name="search_options_history">기록</string>
     <string name="search_clear_history">검색 기록 지우기</string>
     <string name="search_options_title">검색 옵션</string>
-    <string name="label_beta">베타</string>
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>

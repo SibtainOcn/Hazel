@@ -144,7 +144,6 @@
     <string name="search_options_history">Geçmiş</string>
     <string name="search_clear_history">Arama geçmişini temizle</string>
     <string name="search_options_title">Arama seçenekleri</string>
-    <string name="label_beta">Beta</string>
     <string name="search_empty_history">Aramalarınız ve bağlantılarınız burada görünecek</string>
     <string name="search_no_matches">Eşleşme yok</string>
     <string name="search_remove">Kaldır</string>

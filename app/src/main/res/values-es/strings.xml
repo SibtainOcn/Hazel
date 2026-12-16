@@ -145,7 +145,6 @@
     <string name="search_options_history">Historial</string>
     <string name="search_clear_history">Borrar el historial de búsqueda</string>
     <string name="search_options_title">Opciones de búsqueda</string>
-    <string name="label_beta">Beta</string>
     <string name="search_empty_history">Tus búsquedas y enlaces aparecerán aquí</string>
     <string name="search_no_matches">Sin coincidencias</string>
     <string name="search_remove">Quitar</string>
