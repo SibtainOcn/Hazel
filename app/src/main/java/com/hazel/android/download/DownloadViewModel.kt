@@ -407,8 +407,14 @@ class DownloadViewModel : ViewModel() {
         downloadScope.launch {
             val app = HazelApp.instance
             restoreHomeResults(app)
-            val pending = runCatching { DownloadQueueRepository.load(app) }
+            val loaded = runCatching { DownloadQueueRepository.load(app) }
                 .getOrDefault(emptyList())
+            // A Resume from the shade can start the queue as this reads it: what it already
+            // took up is left to it.
+            val inHand = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+            _state.value.activeId?.let { inHand += it }
+            takenId?.let { inHand += it }
+            val pending = loaded.filterNot { it.id in inHand }
             if (pending.isEmpty()) return@launch
 
             val plans = pending.map { it.toPlan() }
@@ -469,7 +475,7 @@ class DownloadViewModel : ViewModel() {
             if (held) {
                 holdRun = true
                 synchronized(queue) {
-                    owed.filter { saved -> queue.none { it.id == saved.id } }
+                    owed.filter { saved -> queue.none { it.id == saved.id } && saved.id != takenId && saved.id != _state.value.activeId }
                         .forEach { queue.addLast(it) }
                 }
                 return@launch
@@ -479,7 +485,7 @@ class DownloadViewModel : ViewModel() {
                 // Straight into the queue rather than back through the front door: they are
                 // already written down, and enqueuing them again would only rewrite them.
                 // A resume from the notification can reach the queue first, as this starts.
-                owed.filter { saved -> queue.none { it.id == saved.id } }
+                owed.filter { saved -> queue.none { it.id == saved.id } && saved.id != takenId && saved.id != _state.value.activeId }
                     .forEach { queue.addLast(it) }
             }
             runQueue(app, resumed = true)
@@ -837,7 +843,9 @@ class DownloadViewModel : ViewModel() {
                 async(Dispatchers.IO) {
                     if (info.hasResolvedFormats) return@async info
                     val read = runCatching {
-                        instantReadSlots.withPermit { readFormats(info.url, fresh = false, source = null) }
+                        // Two Instant shares of one link both read it, so each read is its own process.
+                        val processId = "${MediaProbe.PROBE_PROCESS_ID}_formats_${com.hazel.android.data.QueueIds.next()}"
+                        instantReadSlots.withPermit { readFormats(info.url, fresh = false, source = null, processId = processId) }
                     }.onFailure {
                         if (it is CancellationException) throw it
                         Log.w("Hazel", "Instant format read failed for ${info.url}: ${it.message}")
@@ -1359,7 +1367,12 @@ class DownloadViewModel : ViewModel() {
      * sign-in it cannot send) falls back to yt-dlp, whose own last read is used first when
      * the read is not a fresh one.
      */
-    private suspend fun readFormats(url: String, fresh: Boolean, source: ListingSource?): MediaInfo? {
+    private suspend fun readFormats(
+        url: String,
+        fresh: Boolean,
+        source: ListingSource?,
+        processId: String = "${MediaProbe.PROBE_PROCESS_ID}_formats_${LinkKey.digest(url)}"
+    ): MediaInfo? {
         val app = HazelApp.instance
         val reader = source ?: SettingsRepository.getListingSource(app).first()
         val access = CookieRepository.accessFor(app, url)
@@ -1399,7 +1412,7 @@ class DownloadViewModel : ViewModel() {
             SettingsRepository.getForceIpv4(app).first(),
             // Each read has an id of its own: the engine refuses a second process under an
             // id already running, which failed every read after the first in a set.
-            "${MediaProbe.PROBE_PROCESS_ID}_formats_${LinkKey.digest(url)}"
+            processId
         )
     }
 
@@ -2043,9 +2056,10 @@ class DownloadViewModel : ViewModel() {
             // still holds the queue, so nothing is taken out of it in between.
             // A pause written down by an earlier session is only on disk, and stays written down.
             takenId = null
+            val cancelled = isBatchCancelled
             var givenUpOnDisk = emptyList<String>()
             DownloadQueueRepository.saveCurrent(app) { saved ->
-                if (isBatchCancelled) {
+                if (cancelled) {
                     givenUpOnDisk = saved.map { it.id }
                     emptyList()
                 } else synchronized(queue) {
@@ -2053,7 +2067,7 @@ class DownloadViewModel : ViewModel() {
                     saved.filter { it.paused && it.id !in inHand } + queue
                 }
             }
-            if (isBatchCancelled) {
+            if (cancelled) {
                 // Paused downloads are given up with the rest, their partial files and their
                 // notification with them. Only their own folders go: a gallery download may
                 // be running beside a paused one.
@@ -2190,7 +2204,12 @@ class DownloadViewModel : ViewModel() {
         // Pauses written down only on disk are given up too, their folders with them.
         downloadScope.launch {
             var onDisk = emptyList<String>()
-            DownloadQueueRepository.saveCurrent(app) { saved -> onDisk = saved.map { it.id }; emptyList() }
+            DownloadQueueRepository.saveCurrent(app) { saved ->
+                // Anything in the queue by now was asked for after the cancel.
+                val added = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+                onDisk = saved.map { it.id }.filterNot { it in added }
+                saved.filter { it.id in added }
+            }
             discardWorkOf(givenUp + onDisk)
         }
     }
@@ -2301,6 +2320,25 @@ class DownloadViewModel : ViewModel() {
             }
             return
         }
+        // Taken by the run but not shown as downloading yet: cancelled as the download it is.
+        if (takenId == id && _state.value.activeId != id) {
+            viewModelScope.launch { awaitTaken(id); cancelEntry(id) }
+            return
+        }
+        cancelEntry(id)
+    }
+
+    /**
+     * Waits briefly for an entry the run has just taken from the queue to show as
+     * downloading, so an action on it acts on the download rather than a waiting entry.
+     */
+    private suspend fun awaitTaken(id: String) {
+        withTimeoutOrNull(5_000) {
+            while (takenId == id && _state.value.activeId != id) delay(50)
+        }
+    }
+
+    private fun cancelEntry(id: String) {
         if ((_state.value.isDownloading || isRunning()) && _state.value.activeId == id) {
             // Cancel ONLY this active download item (do NOT set isBatchCancelled)
             isCancelled = true
@@ -2474,6 +2512,7 @@ class DownloadViewModel : ViewModel() {
         confirmed: Boolean = false
     ): QueueAdjust {
         val app = HazelApp.instance
+        awaitTaken(id)
         val running = _state.value.isDownloading && _state.value.activeId == id &&
             _state.value.batch.none { it.id == id && it.state == BatchState.PAUSED }
 
@@ -2591,6 +2630,7 @@ class DownloadViewModel : ViewModel() {
                 .filter { it.state != BatchState.PAUSED && it.state != BatchState.QUEUED }
                 .mapTo(mutableSetOf()) { it.id }
             _state.value.activeId?.takeIf { _state.value.isDownloading }?.let { inHand += it }
+            takenId?.let { inHand += it }
 
             val resumed = mutableSetOf<String>()
             val anything = synchronized(queue) {
@@ -2629,6 +2669,11 @@ class DownloadViewModel : ViewModel() {
 
     /** Removes one entry from the waiting queue. */
     fun removeQueued(context: Context, id: String) {
+        // Already started: removing it is cancelling it.
+        if (takenId == id) {
+            viewModelScope.launch { awaitTaken(id); cancelEntry(id) }
+            return
+        }
         synchronized(queue) { queue.removeAll { it.id == id } }
         _state.update { s -> s.copy(
             batch = s.batch.filterNot { it.id == id }
@@ -2665,8 +2710,12 @@ class DownloadViewModel : ViewModel() {
         ) }
         // A waiting entry written down by an earlier session is only on disk.
         downloadScope.launch {
+            // Anything in the queue by now was asked for after the clear.
+            val later = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+            _state.value.activeId?.let { later += it }
+            takenId?.let { later += it }
             DownloadQueueRepository.load(context)
-                .filter { !it.paused && it.id !in kept }
+                .filter { !it.paused && it.id !in kept && it.id !in later }
                 .forEach { cleared += it.id }
             DownloadQueueRepository.remove(context, cleared)
             // Each entry has its own folder, which no later download of the link takes up.

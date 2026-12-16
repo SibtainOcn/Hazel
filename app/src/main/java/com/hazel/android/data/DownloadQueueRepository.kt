@@ -131,15 +131,6 @@ object DownloadQueueRepository {
         }
     }
 
-    /** Replaces the stored queue with [items]. */
-    suspend fun save(context: Context, items: List<QueuedDownload>) = withContext(Dispatchers.IO) {
-        val encoded = withContext(Dispatchers.Default) { encode(items) }
-        context.dataStore.edit { prefs ->
-            if (items.isEmpty()) prefs.remove(QUEUE_KEY)
-            else prefs[QUEUE_KEY] = encoded
-        }
-    }
-
     /**
      * Replaces the stored queue with what [current] gives when the write's turn comes, not
      * when it was asked for. A link added and written down while this waited its turn is

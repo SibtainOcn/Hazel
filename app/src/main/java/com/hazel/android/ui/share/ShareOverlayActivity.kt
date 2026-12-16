@@ -480,8 +480,10 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        settleTappedFailure(url)
                                         if (resolved != null) {
+                                            // A choice made before the read lands may yet be dropped, so only one
+                                            // that is queued now settles the tapped failure.
+                                            settleTappedFailure(url)
                                             downloadViewModel.startDownload(
                                                 context = applicationContext,
                                                 format = format,

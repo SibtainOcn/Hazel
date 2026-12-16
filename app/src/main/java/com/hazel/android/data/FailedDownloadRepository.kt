@@ -65,14 +65,15 @@ object FailedDownloadRepository {
                 }
             }
             .combine(unsaved) { saved, held ->
-                // A failure recorded in incognito stands in for the saved one it replaces.
-                (held + saved.filterNot { old -> held.any { old.id == it.id || old.replacedBy(it) } }).take(LIMIT)
+                // A failure recorded in incognito stands in for an older saved one it replaces.
+                (held + saved.filterNot { old -> held.any { old.id == it.id || (old.replacedBy(it) && old.failedAt <= it.failedAt) } }).take(LIMIT)
             }
             .flowOn(Dispatchers.Default)
 
     suspend fun record(context: Context, entry: FailedDownload) = withContext(Dispatchers.IO) {
         if (SettingsRepository.getIncognito(context).first()) {
-            unsaved.update { held -> (listOf(entry.freeOf(held)) + held.filterNot { it.replacedBy(entry) }).take(LIMIT) }
+            val saved = decode(context.dataStore.data.first()[FAILED_KEY])
+            unsaved.update { held -> (listOf(entry.freeOf(held + saved)) + held.filterNot { it.replacedBy(entry) }).take(LIMIT) }
             return@withContext
         }
         context.dataStore.edit { prefs ->
