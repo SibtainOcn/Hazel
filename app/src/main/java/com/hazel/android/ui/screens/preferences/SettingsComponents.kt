@@ -498,12 +498,14 @@ internal fun ChoiceRow(
     container: Color? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    /** A shorter row with a smaller label, for a short dialog of a few choices. */
+    compact: Boolean = false
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = if (compact) 52.dp else 60.dp)
             .clip(shape)
             .background(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
@@ -513,17 +515,17 @@ internal fun ChoiceRow(
                 if (onLongClick == null) Modifier.clickable(role = role, onClick = onClick)
                 else Modifier.combinedClickable(role = role, onClick = onClick, onLongClick = onLongClick)
             )
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = if (compact) 14.dp else 18.dp, vertical = if (compact) 8.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) {
             leading()
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(if (compact) 12.dp else 14.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 label,
-                style = MaterialTheme.typography.titleMedium,
+                style = if (compact) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium,
                 fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )

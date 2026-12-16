@@ -84,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- All Downloads menus are sized between compact and full; the sort menu no longer opens too wide when a field with a tick is chosen, and the Status dialog is a little tighter.
 - The Beta tag is gone from the Images tab of search options and from the Gallery tab.
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
 - Search: the header buttons form one connected group with Search always there (dimmed when there is nothing to search), and Add link is a tinted button.

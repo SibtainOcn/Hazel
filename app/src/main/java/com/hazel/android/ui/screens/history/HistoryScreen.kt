@@ -3,6 +3,7 @@ package com.hazel.android.ui.screens.history
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
+import com.hazel.android.ui.components.MenuItemSize
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Archive
@@ -466,7 +467,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.Checklist,
                             tone = MenuTone.Accent,
                             enabled = visible.isNotEmpty(),
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -479,7 +480,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.SelectAll,
                             tone = MenuTone.Accent,
                             enabled = visible.isNotEmpty(),
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -491,7 +492,7 @@ fun HistoryScreen(
                             text = { Text(stringResource(R.string.history_tags_title)) },
                             icon = Icons.Filled.Sell,
                             tone = MenuTone.Accent,
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 keyboard?.hide()
@@ -503,7 +504,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.DeleteSweep,
                             tone = MenuTone.Danger,
                             enabled = history.isNotEmpty(),
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 confirmRemoveAll = true
@@ -514,7 +515,7 @@ fun HistoryScreen(
                             icon = Icons.Filled.RemoveCircleOutline,
                             tone = MenuTone.Neutral,
                             enabled = history.any { presence[it.id] == false && it.id !in unreachable },
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 val gone = history.filter { presence[it.id] == false && it.id !in unreachable }.mapTo(mutableSetOf()) { it.id }
@@ -526,7 +527,7 @@ fun HistoryScreen(
                             icon = ImageVector.vectorResource(R.drawable.ic_copy),
                             tone = MenuTone.Info,
                             enabled = history.size > 1,
-                            compact = true,
+                            size = MenuItemSize.Medium,
                             onClick = {
                                 menuOpen = false
                                 val repeats = DownloadHistoryRepository.duplicatesIn(history)
@@ -1031,15 +1032,15 @@ internal fun StatusFilterDialog(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
-            Column(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
+            Column(modifier = Modifier.padding(top = 20.dp, bottom = 12.dp)) {
                 Text(
                     stringResource(R.string.history_filter_status),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)
                 )
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     HistoryStatus.entries.forEachIndexed { index, option ->
@@ -1054,7 +1055,8 @@ internal fun StatusFilterDialog(
                             chosen = option == current,
                             role = Role.RadioButton,
                             shape = groupShape(index, HistoryStatus.entries.size),
-                            leading = { ToneBadge(icon, tone) },
+                            leading = { ToneBadge(icon, tone, size = 34.dp) },
+                            compact = true,
                             onClick = {
                                 onPick(option)
                                 onDismiss()

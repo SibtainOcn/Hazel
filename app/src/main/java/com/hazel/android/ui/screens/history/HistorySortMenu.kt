@@ -32,11 +32,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hazel.android.R
 import com.hazel.android.data.HistorySort
 import com.hazel.android.ui.components.CookieTick
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
+import com.hazel.android.ui.components.MenuItemSize
 import com.hazel.android.ui.theme.LocalDarkTheme
 
 /**
@@ -71,16 +73,16 @@ internal fun HistorySortItems(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(colors.primary.copy(alpha = if (LocalDarkTheme.current) 0.2f else 0.14f))
             .clickable(role = Role.Button) { onSort(sort, !reversed) }
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(34.dp)
                 .clip(MaterialShapes.Cookie7Sided.toShape())
                 .background(colors.primary),
             contentAlignment = Alignment.Center
@@ -89,19 +91,20 @@ internal fun HistorySortItems(
                 if (descending) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward,
                 contentDescription = null,
                 tint = colors.onPrimary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column {
             Text(
                 stringResource(R.string.history_sort_order),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant
             )
             Text(
                 stringResource(if (descending) R.string.history_sort_descending else R.string.history_sort_ascending),
                 style = MaterialTheme.typography.titleMedium,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.primary
             )
@@ -117,6 +120,7 @@ internal fun HistorySortItems(
                 HistorySort.SIZE -> Icons.Filled.SdStorage
             },
             selected = current,
+            size = MenuItemSize.Medium,
             trailingIcon = if (current) { { CookieTick(selected = true) } } else null,
             onClick = {
                 onDismiss()
