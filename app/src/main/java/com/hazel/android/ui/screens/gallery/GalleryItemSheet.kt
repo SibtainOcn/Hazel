@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -155,8 +156,7 @@ internal fun GalleryItemSheet(
     // Only Quality starts open; past two open sections the oldest closes, as in the video sheet.
     var openSections by rememberSaveable(item.url) { mutableStateOf(SECTION_QUALITY) }
     val openList = openSections.split(',').filter { it.isNotBlank() }
-    val focusManager = LocalFocusManager.current
-    fun toggle(section: String) {
+    fun toggle(section: String, focusManager: FocusManager) {
         val next = withSectionToggled(openList, section)
         if (SECTION_DETAILS in openList && SECTION_DETAILS !in next) focusManager.clearFocus()
         openSections = next.joinToString(",")
@@ -175,6 +175,8 @@ internal fun GalleryItemSheet(
     val fieldColor = sheetButtonColor
 
     GallerySheetFrame(onDismiss = onDismiss, modifier = Modifier.liftedOverKeyboard(keyboard)) {
+      // Read here, in the window the fields are drawn in, which a share host's sheet may be.
+      val focusManager = LocalFocusManager.current
       KeyboardOverSheet(keyboard)
       Box {
         Column(
@@ -266,7 +268,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_section_details),
                 summary = listOf(title.trim(), author.trim()).filter { it.isNotBlank() }.joinToString(" · "),
                 expanded = SECTION_DETAILS in openList,
-                onToggle = { toggle(SECTION_DETAILS) }
+                onToggle = { toggle(SECTION_DETAILS, focusManager) }
             ) {
                 Column(
                     modifier = Modifier.keptAboveKeyboard(keyboard),
@@ -301,7 +303,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(if (item.isVideo) R.string.format_sheet_video_quality else R.string.gallery_image_size),
                 summary = quality.headlineText,
                 expanded = SECTION_QUALITY in openList,
-                onToggle = { toggle(SECTION_QUALITY) }
+                onToggle = { toggle(SECTION_QUALITY, focusManager) }
             ) {
                 FormatRowFrame(
                     badge = quality.choice.badge,
@@ -322,7 +324,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_save_dir),
                 summary = saveDirs.labelOf(SaveKind.GALLERY),
                 expanded = SECTION_SAVE in openList,
-                onToggle = { toggle(SECTION_SAVE) }
+                onToggle = { toggle(SECTION_SAVE, focusManager) }
             ) {
                 SaveDirField(
                     label = saveDirs.labelOf(SaveKind.GALLERY),
@@ -350,7 +352,7 @@ internal fun GalleryItemSheet(
                     com.hazel.android.ui.screens.download.pickSummary(picks)
                 ).joinToString(", "),
                 expanded = SECTION_ADJUST in openList,
-                onToggle = { toggle(SECTION_ADJUST) }
+                onToggle = { toggle(SECTION_ADJUST, focusManager) }
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

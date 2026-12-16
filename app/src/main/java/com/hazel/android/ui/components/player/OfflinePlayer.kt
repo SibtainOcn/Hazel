@@ -200,7 +200,9 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boo
     if (media.isVideo) {
         // A download opens in its sheet; another app's video (startFullscreen) opens full screen.
         var fullscreen by remember { mutableStateOf(startFullscreen) }
-        VideoSheet(media, controller, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
+        val menus = rememberPlayerMenus()
+        VideoSheet(media, controller, menus, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
+        PlayerMenuWindows(controller, menus)
         if (fullscreen) {
             FullscreenPlayer(
                 controller = controller,
@@ -413,6 +415,7 @@ private fun MusicSheet(
 private fun VideoSheet(
     media: OfflineMedia,
     controller: com.hazel.android.download.playback.PlaybackController,
+    menus: PlayerMenus,
     fullscreen: Boolean,
     onFullscreen: () -> Unit,
     onProperties: (() -> Unit)?,
@@ -437,6 +440,7 @@ private fun VideoSheet(
                 thumbnail = media.thumbnail,
                 fullscreen = fullscreen,
                 onFullscreen = onFullscreen,
+                menus = menus,
                 onClose = null,
                 modifier = Modifier
                     .fillMaxWidth()

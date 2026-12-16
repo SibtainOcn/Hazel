@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -164,6 +165,8 @@ fun rememberPlaybackController(
  * The [controller] and the full screen state belong to the caller, above any list, so
  * turning the screen for full screen cannot take the player down with the card.
  *
+ * @param menus what its More menu opens; the caller shows them with [PlayerMenuWindows],
+ *   beside any bottom sheet the player sits in.
  * @param onDownload shows a Download action over the picture when given.
  */
 @Composable
@@ -172,6 +175,7 @@ fun InlinePlayer(
     thumbnail: String?,
     fullscreen: Boolean,
     onFullscreen: () -> Unit,
+    menus: PlayerMenus,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onDownload: (() -> Unit)? = null,
@@ -186,6 +190,7 @@ fun InlinePlayer(
             attached = !fullscreen,
             fullscreen = false,
             onToggleFullscreen = onFullscreen,
+            menus = menus,
             onClose = onClose,
             onDownload = onDownload,
             modifier = Modifier.fillMaxSize(),
@@ -234,6 +239,7 @@ fun FullscreenPlayer(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         val view = LocalView.current
+        val menus = rememberPlayerMenus()
         LaunchedEffect(view) {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
             WindowCompat.getInsetsController(window, view).apply {
@@ -253,6 +259,7 @@ fun FullscreenPlayer(
                 attached = true,
                 fullscreen = true,
                 onToggleFullscreen = onExit,
+                menus = menus,
                 onClose = onBack,
                 closeIcon = Icons.AutoMirrored.Filled.ArrowBackIos,
                 closeLabel = if (onBack != null) stringResource(R.string.settings_back) else null,
@@ -263,6 +270,7 @@ fun FullscreenPlayer(
                     .systemBarsPadding()
             )
         }
+        PlayerMenuWindows(controller, menus)
     }
 }
 
@@ -273,6 +281,7 @@ private fun PlayerArea(
     attached: Boolean,
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
+    menus: PlayerMenus,
     onClose: (() -> Unit)?,
     onDownload: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -452,6 +461,7 @@ private fun PlayerArea(
                     barActions = barActions,
                     fullscreen = fullscreen,
                     onToggleFullscreen = onToggleFullscreen,
+                    menus = menus,
                     onMenuChange = { menuOpen = it },
                     onScrubChange = { scrubbing = it },
                     modifier = Modifier
@@ -476,6 +486,7 @@ private fun SeekBar(
     barActions: (@Composable () -> Unit)?,
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
+    menus: PlayerMenus,
     onMenuChange: (Boolean) -> Unit,
     onScrubChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -501,7 +512,7 @@ private fun SeekBar(
             )
             Spacer(modifier = Modifier.weight(1f))
             if (!controller.isLocal || controller.captionTracks.isNotEmpty()) {
-                MoreButton(controller = controller, onMenuChange = onMenuChange)
+                MoreButton(controller = controller, menus = menus, onMenuChange = onMenuChange)
             }
             barActions?.invoke()
             GlassIcon(
@@ -633,7 +644,16 @@ internal fun ScrubTime(text: String, fraction: Float, modifier: Modifier = Modif
     }
 }
 
-private enum class PlayerChoice { NONE, QUALITY, AUDIO, CAPTIONS, CAPTION_STYLE }
+internal enum class PlayerChoice { NONE, QUALITY, AUDIO, CAPTIONS, CAPTION_STYLE }
+
+/** What a player's More menu has open. Shown by [PlayerMenuWindows], never inside the player. */
+@Stable
+class PlayerMenus {
+    internal var open by mutableStateOf(PlayerChoice.NONE)
+}
+
+@Composable
+fun rememberPlayerMenus(): PlayerMenus = remember { PlayerMenus() }
 
 /**
  * More choices for the playing video: its quality, its audio track and its captions, each
@@ -642,14 +662,13 @@ private enum class PlayerChoice { NONE, QUALITY, AUDIO, CAPTIONS, CAPTION_STYLE 
  * one sound track lists it as the original.
  */
 @Composable
-private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -> Unit) {
+private fun MoreButton(controller: PlaybackController, menus: PlayerMenus, onMenuChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     val cap by remember(context) { SettingsRepository.getPlayQuality(context) }
         .collectAsState(initial = SettingsRepository.DEFAULT_PLAY_QUALITY)
     var menu by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf(PlayerChoice.NONE) }
     val latestMenuChange by rememberUpdatedState(onMenuChange)
-    LaunchedEffect(menu, open) { latestMenuChange(menu || open != PlayerChoice.NONE) }
+    LaunchedEffect(menu, menus.open) { latestMenuChange(menu || menus.open != PlayerChoice.NONE) }
     DisposableEffect(Unit) { onDispose { latestMenuChange(false) } }
 
     val loading = controller.phase == PlaybackController.Phase.LOADING
@@ -690,7 +709,7 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
                     trailingIcon = { Value(stringResource(R.string.player_quality_value, playingHeight)) },
                     onClick = {
                         menu = false
-                        open = PlayerChoice.QUALITY
+                        menus.open = PlayerChoice.QUALITY
                     }
                 )
             }
@@ -705,7 +724,7 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
                     },
                     onClick = {
                         menu = false
-                        open = PlayerChoice.AUDIO
+                        menus.open = PlayerChoice.AUDIO
                     }
                 )
             }
@@ -727,13 +746,22 @@ private fun MoreButton(controller: PlaybackController, onMenuChange: (Boolean) -
                     },
                     onClick = {
                         menu = false
-                        open = PlayerChoice.CAPTIONS
+                        menus.open = PlayerChoice.CAPTIONS
                     }
                 )
             }
         }
     }
+}
 
+/**
+ * The lists a player's More menu opens. Composed by whoever shows the player, beside any
+ * bottom sheet it sits in, so closing one never leaves that sheet ignoring touches.
+ */
+@Composable
+fun PlayerMenuWindows(controller: PlaybackController, menus: PlayerMenus) {
+    var open by menus::open
+    val tracks = controller.audioTracks
     val close = { open = PlayerChoice.NONE }
     when (open) {
         PlayerChoice.NONE -> Unit

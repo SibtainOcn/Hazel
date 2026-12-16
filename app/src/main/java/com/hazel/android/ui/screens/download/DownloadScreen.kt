@@ -1296,15 +1296,18 @@ private fun MediaCard(
                 DisposableEffect(info.url) { onDispose { onPlayerGone() } }
             }
             if (player != null && playerInCard) {
+                val menus = com.hazel.android.ui.components.player.rememberPlayerMenus()
                 InlinePlayer(
                     controller = player,
                     thumbnail = info.thumbnail,
                     fullscreen = playerFullscreen,
                     onFullscreen = onFullscreen,
+                    menus = menus,
                     onClose = onStopPlaying,
                     onDownload = onOpenSheet,
                     modifier = Modifier.fillMaxSize()
                 )
+                com.hazel.android.ui.components.player.PlayerMenuWindows(player, menus)
             }
         }
     }

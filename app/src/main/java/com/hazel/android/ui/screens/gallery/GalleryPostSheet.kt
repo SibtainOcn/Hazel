@@ -230,7 +230,6 @@ internal fun GalleryPostSheet(
         query = ""
         searchOpen = false
     }
-    val focusManager = LocalFocusManager.current
     val bounds = remember { SearchBounds() }
 
     // What Download takes: the ticked files, or every file of the chosen kind when none are.
@@ -271,6 +270,8 @@ internal fun GalleryPostSheet(
         onDismiss = onDismiss,
         sheetMaxWidth = if (twoPane) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth
     ) {
+        // Read here, in the window the search field is drawn in, which a share host's sheet may be.
+        val focusManager = LocalFocusManager.current
         Box(
             modifier = Modifier.endsSearchOnTouchOutside(searchOpen, bounds) {
                 if (query.isBlank()) closeSearch() else focusManager.clearFocus()
@@ -689,7 +690,7 @@ internal fun GalleryPostSheet(
     }
 
     // A sheet of its own even when this list fills a share host's sheet, never drawn over it.
-    opened?.let { item -> CompositionLocalProvider(LocalInHostSheet provides false) {
+    opened?.let { item -> CompositionLocalProvider(LocalHostSheet provides null) {
         GalleryItemSheet(
             item = item,
             postUrl = postUrl,

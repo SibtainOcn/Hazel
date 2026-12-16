@@ -511,17 +511,20 @@ fun LargePlayer(
                     }
                     .clip(LargeShape)
             ) {
+                val menus = rememberPlayerMenus()
                 InlinePlayer(
                     controller = controller,
                     thumbnail = thumbnail,
                     // Held back until the mini player lets go, so only one surface draws it.
                     fullscreen = fullscreen || !dock.largeReady,
                     onFullscreen = onFullscreen,
+                    menus = menus,
                     onClose = null,
                     onDownload = null,
                     showControls = settled,
                     modifier = Modifier.fillMaxSize()
                 )
+                PlayerMenuWindows(controller, menus)
             }
 
             // The title and channel float above the picture on their own accent label, the way
