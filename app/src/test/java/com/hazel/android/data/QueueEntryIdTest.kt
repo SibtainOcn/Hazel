@@ -58,7 +58,7 @@ class QueueEntryIdTest {
     fun anEntrySavedBeforeIdsKeepsItsWorkFolder() {
         val back = DownloadQueueRepository.decode(withoutIds(listOf(entry()))).single()
         assertEquals(QueueIds.legacy(url), back.id)
-        assertEquals(workDirName(url), workDirName(back.id))
+        assertEquals("dl_71102f62b01ac1d5", workDirName(back.id))
         assertEquals(back.id, DownloadQueueRepository.decode(withoutIds(listOf(entry()))).single().id)
     }
 

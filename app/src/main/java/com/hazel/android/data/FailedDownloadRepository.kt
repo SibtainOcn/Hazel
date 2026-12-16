@@ -125,6 +125,22 @@ object FailedDownloadRepository {
             it.isLinks(url) && (!readsOnly || com.hazel.android.gallery.queue.GalleryDownloadRequest.isRead(it.queuedPayload))
         }
 
+    /**
+     * Makes failure [id] its link's own, as a download asked for again from its sheet is a
+     * new entry: that download settles it, a failure of it replaces it, and a failure to read
+     * the link updates it. The link's other own failures give way to it.
+     */
+    suspend fun standForLink(context: Context, id: Long, url: String) = withContext(Dispatchers.IO) {
+        fun List<FailedDownload>.claimed(): List<FailedDownload>? {
+            if (none { it.id == id && same(it.url, url) }) return null
+            return mapNotNull { if (it.id == id) it.copy(entryId = null) else it.takeUnless { other -> other.isLinks(url) } }
+        }
+        unsaved.update { held -> held.claimed() ?: held }
+        context.dataStore.edit { prefs ->
+            decode(prefs[FAILED_KEY]).claimed()?.let { prefs[FAILED_KEY] = encode(it) }
+        }
+    }
+
     /** A queue entry finished: its own failure goes, and the link's, but no other entry's. */
     suspend fun removeSettled(context: Context, entryId: String, url: String) =
         removeWhere(context) { it.entryId == entryId || it.isLinks(url) }

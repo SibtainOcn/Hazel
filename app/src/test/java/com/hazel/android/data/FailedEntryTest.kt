@@ -50,4 +50,28 @@ class FailedEntryTest {
         val merged = FailedDownloadRepository.decode(BackupRepository.mergeLists(mine, theirs, "entryId|url"))
         assertEquals(listOf(1L, 2L, 3L), merged.map { it.id })
     }
+
+    @Test
+    fun aSingleFieldIdentityStillMergesByThatField() {
+        val mine = """[{"id":1,"url":"a"},{"id":2,"url":"b"}]"""
+        val theirs = """[{"id":2,"url":"c"},{"id":3,"url":"a"}]"""
+        val merged = org.json.JSONArray(BackupRepository.mergeLists(mine, theirs, "id"))
+        assertEquals(listOf(1, 2, 3), (0 until merged.length()).map { merged.getJSONObject(it).getInt("id") })
+    }
+
+    @Test
+    fun anEntrysFailureIsRetryingOnlyWhileThatEntryIsInHand() {
+        val mine = failure("00000000000000a1", id = 1L)
+        val other = failure("00000000000000a2", id = 2L)
+        val links = failure(id = 3L)
+        val failed = listOf(mine, other, links)
+        assertEquals(
+            setOf(1L),
+            com.hazel.android.ui.screens.activity.failuresInHand(failed, emptyList(), setOf("00000000000000a1"))
+        )
+        assertEquals(
+            setOf(3L),
+            com.hazel.android.ui.screens.activity.failuresInHand(failed, listOf(url), emptySet())
+        )
+    }
 }

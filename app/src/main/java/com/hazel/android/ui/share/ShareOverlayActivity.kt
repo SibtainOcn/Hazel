@@ -154,6 +154,8 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
+    /** The failure on the Failed tab this sheet was opened from, for the same link. */
+    private var retryFailure by mutableStateOf<Long?>(null)
     /** The files a saved post was kept with, ticked when its sheet opens. */
     private var savedPicks by mutableStateOf<Set<Int>?>(null)
 
@@ -245,6 +247,7 @@ class ShareOverlayActivity : ComponentActivity() {
         sharedUrl = firstUrl
         mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
+        retryFailure = intent.retryFailureFor(retryOf)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
@@ -313,11 +316,12 @@ class ShareOverlayActivity : ComponentActivity() {
 
                 // Opened from the Failed tab: its log stays one tap away on the sheet. Nothing is read otherwise.
                 val failedLink = retryOf
-                val failedEntry by produceState<com.hazel.android.data.FailedDownload?>(null, failedLink) {
+                val failedId = retryFailure
+                val failedEntry by produceState<com.hazel.android.data.FailedDownload?>(null, failedLink, failedId) {
                     val link = failedLink ?: return@produceState
                     com.hazel.android.data.FailedDownloadRepository.getFailed(applicationContext)
                         .catch { android.util.Log.w("HazelShare", "Could not read the failed list", it) }
-                        .collect { list -> value = list.firstOrNull { it.url == link } }
+                        .collect { list -> value = list.firstOrNull { it.id == failedId } ?: list.firstOrNull { it.url == link } }
                 }
                 var showLog by remember { mutableStateOf(false) }
                 // Kept stable: a new lambda each pass would redraw every sheet reading it.
@@ -346,6 +350,7 @@ class ShareOverlayActivity : ComponentActivity() {
                         // with this attempt's log in place of the last one.
                         LaunchedEffect(failure) {
                             val log = failure ?: return@LaunchedEffect
+                            retryFailure?.let { com.hazel.android.data.FailedDownloadRepository.standForLink(applicationContext, it, url) }
                             com.hazel.android.data.FailedDownloadRepository.recordRead(
                                 applicationContext,
                                 com.hazel.android.data.FailedDownload(url = url, title = url, author = "", thumbnail = null, isVideo = true, errorLog = log)
@@ -360,6 +365,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onPlay = if (fromApp) { { item -> PlayRequests.play(item); closeOverlay() } } else null,
                                 onQueued = { requests, videos ->
                                     requests.forEach { request -> queueGallery { request.copy(retryOf = retryOf ?: request.retryOf) } }
+                                    if (requests.isNotEmpty() || videos != null) settleTappedFailure(url)
                                     // Kept open until the videos are queued, so their download starts in the foreground.
                                     scope.launch {
                                         videos?.join()
@@ -434,6 +440,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onRemove = downloadViewModel::removeResult,
                                 onDownload = { plans, picks ->
                                     downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
+                                    settleTappedFailure(url)
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
@@ -497,6 +504,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                                 treeUri = saveDirs.of(format.hasVideo).uri
                                             )
                                         }
+                                        settleTappedFailure(url)
                                         closeOverlay()
                                     },
                                     onDismiss = { closeOverlay() },
@@ -559,6 +567,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
         mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
+        retryFailure = intent.retryFailureFor(retryOf)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
@@ -664,6 +673,22 @@ class ShareOverlayActivity : ComponentActivity() {
 
         /** The failed link a sheet opened from the Failed tab retries. */
         const val EXTRA_RETRY_OF = "hazel.retry_of"
+
+        /** The id of the failure a sheet opened from the Failed tab retries. */
+        const val EXTRA_RETRY_FAILURE = "hazel.retry_failure"
+    }
+
+    /** The tapped failure, kept only with [retryOf], for the link being shared. */
+    private fun Intent.retryFailureFor(retryOf: String?): Long? =
+        getLongExtra(EXTRA_RETRY_FAILURE, -1L).takeIf { retryOf != null && hasExtra(EXTRA_RETRY_FAILURE) }
+
+    /** A download asked for from the tapped failure's sheet settles that failure, as its own. */
+    private fun settleTappedFailure(url: String) {
+        val id = retryFailure ?: return
+        HazelApp.instance.applicationScope.launch {
+            runCatching { com.hazel.android.data.FailedDownloadRepository.standForLink(HazelApp.instance, id, url) }
+                .onFailure { android.util.Log.w("HazelShare", "Could not update the failed list", it) }
+        }
     }
 
     /** Kept only for the link being shared, so another app's extra cannot settle a different failure. */

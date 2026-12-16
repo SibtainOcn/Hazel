@@ -742,7 +742,7 @@ class DownloadViewModel : ViewModel() {
                             SettingsRepository.getFetchMode(app).first(),
                             SettingsRepository.getForceIpv4(app).first(),
                             SettingsRepository.getListingSource(app).first(),
-                            "${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(readId)}"
+                            "${MediaProbe.PROBE_PROCESS_ID}_instant_$readId"
                         )
                     }
                 }.distinctBy { it.url }.let { readInFull(it) }
@@ -2036,9 +2036,13 @@ class DownloadViewModel : ViewModel() {
             // Read as the write happens rather than before it: a link queued meanwhile has
             // been written down already, and an older copy would write over it. The run
             // still holds the queue, so nothing is taken out of it in between.
-            DownloadQueueRepository.saveCurrent(app) {
+            // A pause written down by an earlier session is only on disk, and stays written down.
+            DownloadQueueRepository.saveCurrent(app) { saved ->
                 if (isBatchCancelled) emptyList()
-                else synchronized(queue) { queue.toList() }
+                else synchronized(queue) {
+                    val inHand = queue.mapTo(HashSet()) { it.id }
+                    saved.filter { it.paused && it.id !in inHand } + queue
+                }
             }
             if (isBatchCancelled) {
                 // Paused downloads are given up with the rest, their partial files and their
@@ -2281,7 +2285,7 @@ class DownloadViewModel : ViewModel() {
         instantJobs[id]?.let { job ->
             job.cancel()
             runCatching {
-                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(id)}")
+                EngineRuntime.stop("${MediaProbe.PROBE_PROCESS_ID}_instant_$id")
             }
             return
         }
@@ -2416,14 +2420,17 @@ class DownloadViewModel : ViewModel() {
      * paused notification, so there is something in the shade to resume it from.
      */
     private fun settleHeld(context: Context) {
-        _state.update { s -> s.copy(
-            isDownloading = false,
-            isProcessing = false,
-            eta = "",
-            status = "",
-            active = s.active?.takeIf { pausedInHand(s) },
-            activeId = s.activeId?.takeIf { pausedInHand(s) }
-        ) }
+        _state.update { s ->
+            val keep = pausedInHand(s)
+            s.copy(
+                isDownloading = false,
+                isProcessing = false,
+                eta = "",
+                status = "",
+                active = s.active?.takeIf { keep },
+                activeId = s.activeId?.takeIf { keep }
+            )
+        }
         val waiting = synchronized(queue) {
             queue.firstOrNull()?.takeIf { queue.none { it.paused } }
         } ?: return
@@ -2647,6 +2654,8 @@ class DownloadViewModel : ViewModel() {
                 .filter { !it.paused && it.id != activeId }
                 .forEach { cleared += it.id }
             DownloadQueueRepository.remove(context, cleared)
+            // Each entry has its own folder, which no later download of the link takes up.
+            discardWorkOf(cleared)
         }
     }
 
@@ -2667,7 +2676,7 @@ class DownloadViewModel : ViewModel() {
             viewModelScope.launch { com.hazel.android.gallery.queue.GalleryQueue.add(context, request.copy(id = com.hazel.android.gallery.queue.GalleryDownloadRequest.nextId(), retryOf = failed.url), announce = false) }
             return
         }
-        val queued = DownloadQueueRepository.decodeItem(failed.queuedPayload)
+        val queued = retryEntry(failed)
         if (queued != null) {
             retryQueued(context, listOf(queued))
         } else {
@@ -2676,16 +2685,38 @@ class DownloadViewModel : ViewModel() {
     }
 
     /**
+     * The entry a failure retries: its own, under its own id, for a failure that names it. A
+     * failure from before entries had ids gets a new one, as its link's id may be another
+     * entry's, paused with its own files.
+     */
+    private fun retryEntry(failed: com.hazel.android.data.FailedDownload): QueuedDownload? {
+        val queued = DownloadQueueRepository.decodeItem(failed.queuedPayload) ?: return null
+        return if (failed.entryId != null && queued.id == failed.entryId) queued
+        else queued.copy(id = com.hazel.android.data.QueueIds.next())
+    }
+
+    /**
      * Puts failed entries back in the queue under their own ids, so the retry settles their
-     * own failure and no other. One already back in the queue is not added a second time.
+     * own failure and no other. One already back in the queue, being taken up by the run,
+     * or written down only on disk, is not added a second time.
      */
     private fun retryQueued(context: Context, failed: List<QueuedDownload>) {
-        val inHand = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
-        _state.value.activeId?.takeIf { _state.value.isDownloading }?.let { inHand += it }
-        failed.filter { it.id !in inHand }
-            .map { it.copy(paused = false) }
-            .groupBy { it.treeUri }
-            .forEach { (treeUri, items) -> enqueue(context, items, treeUri, announce = false, sourceUrl = null) }
+        if (failed.isEmpty()) return
+        viewModelScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching { DownloadQueueRepository.load(HazelApp.instance) }.getOrDefault(emptyList())
+            }
+            val inHand = saved.mapTo(HashSet()) { it.id }
+            synchronized(queue) { queue.mapTo(inHand) { it.id } }
+            _state.value.activeId?.takeIf { _state.value.isDownloading }?.let { inHand += it }
+            _state.value.batch.forEach {
+                if (it.state == BatchState.QUEUED || it.state == BatchState.DOWNLOADING) inHand += it.id
+            }
+            failed.filter { it.id !in inHand }
+                .map { it.copy(paused = false) }
+                .groupBy { it.treeUri }
+                .forEach { (treeUri, items) -> enqueue(context, items, treeUri, announce = false, sourceUrl = null) }
+        }
     }
 
     /**
@@ -2700,7 +2731,7 @@ class DownloadViewModel : ViewModel() {
         val (gallery, failed) = all.filterNot { com.hazel.android.gallery.queue.GalleryDownloadRequest.isRead(it.queuedPayload) }
             .partition { com.hazel.android.gallery.queue.GalleryDownloadRequest.isPayload(it.queuedPayload) }
         gallery.forEach { retryFailed(context, it) }
-        val queued = failed.mapNotNull { DownloadQueueRepository.decodeItem(it.queuedPayload) }
+        val queued = failed.mapNotNull(::retryEntry)
             .distinctBy { it.id }
         retryQueued(context, queued)
         val withChoice = queued.mapTo(HashSet()) { it.url }

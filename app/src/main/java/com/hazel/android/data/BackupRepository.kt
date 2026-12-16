@@ -565,8 +565,9 @@ object BackupRepository {
     internal fun mergeLists(current: String?, incoming: String, identity: String?): String {
         val mine = runCatching { JSONArray(current ?: "[]") }.getOrElse { JSONArray() }
         val theirs = runCatching { JSONArray(incoming) }.getOrElse { return current ?: incoming }
+        val fields = identity?.split('|').orEmpty()
         fun idOf(item: Any?): String = when {
-            identity != null && item is JSONObject -> identity.split('|')
+            identity != null && item is JSONObject -> fields
                 .firstOrNull { item.optString(it).isNotBlank() }
                 ?.let { "$it:${item.opt(it)}" } ?: "$identity:"
             else -> item.toString()

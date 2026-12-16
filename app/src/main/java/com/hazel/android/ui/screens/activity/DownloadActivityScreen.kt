@@ -253,11 +253,13 @@ fun DownloadActivityScreen(
                 .setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_TEXT, item.url)
                 .putExtra(com.hazel.android.ui.share.ShareOverlayActivity.EXTRA_RETRY_OF, item.url)
+                .putExtra(com.hazel.android.ui.share.ShareOverlayActivity.EXTRA_RETRY_FAILURE, item.id)
         )
     }
 
-    // Failures whose link is being read, waiting or downloading again: shown as retrying
-    // until that settles, when a finished download clears them and a failure replaces them.
+    // Failures being read, waiting or downloading again: shown as retrying until that
+    // settles, when a finished download clears them and a failure replaces them. A failure
+    // of a queue entry is in hand when that entry is; a link's own failure, when its link is.
     // Each link is reduced to its media once, off the main thread, rather than once per pair.
     val inHandUrls = remember(running, waiting, state.batch, galleryRunning, galleryWaiting) {
         buildSet {
@@ -270,9 +272,16 @@ fun DownloadActivityScreen(
             }
         }
     }
-    val retryingIds by produceState(emptySet<Long>(), failed, inHandUrls) {
+    val inHandEntries = remember(running, waiting, state.batch) {
+        buildSet {
+            running.forEach { add(it.id) }
+            waiting.forEach { add(it.id) }
+            state.batch.forEach { if (it.state != BatchState.DONE && it.state != BatchState.FAILED) add(it.id) }
+        }
+    }
+    val retryingIds by produceState(emptySet<Long>(), failed, inHandUrls, inHandEntries) {
         value = withContext(Dispatchers.Default) {
-            runCatching { failuresInHand(failed, inHandUrls) }.getOrDefault(emptySet())
+            runCatching { failuresInHand(failed, inHandUrls, inHandEntries) }.getOrDefault(emptySet())
         }
     }
 
@@ -981,15 +990,22 @@ private fun QueuedDownload.asInfo() = MediaInfo(
 )
 
 /**
- * The failures whose link is in hand again under any spelling. Every link is reduced to its
- * media once, so this is one pass over each list rather than a comparison of every pair.
+ * The failures in hand again: a queue entry's when [entries] holds it, and a link's own when
+ * its link is in [inHand] under any spelling. Every link is reduced to its media once, so
+ * this is one pass over each list rather than a comparison of every pair.
  */
-internal fun failuresInHand(failed: List<FailedDownload>, inHand: Collection<String>): Set<Long> {
-    if (failed.isEmpty() || inHand.isEmpty()) return emptySet()
+internal fun failuresInHand(
+    failed: List<FailedDownload>,
+    inHand: Collection<String>,
+    entries: Set<String> = emptySet()
+): Set<Long> {
+    if (failed.isEmpty() || (inHand.isEmpty() && entries.isEmpty())) return emptySet()
     val exact = inHand.toHashSet()
     val media = inHand.mapNotNullTo(HashSet()) { url -> LinkKey.canonical(url).takeIf { it.isNotBlank() } }
     return failed.mapNotNullTo(HashSet()) { item ->
-        item.id.takeIf { item.url in exact || LinkKey.canonical(item.url).let { it.isNotBlank() && it in media } }
+        val back = item.entryId?.let { it in entries }
+            ?: (item.url in exact || LinkKey.canonical(item.url).let { it.isNotBlank() && it in media })
+        item.id.takeIf { back }
     }
 }
 
