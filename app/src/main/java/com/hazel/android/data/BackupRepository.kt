@@ -151,12 +151,15 @@ object BackupRepository {
         "update_notify_off_applied", GlassDefaultMigration.SETTLED_NAME
     )
 
-    /** Which list entries are the same entry, per key; null compares whole values. */
+    /**
+     * Which list entries are the same entry, per key; null compares whole values. Fields split
+     * by "|" are tried in turn, the first one an entry has deciding.
+     */
     private val IDENTITY = mapOf(
         "download_history" to "id",
         "download_queue" to "id",
         "gallery_queue" to "id",
-        "failed_downloads" to "url",
+        "failed_downloads" to "entryId|url",
         SavedRepository.KEY_NAME to "url",
         "cookie_entries" to "url",
         "search_history" to null,
@@ -563,7 +566,9 @@ object BackupRepository {
         val mine = runCatching { JSONArray(current ?: "[]") }.getOrElse { JSONArray() }
         val theirs = runCatching { JSONArray(incoming) }.getOrElse { return current ?: incoming }
         fun idOf(item: Any?): String = when {
-            identity != null && item is JSONObject -> "${item.opt(identity)}"
+            identity != null && item is JSONObject -> identity.split('|')
+                .firstOrNull { item.optString(it).isNotBlank() }
+                ?.let { "$it:${item.opt(it)}" } ?: "$identity:"
             else -> item.toString()
         }
         val seen = (0 until mine.length()).map { idOf(mine.opt(it)) }.toMutableSet()

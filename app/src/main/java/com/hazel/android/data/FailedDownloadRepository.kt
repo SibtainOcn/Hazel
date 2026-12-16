@@ -33,7 +33,12 @@ data class FailedDownload(
     val failedAt: Long = System.currentTimeMillis(),
     val queuedPayload: String? = null,
     /** Where a download that had started was when it failed, as the user reads it. */
-    val stoppedAt: String? = null
+    val stoppedAt: String? = null,
+    /**
+     * The queue entry that failed, for a download that had started. One link can be queued
+     * more than once, and each entry's failure is its own; a failure with none is the link's.
+     */
+    val entryId: String? = null
 )
 
 object FailedDownloadRepository {
@@ -64,19 +69,19 @@ object FailedDownloadRepository {
 
     suspend fun record(context: Context, entry: FailedDownload) = withContext(Dispatchers.IO) {
         if (SettingsRepository.getIncognito(context).first()) {
-            unsaved.update { held -> (listOf(entry) + held.filterNot { same(it.url, entry.url) }).take(LIMIT) }
+            unsaved.update { held -> (listOf(entry) + held.filterNot { it.replacedBy(entry) }).take(LIMIT) }
             return@withContext
         }
         context.dataStore.edit { prefs ->
-            val existing = decode(prefs[FAILED_KEY]).filterNot { same(it.url, entry.url) }
+            val existing = decode(prefs[FAILED_KEY]).filterNot { it.replacedBy(entry) }
             prefs[FAILED_KEY] = encode((listOf(entry) + existing).take(LIMIT))
         }
     }
 
     /** Lists a link that could not be read, or brings its listed failure up to date with this log. */
     suspend fun recordRead(context: Context, entry: FailedDownload) = withContext(Dispatchers.IO) {
-        val listed = unsaved.value.any { same(it.url, entry.url) } ||
-            decode(context.dataStore.data.first()[FAILED_KEY]).any { same(it.url, entry.url) }
+        val listed = unsaved.value.any { it.isLinks(entry.url) } ||
+            decode(context.dataStore.data.first()[FAILED_KEY]).any { it.isLinks(entry.url) }
         if (listed) refreshLog(context, entry.url, entry.errorLog) else record(context, entry)
     }
 
@@ -88,13 +93,13 @@ object FailedDownloadRepository {
     suspend fun refreshLog(context: Context, url: String, errorLog: String) = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         fun List<FailedDownload>.refreshed(): List<FailedDownload> {
-            val (hit, rest) = partition { same(it.url, url) }
+            val (hit, rest) = partition { it.isLinks(url) }
             return hit.map { it.copy(errorLog = errorLog, failedAt = now, stoppedAt = null) } + rest
         }
         unsaved.update { it.refreshed() }
         context.dataStore.edit { prefs ->
             val saved = decode(prefs[FAILED_KEY])
-            if (saved.any { same(it.url, url) }) prefs[FAILED_KEY] = encode(saved.refreshed())
+            if (saved.any { it.isLinks(url) }) prefs[FAILED_KEY] = encode(saved.refreshed())
         }
     }
 
@@ -111,13 +116,23 @@ object FailedDownloadRepository {
         }
     }
 
-    /** With [readsOnly], only a link that failed to be read is cleared, never a download that failed. */
-    suspend fun removeByUrl(context: Context, url: String, readsOnly: Boolean = false) = withContext(Dispatchers.IO) {
-        fun FailedDownload.matches() = same(this.url, url) &&
-            (!readsOnly || com.hazel.android.gallery.queue.GalleryDownloadRequest.isRead(queuedPayload))
-        unsaved.update { held -> held.filterNot { it.matches() } }
+    /**
+     * Clears the failures that are the link's own, not any queue entry's. With [readsOnly],
+     * only a link that failed to be read is cleared, never a download that failed.
+     */
+    suspend fun removeByUrl(context: Context, url: String, readsOnly: Boolean = false) =
+        removeWhere(context) {
+            it.isLinks(url) && (!readsOnly || com.hazel.android.gallery.queue.GalleryDownloadRequest.isRead(it.queuedPayload))
+        }
+
+    /** A queue entry finished: its own failure goes, and the link's, but no other entry's. */
+    suspend fun removeSettled(context: Context, entryId: String, url: String) =
+        removeWhere(context) { it.entryId == entryId || it.isLinks(url) }
+
+    private suspend fun removeWhere(context: Context, matches: (FailedDownload) -> Boolean) = withContext(Dispatchers.IO) {
+        unsaved.update { held -> held.filterNot(matches) }
         context.dataStore.edit { prefs ->
-            val remaining = decode(prefs[FAILED_KEY]).filterNot { it.matches() }
+            val remaining = decode(prefs[FAILED_KEY]).filterNot(matches)
             if (remaining.isEmpty()) prefs.remove(FAILED_KEY)
             else prefs[FAILED_KEY] = encode(remaining)
         }
@@ -134,6 +149,16 @@ object FailedDownloadRepository {
      */
     private fun same(a: String, b: String) = a == b || com.hazel.android.util.LinkKey.sameMedia(a, b)
 
+    /** A failure of [url] that belongs to no queue entry. */
+    private fun FailedDownload.isLinks(url: String) = entryId == null && same(this.url, url)
+
+    /**
+     * Whether [newer] takes this failure's place: the same entry failing again, or, for the
+     * link, its failure with no entry, which a newer failure of the link always replaces.
+     */
+    internal fun FailedDownload.replacedBy(newer: FailedDownload) =
+        (newer.entryId != null && entryId == newer.entryId) || isLinks(newer.url)
+
     internal fun encode(entries: List<FailedDownload>): String {
         val array = JSONArray()
         entries.forEach { entry ->
@@ -149,6 +174,7 @@ object FailedDownloadRepository {
                     put("failedAt", entry.failedAt)
                     put("queuedPayload", entry.queuedPayload ?: "")
                     put("stoppedAt", entry.stoppedAt ?: "")
+                    entry.entryId?.let { put("entryId", it) }
                 }
             )
         }
@@ -173,7 +199,8 @@ object FailedDownloadRepository {
                             errorLog = obj.optString("errorLog"),
                             failedAt = obj.optLong("failedAt", System.currentTimeMillis()),
                             queuedPayload = obj.optString("queuedPayload").takeIf { it.isNotBlank() },
-                            stoppedAt = obj.optString("stoppedAt").takeIf { it.isNotBlank() }
+                            stoppedAt = obj.optString("stoppedAt").takeIf { it.isNotBlank() },
+                            entryId = obj.optString("entryId").takeIf { it.isNotBlank() }
                         )
                     )
                 }

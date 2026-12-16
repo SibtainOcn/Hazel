@@ -663,18 +663,23 @@ class DownloadViewModel : ViewModel() {
         }
     }
 
-    /** Links Hazel Instant is reading right now, so the same share twice is one download. */
+    /**
+     * Instant reads in flight, each under its own key, so the download service is let go only
+     * once none is left. A share is always its own read; a retry is keyed by its link, so
+     * pressing Retry twice on one failure reads it once.
+     */
     private val instantReads = mutableSetOf<String>()
     private val instantReadSlots = Semaphore(FORMAT_READS_AT_ONCE)
 
-    /** Reads in flight before a download exists (Instant, or a sheet waiting on formats), by link, so a reading card's Cancel can stop it. */
+    /** Reads in flight before a download exists (Instant, or a sheet waiting on formats), by card id, so a reading card's Cancel can stop it. */
     private val instantJobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
 
     /**
      * Hazel Instant: reads [url] and downloads it with the saved settings, without a sheet.
      *
      * The read is its own and leaves the home screen alone, so a link being read there, or a
-     * second Instant share a moment later, neither drops this one nor is dropped by it.
+     * second Instant share a moment later, neither drops this one nor is dropped by it. Sharing
+     * the same link twice is two downloads, as asking twice is anywhere else.
      *
      * The download service is started here, while the share overlay is still in front:
      * Android 12 and later refuse a foreground service started from the background, and the
@@ -690,20 +695,24 @@ class DownloadViewModel : ViewModel() {
         /** False for a saved link: Home and search history stay as they are. */
         asShared: Boolean = true,
         /** False when the caller says it once for several. */
-        announce: Boolean = true
+        announce: Boolean = true,
+        /** True for a retry of a failure: a link already being read for a retry is not read again. */
+        retry: Boolean = false
     ) {
         val app = context.applicationContext
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
         // choose from the list, and a Mix never ends.
         val url = UrlExtractor.youTubeVideoOnly(sharedUrl)
-        val first = synchronized(instantReads) { instantReads.add(url) }
+        val readId = "read_" + com.hazel.android.data.QueueIds.next()
+        val readKey = if (retry) "retry_$url" else readId
+        val first = synchronized(instantReads) { instantReads.add(readKey) }
         if (!first) return
         if (announce) announceQueued(app)
         DownloadService.start(app, url)
 
         // On the Running tab as being read, so the queue screen shows it from the moment it
         // was shared. Replaced by its real entries once the download starts.
-        val waiting = BatchItem(url = url, title = url, reading = true)
+        val waiting = BatchItem(url = url, title = url, reading = true, id = readId)
         _state.update { it.copy(batch = it.batch + waiting) }
         val dropWaiting = { _state.update { s -> s.copy(batch = s.batch - waiting) } }
 
@@ -733,7 +742,7 @@ class DownloadViewModel : ViewModel() {
                             SettingsRepository.getFetchMode(app).first(),
                             SettingsRepository.getForceIpv4(app).first(),
                             SettingsRepository.getListingSource(app).first(),
-                            "${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(url)}"
+                            "${MediaProbe.PROBE_PROCESS_ID}_instant_${LinkKey.digest(readId)}"
                         )
                     }
                 }.distinctBy { it.url }.let { readInFull(it) }
@@ -772,10 +781,10 @@ class DownloadViewModel : ViewModel() {
             } catch (e: Exception) {
                 failure = e.message?.trim().orEmpty().ifBlank { app.getString(R.string.no_results_error_title) }
             } finally {
-                instantJobs.remove(url)
+                instantJobs.remove(readId)
                 if (failure != null || cancelled) dropWaiting()
                 val idle = synchronized(instantReads) {
-                    instantReads.remove(url)
+                    instantReads.remove(readKey)
                     instantReads.isEmpty()
                 }
                 // Let go of the service only when nothing else is holding it: no other
@@ -806,7 +815,7 @@ class DownloadViewModel : ViewModel() {
                 )
             }
         }
-        instantJobs[url] = job
+        instantJobs[readId] = job
         job.start()
     }
 
@@ -1562,6 +1571,21 @@ class DownloadViewModel : ViewModel() {
         sourceUrl: String? = null
     ) {
         if (plans.isEmpty()) return
+        val queued = plans.map {
+            it.toQueued(options, saveDirs?.of(it.format.hasVideo)?.uri ?: treeUri)
+        }
+        enqueue(context, queued, treeUri, announce, sourceUrl)
+    }
+
+    /** Puts [queued] at the end of the queue as they are, ids included, and starts the run. */
+    private fun enqueue(
+        context: Context,
+        queued: List<QueuedDownload>,
+        treeUri: String,
+        announce: Boolean,
+        sourceUrl: String?
+    ) {
+        if (queued.isEmpty()) return
         if (announce) announceQueued(context)
 
         // Asking for a download is asking for the queue to move again.
@@ -1575,9 +1599,6 @@ class DownloadViewModel : ViewModel() {
         // failed and the file stayed in the app's folder without anything saying so.
         com.hazel.android.util.PermissionHelper.ensureSharedStorageWrite(context)
 
-        val queued = plans.map {
-            it.toQueued(options, saveDirs?.of(it.format.hasVideo)?.uri ?: treeUri)
-        }
         // Each request is its own entry, even for a link already running or waiting: another
         // choice for it, or the same one asked for again, is one more download.
         val alreadyRunning = synchronized(queue) {
@@ -1599,10 +1620,14 @@ class DownloadViewModel : ViewModel() {
         if (alreadyRunning) {
             // The run in flight picks these up on its own. Only the list the screen shows
             // needs saying, so the new links appear as waiting rather than as nothing.
-            // The run may already have taken one of them and given it a card.
+            // The run may already have taken one of them and given it a card. A retried
+            // entry keeps its card, which waits again rather than showing it failed.
             _state.update { s ->
+                val ids = queued.mapTo(HashSet()) { it.id }
                 val known = s.batch.mapTo(HashSet()) { it.id }
-                s.copy(batch = s.batch + queued.filter { it.id !in known }.map {
+                s.copy(batch = s.batch.map {
+                    if (it.id in ids && it.state == BatchState.FAILED) it.copy(state = BatchState.QUEUED, error = null) else it
+                } + queued.filter { it.id !in known }.map {
                     BatchItem(url = it.url, title = it.title, id = it.id)
                 })
             }
@@ -1611,8 +1636,7 @@ class DownloadViewModel : ViewModel() {
 
         // Start foreground service synchronously immediately while calling activity is in foreground.
         // This keeps the process alive when the share overlay finishes.
-        val firstTitle = plans.firstOrNull()?.title.orEmpty()
-        DownloadService.start(context.applicationContext, firstTitle)
+        DownloadService.start(context.applicationContext, queued.first().title)
 
         isBatchCancelled = false
         downloadContext = context.applicationContext
@@ -1903,7 +1927,7 @@ class DownloadViewModel : ViewModel() {
                     finishDownload(app, plan, options)
                     markBatch(next.id, BatchState.DONE)
                     downloadScope.launch {
-                        com.hazel.android.data.FailedDownloadRepository.removeByUrl(app, plan.info.url)
+                        com.hazel.android.data.FailedDownloadRepository.removeSettled(app, next.id, plan.info.url)
                         // A gallery video's post page is the link its read failure was listed under.
                         plan.info.pageUrl?.let { com.hazel.android.data.FailedDownloadRepository.removeByUrl(app, it, readsOnly = true) }
                     }
@@ -1988,7 +2012,8 @@ class DownloadViewModel : ViewModel() {
                                 isVideo = plan.format.hasVideo,
                                 errorLog = e.message ?: "Download failed",
                                 queuedPayload = queuedPayload,
-                                stoppedAt = stoppedAt
+                                stoppedAt = stoppedAt,
+                                entryId = next.id
                             )
                         )
                     }
@@ -2644,10 +2669,23 @@ class DownloadViewModel : ViewModel() {
         }
         val queued = DownloadQueueRepository.decodeItem(failed.queuedPayload)
         if (queued != null) {
-            startBatch(context, listOf(queued.toPlan()), queued.options, queued.treeUri, announce = false)
+            retryQueued(context, listOf(queued))
         } else {
-            instantDownload(context, failed.url)
+            instantDownload(context, failed.url, retry = true)
         }
+    }
+
+    /**
+     * Puts failed entries back in the queue under their own ids, so the retry settles their
+     * own failure and no other. One already back in the queue is not added a second time.
+     */
+    private fun retryQueued(context: Context, failed: List<QueuedDownload>) {
+        val inHand = synchronized(queue) { queue.mapTo(HashSet()) { it.id } }
+        _state.value.activeId?.takeIf { _state.value.isDownloading }?.let { inHand += it }
+        failed.filter { it.id !in inHand }
+            .map { it.copy(paused = false) }
+            .groupBy { it.treeUri }
+            .forEach { (treeUri, items) -> enqueue(context, items, treeUri, announce = false, sourceUrl = null) }
     }
 
     /**
@@ -2663,14 +2701,12 @@ class DownloadViewModel : ViewModel() {
             .partition { com.hazel.android.gallery.queue.GalleryDownloadRequest.isPayload(it.queuedPayload) }
         gallery.forEach { retryFailed(context, it) }
         val queued = failed.mapNotNull { DownloadQueueRepository.decodeItem(it.queuedPayload) }
-            .distinctBy { it.url }
-        queued.groupBy { it.options to it.treeUri }.forEach { (key, items) ->
-            startBatch(context, items.map { it.toPlan() }, key.first, key.second, announce = false)
-        }
+            .distinctBy { it.id }
+        retryQueued(context, queued)
         val withChoice = queued.mapTo(HashSet()) { it.url }
         failed.filter { it.queuedPayload == null || it.url !in withChoice }
             .distinctBy { it.url }
-            .forEach { instantDownload(context, it.url) }
+            .forEach { instantDownload(context, it.url, retry = true) }
     }
 
     // ── Internals ──
