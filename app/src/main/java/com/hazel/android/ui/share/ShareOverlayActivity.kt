@@ -350,7 +350,8 @@ class ShareOverlayActivity : ComponentActivity() {
                         // with this attempt's log in place of the last one.
                         LaunchedEffect(failure) {
                             val log = failure ?: return@LaunchedEffect
-                            retryFailure?.let { com.hazel.android.data.FailedDownloadRepository.standForLink(applicationContext, it, url) }
+                            val tapped = retryFailure
+                            if (tapped != null && com.hazel.android.data.FailedDownloadRepository.refreshLogOf(applicationContext, tapped, url, log)) return@LaunchedEffect
                             com.hazel.android.data.FailedDownloadRepository.recordRead(
                                 applicationContext,
                                 com.hazel.android.data.FailedDownload(url = url, title = url, author = "", thumbnail = null, isVideo = true, errorLog = log)
@@ -439,8 +440,8 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onRefreshFormats = downloadViewModel::refreshFormats,
                                 onRemove = downloadViewModel::removeResult,
                                 onDownload = { plans, picks ->
-                                    downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
                                     settleTappedFailure(url)
+                                    downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
@@ -479,6 +480,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
+                                        settleTappedFailure(url)
                                         if (resolved != null) {
                                             downloadViewModel.startDownload(
                                                 context = applicationContext,
@@ -504,7 +506,6 @@ class ShareOverlayActivity : ComponentActivity() {
                                                 treeUri = saveDirs.of(format.hasVideo).uri
                                             )
                                         }
-                                        settleTappedFailure(url)
                                         closeOverlay()
                                     },
                                     onDismiss = { closeOverlay() },

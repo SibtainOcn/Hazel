@@ -74,4 +74,12 @@ class FailedEntryTest {
             com.hazel.android.ui.screens.activity.failuresInHand(failed, listOf(url), emptySet())
         )
     }
+
+    @Test
+    fun failuresSharingAnIdAreGivenUnusedOnesWhenRead() {
+        val raw = FailedDownloadRepository.encode(listOf(failure(id = 5L), failure("00000000000000a1", id = 5L), failure(id = 7L)))
+        val ids = FailedDownloadRepository.decode(raw).map { it.id }
+        assertEquals(listOf(5L, 8L, 7L), ids)
+        assertEquals(ids, FailedDownloadRepository.decode(raw).map { it.id })
+    }
 }

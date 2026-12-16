@@ -64,17 +64,21 @@ object FailedDownloadRepository {
                     decode(raw)
                 }
             }
-            .combine(unsaved) { saved, held -> (held + saved).take(LIMIT) }
+            .combine(unsaved) { saved, held ->
+                // A failure recorded in incognito stands in for the saved one it replaces.
+                (held + saved.filterNot { old -> held.any { old.id == it.id || old.replacedBy(it) } }).take(LIMIT)
+            }
             .flowOn(Dispatchers.Default)
 
     suspend fun record(context: Context, entry: FailedDownload) = withContext(Dispatchers.IO) {
         if (SettingsRepository.getIncognito(context).first()) {
-            unsaved.update { held -> (listOf(entry) + held.filterNot { it.replacedBy(entry) }).take(LIMIT) }
+            unsaved.update { held -> (listOf(entry.freeOf(held)) + held.filterNot { it.replacedBy(entry) }).take(LIMIT) }
             return@withContext
         }
         context.dataStore.edit { prefs ->
-            val existing = decode(prefs[FAILED_KEY]).filterNot { it.replacedBy(entry) }
-            prefs[FAILED_KEY] = encode((listOf(entry) + existing).take(LIMIT))
+            val saved = decode(prefs[FAILED_KEY])
+            val existing = saved.filterNot { it.replacedBy(entry) }
+            prefs[FAILED_KEY] = encode((listOf(entry.freeOf(saved)) + existing).take(LIMIT))
         }
     }
 
@@ -125,10 +129,28 @@ object FailedDownloadRepository {
             it.isLinks(url) && (!readsOnly || com.hazel.android.gallery.queue.GalleryDownloadRequest.isRead(it.queuedPayload))
         }
 
+    /** Brings failure [id] up to date with this log if it is still listed for [url]; false if not. */
+    suspend fun refreshLogOf(context: Context, id: Long, url: String, errorLog: String): Boolean = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        fun FailedDownload.matches() = this.id == id && same(this.url, url)
+        fun List<FailedDownload>.refreshed() =
+            map { if (it.matches()) it.copy(errorLog = errorLog, failedAt = now, stoppedAt = null) else it }
+        var found = unsaved.value.any { it.matches() }
+        unsaved.update { it.refreshed() }
+        context.dataStore.edit { prefs ->
+            val saved = decode(prefs[FAILED_KEY])
+            if (saved.any { it.matches() }) {
+                found = true
+                prefs[FAILED_KEY] = encode(saved.refreshed())
+            }
+        }
+        found
+    }
+
     /**
      * Makes failure [id] its link's own, as a download asked for again from its sheet is a
-     * new entry: that download settles it, a failure of it replaces it, and a failure to read
-     * the link updates it. The link's other own failures give way to it.
+     * new entry: that download settles it and a failure of it replaces it. The link's other
+     * own failures give way to it.
      */
     suspend fun standForLink(context: Context, id: Long, url: String) = withContext(Dispatchers.IO) {
         fun List<FailedDownload>.claimed(): List<FailedDownload>? {
@@ -164,6 +186,20 @@ object FailedDownloadRepository {
      * is one failure: a download that finishes under either clears it.
      */
     private fun same(a: String, b: String) = a == b || com.hazel.android.util.LinkKey.sameMedia(a, b)
+
+    /**
+     * This failure under an id none of [others] has: two failures recorded in the same
+     * millisecond would otherwise share one, and the Failed list is keyed by it.
+     */
+    private fun FailedDownload.freeOf(others: List<FailedDownload>): FailedDownload =
+        if (others.none { it.id == id }) this else copy(id = others.maxOf { it.id } + 1)
+
+    /** Repeated ids, as a merged backup can hold, are given unused ones. */
+    private fun List<FailedDownload>.distinctIds(): List<FailedDownload> {
+        val seen = HashSet<Long>()
+        var next = (maxOfOrNull { it.id } ?: 0L) + 1
+        return map { if (seen.add(it.id)) it else it.copy(id = next++).also { moved -> seen.add(moved.id) } }
+    }
 
     /** A failure of [url] that belongs to no queue entry. */
     private fun FailedDownload.isLinks(url: String) = entryId == null && same(this.url, url)
@@ -220,7 +256,7 @@ object FailedDownloadRepository {
                         )
                     )
                 }
-            }
+            }.distinctIds()
         }.getOrDefault(emptyList())
     }
 }
