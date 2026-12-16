@@ -34,17 +34,20 @@ val LocalRowIndex = compositionLocalOf { -1 }
 
 /**
  * [hue] in the current theme. A hue within a few degrees of the accent gives way to the next
- * one, so a category never looks like a button.
+ * one, passing over [skip], so a category never looks like a button.
  */
 @Composable
 @ReadOnlyComposable
-fun hueColor(hue: Hue): Color {
+fun hueColor(hue: Hue, skip: Hue? = null): Color {
     val primary = MaterialTheme.colorScheme.primary
     if (!LocalColourfulIcons.current) return primary
     val dark = LocalDarkTheme.current
     val shade = { h: Hue -> if (dark) h.dark else h.light }
     val own = shade(hue)
-    return if (tooClose(own, primary)) shade(Hue.entries[(hue.ordinal + 1) % Hue.entries.size]) else own
+    if (!tooClose(own, primary)) return own
+    var next = Hue.entries[(hue.ordinal + 1) % Hue.entries.size]
+    if (next == skip) next = Hue.entries[(next.ordinal + 1) % Hue.entries.size]
+    return shade(next)
 }
 
 /** The hue for the row at [LocalRowIndex], or one picked by [key] outside a group. */
@@ -59,6 +62,14 @@ fun rowHueColor(key: String): Color {
 @Composable
 @ReadOnlyComposable
 fun keyHueColor(key: String): Color = hueColor(Hue.entries[Math.floorMod(key.hashCode(), Hue.entries.size)])
+
+private val MenuHues = Hue.entries - Hue.Crimson
+
+/** A menu badge's hue by [key]; never crimson, which sits too near the red of danger items. */
+@Composable
+@ReadOnlyComposable
+fun menuHueColor(key: String): Color =
+    hueColor(MenuHues[Math.floorMod(key.hashCode(), MenuHues.size)], skip = Hue.Crimson)
 
 /** Audio, video or picture, the same in every list and filter. */
 enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Crimson) }
