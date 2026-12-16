@@ -1223,6 +1223,8 @@
     <string name="options_cut_title">Cut</string>
     <string name="options_cut_start">Start</string>
     <string name="options_cut_end">End</string>
+    <string name="options_cut_enter_start">Enter start</string>
+    <string name="options_cut_enter_end">Enter end</string>
     <string name="options_cut_mode">Cut mode</string>
     <string name="options_cut_method_tag">Method</string>
     <string name="options_cut_wheel">Pick on a wheel</string>
@@ -1333,8 +1335,8 @@
     <string name="player_retry">Try again</string>
     <string name="player_mute">Mute</string>
     <string name="player_unmute">Unmute</string>
-    <string name="options_cut_start_here">Start here</string>
-    <string name="options_cut_end_here">End here</string>
+    <string name="options_cut_start_here">Set start</string>
+    <string name="options_cut_end_here">Set end</string>
     <string name="options_cut_jump_start">Go to start</string>
     <string name="options_cut_jump_end">Go to end</string>
     <string name="fetch_settings_screen_description">How links are read, searches run and media plays. Downloads always use yt-dlp.</string>

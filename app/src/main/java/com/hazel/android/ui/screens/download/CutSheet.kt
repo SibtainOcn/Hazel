@@ -2,7 +2,6 @@ package com.hazel.android.ui.screens.download
 
 import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.DialogSystemBars
-import com.hazel.android.ui.components.EqualWidthActions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,6 +14,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material.icons.filled.Start
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,7 +83,6 @@ import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.download.parseTimestamp
 import com.hazel.android.download.playback.PlaybackController
-import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.player.PlayQualityDialog
@@ -282,17 +287,11 @@ fun CutSheet(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    // Half the width each while both labels fit; one above the other when not.
-                    EqualWidthActions(spacing = 8.dp) {
-                        FlatChip(
-                            label = stringResource(R.string.options_cut_start_here),
-                            onClick = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) }
-                        )
-                        FlatChip(
-                            label = stringResource(R.string.options_cut_end_here),
-                            onClick = { endText = formatTimestamp(controller.positionMs / 1000.0, duration) }
-                        )
-                    }
+                    PlayheadMarks(
+                        position = formatTimestamp(controller.positionMs / 1000.0, duration).substringBefore('.'),
+                        onSetStart = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) },
+                        onSetEnd = { endText = formatTimestamp(controller.positionMs / 1000.0, duration) }
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
 
                     val outer = 16.dp
@@ -303,7 +302,7 @@ fun CutSheet(
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         CutTimeField(
-                            label = stringResource(R.string.options_cut_start),
+                            label = stringResource(R.string.options_cut_enter_start),
                             text = startText,
                             length = duration,
                             onTextChange = { startText = it },
@@ -313,7 +312,7 @@ fun CutSheet(
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         CutTimeField(
-                            label = stringResource(R.string.options_cut_end),
+                            label = stringResource(R.string.options_cut_enter_end),
                             text = endText,
                             length = duration,
                             onTextChange = { endText = it },
@@ -561,6 +560,70 @@ private fun PreviewQuality(controller: PlaybackController, modifier: Modifier = 
         }
     }
     if (open) PlayQualityDialog(controller = controller, title = label, onDismiss = { open = false })
+}
+
+/** Set start and Set end around the playing time: each puts that point of the cut where playback is now. */
+@Composable
+private fun PlayheadMarks(position: String, onSetStart: () -> Unit, onSetEnd: () -> Unit) = LeftToRight {
+    val outer = 24.dp
+    val inner = 8.dp
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PlayheadMark(
+            label = stringResource(R.string.options_cut_start_here),
+            iconFirst = true,
+            shape = RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner),
+            onClick = onSetStart
+        )
+        Text(
+            position,
+            style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+        )
+        PlayheadMark(
+            label = stringResource(R.string.options_cut_end_here),
+            iconFirst = false,
+            shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer),
+            onClick = onSetEnd
+        )
+    }
+}
+
+@Composable
+private fun RowScope.PlayheadMark(label: String, iconFirst: Boolean, shape: Shape, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val icon = @Composable { flip: Boolean ->
+                Icon(
+                    Icons.Filled.Start,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp).graphicsLayer { if (flip) scaleX = -1f }
+                )
+            }
+            if (iconFirst) icon(false)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
+            )
+            if (!iconFirst) icon(true)
+        }
+    }
 }
 
 /** Jump to the start, play or pause, jump to the end, the time now, and sound on or off. */

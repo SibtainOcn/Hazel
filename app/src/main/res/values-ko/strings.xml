@@ -1141,6 +1141,8 @@
     <string name="options_cut_title">구간 자르기</string>
     <string name="options_cut_start">시작</string>
     <string name="options_cut_end">종료</string>
+    <string name="options_cut_enter_start">시작 입력</string>
+    <string name="options_cut_enter_end">종료 입력</string>
     <string name="options_cut_mode">자르기 모드</string>
     <string name="options_cut_method_tag">방식</string>
     <string name="options_cut_wheel">휠로 고르기</string>
@@ -1251,8 +1253,8 @@
     <string name="player_retry">다시 시도</string>
     <string name="player_mute">음소거</string>
     <string name="player_unmute">음소거 해제</string>
-    <string name="options_cut_start_here">여기서 시작</string>
-    <string name="options_cut_end_here">여기서 종료</string>
+    <string name="options_cut_start_here">시작 지정</string>
+    <string name="options_cut_end_here">종료 지정</string>
     <string name="options_cut_jump_start">시작 지점으로 이동</string>
     <string name="options_cut_jump_end">종료 지점으로 이동</string>
     <string name="fetch_settings_screen_description">링크 읽기, 검색 실행 및 미디어 재생 방식이에요. 다운로드는 항상 yt-dlp를 사용해요.</string>

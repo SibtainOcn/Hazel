@@ -1171,6 +1171,8 @@
     <string name="options_cut_title">Recortar</string>
     <string name="options_cut_start">Inicio</string>
     <string name="options_cut_end">Fin</string>
+    <string name="options_cut_enter_start">Introducir inicio</string>
+    <string name="options_cut_enter_end">Introducir fin</string>
     <string name="options_cut_mode">Modo de corte</string>
     <string name="options_cut_method_tag">Método</string>
     <string name="options_cut_wheel">Elegir con rueda</string>
@@ -1281,8 +1283,8 @@
     <string name="player_retry">Reintentar</string>
     <string name="player_mute">Silenciar</string>
     <string name="player_unmute">Activar sonido</string>
-    <string name="options_cut_start_here">Empezar aquí</string>
-    <string name="options_cut_end_here">Terminar aquí</string>
+    <string name="options_cut_start_here">Fijar inicio</string>
+    <string name="options_cut_end_here">Fijar fin</string>
     <string name="options_cut_jump_start">Ir al inicio</string>
     <string name="options_cut_jump_end">Ir al final</string>
     <string name="fetch_settings_screen_description">Cómo se leen los enlaces, se busca y se reproduce. Las descargas siempre usan yt-dlp.</string>
