@@ -59,6 +59,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -186,6 +187,8 @@ fun CutSheet(
             }
         }
     }
+    // Set end seeks to its preview at once, before the loop could send playback back to the start.
+    var presetEnd by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(controller) {
         snapshotFlow { parseTimestamp(startText) }.distinctUntilChanged().drop(1).debounce(SEEK_PAUSE_MS).collect { from ->
             if (from != null) controller.seekTo((from * 1000).toLong())
@@ -193,10 +196,11 @@ fun CutSheet(
     }
     LaunchedEffect(controller) {
         snapshotFlow { parseTimestamp(endText) }.distinctUntilChanged().drop(1).debounce(SEEK_PAUSE_MS).collect { to ->
-            if (to != null) {
+            if (to != null && to != presetEnd) {
                 val from = parseTimestamp(startText) ?: 0.0
                 controller.seekTo((maxOf(from, to - END_PREVIEW_SECONDS) * 1000).toLong())
             }
+            presetEnd = null
         }
     }
 
@@ -288,9 +292,16 @@ fun CutSheet(
                     }
 
                     PlayheadMarks(
-                        position = formatTimestamp(controller.positionMs / 1000.0, duration).substringBefore('.'),
+                        controller = controller,
+                        length = duration,
                         onSetStart = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) },
-                        onSetEnd = { endText = formatTimestamp(controller.positionMs / 1000.0, duration) }
+                        onSetEnd = {
+                            val text = formatTimestamp(controller.positionMs / 1000.0, duration)
+                            val to = parseTimestamp(text) ?: 0.0
+                            if (to != end) presetEnd = to
+                            endText = text
+                            controller.seekTo((maxOf(start ?: 0.0, to - END_PREVIEW_SECONDS) * 1000).toLong())
+                        }
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -564,7 +575,8 @@ private fun PreviewQuality(controller: PlaybackController, modifier: Modifier = 
 
 /** Set start and Set end around the playing time: each puts that point of the cut where playback is now. */
 @Composable
-private fun PlayheadMarks(position: String, onSetStart: () -> Unit, onSetEnd: () -> Unit) = LeftToRight {
+private fun PlayheadMarks(controller: PlaybackController, length: Double, onSetStart: () -> Unit, onSetEnd: () -> Unit) = LeftToRight {
+    val second by remember(controller) { derivedStateOf { controller.positionMs / 1000 } }
     val outer = 24.dp
     val inner = 8.dp
     Row(
@@ -579,7 +591,7 @@ private fun PlayheadMarks(position: String, onSetStart: () -> Unit, onSetEnd: ()
             onClick = onSetStart
         )
         Text(
-            position,
+            formatTimestamp(second.toDouble(), length),
             style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         )
