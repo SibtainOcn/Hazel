@@ -143,7 +143,6 @@
     <string name="search_options_history">기록</string>
     <string name="search_clear_history">검색 기록 지우기</string>
     <string name="search_options_title">검색 옵션</string>
-    <string name="label_beta">베타</string>
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>
@@ -1285,6 +1284,7 @@
     <string name="player_captions_off">끔</string>
     <string name="player_captions_more">다른 언어</string>
     <string name="player_caption_style">자막 스타일</string>
+    <string name="player_caption_style_short">스타일</string>
     <string name="player_captions_title">플레이어 자막</string>
     <string name="player_captions_show">자막 표시</string>
     <string name="player_captions_show_hint">플레이어에서 자막을 켜거나 끄면 이 설정도 바뀝니다</string>

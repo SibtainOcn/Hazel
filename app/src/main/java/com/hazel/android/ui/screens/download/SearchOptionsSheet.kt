@@ -55,7 +55,6 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.gallery.GalleryShow
-import com.hazel.android.ui.components.BetaTag
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
@@ -188,7 +187,6 @@ fun SearchOptionsSheet(
                     label = stringResource(R.string.search_source_images),
                     selected = imagesTab,
                     enabled = true,
-                    trailing = { BetaTag(small = true) },
                     onClick = { imagesTab = true }
                 )
             }

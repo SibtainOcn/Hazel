@@ -143,7 +143,6 @@
     <string name="search_options_history">历史记录</string>
     <string name="search_clear_history">清除搜索记录</string>
     <string name="search_options_title">搜索选项</string>
-    <string name="label_beta">测试版</string>
     <string name="search_empty_history">你的搜索和链接会显示在这里</string>
     <string name="search_no_matches">没有匹配项</string>
     <string name="search_remove">移除</string>
@@ -1263,6 +1262,7 @@
     <string name="player_captions_off">关闭</string>
     <string name="player_captions_more">更多语言</string>
     <string name="player_caption_style">字幕样式</string>
+    <string name="player_caption_style_short">样式</string>
     <string name="player_captions_title">播放器字幕</string>
     <string name="player_captions_show">显示字幕</string>
     <string name="player_captions_show_hint">在播放器中开关字幕也会更改此项</string>

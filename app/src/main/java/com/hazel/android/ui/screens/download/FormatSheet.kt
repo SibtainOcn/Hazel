@@ -1175,7 +1175,6 @@ internal fun SheetTab(
     label: String,
     selected: Boolean,
     enabled: Boolean,
-    trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -1199,18 +1198,12 @@ internal fun SheetTab(
             .padding(horizontal = SHEET_TAB_PADDING, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = textColor
-            )
-            if (trailing != null) {
-                Spacer(modifier = Modifier.width(6.dp))
-                trailing()
-            }
-        }
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor
+        )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
             modifier = Modifier

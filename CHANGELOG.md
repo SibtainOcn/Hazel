@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
 
 ### Fixed
+- Player captions show each line once, and a sentence the file splits in two is joined, so captions take one or two lines instead of four; lines fade in and out quickly instead of blinking.
 - Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
 - Cut times follow the video's length, so start and end look alike (0:00:00 on long videos) and typing no longer reshapes them.
 - Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
@@ -81,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- The Beta tag is gone from the Images tab of search options and from the Gallery tab.
+- Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
 - Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.
 - Downloads settings: Hidden folder rows carry a Read only pill.
 - Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.

@@ -143,7 +143,6 @@
     <string name="search_options_history">履歴</string>
     <string name="search_clear_history">検索履歴を削除</string>
     <string name="search_options_title">検索オプション</string>
-    <string name="label_beta">ベータ</string>
     <string name="search_empty_history">検索とリンクの履歴がここに表示されます</string>
     <string name="search_no_matches">一致するものはありません</string>
     <string name="search_remove">削除</string>
@@ -1263,6 +1262,7 @@
     <string name="player_captions_off">オフ</string>
     <string name="player_captions_more">その他の言語</string>
     <string name="player_caption_style">字幕のスタイル</string>
+    <string name="player_caption_style_short">スタイル</string>
     <string name="player_captions_title">プレーヤーの字幕</string>
     <string name="player_captions_show">字幕を表示</string>
     <string name="player_captions_show_hint">プレーヤーで字幕をオン・オフすると、この設定も変わります</string>

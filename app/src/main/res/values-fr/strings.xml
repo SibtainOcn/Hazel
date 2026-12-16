@@ -145,7 +145,6 @@
     <string name="search_options_history">Historique</string>
     <string name="search_clear_history">Effacer l\'historique de recherche</string>
     <string name="search_options_title">Options de recherche</string>
-    <string name="label_beta">Bêta</string>
     <string name="search_empty_history">Vos recherches et liens apparaîtront ici</string>
     <string name="search_no_matches">Aucune correspondance</string>
     <string name="search_remove">Retirer</string>
@@ -1315,6 +1314,7 @@
     <string name="player_captions_off">Désactivés</string>
     <string name="player_captions_more">Plus de langues</string>
     <string name="player_caption_style">Style des sous-titres</string>
+    <string name="player_caption_style_short">Style</string>
     <string name="player_captions_title">Sous-titres du lecteur</string>
     <string name="player_captions_show">Afficher les sous-titres</string>
     <string name="player_captions_show_hint">Les activer ou désactiver dans le lecteur modifie aussi ce réglage</string>
