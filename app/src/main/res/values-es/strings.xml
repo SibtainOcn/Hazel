@@ -1014,6 +1014,8 @@
     <string name="whats_new_cut_desc">Escribe los tiempos en el teclado numérico o gira las ruedas; una sola elección de método de corte.</string>
     <string name="whats_new_burn_title">Grabar subtítulos</string>
     <string name="whats_new_burn_desc">Dibuja los subtítulos en el video, en el idioma que elijas.</string>
+    <string name="whats_new_colourful_title">Iconos de colores</string>
+    <string name="whats_new_colourful_desc">Colores fijos para los iconos de ajustes, en Apariencia.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

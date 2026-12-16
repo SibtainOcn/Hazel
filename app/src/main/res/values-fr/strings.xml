@@ -1014,6 +1014,8 @@
     <string name="whats_new_cut_desc">Saisissez les temps au pavé numérique ou faites défiler les roues ; un seul choix de méthode de découpe.</string>
     <string name="whats_new_burn_title">Incruster les sous-titres</string>
     <string name="whats_new_burn_desc">Dessinez les sous-titres dans la vidéo, dans la langue choisie.</string>
+    <string name="whats_new_colourful_title">Icônes colorées</string>
+    <string name="whats_new_colourful_desc">Des couleurs fixes pour les icônes des réglages, dans Apparence.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>

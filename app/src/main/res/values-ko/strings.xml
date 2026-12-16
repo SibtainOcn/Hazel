@@ -985,6 +985,8 @@
     <string name="whats_new_cut_desc">숫자 패드로 시간을 입력하거나 휠을 돌리세요. 자르기 방법은 한 번만 고르면 돼요.</string>
     <string name="whats_new_burn_title">자막 입히기</string>
     <string name="whats_new_burn_desc">고른 언어의 자막을 영상에 바로 입혀요.</string>
+    <string name="whats_new_colourful_title">컬러 아이콘</string>
+    <string name="whats_new_colourful_desc">설정 아이콘에 고정 색상을 입혀요. 모양에서 켤 수 있어요.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>

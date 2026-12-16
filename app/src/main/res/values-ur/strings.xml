@@ -1012,6 +1012,8 @@
     <string name="whats_new_cut_desc">نمبر پیڈ پر وقت لکھیں یا وہیل گھمائیں؛ کٹ کا طریقہ ایک ہی جگہ چنیں۔</string>
     <string name="whats_new_burn_title">سب ٹائٹلز برن کریں</string>
     <string name="whats_new_burn_desc">سب ٹائٹلز کو اپنی چنی زبان میں ویڈیو میں ہی شامل کریں۔</string>
+    <string name="whats_new_colourful_title">رنگین آئیکن</string>
+    <string name="whats_new_colourful_desc">سیٹنگز آئیکنز کے لیے مقررہ رنگ، ظاہری شکل میں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

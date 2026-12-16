@@ -962,6 +962,8 @@
     <string name="whats_new_cut_desc">用数字键盘输入时间或滚动滚轮；剪辑方式只需一次选择。</string>
     <string name="whats_new_burn_title">烧录字幕</string>
     <string name="whats_new_burn_desc">将你所选语言的字幕直接烧录到视频中。</string>
+    <string name="whats_new_colourful_title">彩色图标</string>
+    <string name="whats_new_colourful_desc">为设置图标使用固定颜色，在外观中开启。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>

@@ -1040,6 +1040,8 @@
     <string name="whats_new_cut_desc">Вводите время на цифровой клавиатуре или крутите колёса; способ обрезки выбирается в одном месте.</string>
     <string name="whats_new_burn_title">Вшивание субтитров</string>
     <string name="whats_new_burn_desc">Субтитры прямо в видео, на выбранном языке.</string>
+    <string name="whats_new_colourful_title">Цветные значки</string>
+    <string name="whats_new_colourful_desc">Постоянные цвета для значков настроек, в разделе «Оформление».</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

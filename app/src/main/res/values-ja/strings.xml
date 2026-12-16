@@ -962,6 +962,8 @@
     <string name="whats_new_cut_desc">時間はテンキーで入力するかホイールで選択。カット方法もひとつの選択だけ。</string>
     <string name="whats_new_burn_title">字幕の焼き込み</string>
     <string name="whats_new_burn_desc">選んだ言語の字幕を動画に焼き込みます。</string>
+    <string name="whats_new_colourful_title">カラーアイコン</string>
+    <string name="whats_new_colourful_desc">設定アイコンに固定の色を付けます。外観で設定できます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

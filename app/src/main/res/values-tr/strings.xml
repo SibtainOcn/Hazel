@@ -1012,6 +1012,8 @@
     <string name="whats_new_cut_desc">Süreleri sayı tuşlarıyla yazın veya tekerlekleri kaydırın; kesim yöntemi tek bir seçim.</string>
     <string name="whats_new_burn_title">Altyazı gömme</string>
     <string name="whats_new_burn_desc">Altyazıyı seçtiğiniz dilde videonun içine çizin.</string>
+    <string name="whats_new_colourful_title">Renkli simgeler</string>
+    <string name="whats_new_colourful_desc">Ayar simgeleri için sabit renkler, Görünüm bölümünde.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>

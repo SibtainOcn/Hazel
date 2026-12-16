@@ -988,6 +988,8 @@
     <string name="whats_new_cut_desc">नंबर पैड पर समय लिखें या व्हील घुमाएँ; कट का तरीका एक ही जगह चुनें।</string>
     <string name="whats_new_burn_title">सबटाइटल बर्न करें</string>
     <string name="whats_new_burn_desc">सबटाइटल को वीडियो में ही जोड़ें, अपनी चुनी भाषा में।</string>
+    <string name="whats_new_colourful_title">रंगीन आइकन</string>
+    <string name="whats_new_colourful_desc">सेटिंग्स आइकन के लिए तय रंग, दिखावट में।</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">एक्सेंट रंग</string>

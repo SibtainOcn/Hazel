@@ -78,7 +78,10 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.theme.Hue
+import com.hazel.android.ui.theme.LocalColourfulIcons
 import com.hazel.android.ui.theme.glassScreen
+import com.hazel.android.ui.theme.hueColor
 import com.hazel.android.util.FolderCheck
 import com.hazel.android.util.FolderSize
 import com.hazel.android.util.FolderUtil
@@ -276,6 +279,7 @@ internal fun SaveLocationScreen(
                         val internal = volumes.internal
                         LocationRow(
                             icon = Icons.Filled.PhoneAndroid,
+                            hue = Hue.Blue,
                             title = stringResource(R.string.save_location_internal),
                             subtitle = internalPath,
                             detail = internal?.let { freeLabel(it) },
@@ -289,6 +293,7 @@ internal fun SaveLocationScreen(
                             val selected = onCard?.uuid == card.uuid
                             LocationRow(
                                 icon = Icons.Filled.SdCard,
+                                hue = Hue.Amber,
                                 title = card.name,
                                 subtitle = if (selected) label
                                 else stringResource(R.string.save_location_card_hint, cardFolder),
@@ -310,6 +315,7 @@ internal fun SaveLocationScreen(
                         val other = saveDir.isCustom && cardKnown && onCard == null
                         LocationRow(
                             icon = Icons.Filled.CreateNewFolder,
+                            hue = Hue.Green,
                             title = stringResource(R.string.save_location_other),
                             subtitle = if (other) label else stringResource(R.string.save_location_other_hint),
                             detail = folderBytes?.let {
@@ -345,6 +351,7 @@ internal fun SaveLocationScreen(
                                 val dir = recent.dir
                                 LocationRow(
                                     icon = Icons.Filled.History,
+                                    hue = Hue.Violet,
                                     title = dir.label.ifBlank { dir.uri },
                                     tag = stringResource(
                                         if (recent.onCard) R.string.save_location_tag_card else R.string.save_location_tag_internal
@@ -453,12 +460,13 @@ private fun freeLabel(space: StorageSpace): String = stringResource(
 
 /**
  * One place to save to, as a flat surface in a connected group. Its icon sits on a soft
- * cookie; the one in use is tinted and swaps its tag for a check on a cookie of its own.
+ * cookie, in its [hue] when Colourful icons is on; the one in use is tinted and swaps its tag for a check on a cookie of its own.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LocationRow(
     icon: ImageVector,
+    hue: Hue,
     title: String,
     selected: Boolean,
     shape: Shape,
@@ -473,6 +481,8 @@ private fun LocationRow(
     val scheme = MaterialTheme.colorScheme
     val base = scheme.surfaceContainerHigh
     val fill = if (selected) scheme.primary.copy(alpha = PICKED_TINT).compositeOver(base) else base
+    val colourful = LocalColourfulIcons.current
+    val tint = if (colourful) hueColor(hue) else scheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -486,10 +496,10 @@ private fun LocationRow(
             modifier = Modifier
                 .size(if (compact) 34.dp else 42.dp)
                 .clip((if (compact) MaterialShapes.Cookie6Sided else MaterialShapes.Cookie7Sided).toShape())
-                .background(scheme.onSurface.copy(alpha = 0.12f).compositeOver(fill)),
+                .background(tint.copy(alpha = if (colourful) 0.18f else 0.12f).compositeOver(fill)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 18.dp else 20.dp), tint = scheme.onSurface)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 18.dp else 20.dp), tint = tint)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {

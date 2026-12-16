@@ -1059,6 +1059,8 @@
     <string name="whats_new_cut_desc">Type times on the number pad or scroll the wheels; one simple cut method choice.</string>
     <string name="whats_new_burn_title">Burn subtitles</string>
     <string name="whats_new_burn_desc">Draw subtitles into the video, in the language you pick.</string>
+    <string name="whats_new_colourful_title">Colourful icons</string>
+    <string name="whats_new_colourful_desc">Fixed colours for settings icons, in Appearance.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>

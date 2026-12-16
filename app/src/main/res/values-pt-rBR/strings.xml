@@ -1014,6 +1014,8 @@
     <string name="whats_new_cut_desc">Digite os tempos no teclado numérico ou gire as rodas; uma só escolha de método de corte.</string>
     <string name="whats_new_burn_title">Gravar legendas</string>
     <string name="whats_new_burn_desc">Desenhe as legendas no vídeo, no idioma que você escolher.</string>
+    <string name="whats_new_colourful_title">Ícones coloridos</string>
+    <string name="whats_new_colourful_desc">Cores fixas para os ícones das configurações, em Aparência.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>

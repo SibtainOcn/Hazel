@@ -988,6 +988,8 @@
     <string name="whats_new_cut_desc">Zeiten auf dem Ziffernblock eingeben oder an den Rädern drehen; eine einfache Wahl der Schnittmethode.</string>
     <string name="whats_new_burn_title">Untertitel einbrennen</string>
     <string name="whats_new_burn_desc">Untertitel ins Video zeichnen, in der Sprache deiner Wahl.</string>
+    <string name="whats_new_colourful_title">Farbige Symbole</string>
+    <string name="whats_new_colourful_desc">Feste Farben für Einstellungssymbole, unter Darstellung.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>

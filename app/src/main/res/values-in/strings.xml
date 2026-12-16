@@ -962,6 +962,8 @@
     <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
     <string name="whats_new_burn_title">Tanam subtitel</string>
     <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
+    <string name="whats_new_colourful_title">Ikon berwarna</string>
+    <string name="whats_new_colourful_desc">Warna tetap untuk ikon pengaturan, di Tampilan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
