@@ -739,7 +739,7 @@ private fun categoryColor(id: String): Color = hueColor(
         TempStorage.HISTORY_THUMBS -> Hue.Indigo
         "partial_downloads" -> Hue.Amber
         "converted" -> Hue.Green
-        TempStorage.GALLERY -> Hue.Pink
+        TempStorage.GALLERY -> Hue.Crimson
         TempStorage.KEPT -> Hue.Cream
         else -> Hue.Violet
     }

@@ -244,7 +244,7 @@ fun PreferencesScreen(
                     PreferenceRow(
                         stringResource(R.string.preferences_gallery_settings),
                         ImageVector.vectorResource(R.drawable.ic_gallery_settings),
-                        com.hazel.android.ui.theme.Hue.Pink,
+                        com.hazel.android.ui.theme.Hue.Crimson,
                         tags = listOf(stringResource(R.string.preferences_tag_images), stringResource(R.string.preferences_tag_posts)),
                         onClick = onNavigateToGallerySettings
                     )
@@ -289,7 +289,7 @@ fun PreferencesScreen(
                         modifier = Modifier.clickable { onNavigateToUpdate() }
                     )
                 },
-                { PreferenceRow(stringResource(R.string.preferences_support), Icons.Filled.Favorite, com.hazel.android.ui.theme.Hue.Pink, onClick = onNavigateToSponsor) },
+                { PreferenceRow(stringResource(R.string.preferences_support), Icons.Filled.Favorite, com.hazel.android.ui.theme.Hue.Crimson, onClick = onNavigateToSponsor) },
                 { PreferenceRow(stringResource(R.string.preferences_backup), Icons.Filled.SettingsBackupRestore, com.hazel.android.ui.theme.Hue.Green, onClick = onNavigateToBackup) },
                 { PreferenceRow(stringResource(R.string.preferences_documentation), Icons.AutoMirrored.Filled.MenuBook, com.hazel.android.ui.theme.Hue.Amber, onClick = onNavigateToDocumentation) }
             ))

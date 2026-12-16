@@ -17,10 +17,10 @@ import kotlin.math.min
 enum class Hue(val dark: Color, val light: Color) {
     Blue(Color(0xFF1E6FE0), Color(0xFF1565C0)),
     Amber(Color(0xFFFFB74D), Color(0xFFB45309)),
-    Pink(Color(0xFFF48FB1), Color(0xFFC2185B)),
+    Crimson(Color(0xFFDC143C), Color(0xFFB00E30)),
     Green(Color(0xFF4CAF50), Color(0xFF2E7D32)),
     Violet(Color(0xFFB388FF), Color(0xFF6D28D9)),
-    Crimson(Color(0xFFDC143C), Color(0xFFB00E30)),
+    Pink(Color(0xFFF48FB1), Color(0xFFC2185B)),
     Cream(Color(0xFFEAD7B7), Color(0xFF8A6A3B)),
     Indigo(Color(0xFF4757C9), Color(0xFF3949AB)),
     Cyan(Color(0xFF4DD0E1), Color(0xFF00838F))
@@ -61,7 +61,7 @@ fun rowHueColor(key: String): Color {
 fun keyHueColor(key: String): Color = hueColor(Hue.entries[Math.floorMod(key.hashCode(), Hue.entries.size)])
 
 /** Audio, video or picture, the same in every list and filter. */
-enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Pink) }
+enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Crimson) }
 
 /** Both saturated and under 20 degrees apart; greys and whites never clash. */
 internal fun tooClose(a: Color, b: Color): Boolean {
