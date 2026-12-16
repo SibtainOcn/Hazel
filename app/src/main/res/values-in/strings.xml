@@ -1053,7 +1053,7 @@
     <string name="processing_video_format">Format video</string>
     <string name="processing_video_codec">Codec video pilihan</string>
     <string name="processing_video_quality">Kualitas video</string>
-    <string name="processing_instant_save_as">Instant menyimpan sebagai</string>
+    <string name="processing_instant_save_as">Instant Video menyimpan sebagai</string>
     <string name="processing_instant_audio_only">Audio saja</string>
     <string name="processing_section_kind">Audio atau video</string>
     <string name="processing_sheet_opens_on">Lembar unduhan terbuka di</string>
@@ -1233,7 +1233,9 @@
     <string name="options_cut_end_here">Atur selesai</string>
     <string name="options_cut_jump_start">Ke awal</string>
     <string name="options_cut_jump_end">Ke akhir</string>
-    <string name="fetch_settings_screen_description">Cara tautan dibaca, pencarian, dan pemutaran media. Unduhan selalu memakai yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Cara tautan dibaca. Unduhan selalu memakai yt-dlp.</string>
+    <string name="preferences_search_playback">Penelusuran dan pemutaran</string>
+    <string name="search_playback_description">Tempat penelusuran dan cara media diputar.</string>
     <string name="fetch_settings_read_with">Baca tautan dengan</string>
     <string name="fetch_settings_patience">Koneksi lambat</string>
     <string name="fetch_settings_search">Pencarian</string>

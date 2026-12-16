@@ -1079,7 +1079,7 @@
     <string name="processing_video_format">वीडियो फ़ॉर्मैट</string>
     <string name="processing_video_codec">पसंदीदा वीडियो कोडेक</string>
     <string name="processing_video_quality">वीडियो क्वालिटी</string>
-    <string name="processing_instant_save_as">Instant इस रूप में सहेजता है</string>
+    <string name="processing_instant_save_as">Instant वीडियो इस रूप में सहेजता है</string>
     <string name="processing_instant_audio_only">केवल ऑडियो</string>
     <string name="processing_section_kind">ऑडियो या वीडियो</string>
     <string name="processing_sheet_opens_on">डाउनलोड शीट इस पर खुलती है</string>
@@ -1259,7 +1259,9 @@
     <string name="options_cut_end_here">अंत सेट करें</string>
     <string name="options_cut_jump_start">शुरुआत पर जाएं</string>
     <string name="options_cut_jump_end">अंत पर जाएं</string>
-    <string name="fetch_settings_screen_description">लिंक कैसे पढ़े जाएँ, खोज और मीडिया प्लेबैक। डाउनलोड हमेशा yt-dlp से होते हैं।</string>
+    <string name="fetch_settings_reading_description">लिंक कैसे पढ़े जाते हैं। डाउनलोड हमेशा yt-dlp से होते हैं।</string>
+    <string name="preferences_search_playback">खोज और प्लेबैक</string>
+    <string name="search_playback_description">खोज कहाँ होती है और मीडिया कैसे चलता है।</string>
     <string name="fetch_settings_read_with">लिंक इससे पढ़ें</string>
     <string name="fetch_settings_patience">धीमे कनेक्शन</string>
     <string name="fetch_settings_search">खोज</string>

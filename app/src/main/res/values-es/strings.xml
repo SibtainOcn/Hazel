@@ -1105,7 +1105,7 @@
     <string name="processing_video_format">Formato de vídeo</string>
     <string name="processing_video_codec">Códec de vídeo preferido</string>
     <string name="processing_video_quality">Calidad de vídeo</string>
-    <string name="processing_instant_save_as">Instant guarda como</string>
+    <string name="processing_instant_save_as">Instant Vídeo guarda como</string>
     <string name="processing_instant_audio_only">Solo audio</string>
     <string name="processing_section_kind">Audio o video</string>
     <string name="processing_sheet_opens_on">La hoja de descarga abre en</string>
@@ -1285,7 +1285,9 @@
     <string name="options_cut_end_here">Fijar fin</string>
     <string name="options_cut_jump_start">Ir al inicio</string>
     <string name="options_cut_jump_end">Ir al final</string>
-    <string name="fetch_settings_screen_description">Cómo se leen los enlaces, se busca y se reproduce. Las descargas siempre usan yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Cómo se leen los enlaces. Las descargas siempre usan yt-dlp.</string>
+    <string name="preferences_search_playback">Búsqueda y reproducción</string>
+    <string name="search_playback_description">Dónde se busca y cómo se reproduce el contenido.</string>
     <string name="fetch_settings_read_with">Leer enlaces con</string>
     <string name="fetch_settings_patience">Conexiones lentas</string>
     <string name="fetch_settings_search">Búsqueda</string>

@@ -1101,7 +1101,7 @@
     <string name="processing_video_format">ویڈیو فارمیٹ</string>
     <string name="processing_video_codec">ترجیحی ویڈیو کوڈیک</string>
     <string name="processing_video_quality">ویڈیو کوالٹی</string>
-    <string name="processing_instant_save_as">فوری محفوظ بطور</string>
+    <string name="processing_instant_save_as">فوری ویڈیو محفوظ بطور</string>
     <string name="processing_instant_audio_only">صرف آڈیو</string>
     <string name="processing_section_kind">آڈیو یا ویڈیو</string>
     <string name="processing_sheet_opens_on">ڈاؤن لوڈ شیٹ اس پر کھلتی ہے</string>
@@ -1281,7 +1281,9 @@
     <string name="options_cut_end_here">اختتام مقرر کریں</string>
     <string name="options_cut_jump_start">آغاز پر جائیں</string>
     <string name="options_cut_jump_end">اختتام پر جائیں</string>
-    <string name="fetch_settings_screen_description">لنکس کیسے پڑھے جاتے ہیں، تلاش کیسے چلتی ہے اور میڈیا کیسے چلتا ہے۔ ڈاؤن لوڈز ہمیشہ yt-dlp استعمال کرتے ہیں۔</string>
+    <string name="fetch_settings_reading_description">لنکس کیسے پڑھے جاتے ہیں۔ ڈاؤن لوڈز ہمیشہ yt-dlp استعمال کرتے ہیں۔</string>
+    <string name="preferences_search_playback">تلاش اور پلے بیک</string>
+    <string name="search_playback_description">تلاش کہاں ہوتی ہے اور میڈیا کیسے چلتا ہے۔</string>
     <string name="fetch_settings_read_with">لنکس اس سے پڑھیں</string>
     <string name="fetch_settings_patience">سست کنکشنز</string>
     <string name="fetch_settings_search">تلاش</string>

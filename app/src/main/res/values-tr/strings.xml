@@ -1101,7 +1101,7 @@
     <string name="processing_video_format">Video biçimi</string>
     <string name="processing_video_codec">Tercih edilen video kodeği</string>
     <string name="processing_video_quality">Video kalitesi</string>
-    <string name="processing_instant_save_as">Anında indirme türü</string>
+    <string name="processing_instant_save_as">Anında Video indirme türü</string>
     <string name="processing_instant_audio_only">Yalnızca ses</string>
     <string name="processing_section_kind">Ses veya video</string>
     <string name="processing_sheet_opens_on">İndirme sayfası açılış sekmesi</string>
@@ -1281,7 +1281,9 @@
     <string name="options_cut_end_here">Bitişi ayarla</string>
     <string name="options_cut_jump_start">Başlangıca git</string>
     <string name="options_cut_jump_end">Bitişe git</string>
-    <string name="fetch_settings_screen_description">Bağlantıların nasıl okunduğu, aramaların nasıl çalıştığı ve medyanın nasıl oynatıldığı. İndirmeler her zaman yt-dlp kullanır.</string>
+    <string name="fetch_settings_reading_description">Bağlantıların nasıl okunacağı. İndirmeler her zaman yt-dlp kullanır.</string>
+    <string name="preferences_search_playback">Arama ve oynatma</string>
+    <string name="search_playback_description">Aramaların nerede yapılacağı ve medyanın nasıl oynatılacağı.</string>
     <string name="fetch_settings_read_with">Bağlantıları şununla oku</string>
     <string name="fetch_settings_patience">Yavaş bağlantılar</string>
     <string name="fetch_settings_search">Arama</string>

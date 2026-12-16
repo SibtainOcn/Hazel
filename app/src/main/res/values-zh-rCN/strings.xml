@@ -1053,7 +1053,7 @@
     <string name="processing_video_format">视频格式</string>
     <string name="processing_video_codec">首选视频编码</string>
     <string name="processing_video_quality">视频画质</string>
-    <string name="processing_instant_save_as">Instant 保存为</string>
+    <string name="processing_instant_save_as">Instant 视频保存为</string>
     <string name="processing_instant_audio_only">仅音频</string>
     <string name="processing_section_kind">音频或视频</string>
     <string name="processing_sheet_opens_on">下载面板默认打开</string>
@@ -1233,7 +1233,9 @@
     <string name="options_cut_end_here">设为结束</string>
     <string name="options_cut_jump_start">跳到开头</string>
     <string name="options_cut_jump_end">跳到结尾</string>
-    <string name="fetch_settings_screen_description">链接读取、搜索和媒体播放方式。下载始终使用 yt-dlp。</string>
+    <string name="fetch_settings_reading_description">链接的读取方式。下载始终使用 yt-dlp。</string>
+    <string name="preferences_search_playback">搜索和播放</string>
+    <string name="search_playback_description">搜索位置和媒体播放方式。</string>
     <string name="fetch_settings_read_with">读取链接使用</string>
     <string name="fetch_settings_patience">慢速连接</string>
     <string name="fetch_settings_search">搜索</string>

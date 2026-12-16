@@ -92,7 +92,8 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.notifications_waiting_wifi to null
     )
     on(prefs, "media_settings", R.string.preferences_media_settings to null)
-    on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
+    on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_reading_description)
+    on(media, "search_playback", R.string.preferences_search_playback to R.string.search_playback_description)
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
     on(media, "processing", R.string.preferences_processing to R.string.processing_description)
     on(prefs, "gallery_settings", R.string.preferences_gallery_settings to R.string.gallery_settings_description)
@@ -106,6 +107,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
+        R.string.processing_instant_save_as to null,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
         R.string.share_label_adaptive to R.string.guide_share_adaptive,
         R.string.save_to_hazel to R.string.guide_share_save
@@ -208,7 +210,10 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_title, "fetch_settings",
         R.string.fetch_settings_read_with to null,
         R.string.fetch_settings_patience to null,
-        R.string.fetch_settings_force_ipv4 to R.string.fetch_settings_force_ipv4_description,
+        R.string.fetch_settings_force_ipv4 to R.string.fetch_settings_force_ipv4_description
+    )
+    on(
+        R.string.preferences_search_playback, "search_playback",
         R.string.fetch_settings_search_on to null,
         R.string.fetch_settings_search_with to null,
         R.string.fetch_settings_search_results to null,

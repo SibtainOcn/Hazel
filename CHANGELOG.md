@@ -86,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
 - Search: the header buttons form one connected group with Search always there (dimmed when there is nothing to search), and Add link is a tinted button.
 - Search: Add link shows only for links, so words (including text the screen opens with) are never queued as links.
+- Media settings: Search and playback moved out of Link Reading into a row and screen of its own.
+- Share menu: Instant Video saves as (Video or Audio only) sits under Instant Video, the same setting as in Synthesizing, which uses the same name.
 - Temporary Files: each row's size sits centred at the right; empty rows show it as plain grey text.
 - Properties: tapping the title and picture plays the file (or views the picture), as the item sheet does; the Play button is replaced by Link, which opens the usual Open / Copy dialog.
 - Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.

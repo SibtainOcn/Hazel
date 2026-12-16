@@ -1079,7 +1079,7 @@
     <string name="processing_video_format">Videoformat</string>
     <string name="processing_video_codec">Bevorzugter Videocodec</string>
     <string name="processing_video_quality">Videoqualität</string>
-    <string name="processing_instant_save_as">Instant speichert als</string>
+    <string name="processing_instant_save_as">Instant Video speichert als</string>
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
@@ -1259,7 +1259,9 @@
     <string name="options_cut_end_here">Ende setzen</string>
     <string name="options_cut_jump_start">Zum Anfang</string>
     <string name="options_cut_jump_end">Zum Ende</string>
-    <string name="fetch_settings_screen_description">Wie Links gelesen, Suchen ausgeführt und Medien abgespielt werden. Downloads nutzen immer yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Wie Links gelesen werden. Downloads nutzen immer yt-dlp.</string>
+    <string name="preferences_search_playback">Suche und Wiedergabe</string>
+    <string name="search_playback_description">Wo gesucht wird und wie Medien abgespielt werden.</string>
     <string name="fetch_settings_read_with">Links lesen mit</string>
     <string name="fetch_settings_patience">Langsame Verbindungen</string>
     <string name="fetch_settings_search">Suche</string>
