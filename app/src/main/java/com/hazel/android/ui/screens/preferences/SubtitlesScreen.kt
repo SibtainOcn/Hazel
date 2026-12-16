@@ -30,7 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.download.BurnLanguagePref

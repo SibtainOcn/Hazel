@@ -610,6 +610,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
     }
 
+    private val HAPTICS_KEY = booleanPreferencesKey("haptic_feedback")
+
+    /** Haptic feedback across the app; on until the user turns it off. */
+    fun isHapticFeedbackOn(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { it[HAPTICS_KEY] ?: true }.distinctUntilChanged()
+
+    suspend fun setHapticFeedback(context: Context, on: Boolean) {
+        context.dataStore.edit { it[HAPTICS_KEY] = on }
+    }
+
     /** Every switch on the Notifications screen back to how the app ships, in one write. */
     suspend fun resetNotifications(context: Context) {
         context.dataStore.edit { prefs ->

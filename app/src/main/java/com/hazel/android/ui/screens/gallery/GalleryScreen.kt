@@ -748,7 +748,8 @@ fun GalleryScreen(
                 signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
             },
             onContinueAnyway = {},
-            onDismiss = viewModel::dismissFailureDialog
+            onDismiss = viewModel::dismissFailureDialog,
+            rejectOnShow = true
         )
     }
 

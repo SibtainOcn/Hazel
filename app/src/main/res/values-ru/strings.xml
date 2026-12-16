@@ -318,6 +318,9 @@
     <string name="default_player_image">Просмотр изображений</string>
     <string name="image_viewer_failed">Не удалось открыть изображение</string>
     <string name="default_player_builtin">Hazel (встроенный)</string>
+    <string name="haptics_title">Тактильный отклик</string>
+    <string name="haptics_summary">Вибрация при долгом нажатии, переключателях и важных действиях</string>
+    <string name="haptics_unavailable">Это устройство не поддерживает вибрацию</string>
     <string name="preferences_notifications">Уведомления</string>
     <string name="notifications_section_downloads">Загрузки</string>
     <string name="notifications_progress">Ход загрузки</string>

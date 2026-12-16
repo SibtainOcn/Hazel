@@ -149,7 +149,7 @@ import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.theme.glassBackdrop
 
 /**

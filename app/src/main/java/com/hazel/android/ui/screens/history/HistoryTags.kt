@@ -37,7 +37,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.components.EqualWidthActions
 import com.hazel.android.ui.screens.preferences.DialogButton
 import com.hazel.android.ui.theme.glassBackdrop

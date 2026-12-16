@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.ui.components.rememberHaptics
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -154,6 +155,7 @@ internal class ComponentToggle(
 internal fun ToggleGroup(@StringRes title: Int, toggles: List<ComponentToggle>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SectionLabel(title)
+        val haptics = rememberHaptics()
         toggles.forEachIndexed { index, toggle ->
             Row(
                 modifier = Modifier
@@ -161,7 +163,7 @@ internal fun ToggleGroup(@StringRes title: Int, toggles: List<ComponentToggle>) 
                     .heightIn(min = 64.dp)
                     .clip(rowShape(index, toggles.size))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .toggleable(value = toggle.checked, role = Role.Switch, onValueChange = toggle.onChange)
+                    .toggleable(value = toggle.checked, role = Role.Switch, onValueChange = haptics.toggled(toggle.onChange))
                     .padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

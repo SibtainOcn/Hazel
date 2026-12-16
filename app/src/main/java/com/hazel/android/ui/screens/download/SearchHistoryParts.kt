@@ -45,10 +45,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.R
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ToneBadge
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.theme.accentInk
@@ -127,6 +128,10 @@ internal fun SwipeActionsRow(
 ) {
     val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
     val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    LaunchedEffect(state.targetValue) {
+        if (state.targetValue != state.currentValue && state.targetValue != SwipeToDismissBoxValue.Settled) haptics.threshold()
+    }
     LaunchedEffect(removeAsked) {
         if (!removeAsked && state.currentValue == SwipeToDismissBoxValue.StartToEnd) state.reset()
     }

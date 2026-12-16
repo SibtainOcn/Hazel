@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
@@ -440,8 +441,12 @@ fun DownloadActivityScreen(
                     )
                 }
                 // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
+                val haptics = rememberHaptics()
                 com.hazel.android.ui.components.SoftPillButton(
-                    onClick = { com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast) }
+                    onClick = {
+                        com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast)
+                        haptics.toggle(!wifiOnly)
+                    }
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_wifi),

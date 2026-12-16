@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import com.hazel.android.ui.components.HapticGate
 import androidx.core.view.WindowCompat
 
 @Composable
@@ -112,7 +113,7 @@ fun HazelTheme(
         ) {
             // One loop for every loading placeholder under this theme, so a sheet and the
             // sheet it opens move together.
-            ProvideLoadingClock(content)
+            HapticGate { ProvideLoadingClock(content) }
         }
     }
 }

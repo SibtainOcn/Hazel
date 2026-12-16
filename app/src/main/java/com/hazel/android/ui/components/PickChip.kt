@@ -45,6 +45,7 @@ fun PickChip(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val resting by animateDpAsState(if (selected) 12.dp else 20.dp, label = "pickChip")
     val radius by pressCorner(interaction, resting = resting, pressed = 8.dp)
@@ -53,7 +54,7 @@ fun PickChip(
         label = "pickFill"
     )
     Surface(
-        onClick = onClick,
+        onClick = { onClick(); if (!selected) haptics.pick() },
         shape = RoundedCornerShape(radius),
         color = container,
         contentColor = if (selected) colors.primary else colors.onSurface,

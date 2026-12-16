@@ -43,8 +43,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -817,8 +815,10 @@ fun DownloadScreen(
     }
 
     // A failure notification that was tapped opens on its dialog.
+    var tappedFailure by rememberSaveable { mutableStateOf<Int?>(null) }
     LaunchedEffect(pendingFailure) {
         pendingFailure?.let {
+            tappedFailure = it.message.hashCode()
             downloadViewModel.showFailure(it.message, it.signInSite)
             onPendingFailureConsumed()
         }
@@ -844,7 +844,8 @@ fun DownloadScreen(
                 else signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(state.url)))
             },
             onContinueAnyway = downloadViewModel::continueWithoutMetadata,
-            onDismiss = downloadViewModel::clearErrorLog
+            onDismiss = downloadViewModel::clearErrorLog,
+            rejectOnShow = log.hashCode() != tappedFailure
         )
     }
 
@@ -1174,8 +1175,6 @@ private fun MediaCard(
     onOpenSheet: () -> Unit,
     onHold: () -> Unit = {}
 ) {
-    val haptics = LocalHapticFeedback.current
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -1192,10 +1191,7 @@ private fun MediaCard(
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
-                    onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onHold()
-                    },
+                    onLongClick = onHold,
                     onClick = onOpenSheet
                 )
         ) {

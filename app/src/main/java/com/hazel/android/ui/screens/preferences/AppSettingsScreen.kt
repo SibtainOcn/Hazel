@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.util.AppLocale
 import com.hazel.android.util.DefaultPlayers
+import com.hazel.android.util.HapticSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,6 +62,8 @@ fun AppSettingsScreen(
         chosen to label
     }
     var picking by rememberSaveable { mutableStateOf<DefaultPlayers.Kind?>(null) }
+    val hapticsOn by remember(context) { SettingsRepository.isHapticFeedbackOn(context) }.collectAsState(initial = HapticSwitch.on)
+    val canVibrate = remember(context) { HapticSwitch.deviceCanVibrate(context) }
 
     SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
         ConnectedRows(listOf(
@@ -68,7 +72,20 @@ fun AppSettingsScreen(
             { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), players.getValue(DefaultPlayers.Kind.AUDIO).second, onClick = { picking = DefaultPlayers.Kind.AUDIO }) },
             { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }) },
             { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }) },
-            { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) }
+            { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) },
+            {
+                SwitchSettingRow(
+                    icon = Icons.Filled.Vibration,
+                    title = stringResource(R.string.haptics_title),
+                    checked = hapticsOn && canVibrate,
+                    onCheckedChange = { on ->
+                        HapticSwitch.set(on)
+                        scope.launch { SettingsRepository.setHapticFeedback(context, on) }
+                    },
+                    summary = stringResource(if (canVibrate) R.string.haptics_summary else R.string.haptics_unavailable),
+                    enabled = canVibrate
+                )
+            }
         ))
     }
 

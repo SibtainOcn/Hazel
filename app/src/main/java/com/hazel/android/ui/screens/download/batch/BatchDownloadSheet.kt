@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.data.SettingsRepository
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.ui.components.MenuTone
@@ -1232,15 +1233,17 @@ internal fun BatchDownloadButton(
     modifier: Modifier = Modifier,
     onSave: (() -> Unit)? = null
 ) {
+    val haptics = rememberHaptics()
+    val download = { onClick(); haptics.confirm() }
     if (onSave == null) {
-        BatchDownloadFace(enabled, onClick, RoundedCornerShape(20.dp), modifier)
+        BatchDownloadFace(enabled, download, RoundedCornerShape(20.dp), modifier)
         return
     }
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.15f else 0.06f)
     var open by remember { mutableStateOf(false) }
     Row(modifier = modifier.width(IntrinsicSize.Max), verticalAlignment = Alignment.CenterVertically) {
         BatchDownloadFace(
-            enabled, onClick,
+            enabled, download,
             RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
             Modifier.weight(1f).fillMaxHeight()
         )

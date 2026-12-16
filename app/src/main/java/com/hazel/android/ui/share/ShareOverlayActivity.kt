@@ -2,6 +2,8 @@ package com.hazel.android.ui.share
 
 import com.hazel.android.ui.components.player.PlayRequests
 import com.hazel.android.ui.components.player.canStream
+import com.hazel.android.ui.components.HapticGate
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.toGlass
 import com.hazel.android.ui.theme.glassPalette
 import com.hazel.android.ui.theme.LocalGlassPalette
@@ -124,7 +126,7 @@ private fun OverlayTheme(accentName: String, glass: Boolean, style: GlassStyle, 
         LocalDarkTheme provides true,
         LocalGlassPalette provides palette
     ) {
-        MaterialTheme(colorScheme = scheme, typography = HazelTypography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = HazelTypography) { HapticGate(content) }
     }
 }
 
@@ -403,8 +405,13 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             // Said by the queue toast; a failure lands in Failed and, for a
                             // video, in a notification, as any background download's does.
-                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO ->
-                                LaunchedEffect(Unit) { closeOverlay() }
+                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO -> {
+                                val haptics = rememberHaptics()
+                                LaunchedEffect(Unit) {
+                                    haptics.confirm()
+                                    closeOverlay()
+                                }
+                            }
 
                             failure != null -> NoResultsDialog(
                                 message = failure,
@@ -412,6 +419,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 canFetchCookies = com.hazel.android.ui.screens.download.isCookieRelated(failure),
                                 canContinue = false,
                                 canAddCookies = true,
+                                rejectOnShow = true,
                                 onCopyLog = {
                                     copyToClipboard(this@ShareOverlayActivity, failure)
                                     Toast.makeText(

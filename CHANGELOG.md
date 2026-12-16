@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Subtitles screen shared by Processing and the download sheets, with a burned subtitle look (Cyan on a dark see-through box by default), text colour, background and size, and a live preview.
 - Burning subtitles shows its percentage in the notification and on the card, runs at a lower priority so the app stays smooth, and overlapping auto-caption lines burn in speech order.
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
+- Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
 - An automatic update install no longer restarts Hazel in the middle of something: it waits until no Hazel screen is open and nothing is downloading, converting or playing, then installs on its own.

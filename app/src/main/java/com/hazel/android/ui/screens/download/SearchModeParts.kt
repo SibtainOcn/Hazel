@@ -39,7 +39,7 @@ import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.components.SegmentIconButton
 import com.hazel.android.ui.components.SegmentPosition
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
