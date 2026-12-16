@@ -27,15 +27,7 @@ class SheetWindowsTest {
      * Places that knowingly compose a window inside another, each with why. Keep it short:
      * fix the place rather than adding to it. An entry that no longer matches fails too.
      */
-    private val known = mapOf(
-        // Hazel Gallery share fills one host sheet with the item or post sheet, which then
-        // draws in place (LocalInHostSheet). Their own dialogs land in the host's window.
-        "GalleryShareContent.kt: GalleryItemSheet" to "host sheet filled in place",
-        "GalleryShareContent.kt: GalleryPostSheet" to "host sheet filled in place",
-        // The offline player sheet holds the inline player, whose full screen and quality
-        // dialogs open from inside the sheet.
-        "OfflinePlayer.kt: InlinePlayer" to "player dialogs inside the player sheet",
-    )
+    private val known = emptyMap<String, String>()
 
     @Test
     fun noWindowOpensInsideAnotherWindow() {
