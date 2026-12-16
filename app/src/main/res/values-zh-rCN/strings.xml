@@ -987,8 +987,22 @@
     <string name="auto_tag_author_description">用频道或账号为每个下载加标签</string>
     <string name="auto_tag_site">按网站</string>
     <string name="auto_tag_site_description">用来源网站加标签，例如 youtube.com</string>
-    <string name="auto_tag_type">按类型</string>
-    <string name="auto_tag_type_description">按音频、视频或图片加标签</string>
+    <string name="auto_tag_scope_all_sites">所有网站</string>
+    <string name="auto_tag_scope_all_authors">所有作者</string>
+    <string name="auto_tag_scope_only">仅这些</string>
+    <string name="auto_tag_site_sheet_title">按网站标记</string>
+    <string name="auto_tag_author_sheet_title">按作者标记</string>
+    <string name="auto_tag_your_sites">你的网站</string>
+    <string name="auto_tag_from_downloads">来自你的下载</string>
+    <string name="auto_tag_site_field">其他网站，example.com</string>
+    <string name="auto_tag_author_field">其他作者或频道</string>
+    <string name="auto_tag_site_invalid">请输入网站，例如 example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">%d 个网站</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">%d 位作者</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">允许下载达到多快</string>
     <string name="storage_locations_no_limit">不限速</string>
     <string name="storage_locations_gallery">图库</string>

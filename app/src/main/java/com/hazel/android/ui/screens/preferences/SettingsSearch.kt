@@ -196,8 +196,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.history_tags_title, "tags_settings",
         R.string.history_group_by_tag to R.string.tags_group_by_description,
         R.string.auto_tag_author to R.string.auto_tag_author_description,
-        R.string.auto_tag_site to R.string.auto_tag_site_description,
-        R.string.auto_tag_type to R.string.auto_tag_type_description
+        R.string.auto_tag_site to R.string.auto_tag_site_description
     )
     on(
         R.string.cookies_title, "cookies",

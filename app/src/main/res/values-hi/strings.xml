@@ -1013,8 +1013,24 @@
     <string name="auto_tag_author_description">हर डाउनलोड पर उसके चैनल या खाते का टैग</string>
     <string name="auto_tag_site">साइट के अनुसार</string>
     <string name="auto_tag_site_description">जिस साइट से आया उसका टैग, जैसे youtube.com</string>
-    <string name="auto_tag_type">प्रकार के अनुसार</string>
-    <string name="auto_tag_type_description">ऑडियो, वीडियो या इमेज का टैग</string>
+    <string name="auto_tag_scope_all_sites">सभी साइटें</string>
+    <string name="auto_tag_scope_all_authors">सभी लेखक</string>
+    <string name="auto_tag_scope_only">केवल ये</string>
+    <string name="auto_tag_site_sheet_title">साइट से टैग करें</string>
+    <string name="auto_tag_author_sheet_title">लेखक से टैग करें</string>
+    <string name="auto_tag_your_sites">आपकी साइटें</string>
+    <string name="auto_tag_from_downloads">आपके डाउनलोड से</string>
+    <string name="auto_tag_site_field">दूसरी साइट, example.com</string>
+    <string name="auto_tag_author_field">दूसरा लेखक या चैनल</string>
+    <string name="auto_tag_site_invalid">example.com जैसी साइट डालें</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d साइट</item>
+        <item quantity="other">%d साइटें</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d लेखक</item>
+        <item quantity="other">%d लेखक</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">डाउनलोड कितनी तेज़ी से चल सकता है</string>
     <string name="storage_locations_no_limit">कोई सीमा नहीं</string>
     <string name="storage_locations_gallery">गैलरी</string>

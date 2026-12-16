@@ -1013,8 +1013,24 @@
     <string name="auto_tag_author_description">Jeden Download mit seinem Kanal oder Konto taggen</string>
     <string name="auto_tag_site">Nach Website</string>
     <string name="auto_tag_site_description">Mit der Website taggen, von der er stammt, z. B. youtube.com</string>
-    <string name="auto_tag_type">Nach Art</string>
-    <string name="auto_tag_type_description">Als Audio, Video oder Bild taggen</string>
+    <string name="auto_tag_scope_all_sites">Alle Seiten</string>
+    <string name="auto_tag_scope_all_authors">Alle Autoren</string>
+    <string name="auto_tag_scope_only">Nur diese</string>
+    <string name="auto_tag_site_sheet_title">Nach Seite taggen</string>
+    <string name="auto_tag_author_sheet_title">Nach Autor taggen</string>
+    <string name="auto_tag_your_sites">Deine Seiten</string>
+    <string name="auto_tag_from_downloads">Aus deinen Downloads</string>
+    <string name="auto_tag_site_field">Andere Seite, example.com</string>
+    <string name="auto_tag_author_field">Anderer Autor oder Kanal</string>
+    <string name="auto_tag_site_invalid">Gib eine Seite wie example.com ein</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d Seite</item>
+        <item quantity="other">%d Seiten</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d Autor</item>
+        <item quantity="other">%d Autoren</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Wie schnell ein Download laufen darf</string>
     <string name="storage_locations_no_limit">Unbegrenzt</string>
     <string name="storage_locations_gallery">Galerie</string>

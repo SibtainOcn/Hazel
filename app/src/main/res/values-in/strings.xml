@@ -987,8 +987,22 @@
     <string name="auto_tag_author_description">Beri tag setiap unduhan dengan kanal atau akunnya</string>
     <string name="auto_tag_site">Menurut situs</string>
     <string name="auto_tag_site_description">Beri tag dengan situs asalnya, seperti youtube.com</string>
-    <string name="auto_tag_type">Menurut jenis</string>
-    <string name="auto_tag_type_description">Beri tag sebagai audio, video, atau gambar</string>
+    <string name="auto_tag_scope_all_sites">Semua situs</string>
+    <string name="auto_tag_scope_all_authors">Semua pembuat</string>
+    <string name="auto_tag_scope_only">Hanya ini</string>
+    <string name="auto_tag_site_sheet_title">Tag menurut situs</string>
+    <string name="auto_tag_author_sheet_title">Tag menurut pembuat</string>
+    <string name="auto_tag_your_sites">Situs Anda</string>
+    <string name="auto_tag_from_downloads">Dari unduhan Anda</string>
+    <string name="auto_tag_site_field">Situs lain, example.com</string>
+    <string name="auto_tag_author_field">Pembuat atau kanal lain</string>
+    <string name="auto_tag_site_invalid">Masukkan situs seperti example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">%d situs</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">%d pembuat</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>

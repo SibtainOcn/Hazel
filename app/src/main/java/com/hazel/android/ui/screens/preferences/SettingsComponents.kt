@@ -182,7 +182,8 @@ internal fun SwitchSettingRow(
     summary: String? = null,
     enabled: Boolean = true,
     /** A caution under the summary, on its own tinted fill so it reads apart from it. */
-    note: String? = null
+    note: String? = null,
+    footer: (@Composable () -> Unit)? = null
 ) {
     SettingRow(
         icon = icon,
@@ -190,7 +191,8 @@ internal fun SwitchSettingRow(
         summary = summary,
         enabled = enabled,
         onClick = { onCheckedChange(!checked) },
-        note = note
+        note = note,
+        footer = footer
     ) {
         Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
@@ -303,6 +305,7 @@ private fun SettingRow(
     onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
     note: String? = null,
+    footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val alpha = if (enabled) 1f else 0.38f
@@ -346,6 +349,7 @@ private fun SettingRow(
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
+            footer?.invoke()
         }
         if (trailing != null) {
             Spacer(modifier = Modifier.width(12.dp))

@@ -987,8 +987,22 @@
     <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>
     <string name="auto_tag_site">サイト別</string>
     <string name="auto_tag_site_description">youtube.com など取得元のサイトでタグ付け</string>
-    <string name="auto_tag_type">種類別</string>
-    <string name="auto_tag_type_description">音声・動画・画像でタグ付け</string>
+    <string name="auto_tag_scope_all_sites">すべてのサイト</string>
+    <string name="auto_tag_scope_all_authors">すべての作成者</string>
+    <string name="auto_tag_scope_only">これらのみ</string>
+    <string name="auto_tag_site_sheet_title">サイトでタグ付け</string>
+    <string name="auto_tag_author_sheet_title">作成者でタグ付け</string>
+    <string name="auto_tag_your_sites">あなたのサイト</string>
+    <string name="auto_tag_from_downloads">あなたのダウンロードから</string>
+    <string name="auto_tag_site_field">他のサイト、example.com</string>
+    <string name="auto_tag_author_field">他の作成者またはチャンネル</string>
+    <string name="auto_tag_site_invalid">example.com のようなサイトを入力してください</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">%d 件のサイト</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">%d 人の作成者</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
     <string name="storage_locations_gallery">ギャラリー</string>

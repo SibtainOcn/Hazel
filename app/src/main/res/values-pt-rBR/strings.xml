@@ -1039,8 +1039,26 @@
     <string name="auto_tag_author_description">Marca cada download com o canal ou a conta</string>
     <string name="auto_tag_site">Por site</string>
     <string name="auto_tag_site_description">Marca com o site de origem, como youtube.com</string>
-    <string name="auto_tag_type">Por tipo</string>
-    <string name="auto_tag_type_description">Marca como áudio, vídeo ou imagem</string>
+    <string name="auto_tag_scope_all_sites">Todos os sites</string>
+    <string name="auto_tag_scope_all_authors">Todos os autores</string>
+    <string name="auto_tag_scope_only">Só estes</string>
+    <string name="auto_tag_site_sheet_title">Marcar por site</string>
+    <string name="auto_tag_author_sheet_title">Marcar por autor</string>
+    <string name="auto_tag_your_sites">Seus sites</string>
+    <string name="auto_tag_from_downloads">Dos seus downloads</string>
+    <string name="auto_tag_site_field">Outro site, example.com</string>
+    <string name="auto_tag_author_field">Outro autor ou canal</string>
+    <string name="auto_tag_site_invalid">Digite um site como example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="many">%d sites</item>
+        <item quantity="other">%d sites</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d autor</item>
+        <item quantity="many">%d autores</item>
+        <item quantity="other">%d autores</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">A que velocidade um download pode ir</string>
     <string name="storage_locations_no_limit">Sem limite</string>
     <string name="storage_locations_gallery">Galeria</string>

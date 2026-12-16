@@ -1036,8 +1036,24 @@
     <string name="auto_tag_author_description">Her indirmeyi kanalı veya hesabıyla etiketle</string>
     <string name="auto_tag_site">Siteye göre</string>
     <string name="auto_tag_site_description">Geldiği siteyle etiketle, örneğin youtube.com</string>
-    <string name="auto_tag_type">Türe göre</string>
-    <string name="auto_tag_type_description">Ses, video veya görsel olarak etiketle</string>
+    <string name="auto_tag_scope_all_sites">Tüm siteler</string>
+    <string name="auto_tag_scope_all_authors">Tüm yazarlar</string>
+    <string name="auto_tag_scope_only">Yalnızca bunlar</string>
+    <string name="auto_tag_site_sheet_title">Siteye göre etiketle</string>
+    <string name="auto_tag_author_sheet_title">Yazara göre etiketle</string>
+    <string name="auto_tag_your_sites">Siteleriniz</string>
+    <string name="auto_tag_from_downloads">İndirmelerinizden</string>
+    <string name="auto_tag_site_field">Başka site, example.com</string>
+    <string name="auto_tag_author_field">Başka yazar veya kanal</string>
+    <string name="auto_tag_site_invalid">example.com gibi bir site girin</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="other">%d site</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d yazar</item>
+        <item quantity="other">%d yazar</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>

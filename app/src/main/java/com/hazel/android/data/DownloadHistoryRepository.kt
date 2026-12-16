@@ -212,7 +212,7 @@ object DownloadHistoryRepository {
             val rules = runCatching { SettingsRepository.getAutoTagRules(context).first() }.getOrDefault(AutoTagRules())
             val tagged = entries.map { entry ->
                 val withPicks = if (picks.tags.isEmpty()) entry else entry.copy(tags = withTags(entry.tags, picks.tags))
-                if (rules.any) withPicks.copy(tags = withAutoTags(withPicks, rules) { context.getString(it) }) else withPicks
+                if (rules.any) withPicks.copy(tags = withAutoTags(withPicks, rules)) else withPicks
             }
             val (saved, dropped) = db.record(tagged, LIMIT)
             changed()
@@ -461,18 +461,12 @@ object DownloadHistoryRepository {
         if (sizes.isNotEmpty()) ready(context).putSizes(sizes)
     }
 
-    /** [entry]'s tags with the ones the user's rules give it: its author, its site and its kind. */
-    internal fun withAutoTags(entry: HistoryEntry, rules: AutoTagRules, text: (Int) -> String): List<String> {
+    /** [entry]'s tags with the ones the user's rules give it: its author and its site. */
+    internal fun withAutoTags(entry: HistoryEntry, rules: AutoTagRules): List<String> {
+        val site = entry.site
         val auto = listOfNotNull(
-            entry.author.takeIf { rules.author },
-            entry.site.takeIf { rules.site },
-            text(
-                when {
-                    entry.isImage -> com.hazel.android.R.string.properties_kind_image
-                    entry.isVideo -> com.hazel.android.R.string.properties_kind_video
-                    else -> com.hazel.android.R.string.properties_kind_audio
-                }
-            ).takeIf { rules.type }
+            entry.author.takeIf { rules.tagsAuthor(it) },
+            site.takeIf { rules.tagsSite(it) }
         ).mapNotNull(::cleanTag)
         return (entry.tags + auto).distinctBy { it.lowercase() }
     }

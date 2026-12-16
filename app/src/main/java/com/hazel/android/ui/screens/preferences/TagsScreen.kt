@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Sell
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -32,7 +32,9 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.screens.history.TagActions
 import com.hazel.android.ui.screens.history.rememberFileDeleter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Everything about tags in one place: how All Downloads shows them, auto tags, and the tags themselves. */
 @Composable
@@ -45,8 +47,12 @@ fun TagsScreen(onBack: () -> Unit) {
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }.collectAsState(initial = AutoTagRules())
-    val setAutoTags: (AutoTagRules) -> Unit = { rules -> scope.launch { SettingsRepository.setAutoTagRules(context, rules) } }
+    val setAutoTags: ((AutoTagRules) -> AutoTagRules) -> Unit = { change -> scope.launch { SettingsRepository.updateAutoTagRules(context, change) } }
     var tagMenu by remember { mutableStateOf<String?>(null) }
+    var scopeSheet by remember { mutableStateOf<AutoTagScope?>(null) }
+    val suggestions by produceState(emptyList<String>() to emptyList<String>(), history) {
+        value = withContext(Dispatchers.Default) { authorSuggestions(history) to siteSuggestions(history) }
+    }
     val hiding by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     val deleteFiles = rememberFileDeleter(emptyMap()) { text, _ -> DownloadToasts.say(context, text) }
 
@@ -72,7 +78,16 @@ fun TagsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_author),
                         summary = stringResource(R.string.auto_tag_author_description),
                         checked = autoTags.author,
-                        onCheckedChange = { setAutoTags(autoTags.copy(author = it)) }
+                        onCheckedChange = { on -> setAutoTags { it.copy(author = on) } },
+                        footer = if (autoTags.author) {
+                            {
+                                AutoTagScopePill(
+                                    text = if (autoTags.authors.isEmpty()) stringResource(R.string.auto_tag_scope_all_authors)
+                                    else pluralStringResource(R.plurals.auto_tag_scope_authors, autoTags.authors.size, autoTags.authors.size),
+                                    onClick = { scopeSheet = AutoTagScope.AUTHOR }
+                                )
+                            }
+                        } else null
                     )
                 },
                 {
@@ -81,16 +96,16 @@ fun TagsScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.auto_tag_site),
                         summary = stringResource(R.string.auto_tag_site_description),
                         checked = autoTags.site,
-                        onCheckedChange = { setAutoTags(autoTags.copy(site = it)) }
-                    )
-                },
-                {
-                    SwitchSettingRow(
-                        icon = Icons.Filled.Category,
-                        title = stringResource(R.string.auto_tag_type),
-                        summary = stringResource(R.string.auto_tag_type_description),
-                        checked = autoTags.type,
-                        onCheckedChange = { setAutoTags(autoTags.copy(type = it)) }
+                        onCheckedChange = { on -> setAutoTags { it.copy(site = on) } },
+                        footer = if (autoTags.site) {
+                            {
+                                AutoTagScopePill(
+                                    text = if (autoTags.sites.isEmpty()) stringResource(R.string.auto_tag_scope_all_sites)
+                                    else pluralStringResource(R.plurals.auto_tag_scope_sites, autoTags.sites.size, autoTags.sites.size),
+                                    onClick = { scopeSheet = AutoTagScope.SITE }
+                                )
+                            }
+                        } else null
                     )
                 }
             )
@@ -129,6 +144,20 @@ fun TagsScreen(onBack: () -> Unit) {
                 }
             )
         }
+    }
+
+    scopeSheet?.let { scope ->
+        val site = scope == AutoTagScope.SITE
+        AutoTagScopeSheet(
+            scope = scope,
+            chosen = if (site) autoTags.sites else autoTags.authors,
+            suggestions = if (site) suggestions.second else suggestions.first,
+            onSave = { chosen ->
+                setAutoTags { if (site) it.copy(sites = chosen) else it.copy(authors = chosen) }
+                scopeSheet = null
+            },
+            onDismiss = { scopeSheet = null }
+        )
     }
 
     tagMenu?.let { tag ->
