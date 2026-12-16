@@ -491,8 +491,6 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
                                         repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
                                             if (resolved != null) {
-                                                // A choice made before the read lands may yet be dropped, so only one
-                                                // that is queued now settles the tapped failure.
                                                 settleTappedFailure(url)
                                                 downloadViewModel.startDownload(
                                                     context = applicationContext,
@@ -516,7 +514,8 @@ class ShareOverlayActivity : ComponentActivity() {
                                                     author = author,
                                                     audioLanguage = audioLanguage,
                                                     treeUri = saveDirs.of(format.hasVideo).uri,
-                                                    checkRepeats = !approved
+                                                    checkRepeats = !approved,
+                                                    onQueued = tappedFailureSettler(url)
                                                 )
                                             }
                                             closeOverlay()
@@ -699,10 +698,16 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** A download asked for from the tapped failure's sheet settles that failure, as its own. */
     private fun settleTappedFailure(url: String) {
-        val id = retryFailure ?: return
-        HazelApp.instance.applicationScope.launch {
-            runCatching { com.hazel.android.data.FailedDownloadRepository.standForLink(HazelApp.instance, id, url) }
-                .onFailure { android.util.Log.w("HazelShare", "Could not update the failed list", it) }
+        tappedFailureSettler(url)?.invoke()
+    }
+
+    private fun tappedFailureSettler(url: String): (() -> Unit)? {
+        val id = retryFailure ?: return null
+        return {
+            HazelApp.instance.applicationScope.launch {
+                runCatching { com.hazel.android.data.FailedDownloadRepository.standForLink(HazelApp.instance, id, url) }
+                    .onFailure { android.util.Log.w("HazelShare", "Could not update the failed list", it) }
+            }
         }
     }
 
