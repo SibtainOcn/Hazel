@@ -23,8 +23,12 @@ internal object UpdateInstallGate {
     /** Often enough to install before the system freezes a process that has gone idle. */
     private const val POLL_MS = 3_000L
 
+    /** While Hazel is in use, whether the install is still wanted is asked only every this many looks. */
+    private const val WANTED_EVERY = 20
+
     private fun working(): Boolean = DownloadTurn.busy || YtDlpEngine.isBusy || GalleryQueue.isRunning ||
-        FileTrimmer.exporting || LocalTrim.busy || BurnSubs.busy
+        FileTrimmer.exporting || LocalTrim.busy || BurnSubs.busy ||
+        YtDlpUpdater.updating || GalleryDlUpdater.updating || HazelUpdater.downloading
 
     private suspend fun inUse(): Boolean = withContext(Dispatchers.Main.immediate) {
         ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) ||
@@ -33,9 +37,11 @@ internal object UpdateInstallGate {
 
     /** True once nothing would be cut off; false as soon as [wanted] says the install is no longer wanted. */
     suspend fun awaitClear(wanted: suspend () -> Boolean): Boolean {
+        var looks = 0
         while (true) {
-            if (!wanted()) return false
-            if (!working() && !inUse()) return true
+            val clear = !working() && !inUse()
+            if ((clear || looks++ % WANTED_EVERY == 0) && !wanted()) return false
+            if (clear) return true
             delay(POLL_MS)
         }
     }

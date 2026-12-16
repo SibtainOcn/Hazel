@@ -2,6 +2,7 @@ package com.hazel.android.data
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -24,7 +25,8 @@ class BackupRepositoryTest {
         stringPreferencesKey("search_history") to """["x"]""",
         stringPreferencesKey("download_tree_uri") to "content://tree",
         stringPreferencesKey("tool_tree_uri_converter") to "content://tool",
-        booleanPreferencesKey("hazel_update_available") to true
+        booleanPreferencesKey("hazel_update_available") to true,
+        longPreferencesKey("hazel_last_check") to 1L
     )
 
     private fun roundTrip(backedUp: Set<BackupCategory>, restored: Set<BackupCategory>) =
@@ -49,6 +51,7 @@ class BackupRepositoryTest {
         assertNull(restored[stringPreferencesKey("download_tree_uri")])
         assertNull(restored[stringPreferencesKey("tool_tree_uri_converter")])
         assertNull(restored[booleanPreferencesKey("hazel_update_available")])
+        assertNull(restored[longPreferencesKey("hazel_last_check")])
     }
 
     @Test

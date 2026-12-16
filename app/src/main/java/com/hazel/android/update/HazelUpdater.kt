@@ -551,6 +551,10 @@ object HazelUpdater {
     private const val OVERLAY_CHECK_DELAY_MS = 8_000L
 
     private val overlayCheck = AtomicBoolean(false)
+    private val silentCheck = Mutex()
+
+    /** An update APK is being downloaded. */
+    internal val downloading: Boolean get() = downloadLock.isLocked
 
     /**
      * The launch check, from a share sheet or the player, so an update still arrives for
@@ -586,14 +590,25 @@ object HazelUpdater {
         if (offered != null && !isNewer(offered)) {
             com.hazel.android.data.SettingsRepository.setHazelUpdateAvailable(context, false)
         }
-        val last = com.hazel.android.data.SettingsRepository.getHazelLastCheck(context).first()
-        if (!UpdateInstallGate.checkDue(System.currentTimeMillis(), last, minGapMs)) return@withContext
+        // A launch and a share sheet checking at once would both reach GitHub before either records it.
+        if (!silentCheck.tryLock()) return@withContext
+        try {
+            val last = com.hazel.android.data.SettingsRepository.getHazelLastCheck(context).first()
+            if (!UpdateInstallGate.checkDue(System.currentTimeMillis(), last, minGapMs)) return@withContext
+            checkHazelSilently(context)
+            checkEngineSilently(context)
+        } finally {
+            silentCheck.unlock()
+        }
+    }
+
+    private suspend fun checkHazelSilently(context: Context) {
         try {
             val channelLabel = com.hazel.android.data.SettingsRepository.getHazelChannel(context).first()
             val channel = Channel.fromLabel(channelLabel)
             val result = latestReleaseResult(channel)
             // Unreachable is not "no update": the flags stay, and the next launch tries again.
-            if (result is CheckResult.NetworkError) return@withContext
+            if (result is CheckResult.NetworkError) return
             com.hazel.android.data.SettingsRepository.setHazelLastCheck(context, System.currentTimeMillis())
             val release = (result as? CheckResult.Success)?.info
             val hasHazelUpdate = release != null && isNewer(release.version)
@@ -603,10 +618,14 @@ object HazelUpdater {
                 cleanStaleApks(context, preserveVersion = if (hasHazelUpdate) release.version else null)
             }
             if (hasHazelUpdate) onNewRelease(context, release)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Ignore silent network check failure
         }
+    }
 
+    private suspend fun checkEngineSilently(context: Context) {
         try {
             val installedEngine = YtDlpUpdater.installedVersion(context)
             if (installedEngine != null) {
@@ -617,6 +636,8 @@ object HazelUpdater {
                 val hasYtDlpUpdate = releaseInfo != null && YtDlpUpdater.isNewer(releaseInfo.version, installedEngine)
                 com.hazel.android.data.SettingsRepository.setYtDlpUpdateAvailable(context, hasYtDlpUpdate)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Ignore silent engine check failure
         }
