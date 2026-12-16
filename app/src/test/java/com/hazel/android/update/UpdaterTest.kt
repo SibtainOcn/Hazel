@@ -203,4 +203,12 @@ class UpdaterTest {
 
 
 
+    @Test
+    fun `silent update check waits out its gap`() {
+        val hour = 3_600_000L
+        assertTrue(UpdateInstallGate.checkDue(now = 10 * hour, last = 0L, gapMs = hour))
+        assertFalse(UpdateInstallGate.checkDue(now = 10 * hour, last = 10 * hour - 1, gapMs = hour))
+        assertTrue(UpdateInstallGate.checkDue(now = 10 * hour, last = 9 * hour, gapMs = hour))
+        assertTrue(UpdateInstallGate.checkDue(now = hour, last = 10 * hour, gapMs = 6 * hour))
+    }
 }

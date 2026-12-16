@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -1114,6 +1115,7 @@ object SettingsRepository {
     private val HAS_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("has_update_available")
     private val HAZEL_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("hazel_update_available")
     private val HAZEL_UPDATE_VERSION_KEY = stringPreferencesKey("hazel_update_version")
+    private val HAZEL_LAST_CHECK_KEY = longPreferencesKey("hazel_last_check")
     private val YTDLP_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("ytdlp_update_available")
     private val GALLERY_DL_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("gallery_dl_update_available")
     private val GALLERY_DL_AUTO_UPDATE_KEY = booleanPreferencesKey("gallery_dl_auto_update")
@@ -1132,6 +1134,13 @@ object SettingsRepository {
     /** The version the last check offered, so the flag can be dropped once it is installed. */
     fun getHazelUpdateVersion(context: Context): Flow<String?> =
         context.dataStore.data.map { prefs -> prefs[HAZEL_UPDATE_VERSION_KEY] }
+
+    /** When the silent update check last reached its source, so launches and share sheets space it out. */
+    fun getHazelLastCheck(context: Context): Flow<Long> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_LAST_CHECK_KEY] ?: 0L }
+    suspend fun setHazelLastCheck(context: Context, millis: Long) {
+        context.dataStore.edit { prefs -> prefs[HAZEL_LAST_CHECK_KEY] = millis }
+    }
 
     suspend fun setHazelUpdateAvailable(context: Context, available: Boolean, version: String? = null) {
         context.dataStore.edit { prefs ->

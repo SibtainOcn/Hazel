@@ -83,6 +83,9 @@ object YtDlpUpdater {
 
     private val isUpdating = AtomicBoolean(false)
 
+    /** An engine build is being fetched or swapped in. */
+    val updating: Boolean get() = isUpdating.get()
+
     /** Last `--version` answer, keyed to the size and time of the file it came from. */
     @Volatile
     private var knownVersion: Pair<String, String>? = null

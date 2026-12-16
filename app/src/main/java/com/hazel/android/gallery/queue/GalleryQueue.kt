@@ -148,7 +148,8 @@ object GalleryQueue {
         return true
     }
 
-    val isRunning: Boolean get() = synchronized(lock) { running != null }
+    /** A job is running, or the queue is between two jobs. */
+    val isRunning: Boolean get() = synchronized(lock) { running != null || runner != null }
 
     private fun start(app: Context) {
         synchronized(lock) {

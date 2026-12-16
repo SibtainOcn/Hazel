@@ -147,7 +147,7 @@ object BackupRepository {
 
     /** Update checks, one-time marks and this install's own state. */
     private val DEVICE_ONLY = setOf(
-        "adv_impersonate_available", "whats_new_seen", "has_update_available", "hazel_update_version",
+        "adv_impersonate_available", "whats_new_seen", "has_update_available", "hazel_update_version", "hazel_last_check",
         "update_notify_off_applied", GlassDefaultMigration.SETTLED_NAME
     )
 

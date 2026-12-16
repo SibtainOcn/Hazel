@@ -73,6 +73,7 @@ class PlayerActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         if (!open(intent)) return
+        com.hazel.android.update.HazelUpdater.checkFromOverlay(this)
 
         setContent {
             val dark by remember(this) { SettingsRepository.isDarkTheme(this) }.collectAsState(initial = null)
