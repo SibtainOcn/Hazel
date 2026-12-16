@@ -1263,6 +1263,7 @@
     <string name="player_captions_off">Nonaktif</string>
     <string name="player_captions_more">Bahasa lainnya</string>
     <string name="player_caption_style">Gaya teks</string>
+    <string name="player_caption_style_short">Gaya</string>
     <string name="player_captions_title">Teks pemutar</string>
     <string name="player_captions_show">Tampilkan teks</string>
     <string name="player_captions_show_hint">Menyalakan atau mematikan teks di pemutar juga mengubah ini</string>

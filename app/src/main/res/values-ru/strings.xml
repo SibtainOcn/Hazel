@@ -1340,6 +1340,7 @@
     <string name="player_captions_off">Выкл.</string>
     <string name="player_captions_more">Другие языки</string>
     <string name="player_caption_style">Стиль субтитров</string>
+    <string name="player_caption_style_short">Стиль</string>
     <string name="player_captions_title">Субтитры плеера</string>
     <string name="player_captions_show">Показывать субтитры</string>
     <string name="player_captions_show_hint">Включение или выключение в плеере тоже меняет эту настройку</string>

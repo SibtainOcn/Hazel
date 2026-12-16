@@ -1315,6 +1315,7 @@
     <string name="player_captions_off">Desactivados</string>
     <string name="player_captions_more">Más idiomas</string>
     <string name="player_caption_style">Estilo de subtítulos</string>
+    <string name="player_caption_style_short">Estilo</string>
     <string name="player_captions_title">Subtítulos del reproductor</string>
     <string name="player_captions_show">Mostrar subtítulos</string>
     <string name="player_captions_show_hint">Activarlos o desactivarlos en el reproductor también cambia esto</string>

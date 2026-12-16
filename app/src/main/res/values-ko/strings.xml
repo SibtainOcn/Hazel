@@ -1285,6 +1285,7 @@
     <string name="player_captions_off">끔</string>
     <string name="player_captions_more">다른 언어</string>
     <string name="player_caption_style">자막 스타일</string>
+    <string name="player_caption_style_short">스타일</string>
     <string name="player_captions_title">플레이어 자막</string>
     <string name="player_captions_show">자막 표시</string>
     <string name="player_captions_show_hint">플레이어에서 자막을 켜거나 끄면 이 설정도 바뀝니다</string>

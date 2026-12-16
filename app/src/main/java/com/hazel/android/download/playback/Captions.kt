@@ -80,15 +80,44 @@ object Captions {
         return tracks.firstOrNull { it.key == key && it.kind == CaptionKind.UPLOADED } ?: tracks.firstOrNull { it.key == key }
     }
 
-    /** A caption file as lines in speech order, one at a time. */
+    /** A caption file as lines in speech order, one at a time, each [flow]ed for the player. */
     fun lines(text: String, ext: String): List<TimedLine> {
         val srt = when (ext) {
             "vtt" -> SubtitleText.vttToSrt(text)
             "ttml" -> SubtitleText.ttmlToSrt(text)
             else -> text
         }
-        return SubtitleText.srtLines(SubtitleText.inOrder(srt))
+        return SubtitleText.srtLines(SubtitleText.inOrder(srt)).map { it.copy(text = flow(it.text)) }
     }
+
+    /**
+     * One cue's text as the player draws it. A cue whose lines are said twice over keeps one
+     * copy, and the file's own breaks inside a sentence are joined so the screen wraps it to
+     * its own width. A line opening with a dash is another speaker and keeps its own line.
+     */
+    internal fun flow(text: String): String {
+        var lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val half = lines.size / 2
+        if (lines.size % 2 == 0 && half > 0 && lines.subList(0, half) == lines.subList(half, lines.size)) {
+            lines = lines.subList(0, half)
+        }
+        val out = StringBuilder()
+        for (line in lines) {
+            when {
+                out.isEmpty() -> Unit
+                line.first() in SPEAKER_DASHES -> out.append('\n')
+                isCjk(out.last()) || isCjk(line.first()) -> Unit
+                else -> out.append(' ')
+            }
+            out.append(line)
+        }
+        return out.toString()
+    }
+
+    private val SPEAKER_DASHES = setOf('-', '–', '—')
+
+    /** Chinese and Japanese, written without spaces between words. */
+    private fun isCjk(c: Char) = c.code in 0x3000..0x30FF || c.code in 0x3400..0x9FFF || c.code in 0xFF00..0xFFEF
 
     /** What shows at [positionMs]: the lines that began last and have not ended, or null. */
     fun at(lines: List<TimedLine>, positionMs: Long): String? {
@@ -113,7 +142,8 @@ object Captions {
                 i--
             }
         }
-        return showing.takeIf { it.isNotEmpty() }?.joinToString("\n")
+        // The same line twice at one moment (a file that lists a cue twice) shows once.
+        return showing.distinct().takeIf { it.isNotEmpty() }?.joinToString("\n")
     }
 
     private fun JSONObject?.keyList(): List<String> =

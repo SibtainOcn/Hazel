@@ -1263,6 +1263,7 @@
     <string name="player_captions_off">关闭</string>
     <string name="player_captions_more">更多语言</string>
     <string name="player_caption_style">字幕样式</string>
+    <string name="player_caption_style_short">样式</string>
     <string name="player_captions_title">播放器字幕</string>
     <string name="player_captions_show">显示字幕</string>
     <string name="player_captions_show_hint">在播放器中开关字幕也会更改此项</string>

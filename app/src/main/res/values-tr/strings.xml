@@ -1311,6 +1311,7 @@
     <string name="player_captions_off">Kapalı</string>
     <string name="player_captions_more">Diğer diller</string>
     <string name="player_caption_style">Altyazı stili</string>
+    <string name="player_caption_style_short">Stil</string>
     <string name="player_captions_title">Oynatıcı altyazıları</string>
     <string name="player_captions_show">Altyazıları göster</string>
     <string name="player_captions_show_hint">Oynatıcıda açıp kapatmak bunu da değiştirir</string>

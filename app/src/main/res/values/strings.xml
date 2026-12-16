@@ -1367,6 +1367,7 @@
     <string name="player_captions_off">Off</string>
     <string name="player_captions_more">More languages</string>
     <string name="player_caption_style">Caption style</string>
+    <string name="player_caption_style_short">Style</string>
     <string name="player_captions_title">Player captions</string>
     <string name="player_captions_show">Show captions</string>
     <string name="player_captions_show_hint">Turning captions on or off in the player changes this too</string>

@@ -1315,6 +1315,7 @@
     <string name="player_captions_off">Desativadas</string>
     <string name="player_captions_more">Mais idiomas</string>
     <string name="player_caption_style">Estilo das legendas</string>
+    <string name="player_caption_style_short">Estilo</string>
     <string name="player_captions_title">Legendas do player</string>
     <string name="player_captions_show">Mostrar legendas</string>
     <string name="player_captions_show_hint">Ativar ou desativar no player também muda isto</string>

@@ -1311,6 +1311,7 @@
     <string name="player_captions_off">بند</string>
     <string name="player_captions_more">مزید زبانیں</string>
     <string name="player_caption_style">کیپشن کا انداز</string>
+    <string name="player_caption_style_short">انداز</string>
     <string name="player_captions_title">پلیئر کیپشنز</string>
     <string name="player_captions_show">کیپشنز دکھائیں</string>
     <string name="player_captions_show_hint">پلیئر میں کیپشنز آن یا آف کرنے سے یہ بھی بدل جاتا ہے</string>

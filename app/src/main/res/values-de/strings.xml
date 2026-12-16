@@ -1289,6 +1289,7 @@
     <string name="player_captions_off">Aus</string>
     <string name="player_captions_more">Weitere Sprachen</string>
     <string name="player_caption_style">Untertitelstil</string>
+    <string name="player_caption_style_short">Stil</string>
     <string name="player_captions_title">Untertitel im Player</string>
     <string name="player_captions_show">Untertitel anzeigen</string>
     <string name="player_captions_show_hint">Ein- oder Ausschalten im Player ändert auch diese Einstellung</string>

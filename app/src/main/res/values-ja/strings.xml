@@ -1263,6 +1263,7 @@
     <string name="player_captions_off">オフ</string>
     <string name="player_captions_more">その他の言語</string>
     <string name="player_caption_style">字幕のスタイル</string>
+    <string name="player_caption_style_short">スタイル</string>
     <string name="player_captions_title">プレーヤーの字幕</string>
     <string name="player_captions_show">字幕を表示</string>
     <string name="player_captions_show_hint">プレーヤーで字幕をオン・オフすると、この設定も変わります</string>

@@ -1289,6 +1289,7 @@
     <string name="player_captions_off">बंद</string>
     <string name="player_captions_more">और भाषाएँ</string>
     <string name="player_caption_style">कैप्शन स्टाइल</string>
+    <string name="player_caption_style_short">स्टाइल</string>
     <string name="player_captions_title">प्लेयर कैप्शन</string>
     <string name="player_captions_show">कैप्शन दिखाएँ</string>
     <string name="player_captions_show_hint">प्लेयर में कैप्शन चालू या बंद करने से यह भी बदलता है</string>
