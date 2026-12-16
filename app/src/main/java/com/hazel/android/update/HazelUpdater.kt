@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -542,12 +543,38 @@ object HazelUpdater {
         return null
     }
 
+    /** Launches check at most this often, so opening and closing the app all day stays a few lookups. */
+    private const val LAUNCH_CHECK_GAP_MS = 60 * 60_000L
+    /** Share sheets and the player check at most this often. */
+    private const val OVERLAY_CHECK_GAP_MS = 6 * 60 * 60_000L
+    /** Lets a share sheet's own read go first. */
+    private const val OVERLAY_CHECK_DELAY_MS = 8_000L
+
+    private val overlayCheck = AtomicBoolean(false)
+
     /**
-     * Asynchronously checks for Hazel and engine updates in the background on app start,
-     * reactively syncing flags so Home top bar Update pill and Preferences screen red dots
-     * appear immediately in real-time without requiring manual user navigation.
+     * The launch check, from a share sheet or the player, so an update still arrives for
+     * someone who only uses Hazel from other apps.
      */
-    suspend fun checkUpdatesSilently(context: Context) = withContext(Dispatchers.IO) {
+    fun checkFromOverlay(context: Context) {
+        val app = context.applicationContext
+        if (!overlayCheck.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                delay(OVERLAY_CHECK_DELAY_MS)
+                checkUpdatesSilently(app, OVERLAY_CHECK_GAP_MS)
+            } finally {
+                overlayCheck.set(false)
+            }
+        }
+    }
+
+    /**
+     * Checks for Hazel and engine updates in the background, so the Update pill and the red
+     * dots show without opening the update screens. Skipped when the last check that reached
+     * GitHub was under [minGapMs] ago.
+     */
+    suspend fun checkUpdatesSilently(context: Context, minGapMs: Long = LAUNCH_CHECK_GAP_MS) = withContext(Dispatchers.IO) {
         cleanInstalledApks(context)
         // An update installed since the last check is no longer one, whether or not the
         // network is there to say so.
@@ -555,10 +582,16 @@ object HazelUpdater {
         if (offered != null && !isNewer(offered)) {
             com.hazel.android.data.SettingsRepository.setHazelUpdateAvailable(context, false)
         }
+        val last = com.hazel.android.data.SettingsRepository.getHazelLastCheck(context).first()
+        if (!UpdateInstallGate.checkDue(System.currentTimeMillis(), last, minGapMs)) return@withContext
         try {
             val channelLabel = com.hazel.android.data.SettingsRepository.getHazelChannel(context).first()
             val channel = Channel.fromLabel(channelLabel)
-            val release = latestRelease(channel)
+            val result = latestReleaseResult(channel)
+            // Unreachable is not "no update": the flags stay, and the next launch tries again.
+            if (result is CheckResult.NetworkError) return@withContext
+            com.hazel.android.data.SettingsRepository.setHazelLastCheck(context, System.currentTimeMillis())
+            val release = (result as? CheckResult.Success)?.info
             val hasHazelUpdate = release != null && isNewer(release.version)
             com.hazel.android.data.SettingsRepository.setHazelUpdateAvailable(context, hasHazelUpdate, release?.version)
             // A download in progress owns its part file; tidying now would delete it under it.
@@ -594,6 +627,8 @@ object HazelUpdater {
         val app = context.applicationContext
         if (getCachedApk(app, release) != null) {
             HazelUpdateNotifier.post(app, HazelUpdateNotifier.Event.READY, release.version)
+            // Downloaded in an earlier session whose install never got its moment.
+            scope.launch { installInBackground(app, release) }
             return
         }
         val wifiOnly = com.hazel.android.data.SettingsRepository.getHazelUpdateWifiOnly(app).first()
@@ -617,7 +652,8 @@ object HazelUpdater {
                     _background.value = BackgroundDownload(release.version, bytes, total, speed, eta)
                 }
                 HazelUpdateNotifier.post(app, HazelUpdateNotifier.Event.READY, release.version)
-                installInBackground(app, release)
+                // Its own job: the wait below must not leave this download looking unfinished.
+                scope.launch { installInBackground(app, release) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -629,15 +665,40 @@ object HazelUpdater {
         }
     }
 
-    /** With Install updates automatically on and a method that needs no tap, installs the downloaded update. */
+    /** The update a background install is waiting to put in; a newer one found meanwhile takes its place. */
+    private val heldRelease = java.util.concurrent.atomic.AtomicReference<ReleaseInfo?>(null)
+    private val installWaiting = AtomicBoolean(false)
+
+    /**
+     * With Install updates automatically on and a method that needs no tap, installs the
+     * downloaded update once [UpdateInstallGate] finds nothing it would cut off. Settings are
+     * read again before each look, so turning it off or installing by hand ends the wait.
+     */
     private suspend fun installInBackground(app: Context, release: ReleaseInfo) {
-        if (!com.hazel.android.data.SettingsRepository.getHazelAutoInstall(app).first()) return
+        heldRelease.set(release)
+        if (!installWaiting.compareAndSet(false, true)) return
+        try {
+            val ready = UpdateInstallGate.awaitClear {
+                heldRelease.get()?.let { unattendedInstall(app, it) } != null
+            }
+            val held = heldRelease.get()
+            if (!ready || held == null) return
+            val (apk, method, installer) = unattendedInstall(app, held) ?: return
+            val outcome = ApkInstaller.install(app, apk, method, installer)
+            if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
+        } finally {
+            heldRelease.set(null)
+            installWaiting.set(false)
+        }
+    }
+
+    private suspend fun unattendedInstall(app: Context, release: ReleaseInfo): Triple<File, InstallMethod, String?>? {
+        if (!isNewer(release.version)) return null
+        if (!com.hazel.android.data.SettingsRepository.getHazelAutoInstall(app).first()) return null
         val method = com.hazel.android.data.SettingsRepository.getHazelInstallMethod(app).first()
         val installer = com.hazel.android.data.SettingsRepository.getHazelInstallApp(app).first()
-        if (!ApkInstaller.unattended(app, method, installer)) return
-        val apk = getCachedApk(app, release) ?: return
-        val outcome = ApkInstaller.install(app, apk, method, installer)
-        if (outcome is ApkInstaller.Outcome.Failed) android.util.Log.w("Hazel", "Background update install did not finish")
+        if (!ApkInstaller.unattended(app, method, installer)) return null
+        return getCachedApk(app, release)?.let { Triple(it, method, installer) }
     }
 
     /** Metered or unknown counts as metered: an APK is tens of megabytes. */

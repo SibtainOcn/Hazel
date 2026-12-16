@@ -35,6 +35,9 @@ object LocalTrim {
     @Volatile private var stopped = false
     @Volatile private var process: Process? = null
 
+    /** Whether ffmpeg is running for a cut. */
+    val busy: Boolean get() = process != null
+
     /** Called as each download starts, so a stop during it is never lost. */
     fun arm() {
         stopped = false

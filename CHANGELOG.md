@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Hazel updates are also checked when a share sheet or the player opens (at most every 6 hours), so people who only share to Hazel still get them; the check on opening the app runs at most once an hour.
 - Search history: hold a Recent entry for Select, Copy, Share and Remove; swipe left to start picking several (select all, copy, remove), swipe right to remove; filter Recent by site from the header.
 - Captions in the player: a Captions row in the player menu picks the language (Off, uploaded, auto captions, more languages), and a Player captions screen in Playback settings sets whether they start on, the language and their look (on, in the original language, Cyan on black by default). Downloaded videos show the captions inside them.
 - Turkish translation, offered in the app language picker and in Android's per-app language settings.
@@ -51,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
 
 ### Fixed
+- An automatic update install no longer restarts Hazel in the middle of something: it waits until no Hazel screen is open and nothing is downloading, converting or playing, then installs on its own.
 - Player captions show each line once, and a sentence the file splits in two is joined, so captions take one or two lines instead of four; lines fade in and out quickly instead of blinking.
 - Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
 - Cut times follow the video's length, so start and end look alike (0:00:00 on long videos) and typing no longer reshapes them.

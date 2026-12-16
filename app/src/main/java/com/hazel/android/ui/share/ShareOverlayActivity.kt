@@ -254,6 +254,7 @@ class ShareOverlayActivity : ComponentActivity() {
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
         if (savedInstanceState == null) startShare(firstUrl, intent)
+        com.hazel.android.update.HazelUpdater.checkFromOverlay(this)
 
         setContent {
             // Keyed on the link, so a second share delivered to this same sheet starts over
