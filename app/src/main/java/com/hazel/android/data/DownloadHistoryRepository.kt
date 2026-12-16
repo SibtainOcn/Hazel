@@ -219,17 +219,20 @@ object DownloadHistoryRepository {
             // Runs after the rows are saved and survives the caller being cancelled.
             withContext(NonCancellable) {
                 HistoryThumbnails.delete(context, dropped)
-                saved.forEach { HistoryThumbnails.store(context, it.id, it.thumbnail, it.fileUri, it.isVideo) }
                 val hiding = if (picks.hide) emptySet() else hidingTags(context).first()
                 val toHide = saved.filter { entry -> picks.hide || entry.tags.any { it.lowercase() in hiding } }
-                if (toHide.isNotEmpty()) {
-                    val failed = runCatching { hideFiles(context, toHide) }.getOrDefault(toHide.size)
-                    if (failed > 0) {
-                        com.hazel.android.download.DownloadToasts.say(
-                            context,
-                            context.resources.getQuantityString(com.hazel.android.R.plurals.history_toast_hide_failed, failed, failed)
-                        )
-                    }
+                // Hidden before anything reads the file, so gallery apps see it no longer than the move takes.
+                val moved = if (toHide.isEmpty()) emptyMap()
+                else runCatching { hideMoving(context, toHide) }.getOrDefault(emptyMap())
+                val failed = toHide.size - moved.size
+                if (failed > 0) {
+                    com.hazel.android.download.DownloadToasts.say(
+                        context,
+                        context.resources.getQuantityString(com.hazel.android.R.plurals.history_toast_hide_failed, failed, failed)
+                    )
+                }
+                saved.forEach {
+                    HistoryThumbnails.store(context, it.id, it.thumbnail, moved[it.id]?.fileUri ?: it.fileUri, it.isVideo)
                 }
             }
             Unit
@@ -256,8 +259,13 @@ object DownloadHistoryRepository {
      * hidden; returns how many could not be hidden (kept inside Hazel, gone, or refused).
      */
     suspend fun hideFiles(context: Context, entries: Collection<HistoryEntry>): Int = withContext(Dispatchers.IO) {
+        entries.count { !it.hidden } - hideMoving(context, entries).size
+    }
+
+    /** [hideFiles], answering where each moved file is now, keyed by id. */
+    private suspend fun hideMoving(context: Context, entries: Collection<HistoryEntry>): Map<Long, HiddenMove> {
         val targets = entries.filter { !it.hidden }
-        if (targets.isEmpty()) return@withContext 0
+        if (targets.isEmpty()) return emptyMap()
         val moved = HiddenFiles.hide(context, targets)
         if (moved.isNotEmpty()) {
             val oldUri = targets.associate { it.id to it.fileUri }
@@ -266,7 +274,7 @@ object DownloadHistoryRepository {
             moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
             setHidden(context, everyEntry)
         }
-        targets.size - moved.size
+        return moved
     }
 
     private val HIDING_TAGS_KEY = stringSetPreferencesKey(HIDING_TAGS_NAME)
