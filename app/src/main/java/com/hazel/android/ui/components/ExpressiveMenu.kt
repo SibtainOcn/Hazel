@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.glassBackdrop
@@ -67,21 +69,26 @@ fun DropdownMenu(
         shadowElevation = 6.dp,
         modifier = modifier.glassBackdrop(MenuShape, enabled = glass)
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(min = 196.dp, max = 300.dp)
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            content = content
-        )
+        HapticGate {
+            Column(
+                modifier = Modifier
+                    .widthIn(min = 196.dp, max = 300.dp)
+                    .padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = content
+            )
+        }
     }
 }
 
 /**
- * What a menu item does, which picks its badge's shape. Every badge is in the accent, so it
- * follows the chosen accent, dark or light and glass.
+ * What a menu item does, which picks its badge's shape. With Colourful icons each badge takes
+ * a palette colour by its icon, and Danger takes the error red; otherwise every badge is in the accent.
  */
 enum class MenuTone { Accent, Info, Neutral, Danger }
+
+/** Row size of a [DropdownMenuItem]: Medium sits between the full row and the compact one. */
+enum class MenuItemSize { Regular, Medium, Compact }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -99,10 +106,14 @@ fun ToneBadge(
     tone: MenuTone,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    size: androidx.compose.ui.unit.Dp = 38.dp
+    size: androidx.compose.ui.unit.Dp = 38.dp,
+    shape: Shape = tone.shape()
 ) {
-    val color = MaterialTheme.colorScheme.primary
-    val shape = tone.shape()
+    val color = when {
+        tone != MenuTone.Danger -> com.hazel.android.ui.theme.menuHueColor(icon.name)
+        com.hazel.android.ui.theme.LocalColourfulIcons.current -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
+    }
     val dark = LocalDarkTheme.current
     Box(
         modifier = modifier
@@ -136,7 +147,8 @@ fun DropdownMenuItem(
     trailingIcon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     /** A smaller row, for a menu over a small surface such as the player. */
-    compact: Boolean = false
+    compact: Boolean = false,
+    size: MenuItemSize = if (compact) MenuItemSize.Compact else MenuItemSize.Regular
 ) {
     val dark = LocalDarkTheme.current
     val accent = MaterialTheme.colorScheme.primary
@@ -145,30 +157,39 @@ fun DropdownMenuItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = if (compact) 44.dp else 52.dp)
+            .heightIn(min = when (size) { MenuItemSize.Regular -> 52.dp; MenuItemSize.Medium -> 48.dp; MenuItemSize.Compact -> 44.dp })
             .clip(ItemShape)
             .background(if (selected) accent.copy(alpha = if (dark) 0.2f else 0.14f) else tonalFill(0.5f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 6.dp else 8.dp),
+            .padding(
+                horizontal = if (size == MenuItemSize.Compact) 8.dp else 10.dp,
+                vertical = when (size) { MenuItemSize.Regular -> 8.dp; MenuItemSize.Medium -> 7.dp; MenuItemSize.Compact -> 6.dp }
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            ToneBadge(icon, tone, enabled = enabled, size = if (compact) 30.dp else 38.dp)
-            Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
+            ToneBadge(
+                icon, tone, enabled = enabled,
+                size = when (size) { MenuItemSize.Regular -> 38.dp; MenuItemSize.Medium -> 34.dp; MenuItemSize.Compact -> 30.dp }
+            )
+            Spacer(Modifier.width(if (size == MenuItemSize.Compact) 10.dp else 12.dp))
         } else {
             Spacer(Modifier.width(6.dp))
         }
-        Box(modifier = Modifier.weight(1f, fill = false)) {
+        // With a trailing icon the label takes the room and a plain gap follows: a weighted
+        // spacer beside a weighted label doubles the row's intrinsic width, widening the menu.
+        Box(modifier = Modifier.weight(1f, fill = trailingIcon != null)) {
             CompositionLocalProvider(LocalContentColor provides ink) {
                 ProvideTextStyle(
-                    (if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge).copy(
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                    (if (size == MenuItemSize.Compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge).copy(
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        fontSize = if (size == MenuItemSize.Medium) 15.sp else TextUnit.Unspecified
                     )
                 ) { text() }
             }
         }
         if (trailingIcon != null) {
-            Spacer(Modifier.weight(1f, fill = true).widthIn(min = 12.dp))
+            Spacer(Modifier.width(12.dp))
             CompositionLocalProvider(LocalContentColor provides dim(accent)) { trailingIcon() }
         }
     }

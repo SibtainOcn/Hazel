@@ -24,7 +24,7 @@ enum class SearchHistoryKind(val key: String) {
  */
 object SearchHistoryRepository {
 
-    private const val LIMIT = 60
+    private const val LIMIT = 200
 
     private val SearchHistoryKind.prefKey get() = stringPreferencesKey(key)
 
@@ -47,6 +47,34 @@ object SearchHistoryRepository {
             prefs[kind.prefKey] = encode(decode(prefs[kind.prefKey]).filterNot { it == query })
         }
     }
+
+    suspend fun removeAll(context: Context, queries: Set<String>, kind: SearchHistoryKind) {
+        if (queries.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            prefs[kind.prefKey] = encode(decode(prefs[kind.prefKey]).filterNot { it in queries })
+        }
+    }
+
+    /**
+     * The site a remembered link is on, as the history filter groups it: `youtube.com` for
+     * `https://m.youtube.com/watch?v=x` and `youtu.be/x` alike. Words have none.
+     */
+    fun siteOf(entry: String): String? {
+        val text = entry.trim()
+        if (text.isEmpty() || text.any { it.isWhitespace() }) return null
+        val withScheme = if ("://" in text) text else "https://$text"
+        // A link URI will not parse, such as one holding a '|', still has its host up front.
+        val raw = runCatching { java.net.URI(withScheme).host }.getOrNull()
+            ?: withScheme.substringAfter("://").substringBefore('/').substringBefore('?')
+                .substringBefore('#').substringAfterLast('@').substringBefore(':')
+        val host = raw.lowercase().removePrefix("www.").let { h ->
+            h.removePrefix("m.").takeIf { '.' in it } ?: h
+        }
+        if ('.' !in host || host.startsWith('.') || host.endsWith('.')) return null
+        return SITE_ALIASES[host] ?: host
+    }
+
+    private val SITE_ALIASES = mapOf("youtu.be" to "youtube.com")
 
     suspend fun clear(context: Context, kind: SearchHistoryKind) {
         context.dataStore.edit { prefs -> prefs.remove(kind.prefKey) }

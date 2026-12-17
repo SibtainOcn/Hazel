@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -36,6 +37,7 @@ object SettingsRepository {
     private val DARK_THEME_KEY = booleanPreferencesKey("dark_theme")
     private val ACCENT_COLOR_KEY = stringPreferencesKey("accent_color")
     internal val GLASS_KEY = booleanPreferencesKey("glass_theme")
+    private val COLOURFUL_ICONS_KEY = booleanPreferencesKey("colourful_icons")
     private val GLASS_STYLE_KEY = stringPreferencesKey("glass_style")
     private val FILENAME_TEMPLATE_KEY = stringPreferencesKey("filename_template")
     private val EMBED_THUMBNAIL_KEY = booleanPreferencesKey("embed_thumbnail")
@@ -64,6 +66,35 @@ object SettingsRepository {
 
     suspend fun setGlassEnabled(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[GLASS_KEY] = enabled }
+    }
+
+    /** Reset appearance, in one write: dark, White, no glass, the default glass style, plain icons. */
+    suspend fun resetAppearance(context: Context) {
+        context.dataStore.edit { prefs ->
+            prefs[DARK_THEME_KEY] = true
+            prefs[ACCENT_COLOR_KEY] = DEFAULT_ACCENT
+            prefs[GLASS_KEY] = false
+            prefs[GLASS_STYLE_KEY] = com.hazel.android.ui.theme.GlassStyle.DEFAULT.key
+            prefs[COLOURFUL_ICONS_KEY] = false
+        }
+    }
+
+    /** A suggested look, in one write; a null [glassStyle] turns glass off and keeps the chosen style. */
+    suspend fun applyAppearance(context: Context, dark: Boolean, accent: String, glassStyle: String?, colourful: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[DARK_THEME_KEY] = dark
+            prefs[ACCENT_COLOR_KEY] = accent
+            prefs[GLASS_KEY] = glassStyle != null
+            if (glassStyle != null) prefs[GLASS_STYLE_KEY] = glassStyle
+            prefs[COLOURFUL_ICONS_KEY] = colourful
+        }
+    }
+
+    fun isColourfulIcons(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[COLOURFUL_ICONS_KEY] ?: false }
+
+    suspend fun setColourfulIcons(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[COLOURFUL_ICONS_KEY] = on }
     }
 
     fun getGlassStyle(context: Context): Flow<String> {
@@ -128,6 +159,11 @@ object SettingsRepository {
         val writeAutoSubs = booleanPreferencesKey("${prefix}write_auto_subs")
         val subLanguages = stringPreferencesKey("${prefix}sub_languages")
         val deleteSubsAfterEmbed = booleanPreferencesKey("${prefix}delete_subs_after_embed")
+        val burnSubs = booleanPreferencesKey("${prefix}burn_subs")
+        val burnLanguage = stringPreferencesKey("${prefix}burn_language")
+        val subColor = stringPreferencesKey("${prefix}sub_color")
+        val subBox = stringPreferencesKey("${prefix}sub_box")
+        val subSize = stringPreferencesKey("${prefix}sub_size")
         val useSponsorBlock = booleanPreferencesKey("${prefix}use_sponsorblock")
         val sponsorBlockApiUrl = stringPreferencesKey("${prefix}sponsorblock_api_url")
         val preferredAudioLanguage = stringPreferencesKey("${prefix}preferred_audio_language")
@@ -158,6 +194,11 @@ object SettingsRepository {
             subLanguages = (this[keys.subLanguages] ?: defaults.subLanguages)
                 .takeUnless { it == DownloadOptions.LEGACY_SUB_LANGUAGES } ?: defaults.subLanguages,
             deleteSubsAfterEmbed = this[keys.deleteSubsAfterEmbed] ?: defaults.deleteSubsAfterEmbed,
+            burnSubs = this[keys.burnSubs] ?: defaults.burnSubs,
+            burnLanguage = this[keys.burnLanguage] ?: defaults.burnLanguage,
+            subColor = this[keys.subColor] ?: defaults.subColor,
+            subBox = this[keys.subBox] ?: defaults.subBox,
+            subSize = this[keys.subSize] ?: defaults.subSize,
             useSponsorBlock = this[keys.useSponsorBlock] ?: defaults.useSponsorBlock,
             sponsorBlockApiUrl = this[keys.sponsorBlockApiUrl] ?: defaults.sponsorBlockApiUrl,
             preferredAudioLanguage = this[keys.preferredAudioLanguage] ?: defaults.preferredAudioLanguage,
@@ -166,6 +207,7 @@ object SettingsRepository {
             videoQuality = this[keys.videoQuality] ?: defaults.videoQuality,
             sheetOpensOnAudio = this[keys.sheetOpensOnAudio] ?: defaults.sheetOpensOnAudio,
             cutMode = com.hazel.android.download.CutMode.entries.firstOrNull { it.name == this[keys.cutMode] }
+                ?: com.hazel.android.download.CutMode.AFTER.takeIf { this[keys.cutMode] == "PRECISE" }
                 ?: defaults.cutMode
         )
     }
@@ -185,6 +227,11 @@ object SettingsRepository {
         this[keys.writeAutoSubs] = options.writeAutoSubs
         this[keys.subLanguages] = options.subLanguages
         this[keys.deleteSubsAfterEmbed] = options.deleteSubsAfterEmbed
+        this[keys.burnSubs] = options.burnSubs
+        this[keys.burnLanguage] = options.burnLanguage
+        this[keys.subColor] = options.subColor
+        this[keys.subBox] = options.subBox
+        this[keys.subSize] = options.subSize
         this[keys.useSponsorBlock] = options.useSponsorBlock
         this[keys.sponsorBlockApiUrl] = options.sponsorBlockApiUrl
         this[keys.preferredAudioLanguage] = options.preferredAudioLanguage
@@ -348,6 +395,7 @@ object SettingsRepository {
     private val PLAY_QUALITY_KEY = intPreferencesKey("play_quality")
     private val PLAY_AUDIO_KEY = stringPreferencesKey("play_audio_language")
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
+    private val REPEAT_KEY = stringPreferencesKey("repeat_downloads")
     private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
     private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
     private val IMAGE_VIEWER_KEY = stringPreferencesKey("default_image_viewer")
@@ -534,6 +582,13 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[PLAY_AUDIO_KEY] = language }
     }
 
+    fun getRepeatChoice(context: Context): Flow<com.hazel.android.download.RepeatChoice> =
+        context.dataStore.data.map { prefs -> com.hazel.android.download.RepeatChoice.byId(prefs[REPEAT_KEY]) }
+
+    suspend fun setRepeatChoice(context: Context, choice: com.hazel.android.download.RepeatChoice) {
+        context.dataStore.edit { prefs -> prefs[REPEAT_KEY] = choice.id }
+    }
+
     /** Whether Home's player keeps playing, with a media notification, once the app is left. Off by default. */
     fun getPlayInBackground(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[PLAY_BACKGROUND_KEY] ?: false }
@@ -566,6 +621,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[booleanPreferencesKey(kind.key)] = enabled }
     }
 
+    private val HAPTICS_KEY = booleanPreferencesKey("haptic_feedback")
+
+    /** Haptic feedback across the app; on until the user turns it off. */
+    fun isHapticFeedbackOn(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { it[HAPTICS_KEY] ?: true }.distinctUntilChanged()
+
+    suspend fun setHapticFeedback(context: Context, on: Boolean) {
+        context.dataStore.edit { it[HAPTICS_KEY] = on }
+    }
+
     /** Every switch on the Notifications screen back to how the app ships, in one write. */
     suspend fun resetNotifications(context: Context) {
         context.dataStore.edit { prefs ->
@@ -581,16 +646,6 @@ object SettingsRepository {
 
     suspend fun setSearchSuggestions(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[SEARCH_SUGGESTIONS_KEY] = enabled }
-    }
-
-    private val WEB_SEARCH_NOTICE_KEY = booleanPreferencesKey("web_search_notice_seen")
-
-    /** Whether the note on searching the Web has been read, so it shows only the first time. */
-    fun getWebSearchNoticeSeen(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { prefs -> prefs[WEB_SEARCH_NOTICE_KEY] ?: false }
-
-    suspend fun setWebSearchNoticeSeen(context: Context) {
-        context.dataStore.edit { prefs -> prefs[WEB_SEARCH_NOTICE_KEY] = true }
     }
 
     // ── First run ──
@@ -656,16 +711,99 @@ object SettingsRepository {
 
     // ── Downloads list ──
 
+    /** Older versions' rows-or-cards switch, read while no layout is saved under [HISTORY_LAYOUT_KEY]. */
     private val HISTORY_LIST_LAYOUT_KEY = booleanPreferencesKey("history_list_layout")
+    private val HISTORY_LAYOUT_KEY = stringPreferencesKey("history_layout")
     private val HISTORY_SORT_KEY = stringPreferencesKey("history_sort")
     private val HISTORY_SORT_REVERSED_KEY = booleanPreferencesKey("history_sort_reversed")
 
-    /** True for compact rows on the downloads list, false for full artwork cards. */
-    fun getHistoryListLayout(context: Context): Flow<Boolean> =
-        context.dataStore.data.map { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] ?: false }
+    fun getHistoryLayout(context: Context): Flow<HistoryLayout> =
+        context.dataStore.data.map { prefs ->
+            prefs[HISTORY_LAYOUT_KEY]?.let { saved -> HistoryLayout.entries.firstOrNull { it.name == saved } }
+                ?: if (prefs[HISTORY_LIST_LAYOUT_KEY] == true) HistoryLayout.ROWS else HistoryLayout.CARDS
+        }.distinctUntilChanged()
 
-    suspend fun setHistoryListLayout(context: Context, list: Boolean) {
-        context.dataStore.edit { prefs -> prefs[HISTORY_LIST_LAYOUT_KEY] = list }
+    suspend fun setHistoryLayout(context: Context, layout: HistoryLayout) {
+        context.dataStore.edit { prefs ->
+            prefs[HISTORY_LAYOUT_KEY] = layout.name
+            prefs.remove(HISTORY_LIST_LAYOUT_KEY)
+        }
+    }
+
+    private val AUTO_TAG_AUTHOR_KEY = booleanPreferencesKey("history_auto_tag_author")
+    private val AUTO_TAG_SITE_KEY = booleanPreferencesKey("history_auto_tag_site")
+    private val AUTO_TAG_AUTHORS_KEY = stringSetPreferencesKey("history_auto_tag_authors")
+    private val AUTO_TAG_SITES_KEY = stringSetPreferencesKey("history_auto_tag_sites")
+    private val AUTO_TAG_TYPE_KEY = booleanPreferencesKey("history_auto_tag_type")
+
+    /** Which tags new downloads get by themselves; all off unless the user turns them on. */
+    fun getAutoTagRules(context: Context): Flow<AutoTagRules> =
+        context.dataStore.data.map(::autoTagRules)
+
+    private fun autoTagRules(prefs: Preferences) = AutoTagRules(
+        author = prefs[AUTO_TAG_AUTHOR_KEY] ?: false,
+        site = prefs[AUTO_TAG_SITE_KEY] ?: false,
+        authors = prefs[AUTO_TAG_AUTHORS_KEY].orEmpty(),
+        sites = prefs[AUTO_TAG_SITES_KEY].orEmpty()
+    )
+
+    /** Changes the stored rules with [change], read in the same write so no earlier change is lost; answers the rules before and after. */
+    suspend fun updateAutoTagRules(context: Context, change: (AutoTagRules) -> AutoTagRules): Pair<AutoTagRules, AutoTagRules> {
+        var before = AutoTagRules()
+        val prefs = context.dataStore.edit { prefs ->
+            before = autoTagRules(prefs)
+            val rules = change(before)
+            prefs[AUTO_TAG_AUTHOR_KEY] = rules.author
+            prefs[AUTO_TAG_SITE_KEY] = rules.site
+            prefs[AUTO_TAG_AUTHORS_KEY] = rules.authors
+            prefs[AUTO_TAG_SITES_KEY] = rules.sites
+            // By type was removed; its switch is dropped once the rules are saved again.
+            prefs.remove(AUTO_TAG_TYPE_KEY)
+        }
+        return before to autoTagRules(prefs)
+    }
+
+    private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
+
+    fun getHistoryGroupByTag(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] ?: false }
+
+    suspend fun setHistoryGroupByTag(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HISTORY_GROUP_BY_TAG_KEY] = on }
+    }
+
+    private val HISTORY_VIEW_KEY = stringPreferencesKey("history_view")
+
+    /** The All Downloads view last open (all, hidden or archived), so the screen reopens on it. */
+    fun getHistoryView(context: Context): Flow<String> =
+        context.dataStore.data.map { prefs -> prefs[HISTORY_VIEW_KEY].orEmpty() }
+
+    suspend fun setHistoryView(context: Context, view: String) {
+        context.dataStore.edit { prefs -> prefs[HISTORY_VIEW_KEY] = view }
+    }
+
+    private val HIDE_HINT_SEEN_KEY = booleanPreferencesKey("history_hide_hint_seen")
+
+    /** Whether the note on what Hide from gallery does was already shown once. */
+    fun getHideHintSeen(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HIDE_HINT_SEEN_KEY] ?: false }
+
+    suspend fun setHideHintSeen(context: Context) {
+        context.dataStore.edit { prefs -> prefs[HIDE_HINT_SEEN_KEY] = true }
+    }
+
+    private val DRAG_TIP_GRID_KEY = booleanPreferencesKey("history_drag_tip_grid_seen")
+    private val DRAG_TIP_LIST_KEY = booleanPreferencesKey("history_drag_tip_list_seen")
+
+    /** Whether the tip on drag-selecting in the grid, or in cards and rows, was already shown or used. */
+    fun getDragTipSeen(context: Context, grid: Boolean): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[if (grid) DRAG_TIP_GRID_KEY else DRAG_TIP_LIST_KEY] ?: false }
+
+    suspend fun setDragTipSeen(context: Context, grid: Boolean? = null) {
+        context.dataStore.edit { prefs ->
+            if (grid != false) prefs[DRAG_TIP_GRID_KEY] = true
+            if (grid != true) prefs[DRAG_TIP_LIST_KEY] = true
+        }
     }
 
     /**
@@ -705,6 +843,16 @@ object SettingsRepository {
 
     suspend fun setWifiOnly(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[WIFI_ONLY_KEY] = enabled }
+    }
+
+    private val HIDE_NEW_DOWNLOADS_KEY = booleanPreferencesKey("hide_new_downloads")
+
+    /** Whether every new download moves into the Hidden folder once saved; off unless turned on. */
+    fun getHideNewDownloads(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HIDE_NEW_DOWNLOADS_KEY] ?: false }
+
+    suspend fun setHideNewDownloads(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HIDE_NEW_DOWNLOADS_KEY] = enabled }
     }
 
     private val AUTO_CLEAN_MB_KEY = intPreferencesKey("auto_clean_mb")
@@ -994,6 +1142,31 @@ object SettingsRepository {
     }
 
     private val HAZEL_UPDATE_WIFI_ONLY_KEY = booleanPreferencesKey("hazel_update_wifi_only")
+    private val HAZEL_INSTALL_METHOD_KEY = stringPreferencesKey("hazel_update_install_method")
+    private val HAZEL_INSTALL_APP_KEY = stringPreferencesKey("hazel_update_install_app")
+    private val HAZEL_AUTO_INSTALL_KEY = booleanPreferencesKey("hazel_update_auto_install")
+
+    /** How updates are installed; Android's own installer until the user picks another. */
+    fun getHazelInstallMethod(context: Context): Flow<com.hazel.android.update.InstallMethod> =
+        context.dataStore.data.map { prefs -> com.hazel.android.update.InstallMethod.byId(prefs[HAZEL_INSTALL_METHOD_KEY]) }
+
+    /** The installer app's package, for the "another installer app" method. */
+    fun getHazelInstallApp(context: Context): Flow<String?> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_INSTALL_APP_KEY] }
+
+    suspend fun setHazelInstallMethod(context: Context, method: com.hazel.android.update.InstallMethod, app: String? = null) {
+        context.dataStore.edit { prefs ->
+            prefs[HAZEL_INSTALL_METHOD_KEY] = method.id
+            if (app != null) prefs[HAZEL_INSTALL_APP_KEY] = app
+        }
+    }
+
+    /** Whether an update downloaded in the background is installed by itself, where the method allows. Off. */
+    fun getHazelAutoInstall(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_AUTO_INSTALL_KEY] ?: false }
+    suspend fun setHazelAutoInstall(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HAZEL_AUTO_INSTALL_KEY] = enabled }
+    }
 
     /** Whether the background download of a Hazel update waits for Wi-Fi. Off, as for yt-dlp. */
     fun getHazelUpdateWifiOnly(context: Context): Flow<Boolean> =
@@ -1007,6 +1180,7 @@ object SettingsRepository {
     private val HAS_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("has_update_available")
     private val HAZEL_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("hazel_update_available")
     private val HAZEL_UPDATE_VERSION_KEY = stringPreferencesKey("hazel_update_version")
+    private val HAZEL_LAST_CHECK_KEY = longPreferencesKey("hazel_last_check")
     private val YTDLP_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("ytdlp_update_available")
     private val GALLERY_DL_UPDATE_AVAILABLE_KEY = booleanPreferencesKey("gallery_dl_update_available")
     private val GALLERY_DL_AUTO_UPDATE_KEY = booleanPreferencesKey("gallery_dl_auto_update")
@@ -1025,6 +1199,13 @@ object SettingsRepository {
     /** The version the last check offered, so the flag can be dropped once it is installed. */
     fun getHazelUpdateVersion(context: Context): Flow<String?> =
         context.dataStore.data.map { prefs -> prefs[HAZEL_UPDATE_VERSION_KEY] }
+
+    /** When the silent update check last reached its source, so launches and share sheets space it out. */
+    fun getHazelLastCheck(context: Context): Flow<Long> =
+        context.dataStore.data.map { prefs -> prefs[HAZEL_LAST_CHECK_KEY] ?: 0L }
+    suspend fun setHazelLastCheck(context: Context, millis: Long) {
+        context.dataStore.edit { prefs -> prefs[HAZEL_LAST_CHECK_KEY] = millis }
+    }
 
     suspend fun setHazelUpdateAvailable(context: Context, available: Boolean, version: String? = null) {
         context.dataStore.edit { prefs ->

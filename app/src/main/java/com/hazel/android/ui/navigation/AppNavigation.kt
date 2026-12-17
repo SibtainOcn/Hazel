@@ -2,6 +2,8 @@ package com.hazel.android.ui.navigation
 
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.rememberCollapsingHeader
+import com.hazel.android.ui.components.rememberHaptics
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
@@ -29,11 +31,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
@@ -94,6 +98,7 @@ import com.hazel.android.ui.screens.cookies.CookiesScreen
 import com.hazel.android.ui.screens.download.DownloadScreen
 import com.hazel.android.ui.screens.download.openBatterySettings
 import com.hazel.android.ui.screens.history.HistoryScreen
+import com.hazel.android.ui.screens.history.HistoryView
 import com.hazel.android.ui.screens.preferences.AppearanceScreen
 import com.hazel.android.ui.screens.preferences.SponsorScreen
 import com.hazel.android.ui.screens.preferences.FetchSettingsScreen
@@ -136,8 +141,9 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
-    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu"
+    "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
+    "tags_settings"
 )
 
 /**
@@ -258,6 +264,7 @@ fun AppNavigation(
             wanted = fallback.wanted,
             savedTo = fallback.savedTo,
             titles = fallback.titles,
+            inApp = fallback.inApp,
             onDismiss = downloadViewModel::clearSaveFallback
         )
     }
@@ -358,13 +365,14 @@ fun AppNavigation(
                     },
                     interactionSource = incognitoPress,
                     shape = CircleShape,
-                    color = incognitoFill,
+                    color = Color.Transparent,
                     modifier = Modifier
                         .padding(end = 12.dp)
                         .pressScale(incognitoPress, pressed = 0.9f)
                         .size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
+                        IncognitoFill(incognito, incognitoFill, Modifier.matchParentSize())
                         Icon(
                             painter = painterResource(R.drawable.incognito),
                             contentDescription = if (incognito) {
@@ -444,6 +452,58 @@ fun AppNavigation(
         val layoutDirection = LocalLayoutDirection.current
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+        val historyScreen: @Composable (HistoryView) -> Unit = { view ->
+            val haptics = rememberHaptics()
+            HistoryScreen(
+                view = view,
+                onOpenView = { target -> scope.launch { SettingsRepository.setHistoryView(context, target.name) } },
+                onOpenTags = { navController.navigate("tags_settings") },
+                onTrim = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
+                    navController.navigate("trimmer")
+                },
+                onConvert = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
+                    navController.navigate("converter")
+                },
+                onOpenRunning = {
+                    queueTab = "running"
+                    openTab(Screen.DownloadActivity.route)
+                },
+                onDownloadAgain = { entry ->
+                    if (entry.isGallery) {
+                        // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_SEND)
+                                .setComponent(
+                                    com.hazel.android.util.AppIcon.current(context)
+                                        .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
+                                )
+                                .setType("text/plain")
+                                .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
+                        )
+                    } else {
+                        downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo, checkRepeats = false)
+                        haptics.confirm()
+                    }
+                },
+                onFetchAgain = { entry ->
+                    // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
+                    if (entry.isGallery) {
+                        com.hazel.android.gallery.GalleryRequests.send(
+                            com.hazel.android.gallery.GalleryRequest.Links(listOf(entry.url))
+                        )
+                        openTab(Screen.Gallery.route)
+                    } else {
+                        // Read the way a shared link is, then shown on Home, where its sheet opens.
+                        downloadViewModel.onUrlChange(entry.url)
+                        downloadViewModel.fetchAll(listOf(entry.url))
+                        openTab(Screen.Download.route)
+                    }
+                }
+            )
+        }
+
         NavHost(
             navController = navController,
             startDestination = Screen.Download.route,
@@ -487,51 +547,13 @@ fun AppNavigation(
                 }
             }
             screen(Screen.History.route) {
-                HistoryScreen(
-                    onOpenTempFiles = { navController.navigate("storage_cleanup") },
-                    onTrim = { entry ->
-                        com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
-                        navController.navigate("trimmer")
-                    },
-                    onConvert = { entry ->
-                        com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
-                        navController.navigate("converter")
-                    },
-                    onOpenRunning = {
-                        queueTab = "running"
-                        openTab(Screen.DownloadActivity.route)
-                    },
-                    onDownloadAgain = { entry ->
-                        if (entry.isGallery) {
-                            // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
-                            context.startActivity(
-                                android.content.Intent(android.content.Intent.ACTION_SEND)
-                                    .setComponent(
-                                        com.hazel.android.util.AppIcon.current(context)
-                                            .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
-                                    )
-                                    .setType("text/plain")
-                                    .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
-                            )
-                        } else {
-                            downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo)
-                        }
-                    },
-                    onFetchAgain = { entry ->
-                        // Read again by the engine that saved it: gallery-dl files on the Gallery tab.
-                        if (entry.isGallery) {
-                            com.hazel.android.gallery.GalleryRequests.send(
-                                com.hazel.android.gallery.GalleryRequest.Links(listOf(entry.url))
-                            )
-                            openTab(Screen.Gallery.route)
-                        } else {
-                            // Read the way a shared link is, then shown on Home, where its sheet opens.
-                            downloadViewModel.onUrlChange(entry.url)
-                            downloadViewModel.fetchAll(listOf(entry.url))
-                            openTab(Screen.Download.route)
-                        }
+                val savedView by remember(context) { SettingsRepository.getHistoryView(context) }.collectAsState(initial = null)
+                savedView?.let(HistoryView::of)?.let { view ->
+                    BackHandler(enabled = view != HistoryView.ALL) {
+                        scope.launch { SettingsRepository.setHistoryView(context, HistoryView.ALL.name) }
                     }
-                )
+                    key(view) { historyScreen(view) }
+                }
             }
             screen(Screen.Gallery.route) {
                 val header = rememberCollapsingHeader()
@@ -597,6 +619,7 @@ fun AppNavigation(
                 com.hazel.android.ui.screens.preferences.MediaSettingsScreen(
                     onBack = { navController.popBackStack() },
                     onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
+                    onNavigateToSearchPlayback = { navController.navigate("search_playback") },
                     onNavigateToAdvanced = { navController.navigate("advanced") },
                     onNavigateToProcessing = { navController.navigate("processing") }
                 )
@@ -636,6 +659,9 @@ fun AppNavigation(
             screen("fetch_settings") {
                 FetchSettingsScreen(onBack = { navController.popBackStack() })
             }
+            screen("search_playback") {
+                com.hazel.android.ui.screens.preferences.SearchPlaybackSettingsScreen(onBack = { navController.popBackStack() })
+            }
             screen("sponsor") {
                 SponsorScreen(
                     onBack = { navController.popBackStack() },
@@ -666,7 +692,13 @@ fun AppNavigation(
                 )
             }
             screen("storage_locations") {
-                StorageLocationsScreen(onBack = { navController.popBackStack() })
+                StorageLocationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTags = { navController.navigate("tags_settings") }
+                )
+            }
+            screen("tags_settings") {
+                com.hazel.android.ui.screens.preferences.TagsScreen(onBack = { navController.popBackStack() })
             }
             screen("appearance") {
                 AppearanceScreen(
@@ -804,5 +836,30 @@ private fun PlayerLayer(
             onDownload()
         },
         modifier = modifier
+    )
+}
+
+/** Incognito's fill: a circle while off, Material's ghost-ish shape while on. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun IncognitoFill(on: Boolean, color: Color, modifier: Modifier = Modifier) {
+    val morph = remember {
+        androidx.graphics.shapes.Morph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Ghostish)
+    }
+    val progress = androidx.compose.animation.core.animateFloatAsState(
+        if (on) 1f else 0f,
+        androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
+        ),
+        label = "incognitoShape"
+    )
+    Box(
+        modifier
+            .graphicsLayer {
+                shape = com.hazel.android.ui.components.player.MorphShape(morph, progress.value.coerceIn(0f, 1f))
+                clip = true
+            }
+            .background(color)
     )
 }

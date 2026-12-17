@@ -46,7 +46,7 @@
             <details class="q"><summary>Can I change the language or theme?<span class="plus"></span></summary><div class="a">
               <p>Yes. Hazel follows your phone's language and comes in {{language_words}} languages. Change it in Preferences, Language. Dark and light themes and the accent colour are in Preferences, Appearance.</p></div></details>
             <details class="q"><summary>How do I update Hazel?<span class="plus"></span></summary><div class="a">
-              <p>Open Preferences, Software update, Hazel. Turn on Notify about new versions to hear about a release, and Download updates automatically to have it ready to install, on Wi-Fi only if you like. Stable suits most people; Nightly gets new versions sooner. Moving back to Stable happens with its next release. If you installed from F-Droid, updates come through the F-Droid app instead.</p></div></details>
+              <p>Open Preferences, Software update, Hazel. Turn on Notify about new versions to hear about a release, and Download updates automatically to have it ready to install, on Wi-Fi only if you like. Stable suits most people; Nightly gets new versions sooner, and also moves on to a newer stable release by itself. Moving back to Stable happens with its next release. Install method picks how updates go in: the Android installer, Silent update, Shizuku or Sui, root, or another installer app; the ones that need no tap can install by themselves, and wait until nothing is downloading or playing. If you installed from F-Droid, updates come through the F-Droid app instead.</p></div></details>
             <details class="q"><summary>Does Hazel work without internet?<span class="plus"></span></summary><div class="a">
               <p>Downloading needs a connection, but everything you have saved plays offline in any player. Converting a video you already have to audio works offline too.</p></div></details>
           </div>
@@ -64,7 +64,7 @@
             <details class="q"><summary>Can I keep a link to download later?<span class="plus"></span></summary><div class="a">
               <p>Yes. Tap the small menu next to Download and choose Save to Hazel, or press and hold a result card. The link waits in the Saved tab of Download Activity with the choices you made, and downloads when you tap Download. To save links from other apps without opening Hazel, turn on Save to Hazel in <span class="path"><span>Preferences</span><span>Share Menu</span></span>. Links aren't saved in incognito.</p></div></details>
             <details class="q"><summary>Can I save only part of a video?<span class="plus"></span></summary><div class="a">
-              <p>Yes. Tap Cut in the download options and choose the start and end on the preview. Then pick how to cut: Quick cut downloads only that part, Precise cuts are exact to the frame, and Trim after download downloads the whole file at full speed and cuts it on your phone. Hazel remembers your choice; you can also change it in Preferences, Processing, Cut mode.</p></div></details>
+              <p>Yes. Tap Cut in the download options and choose the start and end on the preview. Then pick how to cut: Quick cut downloads only that part, and Trim after download downloads the whole file at full speed and cuts it on your phone. Hazel remembers your choice; you can also change it in Preferences, Media settings, Synthesizing, Cut mode.</p></div></details>
             <details class="q"><summary>Do downloads continue if I close the app?<span class="plus"></span></summary><div class="a">
               <p>Yes. They keep running in the background, and you can pause or cancel them from the notification. If your phone stops them anyway, allow unrestricted battery use in Preferences, Background downloads.</p></div></details>
             <details class="q"><summary>Can I make Hazel wait for Wi-Fi?<span class="plus"></span></summary><div class="a">
@@ -72,7 +72,9 @@
             <details class="q"><summary>Can I record a live stream?<span class="plus"></span></summary><div class="a">
               <p>Yes, from its very start. For a premiere that hasn't begun, Hazel can wait and download it as soon as it goes live.</p></div></details>
             <details class="q"><summary>Can I get subtitles?<span class="plus"></span></summary><div class="a">
-              <p>Yes. Tap Subtitles in the download options and pick the languages. They can be added into the video, saved as separate files next to it, or both.</p></div></details>
+              <p>Yes. Tap Subtitles in the download options and pick the languages. They can be added into the video, saved as separate files next to it, or both. Burn subtitles draws one track into the picture so it shows in any player, in the language and look you choose; the video is encoded again, so it takes a while. While watching in Hazel, pick captions from the player's menu.</p></div></details>
+            <details class="q"><summary>Hazel says a video is already downloaded. Why?<span class="plus"></span></summary><div class="a">
+              <p>Hazel noticed you saved the same video or song before, even from another link to it. Choose Skip or Keep both. To stop being asked, set Ask, Skip or Keep both in <span class="path"><span>Preferences</span><span>Media settings</span><span>Synthesizing</span><span>Already downloaded</span></span>. Download all leaves repeats out, with a list to add them back.</p></div></details>
             <details class="q"><summary>It says Waiting for Wi-Fi. Why?<span class="plus"></span></summary><div class="a">
               <p>Wi-Fi only is turned on in Preferences, Downloads, and you are on mobile data. The download starts by itself as soon as you are back on Wi-Fi, or you can turn the setting off.</p></div></details>
             <details class="q"><summary>Can I turn a video I already have into music?<span class="plus"></span></summary><div class="a">
@@ -94,7 +96,13 @@
             <details class="q"><summary>How do I move Hazel to a new phone?<span class="plus"></span></summary><div class="a">
               <p>Use Preferences, Backup to save your settings, history, download activity and sign-ins to a file. Copy the file to your new phone and restore it there. Your music and video files are copied like any other files.</p></div></details>
             <details class="q"><summary>Will my downloads show up in my gallery or music app?<span class="plus"></span></summary><div class="a">
-              <p>Yes. Files are saved where those apps look, so music appears in your music player and videos in your gallery, usually within a few seconds.</p></div></details>
+              <p>Yes. Files are saved where those apps look, so music appears in your music player and videos in your gallery, usually within a few seconds, unless you hide them.</p></div></details>
+            <details class="q"><summary>How do I keep downloads out of my gallery?<span class="plus"></span></summary><div class="a">
+              <p>Hold a download in All Downloads and choose Hide from gallery. The file moves to a Hidden folder that gallery apps skip, and stays in Hazel under Hidden; Show in gallery puts it back. To hide a single download before it starts, turn on the Hide from gallery chip in the download options. To hide every new download, turn on Hide all new downloads in <span class="path"><span>Preferences</span><span>Downloads</span></span>. A tag can hide its own downloads too.</p></div></details>
+            <details class="q"><summary>Does Archive delete my files?<span class="plus"></span></summary><div class="a">
+              <p>No. Archive only takes a download off the All Downloads list. The file stays where it is, and the download waits under Archived in the title menu, where Unarchive brings it back.</p></div></details>
+            <details class="q"><summary>Can I sort my downloads into groups?<span class="plus"></span></summary><div class="a">
+              <p>Yes, with tags. Hold a download and choose Tags, or use the Tags chip in the download options. Tag chips filter the list, and Group by tag shows each tag as a carousel. In <span class="path"><span>Preferences</span><span>Downloads</span><span>Tags</span></span>, Hazel can also tag downloads by author or site, including the ones you already have. Tags travel in your backups.</p></div></details>
             <details class="q"><summary>How big will a download be?<span class="plus"></span></summary><div class="a">
               <p>The download options show the size of each quality before you start, so you can pick a smaller one to save space.</p></div></details>
           </div>

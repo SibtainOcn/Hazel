@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.4.20] - 2026-12-17
 ### Added
+- Captions in the trimmer and in gallery videos, with a CC button to turn them on or off when the video has any.
+- Hazel updates are also checked when a share sheet or the player opens (at most every 6 hours), so people who only share to Hazel still get them; the check on opening the app runs at most once an hour.
+- Search history: hold a Recent entry for Select, Copy, Share and Remove; swipe left to start picking several (select all, copy, remove), swipe right to remove; filter Recent by site from the header.
+- Captions in the player: a Captions row in the player menu picks the language (Off, uploaded, auto captions, more languages), and a Player captions screen in Playback settings sets whether they start on, the language and their look (on, in the original language, Cyan on black by default). Downloaded videos show the captions inside them.
 - Turkish translation, offered in the app language picker and in Android's per-app language settings.
 - Urdu translation, offered in the app language picker and in Android's per-app language settings.
 - Korean translation, offered in the app language picker and in Android's per-app language settings.
@@ -16,32 +22,134 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download sheets opened from Download Activity (Running, Waiting, Saved, Failed) have Play, which opens the video in Hazel's player.
 - Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
+- Appearance has Suggested looks: five ready-made combinations of theme, accent, glass and colourful icons, set in one tap.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
+- Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
+- All Downloads item menu has Show file and Share.
+- Auto tags by author or site also tag downloads you already have, archived and hidden ones included; Tags rows show how many are hidden or archived.
+- All Downloads: while picking several, drag sideways or diagonally across the grid, or hold and move in any layout, to pick or unpick a run; holding near the top or bottom scrolls.
+- All Downloads: tag carousels stay while picking several, with a tick on each download and on the carousel to pick the whole tag; a held tag has Archive (Unarchive in Archived), and its Archive and Delete tag and files cover only the view it was held in.
+- All Downloads shows a one-time tip about dragging the first time you select, and What's new lists it.
+- Temporary files: Clear everything is a tonal split button whose arrow picks several categories to clear; size pills drop the delete mark, and Saved link reads and Downloads artwork use darker blues.
+- Colourful icons in Appearance, off by default: settings icons take fixed colours by kind for Dark, Light and Glass; buttons and switches keep the accent. Temporary files rows are always colourful.
+- Already downloaded setting (Ask, Skip, Keep both): a repeat of the same media as the same kind is caught when Download is tapped, by site id across any site; Download all leaves repeats out with a Show list to add them back.
+- Software update: Install method (Android installer by default, Silent update, Shizuku or Sui, Root, or another installer app) and Install updates automatically for the methods that need no tap; both travel in backups.
+- All Downloads long-press dialog shows the item menu's actions plus Select; search history keeps 200 entries per tab.
+- All Downloads keeps up to 5,000 entries in its own database; the existing list moves over on first launch.
+- Archive in All Downloads: hide items from the list without touching the files; an Archived screen lists them with Unarchive.
+- Hide from gallery in All Downloads: files move to a Hidden folder gallery apps skip, with Show in gallery to undo; the title opens All, Hidden and Archived views.
+- Hide all new downloads in Preferences > Downloads: every new download goes to the Hidden folder, and download sheets open with Hide ticked to untick for one download; converted and trimmed files stay where they are.
+- Tags in All Downloads: tag one or many items, make a group by naming a new tag, filter by tag chips in their own row under the kind chips, hold a tag chip to rename or remove it, tag and rename in bottom sheets; tags show in Properties and travel in backups.
+- Group by tag in All Downloads: each tag shows as a carousel card where its first download stands in the sort, untagged downloads stay as normal cards or rows; tap a card heading to open the whole group.
+- Tags screen in Preferences > Downloads: Group by tag, auto tag rules and every tag with its count, to rename or remove; removing a tag offers Remove tag only or Delete tag and files.
+- Tags and Hide from gallery chips in the Adjust row of the video, image, multi-link and Download all sheets, for that download only.
+- Tags screen: each tag can hide its downloads, moving new ones to the Hidden folder and optionally the ones already tagged.
+- Tag actions open in one dialog from a held tag chip or a tag on the Tags screen: Rename, Move left / right (chips), Hide its downloads, Remove tag only, Delete tag and files; the chip order is kept for chips, tag carousels and the Tags screen, and travels in backups.
+- All Downloads menu has a Tags row that opens the Tags screen.
+- All Downloads reopens on the last view (All, Hidden or Archived); the title dropdown switches views, and Hidden and Archived have a back button to All.
+- Auto tags in Downloads settings: new downloads can be tagged by author or site, for all of them or only the ones picked in a sheet of suggestions; all off by default.
+- Photo grid layout in All Downloads: the layout button cycles Cards, Rows and Grid; the grid keeps each file's real shape in justified rows under month headings.
+- All Downloads: holding an item or its options button opens one action sheet; its header plays the file.
+- All Downloads: sort moved to a header button with an Order row; tags share the filter chip row; Temporary files moved to the menu.
+- Incognito button takes a ghost shape while on.
+- All Downloads selection bar: the actions button is now the three-dot button, since it holds more than delete.
+- Downloads settings show the Hidden folder; tapping it opens it in a file manager.
+- All Downloads asks once to reconnect picked folders, such as an SD card, whose files a reinstall left unopenable.
+- A download kept inside Hazel has Move to Downloads in its All Downloads menu.
 - Search in the Download Activity header filters every tab by title, author or link; each tab counts its matches.
+- Burn subtitles in Processing and the video sheet's Subtitles screen: one track is drawn into the picture, original language first, then English, or the one picked in Burn language; HDR video is converted to standard colours and TTML tracks are burned too.
+- Subtitles screen shared by Processing and the download sheets, with a burned subtitle look (Cyan on a dark see-through box by default), text colour, background and size, and a live preview.
+- Burning subtitles shows its percentage in the notification and on the card, runs at a lower priority so the app stays smooth, and overlapping auto-caption lines burn in speech order.
+- A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
+- Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices, pick dialogs, selecting items, option chips and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
+- Download all and multi-link sheets: the Quality and audio Format sheets open at a fixed 40% of the screen and scroll inside, so they keep taking taps and no longer flicker at full height.
+- All Downloads, Hidden and Archived: with search open the results scroll freely and every item, chip and menu works; a drag puts the keyboard away, and only the close button or back ends the search. Search matches every word typed across title, author, tags, file name, quality and site, inside tag carousels too.
+- Download all opens its sheet every time, skips links already running or downloaded, asks before downloading songs saved as the other kind again, its notices no longer shrink the list, and a tap on a left-out song opens its own sheet.
+- Download all sheet: an Overview heading over the link count (also on the Gallery Download all sheet); Download, Search and menu form one connected group with Save to Hazel in the menu, the size total is gone, quality tags use the quality sheet's tint, and the row type button uses the cookie mark.
+- Download all: a song's own sheet offers Download beside OK; Download Activity running and waiting cards add Fetch to open the link's sheet for another download.
+- Downloaded videos with captions inside no longer show each caption line twice.
+- Hazel Gallery share and the downloaded video player keep taking taps after quality, link, cookies, tags, captions or full screen are opened from them and closed.
+- Download sheets keep taking taps after Tags, Hide from gallery or a caption is opened from them; a check in the unit tests stops a sheet or dialog from being opened inside another sheet again.
+- An automatic update install no longer restarts Hazel in the middle of something: it waits until no Hazel screen is open and nothing is downloading, converting or playing, then installs on its own.
+- Player captions show each line once, and a sentence the file splits in two is joined, so captions take one or two lines instead of four; lines fade in and out quickly instead of blinking.
+- Full-screen pages opened over the app (language, save location, cutter, search, details) show dark status bar icons on the light theme.
+- Cut times follow the video's length, so start and end look alike (0:00:00 on long videos) and typing no longer reshapes them.
+- Renaming a tag into an existing one keeps that tag's spelling; a long tag name no longer cuts an emoji in half.
 - Right-to-left languages keep player seek rows, skip buttons and cut timelines left to right.
 - Cut times read back correctly on devices whose language writes digits in its own script.
+- All Downloads grid pairs landscape videos in one row instead of giving each a full-width tile.
+- All Downloads grid crops wide videos and images to fit three per row on phones; tall items keep their shape.
+- All Downloads grid no longer reshuffles and blinks on the first open after a restore, and a gallery picture slow to load no longer stays blank.
+- All Downloads item sheet and Properties open without redrawing the list or stalling on picked or SD card folders, and follow changes to the item while open; the save location screen no longer stalls as it opens.
+- A download that could not be saved to Downloads now says it was kept inside Hazel, and its properties show where (#408).
+- Audio downloads take the original soundtrack over auto-dubbed and stable-volume (DRC) tracks unless another language is chosen.
+- Opus and Ogg files trimmed after download keep their cover art, unchanged.
+- Downloads that could not be saved are kept in their own place, safe from cleanups, and Temporary Files moves them to Downloads; Unfinished downloads is no longer cleared while a download runs.
 - A finished download no longer leaves a stale "Starting download" notification behind (#369).
+- Cancelling downloads removes only their own unfinished files, no longer a gallery download running beside them.
 - Tapping a finished image download's notification opens the picture in an image viewer instead of the player (#370).
+- Gallery files that could not be saved to Downloads are kept inside Hazel instead of being lost, with a notice.
 - All Downloads scrolls up to a new download when it lands at the top of the list.
+- A save to a picked folder that fails part way no longer leaves a broken file in that folder.
 - Saved Pinterest pins from search or a board open at once and stay separate items; sheets and link refreshes read only a link's first posts instead of the whole feed.
 - Reopened saved pins no longer show or tag "directlink" as their site or author.
+- Auto clean no longer removes a downloaded app update waiting to be installed or a backup being written.
 - The full search screen's search bar has the same height and icon size as the one on Home; the bottom bar's second tab shape is a four-sided cookie.
+- Downloads with a repeated title, like Facebook reels, keep saving after Android stops numbering the name at 32; ones an older version left inside Hazel move to Kept (#408).
 - Download queue tabs show exact counts instead of 99+, as chips that scroll sideways (#373).
+- The same link queued or shared to Instant more than once is now a download of its own in Download Activity, paused, resumed, cancelled and listed under Failed alone (#177).
+- All Downloads opens and shares the video itself, not a subtitle file saved beside it.
 - Saved and Failed cards keep one height: long titles and reasons end with an ellipsis instead of stretching the card.
 - All Downloads shows the same wavy progress line for gallery downloads whose file count is not known yet.
+- Cookies: the account sheet's Export button shows a check mark when the file is saved and takes one tap per save.
+- Tag actions: Rename, Hide its downloads and Delete tag and files open their next step again instead of doing nothing; hiding or unhiding a tag says so in a toast.
+- Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
-- What's new for 2.3.21 shows two rows: the Saved tab with Save to Hazel, and the new languages.
+- App settings and Gallery settings show a chevron on every row that opens something.
+- The mini player's pause button is see-through while the video plays.
+- All Downloads menus are sized between compact and full; the sort menu no longer opens too wide when a field with a tick is chosen, and the Status dialog is a little tighter.
+- The Beta tag is gone from the Images tab of search options and from the Gallery tab.
+- Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.
+- Search: the header buttons form one connected group with Search always there (dimmed when there is nothing to search), and Add link is a tinted button.
+- Search: Add link shows only for links, so words (including text the screen opens with) are never queued as links.
+- Media settings: Search and playback moved out of Link Reading into a row and screen of its own.
+- Share menu: Instant Video saves as (Video or Audio only) sits under Instant Video, the same setting as in Synthesizing, which uses the same name.
+- Temporary Files: each row's size sits centred at the right; empty rows show it as plain grey text.
+- Properties: tapping the title and picture plays the file (or views the picture), as the item sheet does; the Play button is replaced by Link, which opens the usual Open / Copy dialog.
+- Cut: Set start and Set end sit either side of the playing time, and the time boxes read Enter start and Enter end.
+- Downloads settings: Hidden folder rows carry a Read only pill.
+- Text fields are flat tonal tiles without an outline, like the download sheet's fields; tag sheets use the shaped Done button.
+- Tag picker: hold a tag to rename, hide, remove or delete it, as on the Tags screen; the list keeps a fixed, scrollable height.
+- Hiding a tag asks in plainer words, with New ones only and Hide all as pill buttons.
+- Download sheet: Tags chip sits next to Cookies; Hide from gallery shows a check mark while on.
+- Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
+- All Downloads item sheet shows at most three lines of the title.
+- All Downloads ⋮ menu rows are more compact.
+- What's new for 2.4.20 lists Saved, subtitles, tags, Archive, Hide from gallery, grid layout, drag to select, install methods, easier cuts, burned subtitles and colourful icons.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
-- Download Activity header drops its Temporary files button; Temporary files stays in Preferences and All Downloads.
+- Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
 - Queued downloads are confirmed by a short toast; Home and Gallery cards no longer show download progress or jump to the top.
 - Saved cards show Download first and the menu button after it.
+- Cut: times are typed as digits on the number pad (130 is 1:30) or picked on wheels, and the slider and fields no longer reset each other.
+- Cut: Precise cuts is removed; the method is one Method row that opens a dialog with Quick cut and Trim after download.
 - Instant Video and Instant Gallery close at once with the queue toast instead of a dialog; the toast shows the moment Download is pressed, once per bulk download, and not while the Download queue is open.
 - Home and Gallery headers slide away while scrolling down and come back on any scroll up.
 - The search screen picks Media or Gallery with light text tabs, like the download sheet's Audio and Video, instead of two large buttons.
+- Download sheets: adjust chips are the same compact size in single and multi-link sheets; Subtitles, SponsorBlock and Tags show their count in an accent badge.
+- Search opens with the last search in the box, all selected, and the full search history below until it is edited; Clear results empties it.
+- Cookies: an account sheet has Export and Delete buttons for that account, with its state tag beside the name; Save as file writes the chosen accounts straight to Downloads.
+- Hazel update install methods show each installer app with its own icon, read in the background.
+- Runtimes: Deno is a read-only row like the others, with a JavaScript runtime row under it showing and switching the current choice.
+- Cookies: the account sheet's "Saved in Downloads" toast shows above the sheet.
+- Hazel update: Install method sits above the automatic update switches.
+- Settings rows use a gem shape in place of the four-leaf clover behind their icons.
+
+### Removed
+- Search the Web row and its note in the Search on sheet.
 
 ## [2.3.20] - 2026-12-03
 ### Added

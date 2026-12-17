@@ -88,11 +88,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    # checks: write lets the run post its counts as a check of their own on the pull request.
+    # statuses: write lets the run post its counts as a status of their own on the pull request.
     # It is given to this job only, never to the build job that holds the signing secrets.
     permissions:
       contents: read
-      checks: write
+      statuses: write
 
     steps:
       - uses: actions/checkout@v7
@@ -122,6 +122,10 @@ jobs:
           # own, so the caches stay small and one branch cannot poison another.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
+      # Both flavours compile at once in one Kotlin daemon, and the 2 GB in gradle.properties ran out.
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
+
       # The unit tests run on the JVM: no emulator, no device.
       - name: Run unit tests
         id: tests
@@ -134,20 +138,21 @@ jobs:
         id: summary
         env:
           # On a pull request github.sha is the merge commit GitHub builds for it, which the
-          # pull request never shows. The check has to go on the head of the branch.
+          # pull request never shows. The status has to go on the head of the branch.
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python3 .github/scripts/test_summary.py --check-run "$RUNNER_TEMP/check-run.json"
+          python3 .github/scripts/test_summary.py --status "$RUNNER_TEMP/status.json"
 
       # Puts the counts on the pull request's checks list, e.g. "412/412 passed". Like the
       # report below, it is a convenience and not the result: a pull request from a fork gets
       # a read-only token and cannot post it, and that must not turn its run red.
-      - name: Post the counts as a check
+      - name: Post the counts as a status
         if: always() && steps.summary.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check-run.json" --silent
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: gh api "repos/${{ github.repository }}/statuses/$HEAD_SHA" --method POST --input "$RUNNER_TEMP/status.json" --silent
 
       # The report is a convenience, not the result. Whether the tests passed is already
       # decided by the step that ran them and is written into the job summary either way, so
@@ -227,6 +232,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
+
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
 
       # Release only from main. Anywhere else a debug APK proves the same thing about the
       # code and costs a fraction of the time, since it skips minification and signing.

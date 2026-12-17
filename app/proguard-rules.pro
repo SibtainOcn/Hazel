@@ -34,3 +34,6 @@
 # Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+
+# Shizuku installs updates through this private method, reached by reflection
+-keepclassmembers class rikka.shizuku.Shizuku { private static java.lang.Process newProcess(java.lang.String[], java.lang.String[], java.lang.String); }

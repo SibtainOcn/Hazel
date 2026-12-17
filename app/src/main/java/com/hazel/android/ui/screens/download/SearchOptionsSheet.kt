@@ -55,7 +55,6 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.gallery.GalleryShow
-import com.hazel.android.ui.components.BetaTag
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.screens.preferences.ConfirmSettingDialog
@@ -188,7 +187,6 @@ fun SearchOptionsSheet(
                     label = stringResource(R.string.search_source_images),
                     selected = imagesTab,
                     enabled = true,
-                    trailing = { BetaTag(small = true) },
                     onClick = { imagesTab = true }
                 )
             }
@@ -437,7 +435,7 @@ private fun ClearShape(
 
 /** The profile-link rows, shared by the three dots menu and Gallery settings: one setting, two doors. */
 @Composable
-internal fun profileRows(ask: Boolean, onOpen: (com.hazel.android.gallery.ProfileSite) -> Unit): List<@Composable () -> Unit> {
+internal fun profileRows(ask: Boolean, chevrons: Boolean = false, onOpen: (com.hazel.android.gallery.ProfileSite) -> Unit): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val rows = mutableListOf<@Composable () -> Unit>()
@@ -458,7 +456,8 @@ internal fun profileRows(ask: Boolean, onOpen: (com.hazel.android.gallery.Profil
                 icon = Icons.Filled.AccountCircle,
                 title = stringResource(R.string.profile_sections_title, site.label),
                 value = sections.map { stringResource(it.label) }.joinToString(", "),
-                onClick = { onOpen(site) }
+                onClick = { onOpen(site) },
+                trailing = if (chevrons) { { com.hazel.android.ui.screens.preferences.PreferencesChevron() } } else null
             )
         }
     }

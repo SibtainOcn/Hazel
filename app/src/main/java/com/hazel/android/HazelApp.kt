@@ -85,6 +85,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.hazel.android.util.AppShortcuts.publish(this@HazelApp) }
         com.hazel.android.util.DefaultPlayers.watch(this, applicationScope)
         com.hazel.android.util.NotificationSwitches.watch(this, applicationScope)
+        com.hazel.android.util.HapticSwitch.watch(this, applicationScope)
         applicationScope.launch { com.hazel.android.data.BackupRepository.onLaunch(this@HazelApp) }
 
         // Unpacking yt-dlp and FFmpeg is the heaviest thing the app ever does at launch,
@@ -148,6 +149,10 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
                 Log.e("Hazel", "Library init failed: ${e.message}")
                 return@launch
             }
+
+            // After the engine's own start-up runs, which would make it look busy.
+            runCatching { com.hazel.android.util.KeptDownloads.rescueStuck(this@HazelApp) }
+                .onFailure { Log.w("Hazel", "Keeping stuck downloads failed: ${it.javaClass.simpleName}") }
 
             // Fetched in the background and swapped in only while nothing is running, so
             // a download started meanwhile keeps the binary it started with.

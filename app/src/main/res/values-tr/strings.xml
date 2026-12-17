@@ -143,16 +143,10 @@
     <string name="search_options_results">Sonuçlar</string>
     <string name="search_options_history">Geçmiş</string>
     <string name="search_clear_history">Arama geçmişini temizle</string>
-    <string name="search_under_maintenance">Bakımda</string>
     <string name="search_options_title">Arama seçenekleri</string>
-    <string name="search_web_title">Web\'de ara</string>
-    <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Hazel\'in indirebildiği herhangi bir sitede video bulur. Oynatma ve indirme her sitede çalışmayabilir.</string>
-    <string name="search_web_continue">Devam et</string>
     <string name="search_empty_history">Aramalarınız ve bağlantılarınız burada görünecek</string>
     <string name="search_no_matches">Eşleşme yok</string>
     <string name="search_remove">Kaldır</string>
-    <string name="search_all">Tümünde ara</string>
     <string name="search_remove_confirm_body">Arama geçmişinden kaldırılsın mı?</string>
     <string name="search_remove_from_list_body">Bu bağlantı listeden kaldırılsın mı?</string>
     <string name="search_entry_copied">Panoya kopyalandı</string>
@@ -161,6 +155,12 @@
     <string name="search_paste">Yapıştır</string>
     <string name="search_nothing_to_paste">Yapıştırılacak bir şey yok</string>
     <string name="search_dismiss">Kapat</string>
+    <string name="search_filter_site">Siteye göre filtrele</string>
+    <string name="search_filter_words">Kelimeler</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">Arama geçmişinden %d kayıt kaldırılsın mı?</item>
+        <item quantity="other">Arama geçmişinden %d kayıt kaldırılsın mı?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Arama geçmişi temizlensin mi?</string>
     <string name="search_clear_history_confirm_body">Kayıtlı tüm arama bağlantıları kaldırılacak. Bu işlem geri alınamaz.</string>
     <string name="search_results_cleared">Arama sonuçları temizlendi</string>
@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Zaten indirildi</string>
     <string name="already_downloaded_body">Bu bağlantı bu cihazda zaten kayıtlı.</string>
+    <string name="repeat_description">Aynı medya aynı türde (ses veya video) yeniden kaydedildiğinde</string>
+    <string name="repeat_ask">Sor</string>
+    <string name="repeat_skip">Atla</string>
+    <string name="repeat_keep_both">İkisini de tut</string>
+    <string name="repeat_also_queued">Kuyrukta da var</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Ses</string>
     <string name="already_downloaded_keep">Kalsın</string>
@@ -301,6 +306,9 @@
     <string name="default_player_image">Görüntü görüntüleyici</string>
     <string name="image_viewer_failed">Bu görsel açılamadı</string>
     <string name="default_player_builtin">Hazel (yerleşik)</string>
+    <string name="haptics_title">Dokunsal geri bildirim</string>
+    <string name="haptics_summary">Uzun basma, anahtarlar ve önemli işlemlerde titreşim</string>
+    <string name="haptics_unavailable">Bu cihaz titreşemez</string>
     <string name="preferences_notifications">Bildirimler</string>
     <string name="notifications_section_downloads">İndirmeler</string>
     <string name="notifications_progress">İndirme ilerlemesi</string>
@@ -416,14 +424,51 @@
     <string name="options_chapters_split_body">Ayırma işlemi tek bir dosya yerine her bölüm için ayrı bir dosya yazar.</string>
     <string name="options_chapters_dismiss">Kapat</string>
     <string name="options_subtitles_title">Altyazılar</string>
+    <string name="subtitles_section_burn">Videoya göm</string>
+    <string name="subtitles_section_style">Gömülü altyazı stili</string>
+    <string name="subtitles_section_files">Ekle ve kaydet</string>
+    <string name="subtitles_section_languages">Diller</string>
+    <string name="subtitles_text_color">Metin rengi</string>
+    <string name="subtitles_background">Arka plan</string>
+    <string name="subtitles_text_size">Metin boyutu</string>
+    <string name="subtitles_preview_text">Altyazılar böyle görünecek</string>
+    <string name="subtitles_look_classic">Klasik</string>
+    <string name="subtitles_look_custom">Özel</string>
+    <string name="subtitles_color_white">Beyaz</string>
+    <string name="subtitles_color_cyan">Camgöbeği</string>
+    <string name="subtitles_color_yellow">Sarı</string>
+    <string name="subtitles_color_green">Yeşil</string>
+    <string name="subtitles_color_pink">Pembe</string>
+    <string name="subtitles_box_none">Yalnızca kenarlık</string>
+    <string name="subtitles_box_dark">Koyu yarı saydam</string>
+    <string name="subtitles_box_black">Siyah</string>
+    <string name="subtitles_box_navy">Lacivert</string>
+    <string name="subtitles_box_teal">Petrol mavisi</string>
+    <string name="subtitles_size_small">Küçük</string>
+    <string name="subtitles_size_medium">Orta</string>
+    <string name="subtitles_size_large">Büyük</string>
+    <string name="subtitles_summary_burn">Göm (%1$s)</string>
+    <string name="subtitles_summary_embed">Ekle</string>
+    <string name="subtitles_summary_save">Kaydet</string>
+    <string name="subtitles_summary_off">Kapalı</string>
     <string name="options_subtitles_embed">Altyazıları göm</string>
+    <string name="options_subtitles_embed_burning">Yakarken kapalı</string>
+    <string name="options_subtitles_burn">Altyazıları yak</string>
+    <string name="options_subtitles_burn_hint">Bir parçayı görüntünün içine çizer. Video yeniden kodlanır, bu biraz sürer.</string>
+    <string name="options_subtitles_burn_split">Bölümler dosyalara ayrılırken kapalı</string>
     <string name="options_subtitles_save">Altyazıları kaydet</string>
     <string name="options_subtitles_save_auto">Otomatik altyazıları kaydet</string>
-    <string name="options_subtitles_languages_label">Altyazı dilleri</string>
-    <string name="options_subtitles_auto_caption">%1$s (otomatik)</string>
-    <string name="options_subtitles_dismiss">Kapat</string>
     <string name="options_subtitles_languages_title">Altyazı dilleri</string>
-    <string name="options_subtitles_languages_hint">Bir yt-dlp dil seçicisi, ör. en,.*-orig. Tüm diller için all kullanın.</string>
+    <string name="burn_language_title">Yakılacak dil</string>
+    <string name="burn_language_subtitle">Videoya çizilen parça</string>
+    <string name="burn_language_original">Orijinal dil</string>
+    <string name="burn_language_english">İngilizce</string>
+    <string name="burn_language_app">Uygulama dili</string>
+    <string name="burn_language_none">Bu bağlantıda yok</string>
+    <string name="burn_language_kind_original">Orijinal</string>
+    <string name="burn_language_kind_uploaded">Yüklenen</string>
+    <string name="burn_language_kind_auto">Otomatik altyazı</string>
+    <string name="burn_language_kind_translated">Makine çevirisi</string>
     <string name="options_filename_title">Dosya adı şablonu</string>
     <string name="options_filename_presets">Ön ayarlar</string>
     <string name="options_filename_fields">Alan ekle</string>
@@ -446,6 +491,10 @@
     <string name="cleanup_auto_clean_off">Kapalı</string>
     <string name="cleanup_header_description">Uygulamanın kullandığı çalışma dosyaları. İndirmeleriniz buradan asla silinmez.</string>
     <string name="cleanup_action_clear_everything">Her şeyi temizle</string>
+    <string name="cleanup_action_choose">Neyin temizleneceğini seç</string>
+    <string name="cleanup_action_clear_picked">Seçilenleri temizle</string>
+    <string name="cleanup_action_clear_picked_size">%1$s temizle</string>
+    <string name="cleanup_action_stop_picking">Seçmeyi bitir</string>
     <string name="cleanup_category_link_data_label">Bağlantı verisi önbelleği</string>
     <string name="cleanup_category_link_data_description">Bir bağlantıyı tekrar okumayı hızlandırır.</string>
     <string name="cleanup_category_partial_downloads_label">Tamamlanmamış indirmeler</string>
@@ -456,6 +505,13 @@
     <string name="cleanup_category_conversions_description">Dönüştürücü artıkları.</string>
     <string name="cleanup_category_trims_label">Tamamlanmamış kırpmalar</string>
     <string name="cleanup_category_trims_description">Kırpıcı artıkları.</string>
+    <string name="cleanup_category_kept_label">Hazel içinde tutuldu</string>
+    <string name="cleanup_category_kept_description">İndirilenler\'e kaydedilemeyen indirmeler. Oraya taşımak için dokunun.</string>
+    <string name="cleanup_kept_move_title">İndirilenler\'e taşınsın mı?</string>
+    <string name="cleanup_kept_move_body">%1$s indirme Download/Hazel klasörüne taşınır; Dosyalar ve Galeri onları görebilir.</string>
+    <string name="cleanup_kept_move_confirm">Taşı</string>
+    <string name="cleanup_kept_moved">İndirilenler\'e taşındı</string>
+    <string name="cleanup_kept_not_moved">Bazıları taşınamadı. Hazel içinde kalıyorlar.</string>
     <string name="cleanup_category_other_cache_label">Diğer önbellek dosyaları</string>
     <string name="cleanup_category_other_cache_description">Gezinirken önbelleğe alınan görseller.</string>
     <string name="cleanup_category_link_reads_label">Kayıtlı bağlantı okumaları</string>
@@ -490,18 +546,78 @@
     <string name="history_delete_dialog_cancel">İptal</string>
     <string name="history_card_options">Seçenekler</string>
     <string name="history_card_properties">Özellikler</string>
+    <string name="history_card_fetch">Getir</string>
     <string name="history_card_remove">Listeden kaldır</string>
+    <string name="history_card_archive">Arşivle</string>
+    <string name="history_card_unarchive">Arşivden çıkar</string>
+    <string name="history_card_hide">Galeriden gizle</string>
+    <string name="history_card_unhide">Galeride göster</string>
+    <string name="history_hide_dialog_title">Galeriden gizlensin mi?</string>
+    <string name="history_hide_dialog_body">Dosyalar, indirmelerinizin yanındaki ve galeri uygulamalarının atladığı Hidden klasörüne taşınır. Hazel onları açmaya ve paylaşmaya devam eder. Gizli klasörleri gösterecek şekilde ayarlanmış bazı galeriler yine de listeleyebilir.</string>
+    <string name="history_hide_dialog_confirm">Gizle</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d dosya için yeniden erişim gerekiyor</item>
+        <item quantity="other">%d dosya için yeniden erişim gerekiyor</item>
+    </plurals>
+    <string name="history_hidden_access_allow">İzin ver</string>
+    <string name="history_access_none">Bu dosyaların hiçbiri o klasörde değil</string>
+    <string name="history_card_tags">Etiketler</string>
+    <string name="history_tags_title">Etiketler</string>
+    <string name="tags_row_summary">Etikete göre grupla, otomatik etiketler ve etiketlerin</string>
+    <string name="tags_group_by_description">Tüm İndirilenler\'de her etiketi bir karusel olarak göster</string>
+    <string name="tags_yours_title">Etiketlerin</string>
+    <string name="tags_yours_empty">Henüz etiket yok. İndirmeleri Tüm İndirilenler\'den etiketle.</string>
+    <string name="tags_hide_on">İndirmelerini gizle</string>
+    <string name="tags_hide_off">İndirmelerini gizlemeyi bırak</string>
+    <string name="tags_row_hides">%1$s · Yeni indirmeleri gizler</string>
+    <string name="tags_notice">Yazara veya siteye göre etiketlemeyi açmak, arşivlenmiş ve gizli olanlar dahil mevcut indirmelerinizi de etiketler. Bir etiket indirmelerini gizleyecek şekilde ayarlıysa, kapsadığı dosyalar Gizli klasörüne taşınır ve galeri uygulamalarında görünmez.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d gizli</item>
+        <item quantity="other">%d gizli</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d arşivde</item>
+        <item quantity="other">%d arşivde</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">“%1$s” galeriden gizlensin mi?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
+        <item quantity="other">“%2$s” etiketli yeni indirmeler galeri uygulamalarında görünmez. Bu etikete sahip %1$d indirmeniz zaten var.</item>
+    </plurals>
+    <string name="tags_hide_existing">Tümünü gizle</string>
+    <string name="tags_hide_new_only">Yalnızca yeniler</string>
+    <string name="tags_hide_toast_on">“%1$s” etiketi artık gizli</string>
+    <string name="tags_hide_toast_off">“%1$s” etiketi artık gizli değil</string>
+    <string name="sheet_picks_incognito">Gizli modda kullanılamaz</string>
+    <string name="sheet_picks_hidden_by_tag">Etiketle gizlendi</string>
+    <string name="sheet_picks_hidden_by_tag_note">“%1$s” etiketi nedeniyle gizlendi</string>
+    <string name="history_tags_new_hint">Yeni etiket veya grup</string>
+    <string name="history_tags_add">Etiket ekle</string>
+    <string name="history_tags_done">Bitti</string>
+    <string name="history_tags_empty">Henüz etiket yok. Oluşturmak için bir ad yazın.</string>
+    <string name="history_tag_rename">Yeniden adlandır</string>
+    <string name="history_tag_rename_title">Etiketi yeniden adlandır</string>
+    <string name="history_tag_move_left">Sola taşı</string>
+    <string name="history_tag_move_right">Sağa taşı</string>
+    <string name="history_group_by_tag">Etikete göre grupla</string>
+    <string name="history_group_open">Grubu aç</string>
+    <string name="history_archived_title">Arşivlenenler</string>
+    <string name="history_archived_empty">Arşivlenen bir şey yok</string>
+    <string name="history_hidden_title">Gizli</string>
+    <string name="history_hidden_empty">Gizlenen bir şey yok</string>
     <string name="history_card_delete">Dosyayı sil</string>
     <string name="history_card_trim">Kırp</string>
     <string name="history_card_convert">Sese dönüştür</string>
+    <string name="history_card_move_downloads">İndirilenler\'e taşı</string>
+    <string name="history_toast_move_failed">Taşınamadı. Hazel\'da kalıyor.</string>
     <string name="history_menu_select">Seç</string>
     <string name="history_menu_select_all">Tümünü seç</string>
+    <string name="history_drag_tip_title">Birden fazlasını daha hızlı seçin</string>
+    <string name="history_drag_tip_grid">Bir dizi seçmek için öğelerin üzerinde yana ya da çapraz sürükleyin.</string>
+    <string name="history_drag_tip_list">Bir öğeyi basılı tutun, sonra bir dizi seçmek için yukarı ya da aşağı kaydırın.</string>
     <string name="history_select_none">Seçimi kaldır</string>
     <string name="history_select_close">Seçimi iptal et</string>
-    <string name="history_select_act">Kaldır veya sil</string>
     <string name="history_delete_many_title">Dosyaları sil</string>
-    <string name="history_remove_hint">Dosyayı cihazınızda tutar</string>
-    <string name="history_delete_hint">Dosyayı cihazınızdan ve bu listeden siler</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d seçildi</item>
         <item quantity="other">%d seçildi</item>
@@ -526,7 +642,38 @@
         <item quantity="one">%d öğe listeden kaldırıldı</item>
         <item quantity="other">%d öğe listeden kaldırıldı</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="one">%d öğe arşivlendi</item>
+        <item quantity="other">%d öğe arşivlendi</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="one">%d öğe arşivden çıkarıldı</item>
+        <item quantity="other">%d öğe arşivden çıkarıldı</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d dosya galeriden gizlendi</item>
+        <item quantity="other">%d dosya galeriden gizlendi</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d dosya galeriye geri döndü</item>
+        <item quantity="other">%d dosya galeriye geri döndü</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d dosya taşınamadı</item>
+        <item quantity="other">%d dosya taşınamadı</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="one">%d dosya yeniden açılabiliyor</item>
+        <item quantity="other">%d dosya yeniden açılabiliyor</item>
+    </plurals>
+    <string name="history_tag_delete_only">Yalnızca etiketi kaldır</string>
+    <string name="history_tag_delete_files">Etiketi ve dosyaları sil</string>
+    <plurals name="history_group_count">
+        <item quantity="one">%d indirme</item>
+        <item quantity="other">%d indirme</item>
+    </plurals>
     <string name="history_tag_deleted">Silindi</string>
+    <string name="history_tag_hidden">Gizli</string>
     <string name="history_toast_file_gone">Bu dosya artık cihazınızda yok</string>
     <string name="history_tab_failed">Başarısız</string>
     <string name="nav_activity">Etkinlik</string>
@@ -541,6 +688,7 @@
     <string name="toast_download_secured">Hazel indirmeni güvenceye aldı.</string>
     <string name="toast_download_standby">Hazel beklemede.</string>
     <string name="toast_saved_incognito">Gizli mod açıkken kaydedilmez</string>
+    <string name="toast_files_kept">Bazı dosyalar Hazel içinde tutuldu. Geçici dosyalar\'dan taşıyın.</string>
     <string name="save_to_hazel">Hazel\'e kaydet</string>
     <string name="guide_share_save">Bağlantıyı sonra indirmek için Kaydedilenler\'de tutar</string>
     <string name="saved_download_now">Şimdi indir</string>
@@ -560,7 +708,9 @@
     <string name="history_sort_date">Eklenme tarihi</string>
     <string name="history_sort_title">Başlık</string>
     <string name="history_sort_size">Dosya boyutu</string>
-    <string name="history_sort_reverse">Sırayı ters çevir</string>
+    <string name="history_sort_order">Sıra</string>
+    <string name="history_sort_descending">Azalan</string>
+    <string name="history_sort_ascending">Artan</string>
     <string name="history_layout_toggle">Düzeni değiştir</string>
     <string name="history_filter_action">Filtrele</string>
     <string name="history_filter_status">Durum</string>
@@ -645,7 +795,6 @@
     <string name="cookies_toast_file_no_data">Dosya geçerli bir çerez verisi içermiyor</string>
     <string name="cookies_toast_import_failed">Çerez dosyası içe aktarılamadı</string>
     <string name="cookies_toast_exported">Panoya kopyalandı</string>
-    <string name="cookies_toast_saved_file">Çerezler kaydedildi</string>
     <string name="cookies_toast_export_failed">Dosya kaydedilemedi</string>
     <string name="cookies_export_title">Çerezleri dışa aktar</string>
     <string name="cookies_export_body">Netscape çerez dosyası olarak dışa aktarılacak hesapları seçin. Bu dosyaya sahip olan herkes bu oturumları kullanabilir.</string>
@@ -656,6 +805,9 @@
     <string name="cookies_delete_body">Kaldırılacak hesapları seçin. Çerezleri Hazel\'den ve oturum açma sayfasından silinir.</string>
     <string name="cookies_delete_button">Sil (%1$d)</string>
     <string name="cookies_toast_deleted">Hesaplar silindi</string>
+    <string name="cookies_delete_one_title">%1$s silinsin mi?</string>
+    <string name="cookies_delete_one_confirm">Sil</string>
+    <string name="cookies_toast_saved_downloads">İndirilenler\'e kaydedildi</string>
     <string name="cookies_toast_entry_copied">Panoya kopyalandı</string>
     <string name="cookies_use_title">Çerezleri kullan</string>
     <string name="cookies_use_description">Kayıtlı oturumları indiriciye iletir</string>
@@ -716,8 +868,8 @@
     <string name="batch_bar_container">Kapsayıcı</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">İndir</string>
     <string name="batch_header_subtitle">İndirmeyi ayarla</string>
+    <string name="batch_overview">Genel bakış</string>
     <string name="batch_download_action">İndir</string>
     <string name="batch_stop_selecting">Seçmeyi durdur</string>
     <string name="batch_start_selecting">Bağlantıları seç</string>
@@ -735,6 +887,35 @@
         <item quantity="one">%d bağlantı</item>
         <item quantity="other">%d bağlantı</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d zaten indirildi, atlandı</item>
+        <item quantity="other">%d zaten indirildi, atlandı</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d zaten cihazda ses olarak var</item>
+        <item quantity="other">%d zaten cihazda ses olarak var</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d zaten cihazda video olarak var</item>
+        <item quantity="other">%d zaten cihazda video olarak var</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Video olarak yeniden indirilsin mi?</string>
+    <string name="batch_download_again_as_audio">Ses olarak yeniden indirilsin mi?</string>
+    <string name="batch_skip_them">Atla</string>
+    <string name="batch_download_too">Yine de indir</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d zaten çalışıyor</item>
+        <item quantity="other">%d zaten çalışıyor</item>
+    </plurals>
+    <string name="batch_open_running">Aç</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d zaten indirildi</item>
+        <item quantity="other">%d öğenin tümü zaten indirildi</item>
+    </plurals>
+    <string name="batch_left_out_show">Göster</string>
+    <string name="batch_left_out_subtitle">Bu indirmenin dışında bırakıldı</string>
+    <string name="batch_add_back">Geri ekle</string>
+    <string name="batch_add_all_back">Tümünü geri ekle</string>
     <string name="batch_card_download_type">Bu bağlantı için indirme türü</string>
     <string name="batch_card_remove">Kaldır</string>
 
@@ -839,6 +1020,14 @@
     <string name="appearance_off">Kapalı</string>
     <string name="appearance_accent_color">Vurgu rengi</string>
     <string name="appearance_glass">Cam efekti</string>
+    <string name="appearance_colourful_icons">Renkli simgeler</string>
+    <string name="appearance_colourful_icons_summary">Türe göre renkler; düğmeler vurgu rengini korur</string>
+    <string name="appearance_looks_title">Önerilen görünümler</string>
+    <string name="appearance_look_indigo_glass">Çivit cam</string>
+    <string name="appearance_look_vivid_teal">Canlı turkuaz</string>
+    <string name="appearance_look_mono_glass">Mono cam</string>
+    <string name="appearance_look_sand_glass">Kum cam</string>
+    <string name="appearance_look_daylight">Gün ışığı</string>
     <string name="glass_style_title">Cam stili</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Vurgu</string>
@@ -862,8 +1051,26 @@
     <string name="whats_new_highlights_title">Bu güncellemede</string>
     <string name="whats_new_saved_title">Kaydedilenler sekmesi ve Hazel\'e kaydet</string>
     <string name="whats_new_saved_desc">Yeni paylaşım girişi: bağlantıları şimdi saklayın, sonra Kaydedilenler sekmesinden indirin.</string>
-    <string name="whats_new_languages_title">Yeni diller</string>
-    <string name="whats_new_languages_desc">Türkçe, Urduca ve Korece eklendi.</string>
+    <string name="whats_new_subtitles_title">Altyazılar yenilendi</string>
+    <string name="whats_new_subtitles_desc">Stil ve dil seçenekleriyle tek bir altyazı ekranı ve oynatıcıda altyazı.</string>
+    <string name="whats_new_tags_title">Etiketler ve gruplar</string>
+    <string name="whats_new_tags_desc">İndirmeleri etiketleyin veya bir etiketin dosyalarını gizleyin; indirme sayfasındaki Ayarla’dan ya da Tüm İndirmeler’den.</string>
+    <string name="whats_new_archive_title">Arşiv</string>
+    <string name="whats_new_archive_desc">Hiçbir şey silmeden indirme listenizi toparlayın.</string>
+    <string name="whats_new_hide_title">Galeriden gizle</string>
+    <string name="whats_new_hide_desc">Galeriniz derli toplu kalsın, dosyalarınız Hazel’de dursun. Artık indirirken Ayarla’da ve Tüm İndirmeler’de.</string>
+    <string name="whats_new_grid_title">İndirmelerde yeni ızgara düzeni</string>
+    <string name="whats_new_grid_desc">Tüm İndirmeler’i aya göre sıralı fotoğraf ızgarası olarak görün.</string>
+    <string name="whats_new_drag_title">Sürükleyerek seçin</string>
+    <string name="whats_new_drag_desc">Tüm İndirmeler’de seçim yaparken bir diziyi tek harekette seçmek için öğelerin üzerinde sürükleyin.</string>
+    <string name="whats_new_install_title">Güncellemeleri istediğiniz gibi yükleyin</string>
+    <string name="whats_new_install_desc">Hazel’i sessizce, Shizuku veya root ile ya da otomatik güncelleyin.</string>
+    <string name="whats_new_cut_title">Daha kolay kesim</string>
+    <string name="whats_new_cut_desc">Süreleri sayı tuşlarıyla yazın veya tekerlekleri kaydırın; kesim yöntemi tek bir seçim.</string>
+    <string name="whats_new_burn_title">Altyazı gömme</string>
+    <string name="whats_new_burn_desc">Altyazıyı seçtiğiniz dilde videonun içine çizin.</string>
+    <string name="whats_new_colourful_title">Renkli simgeler</string>
+    <string name="whats_new_colourful_desc">Ayar simgeleri için sabit renkler, Görünüm bölümünde.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>
@@ -893,9 +1100,40 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">İndirmeler</string>
     <string name="storage_locations_wifi_only_description">İndirmeler mobil veri yerine Wi-Fi bekler</string>
+    <string name="hide_new_downloads">Tüm yeni indirmeleri gizle</string>
+    <string name="hide_new_downloads_description">Her yeni indirme Gizli klasörüne gider, galeri uygulamalarında görünmez</string>
+    <string name="auto_tag_title">Otomatik etiketler</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d indirme etiketlendi</item>
+        <item quantity="other">%d indirme etiketlendi</item>
+    </plurals>
+    <string name="auto_tag_author">Yazara göre</string>
+    <string name="auto_tag_author_description">Her indirmeyi kanalı veya hesabıyla etiketle</string>
+    <string name="auto_tag_site">Siteye göre</string>
+    <string name="auto_tag_site_description">Geldiği siteyle etiketle, örneğin youtube.com</string>
+    <string name="auto_tag_scope_all_sites">Tüm siteler</string>
+    <string name="auto_tag_scope_all_authors">Tüm yazarlar</string>
+    <string name="auto_tag_scope_only">Yalnızca bunlar</string>
+    <string name="auto_tag_site_sheet_title">Siteye göre etiketle</string>
+    <string name="auto_tag_author_sheet_title">Yazara göre etiketle</string>
+    <string name="auto_tag_your_sites">Siteleriniz</string>
+    <string name="auto_tag_from_downloads">İndirmelerinizden</string>
+    <string name="auto_tag_site_field">Başka site, example.com</string>
+    <string name="auto_tag_author_field">Başka yazar veya kanal</string>
+    <string name="auto_tag_site_invalid">example.com gibi bir site girin</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="other">%d site</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d yazar</item>
+        <item quantity="other">%d yazar</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Bir indirmenin çıkabileceği en yüksek hız</string>
     <string name="storage_locations_no_limit">Sınır yok</string>
     <string name="storage_locations_gallery">Galeri</string>
+    <string name="storage_hidden_section">Gizli dosyalar</string>
+    <string name="storage_hidden_read_only">Salt okunur</string>
     <string name="gallery_settings_description">Görsellerin ve gönderilerin nasıl kaydedileceği ve aranacağı</string>
     <string name="gallery_settings_save_folder">Kayıt klasörü</string>
     <string name="gallery_settings_image_size">Görsel boyutu</string>
@@ -956,7 +1194,7 @@
     <string name="processing_video_format">Video biçimi</string>
     <string name="processing_video_codec">Tercih edilen video kodeği</string>
     <string name="processing_video_quality">Video kalitesi</string>
-    <string name="processing_instant_save_as">Anında indirme türü</string>
+    <string name="processing_instant_save_as">Anında Video indirme türü</string>
     <string name="processing_instant_audio_only">Yalnızca ses</string>
     <string name="processing_section_kind">Ses veya video</string>
     <string name="processing_sheet_opens_on">İndirme sayfası açılış sekmesi</string>
@@ -994,7 +1232,7 @@
     <string name="advanced_reset_body">Bu ekrandaki tüm seçenekler kapalı veya boş duruma döner.</string>
     <string name="appearance_reset">Görünümü sıfırla</string>
     <string name="appearance_reset_title">Görünüm sıfırlansın mı?</string>
-    <string name="appearance_reset_body">Tema, vurgu ve cam ayarları koyu, Beyaz ve Orman olarak sıfırlanır.</string>
+    <string name="appearance_reset_body">Koyu tema, beyaz vurgu, cam yok ve düz simgeler. Uygulama simgesi aynı kalır.</string>
     <string name="app_icon_title">Uygulama simgesi</string>
     <string name="app_icon_classic">Klasik</string>
     <string name="app_icon_white">Beyaz</string>
@@ -1014,23 +1252,29 @@
     <string name="processing_step_cover">Kapak</string>
     <string name="processing_step_split">Ayır</string>
     <string name="processing_step_trim">Kırp</string>
+    <string name="processing_step_burn">Yakılıyor</string>
+    <string name="processing_step_burn_status">Altyazılar yakılıyor</string>
     <string name="processing_step_save">Kaydet</string>
     <string name="options_cut_title">Kes</string>
     <string name="options_cut_start">Başlangıç</string>
     <string name="options_cut_end">Bitiş</string>
+    <string name="options_cut_enter_start">Başlangıcı gir</string>
+    <string name="options_cut_enter_end">Bitişi gir</string>
     <string name="options_cut_mode">Kesme modu</string>
+    <string name="options_cut_method_tag">Yöntem</string>
+    <string name="options_cut_wheel">Çarkla seç</string>
+    <string name="options_cut_kept_length">Süre içinde tutuldu, %1$s</string>
+    <string name="options_cut_max_digits">Süreler en fazla 99:59:59 olur</string>
     <string name="options_cut_quick">Hızlı kesim</string>
     <string name="options_cut_quick_summary">Yalnızca bu kısmı daha yavaş indirir. En yakın anahtar kareden keser.</string>
-    <string name="options_cut_precise">Hassas kesim</string>
-    <string name="options_cut_precise_summary">Yeniden kodlayarak tam kareler. Daha yavaş.</string>
     <string name="options_cut_local">İndirdikten sonra kırp</string>
-    <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser.</string>
+    <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser. Tüm dosya için yer gerekir.</string>
     <string name="options_cut_local_unavailable">SponsorBlock bölümleri kaldırırken, bölümler ayrılırken veya bir canlı yayın başından alınırken kapalıdır.</string>
     <string name="options_cut_preview_quality">Önizleme kalitesi</string>
     <string name="options_cut_invalid">Bitiş, süre sınırı içinde ve başlangıçtan sonra olmalıdır</string>
     <string name="options_cut_apply">Kes</string>
     <string name="options_cut_clear">Temizle</string>
-    <string name="options_cut_hint">Süreleri 1:02:03, 2:03 biçiminde veya saniye olarak yazın.</string>
+    <string name="options_cut_hint">Rakam yazın: 130, 1:30; 12945, 1:29:45 olur.</string>
     <string name="options_live_title">Canlı</string>
     <string name="options_live_from_start">Başından itibaren kaydet</string>
     <string name="options_live_from_start_summary">Yayını şu andan değil, başlangıcından itibaren indirin</string>
@@ -1126,11 +1370,13 @@
     <string name="player_retry">Tekrar dene</string>
     <string name="player_mute">Sesi kapat</string>
     <string name="player_unmute">Sesi aç</string>
-    <string name="options_cut_start_here">Buradan başlat</string>
-    <string name="options_cut_end_here">Burada bitir</string>
+    <string name="options_cut_start_here">Başlangıcı ayarla</string>
+    <string name="options_cut_end_here">Bitişi ayarla</string>
     <string name="options_cut_jump_start">Başlangıca git</string>
     <string name="options_cut_jump_end">Bitişe git</string>
-    <string name="fetch_settings_screen_description">Bağlantıların nasıl okunduğu, aramaların nasıl çalıştığı ve medyanın nasıl oynatıldığı. İndirmeler her zaman yt-dlp kullanır.</string>
+    <string name="fetch_settings_reading_description">Bağlantıların nasıl okunacağı. İndirmeler her zaman yt-dlp kullanır.</string>
+    <string name="preferences_search_playback">Arama ve oynatma</string>
+    <string name="search_playback_description">Aramaların nerede yapılacağı ve medyanın nasıl oynatılacağı.</string>
     <string name="fetch_settings_read_with">Bağlantıları şununla oku</string>
     <string name="fetch_settings_patience">Yavaş bağlantılar</string>
     <string name="fetch_settings_search">Arama</string>
@@ -1154,6 +1400,17 @@
     <string name="player_more_options">Daha fazla seçenek</string>
     <string name="player_audio_original_of">%1$s (orijinal)</string>
     <string name="player_audio_descriptive">%1$s (sesli betimleme)</string>
+    <string name="player_captions">Altyazılar</string>
+    <string name="player_captions_off">Kapalı</string>
+    <string name="player_captions_more">Diğer diller</string>
+    <string name="player_caption_style">Altyazı stili</string>
+    <string name="player_caption_style_short">Stil</string>
+    <string name="player_captions_title">Oynatıcı altyazıları</string>
+    <string name="player_captions_show">Altyazıları göster</string>
+    <string name="player_captions_show_hint">Oynatıcıda açıp kapatmak bunu da değiştirir</string>
+    <string name="player_caption_language">Altyazı dili</string>
+    <string name="player_captions_summary_on">Açık · %1$s</string>
+    <string name="player_caption_track">Parça %1$d</string>
     <string name="fetch_settings_play_quality_value">En fazla %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube, SoundCloud ve Bandcamp\'te en hızlısı. Diğer her şeyi yt-dlp halleder.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Başlaması daha yavaştır ancak yt-dlp\'nin desteklediği her sitede çalışır.</string>
@@ -1186,6 +1443,8 @@
     <string name="save_location_error_card_folder">Kartta %1$s oluşturulamadı, bu yüzden indirmeler seçtiğiniz klasöre kaydedilecek.</string>
     <string name="save_fallback_title">Başka bir yere kaydedildi</string>
     <string name="save_fallback_body">Bunlar %1$s konumuna yazılamadı. Kart çıkarılmış, dolu veya artık erişime kapalı olabilir. Bunun yerine %2$s konumuna kaydedildiler.</string>
+    <string name="save_fallback_in_app_title">Hazel içinde tutuldu</string>
+    <string name="save_fallback_in_app_body">Bunlar %1$s konumuna kaydedilemedi. Hazel bunları kendi depolama alanında tuttu: Tüm indirilenler\'den oynatılabilir ancak Dosyalar veya Galeri\'de görünmez. Bunları daha sonra Geçici dosyalar\'dan İndirilenler\'e taşıyabilirsiniz.</string>
     <string name="home_empty_title">Videoları ve müzikleri kaydedin</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels ve 1.700\'den fazla siteden bağlantı yapıştırın</string>
     <string name="preferences_getting_started">Başlarken</string>
@@ -1231,7 +1490,6 @@
     <string name="upd_action_copy">Kopyala</string>
     <string name="upd_section_components">Bileşenler</string>
     <string name="runtimes_title">Çalışma zamanları</string>
-    <string name="runtimes_deno_row">Çalışma zamanı · Deno</string>
     <string name="runtimes_files">Dosyalar</string>
     <string name="runtimes_built_in">Yerleşik</string>
     <string name="runtimes_check_files">Bütünlüğü denetle</string>
@@ -1279,6 +1537,28 @@
     <string name="upd_wifi_only_title">Yalnızca Wi-Fi üzerinden indir</string>
     <string name="upd_wifi_only_summary">Mobil veride indirmeleri atlar</string>
     <string name="upd_install_failed">Yükleyici açılamadı. Lütfen tekrar deneyin.</string>
+    <string name="upd_section_install">Yükleme</string>
+    <string name="upd_install_method_title">Yükleme yöntemi</string>
+    <string name="upd_auto_install_title">Güncellemeleri otomatik yükle</string>
+    <string name="upd_auto_install_summary">İndirilen güncellemeyi dokunmadan yükler</string>
+    <string name="upd_installing">Güncelleme yükleniyor…</string>
+    <string name="upd_install_needs_you">Güncellemeyi bitirmek için Hazel\'ı aç</string>
+    <string name="install_failed_code">Yükleme başarısız: %1$s</string>
+    <string name="install_method_system">Android yükleyicisi</string>
+    <string name="install_method_system_summary">Android her güncellemede onay ister</string>
+    <string name="install_method_silent">Sessiz güncelleme</string>
+    <string name="install_method_silent_summary">İlk seferden sonra sormadan günceller</string>
+    <string name="install_method_silent_old">Bu Android sürümünde her seferinde sorar</string>
+    <string name="install_method_shizuku">Shizuku veya Sui</string>
+    <string name="install_method_shizuku_summary">Arka planda yükler</string>
+    <string name="install_method_shizuku_off">Shizuku çalışmıyor. Önce başlat</string>
+    <string name="install_method_shizuku_denied">Shizuku izni verilmedi</string>
+    <string name="install_method_root">Root</string>
+    <string name="install_method_root_summary">Root ile arka planda yükler</string>
+    <string name="install_method_root_none">Bu telefonda root bulunamadı</string>
+    <string name="install_method_app">Başka bir yükleyici uygulama</string>
+    <string name="install_method_app_summary">Güncellemeyi bu uygulamaya verir</string>
+    <string name="install_method_app_none">Yükleyici uygulama bulunamadı</string>
     <string name="upd_status_downloaded">İndirildi ve yüklemeye hazır</string>
     <string name="upd_status_waiting">Bir sonraki sürümüyle %1$s kanalına geçeceksiniz</string>
     <string name="upd_build_line">%2$s tarihinde %1$s kaynağından derlendi</string>

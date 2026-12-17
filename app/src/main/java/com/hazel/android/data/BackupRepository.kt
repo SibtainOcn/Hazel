@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
 /** What a backup can hold, each a set of stored keys. */
 enum class BackupCategory(val id: String, @param:StringRes val label: Int, val keys: Set<String>) {
     SETTINGS("settings", R.string.backup_category_settings, emptySet()),
-    HISTORY("history", R.string.backup_category_history, setOf("download_history")),
+    HISTORY("history", R.string.backup_category_history, setOf("download_history", DownloadHistoryRepository.HIDING_TAGS_NAME, DownloadHistoryRepository.TAG_ORDER_NAME)),
     // Shown as Download Activity; the "queue" id and keys are written in existing backup files.
     QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue", SavedRepository.KEY_NAME)),
     FAILED("failed", R.string.backup_category_failed, setOf("failed_downloads")),
@@ -106,6 +106,9 @@ data class BackupSettings(
  */
 object BackupRepository {
 
+    /** Each backup is built in its own cache folder named with this, then the folder goes. */
+    const val STAGING_PREFIX = "backup-staging-"
+
     private const val FORMAT = "hazel-backup"
     internal const val FORMAT_VERSION = 1
     private const val DEFAULT_FOLDER = "Download/Hazel/Backups"
@@ -144,16 +147,19 @@ object BackupRepository {
 
     /** Update checks, one-time marks and this install's own state. */
     private val DEVICE_ONLY = setOf(
-        "adv_impersonate_available", "whats_new_seen", "has_update_available", "hazel_update_version",
+        "adv_impersonate_available", "whats_new_seen", "has_update_available", "hazel_update_version", "hazel_last_check",
         "update_notify_off_applied", GlassDefaultMigration.SETTLED_NAME
     )
 
-    /** Which list entries are the same entry, per key; null compares whole values. */
+    /**
+     * Which list entries are the same entry, per key; null compares whole values. Fields split
+     * by "|" are tried in turn, the first one an entry has deciding.
+     */
     private val IDENTITY = mapOf(
         "download_history" to "id",
-        "download_queue" to "url",
+        "download_queue" to "id",
         "gallery_queue" to "id",
-        "failed_downloads" to "url",
+        "failed_downloads" to "entryId|url",
         SavedRepository.KEY_NAME to "url",
         "cookie_entries" to "url",
         "search_history" to null,
@@ -217,11 +223,12 @@ object BackupRepository {
         if (categories.isEmpty()) return@withContext null
         // Its own folder per backup, so one made at launch and one asked for at the same
         // moment never clear each other's file.
-        val staging = File(context.cacheDir, "backup-staging-${System.nanoTime()}")
+        val staging = File(context.cacheDir, "$STAGING_PREFIX${System.nanoTime()}")
         runCatching {
             if (BackupCategory.SETTINGS in categories) ShareMenuBackup.save(context)
             val prefs = context.dataStore.data.first()
-            val text = export(prefs, categories, AppLocale.tag(context)).toString(2)
+            val history = if (BackupCategory.HISTORY in categories) DownloadHistoryRepository.backupJson(context) else null
+            val text = export(prefs, categories, AppLocale.tag(context), history).toString(2)
             val stamp = SimpleDateFormat(STAMP_PATTERN, Locale.ROOT).format(Date())
             val name = if (automatic) "$AUTO_PREFIX${BuildConfig.VERSION_NAME}_$stamp.json"
             else "$MANUAL_PREFIX$stamp.json"
@@ -290,10 +297,16 @@ object BackupRepository {
         return now - (prefs[LAST_AUTO_AT_KEY] ?: 0L) >= TimeUnit.DAYS.toMillis(days)
     }
 
-    internal fun export(prefs: Preferences, categories: Set<BackupCategory>, language: String? = null): JSONObject {
+    internal fun export(
+        prefs: Preferences,
+        categories: Set<BackupCategory>,
+        language: String? = null,
+        history: String? = null
+    ): JSONObject {
         val values = JSONObject()
         prefs.asMap().forEach { (key, value) ->
             val name = key.name
+            if (name == DownloadHistoryRepository.BACKUP_KEY) return@forEach
             if (isDeviceOnly(name) || BackupCategory.of(name) !in categories) return@forEach
             // A proxy's password stays on the device; the address and user name are kept.
             val kept = if (name == PROXY_KEY && value is String) {
@@ -301,6 +314,7 @@ object BackupRepository {
             } else value
             typed(kept)?.let { values.put(name, it) }
         }
+        if (history != null && BackupCategory.HISTORY in categories) typed(history)?.let { values.put(DownloadHistoryRepository.BACKUP_KEY, it) }
         return JSONObject().apply {
             put("format", FORMAT)
             put("formatVersion", FORMAT_VERSION)
@@ -476,6 +490,11 @@ object BackupRepository {
                 apply(prefs, contents, categories)
             }
         }
+        if (BackupCategory.HISTORY in categories) {
+            contents.values.optJSONObject(DownloadHistoryRepository.BACKUP_KEY)?.takeIf { it.optString("t") == "s" }?.let {
+                DownloadHistoryRepository.restoreBackup(context, it.optString("v"))
+            }
+        }
         if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
         if (BackupCategory.SETTINGS in categories) ShareMenuBackup.restore(context)
         val language = contents.language
@@ -486,6 +505,7 @@ object BackupRepository {
 
     internal fun apply(prefs: MutablePreferences, contents: Contents, categories: Set<BackupCategory>) {
         contents.values.keys().forEach { name ->
+            if (name == DownloadHistoryRepository.BACKUP_KEY) return@forEach
             if (isDeviceOnly(name) || BackupCategory.of(name) !in categories) return@forEach
             val entry = contents.values.optJSONObject(name) ?: return@forEach
             when (entry.optString("t")) {
@@ -504,7 +524,8 @@ object BackupRepository {
                         SavedRepository.KEY_NAME -> SavedRepository.withoutFolders(entry.optString("v"))
                         else -> entry.optString("v")
                     }
-                    prefs[key] = if (name in IDENTITY) mergeLists(prefs[key], incoming, IDENTITY[name]) else incoming
+                    val current = if (name == "download_queue") prefs[key]?.let(::withQueueIds) else prefs[key]
+                    prefs[key] = if (name in IDENTITY) mergeLists(current, incoming, IDENTITY[name]) else incoming
                 }
             }
         }
@@ -520,17 +541,35 @@ object BackupRepository {
             array.optJSONObject(i)?.apply {
                 put("paused", true)
                 put("treeUri", "")
+                giveQueueId(this)
             }
         }
         array.toString()
     }.getOrDefault(queue)
 
+    private fun withQueueIds(queue: String): String = runCatching {
+        val array = JSONArray(queue)
+        for (i in 0 until array.length()) array.optJSONObject(i)?.let(::giveQueueId)
+        array.toString()
+    }.getOrDefault(queue)
+
+    /**
+     * Gives an entry saved before queue entries had ids the one its link gives, as reading the
+     * queue does, so a backup and the device's own copy of the same entry match.
+     */
+    private fun giveQueueId(item: JSONObject) {
+        if (!QueueIds.isValid(item.optString("id"))) item.put("id", QueueIds.legacy(item.optString("url")))
+    }
+
     /** What the device has, then each entry of the backup it does not have yet. */
     internal fun mergeLists(current: String?, incoming: String, identity: String?): String {
         val mine = runCatching { JSONArray(current ?: "[]") }.getOrElse { JSONArray() }
         val theirs = runCatching { JSONArray(incoming) }.getOrElse { return current ?: incoming }
+        val fields = identity?.split('|').orEmpty()
         fun idOf(item: Any?): String = when {
-            identity != null && item is JSONObject -> "${item.opt(identity)}"
+            identity != null && item is JSONObject -> fields
+                .firstOrNull { item.optString(it).isNotBlank() }
+                ?.let { "$it:${item.opt(it)}" } ?: "$identity:"
             else -> item.toString()
         }
         val seen = (0 until mine.length()).map { idOf(mine.opt(it)) }.toMutableSet()

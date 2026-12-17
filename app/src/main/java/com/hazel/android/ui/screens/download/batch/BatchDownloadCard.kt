@@ -1,8 +1,16 @@
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.rememberSwipeThresholdHaptic
 import com.hazel.android.ui.theme.sheetRaisedColor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.toShape
+import com.hazel.android.ui.theme.MediaKind
+import com.hazel.android.ui.theme.hueColor
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,14 +100,15 @@ fun BatchDownloadCard(
         onLongClick = onLongClick,
         onTypeClick = onTypeClick,
         removeAsked = removeAsked,
-        onAskRemove = onAskRemove
+        onAskRemove = onAskRemove,
+        typeKind = if (isVideo) MediaKind.Video else MediaKind.Audio
     ) {
         if (formatLabel.isNotBlank()) {
             // Marked when the link carries a choice of its own, so a set
             // where one link was changed does not look uniform.
             MetaBadge(
                 formatLabel.uppercase(),
-                tone = if (isAdjusted) BadgeTone.SOLID else BadgeTone.NEUTRAL
+                tone = if (isAdjusted) BadgeTone.SOLID else BadgeTone.ACCENT
             )
         }
         if (sizeLabel.isNotBlank()) MetaBadge(sizeLabel, tone = BadgeTone.SIZE)
@@ -110,7 +119,7 @@ fun BatchDownloadCard(
  * A row of a set: swipe to ask about removing it, a checkbox only while selecting, the
  * thumbnail with [corner] text on it, the title, [badges] under it and a type button.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun BatchRowCard(
     thumbnail: String?,
@@ -125,11 +134,14 @@ internal fun BatchRowCard(
     onTypeClick: () -> Unit,
     removeAsked: Boolean,
     onAskRemove: () -> Unit,
+    /** Draws the type button as All Downloads' cookie mark in this kind's colour; null keeps a plain icon. */
+    typeKind: MediaKind? = null,
     badges: @Composable FlowRowScope.() -> Unit
 ) {
     // Half the row's width before a swipe counts, and only towards the "Remove" label, so a
     // sideways nudge while scrolling the list does not start one.
     val dismissState = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.5f })
+    val measure = rememberSwipeThresholdHaptic(dismissState, 0.5f)
     // A swipe only asks; the sheet shows the question beside itself, not inside this row,
     // so closing it can never leave the sheet ignoring touches. The row slides back once
     // the question is gone and the link is still here.
@@ -141,6 +153,7 @@ internal fun BatchRowCard(
 
     SwipeToDismissBox(
         state = dismissState,
+        modifier = measure,
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value != SwipeToDismissBoxValue.Settled) onAskRemove() },
         backgroundContent = {
@@ -234,13 +247,28 @@ internal fun BatchRowCard(
                     }
                 }
 
-                IconButton(onClick = onTypeClick) {
-                    Icon(
-                        typeIcon,
-                        contentDescription = typeDescription,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (typeKind != null) {
+                    val tint = hueColor(typeKind.hue)
+                    Box(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .size(40.dp)
+                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .background(tint.copy(alpha = 0.15f))
+                            .clickable(onClick = onTypeClick),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(typeIcon, contentDescription = typeDescription, modifier = Modifier.size(20.dp), tint = tint)
+                    }
+                } else {
+                    IconButton(onClick = onTypeClick) {
+                        Icon(
+                            typeIcon,
+                            contentDescription = typeDescription,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

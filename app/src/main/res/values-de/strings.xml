@@ -143,16 +143,10 @@
     <string name="search_options_results">Ergebnisse</string>
     <string name="search_options_history">Verlauf</string>
     <string name="search_clear_history">Suchverlauf löschen</string>
-    <string name="search_under_maintenance">Wird gerade überarbeitet</string>
     <string name="search_options_title">Suchoptionen</string>
-    <string name="search_web_title">Im Web suchen</string>
-    <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Findet Videos auf jeder Website, von der Hazel laden kann. Wiedergabe und Downloads funktionieren möglicherweise nicht auf jeder Website.</string>
-    <string name="search_web_continue">Weiter</string>
     <string name="search_empty_history">Deine Suchen und Links erscheinen hier</string>
     <string name="search_no_matches">Keine Treffer</string>
     <string name="search_remove">Entfernen</string>
-    <string name="search_all">Alle suchen</string>
     <string name="search_remove_confirm_body">Aus dem Suchverlauf entfernen?</string>
     <string name="search_remove_from_list_body">Diesen Link aus der Liste entfernen?</string>
     <string name="search_entry_copied">In die Zwischenablage kopiert</string>
@@ -161,6 +155,12 @@
     <string name="search_paste">Einfügen</string>
     <string name="search_nothing_to_paste">Nichts zum Einfügen da</string>
     <string name="search_dismiss">Verwerfen</string>
+    <string name="search_filter_site">Nach Website filtern</string>
+    <string name="search_filter_words">Wörter</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">%d Eintrag aus dem Suchverlauf entfernen?</item>
+        <item quantity="other">%d Einträge aus dem Suchverlauf entfernen?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Suchverlauf löschen?</string>
     <string name="search_clear_history_confirm_body">Alle gespeicherten Suchlinks werden entfernt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="search_results_cleared">Suchergebnisse gelöscht</string>
@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Schon heruntergeladen</string>
     <string name="already_downloaded_body">Dieser Link ist bereits auf diesem Gerät gespeichert.</string>
+    <string name="repeat_description">Wenn dasselbe Medium erneut als gleiche Art (Audio oder Video) gespeichert wird</string>
+    <string name="repeat_ask">Fragen</string>
+    <string name="repeat_skip">Überspringen</string>
+    <string name="repeat_keep_both">Beide behalten</string>
+    <string name="repeat_also_queued">Auch in der Warteschlange</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Behalten</string>
@@ -301,6 +306,9 @@
     <string name="default_player_image">Bildbetrachter</string>
     <string name="image_viewer_failed">Dieses Bild konnte nicht geöffnet werden</string>
     <string name="default_player_builtin">Hazel (integriert)</string>
+    <string name="haptics_title">Haptisches Feedback</string>
+    <string name="haptics_summary">Vibrieren bei langem Drücken, Schaltern und wichtigen Aktionen</string>
+    <string name="haptics_unavailable">Dieses Gerät kann nicht vibrieren</string>
     <string name="preferences_notifications">Benachrichtigungen</string>
     <string name="notifications_section_downloads">Downloads</string>
     <string name="notifications_progress">Download-Fortschritt</string>
@@ -417,14 +425,51 @@
     <string name="options_chapters_split_body">Beim Aufteilen wird pro Kapitel eine Datei geschrieben statt einer einzigen.</string>
     <string name="options_chapters_dismiss">Schließen</string>
     <string name="options_subtitles_title">Untertitel</string>
+    <string name="subtitles_section_burn">Ins Video einbrennen</string>
+    <string name="subtitles_section_style">Stil eingebrannter Untertitel</string>
+    <string name="subtitles_section_files">Einbetten und speichern</string>
+    <string name="subtitles_section_languages">Sprachen</string>
+    <string name="subtitles_text_color">Textfarbe</string>
+    <string name="subtitles_background">Hintergrund</string>
+    <string name="subtitles_text_size">Textgröße</string>
+    <string name="subtitles_preview_text">So sehen die Untertitel aus</string>
+    <string name="subtitles_look_classic">Klassisch</string>
+    <string name="subtitles_look_custom">Eigene</string>
+    <string name="subtitles_color_white">Weiß</string>
+    <string name="subtitles_color_cyan">Cyan</string>
+    <string name="subtitles_color_yellow">Gelb</string>
+    <string name="subtitles_color_green">Grün</string>
+    <string name="subtitles_color_pink">Rosa</string>
+    <string name="subtitles_box_none">Nur Umriss</string>
+    <string name="subtitles_box_dark">Dunkel, durchscheinend</string>
+    <string name="subtitles_box_black">Schwarz</string>
+    <string name="subtitles_box_navy">Dunkelblau</string>
+    <string name="subtitles_box_teal">Petrol</string>
+    <string name="subtitles_size_small">Klein</string>
+    <string name="subtitles_size_medium">Mittel</string>
+    <string name="subtitles_size_large">Groß</string>
+    <string name="subtitles_summary_burn">Einbrennen (%1$s)</string>
+    <string name="subtitles_summary_embed">Einbetten</string>
+    <string name="subtitles_summary_save">Speichern</string>
+    <string name="subtitles_summary_off">Aus</string>
     <string name="options_subtitles_embed">Untertitel einbetten</string>
+    <string name="options_subtitles_embed_burning">Aus, solange eingebrannt wird</string>
+    <string name="options_subtitles_burn">Untertitel einbrennen</string>
+    <string name="options_subtitles_burn_hint">Zeichnet eine Spur ins Bild. Das Video wird neu kodiert, das dauert eine Weile.</string>
+    <string name="options_subtitles_burn_split">Aus, solange Kapitel in Dateien geteilt werden</string>
     <string name="options_subtitles_save">Untertitel speichern</string>
     <string name="options_subtitles_save_auto">Automatische Untertitel speichern</string>
-    <string name="options_subtitles_languages_label">Untertitelsprachen</string>
-    <string name="options_subtitles_auto_caption">%1$s (automatisch)</string>
-    <string name="options_subtitles_dismiss">Schließen</string>
     <string name="options_subtitles_languages_title">Untertitelsprachen</string>
-    <string name="options_subtitles_languages_hint">Ein yt-dlp-Sprachfilter, z. B. en,.*-orig. all wählt jede Sprache.</string>
+    <string name="burn_language_title">Sprache zum Einbrennen</string>
+    <string name="burn_language_subtitle">Die Spur, die ins Video gezeichnet wird</string>
+    <string name="burn_language_original">Originalsprache</string>
+    <string name="burn_language_english">Englisch</string>
+    <string name="burn_language_app">App-Sprache</string>
+    <string name="burn_language_none">Keine bei diesem Link</string>
+    <string name="burn_language_kind_original">Original</string>
+    <string name="burn_language_kind_uploaded">Hochgeladen</string>
+    <string name="burn_language_kind_auto">Automatische Untertitel</string>
+    <string name="burn_language_kind_translated">Maschinell übersetzt</string>
     <string name="options_filename_title">Dateinamen-Vorlage</string>
     <string name="options_filename_presets">Vorlagen</string>
     <string name="options_filename_fields">Feld einfügen</string>
@@ -447,6 +492,10 @@
     <string name="cleanup_auto_clean_off">Aus</string>
     <string name="cleanup_header_description">Arbeitsdateien der App. Deine Downloads werden hier nie gelöscht.</string>
     <string name="cleanup_action_clear_everything">Alles löschen</string>
+    <string name="cleanup_action_choose">Auswählen, was gelöscht wird</string>
+    <string name="cleanup_action_clear_picked">Auswahl löschen</string>
+    <string name="cleanup_action_clear_picked_size">%1$s löschen</string>
+    <string name="cleanup_action_stop_picking">Auswahl beenden</string>
     <string name="cleanup_category_link_data_label">Cache der Linkdaten</string>
     <string name="cleanup_category_link_data_description">Macht erneutes Lesen eines Links schneller.</string>
     <string name="cleanup_category_partial_downloads_label">Unfertige Downloads</string>
@@ -457,6 +506,13 @@
     <string name="cleanup_category_conversions_description">Reste des Konverters.</string>
     <string name="cleanup_category_trims_label">Unfertige Zuschnitte</string>
     <string name="cleanup_category_trims_description">Reste des Trimmers.</string>
+    <string name="cleanup_category_kept_label">In Hazel behalten</string>
+    <string name="cleanup_category_kept_description">Downloads, die nicht in Downloads gespeichert werden konnten. Tippen, um sie dorthin zu verschieben.</string>
+    <string name="cleanup_kept_move_title">In Downloads verschieben?</string>
+    <string name="cleanup_kept_move_body">%1$s an Downloads kommen nach Download/Hazel, wo Dateien und Galerie sie sehen.</string>
+    <string name="cleanup_kept_move_confirm">Verschieben</string>
+    <string name="cleanup_kept_moved">In Downloads verschoben</string>
+    <string name="cleanup_kept_not_moved">Einige konnten nicht verschoben werden. Sie bleiben in Hazel.</string>
     <string name="cleanup_category_other_cache_label">Andere zwischengespeicherte Dateien</string>
     <string name="cleanup_category_other_cache_description">Beim Stöbern zwischengespeicherte Bilder.</string>
     <string name="cleanup_category_link_reads_label">Gespeicherte Link-Abfragen</string>
@@ -491,18 +547,78 @@
     <string name="history_delete_dialog_cancel">Abbrechen</string>
     <string name="history_card_options">Optionen</string>
     <string name="history_card_properties">Eigenschaften</string>
+    <string name="history_card_fetch">Abrufen</string>
     <string name="history_card_remove">Aus der Liste entfernen</string>
+    <string name="history_card_archive">Archivieren</string>
+    <string name="history_card_unarchive">Aus dem Archiv holen</string>
+    <string name="history_card_hide">Aus Galerie ausblenden</string>
+    <string name="history_card_unhide">In Galerie zeigen</string>
+    <string name="history_hide_dialog_title">Aus Galerie ausblenden?</string>
+    <string name="history_hide_dialog_body">Dateien kommen in einen Ordner „Hidden“ neben deinen Downloads, den Galerie-Apps überspringen. Hazel kann sie weiter öffnen und teilen. Einige Galerien, die versteckte Ordner zeigen, listen sie eventuell trotzdem.</string>
+    <string name="history_hide_dialog_confirm">Ausblenden</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d Datei braucht wieder Zugriff</item>
+        <item quantity="other">%d Dateien brauchen wieder Zugriff</item>
+    </plurals>
+    <string name="history_hidden_access_allow">Erlauben</string>
+    <string name="history_access_none">Keine dieser Dateien liegt in diesem Ordner</string>
+    <string name="history_card_tags">Tags</string>
+    <string name="history_tags_title">Tags</string>
+    <string name="tags_row_summary">Nach Tag gruppieren, Auto-Tags und deine Tags</string>
+    <string name="tags_group_by_description">Zeigt jeden Tag als Karussell in Alle Downloads</string>
+    <string name="tags_yours_title">Deine Tags</string>
+    <string name="tags_yours_empty">Noch keine Tags. Tagge Downloads in Alle Downloads.</string>
+    <string name="tags_hide_on">Seine Downloads ausblenden</string>
+    <string name="tags_hide_off">Seine Downloads nicht mehr ausblenden</string>
+    <string name="tags_row_hides">%1$s · Blendet neue Downloads aus</string>
+    <string name="tags_notice">Tags nach Autor oder Website versehen auch deine vorhandenen Downloads, archivierte und ausgeblendete eingeschlossen. Blendet ein Tag seine Downloads aus, kommen die Dateien, die er jetzt erfasst, in den Ordner „Ausgeblendet“ und verschwinden aus Galerie-Apps.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d ausgeblendet</item>
+        <item quantity="other">%d ausgeblendet</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d archiviert</item>
+        <item quantity="other">%d archiviert</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">„%1$s“ in der Galerie ausblenden?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">Neue Downloads mit „%2$s“ werden in Galerie-Apps ausgeblendet. Du hast schon %1$d Download mit diesem Tag.</item>
+        <item quantity="other">Neue Downloads mit „%2$s“ werden in Galerie-Apps ausgeblendet. Du hast schon %1$d Downloads mit diesem Tag.</item>
+    </plurals>
+    <string name="tags_hide_existing">Alle ausblenden</string>
+    <string name="tags_hide_new_only">Nur neue</string>
+    <string name="tags_hide_toast_on">Tag „%1$s“ ist jetzt ausgeblendet</string>
+    <string name="tags_hide_toast_off">Tag „%1$s“ ist nicht mehr ausgeblendet</string>
+    <string name="sheet_picks_incognito">Im Inkognito-Modus nicht verfügbar</string>
+    <string name="sheet_picks_hidden_by_tag">Durch Tag ausgeblendet</string>
+    <string name="sheet_picks_hidden_by_tag_note">Ausgeblendet wegen des Tags „%1$s“</string>
+    <string name="history_tags_new_hint">Neuer Tag oder neue Gruppe</string>
+    <string name="history_tags_add">Tag hinzufügen</string>
+    <string name="history_tags_done">Fertig</string>
+    <string name="history_tags_empty">Noch keine Tags. Gib einen Namen ein, um einen anzulegen.</string>
+    <string name="history_tag_rename">Umbenennen</string>
+    <string name="history_tag_rename_title">Tag umbenennen</string>
+    <string name="history_tag_move_left">Nach links</string>
+    <string name="history_tag_move_right">Nach rechts</string>
+    <string name="history_group_by_tag">Nach Tag gruppieren</string>
+    <string name="history_group_open">Gruppe öffnen</string>
+    <string name="history_archived_title">Archiviert</string>
+    <string name="history_archived_empty">Nichts archiviert</string>
+    <string name="history_hidden_title">Ausgeblendet</string>
+    <string name="history_hidden_empty">Nichts ausgeblendet</string>
     <string name="history_card_delete">Datei löschen</string>
     <string name="history_card_trim">Zuschneiden</string>
     <string name="history_card_convert">In Audio umwandeln</string>
+    <string name="history_card_move_downloads">In Downloads verschieben</string>
+    <string name="history_toast_move_failed">Konnte nicht verschoben werden. Die Datei bleibt in Hazel.</string>
     <string name="history_menu_select">Auswählen</string>
     <string name="history_menu_select_all">Alle auswählen</string>
+    <string name="history_drag_tip_title">Schneller mehrere auswählen</string>
+    <string name="history_drag_tip_grid">Seitlich oder schräg über Einträge ziehen, um eine Reihe auszuwählen.</string>
+    <string name="history_drag_tip_list">Einen Eintrag halten, dann nach oben oder unten ziehen, um eine Reihe auszuwählen.</string>
     <string name="history_select_none">Auswahl aufheben</string>
     <string name="history_select_close">Auswahl beenden</string>
-    <string name="history_select_act">Entfernen oder löschen</string>
     <string name="history_delete_many_title">Dateien löschen</string>
-    <string name="history_remove_hint">Die Datei bleibt auf deinem Gerät</string>
-    <string name="history_delete_hint">Löscht die Datei vom Gerät und aus dieser Liste</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d ausgewählt</item>
         <item quantity="other">%d ausgewählt</item>
@@ -527,7 +643,38 @@
         <item quantity="one">%d Eintrag aus der Liste entfernt</item>
         <item quantity="other">%d Einträge aus der Liste entfernt</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="one">%d Eintrag archiviert</item>
+        <item quantity="other">%d Einträge archiviert</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="one">%d Eintrag aus dem Archiv geholt</item>
+        <item quantity="other">%d Einträge aus dem Archiv geholt</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d Datei aus Galerie ausgeblendet</item>
+        <item quantity="other">%d Dateien aus Galerie ausgeblendet</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d Datei wieder in der Galerie</item>
+        <item quantity="other">%d Dateien wieder in der Galerie</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d Datei konnte nicht verschoben werden</item>
+        <item quantity="other">%d Dateien konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="one">%d Datei lässt sich wieder öffnen</item>
+        <item quantity="other">%d Dateien lassen sich wieder öffnen</item>
+    </plurals>
+    <string name="history_tag_delete_only">Nur Tag entfernen</string>
+    <string name="history_tag_delete_files">Tag und Dateien löschen</string>
+    <plurals name="history_group_count">
+        <item quantity="one">%d Download</item>
+        <item quantity="other">%d Downloads</item>
+    </plurals>
     <string name="history_tag_deleted">Gelöscht</string>
+    <string name="history_tag_hidden">Ausgeblendet</string>
     <string name="history_toast_file_gone">Diese Datei ist nicht mehr auf deinem Gerät</string>
     <string name="history_tab_failed">Fehlgeschlagen</string>
     <string name="nav_activity">Aktivität</string>
@@ -542,6 +689,7 @@
     <string name="toast_download_secured">Hazel hat deinen Download übernommen.</string>
     <string name="toast_download_standby">Hazel steht bereit.</string>
     <string name="toast_saved_incognito">Im Inkognito-Modus wird nichts gespeichert</string>
+    <string name="toast_files_kept">Einige Dateien wurden in Hazel behalten. Verschiebe sie unter Temporäre Dateien.</string>
     <string name="save_to_hazel">In Hazel speichern</string>
     <string name="guide_share_save">Legt den Link unter Gespeichert ab, für später</string>
     <string name="saved_download_now">Jetzt herunterladen</string>
@@ -561,7 +709,9 @@
     <string name="history_sort_date">Hinzugefügt am</string>
     <string name="history_sort_title">Titel</string>
     <string name="history_sort_size">Dateigröße</string>
-    <string name="history_sort_reverse">Reihenfolge umkehren</string>
+    <string name="history_sort_order">Reihenfolge</string>
+    <string name="history_sort_descending">Absteigend</string>
+    <string name="history_sort_ascending">Aufsteigend</string>
     <string name="history_layout_toggle">Layout ändern</string>
     <string name="history_filter_action">Filter</string>
     <string name="history_filter_status">Status</string>
@@ -654,7 +804,6 @@
     <string name="cookies_help_get_addon">Cookie-Editor holen</string>
     <string name="cookies_help_no_browser">Kein Browser zum Öffnen des Links</string>
     <string name="cookie_webview_help">Anmeldung klappt hier nicht?</string>
-    <string name="cookies_toast_saved_file">Cookies gespeichert</string>
     <string name="cookies_toast_export_failed">Datei konnte nicht gespeichert werden</string>
     <string name="cookies_export_title">Cookies exportieren</string>
     <string name="cookies_export_body">Wähle die Konten, die als Netscape-Cookie-Datei exportiert werden. Wer diese Datei hat, kann diese Anmeldungen nutzen.</string>
@@ -665,6 +814,9 @@
     <string name="cookies_delete_body">Wähle die Konten zum Entfernen. Ihre Cookies werden aus Hazel und der Anmeldeseite gelöscht.</string>
     <string name="cookies_delete_button">Löschen (%1$d)</string>
     <string name="cookies_toast_deleted">Konten gelöscht</string>
+    <string name="cookies_delete_one_title">%1$s löschen?</string>
+    <string name="cookies_delete_one_confirm">Löschen</string>
+    <string name="cookies_toast_saved_downloads">In Downloads gespeichert</string>
     <string name="cookies_toast_entry_copied">In die Zwischenablage kopiert</string>
     <string name="cookies_use_title">Cookies verwenden</string>
     <string name="cookies_use_description">Gespeicherte Anmeldungen an den Downloader geben</string>
@@ -700,8 +852,8 @@
     <string name="batch_bar_container">Container</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Herunterladen</string>
     <string name="batch_header_subtitle">Download anpassen</string>
+    <string name="batch_overview">Übersicht</string>
     <string name="batch_download_action">Herunterladen</string>
     <string name="batch_stop_selecting">Auswahl beenden</string>
     <string name="batch_start_selecting">Links auswählen</string>
@@ -719,6 +871,35 @@
         <item quantity="one">%d Link</item>
         <item quantity="other">%d Links</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d bereits heruntergeladen, übersprungen</item>
+        <item quantity="other">%d bereits heruntergeladen, übersprungen</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d bereits als Audio auf dem Gerät</item>
+        <item quantity="other">%d bereits als Audio auf dem Gerät</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d bereits als Video auf dem Gerät</item>
+        <item quantity="other">%d bereits als Video auf dem Gerät</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Als Video erneut herunterladen?</string>
+    <string name="batch_download_again_as_audio">Als Audio erneut herunterladen?</string>
+    <string name="batch_skip_them">Überspringen</string>
+    <string name="batch_download_too">Trotzdem laden</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d laufen bereits</item>
+        <item quantity="other">%d laufen bereits</item>
+    </plurals>
+    <string name="batch_open_running">Öffnen</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d ist schon heruntergeladen</item>
+        <item quantity="other">Alle %d sind schon heruntergeladen</item>
+    </plurals>
+    <string name="batch_left_out_show">Anzeigen</string>
+    <string name="batch_left_out_subtitle">Bei diesem Download ausgelassen</string>
+    <string name="batch_add_back">Wieder aufnehmen</string>
+    <string name="batch_add_all_back">Alle wieder aufnehmen</string>
     <string name="batch_card_download_type">Download-Art für diesen Link</string>
     <string name="batch_card_remove">Entfernen</string>
 
@@ -815,6 +996,14 @@
     <string name="appearance_off">Aus</string>
     <string name="appearance_accent_color">Akzentfarbe</string>
     <string name="appearance_glass">Glaseffekt</string>
+    <string name="appearance_colourful_icons">Farbige Symbole</string>
+    <string name="appearance_colourful_icons_summary">Farben nach Art; Schaltflächen behalten die Akzentfarbe</string>
+    <string name="appearance_looks_title">Vorgeschlagene Looks</string>
+    <string name="appearance_look_indigo_glass">Indigo-Glas</string>
+    <string name="appearance_look_vivid_teal">Lebhaftes Petrol</string>
+    <string name="appearance_look_mono_glass">Mono-Glas</string>
+    <string name="appearance_look_sand_glass">Sand-Glas</string>
+    <string name="appearance_look_daylight">Tageslicht</string>
     <string name="glass_style_title">Glasstil</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Akzent</string>
@@ -838,8 +1027,26 @@
     <string name="whats_new_highlights_title">In diesem Update</string>
     <string name="whats_new_saved_title">Tab Gespeichert und In Hazel speichern</string>
     <string name="whats_new_saved_desc">Neuer Teilen-Eintrag: Links jetzt behalten, später im Tab Gespeichert herunterladen.</string>
-    <string name="whats_new_languages_title">Neue Sprachen</string>
-    <string name="whats_new_languages_desc">Türkisch, Urdu und Koreanisch hinzugefügt.</string>
+    <string name="whats_new_subtitles_title">Untertitel neu gestaltet</string>
+    <string name="whats_new_subtitles_desc">Ein Untertitel-Bildschirm mit Stil und Sprachen, dazu Untertitel im Player.</string>
+    <string name="whats_new_tags_title">Tags und Gruppen</string>
+    <string name="whats_new_tags_desc">Downloads taggen oder die Dateien eines Tags ausblenden, direkt unter Anpassen im Download-Fenster oder in Alle Downloads.</string>
+    <string name="whats_new_archive_title">Archiv</string>
+    <string name="whats_new_archive_desc">Räume deine Download-Liste auf, ohne etwas zu löschen.</string>
+    <string name="whats_new_hide_title">Aus Galerie ausblenden</string>
+    <string name="whats_new_hide_desc">Halte deine Galerie aufgeräumt, die Dateien bleiben in Hazel. Jetzt unter Anpassen beim Download und in Alle Downloads.</string>
+    <string name="whats_new_grid_title">Neue Rasteransicht in Downloads</string>
+    <string name="whats_new_grid_desc">Alle Downloads als Fotoraster, nach Monat sortiert.</string>
+    <string name="whats_new_drag_title">Zum Auswählen ziehen</string>
+    <string name="whats_new_drag_desc">Beim Auswählen in Alle Downloads über Einträge ziehen und eine Reihe in einem Zug auswählen.</string>
+    <string name="whats_new_install_title">Updates nach deinem Wunsch installieren</string>
+    <string name="whats_new_install_desc">Hazel still, mit Shizuku oder Root oder automatisch aktualisieren.</string>
+    <string name="whats_new_cut_title">Einfacher schneiden</string>
+    <string name="whats_new_cut_desc">Zeiten auf dem Ziffernblock eingeben oder an den Rädern drehen; eine einfache Wahl der Schnittmethode.</string>
+    <string name="whats_new_burn_title">Untertitel einbrennen</string>
+    <string name="whats_new_burn_desc">Untertitel ins Video zeichnen, in der Sprache deiner Wahl.</string>
+    <string name="whats_new_colourful_title">Farbige Symbole</string>
+    <string name="whats_new_colourful_desc">Feste Farben für Einstellungssymbole, unter Darstellung.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>
@@ -870,9 +1077,40 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Downloads</string>
     <string name="storage_locations_wifi_only_description">Downloads warten, statt über mobile Daten zu laufen</string>
+    <string name="hide_new_downloads">Alle neuen Downloads ausblenden</string>
+    <string name="hide_new_downloads_description">Jeder neue Download kommt in den Ordner Ausgeblendet, außer Sicht von Galerie-Apps</string>
+    <string name="auto_tag_title">Automatische Tags</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d Download getaggt</item>
+        <item quantity="other">%d Downloads getaggt</item>
+    </plurals>
+    <string name="auto_tag_author">Nach Urheber</string>
+    <string name="auto_tag_author_description">Jeden Download mit seinem Kanal oder Konto taggen</string>
+    <string name="auto_tag_site">Nach Website</string>
+    <string name="auto_tag_site_description">Mit der Website taggen, von der er stammt, z. B. youtube.com</string>
+    <string name="auto_tag_scope_all_sites">Alle Seiten</string>
+    <string name="auto_tag_scope_all_authors">Alle Autoren</string>
+    <string name="auto_tag_scope_only">Nur diese</string>
+    <string name="auto_tag_site_sheet_title">Nach Seite taggen</string>
+    <string name="auto_tag_author_sheet_title">Nach Autor taggen</string>
+    <string name="auto_tag_your_sites">Deine Seiten</string>
+    <string name="auto_tag_from_downloads">Aus deinen Downloads</string>
+    <string name="auto_tag_site_field">Andere Seite, example.com</string>
+    <string name="auto_tag_author_field">Anderer Autor oder Kanal</string>
+    <string name="auto_tag_site_invalid">Gib eine Seite wie example.com ein</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d Seite</item>
+        <item quantity="other">%d Seiten</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d Autor</item>
+        <item quantity="other">%d Autoren</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Wie schnell ein Download laufen darf</string>
     <string name="storage_locations_no_limit">Unbegrenzt</string>
     <string name="storage_locations_gallery">Galerie</string>
+    <string name="storage_hidden_section">Ausgeblendete Dateien</string>
+    <string name="storage_hidden_read_only">Schreibgeschützt</string>
     <string name="gallery_settings_description">Wie Bilder und Beiträge gespeichert und gesucht werden</string>
     <string name="gallery_settings_save_folder">Speicherordner</string>
     <string name="gallery_settings_image_size">Bildgröße</string>
@@ -934,7 +1172,7 @@
     <string name="processing_video_format">Videoformat</string>
     <string name="processing_video_codec">Bevorzugter Videocodec</string>
     <string name="processing_video_quality">Videoqualität</string>
-    <string name="processing_instant_save_as">Instant speichert als</string>
+    <string name="processing_instant_save_as">Instant Video speichert als</string>
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
@@ -972,7 +1210,7 @@
     <string name="advanced_reset_body">Jede Option auf dieser Seite wird wieder aus oder leer.</string>
     <string name="appearance_reset">Darstellung zurücksetzen</string>
     <string name="appearance_reset_title">Darstellung zurücksetzen?</string>
-    <string name="appearance_reset_body">Design, Akzent und Glas werden wieder Dunkel, White und Wald.</string>
+    <string name="appearance_reset_body">Dunkles Design, weiße Akzentfarbe, kein Glas und schlichte Symbole. Das App-Symbol bleibt.</string>
     <string name="app_icon_title">App-Symbol</string>
     <string name="app_icon_classic">Klassisch</string>
     <string name="app_icon_white">Weiß</string>
@@ -992,23 +1230,29 @@
     <string name="processing_step_cover">Cover</string>
     <string name="processing_step_split">Teilen</string>
     <string name="processing_step_trim">Kürzen</string>
+    <string name="processing_step_burn">Einbrennen</string>
+    <string name="processing_step_burn_status">Untertitel werden eingebrannt</string>
     <string name="processing_step_save">Speichern</string>
     <string name="options_cut_title">Schneiden</string>
     <string name="options_cut_start">Start</string>
     <string name="options_cut_end">Ende</string>
+    <string name="options_cut_enter_start">Start eingeben</string>
+    <string name="options_cut_enter_end">Ende eingeben</string>
     <string name="options_cut_mode">Schnittmodus</string>
+    <string name="options_cut_method_tag">Methode</string>
+    <string name="options_cut_wheel">Mit Rad wählen</string>
+    <string name="options_cut_kept_length">Auf die Länge begrenzt, %1$s</string>
+    <string name="options_cut_max_digits">Zeiten gehen bis 99:59:59</string>
     <string name="options_cut_quick">Schneller Schnitt</string>
     <string name="options_cut_quick_summary">Lädt nur diesen Teil, aber langsamer. Schneidet am nächsten Keyframe.</string>
-    <string name="options_cut_precise">Genaue Schnitte</string>
-    <string name="options_cut_precise_summary">Bildgenau, durch Neukodierung. Langsamer.</string>
     <string name="options_cut_local">Nach dem Download kürzen</string>
-    <string name="options_cut_local_summary">Lädt die ganze Datei mit voller Geschwindigkeit und schneidet danach.</string>
+    <string name="options_cut_local_summary">Lädt die ganze Datei mit voller Geschwindigkeit und schneidet danach. Braucht Platz für die ganze Datei.</string>
     <string name="options_cut_local_unavailable">Aus, solange SponsorBlock Teile entfernt, Kapitel geteilt werden oder ein Livestream von Anfang an geladen wird.</string>
     <string name="options_cut_preview_quality">Vorschauqualität</string>
     <string name="options_cut_invalid">Das Ende muss nach dem Start liegen, innerhalb der Länge</string>
     <string name="options_cut_apply">Schneiden</string>
     <string name="options_cut_clear">Löschen</string>
-    <string name="options_cut_hint">Zeiten als 1:02:03, 2:03 oder in Sekunden eingeben.</string>
+    <string name="options_cut_hint">Ziffern eingeben: 130 ist 1:30, 12945 ist 1:29:45.</string>
     <string name="options_live_title">Live</string>
     <string name="options_live_from_start">Von Anfang an aufnehmen</string>
     <string name="options_live_from_start_summary">Den Stream von seinem Beginn statt ab jetzt herunterladen</string>
@@ -1104,11 +1348,13 @@
     <string name="player_retry">Erneut versuchen</string>
     <string name="player_mute">Stummschalten</string>
     <string name="player_unmute">Ton an</string>
-    <string name="options_cut_start_here">Hier beginnen</string>
-    <string name="options_cut_end_here">Hier enden</string>
+    <string name="options_cut_start_here">Start setzen</string>
+    <string name="options_cut_end_here">Ende setzen</string>
     <string name="options_cut_jump_start">Zum Anfang</string>
     <string name="options_cut_jump_end">Zum Ende</string>
-    <string name="fetch_settings_screen_description">Wie Links gelesen, Suchen ausgeführt und Medien abgespielt werden. Downloads nutzen immer yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Wie Links gelesen werden. Downloads nutzen immer yt-dlp.</string>
+    <string name="preferences_search_playback">Suche und Wiedergabe</string>
+    <string name="search_playback_description">Wo gesucht wird und wie Medien abgespielt werden.</string>
     <string name="fetch_settings_read_with">Links lesen mit</string>
     <string name="fetch_settings_patience">Langsame Verbindungen</string>
     <string name="fetch_settings_search">Suche</string>
@@ -1132,6 +1378,17 @@
     <string name="player_more_options">Weitere Optionen</string>
     <string name="player_audio_original_of">%1$s (Original)</string>
     <string name="player_audio_descriptive">%1$s (Audiodeskription)</string>
+    <string name="player_captions">Untertitel</string>
+    <string name="player_captions_off">Aus</string>
+    <string name="player_captions_more">Weitere Sprachen</string>
+    <string name="player_caption_style">Untertitelstil</string>
+    <string name="player_caption_style_short">Stil</string>
+    <string name="player_captions_title">Untertitel im Player</string>
+    <string name="player_captions_show">Untertitel anzeigen</string>
+    <string name="player_captions_show_hint">Ein- oder Ausschalten im Player ändert auch diese Einstellung</string>
+    <string name="player_caption_language">Untertitelsprache</string>
+    <string name="player_captions_summary_on">An · %1$s</string>
+    <string name="player_caption_track">Spur %1$d</string>
     <string name="fetch_settings_play_quality_value">Bis %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">Am schnellsten bei YouTube, SoundCloud und Bandcamp. Alles andere übernimmt yt-dlp.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Startet langsamer und funktioniert auf jeder Seite, die yt-dlp unterstützt.</string>
@@ -1164,6 +1421,8 @@
     <string name="save_location_error_card_folder">%1$s konnte auf der Karte nicht erstellt werden, daher wird im gewählten Ordner gespeichert.</string>
     <string name="save_fallback_title">An anderem Ort gespeichert</string>
     <string name="save_fallback_body">Diese Dateien konnten nicht in %1$s geschrieben werden. Die Karte wurde vielleicht entfernt, ist voll oder erlaubt keinen Zugriff mehr. Sie wurden stattdessen in %2$s gespeichert.</string>
+    <string name="save_fallback_in_app_title">In Hazel behalten</string>
+    <string name="save_fallback_in_app_body">Diese Dateien konnten nicht in %1$s gespeichert werden. Hazel hat sie im eigenen Speicher behalten: Sie lassen sich unter Alle Downloads abspielen, erscheinen aber nicht in Dateien oder Galerie. Du kannst sie später unter Temporäre Dateien nach Downloads verschieben.</string>
     <string name="home_empty_title">Videos und Musik speichern</string>
     <string name="home_empty_hint">Füge einen Link von YouTube, SoundCloud, Instagram Reels und 1.700 weiteren Seiten ein</string>
     <string name="preferences_getting_started">Erste Schritte</string>
@@ -1234,7 +1493,6 @@
     <string name="upd_action_copy">Kopieren</string>
     <string name="upd_section_components">Komponenten</string>
     <string name="runtimes_title">Laufzeiten</string>
-    <string name="runtimes_deno_row">Laufzeit · Deno</string>
     <string name="runtimes_files">Dateien</string>
     <string name="runtimes_built_in">Integriert</string>
     <string name="runtimes_check_files">Integrität prüfen</string>
@@ -1282,6 +1540,28 @@
     <string name="upd_wifi_only_title">Nur im WLAN laden</string>
     <string name="upd_wifi_only_summary">Keine Downloads über mobile Daten</string>
     <string name="upd_install_failed">Das Installationsprogramm ließ sich nicht öffnen. Bitte erneut versuchen.</string>
+    <string name="upd_section_install">Installation</string>
+    <string name="upd_install_method_title">Installationsmethode</string>
+    <string name="upd_auto_install_title">Updates automatisch installieren</string>
+    <string name="upd_auto_install_summary">Installiert ein geladenes Update ohne Tippen</string>
+    <string name="upd_installing">Update wird installiert…</string>
+    <string name="upd_install_needs_you">Öffne Hazel, um das Update abzuschließen</string>
+    <string name="install_failed_code">Installation fehlgeschlagen: %1$s</string>
+    <string name="install_method_system">Android-Installer</string>
+    <string name="install_method_system_summary">Android fragt bei jedem Update nach</string>
+    <string name="install_method_silent">Stilles Update</string>
+    <string name="install_method_silent_summary">Aktualisiert nach dem ersten Mal ohne Nachfrage</string>
+    <string name="install_method_silent_old">Fragt auf dieser Android-Version jedes Mal</string>
+    <string name="install_method_shizuku">Shizuku oder Sui</string>
+    <string name="install_method_shizuku_summary">Installiert im Hintergrund</string>
+    <string name="install_method_shizuku_off">Shizuku läuft nicht. Starte es zuerst</string>
+    <string name="install_method_shizuku_denied">Shizuku-Berechtigung wurde nicht erteilt</string>
+    <string name="install_method_root">Root</string>
+    <string name="install_method_root_summary">Installiert im Hintergrund mit Root</string>
+    <string name="install_method_root_none">Kein Root auf diesem Telefon gefunden</string>
+    <string name="install_method_app">Andere Installer-App</string>
+    <string name="install_method_app_summary">Übergibt das Update an diese App</string>
+    <string name="install_method_app_none">Keine Installer-App gefunden</string>
     <string name="upd_status_downloaded">Geladen und bereit zur Installation</string>
     <string name="upd_status_waiting">Wechselt mit der nächsten Version zu %1$s</string>
     <string name="upd_build_line">Erstellt aus %1$s am %2$s</string>

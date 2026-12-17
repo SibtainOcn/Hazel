@@ -3,6 +3,7 @@ package com.hazel.android.download
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.util.StagedFiles
 import java.io.File
 import java.io.IOException
@@ -12,8 +13,8 @@ import kotlin.concurrent.thread
 
 /**
  * Trim after download: cuts the finished file in the work folder with the bundled ffmpeg by
- * stream copy, replacing it in place. Sidecar subtitles are cut to match. Precise cuts are
- * left to yt-dlp, so this never re-encodes.
+ * stream copy, replacing it in place. Sidecar subtitles are cut to match. The video is encoded
+ * again only when the keyframe before the start is far back ([planCut]).
  */
 object LocalTrim {
 
@@ -27,11 +28,15 @@ object LocalTrim {
 
     /** Written once the file is cut, so a resumed run never cuts it twice. A dot file: the save purges it. */
     internal const val DONE_MARKER = ".hazel.trimmed"
-    private val TEXT_SUBTITLES = setOf("srt", "vtt")
+    private val ASS_SUBTITLES = setOf("ass", "ssa")
+    private val TEXT_SUBTITLES = setOf("srt", "vtt") + ASS_SUBTITLES
     private val FORMAT_FRAGMENT = Regex("""\.f\d+[\w-]*\.\w+$""")
 
     @Volatile private var stopped = false
     @Volatile private var process: Process? = null
+
+    /** Whether ffmpeg is running for a cut; a failed read can leave its finished process here. */
+    val busy: Boolean get() = process?.let { runCatching { it.exitValue() }.isFailure } == true
 
     /** Called as each download starts, so a stop during it is never lost. */
     fun arm() {
@@ -61,7 +66,12 @@ object LocalTrim {
         if (streams.isEmpty()) return Result(false, false, "the downloaded file could not be read")
         val output = File(dir, TRIM_PREFIX + source.extension)
         val cutFile = File(dir, TRIM_PREFIX + "cut." + source.extension)
-        val covered = coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, source.absolutePath, output.absolutePath, streams)
+        val covered = if (CoverArt.kind(source.extension) == CoverArt.Kind.BLOCK) {
+            blockCover(context, ffmpeg, env, dir, source, streams)
+                ?.let { CoverArt.blockCommand(ffmpeg.absolutePath, cutFile.absolutePath, it.absolutePath, output.absolutePath) }
+        } else {
+            coverCommand(ffmpeg.absolutePath, cutFile.absolutePath, source.absolutePath, output.absolutePath, streams)
+        }
         val first = if (covered != null) cutFile else output
         val keyframe = videoIndex(streams)?.let { keyframeBefore(ffmpeg, env, source, it, startSeconds) }
         val cut = planCut(startSeconds, keyframe, source.extension)
@@ -90,6 +100,7 @@ object LocalTrim {
             }
         }
         cutFile.delete()
+        dir.listFiles()?.filter { it.name.startsWith(TRIM_PREFIX + "cover") }?.forEach { it.delete() }
         if (!result.ok || output.length() <= 0L) {
             output.delete()
             return if (result.ok) Result(false, false, "ffmpeg wrote nothing") else result
@@ -104,6 +115,28 @@ object LocalTrim {
         source.setLastModified(System.currentTimeMillis())
         return Result(true, false)
     }
+
+    /**
+     * An Ogg or Opus cover is a tag, not a stream the muxer can copy back, so it is written as a
+     * picture tag through an ffmetadata file. The picture keeps its own bytes; only one over
+     * [EXACT_COVER_BYTES] is made a 1200 px JPEG. Null when there is no cover or it cannot be read.
+     */
+    private fun blockCover(context: Context, ffmpeg: File, env: String, dir: File, source: File, streams: List<Stream>): File? {
+        val cover = streams.firstOrNull { it.cover } ?: return null
+        val raw = File(dir, TRIM_PREFIX + "cover.img")
+        val extract = listOf(
+            ffmpeg.absolutePath, "-y", "-hide_banner", "-loglevel", "error", "-i", source.absolutePath,
+            "-map", "0:${cover.index}", "-c", "copy", "-frames:v", "1", "-f", "image2", raw.absolutePath
+        )
+        if (!run(context, extract, env, raw).ok || raw.length() <= 0L) return null
+        val block = raw.takeIf { it.length() <= EXACT_COVER_BYTES }?.let(CoverArt::exactBlock)
+            ?: File(dir, TRIM_PREFIX + "cover.jpg").takeIf { CoverArt.importPicture(raw, it, CoverArt.Kind.STREAM) }
+                ?.let(CoverArt::exactBlock)
+            ?: return null
+        return File(dir, TRIM_PREFIX + "cover.txt").takeIf { CoverArt.writeBlockMetadata(block, it) }
+    }
+
+    private const val EXACT_COVER_BYTES = 2L * 1024 * 1024
 
     private fun rangeKey(start: Double, end: Double) = "%.3f-%.3f".format(Locale.ROOT, start, end)
 
@@ -137,7 +170,7 @@ object LocalTrim {
     }
 
     private const val LISTING_BUDGET = 64 * 1024
-    private val KEEP_LINE = Regex("""^\s*(?:Stream #0:|Duration:)""")
+    private val KEEP_LINE = Regex("""^\s*(?:Stream #0:|Duration:|displaymatrix:|Display Matrix:)""")
 
     /** Streams as `ffmpeg -i` lists them; an embedded cover is tagged `(attached pic)`. */
     internal fun parseStreams(listing: String): List<Stream> = listing.lines().mapNotNull { line ->
@@ -245,16 +278,19 @@ object LocalTrim {
     private const val VP9_CRF = "20"
     private val H264_CONTAINERS = setOf("mp4", "m4v", "mov", "mkv", "3gp", "ts", "m2ts", "mts", "flv", "avi")
 
-    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = try {
+    internal fun streamsOf(ffmpeg: File, env: String, source: File): List<Stream> = parseStreams(listingOf(ffmpeg, env, source))
+
+    /** `ffmpeg -i`'s report on [source]; blank when it could not be read. */
+    internal fun listingOf(ffmpeg: File, env: String, source: File): String = try {
         val p = ProcessBuilder(ffmpeg.absolutePath, "-hide_banner", "-i", source.absolutePath)
             .redirectErrorStream(true)
             .apply { environment()["LD_LIBRARY_PATH"] = env }
             .start()
         val listing = p.inputStream.bufferedReader().use { readListing(it) }
         if (!waitFor(p, 30_000L)) p.destroy()
-        parseStreams(listing)
+        listing
     } catch (_: Exception) {
-        emptyList()
+        ""
     }
 
     /**
@@ -265,7 +301,8 @@ object LocalTrim {
         // Includes files in folders from the user's output template.
         StagedFiles.list(dir).map { it.file }
             .filter { f ->
-                f.name != DONE_MARKER && !f.name.startsWith(TRIM_PREFIX) &&
+                f.name != DONE_MARKER && f.name != BurnSubs.DONE_MARKER &&
+                    !f.name.startsWith(TRIM_PREFIX) && !f.name.startsWith(BurnSubs.BURN_PREFIX) &&
                     !f.name.endsWith(".part") && !f.name.endsWith(".ytdl") && !f.name.endsWith(".temp") &&
                     f.extension.lowercase() !in CutProgress.SIDE_FILE_EXTENSIONS
             }
@@ -281,7 +318,11 @@ object LocalTrim {
             .filter { it.extension.lowercase() in TEXT_SUBTITLES }
             .forEach { sub ->
                 try {
-                    sub.writeText(cutSubtitles(sub.readText(), sub.extension.lowercase() == "srt", start, end))
+                    val ext = sub.extension.lowercase()
+                    sub.writeText(
+                        if (ext in ASS_SUBTITLES) SubtitleText.cutAss(sub.readText(), start, end)
+                        else cutSubtitles(sub.readText(), ext == "srt", start, end)
+                    )
                 } catch (e: Exception) {
                     Log.w("Hazel", "Could not trim ${sub.name}: ${e.message}")
                 }

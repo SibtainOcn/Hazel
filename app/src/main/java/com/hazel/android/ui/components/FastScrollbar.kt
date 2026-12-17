@@ -296,6 +296,7 @@ class TrackedWebView(context: Context, private val scroll: WebScrollState) : Web
 
     init {
         isVerticalScrollBarEnabled = false
+        isHapticFeedbackEnabled = com.hazel.android.util.HapticSwitch.on
         scroll.view = this
     }
 

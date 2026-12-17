@@ -94,14 +94,15 @@ fun WaitingItemSheet(
         // The one-off fields are not offered when adjusting, so the link's own cut and live
         // settings are kept as they were queued rather than cleared.
         onDownload = { format, audioLanguage, title, author, _ ->
-            val plan = DownloadPlan(cached, format, title.ifBlank { item.title }, author.ifBlank { item.author }, audioLanguage)
+            val info = cached.copy(pageUrl = cached.pageUrl ?: item.pageUrl, mediaKey = cached.mediaKey ?: item.mediaKey)
+            val plan = DownloadPlan(info, format, title.ifBlank { item.title }, author.ifBlank { item.author }, audioLanguage)
             // The link stays in its own folder, unless a folder was picked here or it now saves
             // as the other kind; then it goes where the sheet shows, as a new download would.
             val shown = saveDirs.of(format.hasVideo)
             val picked = openedDirs?.let { it.of(format.hasVideo) != shown } == true
             val treeUri = if (!picked && format.hasVideo == item.hasVideo) item.treeUri else shown.uri
             scope.launch {
-                when (downloadViewModel.adjustQueued(item.url, plan, options, treeUri)) {
+                when (downloadViewModel.adjustQueued(item.id, plan, options, treeUri)) {
                     // Would start the link over: asked first, with the sheet still up.
                     QueueAdjust.NEEDS_CONFIRM -> pending = PendingAdjust(plan, options, treeUri)
                     else -> onDismiss()
@@ -122,7 +123,7 @@ fun WaitingItemSheet(
                 TextButton(onClick = {
                     pending = null
                     scope.launch {
-                        downloadViewModel.adjustQueued(item.url, adjust.plan, adjust.options, adjust.treeUri, confirmed = true)
+                        downloadViewModel.adjustQueued(item.id, adjust.plan, adjust.options, adjust.treeUri, confirmed = true)
                         onDismiss()
                     }
                 }) { Text(stringResource(R.string.activity_adjust_restart_confirm)) }

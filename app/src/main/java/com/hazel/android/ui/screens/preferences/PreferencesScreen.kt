@@ -230,11 +230,12 @@ fun PreferencesScreen(
               )
           ) {
             ConnectedRows(listOf(
-                { PreferenceRow(stringResource(R.string.preferences_app_settings), ImageVector.vectorResource(R.drawable.ic_app_settings), onClick = onNavigateToAppSettings) },
+                { PreferenceRow(stringResource(R.string.preferences_app_settings), ImageVector.vectorResource(R.drawable.ic_app_settings), com.hazel.android.ui.theme.Hue.Indigo, onClick = onNavigateToAppSettings) },
                 {
                     PreferenceRow(
                         stringResource(R.string.preferences_media_settings),
                         ImageVector.vectorResource(R.drawable.ic_media_settings),
+                        com.hazel.android.ui.theme.Hue.Blue,
                         tags = listOf(stringResource(R.string.preferences_tag_videos), stringResource(R.string.preferences_tag_audio)),
                         onClick = onNavigateToMediaSettings
                     )
@@ -243,23 +244,25 @@ fun PreferencesScreen(
                     PreferenceRow(
                         stringResource(R.string.preferences_gallery_settings),
                         ImageVector.vectorResource(R.drawable.ic_gallery_settings),
+                        com.hazel.android.ui.theme.Hue.Crimson,
                         tags = listOf(stringResource(R.string.preferences_tag_images), stringResource(R.string.preferences_tag_posts)),
                         onClick = onNavigateToGallerySettings
                     )
                 },
-                { PreferenceRow(stringResource(R.string.preferences_downloads), Icons.Filled.Folder, onClick = onNavigateToStorageLocations) },
-                { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, onClick = onNavigateToCookies) },
-                { PreferenceRow(stringResource(R.string.tools_title), Icons.Filled.Handyman, onClick = onNavigateToTools) },
+                { PreferenceRow(stringResource(R.string.preferences_downloads), Icons.Filled.Folder, com.hazel.android.ui.theme.Hue.Amber, onClick = onNavigateToStorageLocations) },
+                { PreferenceRow(stringResource(R.string.preferences_cookies), Icons.Filled.Cookie, com.hazel.android.ui.theme.Hue.Cream, onClick = onNavigateToCookies) },
+                { PreferenceRow(stringResource(R.string.tools_title), Icons.Filled.Handyman, com.hazel.android.ui.theme.Hue.Green, onClick = onNavigateToTools) },
                 {
                     // The running total beside the arrow, visible without opening the screen.
                     PreferenceRow(
                         stringResource(R.string.preferences_temporary_files),
                         Icons.Filled.DeleteSweep,
+                        com.hazel.android.ui.theme.Hue.Violet,
                         trailingText = formatFileSize(tempBytes).ifBlank { "0 KB" },
                         onClick = onNavigateToStorageCleanup
                     )
                 },
-                { PreferenceRow(stringResource(R.string.preferences_share_menu), Icons.Filled.Share, onClick = onNavigateToShareMenu) },
+                { PreferenceRow(stringResource(R.string.preferences_share_menu), Icons.Filled.Share, com.hazel.android.ui.theme.Hue.Cyan, onClick = onNavigateToShareMenu) },
                 {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.preferences_software_update)) },
@@ -268,7 +271,7 @@ fun PreferencesScreen(
                                 Icon(
                                     painter = painterResource(R.drawable.ic_software_update),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = com.hazel.android.ui.theme.hueColor(com.hazel.android.ui.theme.Hue.Blue),
                                     modifier = Modifier.size(24.dp)
                                 )
                                 if (hasUpdateAvailable) {
@@ -286,9 +289,9 @@ fun PreferencesScreen(
                         modifier = Modifier.clickable { onNavigateToUpdate() }
                     )
                 },
-                { PreferenceRow(stringResource(R.string.preferences_support), Icons.Filled.Favorite, onClick = onNavigateToSponsor) },
-                { PreferenceRow(stringResource(R.string.preferences_backup), Icons.Filled.SettingsBackupRestore, onClick = onNavigateToBackup) },
-                { PreferenceRow(stringResource(R.string.preferences_documentation), Icons.AutoMirrored.Filled.MenuBook, onClick = onNavigateToDocumentation) }
+                { PreferenceRow(stringResource(R.string.preferences_support), Icons.Filled.Favorite, com.hazel.android.ui.theme.Hue.Crimson, onClick = onNavigateToSponsor) },
+                { PreferenceRow(stringResource(R.string.preferences_backup), Icons.Filled.SettingsBackupRestore, com.hazel.android.ui.theme.Hue.Green, onClick = onNavigateToBackup) },
+                { PreferenceRow(stringResource(R.string.preferences_documentation), Icons.AutoMirrored.Filled.MenuBook, com.hazel.android.ui.theme.Hue.Amber, onClick = onNavigateToDocumentation) }
             ))
           }
         }
@@ -310,10 +313,12 @@ fun PreferencesScreen(
 internal fun PreferenceRow(
     title: String,
     icon: ImageVector,
+    hue: com.hazel.android.ui.theme.Hue,
     tags: List<String> = emptyList(),
     trailingText: String? = null,
     onClick: () -> Unit
 ) {
+    val tint = com.hazel.android.ui.theme.hueColor(hue)
     ListItem(
         headlineContent = {
             // Tags sit on the name's own line; when a long name, a translation or a large font
@@ -328,17 +333,17 @@ internal fun PreferenceRow(
                     Text(
                         tag,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = tint,
                         maxLines = 1,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .background(tint.copy(alpha = 0.12f))
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
             }
         },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = { Icon(icon, null, tint = tint) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (trailingText != null) {

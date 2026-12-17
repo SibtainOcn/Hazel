@@ -188,8 +188,8 @@ android {
         // The release's own code, with the architecture digits left at zero. This is what
         // the universal APK keeps and what a build with the splits turned off reports;
         // every per-architecture output replaces it further down.
-        versionCode = 20320990
-        versionName = "2.3.20"
+        versionCode = 20420990
+        versionName = "2.4.20"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -396,6 +396,9 @@ dependencies {
     implementation(libs.hazel.quickjs)
     // Deno has 64-bit builds only, so 32-bit APKs get none of its files; F-Droid builds never pull it.
     "githubImplementation"(libs.hazel.deno)
+    // Background update installs through Shizuku or Sui; F-Droid builds are updated by F-Droid.
+    "githubImplementation"(libs.shizuku.api)
+    "githubImplementation"(libs.shizuku.provider)
 
     // Networking (URL validation + yt-dlp release metadata)
     implementation(libs.okhttp)

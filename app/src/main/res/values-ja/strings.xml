@@ -142,16 +142,10 @@
     <string name="search_options_results">検索結果</string>
     <string name="search_options_history">履歴</string>
     <string name="search_clear_history">検索履歴を削除</string>
-    <string name="search_under_maintenance">メンテナンス中</string>
     <string name="search_options_title">検索オプション</string>
-    <string name="search_web_title">ウェブで検索</string>
-    <string name="label_beta">ベータ</string>
-    <string name="search_web_notice">Hazel がダウンロードできるすべてのサイトから動画を探します。一部のサイトでは再生やダウンロードができない場合があります。</string>
-    <string name="search_web_continue">続ける</string>
     <string name="search_empty_history">検索とリンクの履歴がここに表示されます</string>
     <string name="search_no_matches">一致するものはありません</string>
     <string name="search_remove">削除</string>
-    <string name="search_all">すべて検索</string>
     <string name="search_remove_confirm_body">検索履歴から削除しますか？</string>
     <string name="search_remove_from_list_body">このリンクをリストから削除しますか？</string>
     <string name="search_entry_copied">クリップボードにコピーしました</string>
@@ -160,6 +154,11 @@
     <string name="search_paste">貼り付け</string>
     <string name="search_nothing_to_paste">クリップボードは空です</string>
     <string name="search_dismiss">閉じる</string>
+    <string name="search_filter_site">サイトで絞り込む</string>
+    <string name="search_filter_words">キーワード</string>
+    <plurals name="search_remove_selected">
+        <item quantity="other">検索履歴から %d 件を削除しますか？</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">検索履歴を削除しますか？</string>
     <string name="search_clear_history_confirm_body">保存された検索リンクがすべて削除されます。この操作は元に戻せません。</string>
     <string name="search_results_cleared">検索結果を消去しました</string>
@@ -169,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">ダウンロード済み</string>
     <string name="already_downloaded_body">このリンクはすでにこの端末に保存されています。</string>
+    <string name="repeat_description">同じメディアを同じ種類（音声または動画）でもう一度保存するとき</string>
+    <string name="repeat_ask">確認する</string>
+    <string name="repeat_skip">スキップ</string>
+    <string name="repeat_keep_both">両方残す</string>
+    <string name="repeat_also_queued">キューにもあります</string>
     <string name="already_downloaded_video">動画</string>
     <string name="already_downloaded_audio">音声</string>
     <string name="already_downloaded_keep">そのままにする</string>
@@ -296,6 +300,9 @@
     <string name="default_player_image">画像ビューアー</string>
     <string name="image_viewer_failed">この画像を開けませんでした</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
+    <string name="haptics_title">触覚フィードバック</string>
+    <string name="haptics_summary">長押し、スイッチ、主な操作で振動します</string>
+    <string name="haptics_unavailable">このデバイスは振動できません</string>
     <string name="preferences_notifications">通知</string>
     <string name="notifications_section_downloads">ダウンロード</string>
     <string name="notifications_progress">ダウンロードの進行状況</string>
@@ -411,14 +418,51 @@
     <string name="options_chapters_split_body">分割すると、1つのファイルではなくチャプターごとに個別のファイルとして保存されます。</string>
     <string name="options_chapters_dismiss">閉じる</string>
     <string name="options_subtitles_title">字幕</string>
+    <string name="subtitles_section_burn">動画に焼き込む</string>
+    <string name="subtitles_section_style">焼き込み字幕のスタイル</string>
+    <string name="subtitles_section_files">埋め込みと保存</string>
+    <string name="subtitles_section_languages">言語</string>
+    <string name="subtitles_text_color">文字の色</string>
+    <string name="subtitles_background">背景</string>
+    <string name="subtitles_text_size">文字サイズ</string>
+    <string name="subtitles_preview_text">字幕はこのように表示されます</string>
+    <string name="subtitles_look_classic">クラシック</string>
+    <string name="subtitles_look_custom">カスタム</string>
+    <string name="subtitles_color_white">白</string>
+    <string name="subtitles_color_cyan">シアン</string>
+    <string name="subtitles_color_yellow">黄色</string>
+    <string name="subtitles_color_green">緑</string>
+    <string name="subtitles_color_pink">ピンク</string>
+    <string name="subtitles_box_none">縁取りのみ</string>
+    <string name="subtitles_box_dark">半透明の黒</string>
+    <string name="subtitles_box_black">黒</string>
+    <string name="subtitles_box_navy">紺</string>
+    <string name="subtitles_box_teal">ティール</string>
+    <string name="subtitles_size_small">小</string>
+    <string name="subtitles_size_medium">中</string>
+    <string name="subtitles_size_large">大</string>
+    <string name="subtitles_summary_burn">焼き込み（%1$s）</string>
+    <string name="subtitles_summary_embed">埋め込み</string>
+    <string name="subtitles_summary_save">保存</string>
+    <string name="subtitles_summary_off">オフ</string>
     <string name="options_subtitles_embed">字幕を埋め込む</string>
+    <string name="options_subtitles_embed_burning">焼き込み中はオフ</string>
+    <string name="options_subtitles_burn">字幕を焼き込む</string>
+    <string name="options_subtitles_burn_hint">1 つのトラックを映像に描き込みます。動画を再エンコードするため時間がかかります。</string>
+    <string name="options_subtitles_burn_split">チャプターをファイルに分割している間はオフ</string>
     <string name="options_subtitles_save">字幕を保存</string>
     <string name="options_subtitles_save_auto">自動生成字幕を保存</string>
-    <string name="options_subtitles_languages_label">字幕の言語</string>
-    <string name="options_subtitles_auto_caption">%1$s (自動)</string>
-    <string name="options_subtitles_dismiss">閉じる</string>
     <string name="options_subtitles_languages_title">字幕の言語</string>
-    <string name="options_subtitles_languages_hint">yt-dlp の言語指定。例：en,.*-orig。all ですべての言語。</string>
+    <string name="burn_language_title">焼き込む言語</string>
+    <string name="burn_language_subtitle">動画に描き込むトラック</string>
+    <string name="burn_language_original">元の言語</string>
+    <string name="burn_language_english">英語</string>
+    <string name="burn_language_app">アプリの言語</string>
+    <string name="burn_language_none">このリンクにはありません</string>
+    <string name="burn_language_kind_original">元の言語</string>
+    <string name="burn_language_kind_uploaded">アップロード</string>
+    <string name="burn_language_kind_auto">自動字幕</string>
+    <string name="burn_language_kind_translated">機械翻訳</string>
     <string name="options_filename_title">ファイル名テンプレート</string>
     <string name="options_filename_presets">プリセット</string>
     <string name="options_filename_fields">フィールドを挿入</string>
@@ -441,6 +485,10 @@
     <string name="cleanup_auto_clean_off">オフ</string>
     <string name="cleanup_header_description">アプリの作業ファイル。ダウンロードしたファイルはここから削除されません。</string>
     <string name="cleanup_action_clear_everything">すべて削除</string>
+    <string name="cleanup_action_choose">消去する項目を選ぶ</string>
+    <string name="cleanup_action_clear_picked">選択した項目を消去</string>
+    <string name="cleanup_action_clear_picked_size">%1$s を消去</string>
+    <string name="cleanup_action_stop_picking">選択をやめる</string>
     <string name="cleanup_category_link_data_label">リンクデータキャッシュ</string>
     <string name="cleanup_category_link_data_description">リンクの再読み込みを速くします。</string>
     <string name="cleanup_category_partial_downloads_label">未完了のダウンロード</string>
@@ -451,6 +499,13 @@
     <string name="cleanup_category_conversions_description">コンバーターの残り。</string>
     <string name="cleanup_category_trims_label">未完了のトリミング</string>
     <string name="cleanup_category_trims_description">トリマーの残り。</string>
+    <string name="cleanup_category_kept_label">Hazel 内に保管</string>
+    <string name="cleanup_category_kept_description">ダウンロードフォルダに保存できなかったファイルです。タップして移動します。</string>
+    <string name="cleanup_kept_move_title">ダウンロードに移動しますか？</string>
+    <string name="cleanup_kept_move_body">%1$s のダウンロードを Download/Hazel に移動します。ファイルやギャラリーに表示されます。</string>
+    <string name="cleanup_kept_move_confirm">移動</string>
+    <string name="cleanup_kept_moved">ダウンロードに移動しました</string>
+    <string name="cleanup_kept_not_moved">一部は移動できませんでした。Hazel 内に残ります。</string>
     <string name="cleanup_category_other_cache_label">その他のキャッシュファイル</string>
     <string name="cleanup_category_other_cache_description">閲覧中にキャッシュされた画像。</string>
     <string name="cleanup_category_link_reads_label">保存済みのリンク情報</string>
@@ -485,18 +540,74 @@
     <string name="history_delete_dialog_cancel">キャンセル</string>
     <string name="history_card_options">オプション</string>
     <string name="history_card_properties">プロパティ</string>
+    <string name="history_card_fetch">取得</string>
     <string name="history_card_remove">リストから削除</string>
+    <string name="history_card_archive">アーカイブ</string>
+    <string name="history_card_unarchive">アーカイブ解除</string>
+    <string name="history_card_hide">ギャラリーから隠す</string>
+    <string name="history_card_unhide">ギャラリーに表示</string>
+    <string name="history_hide_dialog_title">ギャラリーから隠しますか？</string>
+    <string name="history_hide_dialog_body">ファイルはダウンロードの横にある Hidden フォルダに移動され、ギャラリーアプリには表示されません。Hazel では引き続き開いたり共有したりできます。隠しフォルダを表示する設定のギャラリーでは表示されることがあります。</string>
+    <string name="history_hide_dialog_confirm">隠す</string>
+    <plurals name="history_access_needed">
+        <item quantity="other">%d 件のファイルに再度アクセス許可が必要です</item>
+    </plurals>
+    <string name="history_hidden_access_allow">許可</string>
+    <string name="history_access_none">そのフォルダにはこれらのファイルがありません</string>
+    <string name="history_card_tags">タグ</string>
+    <string name="history_tags_title">タグ</string>
+    <string name="tags_row_summary">タグでグループ化、自動タグ、あなたのタグ</string>
+    <string name="tags_group_by_description">すべてのダウンロードで各タグをカルーセル表示</string>
+    <string name="tags_yours_title">あなたのタグ</string>
+    <string name="tags_yours_empty">タグはまだありません。すべてのダウンロードからタグを付けてください。</string>
+    <string name="tags_hide_on">このタグのダウンロードを非表示</string>
+    <string name="tags_hide_off">このタグのダウンロードを非表示にしない</string>
+    <string name="tags_row_hides">%1$s · 新しいダウンロードを非表示</string>
+    <string name="tags_notice">作成者別またはサイト別のタグをオンにすると、アーカイブ済みや非表示のものも含め、既存のダウンロードにもタグが付きます。ダウンロードを非表示にする設定のタグでは、対象になったファイルが非表示フォルダに移動し、ギャラリーアプリに表示されなくなります。</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d 件非表示</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d 件アーカイブ</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">「%1$s」をギャラリーから隠しますか？</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">「%2$s」タグの新しいダウンロードはギャラリーアプリに表示されません。このタグのダウンロードはすでに %1$d 件あります。</item>
+    </plurals>
+    <string name="tags_hide_existing">すべて隠す</string>
+    <string name="tags_hide_new_only">新しいものだけ</string>
+    <string name="tags_hide_toast_on">タグ「%1$s」を非表示にしました</string>
+    <string name="tags_hide_toast_off">タグ「%1$s」の非表示を解除しました</string>
+    <string name="sheet_picks_incognito">シークレットモードでは使えません</string>
+    <string name="sheet_picks_hidden_by_tag">タグで非表示</string>
+    <string name="sheet_picks_hidden_by_tag_note">タグ「%1$s」のため非表示</string>
+    <string name="history_tags_new_hint">新しいタグまたはグループ</string>
+    <string name="history_tags_add">タグを追加</string>
+    <string name="history_tags_done">完了</string>
+    <string name="history_tags_empty">タグはまだありません。名前を入力して作成します。</string>
+    <string name="history_tag_rename">名前を変更</string>
+    <string name="history_tag_rename_title">タグの名前を変更</string>
+    <string name="history_tag_move_left">左へ移動</string>
+    <string name="history_tag_move_right">右へ移動</string>
+    <string name="history_group_by_tag">タグでグループ化</string>
+    <string name="history_group_open">グループを開く</string>
+    <string name="history_archived_title">アーカイブ</string>
+    <string name="history_archived_empty">アーカイブはありません</string>
+    <string name="history_hidden_title">非表示</string>
+    <string name="history_hidden_empty">非表示のものはありません</string>
     <string name="history_card_delete">ファイルを削除</string>
     <string name="history_card_trim">トリミング</string>
     <string name="history_card_convert">音声に変換</string>
+    <string name="history_card_move_downloads">ダウンロードに移動</string>
+    <string name="history_toast_move_failed">移動できませんでした。Hazel 内に残ります。</string>
     <string name="history_menu_select">選択</string>
     <string name="history_menu_select_all">すべて選択</string>
+    <string name="history_drag_tip_title">複数をすばやく選択</string>
+    <string name="history_drag_tip_grid">項目の上を横または斜めになぞると、まとめて選択できます。</string>
+    <string name="history_drag_tip_list">項目を長押しして上下に動かすと、まとめて選択できます。</string>
     <string name="history_select_none">すべての選択を解除</string>
     <string name="history_select_close">選択をキャンセル</string>
-    <string name="history_select_act">リストから削除またはファイルを削除</string>
     <string name="history_delete_many_title">ファイルを削除</string>
-    <string name="history_remove_hint">ファイルは端末に残ります</string>
-    <string name="history_delete_hint">ファイルを端末とこのリストから削除します</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d 件選択</item>
     </plurals>
@@ -515,7 +626,31 @@
     <plurals name="history_toast_removed">
         <item quantity="other">%d 件をリストから削除しました</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="other">%d 件をアーカイブしました</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="other">%d 件のアーカイブを解除しました</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">%d 件のファイルをギャラリーから隠しました</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">%d 件のファイルをギャラリーに戻しました</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">%d 件のファイルを移動できませんでした</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="other">%d 件のファイルを再び開けます</item>
+    </plurals>
+    <string name="history_tag_delete_only">タグだけ外す</string>
+    <string name="history_tag_delete_files">タグとファイルを削除</string>
+    <plurals name="history_group_count">
+        <item quantity="other">%d 件のダウンロード</item>
+    </plurals>
     <string name="history_tag_deleted">削除済み</string>
+    <string name="history_tag_hidden">非表示</string>
     <string name="history_toast_file_gone">このファイルは端末上に見つかりません</string>
     <string name="history_tab_failed">失敗</string>
     <string name="nav_activity">アクティビティ</string>
@@ -530,6 +665,7 @@
     <string name="toast_download_secured">Hazel がダウンロードを引き受けました。</string>
     <string name="toast_download_standby">Hazel は待機中です。</string>
     <string name="toast_saved_incognito">シークレット中は保存されません</string>
+    <string name="toast_files_kept">一部のファイルを Hazel 内に保管しました。一時ファイルから移動できます。</string>
     <string name="save_to_hazel">Hazel に保存</string>
     <string name="guide_share_save">リンクを「保存済み」に置いて後でダウンロード</string>
     <string name="saved_download_now">今すぐダウンロード</string>
@@ -548,7 +684,9 @@
     <string name="history_sort_date">追加日</string>
     <string name="history_sort_title">タイトル</string>
     <string name="history_sort_size">ファイルサイズ</string>
-    <string name="history_sort_reverse">逆順にする</string>
+    <string name="history_sort_order">順序</string>
+    <string name="history_sort_descending">降順</string>
+    <string name="history_sort_ascending">昇順</string>
     <string name="history_layout_toggle">レイアウトを変更</string>
     <string name="history_filter_action">フィルター</string>
     <string name="history_filter_status">状態</string>
@@ -640,7 +778,6 @@
     <string name="cookies_help_get_addon">Cookie-Editor を入手</string>
     <string name="cookies_help_no_browser">リンクを開くブラウザがありません</string>
     <string name="cookie_webview_help">ここでサインインできない場合</string>
-    <string name="cookies_toast_saved_file">Cookie を保存しました</string>
     <string name="cookies_toast_export_failed">ファイルを保存できませんでした</string>
     <string name="cookies_export_title">Cookie をエクスポート</string>
     <string name="cookies_export_body">Netscape 形式の Cookie ファイルとしてエクスポートするアカウントを選んでください。このファイルがあれば誰でもこれらのサインインを使えます。</string>
@@ -651,6 +788,9 @@
     <string name="cookies_delete_body">削除するアカウントを選んでください。Cookie は Hazel とサインインページから削除されます。</string>
     <string name="cookies_delete_button">削除（%1$d）</string>
     <string name="cookies_toast_deleted">アカウントを削除しました</string>
+    <string name="cookies_delete_one_title">%1$s を削除しますか？</string>
+    <string name="cookies_delete_one_confirm">削除</string>
+    <string name="cookies_toast_saved_downloads">ダウンロードに保存しました</string>
     <string name="cookies_toast_entry_copied">クリップボードにコピーしました</string>
     <string name="cookies_use_title">Cookieを使用</string>
     <string name="cookies_use_description">保存されたログイン情報をダウンローダーに渡す</string>
@@ -686,8 +826,8 @@
     <string name="batch_bar_container">コンテナ</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">ダウンロード</string>
     <string name="batch_header_subtitle">ダウンロードを調整</string>
+    <string name="batch_overview">概要</string>
     <string name="batch_download_action">ダウンロード</string>
     <string name="batch_stop_selecting">選択を終了</string>
     <string name="batch_start_selecting">リンクを選択</string>
@@ -703,6 +843,30 @@
     <plurals name="batch_links">
         <item quantity="other">%d 件のリンク</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="other">%d 件はダウンロード済みのためスキップ</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d 件は音声として保存済み</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d 件は動画として保存済み</item>
+    </plurals>
+    <string name="batch_download_again_as_video">動画としてもう一度ダウンロードしますか？</string>
+    <string name="batch_download_again_as_audio">音声としてもう一度ダウンロードしますか？</string>
+    <string name="batch_skip_them">スキップ</string>
+    <string name="batch_download_too">ダウンロードする</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d 件は実行中</item>
+    </plurals>
+    <string name="batch_open_running">開く</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">%d 件すべてダウンロード済みです</item>
+    </plurals>
+    <string name="batch_left_out_show">表示</string>
+    <string name="batch_left_out_subtitle">今回のダウンロードから除外</string>
+    <string name="batch_add_back">戻す</string>
+    <string name="batch_add_all_back">すべて戻す</string>
     <string name="batch_card_download_type">このリンクのダウンロード形式</string>
     <string name="batch_card_remove">削除</string>
 
@@ -799,6 +963,14 @@
     <string name="appearance_off">オフ</string>
     <string name="appearance_accent_color">アクセントカラー</string>
     <string name="appearance_glass">ガラス効果</string>
+    <string name="appearance_colourful_icons">カラーアイコン</string>
+    <string name="appearance_colourful_icons_summary">種類ごとに色分け。ボタンはアクセントカラーのまま</string>
+    <string name="appearance_looks_title">おすすめの外観</string>
+    <string name="appearance_look_indigo_glass">インディゴガラス</string>
+    <string name="appearance_look_vivid_teal">ビビッドティール</string>
+    <string name="appearance_look_mono_glass">モノガラス</string>
+    <string name="appearance_look_sand_glass">サンドガラス</string>
+    <string name="appearance_look_daylight">デイライト</string>
     <string name="glass_style_title">ガラスのスタイル</string>
     <string name="glass_style_aurora">オーロラ</string>
     <string name="glass_style_accent">アクセント</string>
@@ -822,8 +994,26 @@
     <string name="whats_new_highlights_title">このアップデートの内容</string>
     <string name="whats_new_saved_title">保存済みタブと Hazel に保存</string>
     <string name="whats_new_saved_desc">新しい共有項目：リンクを今保存し、あとで保存済みタブからダウンロード。</string>
-    <string name="whats_new_languages_title">新しい言語</string>
-    <string name="whats_new_languages_desc">トルコ語、ウルドゥー語、韓国語を追加。</string>
+    <string name="whats_new_subtitles_title">字幕を一新</string>
+    <string name="whats_new_subtitles_desc">スタイルと言語をまとめた字幕画面と、プレーヤーの字幕に対応。</string>
+    <string name="whats_new_tags_title">タグとグループ</string>
+    <string name="whats_new_tags_desc">ダウンロードシートの「調整」や「すべてのダウンロード」から、タグ付けやタグのファイルの非表示ができます。</string>
+    <string name="whats_new_archive_title">アーカイブ</string>
+    <string name="whats_new_archive_desc">何も削除せずに、ダウンロード一覧をすっきり整理。</string>
+    <string name="whats_new_hide_title">ギャラリーから隠す</string>
+    <string name="whats_new_hide_desc">ファイルは Hazel に残したまま、ギャラリーをすっきり。ダウンロード時の「調整」と「すべてのダウンロード」から使えます。</string>
+    <string name="whats_new_grid_title">ダウンロードに新しいグリッド表示</string>
+    <string name="whats_new_grid_desc">「すべてのダウンロード」を月ごとの写真グリッドで表示。</string>
+    <string name="whats_new_drag_title">なぞって選択</string>
+    <string name="whats_new_drag_desc">「すべてのダウンロード」で選択中に項目をなぞると、まとめて選択できます。</string>
+    <string name="whats_new_install_title">アップデートを好きな方法でインストール</string>
+    <string name="whats_new_install_desc">Hazel をサイレント、Shizuku、root、または自動でアップデート。</string>
+    <string name="whats_new_cut_title">もっと簡単にカット</string>
+    <string name="whats_new_cut_desc">時間はテンキーで入力するかホイールで選択。カット方法もひとつの選択だけ。</string>
+    <string name="whats_new_burn_title">字幕の焼き込み</string>
+    <string name="whats_new_burn_desc">選んだ言語の字幕を動画に焼き込みます。</string>
+    <string name="whats_new_colourful_title">カラーアイコン</string>
+    <string name="whats_new_colourful_desc">設定アイコンに固定の色を付けます。外観で設定できます。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>
@@ -853,9 +1043,37 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ダウンロード</string>
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
+    <string name="hide_new_downloads">新しいダウンロードをすべて非表示</string>
+    <string name="hide_new_downloads_description">新しいダウンロードはすべて非表示フォルダに入り、ギャラリーアプリに表示されません</string>
+    <string name="auto_tag_title">自動タグ</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">%d 件のダウンロードにタグを付けました</item>
+    </plurals>
+    <string name="auto_tag_author">作成者別</string>
+    <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>
+    <string name="auto_tag_site">サイト別</string>
+    <string name="auto_tag_site_description">youtube.com など取得元のサイトでタグ付け</string>
+    <string name="auto_tag_scope_all_sites">すべてのサイト</string>
+    <string name="auto_tag_scope_all_authors">すべての作成者</string>
+    <string name="auto_tag_scope_only">これらのみ</string>
+    <string name="auto_tag_site_sheet_title">サイトでタグ付け</string>
+    <string name="auto_tag_author_sheet_title">作成者でタグ付け</string>
+    <string name="auto_tag_your_sites">あなたのサイト</string>
+    <string name="auto_tag_from_downloads">あなたのダウンロードから</string>
+    <string name="auto_tag_site_field">他のサイト、example.com</string>
+    <string name="auto_tag_author_field">他の作成者またはチャンネル</string>
+    <string name="auto_tag_site_invalid">example.com のようなサイトを入力してください</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">%d 件のサイト</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">%d 人の作成者</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">ダウンロードの最大許容速度</string>
     <string name="storage_locations_no_limit">制限なし</string>
     <string name="storage_locations_gallery">ギャラリー</string>
+    <string name="storage_hidden_section">非表示のファイル</string>
+    <string name="storage_hidden_read_only">読み取り専用</string>
     <string name="gallery_settings_description">画像と投稿の保存と検索の方法</string>
     <string name="gallery_settings_save_folder">保存先フォルダ</string>
     <string name="gallery_settings_image_size">画像サイズ</string>
@@ -917,7 +1135,7 @@
     <string name="processing_video_format">動画フォーマット</string>
     <string name="processing_video_codec">優先する動画コーデック</string>
     <string name="processing_video_quality">動画の画質</string>
-    <string name="processing_instant_save_as">Instant の保存形式</string>
+    <string name="processing_instant_save_as">Instant 動画の保存形式</string>
     <string name="processing_instant_audio_only">音声のみ</string>
     <string name="processing_section_kind">音声か動画か</string>
     <string name="processing_sheet_opens_on">ダウンロードシートの初期タブ</string>
@@ -955,7 +1173,7 @@
     <string name="advanced_reset_body">この画面のすべての項目がオフまたは空に戻ります。</string>
     <string name="appearance_reset">外観をリセット</string>
     <string name="appearance_reset_title">外観をリセットしますか？</string>
-    <string name="appearance_reset_body">テーマ、アクセント、ガラスがダーク、White、フォレストに戻ります。</string>
+    <string name="appearance_reset_body">ダークテーマ、白のアクセント、ガラスなし、単色アイコン。アプリアイコンはそのまま。</string>
     <string name="app_icon_title">アプリアイコン</string>
     <string name="app_icon_classic">クラシック</string>
     <string name="app_icon_white">ホワイト</string>
@@ -975,23 +1193,29 @@
     <string name="processing_step_cover">カバー</string>
     <string name="processing_step_split">分割</string>
     <string name="processing_step_trim">トリム</string>
+    <string name="processing_step_burn">焼き込み中</string>
+    <string name="processing_step_burn_status">字幕を焼き込み中</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">カット</string>
     <string name="options_cut_start">開始</string>
     <string name="options_cut_end">終了</string>
+    <string name="options_cut_enter_start">開始を入力</string>
+    <string name="options_cut_enter_end">終了を入力</string>
     <string name="options_cut_mode">カット方法</string>
+    <string name="options_cut_method_tag">方法</string>
+    <string name="options_cut_wheel">ホイールで選ぶ</string>
+    <string name="options_cut_kept_length">長さ内に収めました：%1$s</string>
+    <string name="options_cut_max_digits">時間は 99:59:59 まで</string>
     <string name="options_cut_quick">クイックカット</string>
     <string name="options_cut_quick_summary">この部分だけを低速でダウンロードし、最も近いキーフレームで切ります。</string>
-    <string name="options_cut_precise">正確なカット</string>
-    <string name="options_cut_precise_summary">再エンコードでフレーム単位に正確。時間がかかります。</string>
     <string name="options_cut_local">ダウンロード後にトリミング</string>
-    <string name="options_cut_local_summary">ファイル全体を全速でダウンロードしてから切り出します。</string>
+    <string name="options_cut_local_summary">ファイル全体を全速でダウンロードしてから切り出します。ファイル全体の空き容量が必要です。</string>
     <string name="options_cut_local_unavailable">SponsorBlock で部分を削除する時、チャプターを分割する時、ライブを最初から取得する時は使えません。</string>
     <string name="options_cut_preview_quality">プレビュー画質</string>
     <string name="options_cut_invalid">終了は開始より後で、長さの範囲内にしてください</string>
     <string name="options_cut_apply">カット</string>
     <string name="options_cut_clear">クリア</string>
-    <string name="options_cut_hint">時間は 1:02:03、2:03、または秒で入力します。</string>
+    <string name="options_cut_hint">数字で入力：130 は 1:30、12945 は 1:29:45。</string>
     <string name="options_live_title">ライブ</string>
     <string name="options_live_from_start">最初から録画</string>
     <string name="options_live_from_start_summary">今からではなく、配信の最初からダウンロードします</string>
@@ -1087,11 +1311,13 @@
     <string name="player_retry">再試行</string>
     <string name="player_mute">ミュート</string>
     <string name="player_unmute">ミュート解除</string>
-    <string name="options_cut_start_here">ここから開始</string>
-    <string name="options_cut_end_here">ここで終了</string>
+    <string name="options_cut_start_here">開始に設定</string>
+    <string name="options_cut_end_here">終了に設定</string>
     <string name="options_cut_jump_start">開始位置へ</string>
     <string name="options_cut_jump_end">終了位置へ</string>
-    <string name="fetch_settings_screen_description">リンクの読み取り、検索、メディア再生の設定。ダウンロードは常に yt-dlp。</string>
+    <string name="fetch_settings_reading_description">リンクの読み込み方法。ダウンロードには常に yt-dlp を使用します。</string>
+    <string name="preferences_search_playback">検索と再生</string>
+    <string name="search_playback_description">検索先とメディアの再生方法。</string>
     <string name="fetch_settings_read_with">リンクの読み取り</string>
     <string name="fetch_settings_patience">遅い接続</string>
     <string name="fetch_settings_search">検索</string>
@@ -1115,6 +1341,17 @@
     <string name="player_more_options">その他のオプション</string>
     <string name="player_audio_original_of">%1$s（オリジナル）</string>
     <string name="player_audio_descriptive">%1$s（音声解説）</string>
+    <string name="player_captions">字幕</string>
+    <string name="player_captions_off">オフ</string>
+    <string name="player_captions_more">その他の言語</string>
+    <string name="player_caption_style">字幕のスタイル</string>
+    <string name="player_caption_style_short">スタイル</string>
+    <string name="player_captions_title">プレーヤーの字幕</string>
+    <string name="player_captions_show">字幕を表示</string>
+    <string name="player_captions_show_hint">プレーヤーで字幕をオン・オフすると、この設定も変わります</string>
+    <string name="player_caption_language">字幕の言語</string>
+    <string name="player_captions_summary_on">オン · %1$s</string>
+    <string name="player_caption_track">トラック %1$d</string>
     <string name="fetch_settings_play_quality_value">最大 %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube、SoundCloud、Bandcamp で最速。それ以外は yt-dlp が担当します。</string>
     <string name="fetch_settings_engine_ytdlp_summary">起動は遅めですが、yt-dlp が対応するすべてのサイトで使えます。</string>
@@ -1146,6 +1383,8 @@
     <string name="save_location_error_card_folder">カードに %1$s を作成できなかったため、選択したフォルダに保存します。</string>
     <string name="save_fallback_title">別の場所に保存しました</string>
     <string name="save_fallback_body">%1$s に書き込めませんでした。カードが取り外されたか、容量不足か、アクセスが許可されていない可能性があります。代わりに %2$s に保存しました。</string>
+    <string name="save_fallback_in_app_title">Hazel 内に保管しました</string>
+    <string name="save_fallback_in_app_body">%1$s に保存できませんでした。Hazel が自身のストレージに保管しています。すべてのダウンロードから再生できますが、ファイルやギャラリーには表示されません。後で一時ファイルからダウンロードに移動できます。</string>
     <string name="home_empty_title">動画と音楽を保存</string>
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
     <string name="preferences_getting_started">はじめに</string>
@@ -1215,7 +1454,6 @@
     <string name="upd_action_copy">コピー</string>
     <string name="upd_section_components">コンポーネント</string>
     <string name="runtimes_title">ランタイム</string>
-    <string name="runtimes_deno_row">ランタイム · Deno</string>
     <string name="runtimes_files">ファイル</string>
     <string name="runtimes_built_in">内蔵</string>
     <string name="runtimes_check_files">整合性を確認</string>
@@ -1263,6 +1501,28 @@
     <string name="upd_wifi_only_title">Wi-Fi のみ</string>
     <string name="upd_wifi_only_summary">モバイルデータではダウンロードしない</string>
     <string name="upd_install_failed">インストーラーを開けませんでした。もう一度お試しください。</string>
+    <string name="upd_section_install">インストール</string>
+    <string name="upd_install_method_title">インストール方法</string>
+    <string name="upd_auto_install_title">アップデートを自動でインストール</string>
+    <string name="upd_auto_install_summary">ダウンロードしたアップデートをタップなしでインストール</string>
+    <string name="upd_installing">アップデートをインストール中…</string>
+    <string name="upd_install_needs_you">Hazel を開いてアップデートを完了してください</string>
+    <string name="install_failed_code">インストールに失敗しました: %1$s</string>
+    <string name="install_method_system">Android インストーラー</string>
+    <string name="install_method_system_summary">アップデートのたびに Android が確認します</string>
+    <string name="install_method_silent">サイレントアップデート</string>
+    <string name="install_method_silent_summary">初回以降は確認なしでアップデート</string>
+    <string name="install_method_silent_old">この Android バージョンでは毎回確認します</string>
+    <string name="install_method_shizuku">Shizuku または Sui</string>
+    <string name="install_method_shizuku_summary">バックグラウンドでインストール</string>
+    <string name="install_method_shizuku_off">Shizuku が起動していません。先に起動してください</string>
+    <string name="install_method_shizuku_denied">Shizuku の権限が許可されませんでした</string>
+    <string name="install_method_root">Root</string>
+    <string name="install_method_root_summary">root でバックグラウンドインストール</string>
+    <string name="install_method_root_none">この端末で root が見つかりません</string>
+    <string name="install_method_app">別のインストーラーアプリ</string>
+    <string name="install_method_app_summary">アップデートをこのアプリに渡します</string>
+    <string name="install_method_app_none">インストーラーアプリが見つかりません</string>
     <string name="upd_status_downloaded">ダウンロード済み、インストールできます</string>
     <string name="upd_status_waiting">次のリリースで%1$sに切り替わります</string>
     <string name="upd_build_line">%2$s に %1$s からビルド</string>

@@ -142,16 +142,10 @@
     <string name="search_options_results">Hasil</string>
     <string name="search_options_history">Riwayat</string>
     <string name="search_clear_history">Hapus riwayat pencarian</string>
-    <string name="search_under_maintenance">Sedang dalam pemeliharaan</string>
     <string name="search_options_title">Opsi pencarian</string>
-    <string name="search_web_title">Cari di web</string>
-    <string name="label_beta">Beta</string>
-    <string name="search_web_notice">Menemukan video di situs mana pun yang bisa diunduh Hazel. Pemutaran dan unduhan mungkin tidak berfungsi di semua situs.</string>
-    <string name="search_web_continue">Lanjutkan</string>
     <string name="search_empty_history">Pencarian dan tautan Anda akan muncul di sini</string>
     <string name="search_no_matches">Tidak ada yang cocok</string>
     <string name="search_remove">Hapus</string>
-    <string name="search_all">Cari semua</string>
     <string name="search_remove_confirm_body">Hapus dari riwayat penelusuran?</string>
     <string name="search_remove_from_list_body">Hapus tautan ini dari daftar?</string>
     <string name="search_entry_copied">Disalin ke papan klip</string>
@@ -160,6 +154,11 @@
     <string name="search_paste">Tempel</string>
     <string name="search_nothing_to_paste">Tidak ada yang bisa ditempel</string>
     <string name="search_dismiss">Tutup</string>
+    <string name="search_filter_site">Filter menurut situs</string>
+    <string name="search_filter_words">Kata</string>
+    <plurals name="search_remove_selected">
+        <item quantity="other">Hapus %d entri dari riwayat penelusuran?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">Hapus riwayat pencarian?</string>
     <string name="search_clear_history_confirm_body">Semua tautan pencarian yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="search_results_cleared">Hasil pencarian dihapus</string>
@@ -169,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">Sudah diunduh</string>
     <string name="already_downloaded_body">Tautan ini sudah tersimpan di perangkat ini.</string>
+    <string name="repeat_description">Saat media yang sama disimpan lagi dengan jenis yang sama (audio atau video)</string>
+    <string name="repeat_ask">Tanya</string>
+    <string name="repeat_skip">Lewati</string>
+    <string name="repeat_keep_both">Simpan keduanya</string>
+    <string name="repeat_also_queued">Juga ada di antrean</string>
     <string name="already_downloaded_video">Video</string>
     <string name="already_downloaded_audio">Audio</string>
     <string name="already_downloaded_keep">Simpan saja</string>
@@ -296,6 +300,9 @@
     <string name="default_player_image">Penampil gambar</string>
     <string name="image_viewer_failed">Gambar ini tidak bisa dibuka</string>
     <string name="default_player_builtin">Hazel (bawaan)</string>
+    <string name="haptics_title">Umpan balik haptik</string>
+    <string name="haptics_summary">Getar saat tekan lama, sakelar, dan tindakan penting</string>
+    <string name="haptics_unavailable">Perangkat ini tidak bisa bergetar</string>
     <string name="preferences_notifications">Notifikasi</string>
     <string name="notifications_section_downloads">Unduhan</string>
     <string name="notifications_progress">Progres unduhan</string>
@@ -411,14 +418,51 @@
     <string name="options_chapters_split_body">Pembagian akan menyimpan satu file per bab alih-alih satu file tunggal.</string>
     <string name="options_chapters_dismiss">Tutup</string>
     <string name="options_subtitles_title">Subtitel</string>
+    <string name="subtitles_section_burn">Tanam ke video</string>
+    <string name="subtitles_section_style">Gaya subtitel tertanam</string>
+    <string name="subtitles_section_files">Sematkan dan simpan</string>
+    <string name="subtitles_section_languages">Bahasa</string>
+    <string name="subtitles_text_color">Warna teks</string>
+    <string name="subtitles_background">Latar</string>
+    <string name="subtitles_text_size">Ukuran teks</string>
+    <string name="subtitles_preview_text">Begini tampilan subtitel</string>
+    <string name="subtitles_look_classic">Klasik</string>
+    <string name="subtitles_look_custom">Kustom</string>
+    <string name="subtitles_color_white">Putih</string>
+    <string name="subtitles_color_cyan">Sian</string>
+    <string name="subtitles_color_yellow">Kuning</string>
+    <string name="subtitles_color_green">Hijau</string>
+    <string name="subtitles_color_pink">Merah muda</string>
+    <string name="subtitles_box_none">Hanya garis tepi</string>
+    <string name="subtitles_box_dark">Gelap transparan</string>
+    <string name="subtitles_box_black">Hitam</string>
+    <string name="subtitles_box_navy">Biru tua</string>
+    <string name="subtitles_box_teal">Hijau toska</string>
+    <string name="subtitles_size_small">Kecil</string>
+    <string name="subtitles_size_medium">Sedang</string>
+    <string name="subtitles_size_large">Besar</string>
+    <string name="subtitles_summary_burn">Tanam (%1$s)</string>
+    <string name="subtitles_summary_embed">Sematkan</string>
+    <string name="subtitles_summary_save">Simpan</string>
+    <string name="subtitles_summary_off">Nonaktif</string>
     <string name="options_subtitles_embed">Sematkan subtitel</string>
+    <string name="options_subtitles_embed_burning">Nonaktif saat dibakar</string>
+    <string name="options_subtitles_burn">Bakar subtitle</string>
+    <string name="options_subtitles_burn_hint">Menggambar satu trek ke dalam gambar. Video dienkode ulang, jadi butuh waktu.</string>
+    <string name="options_subtitles_burn_split">Nonaktif saat bab dipisah menjadi file</string>
     <string name="options_subtitles_save">Simpan subtitel</string>
     <string name="options_subtitles_save_auto">Simpan subtitel otomatis</string>
-    <string name="options_subtitles_languages_label">Bahasa subtitel</string>
-    <string name="options_subtitles_auto_caption">%1$s (otomatis)</string>
-    <string name="options_subtitles_dismiss">Tutup</string>
     <string name="options_subtitles_languages_title">Bahasa subtitel</string>
-    <string name="options_subtitles_languages_hint">Pemilih bahasa yt-dlp, mis. en,.*-orig. Gunakan all untuk semua bahasa.</string>
+    <string name="burn_language_title">Bahasa yang dibakar</string>
+    <string name="burn_language_subtitle">Trek yang digambar ke dalam video</string>
+    <string name="burn_language_original">Bahasa asli</string>
+    <string name="burn_language_english">Inggris</string>
+    <string name="burn_language_app">Bahasa aplikasi</string>
+    <string name="burn_language_none">Tidak ada di tautan ini</string>
+    <string name="burn_language_kind_original">Asli</string>
+    <string name="burn_language_kind_uploaded">Diunggah</string>
+    <string name="burn_language_kind_auto">Teks otomatis</string>
+    <string name="burn_language_kind_translated">Terjemahan mesin</string>
     <string name="options_filename_title">Templat nama file</string>
     <string name="options_filename_presets">Preset</string>
     <string name="options_filename_fields">Sisipkan kolom</string>
@@ -441,6 +485,10 @@
     <string name="cleanup_auto_clean_off">Mati</string>
     <string name="cleanup_header_description">File kerja aplikasi. Unduhanmu tidak pernah dihapus dari sini.</string>
     <string name="cleanup_action_clear_everything">Hapus semua</string>
+    <string name="cleanup_action_choose">Pilih yang akan dihapus</string>
+    <string name="cleanup_action_clear_picked">Hapus pilihan</string>
+    <string name="cleanup_action_clear_picked_size">Hapus %1$s</string>
+    <string name="cleanup_action_stop_picking">Berhenti memilih</string>
     <string name="cleanup_category_link_data_label">Cache data tautan</string>
     <string name="cleanup_category_link_data_description">Membaca ulang tautan jadi lebih cepat.</string>
     <string name="cleanup_category_partial_downloads_label">Unduhan belum selesai</string>
@@ -451,6 +499,13 @@
     <string name="cleanup_category_conversions_description">Sisa konverter.</string>
     <string name="cleanup_category_trims_label">Pangkasan belum selesai</string>
     <string name="cleanup_category_trims_description">Sisa pemangkas.</string>
+    <string name="cleanup_category_kept_label">Disimpan di dalam Hazel</string>
+    <string name="cleanup_category_kept_description">Unduhan yang tidak dapat disimpan ke Unduhan. Ketuk untuk memindahkannya ke sana.</string>
+    <string name="cleanup_kept_move_title">Pindahkan ke Unduhan?</string>
+    <string name="cleanup_kept_move_body">%1$s unduhan dipindahkan ke Download/Hazel, tempat File dan Galeri dapat melihatnya.</string>
+    <string name="cleanup_kept_move_confirm">Pindahkan</string>
+    <string name="cleanup_kept_moved">Dipindahkan ke Unduhan</string>
+    <string name="cleanup_kept_not_moved">Beberapa tidak dapat dipindahkan. File tetap di Hazel.</string>
     <string name="cleanup_category_other_cache_label">File cache lainnya</string>
     <string name="cleanup_category_other_cache_description">Gambar yang disimpan saat menjelajah.</string>
     <string name="cleanup_category_link_reads_label">Bacaan tautan tersimpan</string>
@@ -485,18 +540,74 @@
     <string name="history_delete_dialog_cancel">Batal</string>
     <string name="history_card_options">Opsi</string>
     <string name="history_card_properties">Properti</string>
+    <string name="history_card_fetch">Ambil</string>
     <string name="history_card_remove">Hapus dari daftar</string>
+    <string name="history_card_archive">Arsipkan</string>
+    <string name="history_card_unarchive">Batalkan arsip</string>
+    <string name="history_card_hide">Sembunyikan dari galeri</string>
+    <string name="history_card_unhide">Tampilkan di galeri</string>
+    <string name="history_hide_dialog_title">Sembunyikan dari galeri?</string>
+    <string name="history_hide_dialog_body">File dipindahkan ke folder Hidden di samping unduhan Anda, yang dilewati aplikasi galeri. Hazel tetap bisa membuka dan membagikannya. Beberapa galeri yang diatur untuk menampilkan folder tersembunyi mungkin tetap menampilkannya.</string>
+    <string name="history_hide_dialog_confirm">Sembunyikan</string>
+    <plurals name="history_access_needed">
+        <item quantity="other">%d file perlu akses lagi</item>
+    </plurals>
+    <string name="history_hidden_access_allow">Izinkan</string>
+    <string name="history_access_none">Tidak ada file ini di folder tersebut</string>
+    <string name="history_card_tags">Tag</string>
+    <string name="history_tags_title">Tag</string>
+    <string name="tags_row_summary">Kelompokkan menurut tag, tag otomatis, dan tag Anda</string>
+    <string name="tags_group_by_description">Tampilkan setiap tag sebagai karusel di Semua Unduhan</string>
+    <string name="tags_yours_title">Tag Anda</string>
+    <string name="tags_yours_empty">Belum ada tag. Beri tag pada unduhan dari Semua Unduhan.</string>
+    <string name="tags_hide_on">Sembunyikan unduhannya</string>
+    <string name="tags_hide_off">Berhenti menyembunyikan unduhannya</string>
+    <string name="tags_row_hides">%1$s · Menyembunyikan unduhan baru</string>
+    <string name="tags_notice">Mengaktifkan tag menurut pembuat atau situs juga memberi tag pada unduhan yang sudah Anda miliki, termasuk yang diarsipkan dan disembunyikan. Jika sebuah tag diatur untuk menyembunyikan unduhannya, file yang kini tercakup dipindahkan ke folder Tersembunyi, di luar aplikasi galeri.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d disembunyikan</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d diarsipkan</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">Sembunyikan “%1$s” dari galeri?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">Unduhan baru bertag “%2$s” akan disembunyikan dari aplikasi galeri. Anda sudah punya %1$d unduhan dengan tag ini.</item>
+    </plurals>
+    <string name="tags_hide_existing">Sembunyikan semua</string>
+    <string name="tags_hide_new_only">Hanya yang baru</string>
+    <string name="tags_hide_toast_on">Tag “%1$s” sekarang disembunyikan</string>
+    <string name="tags_hide_toast_off">Tag “%1$s” tidak lagi disembunyikan</string>
+    <string name="sheet_picks_incognito">Tidak tersedia saat penyamaran</string>
+    <string name="sheet_picks_hidden_by_tag">Disembunyikan oleh tag</string>
+    <string name="sheet_picks_hidden_by_tag_note">Disembunyikan karena tag “%1$s”</string>
+    <string name="history_tags_new_hint">Tag atau grup baru</string>
+    <string name="history_tags_add">Tambah tag</string>
+    <string name="history_tags_done">Selesai</string>
+    <string name="history_tags_empty">Belum ada tag. Ketik nama untuk membuatnya.</string>
+    <string name="history_tag_rename">Ganti nama</string>
+    <string name="history_tag_rename_title">Ganti nama tag</string>
+    <string name="history_tag_move_left">Pindah ke kiri</string>
+    <string name="history_tag_move_right">Pindah ke kanan</string>
+    <string name="history_group_by_tag">Kelompokkan menurut tag</string>
+    <string name="history_group_open">Buka grup</string>
+    <string name="history_archived_title">Diarsipkan</string>
+    <string name="history_archived_empty">Tidak ada yang diarsipkan</string>
+    <string name="history_hidden_title">Tersembunyi</string>
+    <string name="history_hidden_empty">Tidak ada yang disembunyikan</string>
     <string name="history_card_delete">Hapus file</string>
     <string name="history_card_trim">Pangkas</string>
     <string name="history_card_convert">Ubah ke audio</string>
+    <string name="history_card_move_downloads">Pindahkan ke Unduhan</string>
+    <string name="history_toast_move_failed">Tidak bisa dipindahkan. File tetap di Hazel.</string>
     <string name="history_menu_select">Pilih</string>
     <string name="history_menu_select_all">Pilih semua</string>
+    <string name="history_drag_tip_title">Pilih beberapa lebih cepat</string>
+    <string name="history_drag_tip_grid">Seret ke samping atau diagonal melintasi item untuk memilih sederet item.</string>
+    <string name="history_drag_tip_list">Tahan satu item, lalu gerakkan ke atas atau bawah untuk memilih sederet item.</string>
     <string name="history_select_none">Batalkan semua pilihan</string>
     <string name="history_select_close">Batalkan pilihan</string>
-    <string name="history_select_act">Hapus dari daftar atau hapus file</string>
     <string name="history_delete_many_title">Hapus file</string>
-    <string name="history_remove_hint">File tetap ada di perangkat</string>
-    <string name="history_delete_hint">Menghapus file dari perangkat dan daftar ini</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d dipilih</item>
     </plurals>
@@ -515,7 +626,31 @@
     <plurals name="history_toast_removed">
         <item quantity="other">%d item dihapus dari daftar</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="other">%d item diarsipkan</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="other">%d item dikeluarkan dari arsip</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">%d file disembunyikan dari galeri</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">%d file kembali di galeri</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">Tidak dapat memindahkan %d file</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="other">%d file bisa dibuka lagi</item>
+    </plurals>
+    <string name="history_tag_delete_only">Hapus tag saja</string>
+    <string name="history_tag_delete_files">Hapus tag dan file</string>
+    <plurals name="history_group_count">
+        <item quantity="other">%d unduhan</item>
+    </plurals>
     <string name="history_tag_deleted">Dihapus</string>
+    <string name="history_tag_hidden">Tersembunyi</string>
     <string name="history_toast_file_gone">File ini sudah tidak ada di perangkat Anda</string>
     <string name="history_tab_failed">Gagal</string>
     <string name="nav_activity">Aktivitas</string>
@@ -530,6 +665,7 @@
     <string name="toast_download_secured">Hazel mengamankan unduhanmu.</string>
     <string name="toast_download_standby">Hazel sedang bersiaga.</string>
     <string name="toast_saved_incognito">Tidak disimpan saat mode penyamaran aktif</string>
+    <string name="toast_files_kept">Beberapa file disimpan di dalam Hazel. Pindahkan dari File Sementara.</string>
     <string name="save_to_hazel">Simpan ke Hazel</string>
     <string name="guide_share_save">Menyimpan tautan di Tersimpan untuk diunduh nanti</string>
     <string name="saved_download_now">Unduh sekarang</string>
@@ -548,7 +684,9 @@
     <string name="history_sort_date">Tanggal ditambahkan</string>
     <string name="history_sort_title">Judul</string>
     <string name="history_sort_size">Ukuran file</string>
-    <string name="history_sort_reverse">Balik urutan</string>
+    <string name="history_sort_order">Urutan</string>
+    <string name="history_sort_descending">Menurun</string>
+    <string name="history_sort_ascending">Menaik</string>
     <string name="history_layout_toggle">Ubah tata letak</string>
     <string name="history_filter_action">Filter</string>
     <string name="history_filter_status">Status</string>
@@ -640,7 +778,6 @@
     <string name="cookies_help_get_addon">Dapatkan Cookie-Editor</string>
     <string name="cookies_help_no_browser">Tidak ada browser untuk membuka tautan</string>
     <string name="cookie_webview_help">Tidak bisa masuk di sini?</string>
-    <string name="cookies_toast_saved_file">Cookie disimpan</string>
     <string name="cookies_toast_export_failed">Tidak dapat menyimpan file</string>
     <string name="cookies_export_title">Ekspor cookie</string>
     <string name="cookies_export_body">Pilih akun yang akan diekspor sebagai file cookie Netscape. Siapa pun yang memiliki file ini dapat memakai login tersebut.</string>
@@ -651,6 +788,9 @@
     <string name="cookies_delete_body">Pilih akun yang akan dihapus. Cookie-nya dihapus dari Hazel dan halaman masuk.</string>
     <string name="cookies_delete_button">Hapus (%1$d)</string>
     <string name="cookies_toast_deleted">Akun dihapus</string>
+    <string name="cookies_delete_one_title">Hapus %1$s?</string>
+    <string name="cookies_delete_one_confirm">Hapus</string>
+    <string name="cookies_toast_saved_downloads">Disimpan di Download</string>
     <string name="cookies_toast_entry_copied">Disalin ke papan klip</string>
     <string name="cookies_use_title">Gunakan cookie</string>
     <string name="cookies_use_description">Teruskan sesi masuk yang tersimpan ke pengunduh</string>
@@ -686,8 +826,8 @@
     <string name="batch_bar_container">Wadah</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Unduh</string>
     <string name="batch_header_subtitle">Sesuaikan unduhan</string>
+    <string name="batch_overview">Ringkasan</string>
     <string name="batch_download_action">Unduh</string>
     <string name="batch_stop_selecting">Selesai memilih</string>
     <string name="batch_start_selecting">Pilih tautan</string>
@@ -703,6 +843,30 @@
     <plurals name="batch_links">
         <item quantity="other">%d tautan</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="other">%d sudah diunduh, dilewati</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d sudah ada di perangkat sebagai audio</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d sudah ada di perangkat sebagai video</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Unduh lagi sebagai video?</string>
+    <string name="batch_download_again_as_audio">Unduh lagi sebagai audio?</string>
+    <string name="batch_skip_them">Lewati</string>
+    <string name="batch_download_too">Unduh juga</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d sudah berjalan</item>
+    </plurals>
+    <string name="batch_open_running">Buka</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">Semua %d sudah diunduh</item>
+    </plurals>
+    <string name="batch_left_out_show">Lihat</string>
+    <string name="batch_left_out_subtitle">Tidak ikut diunduh kali ini</string>
+    <string name="batch_add_back">Tambahkan lagi</string>
+    <string name="batch_add_all_back">Tambahkan semua</string>
     <string name="batch_card_download_type">Jenis unduhan untuk tautan ini</string>
     <string name="batch_card_remove">Hapus</string>
 
@@ -799,6 +963,14 @@
     <string name="appearance_off">Mati</string>
     <string name="appearance_accent_color">Warna Aksen</string>
     <string name="appearance_glass">Efek kaca</string>
+    <string name="appearance_colourful_icons">Ikon berwarna</string>
+    <string name="appearance_colourful_icons_summary">Warna per jenis; tombol tetap memakai aksen</string>
+    <string name="appearance_looks_title">Tampilan yang disarankan</string>
+    <string name="appearance_look_indigo_glass">Kaca indigo</string>
+    <string name="appearance_look_vivid_teal">Teal cerah</string>
+    <string name="appearance_look_mono_glass">Kaca mono</string>
+    <string name="appearance_look_sand_glass">Kaca pasir</string>
+    <string name="appearance_look_daylight">Siang</string>
     <string name="glass_style_title">Gaya kaca</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Aksen</string>
@@ -822,8 +994,26 @@
     <string name="whats_new_highlights_title">Di pembaruan ini</string>
     <string name="whats_new_saved_title">Tab Disimpan dan Simpan ke Hazel</string>
     <string name="whats_new_saved_desc">Entri bagikan baru: simpan tautan sekarang, unduh nanti dari tab Disimpan.</string>
-    <string name="whats_new_languages_title">Bahasa baru</string>
-    <string name="whats_new_languages_desc">Bahasa Turki, Urdu, dan Korea ditambahkan.</string>
+    <string name="whats_new_subtitles_title">Teks didesain ulang</string>
+    <string name="whats_new_subtitles_desc">Satu layar teks dengan gaya dan bahasa, serta teks di pemutar.</string>
+    <string name="whats_new_tags_title">Tag dan grup</string>
+    <string name="whats_new_tags_desc">Beri tag pada unduhan atau sembunyikan file sebuah tag, langsung dari Sesuaikan di lembar unduhan atau dari Semua Unduhan.</string>
+    <string name="whats_new_archive_title">Arsip</string>
+    <string name="whats_new_archive_desc">Rapikan daftar unduhan tanpa menghapus apa pun.</string>
+    <string name="whats_new_hide_title">Sembunyikan dari galeri</string>
+    <string name="whats_new_hide_desc">Galeri tetap rapi, file Anda tetap ada di Hazel. Kini di Sesuaikan saat mengunduh, dan di Semua Unduhan.</string>
+    <string name="whats_new_grid_title">Tata letak kisi baru di unduhan</string>
+    <string name="whats_new_grid_desc">Lihat Semua Unduhan sebagai kisi foto, diurutkan per bulan.</string>
+    <string name="whats_new_drag_title">Seret untuk memilih</string>
+    <string name="whats_new_drag_desc">Saat memilih di Semua Unduhan, seret melintasi item untuk memilih sederet item sekaligus.</string>
+    <string name="whats_new_install_title">Pasang pembaruan sesuai cara Anda</string>
+    <string name="whats_new_install_desc">Perbarui Hazel diam-diam, dengan Shizuku atau root, atau otomatis.</string>
+    <string name="whats_new_cut_title">Potong lebih mudah</string>
+    <string name="whats_new_cut_desc">Ketik waktu di papan angka atau gulir rodanya; satu pilihan metode potong yang sederhana.</string>
+    <string name="whats_new_burn_title">Tanam subtitel</string>
+    <string name="whats_new_burn_desc">Gambar subtitel ke dalam video, dalam bahasa pilihan Anda.</string>
+    <string name="whats_new_colourful_title">Ikon berwarna</string>
+    <string name="whats_new_colourful_desc">Warna tetap untuk ikon pengaturan, di Tampilan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
@@ -853,9 +1043,37 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">Unduhan</string>
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
+    <string name="hide_new_downloads">Sembunyikan semua unduhan baru</string>
+    <string name="hide_new_downloads_description">Setiap unduhan baru masuk ke folder Tersembunyi, tidak terlihat di aplikasi galeri</string>
+    <string name="auto_tag_title">Tag otomatis</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">%d unduhan diberi tag</item>
+    </plurals>
+    <string name="auto_tag_author">Menurut pembuat</string>
+    <string name="auto_tag_author_description">Beri tag setiap unduhan dengan kanal atau akunnya</string>
+    <string name="auto_tag_site">Menurut situs</string>
+    <string name="auto_tag_site_description">Beri tag dengan situs asalnya, seperti youtube.com</string>
+    <string name="auto_tag_scope_all_sites">Semua situs</string>
+    <string name="auto_tag_scope_all_authors">Semua pembuat</string>
+    <string name="auto_tag_scope_only">Hanya ini</string>
+    <string name="auto_tag_site_sheet_title">Tag menurut situs</string>
+    <string name="auto_tag_author_sheet_title">Tag menurut pembuat</string>
+    <string name="auto_tag_your_sites">Situs Anda</string>
+    <string name="auto_tag_from_downloads">Dari unduhan Anda</string>
+    <string name="auto_tag_site_field">Situs lain, example.com</string>
+    <string name="auto_tag_author_field">Pembuat atau kanal lain</string>
+    <string name="auto_tag_site_invalid">Masukkan situs seperti example.com</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">%d situs</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">%d pembuat</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">Batas kecepatan unduhan yang diizinkan</string>
     <string name="storage_locations_no_limit">Tanpa batas</string>
     <string name="storage_locations_gallery">Galeri</string>
+    <string name="storage_hidden_section">File tersembunyi</string>
+    <string name="storage_hidden_read_only">Hanya baca</string>
     <string name="gallery_settings_description">Cara gambar dan postingan disimpan dan dicari</string>
     <string name="gallery_settings_save_folder">Folder simpan</string>
     <string name="gallery_settings_image_size">Ukuran gambar</string>
@@ -917,7 +1135,7 @@
     <string name="processing_video_format">Format video</string>
     <string name="processing_video_codec">Codec video pilihan</string>
     <string name="processing_video_quality">Kualitas video</string>
-    <string name="processing_instant_save_as">Instant menyimpan sebagai</string>
+    <string name="processing_instant_save_as">Instant Video menyimpan sebagai</string>
     <string name="processing_instant_audio_only">Audio saja</string>
     <string name="processing_section_kind">Audio atau video</string>
     <string name="processing_sheet_opens_on">Lembar unduhan terbuka di</string>
@@ -955,7 +1173,7 @@
     <string name="advanced_reset_body">Setiap opsi di layar ini kembali mati atau kosong.</string>
     <string name="appearance_reset">Atur ulang tampilan</string>
     <string name="appearance_reset_title">Atur ulang tampilan?</string>
-    <string name="appearance_reset_body">Tema, aksen, dan kaca kembali ke gelap, White, dan Hutan.</string>
+    <string name="appearance_reset_body">Tema gelap, aksen putih, tanpa kaca, dan ikon polos. Ikon aplikasi tetap.</string>
     <string name="app_icon_title">Ikon aplikasi</string>
     <string name="app_icon_classic">Klasik</string>
     <string name="app_icon_white">Putih</string>
@@ -975,23 +1193,29 @@
     <string name="processing_step_cover">Sampul</string>
     <string name="processing_step_split">Pisah</string>
     <string name="processing_step_trim">Potong</string>
+    <string name="processing_step_burn">Membakar</string>
+    <string name="processing_step_burn_status">Membakar subtitle</string>
     <string name="processing_step_save">Simpan</string>
     <string name="options_cut_title">Potong</string>
     <string name="options_cut_start">Mulai</string>
     <string name="options_cut_end">Selesai</string>
+    <string name="options_cut_enter_start">Masukkan mulai</string>
+    <string name="options_cut_enter_end">Masukkan selesai</string>
     <string name="options_cut_mode">Mode potong</string>
+    <string name="options_cut_method_tag">Metode</string>
+    <string name="options_cut_wheel">Pilih dengan roda</string>
+    <string name="options_cut_kept_length">Disesuaikan ke durasi, %1$s</string>
+    <string name="options_cut_max_digits">Waktu maksimal 99:59:59</string>
     <string name="options_cut_quick">Potong cepat</string>
     <string name="options_cut_quick_summary">Hanya mengunduh bagian ini, lebih lambat. Memotong di keyframe terdekat.</string>
-    <string name="options_cut_precise">Potongan presisi</string>
-    <string name="options_cut_precise_summary">Frame tepat, dengan encode ulang. Lebih lambat.</string>
     <string name="options_cut_local">Potong setelah unduh</string>
-    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya.</string>
+    <string name="options_cut_local_summary">Mengunduh seluruh file dengan kecepatan penuh, lalu memotongnya. Butuh ruang untuk seluruh file.</string>
     <string name="options_cut_local_unavailable">Nonaktif saat SponsorBlock menghapus bagian, bab dipisah, atau siaran langsung diambil dari awal.</string>
     <string name="options_cut_preview_quality">Kualitas pratinjau</string>
     <string name="options_cut_invalid">Akhir harus setelah awal, dalam durasi</string>
     <string name="options_cut_apply">Potong</string>
     <string name="options_cut_clear">Hapus</string>
-    <string name="options_cut_hint">Tulis waktu sebagai 1:02:03, 2:03 atau dalam detik.</string>
+    <string name="options_cut_hint">Ketik angka: 130 berarti 1:30, 12945 berarti 1:29:45.</string>
     <string name="options_live_title">Live</string>
     <string name="options_live_from_start">Rekam dari awal</string>
     <string name="options_live_from_start_summary">Unduh siaran dari awal, bukan dari sekarang</string>
@@ -1087,11 +1311,13 @@
     <string name="player_retry">Coba lagi</string>
     <string name="player_mute">Bisukan</string>
     <string name="player_unmute">Bunyikan</string>
-    <string name="options_cut_start_here">Mulai di sini</string>
-    <string name="options_cut_end_here">Selesai di sini</string>
+    <string name="options_cut_start_here">Atur mulai</string>
+    <string name="options_cut_end_here">Atur selesai</string>
     <string name="options_cut_jump_start">Ke awal</string>
     <string name="options_cut_jump_end">Ke akhir</string>
-    <string name="fetch_settings_screen_description">Cara tautan dibaca, pencarian, dan pemutaran media. Unduhan selalu memakai yt-dlp.</string>
+    <string name="fetch_settings_reading_description">Cara tautan dibaca. Unduhan selalu memakai yt-dlp.</string>
+    <string name="preferences_search_playback">Penelusuran dan pemutaran</string>
+    <string name="search_playback_description">Tempat penelusuran dan cara media diputar.</string>
     <string name="fetch_settings_read_with">Baca tautan dengan</string>
     <string name="fetch_settings_patience">Koneksi lambat</string>
     <string name="fetch_settings_search">Pencarian</string>
@@ -1115,6 +1341,17 @@
     <string name="player_more_options">Opsi lainnya</string>
     <string name="player_audio_original_of">%1$s (asli)</string>
     <string name="player_audio_descriptive">%1$s (deskripsi audio)</string>
+    <string name="player_captions">Teks</string>
+    <string name="player_captions_off">Nonaktif</string>
+    <string name="player_captions_more">Bahasa lainnya</string>
+    <string name="player_caption_style">Gaya teks</string>
+    <string name="player_caption_style_short">Gaya</string>
+    <string name="player_captions_title">Teks pemutar</string>
+    <string name="player_captions_show">Tampilkan teks</string>
+    <string name="player_captions_show_hint">Menyalakan atau mematikan teks di pemutar juga mengubah ini</string>
+    <string name="player_caption_language">Bahasa teks</string>
+    <string name="player_captions_summary_on">Aktif · %1$s</string>
+    <string name="player_caption_track">Trek %1$d</string>
     <string name="fetch_settings_play_quality_value">Hingga %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">Tercepat di YouTube, SoundCloud, dan Bandcamp. yt-dlp menangani sisanya.</string>
     <string name="fetch_settings_engine_ytdlp_summary">Lebih lambat untuk mulai, dan berfungsi di semua situs yang didukung yt-dlp.</string>
@@ -1146,6 +1383,8 @@
     <string name="save_location_error_card_folder">Tidak bisa membuat %1$s di kartu, jadi unduhan akan disimpan di folder yang Anda pilih.</string>
     <string name="save_fallback_title">Disimpan di tempat lain</string>
     <string name="save_fallback_body">File ini tidak bisa ditulis ke %1$s. Kartu mungkin dilepas, penuh, atau tidak lagi mengizinkan akses. File disimpan ke %2$s.</string>
+    <string name="save_fallback_in_app_title">Disimpan di dalam Hazel</string>
+    <string name="save_fallback_in_app_body">File ini tidak dapat disimpan ke %1$s. Hazel menyimpannya di penyimpanannya sendiri: file dapat diputar dari Semua Unduhan, tetapi tidak muncul di File atau Galeri. Anda bisa memindahkannya ke Unduhan nanti dari File Sementara.</string>
     <string name="home_empty_title">Simpan video dan musik</string>
     <string name="home_empty_hint">Tempel tautan dari YouTube, SoundCloud, Instagram Reels, dan 1.700 situs lainnya</string>
     <string name="preferences_getting_started">Memulai</string>
@@ -1215,7 +1454,6 @@
     <string name="upd_action_copy">Salin</string>
     <string name="upd_section_components">Komponen</string>
     <string name="runtimes_title">Runtime</string>
-    <string name="runtimes_deno_row">Runtime · Deno</string>
     <string name="runtimes_files">File</string>
     <string name="runtimes_built_in">Bawaan</string>
     <string name="runtimes_check_files">Periksa integritas</string>
@@ -1263,6 +1501,28 @@
     <string name="upd_wifi_only_title">Hanya lewat Wi-Fi</string>
     <string name="upd_wifi_only_summary">Tanpa unduhan lewat data seluler</string>
     <string name="upd_install_failed">Penginstal tidak dapat dibuka. Coba lagi.</string>
+    <string name="upd_section_install">Pemasangan</string>
+    <string name="upd_install_method_title">Metode pemasangan</string>
+    <string name="upd_auto_install_title">Pasang pembaruan otomatis</string>
+    <string name="upd_auto_install_summary">Memasang pembaruan yang diunduh tanpa ketukan</string>
+    <string name="upd_installing">Memasang pembaruan…</string>
+    <string name="upd_install_needs_you">Buka Hazel untuk menyelesaikan pembaruan</string>
+    <string name="install_failed_code">Pemasangan gagal: %1$s</string>
+    <string name="install_method_system">Pemasang Android</string>
+    <string name="install_method_system_summary">Android meminta konfirmasi setiap pembaruan</string>
+    <string name="install_method_silent">Pembaruan senyap</string>
+    <string name="install_method_silent_summary">Memperbarui tanpa bertanya setelah pertama kali</string>
+    <string name="install_method_silent_old">Selalu bertanya di versi Android ini</string>
+    <string name="install_method_shizuku">Shizuku atau Sui</string>
+    <string name="install_method_shizuku_summary">Memasang di latar belakang</string>
+    <string name="install_method_shizuku_off">Shizuku tidak berjalan. Jalankan dulu</string>
+    <string name="install_method_shizuku_denied">Izin Shizuku tidak diberikan</string>
+    <string name="install_method_root">Root</string>
+    <string name="install_method_root_summary">Memasang di latar belakang dengan root</string>
+    <string name="install_method_root_none">Root tidak ditemukan di ponsel ini</string>
+    <string name="install_method_app">Aplikasi pemasang lain</string>
+    <string name="install_method_app_summary">Menyerahkan pembaruan ke aplikasi ini</string>
+    <string name="install_method_app_none">Aplikasi pemasang tidak ditemukan</string>
     <string name="upd_status_downloaded">Sudah diunduh dan siap dipasang</string>
     <string name="upd_status_waiting">Anda akan pindah ke %1$s pada rilis berikutnya</string>
     <string name="upd_build_line">Dibuat dari %1$s pada %2$s</string>

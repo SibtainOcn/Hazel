@@ -143,16 +143,10 @@
     <string name="search_options_results">نتائج</string>
     <string name="search_options_history">سرگزشت</string>
     <string name="search_clear_history">تلاش کی سرگزشت صاف کریں</string>
-    <string name="search_under_maintenance">زیرِ مرمت</string>
     <string name="search_options_title">تلاش کے اختیارات</string>
-    <string name="search_web_title">ویب پر تلاش کریں</string>
-    <string name="label_beta">بیٹا</string>
-    <string name="search_web_notice">کسی بھی ایسی سائٹ پر ویڈیوز تلاش کرتا ہے جہاں سے Hazel ڈاؤن لوڈ کر سکتا ہے۔ ممکن ہے ہر سائٹ پر پلے بیک اور ڈاؤن لوڈ کام نہ کریں۔</string>
-    <string name="search_web_continue">جاری رکھیں</string>
     <string name="search_empty_history">آپ کی تلاشیں اور لنکس یہاں دکھائی دیں گے</string>
     <string name="search_no_matches">کوئی مماثلت نہیں ملی</string>
     <string name="search_remove">ہٹائیں</string>
-    <string name="search_all">سب تلاش کریں</string>
     <string name="search_remove_confirm_body">تلاش کی سرگزشت سے ہٹائیں؟</string>
     <string name="search_remove_from_list_body">یہ لنک فہرست سے ہٹائیں؟</string>
     <string name="search_entry_copied">کلپ بورڈ پر کاپی ہو گیا</string>
@@ -161,6 +155,12 @@
     <string name="search_paste">پیسٹ کریں</string>
     <string name="search_nothing_to_paste">پیسٹ کرنے کے لیے کچھ نہیں ہے</string>
     <string name="search_dismiss">بند کریں</string>
+    <string name="search_filter_site">سائٹ کے لحاظ سے فلٹر کریں</string>
+    <string name="search_filter_words">الفاظ</string>
+    <plurals name="search_remove_selected">
+        <item quantity="one">تلاش کی سرگزشت سے %d اندراج ہٹائیں؟</item>
+        <item quantity="other">تلاش کی سرگزشت سے %d اندراجات ہٹائیں؟</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">تلاش کی سرگزشت صاف کریں؟</string>
     <string name="search_clear_history_confirm_body">محفوظ کردہ تمام تلاش کے لنکس ہٹا دیے جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="search_results_cleared">تلاش کے نتائج صاف ہو گئے</string>
@@ -170,6 +170,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">پہلے سے ڈاؤن لوڈ ہے</string>
     <string name="already_downloaded_body">یہ لنک اس ڈیوائس پر پہلے سے محفوظ ہے۔</string>
+    <string name="repeat_description">جب وہی میڈیا اسی قسم (آڈیو یا ویڈیو) میں دوبارہ محفوظ ہو</string>
+    <string name="repeat_ask">پوچھیں</string>
+    <string name="repeat_skip">چھوڑ دیں</string>
+    <string name="repeat_keep_both">دونوں رکھیں</string>
+    <string name="repeat_also_queued">قطار میں بھی ہے</string>
     <string name="already_downloaded_video">ویڈیو</string>
     <string name="already_downloaded_audio">آڈیو</string>
     <string name="already_downloaded_keep">رہنے دیں</string>
@@ -301,6 +306,9 @@
     <string name="default_player_image">تصویر ویور</string>
     <string name="image_viewer_failed">یہ تصویر نہیں کھل سکی</string>
     <string name="default_player_builtin">Hazel (بلٹ ان)</string>
+    <string name="haptics_title">ہیپٹک فیڈبیک</string>
+    <string name="haptics_summary">دیر تک دبانے، سوئچز اور اہم کاموں پر وائبریٹ کریں</string>
+    <string name="haptics_unavailable">یہ ڈیوائس وائبریٹ نہیں کر سکتی</string>
     <string name="preferences_notifications">اطلاعات</string>
     <string name="notifications_section_downloads">ڈاؤن لوڈز</string>
     <string name="notifications_progress">ڈاؤن لوڈ کی پیشرفت</string>
@@ -416,14 +424,51 @@
     <string name="options_chapters_split_body">تقسیم کرنے پر ایک فائل کے بجائے ہر باب کے لیے الگ فائل لکھی جاتی ہے۔</string>
     <string name="options_chapters_dismiss">بند کریں</string>
     <string name="options_subtitles_title">سب ٹائٹلز</string>
+    <string name="subtitles_section_burn">ویڈیو میں برن کریں</string>
+    <string name="subtitles_section_style">برن کیے سب ٹائٹلز کا انداز</string>
+    <string name="subtitles_section_files">ایمبیڈ اور محفوظ</string>
+    <string name="subtitles_section_languages">زبانیں</string>
+    <string name="subtitles_text_color">متن کا رنگ</string>
+    <string name="subtitles_background">پس منظر</string>
+    <string name="subtitles_text_size">متن کا سائز</string>
+    <string name="subtitles_preview_text">سب ٹائٹلز ایسے نظر آئیں گے</string>
+    <string name="subtitles_look_classic">کلاسک</string>
+    <string name="subtitles_look_custom">اپنی مرضی</string>
+    <string name="subtitles_color_white">سفید</string>
+    <string name="subtitles_color_cyan">سیان</string>
+    <string name="subtitles_color_yellow">پیلا</string>
+    <string name="subtitles_color_green">سبز</string>
+    <string name="subtitles_color_pink">گلابی</string>
+    <string name="subtitles_box_none">صرف آؤٹ لائن</string>
+    <string name="subtitles_box_dark">گہرا شفاف</string>
+    <string name="subtitles_box_black">سیاہ</string>
+    <string name="subtitles_box_navy">گہرا نیلا</string>
+    <string name="subtitles_box_teal">ٹیل</string>
+    <string name="subtitles_size_small">چھوٹا</string>
+    <string name="subtitles_size_medium">درمیانہ</string>
+    <string name="subtitles_size_large">بڑا</string>
+    <string name="subtitles_summary_burn">برن (%1$s)</string>
+    <string name="subtitles_summary_embed">ایمبیڈ</string>
+    <string name="subtitles_summary_save">محفوظ</string>
+    <string name="subtitles_summary_off">بند</string>
     <string name="options_subtitles_embed">سب ٹائٹلز ضم کریں</string>
+    <string name="options_subtitles_embed_burning">برن کرتے وقت بند</string>
+    <string name="options_subtitles_burn">سب ٹائٹل برن کریں</string>
+    <string name="options_subtitles_burn_hint">ایک ٹریک کو تصویر میں ہی لکھ دیتا ہے۔ ویڈیو دوبارہ انکوڈ ہوتی ہے، جس میں وقت لگتا ہے۔</string>
+    <string name="options_subtitles_burn_split">باب الگ فائلوں میں تقسیم ہوتے وقت بند</string>
     <string name="options_subtitles_save">سب ٹائٹلز محفوظ کریں</string>
     <string name="options_subtitles_save_auto">خودکار سب ٹائٹلز محفوظ کریں</string>
-    <string name="options_subtitles_languages_label">سب ٹائٹل کی زبانیں</string>
-    <string name="options_subtitles_auto_caption">%1$s (خودکار)</string>
-    <string name="options_subtitles_dismiss">بند کریں</string>
     <string name="options_subtitles_languages_title">سب ٹائٹل کی زبانیں</string>
-    <string name="options_subtitles_languages_hint">ایک yt-dlp زبان سلیکٹر، مثلاً en,.*-orig۔ تمام زبانوں کے لیے all استعمال کریں۔</string>
+    <string name="burn_language_title">برن کی زبان</string>
+    <string name="burn_language_subtitle">وہ ٹریک جو ویڈیو میں لکھا جاتا ہے</string>
+    <string name="burn_language_original">اصل زبان</string>
+    <string name="burn_language_english">انگریزی</string>
+    <string name="burn_language_app">ایپ کی زبان</string>
+    <string name="burn_language_none">اس لنک پر کوئی نہیں</string>
+    <string name="burn_language_kind_original">اصل</string>
+    <string name="burn_language_kind_uploaded">اپ لوڈ شدہ</string>
+    <string name="burn_language_kind_auto">خودکار کیپشن</string>
+    <string name="burn_language_kind_translated">مشینی ترجمہ</string>
     <string name="options_filename_title">فائل نام کا ٹیمپلیٹ</string>
     <string name="options_filename_presets">پری سیٹس</string>
     <string name="options_filename_fields">فیلڈ شامل کریں</string>
@@ -446,6 +491,10 @@
     <string name="cleanup_auto_clean_off">آف</string>
     <string name="cleanup_header_description">ایپ کی استعمال کردہ ورکنگ فائلیں۔ آپ کے ڈاؤن لوڈز یہاں سے کبھی حذف نہیں ہوتے۔</string>
     <string name="cleanup_action_clear_everything">سب کچھ صاف کریں</string>
+    <string name="cleanup_action_choose">منتخب کریں کیا صاف کرنا ہے</string>
+    <string name="cleanup_action_clear_picked">منتخب صاف کریں</string>
+    <string name="cleanup_action_clear_picked_size">%1$s صاف کریں</string>
+    <string name="cleanup_action_stop_picking">انتخاب بند کریں</string>
     <string name="cleanup_category_link_data_label">لنک ڈیٹا کیش</string>
     <string name="cleanup_category_link_data_description">کسی لنک کو دوبارہ پڑھنا تیز بناتا ہے۔</string>
     <string name="cleanup_category_partial_downloads_label">نامکمل ڈاؤن لوڈز</string>
@@ -456,6 +505,13 @@
     <string name="cleanup_category_conversions_description">کنورٹر کی بقایا فائلیں۔</string>
     <string name="cleanup_category_trims_label">نامکمل ٹرمز</string>
     <string name="cleanup_category_trims_description">ٹریمر کی بقایا فائلیں۔</string>
+    <string name="cleanup_category_kept_label">Hazel کے اندر رکھا گیا</string>
+    <string name="cleanup_category_kept_description">وہ ڈاؤن لوڈز جو Downloads میں محفوظ نہیں ہو سکے۔ انہیں وہاں منتقل کرنے کے لیے ٹیپ کریں۔</string>
+    <string name="cleanup_kept_move_title">Downloads میں منتقل کریں؟</string>
+    <string name="cleanup_kept_move_body">%1$s کے ڈاؤن لوڈز Download/Hazel میں جائیں گے، جہاں Files اور Gallery انہیں دیکھ سکتی ہیں۔</string>
+    <string name="cleanup_kept_move_confirm">منتقل کریں</string>
+    <string name="cleanup_kept_moved">Downloads میں منتقل ہو گیا</string>
+    <string name="cleanup_kept_not_moved">کچھ منتقل نہیں ہو سکے۔ وہ Hazel میں ہی رہیں گے۔</string>
     <string name="cleanup_category_other_cache_label">دیگر کیش فائلیں</string>
     <string name="cleanup_category_other_cache_description">براؤزنگ کے دوران کیش ہونے والی تصاویر۔</string>
     <string name="cleanup_category_link_reads_label">محفوظ کردہ لنک ریڈز</string>
@@ -490,18 +546,78 @@
     <string name="history_delete_dialog_cancel">منسوخ کریں</string>
     <string name="history_card_options">اختیارات</string>
     <string name="history_card_properties">خصوصیات</string>
+    <string name="history_card_fetch">حاصل کریں</string>
     <string name="history_card_remove">فہرست سے ہٹائیں</string>
+    <string name="history_card_archive">آرکائیو کریں</string>
+    <string name="history_card_unarchive">آرکائیو سے نکالیں</string>
+    <string name="history_card_hide">گیلری سے چھپائیں</string>
+    <string name="history_card_unhide">گیلری میں دکھائیں</string>
+    <string name="history_hide_dialog_title">گیلری سے چھپائیں؟</string>
+    <string name="history_hide_dialog_body">فائلیں آپ کے ڈاؤن لوڈز کے ساتھ ایک Hidden فولڈر میں چلی جاتی ہیں، جسے گیلری ایپس چھوڑ دیتی ہیں۔ Hazel انہیں اب بھی کھول اور شیئر کر سکتا ہے۔ چھپے فولڈر دکھانے والی کچھ گیلریاں پھر بھی انہیں دکھا سکتی ہیں۔</string>
+    <string name="history_hide_dialog_confirm">چھپائیں</string>
+    <plurals name="history_access_needed">
+        <item quantity="one">%d فائل کو دوبارہ رسائی چاہیے</item>
+        <item quantity="other">%d فائلوں کو دوبارہ رسائی چاہیے</item>
+    </plurals>
+    <string name="history_hidden_access_allow">اجازت دیں</string>
+    <string name="history_access_none">ان میں سے کوئی فائل اس فولڈر میں نہیں ہے</string>
+    <string name="history_card_tags">ٹیگز</string>
+    <string name="history_tags_title">ٹیگز</string>
+    <string name="tags_row_summary">ٹیگ کے لحاظ سے گروپ، خودکار ٹیگ اور آپ کے ٹیگ</string>
+    <string name="tags_group_by_description">تمام ڈاؤن لوڈز میں ہر ٹیگ کو کیروسل کی صورت دکھائیں</string>
+    <string name="tags_yours_title">آپ کے ٹیگ</string>
+    <string name="tags_yours_empty">ابھی کوئی ٹیگ نہیں۔ تمام ڈاؤن لوڈز سے ڈاؤن لوڈز کو ٹیگ کریں۔</string>
+    <string name="tags_hide_on">اس کے ڈاؤن لوڈز چھپائیں</string>
+    <string name="tags_hide_off">اس کے ڈاؤن لوڈز چھپانا بند کریں</string>
+    <string name="tags_row_hides">%1$s · نئے ڈاؤن لوڈز چھپاتا ہے</string>
+    <string name="tags_notice">مصنف یا سائٹ کے لحاظ سے ٹیگ آن کرنے پر آپ کے پہلے سے موجود ڈاؤن لوڈز پر بھی ٹیگ لگ جاتے ہیں، آرکائیو اور چھپے ہوئے ڈاؤن لوڈز سمیت۔ اگر کوئی ٹیگ اپنے ڈاؤن لوڈز چھپانے کے لیے سیٹ ہے تو اس میں آنے والی فائلیں چھپے ہوئے فولڈر میں چلی جاتی ہیں اور گیلری ایپس میں نظر نہیں آتیں۔</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d چھپے ہوئے</item>
+        <item quantity="other">%d چھپے ہوئے</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d آرکائیو</item>
+        <item quantity="other">%d آرکائیو</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">“%1$s” کو گیلری سے چھپائیں؟</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="one">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والا %1$d ڈاؤن لوڈ پہلے سے موجود ہے۔</item>
+        <item quantity="other">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والے %1$d ڈاؤن لوڈز پہلے سے موجود ہیں۔</item>
+    </plurals>
+    <string name="tags_hide_existing">سب چھپائیں</string>
+    <string name="tags_hide_new_only">صرف نئے</string>
+    <string name="tags_hide_toast_on">ٹیگ “%1$s” اب چھپا ہوا ہے</string>
+    <string name="tags_hide_toast_off">ٹیگ “%1$s” اب چھپا ہوا نہیں ہے</string>
+    <string name="sheet_picks_incognito">پوشیدہ موڈ میں دستیاب نہیں</string>
+    <string name="sheet_picks_hidden_by_tag">ٹیگ سے چھپا</string>
+    <string name="sheet_picks_hidden_by_tag_note">ٹیگ “%1$s” کی وجہ سے چھپا</string>
+    <string name="history_tags_new_hint">نیا ٹیگ یا گروپ</string>
+    <string name="history_tags_add">ٹیگ شامل کریں</string>
+    <string name="history_tags_done">ہو گیا</string>
+    <string name="history_tags_empty">ابھی کوئی ٹیگ نہیں۔ بنانے کے لیے نام لکھیں۔</string>
+    <string name="history_tag_rename">نام بدلیں</string>
+    <string name="history_tag_rename_title">ٹیگ کا نام بدلیں</string>
+    <string name="history_tag_move_left">بائیں طرف لے جائیں</string>
+    <string name="history_tag_move_right">دائیں طرف لے جائیں</string>
+    <string name="history_group_by_tag">ٹیگ کے لحاظ سے گروپ</string>
+    <string name="history_group_open">گروپ کھولیں</string>
+    <string name="history_archived_title">آرکائیو</string>
+    <string name="history_archived_empty">آرکائیو خالی ہے</string>
+    <string name="history_hidden_title">چھپی ہوئی</string>
+    <string name="history_hidden_empty">کچھ چھپا ہوا نہیں</string>
     <string name="history_card_delete">فائل حذف کریں</string>
     <string name="history_card_trim">ٹرم کریں</string>
     <string name="history_card_convert">آڈیو میں تبدیل کریں</string>
+    <string name="history_card_move_downloads">Downloads میں منتقل کریں</string>
+    <string name="history_toast_move_failed">منتقل نہیں ہو سکی۔ یہ Hazel میں ہی رہے گی۔</string>
     <string name="history_menu_select">منتخب کریں</string>
     <string name="history_menu_select_all">سب منتخب کریں</string>
+    <string name="history_drag_tip_title">کئی آئٹمز تیزی سے منتخب کریں</string>
+    <string name="history_drag_tip_grid">کئی آئٹمز ایک ساتھ منتخب کرنے کے لیے ان پر سائیڈ یا ترچھا گھسیٹیں۔</string>
+    <string name="history_drag_tip_list">کسی آئٹم کو دبائے رکھیں، پھر اوپر یا نیچے لے جا کر کئی منتخب کریں۔</string>
     <string name="history_select_none">سب غیر منتخب کریں</string>
     <string name="history_select_close">انتخاب منسوخ کریں</string>
-    <string name="history_select_act">ہٹائیں یا حذف کریں</string>
     <string name="history_delete_many_title">فائلیں حذف کریں</string>
-    <string name="history_remove_hint">فائل کو آپ کی ڈیوائس پر رکھتا ہے</string>
-    <string name="history_delete_hint">فائل کو آپ کی ڈیوائس اور اس فہرست سے حذف کرتا ہے</string>
     <plurals name="history_selected_count">
         <item quantity="one">%d منتخب</item>
         <item quantity="other">%d منتخب</item>
@@ -526,7 +642,38 @@
         <item quantity="one">%d آئٹم فہرست سے ہٹا دیا گیا</item>
         <item quantity="other">%d آئٹمز فہرست سے ہٹا دیے گئے</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="one">%d آئٹم آرکائیو کیا گیا</item>
+        <item quantity="other">%d آئٹمز آرکائیو کیے گئے</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="one">%d آئٹم آرکائیو سے نکالا گیا</item>
+        <item quantity="other">%d آئٹمز آرکائیو سے نکالے گئے</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="one">%d فائل گیلری سے چھپائی گئی</item>
+        <item quantity="other">%d فائلیں گیلری سے چھپائی گئیں</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="one">%d فائل گیلری میں واپس</item>
+        <item quantity="other">%d فائلیں گیلری میں واپس</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="one">%d فائل منتقل نہیں ہو سکی</item>
+        <item quantity="other">%d فائلیں منتقل نہیں ہو سکیں</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="one">%d فائل دوبارہ کھلتی ہے</item>
+        <item quantity="other">%d فائلیں دوبارہ کھلتی ہیں</item>
+    </plurals>
+    <string name="history_tag_delete_only">صرف ٹیگ ہٹائیں</string>
+    <string name="history_tag_delete_files">ٹیگ اور فائلیں حذف کریں</string>
+    <plurals name="history_group_count">
+        <item quantity="one">%d ڈاؤن لوڈ</item>
+        <item quantity="other">%d ڈاؤن لوڈز</item>
+    </plurals>
     <string name="history_tag_deleted">حذف شدہ</string>
+    <string name="history_tag_hidden">چھپی ہوئی</string>
     <string name="history_toast_file_gone">یہ فائل اب آپ کی ڈیوائس پر موجود نہیں ہے</string>
     <string name="history_tab_failed">ناکام</string>
     <string name="nav_activity">سرگرمی</string>
@@ -541,6 +688,7 @@
     <string name="toast_download_secured">Hazel نے آپ کا ڈاؤن لوڈ سنبھال لیا۔</string>
     <string name="toast_download_standby">Hazel انتظار میں ہے۔</string>
     <string name="toast_saved_incognito">انکوگنیٹو آن ہو تو محفوظ نہیں ہوتا</string>
+    <string name="toast_files_kept">کچھ فائلیں Hazel کے اندر رکھی گئیں۔ انہیں عارضی فائلیں سے منتقل کریں۔</string>
     <string name="save_to_hazel">Hazel میں محفوظ کریں</string>
     <string name="guide_share_save">لنک کو محفوظ شدہ میں رکھتا ہے تاکہ بعد میں ڈاؤن لوڈ ہو</string>
     <string name="saved_download_now">ابھی ڈاؤن لوڈ کریں</string>
@@ -560,7 +708,9 @@
     <string name="history_sort_date">شامل کرنے کی تاریخ</string>
     <string name="history_sort_title">عنوان</string>
     <string name="history_sort_size">فائل کا سائز</string>
-    <string name="history_sort_reverse">ترتیب الٹیں</string>
+    <string name="history_sort_order">ترتیب</string>
+    <string name="history_sort_descending">نزولی</string>
+    <string name="history_sort_ascending">صعودی</string>
     <string name="history_layout_toggle">لے آؤٹ تبدیل کریں</string>
     <string name="history_filter_action">فلٹر</string>
     <string name="history_filter_status">حالت</string>
@@ -645,7 +795,6 @@
     <string name="cookies_toast_file_no_data">فائل میں کوئی درست کوکی ڈیٹا نہیں ہے</string>
     <string name="cookies_toast_import_failed">کوکی فائل امپورٹ کرنے میں ناکامی</string>
     <string name="cookies_toast_exported">کلپ بورڈ پر کاپی ہو گیا</string>
-    <string name="cookies_toast_saved_file">کوکیز محفوظ ہو گئیں</string>
     <string name="cookies_toast_export_failed">فائل محفوظ نہیں کی جا سکی</string>
     <string name="cookies_export_title">کوکیز ایکسپورٹ کریں</string>
     <string name="cookies_export_body">Netscape کوکی فائل کے طور پر ایکسپورٹ کرنے کے لیے اکاؤنٹس منتخب کریں۔ جس کے پاس یہ فائل ہوگی وہ یہ سائن ان استعمال کر سکے گا۔</string>
@@ -656,6 +805,9 @@
     <string name="cookies_delete_body">ہٹانے کے لیے اکاؤنٹس منتخب کریں۔ ان کی کوکیز Hazel اور سائن ان صفحے سے حذف ہو جائیں گی۔</string>
     <string name="cookies_delete_button">حذف کریں (%1$d)</string>
     <string name="cookies_toast_deleted">اکاؤنٹس حذف ہو گئے</string>
+    <string name="cookies_delete_one_title">%1$s حذف کریں؟</string>
+    <string name="cookies_delete_one_confirm">حذف کریں</string>
+    <string name="cookies_toast_saved_downloads">Downloads میں محفوظ ہو گیا</string>
     <string name="cookies_toast_entry_copied">کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="cookies_use_title">کوکیز استعمال کریں</string>
     <string name="cookies_use_description">محفوظ کردہ سائن ان ڈاؤن لوڈر کو بھیجیں</string>
@@ -716,8 +868,8 @@
     <string name="batch_bar_container">کنٹینر</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">ڈاؤن لوڈ</string>
     <string name="batch_header_subtitle">ڈاؤن لوڈ ایڈجسٹ کریں</string>
+    <string name="batch_overview">جائزہ</string>
     <string name="batch_download_action">ڈاؤن لوڈ کریں</string>
     <string name="batch_stop_selecting">منتخب کرنا بند کریں</string>
     <string name="batch_start_selecting">لنکس منتخب کریں</string>
@@ -735,6 +887,35 @@
         <item quantity="one">%d لنک</item>
         <item quantity="other">%d لنکس</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
+        <item quantity="other">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
+    </plurals>
+    <string name="batch_download_again_as_video">انہیں ویڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>
+    <string name="batch_download_again_as_audio">انہیں آڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>
+    <string name="batch_skip_them">چھوڑ دیں</string>
+    <string name="batch_download_too">پھر بھی ڈاؤن لوڈ کریں</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d پہلے سے چل رہے ہیں</item>
+        <item quantity="other">%d پہلے سے چل رہے ہیں</item>
+    </plurals>
+    <string name="batch_open_running">کھولیں</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="one">%d پہلے سے ڈاؤن لوڈ ہے</item>
+        <item quantity="other">تمام %d پہلے سے ڈاؤن لوڈ ہیں</item>
+    </plurals>
+    <string name="batch_left_out_show">دیکھیں</string>
+    <string name="batch_left_out_subtitle">اس ڈاؤن لوڈ سے باہر رکھے گئے</string>
+    <string name="batch_add_back">واپس شامل کریں</string>
+    <string name="batch_add_all_back">سب واپس شامل کریں</string>
     <string name="batch_card_download_type">اس لنک کے لیے ڈاؤن لوڈ کی قسم</string>
     <string name="batch_card_remove">ہٹائیں</string>
 
@@ -839,6 +1020,14 @@
     <string name="appearance_off">آف</string>
     <string name="appearance_accent_color">ایکسینٹ رنگ</string>
     <string name="appearance_glass">گلاس ایفیکٹ</string>
+    <string name="appearance_colourful_icons">رنگین آئیکن</string>
+    <string name="appearance_colourful_icons_summary">قسم کے مطابق رنگ؛ بٹن ایکسنٹ رنگ میں رہتے ہیں</string>
+    <string name="appearance_looks_title">تجویز کردہ انداز</string>
+    <string name="appearance_look_indigo_glass">انڈیگو گلاس</string>
+    <string name="appearance_look_vivid_teal">شوخ ٹیل</string>
+    <string name="appearance_look_mono_glass">مونو گلاس</string>
+    <string name="appearance_look_sand_glass">ریتلا گلاس</string>
+    <string name="appearance_look_daylight">دن کی روشنی</string>
     <string name="glass_style_title">گلاس اسٹائل</string>
     <string name="glass_style_aurora">ارورا</string>
     <string name="glass_style_accent">ایکسینٹ</string>
@@ -862,8 +1051,26 @@
     <string name="whats_new_highlights_title">اس اپ ڈیٹ میں</string>
     <string name="whats_new_saved_title">محفوظ شدہ ٹیب اور Hazel میں محفوظ کریں</string>
     <string name="whats_new_saved_desc">نیا شیئر آپشن: لنکس ابھی محفوظ کریں، بعد میں محفوظ شدہ ٹیب سے ڈاؤن لوڈ کریں۔</string>
-    <string name="whats_new_languages_title">نئی زبانیں</string>
-    <string name="whats_new_languages_desc">ترکی، اردو اور کوریائی شامل کی گئیں۔</string>
+    <string name="whats_new_subtitles_title">سب ٹائٹلز نئے انداز میں</string>
+    <string name="whats_new_subtitles_desc">انداز اور زبانوں کے ساتھ ایک سب ٹائٹلز اسکرین، اور پلیئر میں کیپشنز۔</string>
+    <string name="whats_new_tags_title">ٹیگز اور گروپس</string>
+    <string name="whats_new_tags_desc">ڈاؤن لوڈز پر ٹیگ لگائیں یا کسی ٹیگ کی فائلیں چھپائیں، سیدھے ڈاؤن لوڈ شیٹ کے Adjust سے یا All Downloads سے۔</string>
+    <string name="whats_new_archive_title">آرکائیو</string>
+    <string name="whats_new_archive_desc">کچھ بھی حذف کیے بغیر اپنی ڈاؤن لوڈ فہرست صاف کریں۔</string>
+    <string name="whats_new_hide_title">گیلری سے چھپائیں</string>
+    <string name="whats_new_hide_desc">اپنی گیلری صاف رکھیں، فائلیں Hazel میں ہی رہتی ہیں۔ اب ڈاؤن لوڈ کرتے وقت Adjust میں اور All Downloads میں بھی۔</string>
+    <string name="whats_new_grid_title">ڈاؤن لوڈز میں نیا گرڈ لے آؤٹ</string>
+    <string name="whats_new_grid_desc">All Downloads کو مہینے کے حساب سے فوٹو گرڈ میں دیکھیں۔</string>
+    <string name="whats_new_drag_title">گھسیٹ کر منتخب کریں</string>
+    <string name="whats_new_drag_desc">All Downloads میں انتخاب کے دوران آئٹمز پر انگلی گھسیٹ کر ایک ساتھ کئی منتخب کریں۔</string>
+    <string name="whats_new_install_title">اپنے طریقے سے اپڈیٹس انسٹال کریں</string>
+    <string name="whats_new_install_desc">Hazel کو خاموشی سے، Shizuku یا روٹ سے، یا خودکار اپڈیٹ کریں۔</string>
+    <string name="whats_new_cut_title">آسان کٹ</string>
+    <string name="whats_new_cut_desc">نمبر پیڈ پر وقت لکھیں یا وہیل گھمائیں؛ کٹ کا طریقہ ایک ہی جگہ چنیں۔</string>
+    <string name="whats_new_burn_title">سب ٹائٹلز برن کریں</string>
+    <string name="whats_new_burn_desc">سب ٹائٹلز کو اپنی چنی زبان میں ویڈیو میں ہی شامل کریں۔</string>
+    <string name="whats_new_colourful_title">رنگین آئیکن</string>
+    <string name="whats_new_colourful_desc">سیٹنگز آئیکنز کے لیے مقررہ رنگ، ظاہری شکل میں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>
@@ -893,9 +1100,40 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">ڈاؤن لوڈز</string>
     <string name="storage_locations_wifi_only_description">ڈاؤن لوڈز موبائل ڈیٹا پر چلنے کے بجائے انتظار کرتے ہیں</string>
+    <string name="hide_new_downloads">تمام نئی ڈاؤن لوڈز چھپائیں</string>
+    <string name="hide_new_downloads_description">ہر نئی ڈاؤن لوڈ چھپے ہوئے فولڈر میں جاتی ہے، گیلری ایپس سے دور</string>
+    <string name="auto_tag_title">خودکار ٹیگ</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d ڈاؤن لوڈ پر ٹیگ لگ گیا</item>
+        <item quantity="other">%d ڈاؤن لوڈز پر ٹیگ لگ گئے</item>
+    </plurals>
+    <string name="auto_tag_author">مصنف کے لحاظ سے</string>
+    <string name="auto_tag_author_description">ہر ڈاؤن لوڈ پر اس کے چینل یا اکاؤنٹ کا ٹیگ</string>
+    <string name="auto_tag_site">سائٹ کے لحاظ سے</string>
+    <string name="auto_tag_site_description">جس سائٹ سے آیا اس کا ٹیگ، جیسے youtube.com</string>
+    <string name="auto_tag_scope_all_sites">تمام سائٹس</string>
+    <string name="auto_tag_scope_all_authors">تمام مصنفین</string>
+    <string name="auto_tag_scope_only">صرف یہ</string>
+    <string name="auto_tag_site_sheet_title">سائٹ کے لحاظ سے ٹیگ</string>
+    <string name="auto_tag_author_sheet_title">مصنف کے لحاظ سے ٹیگ</string>
+    <string name="auto_tag_your_sites">آپ کی سائٹس</string>
+    <string name="auto_tag_from_downloads">آپ کے ڈاؤن لوڈز سے</string>
+    <string name="auto_tag_site_field">دوسری سائٹ، example.com</string>
+    <string name="auto_tag_author_field">دوسرا مصنف یا چینل</string>
+    <string name="auto_tag_site_invalid">example.com جیسی سائٹ درج کریں</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="one">%d سائٹ</item>
+        <item quantity="other">%d سائٹس</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="one">%d مصنف</item>
+        <item quantity="other">%d مصنفین</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">ڈاؤن لوڈ زیادہ سے زیادہ کتنی رفتار سے چل سکتا ہے</string>
     <string name="storage_locations_no_limit">کوئی حد نہیں</string>
     <string name="storage_locations_gallery">گیلری</string>
+    <string name="storage_hidden_section">چھپی ہوئی فائلیں</string>
+    <string name="storage_hidden_read_only">صرف پڑھنے کے لیے</string>
     <string name="gallery_settings_description">تصاویر اور پوسٹس کیسے محفوظ اور تلاش کی جاتی ہیں</string>
     <string name="gallery_settings_save_folder">محفوظ کرنے کا فولڈر</string>
     <string name="gallery_settings_image_size">تصویر کا سائز</string>
@@ -956,7 +1194,7 @@
     <string name="processing_video_format">ویڈیو فارمیٹ</string>
     <string name="processing_video_codec">ترجیحی ویڈیو کوڈیک</string>
     <string name="processing_video_quality">ویڈیو کوالٹی</string>
-    <string name="processing_instant_save_as">فوری محفوظ بطور</string>
+    <string name="processing_instant_save_as">فوری ویڈیو محفوظ بطور</string>
     <string name="processing_instant_audio_only">صرف آڈیو</string>
     <string name="processing_section_kind">آڈیو یا ویڈیو</string>
     <string name="processing_sheet_opens_on">ڈاؤن لوڈ شیٹ اس پر کھلتی ہے</string>
@@ -994,7 +1232,7 @@
     <string name="advanced_reset_body">اس اسکرین کا ہر اختیار آف یا خالی حالت پر واپس آ جائے گا۔</string>
     <string name="appearance_reset">ظاہری شکل ری سیٹ کریں</string>
     <string name="appearance_reset_title">ظاہری شکل ری سیٹ کریں؟</string>
-    <string name="appearance_reset_body">تھیم، ایکسینٹ اور گلاس واپس ڈارک، سفید اور جنگل پر آ جائیں گے۔</string>
+    <string name="appearance_reset_body">ڈارک تھیم، سفید ایکسنٹ، بغیر گلاس اور سادہ آئیکن۔ ایپ آئیکن وہی رہتا ہے۔</string>
     <string name="app_icon_title">ایپ آئیکن</string>
     <string name="app_icon_classic">کلاسک</string>
     <string name="app_icon_white">سفید</string>
@@ -1014,23 +1252,29 @@
     <string name="processing_step_cover">کور</string>
     <string name="processing_step_split">تقسیم کریں</string>
     <string name="processing_step_trim">ٹرم کریں</string>
+    <string name="processing_step_burn">برننگ</string>
+    <string name="processing_step_burn_status">سب ٹائٹل برن ہو رہے ہیں</string>
     <string name="processing_step_save">محفوظ کریں</string>
     <string name="options_cut_title">کاٹیں</string>
     <string name="options_cut_start">آغاز</string>
     <string name="options_cut_end">اختتام</string>
+    <string name="options_cut_enter_start">آغاز درج کریں</string>
+    <string name="options_cut_enter_end">اختتام درج کریں</string>
     <string name="options_cut_mode">کاٹنے کا موڈ</string>
+    <string name="options_cut_method_tag">طریقہ</string>
+    <string name="options_cut_wheel">پہیے سے چنیں</string>
+    <string name="options_cut_kept_length">دورانیے کے اندر رکھا، %1$s</string>
+    <string name="options_cut_max_digits">وقت زیادہ سے زیادہ 99:59:59 تک</string>
     <string name="options_cut_quick">فوری کٹ</string>
     <string name="options_cut_quick_summary">صرف یہ حصہ آہستہ ڈاؤن لوڈ کرتا ہے۔ قریبی کی فریم پر کاٹتا ہے۔</string>
-    <string name="options_cut_precise">درست کٹ</string>
-    <string name="options_cut_precise_summary">دوبارہ انکوڈنگ کے ذریعے عین مطابق فریم۔ سست تر۔</string>
     <string name="options_cut_local">ڈاؤن لوڈ کے بعد ٹرم کریں</string>
-    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔</string>
+    <string name="options_cut_local_summary">پوری فائل مکمل رفتار سے ڈاؤن لوڈ کرتا ہے، پھر اسے کاٹتا ہے۔ پوری فائل کے لیے جگہ درکار ہے۔</string>
     <string name="options_cut_local_unavailable">جب SponsorBlock حصے ہٹا رہا ہو، ابواب تقسیم ہو رہے ہوں یا لائیو اسٹریم شروع سے لی جا رہی ہو تو یہ آف رہتا ہے۔</string>
     <string name="options_cut_preview_quality">پری ویو کوالٹی</string>
     <string name="options_cut_invalid">اختتام دورانیے کے اندر اور آغاز کے بعد ہونا چاہیے</string>
     <string name="options_cut_apply">کاٹیں</string>
     <string name="options_cut_clear">صاف کریں</string>
-    <string name="options_cut_hint">وقت 1:02:03، 2:03 کی شکل میں یا سیکنڈز میں لکھیں۔</string>
+    <string name="options_cut_hint">ہندسے لکھیں: 130 یعنی 1:30، 12945 یعنی 1:29:45۔</string>
     <string name="options_live_title">لائیو</string>
     <string name="options_live_from_start">شروع سے ریکارڈ کریں</string>
     <string name="options_live_from_start_summary">اسٹریم کو ابھی کے بجائے اس کے آغاز سے ڈاؤن لوڈ کریں</string>
@@ -1126,11 +1370,13 @@
     <string name="player_retry">دوبارہ کوشش کریں</string>
     <string name="player_mute">خاموش کریں</string>
     <string name="player_unmute">آواز چلائیں</string>
-    <string name="options_cut_start_here">یہاں سے شروع کریں</string>
-    <string name="options_cut_end_here">یہاں ختم کریں</string>
+    <string name="options_cut_start_here">آغاز مقرر کریں</string>
+    <string name="options_cut_end_here">اختتام مقرر کریں</string>
     <string name="options_cut_jump_start">آغاز پر جائیں</string>
     <string name="options_cut_jump_end">اختتام پر جائیں</string>
-    <string name="fetch_settings_screen_description">لنکس کیسے پڑھے جاتے ہیں، تلاش کیسے چلتی ہے اور میڈیا کیسے چلتا ہے۔ ڈاؤن لوڈز ہمیشہ yt-dlp استعمال کرتے ہیں۔</string>
+    <string name="fetch_settings_reading_description">لنکس کیسے پڑھے جاتے ہیں۔ ڈاؤن لوڈز ہمیشہ yt-dlp استعمال کرتے ہیں۔</string>
+    <string name="preferences_search_playback">تلاش اور پلے بیک</string>
+    <string name="search_playback_description">تلاش کہاں ہوتی ہے اور میڈیا کیسے چلتا ہے۔</string>
     <string name="fetch_settings_read_with">لنکس اس سے پڑھیں</string>
     <string name="fetch_settings_patience">سست کنکشنز</string>
     <string name="fetch_settings_search">تلاش</string>
@@ -1154,6 +1400,17 @@
     <string name="player_more_options">مزید اختیارات</string>
     <string name="player_audio_original_of">%1$s (اصل)</string>
     <string name="player_audio_descriptive">%1$s (آڈیو تفصیل)</string>
+    <string name="player_captions">کیپشنز</string>
+    <string name="player_captions_off">بند</string>
+    <string name="player_captions_more">مزید زبانیں</string>
+    <string name="player_caption_style">کیپشن کا انداز</string>
+    <string name="player_caption_style_short">انداز</string>
+    <string name="player_captions_title">پلیئر کیپشنز</string>
+    <string name="player_captions_show">کیپشنز دکھائیں</string>
+    <string name="player_captions_show_hint">پلیئر میں کیپشنز آن یا آف کرنے سے یہ بھی بدل جاتا ہے</string>
+    <string name="player_caption_language">کیپشن کی زبان</string>
+    <string name="player_captions_summary_on">آن · %1$s</string>
+    <string name="player_caption_track">ٹریک %1$d</string>
     <string name="fetch_settings_play_quality_value">%1$dp تک</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube، SoundCloud اور Bandcamp پر سب سے تیز۔ باقی سب yt-dlp سنبھالتا ہے۔</string>
     <string name="fetch_settings_engine_ytdlp_summary">شروع ہونے میں قدرے سست، اور yt-dlp کی ہر تعاون یافتہ سائٹ پر کام کرتا ہے۔</string>
@@ -1186,6 +1443,8 @@
     <string name="save_location_error_card_folder">کارڈ پر %1$s نہیں بن سکا، اس لیے ڈاؤن لوڈز آپ کے منتخب کردہ فولڈر میں محفوظ ہوں گے۔</string>
     <string name="save_fallback_title">کہیں اور محفوظ ہو گیا</string>
     <string name="save_fallback_body">انہیں %1$s میں نہیں لکھا جا سکا۔ ہو سکتا ہے کارڈ نکال لیا گیا ہو، بھر گیا ہو یا اب رسائی کی اجازت نہ دیتا ہو۔ اس کے بجائے انہیں %2$s میں محفوظ کیا گیا ہے۔</string>
+    <string name="save_fallback_in_app_title">Hazel کے اندر رکھا گیا</string>
+    <string name="save_fallback_in_app_body">انہیں %1$s میں محفوظ نہیں کیا جا سکا۔ Hazel نے انہیں اپنی اسٹوریج میں رکھ لیا ہے: یہ تمام ڈاؤن لوڈز سے چلتی ہیں لیکن Files یا Gallery میں نظر نہیں آتیں۔ بعد میں انہیں عارضی فائلیں سے Downloads میں منتقل کر سکتے ہیں۔</string>
     <string name="home_empty_title">ویڈیوز اور موسیقی محفوظ کریں</string>
     <string name="home_empty_hint">YouTube، SoundCloud، Instagram Reels اور 1,700 سے زیادہ سائٹس سے لنک پیسٹ کریں</string>
     <string name="preferences_getting_started">شروع کریں</string>
@@ -1231,7 +1490,6 @@
     <string name="upd_action_copy">کاپی کریں</string>
     <string name="upd_section_components">اجزاء</string>
     <string name="runtimes_title">رن ٹائمز</string>
-    <string name="runtimes_deno_row">رن ٹائم · Deno</string>
     <string name="runtimes_files">فائلیں</string>
     <string name="runtimes_built_in">بلٹ ان</string>
     <string name="runtimes_check_files">سالمیت چیک کریں</string>
@@ -1279,6 +1537,28 @@
     <string name="upd_wifi_only_title">صرف Wi-Fi پر ڈاؤن لوڈ کریں</string>
     <string name="upd_wifi_only_summary">موبائل ڈیٹا پر ڈاؤن لوڈز چھوڑ دیں</string>
     <string name="upd_install_failed">انسٹالر نہیں کھل سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="upd_section_install">انسٹال</string>
+    <string name="upd_install_method_title">انسٹال کا طریقہ</string>
+    <string name="upd_auto_install_title">اپ ڈیٹس خود بخود انسٹال کریں</string>
+    <string name="upd_auto_install_summary">ڈاؤن لوڈ شدہ اپ ڈیٹ بغیر ٹیپ کے انسٹال کرتا ہے</string>
+    <string name="upd_installing">اپ ڈیٹ انسٹال ہو رہی ہے…</string>
+    <string name="upd_install_needs_you">اپ ڈیٹ مکمل کرنے کے لیے Hazel کھولیں</string>
+    <string name="install_failed_code">انسٹال نہیں ہو سکا: %1$s</string>
+    <string name="install_method_system">Android انسٹالر</string>
+    <string name="install_method_system_summary">ہر اپ ڈیٹ پر Android تصدیق مانگتا ہے</string>
+    <string name="install_method_silent">خاموش اپ ڈیٹ</string>
+    <string name="install_method_silent_summary">پہلی بار کے بعد بغیر پوچھے اپ ڈیٹ کرتا ہے</string>
+    <string name="install_method_silent_old">اس Android ورژن پر ہر بار پوچھتا ہے</string>
+    <string name="install_method_shizuku">Shizuku یا Sui</string>
+    <string name="install_method_shizuku_summary">پس منظر میں انسٹال کرتا ہے</string>
+    <string name="install_method_shizuku_off">Shizuku نہیں چل رہا۔ پہلے اسے شروع کریں</string>
+    <string name="install_method_shizuku_denied">Shizuku کی اجازت نہیں ملی</string>
+    <string name="install_method_root">روٹ</string>
+    <string name="install_method_root_summary">روٹ سے پس منظر میں انسٹال کرتا ہے</string>
+    <string name="install_method_root_none">اس فون پر روٹ نہیں ملا</string>
+    <string name="install_method_app">کوئی دوسری انسٹالر ایپ</string>
+    <string name="install_method_app_summary">اپ ڈیٹ اس ایپ کو دیتا ہے</string>
+    <string name="install_method_app_none">کوئی انسٹالر ایپ نہیں ملی</string>
     <string name="upd_status_downloaded">ڈاؤن لوڈ ہو گیا اور انسٹال کے لیے تیار ہے</string>
     <string name="upd_status_waiting">اگلی ریلیز کے ساتھ آپ %1$s پر منتقل ہو جائیں گے</string>
     <string name="upd_build_line">%2$s کو %1$s سے تیار کردہ</string>

@@ -316,7 +316,8 @@ object MediaProbe {
                 json.optString("uploader_id")
             ),
             thumbnail = thumb,
-            durationSeconds = resolveDuration(json)
+            durationSeconds = resolveDuration(json),
+            mediaKey = MediaKeys.of(json)
         )
     }
 
@@ -333,7 +334,8 @@ object MediaProbe {
         thumbnail = entry.thumbnail,
         durationSeconds = entry.durationSeconds,
         videoFormats = listOf(BEST_VIDEO),
-        audioFormats = listOf(BEST_AUDIO)
+        audioFormats = listOf(BEST_AUDIO),
+        mediaKey = entry.mediaKey
     )
 
     /**
@@ -485,12 +487,7 @@ object MediaProbe {
                     .thenByDescending { it.fileSizeBytes }
             )
 
-        val audio = parsed
-            .filter { it.hasAudio && !it.hasVideo }
-            .sortedWith(
-                compareByDescending<MediaFormat> { it.bitrateKbps }
-                    .thenByDescending { it.fileSizeBytes }
-            )
+        val audio = sortAudio(parsed.filter { it.hasAudio && !it.hasVideo })
 
         return MediaInfo(
             url = firstNonBlank(media.optString("webpage_url"), root.optString("webpage_url"), url),
@@ -524,7 +521,11 @@ object MediaProbe {
             videoFormats = video.ifEmpty { listOf(BEST_VIDEO) },
             audioFormats = audio.ifEmpty { listOf(BEST_AUDIO) },
             subtitles = media.optJSONObject("subtitles").keyList().filterNot { it == "live_chat" },
-            autoCaptions = spokenCaptions(media.optJSONObject("automatic_captions").keyList())
+            autoCaptions = spokenCaptions(media.optJSONObject("automatic_captions").keyList()),
+            translatedCaptions = media.optJSONObject("automatic_captions").keyList().let { keys ->
+                keys - spokenCaptions(keys).toSet()
+            },
+            mediaKey = MediaKeys.of(media) ?: MediaKeys.of(root)
         )
     }
 
@@ -532,7 +533,7 @@ object MediaProbe {
      * The auto captions in the spoken language. YouTube names that track "<lang>-orig" when it
      * also offers machine translations; a short list with none is the spoken track itself.
      */
-    private fun spokenCaptions(keys: List<String>): List<String> =
+    internal fun spokenCaptions(keys: List<String>): List<String> =
         keys.filter { it.endsWith("-orig") }.ifEmpty { keys.takeIf { it.size <= SPOKEN_CAPTIONS_MAX }.orEmpty() }
 
     private const val SPOKEN_CAPTIONS_MAX = 3
@@ -544,6 +545,14 @@ object MediaProbe {
      * Reads the `formats` array, or synthesises a single entry from the top-level fields
      * when the extractor describes the media as one direct stream (common on Instagram).
      */
+    /** Best first in yt-dlp's own order: original track, then non-DRC, then bitrate. */
+    internal fun sortAudio(audio: List<MediaFormat>): List<MediaFormat> = audio.sortedWith(
+        compareByDescending<MediaFormat> { it.languagePreference }
+            .thenByDescending { it.sourceQuality }
+            .thenByDescending { it.bitrateKbps }
+            .thenByDescending { it.fileSizeBytes }
+    )
+
     private fun readFormats(media: JSONObject, durationSeconds: Int): List<MediaFormat> {
         val array = media.optJSONArray("formats") ?: JSONArray()
         val formats = buildList {
@@ -648,7 +657,9 @@ object MediaProbe {
             isEstimatedSize = exactSize == null,
             hasVideo = hasVideo,
             hasAudio = hasAudio,
-            hls = json.optString("protocol").startsWith("m3u8")
+            hls = json.optString("protocol").startsWith("m3u8"),
+            languagePreference = json.optInt("language_preference", -1),
+            sourceQuality = json.optDouble("quality", -1.0).takeIf { !it.isNaN() } ?: -1.0
         )
     }
 

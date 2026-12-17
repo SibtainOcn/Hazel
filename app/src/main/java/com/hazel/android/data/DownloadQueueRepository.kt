@@ -8,6 +8,10 @@ import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.MediaFormat
 import com.hazel.android.download.MediaInfo
+import com.hazel.android.download.SubBox
+import com.hazel.android.download.SubColor
+import com.hazel.android.download.SubSize
+import com.hazel.android.download.withBurnTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,6 +55,7 @@ data class QueuedDownload(
     val requiresSignIn: Boolean = false,
     /** The post a file link was taken from, which history records in its place. */
     val pageUrl: String? = null,
+    val mediaKey: String? = null,
     /** The soundtrack chosen for it, for a source that published more than one. */
     val audioLanguage: String? = null,
     /** The settings this link was asked for under, so a later change does not rewrite it. */
@@ -62,8 +67,31 @@ data class QueuedDownload(
      * but not started again on its own: a pause is a decision, and a launch undoing it
      * would make the button mean nothing.
      */
-    val paused: Boolean = false
+    val paused: Boolean = false,
+    /**
+     * This entry's own name in the queue. The same link can wait more than once, with another
+     * choice or the same one asked for again, so every action on one entry goes by this.
+     */
+    val id: String = QueueIds.next()
 )
+
+/** Names for queue entries: 16 hex digits, the form a download's work folder is named in. */
+object QueueIds {
+    private val FORM = Regex("[0-9a-f]{16}")
+
+    fun next(): String = java.util.UUID.randomUUID().toString().replace("-", "").take(16)
+
+    /**
+     * The name an entry saved before entries had names is given: taken from its link, the way
+     * its work folder was named then, so a download paused before the update keeps its files.
+     */
+    fun legacy(url: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray())
+        return digest.take(8).joinToString("") { "%02x".format(it) }
+    }
+
+    fun isValid(id: String?): Boolean = id != null && FORM.matches(id)
+}
 
 /**
  * The download queue, kept on disk.
@@ -104,43 +132,38 @@ object DownloadQueueRepository {
         }
     }
 
-    /** Replaces the stored queue with [items]. */
-    suspend fun save(context: Context, items: List<QueuedDownload>) = withContext(Dispatchers.IO) {
-        val encoded = withContext(Dispatchers.Default) { encode(items) }
-        context.dataStore.edit { prefs ->
-            if (items.isEmpty()) prefs.remove(QUEUE_KEY)
-            else prefs[QUEUE_KEY] = encoded
-        }
-    }
-
     /**
      * Replaces the stored queue with what [current] gives when the write's turn comes, not
      * when it was asked for. A link added and written down while this waited its turn is
-     * then still in what is written, rather than written over by an older copy.
+     * then still in what is written, rather than written over by an older copy. [current]
+     * is given what is written down at that moment.
      */
-    suspend fun saveCurrent(context: Context, current: () -> List<QueuedDownload>) = withContext(Dispatchers.IO) {
+    suspend fun saveCurrent(context: Context, current: (saved: List<QueuedDownload>) -> List<QueuedDownload>) = withContext(Dispatchers.IO) {
         context.dataStore.edit { prefs ->
-            val items = current()
+            val items = current(decode(prefs[QUEUE_KEY]))
             if (items.isEmpty()) prefs.remove(QUEUE_KEY)
             else prefs[QUEUE_KEY] = encode(items)
         }
     }
 
-    /** Adds to the end of the queue, ignoring a link already waiting there. */
+    /**
+     * Adds to the end of the queue. A link already waiting is added again as its own entry:
+     * each request is one download. Only an entry already written down is skipped.
+     */
     suspend fun add(context: Context, items: List<QueuedDownload>) = withContext(Dispatchers.IO) {
         if (items.isEmpty()) return@withContext
         context.dataStore.edit { prefs ->
-            val existing = decode(prefs[QUEUE_KEY])
-            val known = existing.mapTo(mutableSetOf()) { it.url }
-            val merged = existing + items.filterNot { it.url in known }
-            prefs[QUEUE_KEY] = encode(merged)
+            prefs[QUEUE_KEY] = encode(appending(decode(prefs[QUEUE_KEY]), items))
         }
     }
 
-    /** Takes one link out, whether it finished, failed for good, or was cancelled. */
-    suspend fun remove(context: Context, url: String) = withContext(Dispatchers.IO) {
+    /** Takes one entry out, whether it finished, failed for good, or was cancelled. */
+    suspend fun remove(context: Context, id: String) = remove(context, setOf(id))
+
+    suspend fun remove(context: Context, ids: Set<String>) = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext
         context.dataStore.edit { prefs ->
-            val remaining = decode(prefs[QUEUE_KEY]).filterNot { it.url == url }
+            val remaining = decode(prefs[QUEUE_KEY]).filterNot { it.id in ids }
             if (remaining.isEmpty()) prefs.remove(QUEUE_KEY)
             else prefs[QUEUE_KEY] = encode(remaining)
         }
@@ -165,20 +188,20 @@ object DownloadQueueRepository {
         context.dataStore.edit { prefs -> prefs.remove(QUEUE_KEY) }
     }
 
-    /** Puts [item] in place of the record with its address, if one is still there. */
+    /** Puts [item] in place of the record with its id, if one is still there. */
     suspend fun replace(context: Context, item: QueuedDownload) = withContext(Dispatchers.IO) {
         context.dataStore.edit { prefs ->
             val existing = decode(prefs[QUEUE_KEY])
-            if (existing.none { it.url == item.url }) return@edit
-            prefs[QUEUE_KEY] = encode(existing.map { if (it.url == item.url) item else it })
+            if (existing.none { it.id == item.id }) return@edit
+            prefs[QUEUE_KEY] = encode(existing.map { if (it.id == item.id) item else it })
         }
     }
 
-    /** Marks one link as stopped on purpose, or as owed again. */
-    suspend fun setPaused(context: Context, url: String, paused: Boolean) = withContext(Dispatchers.IO) {
+    /** Marks one entry as stopped on purpose, or as owed again. */
+    suspend fun setPaused(context: Context, id: String, paused: Boolean) = withContext(Dispatchers.IO) {
         context.dataStore.edit { prefs ->
             val updated = decode(prefs[QUEUE_KEY]).map {
-                if (it.url == url) it.copy(paused = paused) else it
+                if (it.id == id) it.copy(paused = paused) else it
             }
             if (updated.isEmpty()) prefs.remove(QUEUE_KEY)
             else prefs[QUEUE_KEY] = encode(updated)
@@ -195,6 +218,7 @@ object DownloadQueueRepository {
     }
 
     fun encodeItem(item: QueuedDownload): String = JSONObject().apply {
+        put("id", item.id)
         put("url", item.url)
         put("title", item.title)
         put("author", item.author)
@@ -214,6 +238,7 @@ object DownloadQueueRepository {
         put("treeUri", item.treeUri)
         put("requiresSignIn", item.requiresSignIn)
         put("pageUrl", item.pageUrl ?: JSONObject.NULL)
+        item.mediaKey?.let { put("mediaKey", it) }
         put("audioLanguage", item.audioLanguage ?: JSONObject.NULL)
         put("options", encodeOptions(item.options))
         put("paused", item.paused)
@@ -229,6 +254,7 @@ object DownloadQueueRepository {
     private fun decodeObject(item: JSONObject): QueuedDownload? {
         val url = item.optString("url").takeIf { it.isNotBlank() } ?: return null
         return QueuedDownload(
+            id = item.optString("id").takeIf(QueueIds::isValid) ?: QueueIds.legacy(url),
             url = url,
             title = item.optString("title"),
             author = item.optString("author"),
@@ -252,6 +278,7 @@ object DownloadQueueRepository {
             treeUri = item.optString("treeUri"),
             requiresSignIn = item.optBoolean("requiresSignIn"),
             pageUrl = item.optString("pageUrl").takeIf { it.startsWith("http") },
+            mediaKey = item.optString("mediaKey").takeIf { it.isNotBlank() },
             audioLanguage = item.optString("audioLanguage").takeIf {
                 it.isNotBlank() && it != "null"
             },
@@ -260,7 +287,7 @@ object DownloadQueueRepository {
         )
     }
 
-    private fun encode(items: List<QueuedDownload>): String {
+    internal fun encode(items: List<QueuedDownload>): String {
         val array = JSONArray()
         items.forEach { item ->
             array.put(JSONObject(encodeItem(item)))
@@ -268,14 +295,33 @@ object DownloadQueueRepository {
         return array.toString()
     }
 
-    private fun decode(raw: String?): List<QueuedDownload> {
+    internal fun decode(raw: String?): List<QueuedDownload> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { index ->
+            distinctIds((0 until array.length()).mapNotNull { index ->
                 array.optJSONObject(index)?.let { decodeObject(it) }
-            }
+            })
         }.getOrDefault(emptyList())
+    }
+
+    /**
+     * [items] with no id given twice. Only a damaged record repeats one; the repeat is named
+     * from the id and how many came before it, so it reads back under the same name each time.
+     */
+    private fun distinctIds(items: List<QueuedDownload>): List<QueuedDownload> {
+        val seen = HashMap<String, Int>(items.size)
+        return items.map { item ->
+            val before = seen[item.id] ?: 0
+            seen[item.id] = before + 1
+            if (before == 0) item else item.copy(id = QueueIds.legacy("${item.id}#$before"))
+        }
+    }
+
+    /** [existing] followed by each of [items] not already written down, in order. */
+    internal fun appending(existing: List<QueuedDownload>, items: List<QueuedDownload>): List<QueuedDownload> {
+        val known = existing.mapTo(HashSet(existing.size + items.size)) { it.id }
+        return existing + items.filter { known.add(it.id) }
     }
 
     private fun encodeOptions(options: DownloadOptions) = JSONObject().apply {
@@ -293,14 +339,22 @@ object DownloadQueueRepository {
         put("writeAutoSubs", options.writeAutoSubs)
         put("subLanguages", options.subLanguages)
         put("deleteSubsAfterEmbed", options.deleteSubsAfterEmbed)
+        if (options.burnSubs) put("burnSubs", true)
+        if (options.burnLanguage.isNotBlank()) put("burnLanguage", options.burnLanguage)
+        if (options.burnPick.isNotBlank()) put("burnPick", options.burnPick)
+        options.burnUploaded?.let { put("burnUploaded", it) }
+        put("subColor", options.subColor)
+        put("subBox", options.subBox)
+        put("subSize", options.subSize)
         put("useSponsorBlock", options.useSponsorBlock)
         put("sponsorBlockApiUrl", options.sponsorBlockApiUrl)
         put("sectionStart", options.sectionStart)
         put("sectionEnd", options.sectionEnd)
-        put("preciseCuts", options.preciseCuts)
         put("trimAfterDownload", options.trimAfterDownload)
         put("liveFromStart", options.liveFromStart)
         put("waitForVideo", options.waitForVideo)
+        if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
+        options.hideFromGallery?.let { put("hideFromGallery", it) }
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -329,14 +383,24 @@ object DownloadQueueRepository {
             subLanguages = json.optString("subLanguages")
                 .ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES },
             deleteSubsAfterEmbed = json.optBoolean("deleteSubsAfterEmbed", true),
+            burnSubs = json.optBoolean("burnSubs"),
+            burnLanguage = json.optString("burnLanguage"),
+            burnPick = json.optString("burnPick"),
+            burnUploaded = if (json.has("burnUploaded")) json.optBoolean("burnUploaded") else null,
+            subColor = json.optString("subColor", SubColor.CYAN.name),
+            subBox = json.optString("subBox", SubBox.DARK.name),
+            subSize = json.optString("subSize", SubSize.MEDIUM.name),
             useSponsorBlock = json.optBoolean("useSponsorBlock", true),
             sponsorBlockApiUrl = json.optString("sponsorBlockApiUrl"),
             sectionStart = json.optDouble("sectionStart", -1.0),
             sectionEnd = json.optDouble("sectionEnd", -1.0),
-            preciseCuts = json.optBoolean("preciseCuts"),
-            trimAfterDownload = json.optBoolean("trimAfterDownload"),
+            trimAfterDownload = json.optBoolean("trimAfterDownload") || json.optBoolean("preciseCuts"),
             liveFromStart = json.optBoolean("liveFromStart"),
-            waitForVideo = json.optBoolean("waitForVideo")
+            waitForVideo = json.optBoolean("waitForVideo"),
+            tags = json.optJSONArray("tags")?.let { array ->
+                (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+            }.orEmpty(),
+            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null
         )
     }
 }
@@ -394,7 +458,8 @@ fun QueuedDownload.toPlan(): DownloadPlan {
             mergeAudio
         ),
         requiresSignIn = requiresSignIn,
-        pageUrl = pageUrl
+        pageUrl = pageUrl,
+        mediaKey = mediaKey
     )
 
     return DownloadPlan(info, format, title, author, audioLanguage)
@@ -427,7 +492,8 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         treeUri = treeUri,
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
+        mediaKey = info.mediaKey,
         audioLanguage = audioLanguage,
-        options = options
+        options = if (format.hasVideo) options.withBurnTrack(info) else options
     )
 }

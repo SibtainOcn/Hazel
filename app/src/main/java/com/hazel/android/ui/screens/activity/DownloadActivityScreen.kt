@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
@@ -119,12 +120,13 @@ import kotlinx.coroutines.withContext
 @Composable
 private fun ActivityTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val haptics = rememberHaptics()
     val fill by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else accentTint(),
         label = "chipFill"
     )
     Surface(
-        onClick = onClick,
+        onClick = { onClick(); if (!selected) haptics.pick() },
         interactionSource = interaction,
         shape = RoundedCornerShape(14.dp),
         color = fill,
@@ -187,6 +189,7 @@ fun DownloadActivityScreen(
     onOpenCookies: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val haptics = rememberHaptics()
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -210,12 +213,13 @@ fun DownloadActivityScreen(
     // The state changes many times a second while bytes arrive, but the lists only when a link
     // moves along, so each is built again only when what it is made of changes. A queue of
     // hundreds would otherwise be sorted and searched on every progress tick.
-    val running = remember(state.active, state.isDownloading, state.batch, state.resuming, queueList) {
-        runningItems(state.active, state.isDownloading, state.batch, state.resuming, queueList)
+    val running = remember(state.active, state.activeId, state.isDownloading, state.batch, state.resuming, queueList) {
+        runningItems(state.active, state.activeId, state.isDownloading, state.batch, state.resuming, queueList)
     }
+    // Another entry for a link that is running still waits as its own card.
     val waiting = remember(queueList, running) {
-        val runningUrls = running.mapTo(HashSet()) { it.info.url }
-        queueList.filterNot { it.url in runningUrls || it.paused }
+        val runningIds = running.mapTo(HashSet()) { it.id }
+        queueList.filterNot { it.id in runningIds || it.paused }
     }
     val failed = remember(failedList) { failedList.sortedByDescending { it.failedAt } }
     val galleryJobs by GalleryQueue.jobs.collectAsState()
@@ -225,6 +229,12 @@ fun DownloadActivityScreen(
     fun retry(item: FailedDownload) {
         Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
         downloadViewModel.retryFailed(context, item)
+    }
+
+    // A failure that never read its link opens its sheet instead of queueing anything.
+    fun tapRetry(item: FailedDownload) {
+        retry(item)
+        if (!GalleryDownloadRequest.isRead(item.queuedPayload)) haptics.confirm()
     }
 
     // Back from signing in from a failure's log, the failure is tried again with the new cookies.
@@ -252,11 +262,13 @@ fun DownloadActivityScreen(
                 .setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_TEXT, item.url)
                 .putExtra(com.hazel.android.ui.share.ShareOverlayActivity.EXTRA_RETRY_OF, item.url)
+                .putExtra(com.hazel.android.ui.share.ShareOverlayActivity.EXTRA_RETRY_FAILURE, item.id)
         )
     }
 
-    // Failures whose link is being read, waiting or downloading again: shown as retrying
-    // until that settles, when a finished download clears them and a failure replaces them.
+    // Failures being read, waiting or downloading again: shown as retrying until that
+    // settles, when a finished download clears them and a failure replaces them. A failure
+    // of a queue entry is in hand when that entry is; a link's own failure, when its link is.
     // Each link is reduced to its media once, off the main thread, rather than once per pair.
     val inHandUrls = remember(running, waiting, state.batch, galleryRunning, galleryWaiting) {
         buildSet {
@@ -269,9 +281,16 @@ fun DownloadActivityScreen(
             }
         }
     }
-    val retryingIds by produceState(emptySet<Long>(), failed, inHandUrls) {
+    val inHandEntries = remember(running, waiting, state.batch) {
+        buildSet {
+            running.forEach { add(it.id) }
+            waiting.forEach { add(it.id) }
+            state.batch.forEach { if (it.state != BatchState.DONE && it.state != BatchState.FAILED) add(it.id) }
+        }
+    }
+    val retryingIds by produceState(emptySet<Long>(), failed, inHandUrls, inHandEntries) {
         value = withContext(Dispatchers.Default) {
-            runCatching { failuresInHand(failed, inHandUrls) }.getOrDefault(emptySet())
+            runCatching { failuresInHand(failed, inHandUrls, inHandEntries) }.getOrDefault(emptySet())
         }
     }
 
@@ -281,6 +300,7 @@ fun DownloadActivityScreen(
         if (due.isEmpty()) return
         Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
         downloadViewModel.retryAllFailed(context, due)
+        if (due.any { !GalleryDownloadRequest.isRead(it.queuedPayload) }) haptics.confirm()
     }
 
     val pagerState = rememberPagerState(pageCount = { ActivityTab.entries.size })
@@ -370,10 +390,11 @@ fun DownloadActivityScreen(
             onClose = { savedPicked = null },
             onPickAll = {
                 val all = shownSaved.mapTo(mutableSetOf()) { it.url }
+                haptics.toggle(savedPicking.size != all.size)
                 savedPicked = if (savedPicking.size == all.size) emptySet() else all
             },
             onDownload = {
-                SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())
+                if (SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())) haptics.confirm()
                 savedPicked = null
             },
             onCopy = { copySavedLinks(context, savedList.filter { it.url in savedPicking }.map { it.url }) },
@@ -398,6 +419,7 @@ fun DownloadActivityScreen(
             )
             IconButton(onClick = {
                 val all = shownFailed.mapTo(mutableSetOf()) { it.id }
+                haptics.toggle(picking.size != all.size)
                 picked = if (picking.size == all.size) emptySet() else all
             }) {
                 Icon(Icons.Filled.SelectAll, stringResource(R.string.batch_menu_select_all))
@@ -431,7 +453,10 @@ fun DownloadActivityScreen(
                 }
                 // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
                 com.hazel.android.ui.components.SoftPillButton(
-                    onClick = { com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast) }
+                    onClick = {
+                        com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast)
+                        haptics.toggle(!wifiOnly)
+                    }
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_wifi),
@@ -458,7 +483,7 @@ fun DownloadActivityScreen(
                                 enabled = savedList.isNotEmpty(),
                                 onClick = {
                                     menuOpen = false
-                                    SavedDownloads.download(context, savedList.reversed())
+                                    if (SavedDownloads.download(context, savedList.reversed())) haptics.confirm()
                                 }
                             )
                             DropdownMenuItem(
@@ -632,9 +657,9 @@ fun DownloadActivityScreen(
                     emptyText = stringResource(if (q.isEmpty()) R.string.activity_empty_running else R.string.history_empty_filtered)
                 ) { shrink, columns ->
                     galleryCards(shownGalleryRunning, shrink, context, wifiOnly)
-                    gridItems(shownRunning, columns, CARD_SPACING, key = { "running_${it.info.url}" }) { item ->
+                    gridItems(shownRunning, columns, CARD_SPACING, key = { "running_${it.id}" }) { item ->
                         val paused = item.batchItem?.state == BatchState.PAUSED
-                        val inRun = !paused && (item.isDownloading || item.info.url == state.active?.url)
+                        val inRun = !paused && (item.isDownloading || item.id == state.activeId)
                         // A paused link is measured by its folder, whole, rather than by the
                         // engine's last line, which counts only the stream it was on. Measured
                         // off the main thread, once while it stays paused: drawn again, the
@@ -658,6 +683,7 @@ fun DownloadActivityScreen(
                             processingSteps = if (item.isDownloading) state.processingSteps else emptyList(),
                             processingStep = state.processingStep,
                             stageStartedAt = state.stageStartedAt,
+                            stageFill = if (item.isDownloading) state.stageFill else null,
                             // A paused item keeps the figures it stopped at, so its card
                             // says how much is already in hand.
                             progress = if (inRun) state.progress else onDisk,
@@ -671,11 +697,13 @@ fun DownloadActivityScreen(
                             batchItem = item.batchItem,
                             waitingForWifi = state.waitingForWifi,
                             wifiOnly = wifiOnly,
-                            onCancel = { downloadViewModel.cancelItem(item.info.url) },
+                            onCancel = { downloadViewModel.cancelItem(item.id) },
                             onPause = downloadViewModel::pauseDownload,
                             // A card's Resume is its own link's, as its Pause is.
-                            onResume = { downloadViewModel.resumeItem(item.info.url) },
+                            onResume = { downloadViewModel.resumeItem(item.id) },
                             onDetails = queued?.let { { detailsFor = it } },
+                            // The link's normal sheet, read afresh, for another download of it; this one runs on.
+                            onFetch = queued?.let { q -> { SavedDownloads.openMediaSheet(context, q.url) } },
                             // A link waiting to resume opens its sheet like any waiting link.
                             onOpenSheet = { queued?.let { detailsFor = it } }
                         )
@@ -689,13 +717,14 @@ fun DownloadActivityScreen(
                     emptyText = stringResource(if (q.isEmpty()) R.string.activity_empty_waiting else R.string.history_empty_filtered)
                 ) { shrink, columns ->
                     galleryCards(shownGalleryWaiting, shrink, context, wifiOnly)
-                    gridItems(shownWaiting, columns, CARD_SPACING, key = { "queued_${it.url}" }) { item ->
+                    gridItems(shownWaiting, columns, CARD_SPACING, key = { "queued_${it.id}" }) { item ->
                         Box(modifier = Modifier.scrollShrink(shrink)) {
                             WaitingCard(
                                 item = item,
                                 wifiOnly = wifiOnly,
-                                onRemove = { downloadViewModel.removeQueued(context, item.url) },
-                                onOpen = { detailsFor = item }
+                                onRemove = { downloadViewModel.removeQueued(context, item.id) },
+                                onOpen = { detailsFor = item },
+                                onFetch = { SavedDownloads.openMediaSheet(context, item.url) }
                             )
                         }
                     }
@@ -713,9 +742,12 @@ fun DownloadActivityScreen(
                             selected = picked?.let { item.id in it },
                             retrying = item.id in retryingIds,
                             onLongPress = { toggle(item.id) },
-                            onOpen = { if (picked != null) toggle(item.id) else reopen(item) },
+                            onOpen = {
+                                val now = picked
+                                if (now != null) { haptics.toggle(item.id !in now); toggle(item.id) } else reopen(item)
+                            },
                             onViewLog = { viewLog = item },
-                            onRetry = { retry(item) },
+                            onRetry = { tapRetry(item) },
                             onLink = { linkFor = item.url },
                             onDismiss = { confirmRemovePicked = setOf(item.id) }
                         )
@@ -735,7 +767,9 @@ fun DownloadActivityScreen(
                                 actions = savedCardActions(
                                     context, item, picking = savedPicked != null,
                                     onOpen = { openSaved(item) },
-                                    onPick = { toggleSaved(item.url) }
+                                    onPick = { toggleSaved(item.url) },
+                                    onTapPick = { haptics.toggle(item.url !in savedPicked.orEmpty()); toggleSaved(item.url) },
+                                    onDownloaded = haptics::confirm
                                 )
                             )
                         }
@@ -809,7 +843,7 @@ fun DownloadActivityScreen(
             },
             onRetry = {
                 viewLog = null
-                retry(item)
+                tapRetry(item)
             },
             onCopy = {
                 copyToClipboard(context, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))
@@ -881,7 +915,9 @@ private data class RunningItem(
     val isDownloading: Boolean,
     val batchItem: BatchItem?,
     /** Its record in the queue, for its sheet and its size; null for a link with none. */
-    val queued: QueuedDownload? = null
+    val queued: QueuedDownload? = null,
+    /** Its queue entry's id, or the card id of a link still being read. */
+    val id: String = queued?.id ?: batchItem?.id ?: info.url
 )
 
 /**
@@ -889,25 +925,26 @@ private data class RunningItem(
  *
  * The download in progress comes from the run itself. A paused one is still in hand, and so
  * is a pause written down by an earlier session, which lives only on the saved queue until
- * it is resumed. Each link is looked up by address once, so a long queue costs one pass.
+ * it is resumed. Each entry is looked up by id once, so a long queue costs one pass, and two
+ * entries for the same link are two cards.
  */
 private fun runningItems(
     active: MediaInfo?,
+    activeId: String?,
     isDownloading: Boolean,
     batch: List<BatchItem>,
     resuming: Set<String>,
     queue: List<QueuedDownload>
 ): List<RunningItem> {
-    // The first entry for an address wins, as a search from the top would find it.
-    val batchByUrl = HashMap<String, BatchItem>(batch.size)
-    batch.forEach { batchByUrl.putIfAbsent(it.url, it) }
-    val queuedByUrl = HashMap<String, QueuedDownload>(queue.size)
-    queue.forEach { queuedByUrl.putIfAbsent(it.url, it) }
+    val batchById = HashMap<String, BatchItem>(batch.size)
+    batch.forEach { batchById.putIfAbsent(it.id, it) }
+    val queuedById = HashMap<String, QueuedDownload>(queue.size)
+    queue.forEach { queuedById.putIfAbsent(it.id, it) }
 
     val items = mutableListOf<RunningItem>()
     val shown = HashSet<String>()
-    active?.let {
-        val batchItem = batchByUrl[active.url]
+    if (active != null && activeId != null) {
+        val batchItem = batchById[activeId]
         if (isDownloading || batchItem?.state == BatchState.PAUSED) {
             // A paused link is never drawn as running, even in the moment between its pause
             // and the run letting go, so its stage track does not go on moving.
@@ -915,28 +952,29 @@ private fun runningItems(
                 active,
                 isDownloading && batchItem?.state != BatchState.PAUSED,
                 batchItem,
-                queuedByUrl[active.url]
+                queuedById[activeId],
+                activeId
             )
-            shown += active.url
+            shown += activeId
         }
     }
-    // Links resumed part way through, next in line: still on this tab, as they are not new.
+    // Entries resumed part way through, next in line: still on this tab, as they are not new.
     if (resuming.isNotEmpty()) queue.forEach { next ->
-        if (!next.paused && next.url in resuming && shown.add(next.url)) {
+        if (!next.paused && next.id in resuming && shown.add(next.id)) {
             items += RunningItem(
                 info = next.asInfo(),
                 isDownloading = false,
-                batchItem = batchByUrl[next.url] ?: BatchItem(next.url, next.title, BatchState.QUEUED),
+                batchItem = batchById[next.id] ?: BatchItem(next.url, next.title, BatchState.QUEUED, id = next.id),
                 queued = next
             )
         }
     }
     queue.forEach { held ->
-        if (held.paused && shown.add(held.url)) {
+        if (held.paused && shown.add(held.id)) {
             items += RunningItem(
                 info = held.asInfo(),
                 isDownloading = false,
-                batchItem = BatchItem(held.url, held.title, BatchState.PAUSED),
+                batchItem = BatchItem(held.url, held.title, BatchState.PAUSED, id = held.id),
                 queued = held
             )
         }
@@ -944,7 +982,7 @@ private fun runningItems(
     // Links still being read, by Instant or a sheet's Download: shown from the moment they
     // were sent, before they have a download or a place on the saved queue.
     batch.forEach { item ->
-        if (item.reading && shown.add(item.url)) {
+        if (item.reading && shown.add(item.id)) {
             items += RunningItem(
                 info = MediaInfo(
                     url = item.url,
@@ -975,15 +1013,22 @@ private fun QueuedDownload.asInfo() = MediaInfo(
 )
 
 /**
- * The failures whose link is in hand again under any spelling. Every link is reduced to its
- * media once, so this is one pass over each list rather than a comparison of every pair.
+ * The failures in hand again: a queue entry's when [entries] holds it, and a link's own when
+ * its link is in [inHand] under any spelling. Every link is reduced to its media once, so
+ * this is one pass over each list rather than a comparison of every pair.
  */
-internal fun failuresInHand(failed: List<FailedDownload>, inHand: Collection<String>): Set<Long> {
-    if (failed.isEmpty() || inHand.isEmpty()) return emptySet()
+internal fun failuresInHand(
+    failed: List<FailedDownload>,
+    inHand: Collection<String>,
+    entries: Set<String> = emptySet()
+): Set<Long> {
+    if (failed.isEmpty() || (inHand.isEmpty() && entries.isEmpty())) return emptySet()
     val exact = inHand.toHashSet()
     val media = inHand.mapNotNullTo(HashSet()) { url -> LinkKey.canonical(url).takeIf { it.isNotBlank() } }
     return failed.mapNotNullTo(HashSet()) { item ->
-        item.id.takeIf { item.url in exact || LinkKey.canonical(item.url).let { it.isNotBlank() && it in media } }
+        val back = item.entryId?.let { it in entries }
+            ?: (item.url in exact || LinkKey.canonical(item.url).let { it.isNotBlank() && it in media })
+        item.id.takeIf { back }
     }
 }
 

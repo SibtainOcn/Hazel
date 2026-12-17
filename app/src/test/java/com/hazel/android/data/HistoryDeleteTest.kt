@@ -43,5 +43,23 @@ class HistoryDeleteTest {
         assertEquals(first, DownloadHistoryRepository.uniqueIds(stored).map { it.id })
     }
 
+    @Test
+    fun `keeping a file moves it beside the work folder under a free name`() {
+        val root = java.nio.file.Files.createTempDirectory("kept").toFile()
+        try {
+            val work = java.io.File(root, "Hazel/dl_0123456789abcdef").apply { mkdirs() }
+            val keptDir = com.hazel.android.util.KeptDownloads.dirBeside(work.parentFile!!)
+            java.io.File(keptDir.apply { mkdirs() }, "clip.mp4").writeText("old")
+            val file = java.io.File(work, "clip.mp4").apply { writeText("new") }
+            val kept = com.hazel.android.util.KeptDownloads.keep(file, keptDir)!!
+            assertEquals(java.io.File(root, "Kept"), kept.parentFile)
+            assertEquals("clip (1).mp4", kept.name)
+            assertEquals("new", kept.readText())
+            assertTrue(!file.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
 
 }

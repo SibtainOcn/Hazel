@@ -142,16 +142,10 @@
     <string name="search_options_results">결과</string>
     <string name="search_options_history">기록</string>
     <string name="search_clear_history">검색 기록 지우기</string>
-    <string name="search_under_maintenance">점검 중</string>
     <string name="search_options_title">검색 옵션</string>
-    <string name="search_web_title">웹에서 검색</string>
-    <string name="label_beta">베타</string>
-    <string name="search_web_notice">Hazel이 다운로드할 수 있는 모든 사이트에서 동영상을 찾아요. 일부 사이트에서는 재생이나 다운로드가 작동하지 않을 수 있어요.</string>
-    <string name="search_web_continue">계속</string>
     <string name="search_empty_history">검색어와 링크가 여기에 표시돼요</string>
     <string name="search_no_matches">일치하는 항목 없음</string>
     <string name="search_remove">제거</string>
-    <string name="search_all">모두 검색</string>
     <string name="search_remove_confirm_body">검색 기록에서 제거할까요?</string>
     <string name="search_remove_from_list_body">목록에서 이 링크를 제거할까요?</string>
     <string name="search_entry_copied">클립보드에 복사됨</string>
@@ -160,6 +154,11 @@
     <string name="search_paste">붙여넣기</string>
     <string name="search_nothing_to_paste">붙여넣을 내용이 없어요</string>
     <string name="search_dismiss">닫기</string>
+    <string name="search_filter_site">사이트별 필터</string>
+    <string name="search_filter_words">검색어</string>
+    <plurals name="search_remove_selected">
+        <item quantity="other">검색 기록에서 %d개 항목을 삭제할까요?</item>
+    </plurals>
     <string name="search_clear_history_confirm_title">검색 기록을 지울까요?</string>
     <string name="search_clear_history_confirm_body">저장된 모든 검색 링크가 제거돼요. 이 작업은 되돌릴 수 없어요.</string>
     <string name="search_results_cleared">검색 결과를 지웠어요</string>
@@ -169,6 +168,11 @@
     <!-- AlreadyDownloadedDialog -->
     <string name="already_downloaded_title">이미 다운로드함</string>
     <string name="already_downloaded_body">이 링크는 이미 이 기기에 저장되어 있어요.</string>
+    <string name="repeat_description">같은 미디어를 같은 종류(오디오 또는 동영상)로 다시 저장할 때</string>
+    <string name="repeat_ask">묻기</string>
+    <string name="repeat_skip">건너뛰기</string>
+    <string name="repeat_keep_both">둘 다 유지</string>
+    <string name="repeat_also_queued">대기열에도 있어요</string>
     <string name="already_downloaded_video">동영상</string>
     <string name="already_downloaded_audio">오디오</string>
     <string name="already_downloaded_keep">유지</string>
@@ -296,6 +300,9 @@
     <string name="default_player_image">이미지 뷰어</string>
     <string name="image_viewer_failed">이 이미지를 열 수 없습니다</string>
     <string name="default_player_builtin">Hazel (기본 내장)</string>
+    <string name="haptics_title">햅틱 피드백</string>
+    <string name="haptics_summary">길게 누르기, 스위치, 주요 작업 시 진동</string>
+    <string name="haptics_unavailable">이 기기는 진동할 수 없습니다</string>
     <string name="preferences_notifications">알림</string>
     <string name="notifications_section_downloads">다운로드</string>
     <string name="notifications_progress">다운로드 진행률</string>
@@ -410,14 +417,51 @@
     <string name="options_chapters_split_body">분할하면 하나의 파일 대신 챕터마다 개별 파일로 저장돼요.</string>
     <string name="options_chapters_dismiss">닫기</string>
     <string name="options_subtitles_title">자막</string>
+    <string name="subtitles_section_burn">영상에 입히기</string>
+    <string name="subtitles_section_style">입힌 자막 스타일</string>
+    <string name="subtitles_section_files">포함 및 저장</string>
+    <string name="subtitles_section_languages">언어</string>
+    <string name="subtitles_text_color">글자 색</string>
+    <string name="subtitles_background">배경</string>
+    <string name="subtitles_text_size">글자 크기</string>
+    <string name="subtitles_preview_text">자막이 이렇게 보여요</string>
+    <string name="subtitles_look_classic">클래식</string>
+    <string name="subtitles_look_custom">사용자 지정</string>
+    <string name="subtitles_color_white">흰색</string>
+    <string name="subtitles_color_cyan">청록</string>
+    <string name="subtitles_color_yellow">노란색</string>
+    <string name="subtitles_color_green">초록</string>
+    <string name="subtitles_color_pink">분홍</string>
+    <string name="subtitles_box_none">외곽선만</string>
+    <string name="subtitles_box_dark">반투명 검정</string>
+    <string name="subtitles_box_black">검정</string>
+    <string name="subtitles_box_navy">남색</string>
+    <string name="subtitles_box_teal">틸</string>
+    <string name="subtitles_size_small">작게</string>
+    <string name="subtitles_size_medium">보통</string>
+    <string name="subtitles_size_large">크게</string>
+    <string name="subtitles_summary_burn">입히기 (%1$s)</string>
+    <string name="subtitles_summary_embed">포함</string>
+    <string name="subtitles_summary_save">저장</string>
+    <string name="subtitles_summary_off">끔</string>
     <string name="options_subtitles_embed">자막 포함</string>
+    <string name="options_subtitles_embed_burning">입히는 동안 꺼짐</string>
+    <string name="options_subtitles_burn">자막 입히기</string>
+    <string name="options_subtitles_burn_hint">트랙 하나를 화면에 직접 그립니다. 동영상을 다시 인코딩하므로 시간이 걸립니다.</string>
+    <string name="options_subtitles_burn_split">챕터를 파일로 나누는 동안 꺼짐</string>
     <string name="options_subtitles_save">자막 저장</string>
     <string name="options_subtitles_save_auto">자동 생성 자막 저장</string>
-    <string name="options_subtitles_languages_label">자막 언어</string>
-    <string name="options_subtitles_auto_caption">%1$s (자동)</string>
-    <string name="options_subtitles_dismiss">닫기</string>
     <string name="options_subtitles_languages_title">자막 언어</string>
-    <string name="options_subtitles_languages_hint">yt-dlp 언어 선택자 (예: ko,en,.*-orig). 모든 언어를 받으려면 all을 입력하세요.</string>
+    <string name="burn_language_title">입힐 언어</string>
+    <string name="burn_language_subtitle">동영상에 그려지는 트랙</string>
+    <string name="burn_language_original">원래 언어</string>
+    <string name="burn_language_english">영어</string>
+    <string name="burn_language_app">앱 언어</string>
+    <string name="burn_language_none">이 링크에는 없음</string>
+    <string name="burn_language_kind_original">원본</string>
+    <string name="burn_language_kind_uploaded">업로드됨</string>
+    <string name="burn_language_kind_auto">자동 자막</string>
+    <string name="burn_language_kind_translated">기계 번역</string>
     <string name="options_filename_title">파일 이름 템플릿</string>
     <string name="options_filename_presets">프리셋</string>
     <string name="options_filename_fields">필드 삽입</string>
@@ -440,6 +484,10 @@
     <string name="cleanup_auto_clean_off">끄기</string>
     <string name="cleanup_header_description">앱에서 사용하는 작업 파일이에요. 다운로드한 파일은 여기에서 삭제되지 않아요.</string>
     <string name="cleanup_action_clear_everything">모두 지우기</string>
+    <string name="cleanup_action_choose">지울 항목 선택</string>
+    <string name="cleanup_action_clear_picked">선택 항목 지우기</string>
+    <string name="cleanup_action_clear_picked_size">%1$s 지우기</string>
+    <string name="cleanup_action_stop_picking">선택 그만하기</string>
     <string name="cleanup_category_link_data_label">링크 데이터 캐시</string>
     <string name="cleanup_category_link_data_description">링크를 다시 읽을 때 더 빨라져요.</string>
     <string name="cleanup_category_partial_downloads_label">완료되지 않은 다운로드</string>
@@ -450,6 +498,13 @@
     <string name="cleanup_category_conversions_description">변환기 잔여 파일이에요.</string>
     <string name="cleanup_category_trims_label">완료되지 않은 자르기</string>
     <string name="cleanup_category_trims_description">자르기 도구 잔여 파일이에요.</string>
+    <string name="cleanup_category_kept_label">Hazel 안에 보관됨</string>
+    <string name="cleanup_category_kept_description">다운로드에 저장하지 못한 파일입니다. 탭하여 그곳으로 옮기세요.</string>
+    <string name="cleanup_kept_move_title">다운로드로 옮길까요?</string>
+    <string name="cleanup_kept_move_body">%1$s의 다운로드를 Download/Hazel로 옮깁니다. 파일과 갤러리에서 볼 수 있습니다.</string>
+    <string name="cleanup_kept_move_confirm">옮기기</string>
+    <string name="cleanup_kept_moved">다운로드로 옮김</string>
+    <string name="cleanup_kept_not_moved">일부를 옮기지 못했습니다. Hazel에 남아 있습니다.</string>
     <string name="cleanup_category_other_cache_label">기타 캐시 파일</string>
     <string name="cleanup_category_other_cache_description">탐색 중 캐시된 이미지예요.</string>
     <string name="cleanup_category_link_reads_label">저장된 링크 읽기 기록</string>
@@ -484,18 +539,74 @@
     <string name="history_delete_dialog_cancel">취소</string>
     <string name="history_card_options">옵션</string>
     <string name="history_card_properties">속성</string>
+    <string name="history_card_fetch">가져오기</string>
     <string name="history_card_remove">목록에서 제거</string>
+    <string name="history_card_archive">보관</string>
+    <string name="history_card_unarchive">보관 해제</string>
+    <string name="history_card_hide">갤러리에서 숨기기</string>
+    <string name="history_card_unhide">갤러리에 표시</string>
+    <string name="history_hide_dialog_title">갤러리에서 숨길까요?</string>
+    <string name="history_hide_dialog_body">파일이 다운로드 옆의 Hidden 폴더로 이동하며, 갤러리 앱은 이 폴더를 건너뜁니다. Hazel에서는 계속 열고 공유할 수 있습니다. 숨김 폴더를 표시하도록 설정된 일부 갤러리에서는 보일 수 있습니다.</string>
+    <string name="history_hide_dialog_confirm">숨기기</string>
+    <plurals name="history_access_needed">
+        <item quantity="other">파일 %d개에 다시 액세스 권한이 필요합니다</item>
+    </plurals>
+    <string name="history_hidden_access_allow">허용</string>
+    <string name="history_access_none">이 파일들이 그 폴더에 없습니다</string>
+    <string name="history_card_tags">태그</string>
+    <string name="history_tags_title">태그</string>
+    <string name="tags_row_summary">태그별 그룹, 자동 태그 및 내 태그</string>
+    <string name="tags_group_by_description">모든 다운로드에서 각 태그를 캐러셀로 표시</string>
+    <string name="tags_yours_title">내 태그</string>
+    <string name="tags_yours_empty">아직 태그가 없습니다. 모든 다운로드에서 다운로드에 태그를 지정하세요.</string>
+    <string name="tags_hide_on">이 태그의 다운로드 숨기기</string>
+    <string name="tags_hide_off">이 태그의 다운로드 숨기지 않기</string>
+    <string name="tags_row_hides">%1$s · 새 다운로드 숨김</string>
+    <string name="tags_notice">작성자별 또는 사이트별 태그를 켜면 보관된 항목과 숨긴 항목을 포함해 이미 있는 다운로드에도 태그가 달립니다. 다운로드를 숨기도록 설정된 태그라면 해당 파일이 숨김 폴더로 옮겨져 갤러리 앱에 보이지 않습니다.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d개 숨김</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d개 보관됨</item>
+    </plurals>
+    <string name="tags_hide_dialog_title">“%1$s”을(를) 갤러리에서 숨길까요?</string>
+    <plurals name="tags_hide_dialog_body">
+        <item quantity="other">“%2$s” 태그가 붙은 새 다운로드는 갤러리 앱에서 숨겨집니다. 이 태그가 붙은 다운로드가 이미 %1$d개 있어요.</item>
+    </plurals>
+    <string name="tags_hide_existing">모두 숨기기</string>
+    <string name="tags_hide_new_only">새 다운로드만</string>
+    <string name="tags_hide_toast_on">“%1$s” 태그를 숨겼습니다</string>
+    <string name="tags_hide_toast_off">“%1$s” 태그 숨기기를 해제했습니다</string>
+    <string name="sheet_picks_incognito">시크릿 모드에서는 사용할 수 없음</string>
+    <string name="sheet_picks_hidden_by_tag">태그로 숨김</string>
+    <string name="sheet_picks_hidden_by_tag_note">“%1$s” 태그 때문에 숨김</string>
+    <string name="history_tags_new_hint">새 태그 또는 그룹</string>
+    <string name="history_tags_add">태그 추가</string>
+    <string name="history_tags_done">완료</string>
+    <string name="history_tags_empty">아직 태그가 없습니다. 이름을 입력해 만드세요.</string>
+    <string name="history_tag_rename">이름 변경</string>
+    <string name="history_tag_rename_title">태그 이름 변경</string>
+    <string name="history_tag_move_left">왼쪽으로 이동</string>
+    <string name="history_tag_move_right">오른쪽으로 이동</string>
+    <string name="history_group_by_tag">태그별 그룹</string>
+    <string name="history_group_open">그룹 열기</string>
+    <string name="history_archived_title">보관됨</string>
+    <string name="history_archived_empty">보관된 항목 없음</string>
+    <string name="history_hidden_title">숨김</string>
+    <string name="history_hidden_empty">숨긴 항목 없음</string>
     <string name="history_card_delete">파일 삭제</string>
     <string name="history_card_trim">자르기</string>
     <string name="history_card_convert">오디오로 변환</string>
+    <string name="history_card_move_downloads">다운로드로 옮기기</string>
+    <string name="history_toast_move_failed">옮기지 못했어요. Hazel 안에 그대로 있어요.</string>
     <string name="history_menu_select">선택</string>
     <string name="history_menu_select_all">모두 선택</string>
+    <string name="history_drag_tip_title">여러 항목을 더 빠르게 선택</string>
+    <string name="history_drag_tip_grid">항목 위를 옆이나 대각선으로 드래그하면 여러 개를 한 번에 선택합니다.</string>
+    <string name="history_drag_tip_list">항목을 길게 누른 채 위아래로 움직이면 여러 개를 한 번에 선택합니다.</string>
     <string name="history_select_none">선택 해제</string>
     <string name="history_select_close">선택 취소</string>
-    <string name="history_select_act">제거 또는 삭제</string>
     <string name="history_delete_many_title">파일 삭제</string>
-    <string name="history_remove_hint">기기에 파일을 유지해요</string>
-    <string name="history_delete_hint">기기와 이 목록에서 파일을 삭제해요</string>
     <plurals name="history_selected_count">
         <item quantity="other">%d개 선택됨</item>
     </plurals>
@@ -514,7 +625,31 @@
     <plurals name="history_toast_removed">
         <item quantity="other">%d개 항목이 목록에서 제거됨</item>
     </plurals>
+    <plurals name="history_toast_archived">
+        <item quantity="other">%d개 항목 보관됨</item>
+    </plurals>
+    <plurals name="history_toast_unarchived">
+        <item quantity="other">%d개 항목 보관 해제됨</item>
+    </plurals>
+    <plurals name="history_toast_hidden">
+        <item quantity="other">파일 %d개를 갤러리에서 숨김</item>
+    </plurals>
+    <plurals name="history_toast_unhidden">
+        <item quantity="other">파일 %d개를 갤러리에 다시 표시</item>
+    </plurals>
+    <plurals name="history_toast_hide_failed">
+        <item quantity="other">파일 %d개를 이동하지 못함</item>
+    </plurals>
+    <plurals name="history_access_back">
+        <item quantity="other">파일 %d개를 다시 열 수 있습니다</item>
+    </plurals>
+    <string name="history_tag_delete_only">태그만 제거</string>
+    <string name="history_tag_delete_files">태그와 파일 삭제</string>
+    <plurals name="history_group_count">
+        <item quantity="other">다운로드 %d개</item>
+    </plurals>
     <string name="history_tag_deleted">삭제됨</string>
+    <string name="history_tag_hidden">숨김</string>
     <string name="history_toast_file_gone">이 파일은 더 이상 기기에 없어요</string>
     <string name="history_tab_failed">실패</string>
     <string name="nav_activity">활동</string>
@@ -529,6 +664,7 @@
     <string name="toast_download_secured">Hazel이 다운로드를 맡았어요.</string>
     <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
     <string name="toast_saved_incognito">시크릿 모드에서는 저장되지 않아요</string>
+    <string name="toast_files_kept">일부 파일을 Hazel 안에 보관했습니다. 임시 파일에서 옮기세요.</string>
     <string name="save_to_hazel">Hazel에 저장</string>
     <string name="guide_share_save">링크를 저장됨에 두고 나중에 다운로드해요</string>
     <string name="saved_download_now">지금 다운로드</string>
@@ -547,7 +683,9 @@
     <string name="history_sort_date">추가된 날짜</string>
     <string name="history_sort_title">제목</string>
     <string name="history_sort_size">파일 크기</string>
-    <string name="history_sort_reverse">역순 정렬</string>
+    <string name="history_sort_order">순서</string>
+    <string name="history_sort_descending">내림차순</string>
+    <string name="history_sort_ascending">오름차순</string>
     <string name="history_layout_toggle">레이아웃 변경</string>
     <string name="history_filter_action">필터</string>
     <string name="history_filter_status">상태</string>
@@ -631,7 +769,6 @@
     <string name="cookies_toast_file_no_data">파일에 유효한 쿠키 데이터가 없어요</string>
     <string name="cookies_toast_import_failed">쿠키 파일을 가져오지 못했어요</string>
     <string name="cookies_toast_exported">클립보드에 복사됨</string>
-    <string name="cookies_toast_saved_file">쿠키가 저장되었어요</string>
     <string name="cookies_toast_export_failed">파일을 저장할 수 없어요</string>
     <string name="cookies_export_title">쿠키 내보내기</string>
     <string name="cookies_export_body">Netscape 쿠키 파일로 내보낼 계정을 선택하세요. 이 파일이 있는 사람은 누구나 이 로그인 정보를 사용할 수 있어요.</string>
@@ -642,6 +779,9 @@
     <string name="cookies_delete_body">제거할 계정을 선택하세요. 해당 쿠키는 Hazel과 로그인 페이지에서 삭제돼요.</string>
     <string name="cookies_delete_button">삭제 (%1$d)</string>
     <string name="cookies_toast_deleted">계정이 삭제되었어요</string>
+    <string name="cookies_delete_one_title">%1$s 삭제할까요?</string>
+    <string name="cookies_delete_one_confirm">삭제</string>
+    <string name="cookies_toast_saved_downloads">다운로드에 저장됨</string>
     <string name="cookies_toast_entry_copied">클립보드에 복사됨</string>
     <string name="cookies_use_title">쿠키 사용</string>
     <string name="cookies_use_description">저장된 로그인 정보를 다운로더에 전달해요</string>
@@ -701,8 +841,8 @@
     <string name="batch_bar_container">컨테이너</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">다운로드</string>
     <string name="batch_header_subtitle">다운로드 조정</string>
+    <string name="batch_overview">개요</string>
     <string name="batch_download_action">다운로드</string>
     <string name="batch_stop_selecting">선택 중지</string>
     <string name="batch_start_selecting">링크 선택</string>
@@ -718,6 +858,30 @@
     <plurals name="batch_links">
         <item quantity="other">링크 %d개</item>
     </plurals>
+    <plurals name="batch_skipped">
+        <item quantity="other">%d개는 이미 다운로드되어 건너뜀</item>
+    </plurals>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d개는 이미 오디오로 저장됨</item>
+    </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d개는 이미 동영상으로 저장됨</item>
+    </plurals>
+    <string name="batch_download_again_as_video">동영상으로 다시 다운로드할까요?</string>
+    <string name="batch_download_again_as_audio">오디오로 다시 다운로드할까요?</string>
+    <string name="batch_skip_them">건너뛰기</string>
+    <string name="batch_download_too">그래도 다운로드</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d개 이미 실행 중</item>
+    </plurals>
+    <string name="batch_open_running">열기</string>
+    <plurals name="batch_all_downloaded">
+        <item quantity="other">%d개 모두 이미 다운로드했어요</item>
+    </plurals>
+    <string name="batch_left_out_show">보기</string>
+    <string name="batch_left_out_subtitle">이번 다운로드에서 제외됨</string>
+    <string name="batch_add_back">다시 추가</string>
+    <string name="batch_add_all_back">모두 다시 추가</string>
     <string name="batch_card_download_type">이 링크의 다운로드 유형</string>
     <string name="batch_card_remove">제거</string>
 
@@ -822,6 +986,14 @@
     <string name="appearance_off">끄기</string>
     <string name="appearance_accent_color">강조 색상</string>
     <string name="appearance_glass">글래스 효과</string>
+    <string name="appearance_colourful_icons">컬러 아이콘</string>
+    <string name="appearance_colourful_icons_summary">종류별 색상, 버튼은 강조 색상 유지</string>
+    <string name="appearance_looks_title">추천 스타일</string>
+    <string name="appearance_look_indigo_glass">인디고 글래스</string>
+    <string name="appearance_look_vivid_teal">비비드 틸</string>
+    <string name="appearance_look_mono_glass">모노 글래스</string>
+    <string name="appearance_look_sand_glass">샌드 글래스</string>
+    <string name="appearance_look_daylight">데이라이트</string>
     <string name="glass_style_title">글래스 스타일</string>
     <string name="glass_style_aurora">오로라</string>
     <string name="glass_style_accent">강조색</string>
@@ -845,8 +1017,26 @@
     <string name="whats_new_highlights_title">이번 업데이트 내용</string>
     <string name="whats_new_saved_title">저장됨 탭과 Hazel에 저장</string>
     <string name="whats_new_saved_desc">새 공유 항목: 링크를 지금 저장하고 나중에 저장됨 탭에서 다운로드하세요.</string>
-    <string name="whats_new_languages_title">새 언어</string>
-    <string name="whats_new_languages_desc">터키어, 우르두어, 한국어가 추가되었어요.</string>
+    <string name="whats_new_subtitles_title">자막 새 디자인</string>
+    <string name="whats_new_subtitles_desc">스타일과 언어를 한곳에서 설정하는 자막 화면, 그리고 플레이어 자막.</string>
+    <string name="whats_new_tags_title">태그와 그룹</string>
+    <string name="whats_new_tags_desc">다운로드 시트의 조정이나 모든 다운로드에서 바로 태그를 붙이거나 태그의 파일을 숨기세요.</string>
+    <string name="whats_new_archive_title">보관</string>
+    <string name="whats_new_archive_desc">아무것도 삭제하지 않고 다운로드 목록을 정리하세요.</string>
+    <string name="whats_new_hide_title">갤러리에서 숨기기</string>
+    <string name="whats_new_hide_desc">파일은 Hazel에 두고 갤러리는 깔끔하게 유지하세요. 이제 다운로드할 때 조정과 모든 다운로드에서 쓸 수 있어요.</string>
+    <string name="whats_new_grid_title">다운로드의 새 그리드 레이아웃</string>
+    <string name="whats_new_grid_desc">모든 다운로드를 월별 사진 그리드로 보세요.</string>
+    <string name="whats_new_drag_title">드래그해서 선택</string>
+    <string name="whats_new_drag_desc">모든 다운로드에서 선택 중에 항목 위를 드래그하면 한 번에 여러 개를 선택합니다.</string>
+    <string name="whats_new_install_title">원하는 방식으로 업데이트 설치</string>
+    <string name="whats_new_install_desc">Hazel을 조용히, Shizuku나 루트로, 또는 자동으로 업데이트하세요.</string>
+    <string name="whats_new_cut_title">더 쉬운 자르기</string>
+    <string name="whats_new_cut_desc">숫자 패드로 시간을 입력하거나 휠을 돌리세요. 자르기 방법은 한 번만 고르면 돼요.</string>
+    <string name="whats_new_burn_title">자막 입히기</string>
+    <string name="whats_new_burn_desc">고른 언어의 자막을 영상에 바로 입혀요.</string>
+    <string name="whats_new_colourful_title">컬러 아이콘</string>
+    <string name="whats_new_colourful_desc">설정 아이콘에 고정 색상을 입혀요. 모양에서 켤 수 있어요.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>
@@ -875,9 +1065,37 @@
     <!-- StorageLocationsScreen -->
     <string name="storage_locations_title">다운로드</string>
     <string name="storage_locations_wifi_only_description">모바일 데이터에서는 다운로드하지 않고 대기해요</string>
+    <string name="hide_new_downloads">새 다운로드 모두 숨기기</string>
+    <string name="hide_new_downloads_description">새 다운로드는 모두 숨김 폴더로 이동해 갤러리 앱에 표시되지 않습니다</string>
+    <string name="auto_tag_title">자동 태그</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">다운로드 %d개에 태그를 달았습니다</item>
+    </plurals>
+    <string name="auto_tag_author">작성자별</string>
+    <string name="auto_tag_author_description">각 다운로드에 채널이나 계정 이름으로 태그</string>
+    <string name="auto_tag_site">사이트별</string>
+    <string name="auto_tag_site_description">youtube.com처럼 가져온 사이트로 태그</string>
+    <string name="auto_tag_scope_all_sites">모든 사이트</string>
+    <string name="auto_tag_scope_all_authors">모든 작성자</string>
+    <string name="auto_tag_scope_only">이것만</string>
+    <string name="auto_tag_site_sheet_title">사이트별 태그</string>
+    <string name="auto_tag_author_sheet_title">작성자별 태그</string>
+    <string name="auto_tag_your_sites">내 사이트</string>
+    <string name="auto_tag_from_downloads">내 다운로드에서</string>
+    <string name="auto_tag_site_field">다른 사이트, example.com</string>
+    <string name="auto_tag_author_field">다른 작성자 또는 채널</string>
+    <string name="auto_tag_site_invalid">example.com 같은 사이트를 입력하세요</string>
+    <plurals name="auto_tag_scope_sites">
+        <item quantity="other">사이트 %d개</item>
+    </plurals>
+    <plurals name="auto_tag_scope_authors">
+        <item quantity="other">작성자 %d명</item>
+    </plurals>
     <string name="storage_locations_speed_limit_description">다운로드 최대 허용 속도</string>
     <string name="storage_locations_no_limit">제한 없음</string>
     <string name="storage_locations_gallery">갤러리</string>
+    <string name="storage_hidden_section">숨긴 파일</string>
+    <string name="storage_hidden_read_only">읽기 전용</string>
     <string name="gallery_settings_description">이미지와 게시물을 저장하고 검색하는 방법</string>
     <string name="gallery_settings_save_folder">저장 폴더</string>
     <string name="gallery_settings_image_size">이미지 크기</string>
@@ -939,7 +1157,7 @@
     <string name="processing_video_format">동영상 형식</string>
     <string name="processing_video_codec">선호하는 동영상 코덱</string>
     <string name="processing_video_quality">동영상 화질</string>
-    <string name="processing_instant_save_as">즉시 저장 형식</string>
+    <string name="processing_instant_save_as">즉시 동영상 저장 형식</string>
     <string name="processing_instant_audio_only">오디오만</string>
     <string name="processing_section_kind">오디오 또는 동영상</string>
     <string name="processing_sheet_opens_on">다운로드 시트 기본 탭</string>
@@ -977,7 +1195,7 @@
     <string name="advanced_reset_body">이 화면의 모든 옵션이 꺼지거나 비워져요.</string>
     <string name="appearance_reset">화면 테마 초기화</string>
     <string name="appearance_reset_title">화면 테마를 초기화할까요?</string>
-    <string name="appearance_reset_body">테마, 강조 색상, 글래스 스타일이 다크, 화이트, 포레스트로 돌아가요.</string>
+    <string name="appearance_reset_body">다크 테마, 흰색 강조 색상, 유리 효과 없음, 단색 아이콘. 앱 아이콘은 그대로입니다.</string>
     <string name="app_icon_title">앱 아이콘</string>
     <string name="app_icon_classic">클래식</string>
     <string name="app_icon_white">화이트</string>
@@ -997,23 +1215,29 @@
     <string name="processing_step_cover">커버</string>
     <string name="processing_step_split">분할</string>
     <string name="processing_step_trim">다듬기</string>
+    <string name="processing_step_burn">입히는 중</string>
+    <string name="processing_step_burn_status">자막 입히는 중</string>
     <string name="processing_step_save">저장</string>
     <string name="options_cut_title">구간 자르기</string>
     <string name="options_cut_start">시작</string>
     <string name="options_cut_end">종료</string>
+    <string name="options_cut_enter_start">시작 입력</string>
+    <string name="options_cut_enter_end">종료 입력</string>
     <string name="options_cut_mode">자르기 모드</string>
+    <string name="options_cut_method_tag">방식</string>
+    <string name="options_cut_wheel">휠로 고르기</string>
+    <string name="options_cut_kept_length">길이에 맞췄어요: %1$s</string>
+    <string name="options_cut_max_digits">시간은 99:59:59까지예요</string>
     <string name="options_cut_quick">빠른 자르기</string>
     <string name="options_cut_quick_summary">이 구간만 다운로드하며 속도는 더 느려요. 가장 가까운 키프레임에서 잘라요.</string>
-    <string name="options_cut_precise">정밀 자르기</string>
-    <string name="options_cut_precise_summary">재인코딩하여 정확한 프레임에서 잘라요. 더 느려요.</string>
     <string name="options_cut_local">다운로드 후 자르기</string>
-    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요.</string>
+    <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요. 전체 파일만큼의 공간이 필요해요.</string>
     <string name="options_cut_local_unavailable">SponsorBlock 구간 제거, 챕터 분할, 또는 라이브 스트림 처음부터 녹화 시에는 꺼져요.</string>
     <string name="options_cut_preview_quality">미리보기 화질</string>
     <string name="options_cut_invalid">종료 시간은 시작 시간 이후이며 전체 길이 이내여야 해요</string>
     <string name="options_cut_apply">자르기</string>
     <string name="options_cut_clear">지우기</string>
-    <string name="options_cut_hint">시간을 1:02:03, 2:03 또는 초 단위로 입력하세요.</string>
+    <string name="options_cut_hint">숫자 입력: 130은 1:30, 12945는 1:29:45.</string>
     <string name="options_live_title">라이브</string>
     <string name="options_live_from_start">처음부터 녹화</string>
     <string name="options_live_from_start_summary">현재 시점이 아니라 스트림의 처음부터 다운로드해요</string>
@@ -1109,11 +1333,13 @@
     <string name="player_retry">다시 시도</string>
     <string name="player_mute">음소거</string>
     <string name="player_unmute">음소거 해제</string>
-    <string name="options_cut_start_here">여기서 시작</string>
-    <string name="options_cut_end_here">여기서 종료</string>
+    <string name="options_cut_start_here">시작 지정</string>
+    <string name="options_cut_end_here">종료 지정</string>
     <string name="options_cut_jump_start">시작 지점으로 이동</string>
     <string name="options_cut_jump_end">종료 지점으로 이동</string>
-    <string name="fetch_settings_screen_description">링크 읽기, 검색 실행 및 미디어 재생 방식이에요. 다운로드는 항상 yt-dlp를 사용해요.</string>
+    <string name="fetch_settings_reading_description">링크를 읽는 방식. 다운로드에는 항상 yt-dlp를 사용합니다.</string>
+    <string name="preferences_search_playback">검색 및 재생</string>
+    <string name="search_playback_description">검색 위치와 미디어 재생 방식.</string>
     <string name="fetch_settings_read_with">링크 읽기 엔진</string>
     <string name="fetch_settings_patience">느린 연결 대응</string>
     <string name="fetch_settings_search">검색</string>
@@ -1137,6 +1363,17 @@
     <string name="player_more_options">더 많은 옵션</string>
     <string name="player_audio_original_of">%1$s (원본)</string>
     <string name="player_audio_descriptive">%1$s (화면 해설)</string>
+    <string name="player_captions">자막</string>
+    <string name="player_captions_off">끔</string>
+    <string name="player_captions_more">다른 언어</string>
+    <string name="player_caption_style">자막 스타일</string>
+    <string name="player_caption_style_short">스타일</string>
+    <string name="player_captions_title">플레이어 자막</string>
+    <string name="player_captions_show">자막 표시</string>
+    <string name="player_captions_show_hint">플레이어에서 자막을 켜거나 끄면 이 설정도 바뀝니다</string>
+    <string name="player_caption_language">자막 언어</string>
+    <string name="player_captions_summary_on">켬 · %1$s</string>
+    <string name="player_caption_track">트랙 %1$d</string>
     <string name="fetch_settings_play_quality_value">최대 %1$dp</string>
     <string name="fetch_settings_engine_newpipe_summary">YouTube, SoundCloud, Bandcamp에서 가장 빨라요. 그 외에는 yt-dlp가 처리해요.</string>
     <string name="fetch_settings_engine_ytdlp_summary">시작은 다소 느리지만 yt-dlp가 지원하는 모든 사이트에서 작동해요.</string>
@@ -1168,6 +1405,8 @@
     <string name="save_location_error_card_folder">SD 카드에 %1$s 폴더를 만들 수 없어 선택한 폴더에 바로 저장돼요.</string>
     <string name="save_fallback_title">다른 위치에 저장됨</string>
     <string name="save_fallback_body">%1$s에 저장할 수 없었어요. SD 카드가 제거되었거나 용량이 가득 찼거나 접근 권한이 없을 수 있어요. 대신 %2$s에 저장되었어요.</string>
+    <string name="save_fallback_in_app_title">Hazel 안에 보관됨</string>
+    <string name="save_fallback_in_app_body">%1$s에 저장할 수 없었습니다. Hazel이 자체 저장공간에 보관했습니다. 모든 다운로드에서 재생할 수 있지만 파일이나 갤러리에는 표시되지 않습니다. 나중에 임시 파일에서 다운로드로 옮길 수 있습니다.</string>
     <string name="home_empty_title">동영상과 음악 저장</string>
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram 릴스 등 1,700개 이상 사이트의 링크를 붙여넣으세요</string>
     <string name="preferences_getting_started">시작 가이드</string>
@@ -1213,7 +1452,6 @@
     <string name="upd_action_copy">복사</string>
     <string name="upd_section_components">구성 요소</string>
     <string name="runtimes_title">런타임</string>
-    <string name="runtimes_deno_row">런타임 · Deno</string>
     <string name="runtimes_files">파일</string>
     <string name="runtimes_built_in">내장됨</string>
     <string name="runtimes_check_files">무결성 검사</string>
@@ -1261,6 +1499,28 @@
     <string name="upd_wifi_only_title">Wi-Fi에서만 다운로드</string>
     <string name="upd_wifi_only_summary">모바일 데이터에서는 다운로드 건너뛰기</string>
     <string name="upd_install_failed">설치 프로그램을 열 수 없어요. 다시 시도해 주세요.</string>
+    <string name="upd_section_install">설치</string>
+    <string name="upd_install_method_title">설치 방법</string>
+    <string name="upd_auto_install_title">업데이트 자동 설치</string>
+    <string name="upd_auto_install_summary">다운로드한 업데이트를 탭 없이 설치</string>
+    <string name="upd_installing">업데이트 설치 중…</string>
+    <string name="upd_install_needs_you">업데이트를 마치려면 Hazel을 여세요</string>
+    <string name="install_failed_code">설치 실패: %1$s</string>
+    <string name="install_method_system">Android 설치 프로그램</string>
+    <string name="install_method_system_summary">업데이트마다 Android가 확인을 요청합니다</string>
+    <string name="install_method_silent">자동 업데이트</string>
+    <string name="install_method_silent_summary">처음 이후에는 묻지 않고 업데이트</string>
+    <string name="install_method_silent_old">이 Android 버전에서는 매번 묻습니다</string>
+    <string name="install_method_shizuku">Shizuku 또는 Sui</string>
+    <string name="install_method_shizuku_summary">백그라운드에서 설치</string>
+    <string name="install_method_shizuku_off">Shizuku가 실행 중이 아닙니다. 먼저 시작하세요</string>
+    <string name="install_method_shizuku_denied">Shizuku 권한이 허용되지 않았습니다</string>
+    <string name="install_method_root">루트</string>
+    <string name="install_method_root_summary">루트로 백그라운드에서 설치</string>
+    <string name="install_method_root_none">이 휴대폰에서 루트를 찾을 수 없습니다</string>
+    <string name="install_method_app">다른 설치 앱</string>
+    <string name="install_method_app_summary">이 앱에 업데이트를 넘깁니다</string>
+    <string name="install_method_app_none">설치 앱을 찾을 수 없습니다</string>
     <string name="upd_status_downloaded">다운로드됨, 설치 준비 완료</string>
     <string name="upd_status_waiting">다음 릴리스 시 %1$s 채널로 전환돼요</string>
     <string name="upd_build_line">%2$s에 %1$s에서 빌드됨</string>

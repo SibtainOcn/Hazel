@@ -62,22 +62,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.data.SaveDir
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.theme.Hue
+import com.hazel.android.ui.theme.LocalColourfulIcons
 import com.hazel.android.ui.theme.glassScreen
+import com.hazel.android.ui.theme.hueColor
 import com.hazel.android.util.FolderCheck
 import com.hazel.android.util.FolderSize
 import com.hazel.android.util.FolderUtil
@@ -126,17 +128,20 @@ internal fun SaveLocationScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     var problem by remember { mutableStateOf<Problem?>(null) }
 
-    val onCard = remember(saveDir.uri) { SdCards.cardOf(saveDir.uri, context) }
-    val folderBytes by produceState<Long?>(null, saveDir.uri, onCard) {
-        if (saveDir.isCustom && onCard == null) {
+    var onCard by remember(saveDir.uri) { mutableStateOf<SdCard?>(null) }
+    var cardKnown by remember(saveDir.uri) { mutableStateOf(false) }
+    LaunchedEffect(saveDir.uri) {
+        onCard = withContext(io) { runCatching { SdCards.cardOf(saveDir.uri, context) }.getOrNull() }
+        cardKnown = true
+    }
+    val folderBytes by produceState<Long?>(null, saveDir.uri, onCard, cardKnown) {
+        if (cardKnown && saveDir.isCustom && onCard == null) {
             value = withContext(io) { runCatching { FolderSize.of(context, saveDir.uri) }.getOrNull() }
         }
     }
-    val firstCards = remember { SdCards.list(context) }
-    val volumes by produceState(Volumes(null, firstCards.map { it to null })) {
+    val volumes by produceState(Volumes(null, emptyList())) {
         while (true) {
             withContext(io) { runCatching { Volumes.read(context) }.getOrNull() }?.let { value = it }
             delay(SPACE_REFRESH_MS)
@@ -194,15 +199,12 @@ internal fun SaveLocationScreen(
     fun revealTree(uri: String, path: String) =
         reveal(path, { usable(context, uri) }, { FolderUtil.tryOpenTree(context, Uri.parse(uri)) })
     fun revealCurrent() = if (saveDir.isCustom) revealTree(saveDir.uri, label) else revealInternal()
-    fun hold(open: () -> Unit) {
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        open()
-    }
 
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(
@@ -270,6 +272,7 @@ internal fun SaveLocationScreen(
                         val internal = volumes.internal
                         LocationRow(
                             icon = Icons.Filled.PhoneAndroid,
+                            hue = Hue.Blue,
                             title = stringResource(R.string.save_location_internal),
                             subtitle = internalPath,
                             detail = internal?.let { freeLabel(it) },
@@ -277,12 +280,13 @@ internal fun SaveLocationScreen(
                             selected = !saveDir.isCustom,
                             shape = locationShape(0, places),
                             onClick = onReset,
-                            onLongClick = { hold { revealInternal() } }
+                            onLongClick = { revealInternal() }
                         )
                         volumes.cards.forEachIndexed { index, (card, space) ->
                             val selected = onCard?.uuid == card.uuid
                             LocationRow(
                                 icon = Icons.Filled.SdCard,
+                                hue = Hue.Amber,
                                 title = card.name,
                                 subtitle = if (selected) label
                                 else stringResource(R.string.save_location_card_hint, cardFolder),
@@ -292,18 +296,17 @@ internal fun SaveLocationScreen(
                                 shape = locationShape(index + 1, places),
                                 onClick = { onPick(card) },
                                 onLongClick = {
-                                    hold {
-                                        if (selected) revealTree(saveDir.uri, label)
-                                        else reveal(card.name, { SdCards.list(context).any { it.uuid == card.uuid } }) {
-                                            FolderUtil.tryOpenVolume(context, card.uuid)
-                                        }
+                                    if (selected) revealTree(saveDir.uri, label)
+                                    else reveal(card.name, { SdCards.list(context).any { it.uuid == card.uuid } }) {
+                                        FolderUtil.tryOpenVolume(context, card.uuid)
                                     }
                                 }
                             )
                         }
-                        val other = saveDir.isCustom && onCard == null
+                        val other = saveDir.isCustom && cardKnown && onCard == null
                         LocationRow(
                             icon = Icons.Filled.CreateNewFolder,
+                            hue = Hue.Green,
                             title = stringResource(R.string.save_location_other),
                             subtitle = if (other) label else stringResource(R.string.save_location_other_hint),
                             detail = folderBytes?.let {
@@ -313,7 +316,7 @@ internal fun SaveLocationScreen(
                             shape = locationShape(places - 1, places),
                             onClick = { onPick(null) },
                             onLongClick = if (other) {
-                                { hold { revealTree(saveDir.uri, label) } }
+                                { revealTree(saveDir.uri, label) }
                             } else null
                         )
                     }
@@ -339,6 +342,7 @@ internal fun SaveLocationScreen(
                                 val dir = recent.dir
                                 LocationRow(
                                     icon = Icons.Filled.History,
+                                    hue = Hue.Violet,
                                     title = dir.label.ifBlank { dir.uri },
                                     tag = stringResource(
                                         if (recent.onCard) R.string.save_location_tag_card else R.string.save_location_tag_internal
@@ -354,15 +358,13 @@ internal fun SaveLocationScreen(
                                         }
                                     },
                                     onLongClick = {
-                                        hold {
-                                            withRecent(dir) {
-                                                if (!runCatching { FolderUtil.tryOpenTree(context, Uri.parse(dir.uri)) }.getOrDefault(false)) {
-                                                    problem = Problem(
-                                                        R.string.save_location_open_title,
-                                                        R.string.save_location_open_no_app,
-                                                        dir.label.ifBlank { dir.uri }
-                                                    )
-                                                }
+                                        withRecent(dir) {
+                                            if (!runCatching { FolderUtil.tryOpenTree(context, Uri.parse(dir.uri)) }.getOrDefault(false)) {
+                                                problem = Problem(
+                                                    R.string.save_location_open_title,
+                                                    R.string.save_location_open_no_app,
+                                                    dir.label.ifBlank { dir.uri }
+                                                )
                                             }
                                         }
                                     }
@@ -447,12 +449,13 @@ private fun freeLabel(space: StorageSpace): String = stringResource(
 
 /**
  * One place to save to, as a flat surface in a connected group. Its icon sits on a soft
- * cookie; the one in use is tinted and swaps its tag for a check on a cookie of its own.
+ * cookie, in its [hue] when Colourful icons is on; the one in use is tinted and swaps its tag for a check on a cookie of its own.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LocationRow(
     icon: ImageVector,
+    hue: Hue,
     title: String,
     selected: Boolean,
     shape: Shape,
@@ -467,6 +470,8 @@ private fun LocationRow(
     val scheme = MaterialTheme.colorScheme
     val base = scheme.surfaceContainerHigh
     val fill = if (selected) scheme.primary.copy(alpha = PICKED_TINT).compositeOver(base) else base
+    val colourful = LocalColourfulIcons.current
+    val tint = if (colourful) hueColor(hue) else scheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -480,10 +485,10 @@ private fun LocationRow(
             modifier = Modifier
                 .size(if (compact) 34.dp else 42.dp)
                 .clip((if (compact) MaterialShapes.Cookie6Sided else MaterialShapes.Cookie7Sided).toShape())
-                .background(scheme.onSurface.copy(alpha = 0.12f).compositeOver(fill)),
+                .background(tint.copy(alpha = if (colourful) 0.18f else 0.12f).compositeOver(fill)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 18.dp else 20.dp), tint = scheme.onSurface)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 18.dp else 20.dp), tint = tint)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -534,20 +539,27 @@ private fun LocationRow(
             }
         } else if (tag != null) {
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                tag,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurface.copy(alpha = 0.7f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = TAG_MAX_WIDTH)
-                    .clip(CircleShape)
-                    .background(scheme.onSurface.copy(alpha = 0.08f))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
+            PillTag(tag)
         }
     }
+}
+
+/** A small read-only pill beside a row, such as Internal, SD card or Read only. */
+@Composable
+internal fun PillTag(text: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = scheme.onSurface.copy(alpha = 0.7f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .widthIn(max = TAG_MAX_WIDTH)
+            .clip(CircleShape)
+            .background(scheme.onSurface.copy(alpha = 0.08f))
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+    )
 }
 
 private const val PICKED_TINT = 0.18f

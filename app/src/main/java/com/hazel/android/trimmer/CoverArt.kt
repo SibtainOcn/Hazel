@@ -63,11 +63,39 @@ internal object CoverArt {
     }.getOrDefault(false)
 
     /** [jpeg] as a Vorbis comment picture block (front cover), for Ogg and Opus; null when unreadable or too big. */
-    fun pictureBlock(jpeg: File): String? = runCatching {
-        val bytes = jpeg.readBytes()
+    fun pictureBlock(jpeg: File): String? = runCatching { block(jpeg.readBytes(), "image/jpeg") }
+        .getOrNull()?.takeIf { it.length <= BLOCK_CHARS }
+
+    /** [picture]'s own bytes as a picture block, unchanged; null unless it is a JPEG or PNG. */
+    fun exactBlock(picture: File): String? = runCatching {
+        val bytes = picture.readBytes()
+        imageMime(bytes)?.let { block(bytes, it) }
+    }.getOrNull()
+
+    internal fun imageMime(bytes: ByteArray): String? = when {
+        bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() -> "image/jpeg"
+        bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte() &&
+            bytes[2] == 'N'.code.toByte() && bytes[3] == 'G'.code.toByte() -> "image/png"
+        else -> null
+    }
+
+    /** An ffmetadata file giving the first stream [block]: no argument length limit, so any cover size fits. */
+    fun writeBlockMetadata(block: String, out: File): Boolean = runCatching {
+        out.writeText(";FFMETADATA1\n[STREAM]\nMETADATA_BLOCK_PICTURE=${block.replace("=", "\\=")}\n")
+        true
+    }.getOrDefault(false)
+
+    /** A lossless pass that adds the picture block in [metadata] to [input]'s audio, keeping its other tags. */
+    fun blockCommand(ffmpeg: String, input: String, metadata: String, output: String): List<String> = listOf(
+        ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", input, "-f", "ffmetadata", "-i", metadata,
+        "-map", "0", "-map_metadata", "0", "-map_metadata:s:a:0", "0:s:a:0", "-map_metadata:s:a:0", "1:s:0",
+        "-map_chapters", "0", "-c", "copy", output
+    )
+
+    private fun block(bytes: ByteArray, type: String): String {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        val mime = "image/jpeg".toByteArray()
+        val mime = type.toByteArray()
         val block = ByteArrayOutputStream(bytes.size + 64).apply {
             fun int(v: Int) = write(byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte()))
             int(3)
@@ -76,8 +104,8 @@ internal object CoverArt {
             int(bounds.outWidth.coerceAtLeast(0)); int(bounds.outHeight.coerceAtLeast(0)); int(24); int(0)
             int(bytes.size); write(bytes)
         }.toByteArray()
-        Base64.encodeToString(block, Base64.NO_WRAP)
-    }.getOrNull()?.takeIf { it.length <= BLOCK_CHARS }
+        return Base64.encodeToString(block, Base64.NO_WRAP)
+    }
 
     fun blockArgs(block: String) = listOf("-metadata:s:a:0", "METADATA_BLOCK_PICTURE=$block")
 

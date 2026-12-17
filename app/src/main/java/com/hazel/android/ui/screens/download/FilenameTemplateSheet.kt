@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.hazel.android.R
 import com.hazel.android.download.FilenameTemplate
 import com.hazel.android.ui.components.ExpressiveTextField
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.theme.sheetBlackColor
 import kotlinx.coroutines.launch
@@ -141,8 +142,12 @@ internal fun FilenameTemplateSheet(
             draft = TextFieldValue(draft.text.replaceRange(start, end, text), TextRange(start + text.length))
         }
     }
+    val haptics = rememberHaptics()
     val onPick: (String) -> Unit = remember {
-        { preset -> draft = TextFieldValue(preset, TextRange(preset.length)) }
+        { preset ->
+            if (preset != draft.text) haptics.pick()
+            draft = TextFieldValue(preset, TextRange(preset.length))
+        }
     }
     val chosen = kind.presets.firstOrNull { it.template == draft.text }?.template
 

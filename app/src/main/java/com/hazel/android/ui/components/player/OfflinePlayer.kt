@@ -135,11 +135,17 @@ object OfflinePlayback {
         _media.value = media
     }
 
-    /** Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was picked. */
-    fun play(context: Context, entry: HistoryEntry) {
+    /**
+     * Opens [entry] in the app chosen for its kind, Hazel's own player or viewer unless another was
+     * picked; a picture swipes on through the other pictures of [listed], the list it was opened from.
+     */
+    fun play(context: Context, entry: HistoryEntry, listed: List<HistoryEntry>? = null) {
         when {
             com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
-            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(context, entry.fileUri, entry.mimeType)
+            entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(
+                context, entry.fileUri, entry.mimeType,
+                listed?.let { list -> list.asSequence().filter { it.isImage }.map { it.id }.toList().toLongArray() }
+            )
             else -> play(OfflineMedia.of(entry))
         }
     }
@@ -194,7 +200,9 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boo
     if (media.isVideo) {
         // A download opens in its sheet; another app's video (startFullscreen) opens full screen.
         var fullscreen by remember { mutableStateOf(startFullscreen) }
-        VideoSheet(media, controller, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
+        val menus = rememberPlayerMenus()
+        VideoSheet(media, controller, menus, fullscreen, onFullscreen = { fullscreen = true }, onProperties = onProperties, onClose = onClose)
+        PlayerMenuWindows(controller, menus)
         if (fullscreen) {
             FullscreenPlayer(
                 controller = controller,
@@ -407,6 +415,7 @@ private fun MusicSheet(
 private fun VideoSheet(
     media: OfflineMedia,
     controller: com.hazel.android.download.playback.PlaybackController,
+    menus: PlayerMenus,
     fullscreen: Boolean,
     onFullscreen: () -> Unit,
     onProperties: (() -> Unit)?,
@@ -431,6 +440,7 @@ private fun VideoSheet(
                 thumbnail = media.thumbnail,
                 fullscreen = fullscreen,
                 onFullscreen = onFullscreen,
+                menus = menus,
                 onClose = null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -565,7 +575,7 @@ private fun FileActionGroup(
         },
         entry?.let {
             FileAction(rememberVectorPainter(Icons.Filled.FolderOpen), stringResource(R.string.properties_show_file)) {
-                MediaOpener.showFile(context, it.fileUri, it.isVideo, it.isImage)
+                MediaOpener.showFile(context, it.fileUri, it.isVideo, it.isImage, it.hidden)
             }
         },
         FileAction(rememberVectorPainter(Icons.Filled.Share), stringResource(R.string.properties_share)) {

@@ -1,11 +1,9 @@
 package com.hazel.android.ui.screens.download.batch
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.hazel.android.download.BatchAudioFormats
 import com.hazel.android.download.DownloadOptions
@@ -45,7 +43,8 @@ class BatchDownloadState {
         set(value) {
             if (value == resultsState.value) return
             resultsState.value = value
-            val urls = value.mapTo(mutableSetOf()) { it.url }
+            val shown = value.mapTo(mutableSetOf()) { it.url }
+            val urls = shown + held
             if (formatFor.keys.any { it !in urls }) {
                 formatFor = formatFor.filterKeys { it in urls }
             }
@@ -58,10 +57,18 @@ class BatchDownloadState {
             if (languageFor.keys.any { it !in urls }) {
                 languageFor = languageFor.filterKeys { it in urls }
             }
-            if (selected.any { it !in urls }) {
-                selected = selected.filterTo(mutableSetOf()) { it in urls }
+            if (selected.any { it !in shown }) {
+                selected = selected.filterTo(mutableSetOf()) { it in shown }
             }
         }
+
+    /** Links of the set left out of [results] for now, whose own choices wait for them to come back. */
+    private var held: Set<String> = emptySet()
+
+    fun show(shown: List<MediaInfo>, all: List<MediaInfo>) {
+        held = if (shown.size == all.size) emptySet() else all.mapTo(HashSet()) { it.url }
+        results = shown
+    }
 
     /** The batch default: video when true, audio when false. */
     var videoTab by mutableStateOf(true)
@@ -175,6 +182,9 @@ class BatchDownloadState {
     /** Whether a link is heading for a video file, which its own format decides. */
     fun isVideo(info: MediaInfo): Boolean = formatOf(info)?.hasVideo ?: videoTab
 
+    /** The kind a link is set to, without working out its default format: its own pick, else the tab. */
+    fun rowIsVideo(info: MediaInfo): Boolean = formatFor[info.url]?.hasVideo ?: videoTab
+
     /**
      * One plan per link, in list order. Links with no usable format are left out.
      *
@@ -191,18 +201,6 @@ class BatchDownloadState {
     }
 
     val plans: List<DownloadPlan> get() = plansState.value
-
-    /** Every link's chosen format added up, which is what the whole set will cost. */
-    val totalBytes: Long
-        get() = plans.sumOf { it.format.bytesWith(it.info.mergeAudioFor(it.audioLanguage)) }
-
-    /**
-     * False while some link has not reported a size yet, which is the case for a link from
-     * a listing whose formats nobody has opened. The total is then a floor rather than the
-     * whole figure, and is marked as one.
-     */
-    val allSizesKnown: Boolean
-        get() = plans.size == targets.size && plans.all { it.format.fileSizeBytes > 0L }
 
     // ── Changes from the action bar, which land on [targets] ──
 
@@ -319,18 +317,4 @@ class BatchDownloadState {
     fun invertSelection() {
         selected = results.map { it.url }.toSet() - selected
     }
-}
-
-/**
- * Holds the batch choices for as long as the sheet is open.
- *
- * The state outlives a change to the results on purpose: links read in the background come
- * back as a new list, and rebuilding here would drop every choice the user had made a
- * moment earlier and close whatever sheet was open on top.
- */
-@Composable
-fun rememberBatchDownloadState(results: List<MediaInfo>): BatchDownloadState {
-    val state = remember { BatchDownloadState() }
-    state.results = results
-    return state
 }

@@ -2,10 +2,12 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.AutoAwesome
 import com.hazel.android.ui.components.glassStyleLabel
 import com.hazel.android.ui.components.GlassStyleSwatch
 import com.hazel.android.ui.components.GlassStylePickerDialog
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.foundation.background
@@ -35,6 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import kotlinx.coroutines.launch
 import com.hazel.android.ui.components.AccentPickerDialog
 import com.hazel.android.ui.theme.AccentColors
 import com.hazel.android.download.DownloadTurn
@@ -79,8 +83,27 @@ fun AppearanceScreen(
     var iconPickerVisible by remember { mutableStateOf(false) }
     var pendingIcon by remember { mutableStateOf<AppIcon?>(null) }
     val currentAccent = AccentColors.find { it.name == accentName } ?: AccentColors.first()
+    val colourful by remember(context) { SettingsRepository.isColourfulIcons(context) }.collectAsState(initial = false)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    val setColourful = haptics.toggled { on -> scope.launch { SettingsRepository.setColourfulIcons(context, on) } }
+    val toggleTheme = { onToggleTheme(); haptics.toggle(!isDarkTheme) }
+    val toggleGlass = { onToggleGlass(); haptics.toggle(!glassEnabled) }
 
     SettingsScreen(title = stringResource(R.string.appearance_title), onBack = onBack) {
+        AppearanceLooksRow(
+            isDark = isDarkTheme,
+            accentName = accentName,
+            glassOn = glassEnabled,
+            glassStyle = glassStyle,
+            colourful = colourful,
+            onApply = { look ->
+                scope.launch {
+                    SettingsRepository.applyAppearance(context, look.dark, look.accent, look.glass?.key, look.colourful)
+                }
+            }
+        )
+
         ConnectedRows(listOf(
             {
                 // Dark theme toggle
@@ -98,7 +121,7 @@ fun AppearanceScreen(
                     trailingContent = {
                         Switch(
                             checked = isDarkTheme,
-                            onCheckedChange = { onToggleTheme() },
+                            onCheckedChange = { toggleTheme() },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -106,7 +129,7 @@ fun AppearanceScreen(
                         )
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onToggleTheme() }
+                    modifier = Modifier.clickable { toggleTheme() }
                 )
             },
             {
@@ -121,7 +144,7 @@ fun AppearanceScreen(
                     trailingContent = {
                         Switch(
                             checked = glassEnabled,
-                            onCheckedChange = { onToggleGlass() },
+                            onCheckedChange = { toggleGlass() },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -129,7 +152,7 @@ fun AppearanceScreen(
                         )
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onToggleGlass() }
+                    modifier = Modifier.clickable { toggleGlass() }
                 )
             },
             {
@@ -163,7 +186,7 @@ fun AppearanceScreen(
                         }
                     },
                     leadingContent = {
-                        ShapedIcon(Icons.Filled.Palette, MaterialShapes.Clover4Leaf.toShape(), 40.dp)
+                        ShapedIcon(Icons.Filled.Palette, MaterialShapes.Gem.toShape(), 40.dp)
                     },
                     trailingContent = {
                         Icon(
@@ -187,6 +210,27 @@ fun AppearanceScreen(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { iconPickerVisible = true }
                 )
+            },
+            {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.appearance_colourful_icons)) },
+                    supportingContent = { Text(stringResource(R.string.appearance_colourful_icons_summary)) },
+                    leadingContent = {
+                        ShapedIcon(Icons.Outlined.ColorLens, MaterialShapes.Cookie7Sided.toShape(), 40.dp)
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = colourful,
+                            onCheckedChange = setColourful,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { setColourful(!colourful) }
+                )
             }
         ))
 
@@ -203,10 +247,7 @@ fun AppearanceScreen(
             body = stringResource(R.string.appearance_reset_body),
             confirm = stringResource(R.string.format_sheet_reset),
             onConfirm = {
-                if (!isDarkTheme) onToggleTheme()
-                if (accentName != SettingsRepository.DEFAULT_ACCENT) onAccentChanged(SettingsRepository.DEFAULT_ACCENT)
-                if (!glassEnabled) onToggleGlass()
-                if (glassStyle != GlassStyle.DEFAULT) onGlassStyleChanged(GlassStyle.DEFAULT)
+                scope.launch { SettingsRepository.resetAppearance(context) }
                 resetVisible = false
             },
             onDismiss = { resetVisible = false }

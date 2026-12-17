@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -8,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.graphics.shapes.RoundedPolygon
+import com.hazel.android.ui.theme.opaqueSurface
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.sheetRaisedColor
@@ -27,8 +29,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import com.hazel.android.ui.screens.download.batch.ContainerDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -207,11 +207,14 @@ fun FormatSheet(
     ) -> Unit,
     onDismiss: () -> Unit,
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
-    onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null
+    onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
+    /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null
 ) {
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
     val info = withLadderUntilRead(info)
+    val haptics = rememberHaptics()
 
     // Opened at full height. The sheet's own content is a full screen of format rows and
     // fields, so a half-height first stop showed only the header and made an extra drag a
@@ -307,6 +310,17 @@ fun FormatSheet(
     var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
+    var burnSheetVisible by remember { mutableStateOf(false) }
+    // The track a burn would take, worked out as the download will; null on a link not read yet.
+    val burnKey = remember(info, oneOff.burnPick, options.burnLanguage) {
+        if (!info.hasResolvedFormats) null
+        else com.hazel.android.download.BurnLanguage.resolve(
+            info.subtitles, info.autoCaptions, info.translatedCaptions,
+            oneOff.burnPick, options.burnLanguagePref, java.util.Locale.getDefault().language,
+            translationsListed = info.readBy != com.hazel.android.download.extractor.ListingSource.NEWPIPE
+        )
+    }
+    val burnPickable = info.hasResolvedFormats && (info.subtitles + info.autoCaptions + info.translatedCaptions).isNotEmpty()
 
     // Which sections are open, oldest first. Opening one leaves the others as they were, up
     // to [MAX_OPEN_SECTIONS]: past that the one opened longest ago closes, so the sheet never
@@ -360,6 +374,12 @@ fun FormatSheet(
     // unless the keyboard would cover the field; then the sheet rises by that much only.
     val keyboard = rememberSheetKeyboard()
 
+    // Tags and Hide: the chips are inside the sheet, what they open is shown beside it.
+    val pickOpen = rememberSheetPickOpen()
+    val picks = com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery)
+    val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
+        { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.liftedOverKeyboard(keyboard),
@@ -411,11 +431,40 @@ fun FormatSheet(
                 // Live options only reach a download that can use them.
                 val sentOneOff = if (info.isLive || info.isUpcoming) oneOff
                 else oneOff.copy(liveFromStart = false, waitForVideo = false)
-                SheetDownloadSplit(
+                if (confirmAsApply && onDownloadNow != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SheetDownloadPill(
+                            label = stringResource(R.string.format_sheet_download),
+                            icon = Icons.Filled.Download,
+                            enabled = selected != null,
+                            onClick = {
+                                selected?.let {
+                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim())
+                                    haptics.confirm()
+                                }
+                            },
+                            tonal = true,
+                            joinedEnd = 8.dp
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        SheetDownloadPill(
+                            label = stringResource(R.string.format_sheet_ok),
+                            icon = Icons.Filled.Check,
+                            enabled = selected != null,
+                            onClick = { selected?.let { onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff) } },
+                            joinedStart = 8.dp
+                        )
+                    }
+                } else SheetDownloadSplit(
                     label = if (confirmAsApply) stringResource(R.string.format_sheet_ok) else stringResource(R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = selected != null,
-                    onClick = { selected?.let { onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff) } },
+                    onClick = {
+                        selected?.let {
+                            onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff)
+                            if (!confirmAsApply) haptics.confirm()
+                        }
+                    },
                     menuDescription = stringResource(R.string.save_to_hazel),
                     menu = onSave?.takeUnless { confirmAsApply }?.let { save ->
                         { close ->
@@ -637,7 +686,7 @@ fun FormatSheet(
             val thumbnailOn = options.thumbnailBadge > 0
             val bitrateOn = !videoTab && options.audioQuality.isNotBlank()
             val chaptersOn = options.chapterBadge(videoTab) > 0
-            val subtitlesOn = videoTab && options.subtitleBadge > 0
+            val subtitlesOn = videoTab && (options.subtitleBadge > 0 || options.copy(burnSubs = oneOff.burnSubs ?: options.burnSubs).burnsSubtitles)
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val cutOn = oneOff.hasSection
             val liveOn = oneOff.liveFromStart || oneOff.waitForVideo
@@ -663,6 +712,8 @@ fun FormatSheet(
                     sponsorBlockLabel.takeIf { sponsorBlockOn && !fileOnly },
                     cutLabel.takeIf { cutOn },
                     liveLabel.takeIf { liveOn && !fileOnly },
+                    pickSummary(com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery))
+                        .takeIf { !confirmAsApply },
                     cookiesLabel.takeIf { cookiesOn && !fileOnly },
                     extraArgsLabel.takeIf { extraArgsOn }
                 ).joinToString(", "),
@@ -672,8 +723,8 @@ fun FormatSheet(
                 // Wraps rather than sitting in fixed rows, so a long label or a larger font
                 // moves a chip to the next line instead of pushing it off the edge.
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OptionChip(
                         label = thumbnailLabel,
@@ -699,12 +750,24 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.CHAPTERS)
                     )
+                    // Cut and Live are for this download alone, so not offered where the sheet
+                    // only adjusts a link in a set. Placed among the short chips so the rows fill.
+                    if (!confirmAsApply) {
+                        OptionChip(
+                            label = liveLabel,
+                            icon = Icons.Filled.LiveTv,
+                            active = liveOn,
+                            quiet = !liveApplies || fileOnly,
+                            onClick = forPage(SheetDialog.LIVE)
+                        )
+                    }
                     if (videoTab) {
                         OptionChip(
                             label = subtitlesLabel,
                             icon = Icons.Filled.ClosedCaption,
                             active = subtitlesOn,
                             quiet = fileOnly,
+                            count = options.subtitleBadge,
                             onClick = forPage(SheetDialog.SUBTITLES)
                         )
                     }
@@ -713,8 +776,17 @@ fun FormatSheet(
                         icon = Icons.Filled.Paid,
                         active = sponsorBlockOn,
                         quiet = fileOnly,
+                        count = options.sponsorBlockBadge,
                         onClick = forPage(SheetDialog.SPONSORBLOCK)
                     )
+                    if (!confirmAsApply) {
+                        OptionChip(
+                            label = cutLabel,
+                            icon = Icons.Filled.ContentCut,
+                            active = cutOn,
+                            onClick = { openDialog = SheetDialog.CUT }
+                        )
+                    }
                     OptionChip(
                         label = filenameLabel,
                         icon = Icons.Filled.Edit,
@@ -728,28 +800,17 @@ fun FormatSheet(
                         quiet = fileOnly,
                         onClick = forPage(SheetDialog.COOKIES)
                     )
+                    if (!confirmAsApply) {
+                        SheetTagsChip(picks = picks, open = pickOpen, onNote = { feedback = Feedback(it) })
+                    }
                     OptionChip(
                         label = extraArgsLabel,
                         icon = Icons.Filled.Code,
                         active = extraArgsOn,
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
-                    // For this download alone, so not offered where the sheet only adjusts
-                    // a link in a set.
                     if (!confirmAsApply) {
-                        OptionChip(
-                            label = cutLabel,
-                            icon = Icons.Filled.ContentCut,
-                            active = cutOn,
-                            onClick = { openDialog = SheetDialog.CUT }
-                        )
-                        OptionChip(
-                            label = liveLabel,
-                            icon = Icons.Filled.LiveTv,
-                            active = liveOn,
-                            quiet = !liveApplies || fileOnly,
-                            onClick = forPage(SheetDialog.LIVE)
-                        )
+                        SheetHideChip(picks = picks, onChange = onPicks, open = pickOpen, onNote = { feedback = Feedback(it) })
                     }
                 }
             }
@@ -771,6 +832,8 @@ fun FormatSheet(
         }
       }
     }
+
+    SheetPickWindows(open = pickOpen, picks = picks, onChange = onPicks)
 
     if (formatSheetVisible) {
         FormatSelectionSheet(
@@ -799,6 +862,20 @@ fun FormatSheet(
                 formatSheetVisible = false
             },
             onDismiss = { formatSheetVisible = false }
+        )
+    }
+
+    if (burnSheetVisible) {
+        BurnLanguageSheet(
+            uploaded = info.subtitles,
+            spoken = info.autoCaptions,
+            translated = info.translatedCaptions,
+            selected = burnKey,
+            onPick = { key ->
+                oneOff = oneOff.copy(burnPick = key)
+                burnSheetVisible = false
+            },
+            onDismiss = { burnSheetVisible = false }
         )
     }
 
@@ -888,12 +965,19 @@ fun FormatSheet(
             onDismiss = { openDialog = SheetDialog.NONE }
         )
 
-        SheetDialog.SUBTITLES -> SubtitlesDialog(
+        SheetDialog.SUBTITLES -> com.hazel.android.ui.screens.preferences.SubtitlesScreen(
             options = options,
-            onChange = onOptionsChange,
+            onUpdate = { change -> onOptionsChange(change(options)) },
             onDismiss = { openDialog = SheetDialog.NONE },
-            available = info.subtitles,
-            availableAuto = info.autoCaptions
+            burn = (oneOff.burnSubs ?: options.burnSubs).takeIf { videoTab },
+            onBurnChange = { oneOff = oneOff.copy(burnSubs = it) },
+            burnLanguage = when {
+                burnKey != null -> com.hazel.android.download.languageLabel(burnKey.removeSuffix("-orig"))
+                info.hasResolvedFormats && !burnPickable -> stringResource(R.string.burn_language_none)
+                else -> com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
+            },
+            onBurnLanguage = if (burnPickable) ({ burnSheetVisible = true }) else null,
+            burnLanguageEnabled = burnPickable || !info.hasResolvedFormats
         )
 
         SheetDialog.FILENAME -> FilenameTemplateSheet(
@@ -1129,9 +1213,9 @@ internal fun SheetTab(
     label: String,
     selected: Boolean,
     enabled: Boolean,
-    trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
     val textColor by animateColorAsState(
         targetValue = when {
@@ -1149,22 +1233,16 @@ internal fun SheetTab(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, enabled = enabled, role = Role.Tab) { onClick(); if (!selected) haptics.pick() }
             .padding(horizontal = SHEET_TAB_PADDING, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = textColor
-            )
-            if (trailing != null) {
-                Spacer(modifier = Modifier.width(6.dp))
-                trailing()
-            }
-        }
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor
+        )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
             modifier = Modifier
@@ -1392,10 +1470,18 @@ internal fun SheetDownloadPill(
     /** Only the cookie and its icon, with [label] read out instead of shown. */
     iconOnly: Boolean = false,
     /** The leading half of a split button: its end corners stay this small, next to the other half. */
-    joinedEnd: androidx.compose.ui.unit.Dp? = null
+    joinedEnd: androidx.compose.ui.unit.Dp? = null,
+    /** The trailing half of a pair: its start corners stay this small. */
+    joinedStart: androidx.compose.ui.unit.Dp? = null,
+    /** The quieter of a pair: an accent tint with accent text instead of the filled accent. */
+    tonal: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val fill = if (enabled) colors.primary else colors.primary.copy(alpha = 0.12f)
+    val fill = when {
+        !enabled -> colors.primary.copy(alpha = 0.12f)
+        tonal -> colors.primary.copy(alpha = 0.15f)
+        else -> colors.primary
+    }
     // The M3 Expressive press: squeezed a little and its corners tightened, sprung back on release.
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val corner by com.hazel.android.ui.components.pressCorner(interaction, resting = 24.dp, pressed = 14.dp)
@@ -1403,11 +1489,15 @@ internal fun SheetDownloadPill(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(
-            topStart = corner, bottomStart = corner,
+            topStart = joinedStart ?: corner, bottomStart = joinedStart ?: corner,
             topEnd = joinedEnd ?: corner, bottomEnd = joinedEnd ?: corner
         ),
         color = fill,
-        contentColor = if (enabled) colors.onPrimary else colors.primary.copy(alpha = 0.5f),
+        contentColor = when {
+            !enabled -> colors.primary.copy(alpha = 0.5f)
+            tonal -> colors.primary
+            else -> colors.onPrimary
+        },
         interactionSource = interaction,
         modifier = modifier
             .pressScale(interaction, pressed = 0.94f)
@@ -1425,7 +1515,9 @@ internal fun SheetDownloadPill(
                     .background(androidx.compose.material3.LocalContentColor.current),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (enabled) fill else colors.surface)
+                // Glass themes make `surface` see-through, which left a disabled pill's icon
+                // with nothing to cut into the cookie, so it takes the opaque page colour.
+                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (!enabled) opaqueSurface() else if (tonal) colors.onPrimary else fill)
             }
             if (!iconOnly) {
                 Spacer(modifier = Modifier.width(10.dp))
@@ -1436,9 +1528,11 @@ internal fun SheetDownloadPill(
 }
 
 /**
- * One of the adjust options. While it is set it takes the accent, icon and all, so which
- * options are on reads at a glance without a count beside each. [quiet] dims a chip whose
- * option would have no effect on this link, while still letting it be opened.
+ * One of the adjust options. While it is set it takes the accent, icon and all, and an option
+ * that counts something (subtitles, SponsorBlock categories, tags) shows that [count] in an
+ * accent badge. [quiet] dims a chip whose option would have no effect on this link, while
+ * still letting it be opened. A tap ticks, unless [ticks] is off for a chip that plays its own
+ * on or off tick.
  */
 @Composable
 internal fun OptionChip(
@@ -1446,9 +1540,12 @@ internal fun OptionChip(
     icon: ImageVector,
     active: Boolean = false,
     quiet: Boolean = false,
-    compact: Boolean = false,
+    compact: Boolean = true,
+    count: Int = 0,
+    ticks: Boolean = true,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val tint = when {
         active -> MaterialTheme.colorScheme.primary
         quiet -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -1456,8 +1553,9 @@ internal fun OptionChip(
     }
     FlatChip(
         label = label,
-        onClick = onClick,
+        onClick = { onClick(); if (ticks) haptics.pick() },
         selected = active,
+        badge = if (active) count else 0,
         leading = { Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 15.dp else 16.dp), tint = tint) },
         compact = compact,
         modifier = Modifier.graphicsLayer { alpha = if (quiet && !active) 0.6f else 1f }

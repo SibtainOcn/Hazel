@@ -53,18 +53,18 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg" width="100%" /><br><b>Search & Play</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg" width="100%" /><br><b>Gallery Search</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" width="100%" /><br><b>Offline Player</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" width="100%" /><br><b>Photo Grid</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg" width="100%" /><br><b>Download Options</b></td>
   </tr>
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" width="100%" /><br><b>Format Picker</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" width="100%" /><br><b>Audio Tracks</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" width="100%" /><br><b>Tag Filters</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" width="100%" /><br><b>Audio Language</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" width="100%" /><br><b>Download Activity</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" width="100%" /><br><b>Saved Tab</b></td>
   </tr>
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" width="100%" /><br><b>Multiple Links</b></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" width="100%" /><br><b>Expanded Player</b></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" width="100%" /><br><b>Player Captions</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" width="100%" /><br><b>User Profile</b></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" width="100%" /><br><b>Stories</b></td>
   </tr>
@@ -73,8 +73,8 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
 <table>
   <tr>
     <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" width="100%" /><br><b>Trimmer</b></td>
-    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" width="100%" /><br><b>Background Play</b></td>
-    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/15.jpg" width="100%" /><br><b>Widgets</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" width="100%" /><br><b>Burn Subtitles</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/15.jpg" width="100%" /><br><b>Tags & Groups</b></td>
     <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/16.jpg" width="100%" /><br><b>Glass Styles</b></td>
   </tr>
 </table>
@@ -87,8 +87,8 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 <table>
   <tr><th width="50%" align="left">📥 Downloading</th><th width="50%" align="left">🔍 Search & Play</th></tr>
   <tr><td><b>1500+ sites:</b> YouTube, Instagram, TikTok, X, SoundCloud and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md">more</a>.</td><td><b>Search:</b> YouTube, YouTube Music, SoundCloud or Bandcamp, with optional suggestions.</td></tr>
-  <tr><td><b>Batch:</b> one link, many at once, or a whole playlist / channel.</td><td><b>Play first:</b> stream any result on its card with seek, double tap skip and full screen.</td></tr>
-  <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Cut:</b> save only the part you want, chosen on a live preview. <a href="#video-audio-downloads">Quick, precise, or trim after download</a>.</td></tr>
+  <tr><td><b>Batch:</b> one link, many at once, or a whole playlist / channel.</td><td><b>Play first:</b> stream any result on its card with seek, double tap skip, full screen and captions in your language.</td></tr>
+  <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Cut:</b> save only the part you want, chosen on a live preview. <a href="#video-audio-downloads">Quick cut or trim after download</a>.</td></tr>
   <tr><td><b>Your format:</b> pick quality, container, audio track and bitrate. Edit title, metadata and filename.</td><td><b>Live streams:</b> record from the start, or wait for a premiere.</td></tr>
   <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status.</td></tr>
 </table>
@@ -96,9 +96,16 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 <table>
   <tr><th width="50%" align="left">⚙️ Processing & Downloads</th><th width="50%" align="left">🔒 Privacy & Customisation</th></tr>
   <tr><td><b>SponsorBlock:</b> cut sponsors, intros and other segments.</td><td><b>No tracking:</b> no accounts, no analytics. Incognito and HTTP / SOCKS5 proxy built in.</td></tr>
-  <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
-  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, with an optional notice and background download. yt-dlp updates on its own.</td></tr>
+  <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles or burn them into the picture, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
+  <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, installed by Android, silently, with Shizuku or root, or automatically. yt-dlp updates on its own.</td></tr>
   <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline audio converter, scheduled backups, settings search.</td></tr>
+</table>
+
+<table>
+  <tr><th width="50%" align="left">🗂️ Your Downloads</th><th width="50%" align="left">🧹 Keep It Tidy</th></tr>
+  <tr><td><b>Tags & groups:</b> tag downloads by hand or by author and site, filter by tag, and show each tag as a carousel.</td><td><b>Archive:</b> clear downloads from the list without deleting the files.</td></tr>
+  <tr><td><b>Photo grid:</b> see All Downloads as cards, rows or a grid under month headings; drag across items to pick many.</td><td><b>Hide from gallery:</b> keep files out of gallery apps, per download, per tag or for every new one.</td></tr>
+  <tr><td><b>Search:</b> find a download by title, author, tag, file name, quality or site.</td><td><b>Already downloaded:</b> Hazel asks, skips or keeps both when you save the same media again.</td></tr>
 </table>
 
 ## 🧭 Where each link goes
@@ -122,7 +129,7 @@ Paste a link on **Home**, or share it to **Hazel Video**. The download options l
 |---|---|
 | Quality & format | Small file up to 4K, with the size shown first. For music, pick the audio format and bitrate. |
 | Audio language | Choose a soundtrack when a video has several. |
-| Subtitles | Add to the video or save beside it, in the languages you pick. |
+| Subtitles | Add to the video, save beside it, or burn one track into the picture, in the languages you pick. |
 | Chapters | Keep inside the file, or split into one file per chapter. |
 | Cover art | Add the thumbnail to music files, cropped square if you like. |
 | SponsorBlock | Skip sponsors, intros and other segments marked by the community. |

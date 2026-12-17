@@ -1,17 +1,26 @@
 package com.hazel.android.ui.screens.download
 
 import com.hazel.android.ui.components.ActionsRow
-import com.hazel.android.ui.components.EqualWidthActions
+import com.hazel.android.ui.components.DialogSystemBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material.icons.filled.Start
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +36,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.ClosedCaptionDisabled
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Edit
@@ -50,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +75,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
@@ -74,15 +86,19 @@ import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.download.parseTimestamp
 import com.hazel.android.download.playback.PlaybackController
-import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.player.PlayQualityDialog
 import com.hazel.android.ui.components.player.PlayerSurface
 import com.hazel.android.ui.components.player.playHeights
+import com.hazel.android.ui.components.player.CaptionLayer
 import com.hazel.android.ui.components.player.rememberPlaybackController
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import com.hazel.android.download.CutTime
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.SliderDefaults
@@ -97,7 +113,9 @@ import androidx.compose.material3.RangeSliderState
 
 /**
  * A full screen that keeps only part of the media: a range picked on a slider over its length, or typed
- * exactly, and one of three ways to cut it ([CutModePicker]).
+ * as digits or on wheels, and one of two ways to cut it ([CutModePicker]).
+ *
+ * Typing moves the slider only once the time is valid, and the preview seeks once typing pauses.
  *
  * A preview plays the range on a loop above the slider. Moving the start plays from the new
  * start; moving the end plays the last moments before it, so each cut can be judged by eye.
@@ -105,7 +123,7 @@ import androidx.compose.material3.RangeSliderState
  * The whole length picked is no cut at all, so it clears rather than asking yt-dlp to cut
  * out everything.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun CutSheet(
     url: String,
@@ -126,12 +144,12 @@ fun CutSheet(
         ?: (controller.durationMs / 1000.0).takeIf { it > 0 }
         ?: 0.0
 
-    var startText by remember { mutableStateOf(formatTimestamp(initialStart)) }
+    var startText by remember { mutableStateOf(formatTimestamp(initialStart, duration)) }
     var endText by remember {
         mutableStateOf(
             when {
-                current.hasSection -> formatTimestamp(current.sectionEnd)
-                durationSeconds > 0 -> formatTimestamp(durationSeconds.toDouble())
+                current.hasSection -> formatTimestamp(current.sectionEnd, duration)
+                durationSeconds > 0 -> formatTimestamp(durationSeconds.toDouble(), duration)
                 else -> ""
             }
         )
@@ -139,12 +157,28 @@ fun CutSheet(
 
     // Media whose length was unknown until the player read it gets its end filled in then.
     LaunchedEffect(duration) {
-        if (endText.isBlank() && duration > 0) endText = formatTimestamp(duration)
+        if (duration <= 0) return@LaunchedEffect
+        startText = parseTimestamp(startText)?.let { formatTimestamp(it, duration) } ?: startText
+        endText = parseTimestamp(endText)?.let { formatTimestamp(it, duration) } ?: formatTimestamp(duration, duration)
     }
 
     val start = parseTimestamp(startText)
     val end = parseTimestamp(endText)
     val valid = start != null && end != null && end > start && (duration <= 0 || end <= duration + 0.5)
+    // The bar keeps the last valid pair while a field holds a half-typed time.
+    val typedRange = if (valid && duration > 0) start.coerceIn(0.0, duration).toFloat()..end.coerceIn(0.0, duration).toFloat() else null
+    var lastRange by remember { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+    SideEffect { if (typedRange != null) lastRange = typedRange }
+    val barRange = typedRange ?: lastRange
+    var wheelOpen by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val toast = rememberStatusToastState()
+    val keptText = stringResource(R.string.options_cut_kept_length, formatTimestamp(duration))
+    val fullText = stringResource(R.string.options_cut_max_digits)
+    val settle: (String, Double?) -> String = { text, blank ->
+        if (CutTime.pastLength(text, duration)) toast.show(keptText, ok = false)
+        CutTime.commit(text, duration, blank)
+    }
 
     // Playback stays inside the range: reaching the end goes back to the start.
     SideEffect {
@@ -156,17 +190,20 @@ fun CutSheet(
             }
         }
     }
+    // Set end seeks to its preview at once, before the loop could send playback back to the start.
+    var presetEnd by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(controller) {
-        snapshotFlow { parseTimestamp(startText) }.distinctUntilChanged().drop(1).collect { from ->
+        snapshotFlow { parseTimestamp(startText) }.distinctUntilChanged().drop(1).debounce(SEEK_PAUSE_MS).collect { from ->
             if (from != null) controller.seekTo((from * 1000).toLong())
         }
     }
     LaunchedEffect(controller) {
-        snapshotFlow { parseTimestamp(endText) }.distinctUntilChanged().drop(1).collect { to ->
-            if (to != null) {
+        snapshotFlow { parseTimestamp(endText) }.distinctUntilChanged().drop(1).debounce(SEEK_PAUSE_MS).collect { to ->
+            if (to != null && to != presetEnd) {
                 val from = parseTimestamp(startText) ?: 0.0
                 controller.seekTo((maxOf(from, to - END_PREVIEW_SECONDS) * 1000).toLong())
             }
+            presetEnd = null
         }
     }
 
@@ -175,7 +212,9 @@ fun CutSheet(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
@@ -208,6 +247,7 @@ fun CutSheet(
                     if (export != null) ExportDetails(export) else Spacer(modifier = Modifier.height(6.dp))
                     PreviewControls(
                         controller = controller,
+                        length = duration,
                         onJumpStart = { start?.let { controller.seekTo((it * 1000).toLong()) } },
                         onJumpEnd = {
                             end?.let { controller.seekTo((maxOf(start ?: 0.0, it - END_PREVIEW_SECONDS) * 1000).toLong()) }
@@ -216,15 +256,14 @@ fun CutSheet(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     if (duration > 0) {
-                        val from = (start ?: 0.0).coerceIn(0.0, duration).toFloat()
-                        val to = (end ?: duration).coerceIn(0.0, duration).toFloat()
+                        val shown = barRange ?: 0f..duration.toFloat()
                         TrimBar(
-                            range = minOf(from, to)..maxOf(from, to),
+                            range = shown,
                             duration = duration,
                             positionSeconds = controller.positionMs / 1000.0,
                             onRangeChange = { range ->
-                                startText = formatTimestamp(range.start.toDouble())
-                                endText = formatTimestamp(range.endInclusive.toDouble())
+                                if (range.start != shown.start) startText = formatTimestamp(range.start.toDouble(), duration)
+                                if (range.endInclusive != shown.endInclusive) endText = formatTimestamp(range.endInclusive.toDouble(), duration)
                             },
                             onSeek = { seconds -> controller.seekTo((seconds * 1000).toLong()) },
                             endPreviewSeconds = END_PREVIEW_SECONDS,
@@ -233,13 +272,13 @@ fun CutSheet(
                         LeftToRight {
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    formatTimestamp(0.0),
+                                    formatTimestamp(0.0, duration),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    formatTimestamp(duration),
+                                    formatTimestamp(duration, duration),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                                 )
@@ -255,34 +294,69 @@ fun CutSheet(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    // Half the width each while both labels fit; one above the other when not.
-                    EqualWidthActions(spacing = 8.dp) {
-                        FlatChip(
-                            label = stringResource(R.string.options_cut_start_here),
-                            onClick = { startText = formatTimestamp(controller.positionMs / 1000.0) }
-                        )
-                        FlatChip(
-                            label = stringResource(R.string.options_cut_end_here),
-                            onClick = { endText = formatTimestamp(controller.positionMs / 1000.0) }
-                        )
-                    }
+                    PlayheadMarks(
+                        controller = controller,
+                        length = duration,
+                        onSetStart = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) },
+                        onSetEnd = {
+                            val text = formatTimestamp(controller.positionMs / 1000.0, duration)
+                            val to = parseTimestamp(text) ?: 0.0
+                            if (to != end) presetEnd = to
+                            endText = text
+                            controller.seekTo((maxOf(start ?: 0.0, to - END_PREVIEW_SECONDS) * 1000).toLong())
+                        }
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        EditableField(
-                            label = stringResource(R.string.options_cut_start),
-                            value = startText,
-                            onValueChange = { startText = it },
-                            modifier = Modifier.weight(1f)
+                    val outer = 16.dp
+                    val inner = 6.dp
+                    val wheel = duration > 0
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        CutTimeField(
+                            label = stringResource(R.string.options_cut_enter_start),
+                            text = startText,
+                            length = duration,
+                            onTextChange = { startText = it },
+                            onCommit = { startText = settle(startText, 0.0) },
+                            onFull = { toast.show(fullText, ok = false) },
+                            shape = RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner),
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        EditableField(
-                            label = stringResource(R.string.options_cut_end),
-                            value = endText,
-                            onValueChange = { endText = it },
-                            modifier = Modifier.weight(1f)
+                        CutTimeField(
+                            label = stringResource(R.string.options_cut_enter_end),
+                            text = endText,
+                            length = duration,
+                            onTextChange = { endText = it },
+                            onCommit = { endText = settle(endText, duration.takeIf { it > 0 }) },
+                            onFull = { toast.show(fullText, ok = false) },
+                            shape = if (wheel) RoundedCornerShape(inner) else {
+                                RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+                            },
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                        if (wheel) CutWheelButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                wheelOpen = true
+                            },
+                            shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer),
+                            modifier = Modifier.width(56.dp).fillMaxHeight()
                         )
                     }
+                    if (wheelOpen) CutWheelSheet(
+                        length = duration,
+                        start = start ?: barRange?.start?.toDouble() ?: 0.0,
+                        end = end ?: barRange?.endInclusive?.toDouble() ?: duration,
+                        onDone = { from, to ->
+                            startText = formatTimestamp(from, duration)
+                            endText = formatTimestamp(to, duration)
+                            wheelOpen = false
+                        },
+                        onDismiss = { wheelOpen = false }
+                    )
                     if (!valid && startText.isNotBlank() && endText.isNotBlank()) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -341,6 +415,14 @@ fun CutSheet(
                         }
                     }
                 }
+            }
+            StatusToastHost(
+                toast,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 84.dp)
+            )
             }
         }
     }
@@ -449,6 +531,7 @@ private fun CutPreview(controller: PlaybackController, thumbnail: String?) {
         }
         if (controller.hasVideo) {
             PlayerSurface(player = controller.player, modifier = Modifier.fillMaxSize())
+            CaptionLayer(controller.caption, controller.captionPrefs, lifted = false)
         }
         if (controller.hasVideo && playHeights(controller).size > 1) {
             PreviewQuality(controller, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
@@ -494,10 +577,76 @@ private fun PreviewQuality(controller: PlaybackController, modifier: Modifier = 
     if (open) PlayQualityDialog(controller = controller, title = label, onDismiss = { open = false })
 }
 
-/** Jump to the start, play or pause, jump to the end, the time now, and sound on or off. */
+/** Set start and Set end around the playing time: each puts that point of the cut where playback is now. */
+@Composable
+private fun PlayheadMarks(controller: PlaybackController, length: Double, onSetStart: () -> Unit, onSetEnd: () -> Unit) = LeftToRight {
+    val second by remember(controller) { derivedStateOf { controller.positionMs / 1000 } }
+    val outer = 24.dp
+    val inner = 8.dp
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PlayheadMark(
+            label = stringResource(R.string.options_cut_start_here),
+            iconFirst = true,
+            shape = RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner),
+            onClick = onSetStart
+        )
+        Text(
+            formatTimestamp(second.toDouble(), length),
+            style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+        )
+        PlayheadMark(
+            label = stringResource(R.string.options_cut_end_here),
+            iconFirst = false,
+            shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer),
+            onClick = onSetEnd
+        )
+    }
+}
+
+@Composable
+private fun RowScope.PlayheadMark(label: String, iconFirst: Boolean, shape: Shape, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val icon = @Composable { flip: Boolean ->
+                Icon(
+                    Icons.Filled.Start,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp).graphicsLayer { if (flip) scaleX = -1f }
+                )
+            }
+            if (iconFirst) icon(false)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
+            )
+            if (!iconFirst) icon(true)
+        }
+    }
+}
+
+/** Jump to the start, play or pause, jump to the end, the time now, captions and sound on or off. */
 @Composable
 private fun PreviewControls(
     controller: PlaybackController,
+    length: Double,
     onJumpStart: () -> Unit,
     onJumpEnd: () -> Unit
 ) = LeftToRight {
@@ -518,10 +667,18 @@ private fun PreviewControls(
         }
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            formatTimestamp(controller.positionMs / 1000.0).substringBefore('.'),
+            formatTimestamp(controller.positionMs / 1000.0, length).substringBefore('.'),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
+        if (controller.hasVideo && controller.captionTracks.isNotEmpty()) {
+            IconButton(onClick = controller::toggleCaptions) {
+                Icon(
+                    if (controller.captionTrack != null) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionDisabled,
+                    contentDescription = stringResource(R.string.player_captions)
+                )
+            }
+        }
         IconButton(onClick = { controller.mute(!controller.isMuted) }) {
             Icon(
                 if (controller.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
@@ -535,3 +692,6 @@ private fun PreviewControls(
 
 /** How much of the range's end is played when the end moves. */
 private const val END_PREVIEW_SECONDS = 1.5
+
+/** How long typing rests before the preview seeks to the new time. */
+private const val SEEK_PAUSE_MS = 300L

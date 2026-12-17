@@ -1,10 +1,9 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import com.hazel.android.ui.components.FlatChip
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,11 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Image
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Icon
@@ -204,146 +200,40 @@ fun LiveStreamDialog(
     )
 }
 
-/**
- * Subtitle handling: embedded into the file, saved alongside it, or both, plus the language
- * selector yt-dlp is given as `--sub-langs`.
- */
-@Composable
-fun SubtitlesDialog(
-    options: DownloadOptions,
-    onChange: (DownloadOptions) -> Unit,
-    onDismiss: () -> Unit,
-    /** The link's uploaded subtitle keys, offered as chips when it has been read. */
-    available: List<String> = emptyList(),
-    /** Its auto captions in the spoken language, by key ("en-orig", or "en" with no translations). */
-    availableAuto: List<String> = emptyList()
-) {
-    var languageDialog by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Filled.ClosedCaption, null) },
-        title = { Text(stringResource(R.string.options_subtitles_title), fontWeight = FontWeight.Bold) },
-        text = {
-            Column {
-                ToggleRow(
-                    label = stringResource(R.string.options_subtitles_embed),
-                    checked = options.embedSubs,
-                    onCheckedChange = { onChange(options.copy(embedSubs = it)) }
-                )
-                ToggleRow(
-                    label = stringResource(R.string.options_subtitles_save),
-                    checked = options.writeSubs,
-                    onCheckedChange = { onChange(options.copy(writeSubs = it)) }
-                )
-                ToggleRow(
-                    label = stringResource(R.string.options_subtitles_save_auto),
-                    checked = options.writeAutoSubs,
-                    onCheckedChange = { onChange(options.copy(writeAutoSubs = it)) }
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { languageDialog = true }
-                        .padding(vertical = 6.dp)
-                ) {
-                    Text(stringResource(R.string.options_subtitles_languages_label), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        options.subLanguages.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                    )
-                }
-
-                // What this link has, to pick from rather than type. A tap adds or removes
-                // that key in the languages above.
-                if (available.isNotEmpty() || availableAuto.isNotEmpty()) {
-                    val tokens = subLanguageKeys(options.subLanguages)
-                    val chosen = (available + availableAuto).filter { key -> tokens.any { subLangMatches(it, key) } }.toSet()
-                    val toggle: (String) -> Unit = { key ->
-                        // Off also drops a pattern that takes it, such as ".*-orig".
-                        val next = if (key in chosen) tokens.filterNot { subLangMatches(it, key) } else tokens + key
-                        onChange(options.copy(subLanguages = next.joinToString(",").ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }))
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        available.forEach { key ->
-                            FlatChip(label = subtitleName(key), selected = key in chosen, compact = true, onClick = { toggle(key) })
-                        }
-                        availableAuto.filterNot { it in available }.forEach { key ->
-                            FlatChip(
-                                label = stringResource(R.string.options_subtitles_auto_caption, subtitleName(key.removeSuffix("-orig"))),
-                                selected = key in chosen,
-                                compact = true,
-                                onClick = { toggle(key) }
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.options_subtitles_dismiss)) } }
-    )
-
-    if (languageDialog) {
-        TextInputDialog(
-            title = stringResource(R.string.options_subtitles_languages_title),
-            hint = stringResource(R.string.options_subtitles_languages_hint),
-            value = options.subLanguages,
-            onConfirm = {
-                onChange(
-                    options.copy(
-                        subLanguages = it.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }
-                    )
-                )
-                languageDialog = false
-            },
-            onDismiss = { languageDialog = false }
-        )
-    }
-}
-
-/** The keys and patterns of a `--sub-langs` value, the default when it is blank. */
-internal fun subLanguageKeys(value: String): List<String> =
-    value.ifBlank { DownloadOptions.DEFAULT_SUB_LANGUAGES }.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-
-/** Whether one `--sub-langs` entry takes [key]: by name, or as yt-dlp's regex. Exclusions ("-x") take nothing. */
-internal fun subLangMatches(entry: String, key: String): Boolean =
-    entry == key || (!entry.startsWith("-") && runCatching { Regex(entry).matches(key) }.getOrDefault(false))
-
-private fun subtitleName(key: String): String =
-    java.util.Locale.forLanguageTag(key).getDisplayName(java.util.Locale.getDefault())
-        .takeIf { it.isNotBlank() && !it.equals(key, ignoreCase = true) } ?: key
-
 @Composable
 internal fun ToggleRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** A short line under the label, such as why the switch is off. */
+    summary: String? = null
 ) {
+    val toggle = rememberHaptics().toggled(onCheckedChange)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .clickable(enabled = enabled) { toggle(!checked) }
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f)
+            )
+            if (summary != null) {
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                )
+            }
+        }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = toggle, enabled = enabled)
     }
 }
 

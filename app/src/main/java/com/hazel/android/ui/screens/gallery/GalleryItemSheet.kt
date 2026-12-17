@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -60,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -130,6 +132,7 @@ internal fun GalleryItemSheet(
     /** Keeps the file in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((options: GalleryOptions, title: String, author: String) -> Unit)? = null
 ) {
+    val haptics = rememberHaptics()
     val context = LocalContext.current
     var options by rememberGalleryOptions()
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }
@@ -145,15 +148,17 @@ internal fun GalleryItemSheet(
     }
 
     var title by rememberSaveable(item.url) { mutableStateOf(defaultTitle(item)) }
+    var picks by remember(item.url) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     var captionOpen by remember { mutableStateOf(false) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     val hasCaption = item.caption.isNotBlank()
     var author by rememberSaveable(item.url) { mutableStateOf(defaultAuthor(item)) }
 
     // Only Quality starts open; past two open sections the oldest closes, as in the video sheet.
     var openSections by rememberSaveable(item.url) { mutableStateOf(SECTION_QUALITY) }
     val openList = openSections.split(',').filter { it.isNotBlank() }
-    val focusManager = LocalFocusManager.current
-    fun toggle(section: String) {
+    fun toggle(section: String, focusManager: FocusManager) {
         val next = withSectionToggled(openList, section)
         if (SECTION_DETAILS in openList && SECTION_DETAILS !in next) focusManager.clearFocus()
         openSections = next.joinToString(",")
@@ -172,6 +177,8 @@ internal fun GalleryItemSheet(
     val fieldColor = sheetButtonColor
 
     GallerySheetFrame(onDismiss = onDismiss, modifier = Modifier.liftedOverKeyboard(keyboard)) {
+      // Read here, in the window the fields are drawn in, which a share host's sheet may be.
+      val focusManager = LocalFocusManager.current
       KeyboardOverSheet(keyboard)
       Box {
         Column(
@@ -198,7 +205,12 @@ internal fun GalleryItemSheet(
                     label = stringResource(if (confirmAsApply) R.string.format_sheet_ok else R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = options != null,
-                    onClick = { options?.let { onDownload(it, title.trim(), author.trim(), GallerySave.MEDIA) } },
+                    onClick = {
+                        options?.let {
+                            onDownload(it.with(picks), title.trim(), author.trim(), GallerySave.MEDIA)
+                            if (!confirmAsApply) haptics.confirm()
+                        }
+                    },
                     menuDescription = stringResource(if (hasCaption) R.string.caption_save_choices else R.string.save_to_hazel),
                     menu = if (!menuEntries) null else { close ->
                         // With a caption, the arrow also chooses what is saved.
@@ -214,13 +226,16 @@ internal fun GalleryItemSheet(
                                     tone = listOf(MenuTone.Accent, MenuTone.Info, MenuTone.Neutral)[index],
                                     onClick = {
                                         close()
-                                        options?.let { onDownload(it, title.trim(), author.trim(), save) }
+                                        options?.let {
+                                            onDownload(it.with(picks), title.trim(), author.trim(), save)
+                                            haptics.confirm()
+                                        }
                                     }
                                 )
                             }
                         }
                         onSave?.let { save ->
-                            SaveToHazelItem(close) { options?.let { save(it, title.trim(), author.trim()) } }
+                            SaveToHazelItem(close) { options?.let { save(it.with(picks), title.trim(), author.trim()) } }
                         }
                     }
                 )
@@ -263,7 +278,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_section_details),
                 summary = listOf(title.trim(), author.trim()).filter { it.isNotBlank() }.joinToString(" · "),
                 expanded = SECTION_DETAILS in openList,
-                onToggle = { toggle(SECTION_DETAILS) }
+                onToggle = { toggle(SECTION_DETAILS, focusManager) }
             ) {
                 Column(
                     modifier = Modifier.keptAboveKeyboard(keyboard),
@@ -298,7 +313,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(if (item.isVideo) R.string.format_sheet_video_quality else R.string.gallery_image_size),
                 summary = quality.headlineText,
                 expanded = SECTION_QUALITY in openList,
-                onToggle = { toggle(SECTION_QUALITY) }
+                onToggle = { toggle(SECTION_QUALITY, focusManager) }
             ) {
                 FormatRowFrame(
                     badge = quality.choice.badge,
@@ -319,7 +334,7 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_save_dir),
                 summary = saveDirs.labelOf(SaveKind.GALLERY),
                 expanded = SECTION_SAVE in openList,
-                onToggle = { toggle(SECTION_SAVE) }
+                onToggle = { toggle(SECTION_SAVE, focusManager) }
             ) {
                 SaveDirField(
                     label = saveDirs.labelOf(SaveKind.GALLERY),
@@ -343,14 +358,15 @@ internal fun GalleryItemSheet(
                     metadataLabel.takeIf { current.writeMetadata },
                     captionLabel.takeIf { current.embedCaption && !item.isVideo },
                     postDateLabel.takeIf { current.keepPostDate },
-                    cookiesLabel.takeIf { cookiesOn }
+                    cookiesLabel.takeIf { cookiesOn },
+                    com.hazel.android.ui.screens.download.pickSummary(picks)
                 ).joinToString(", "),
                 expanded = SECTION_ADJUST in openList,
-                onToggle = { toggle(SECTION_ADJUST) }
+                onToggle = { toggle(SECTION_ADJUST, focusManager) }
             ) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (item.isVideo) {
                         OptionChip(
@@ -367,24 +383,27 @@ internal fun GalleryItemSheet(
                     )
                     OptionChip(
                         label = metadataLabel,
+                        ticks = false,
                         icon = Icons.Filled.DataObject,
                         active = current.writeMetadata,
-                        onClick = { update(current.copy(writeMetadata = !current.writeMetadata)) }
+                        onClick = { update(current.copy(writeMetadata = !current.writeMetadata)); haptics.toggle(!current.writeMetadata) }
                     )
                     if (!item.isVideo) {
                         // Writes the caption into each JPEG or PNG saved.
                         OptionChip(
                             label = captionLabel,
+                            ticks = false,
                             icon = Icons.Filled.FormatQuote,
                             active = current.embedCaption,
-                            onClick = { update(current.copy(embedCaption = !current.embedCaption)) }
+                            onClick = { update(current.copy(embedCaption = !current.embedCaption)); haptics.toggle(!current.embedCaption) }
                         )
                     }
                     OptionChip(
                         label = postDateLabel,
+                        ticks = false,
                         icon = Icons.Filled.Schedule,
                         active = current.keepPostDate,
-                        onClick = { update(current.copy(keepPostDate = !current.keepPostDate)) }
+                        onClick = { update(current.copy(keepPostDate = !current.keepPostDate)); haptics.toggle(!current.keepPostDate) }
                     )
                     OptionChip(
                         label = cookiesLabel,
@@ -397,11 +416,18 @@ internal fun GalleryItemSheet(
                         icon = Icons.Filled.Code,
                         onClick = { showUnderMaintenance(context) }
                     )
+                    if (!confirmAsApply) {
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = picks,
+                            onChange = { picks = it },
+                            open = pickOpen,
+                            onNote = { feedback = Feedback(it) }
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(28.dp))
         }
-        if (captionOpen) CaptionSheet(item.caption, title.trim(), onDismiss = { captionOpen = false })
 
         // What the link and incognito buttons did, over the sheet, wherever it is scrolled.
         androidx.compose.animation.AnimatedVisibility(
@@ -416,6 +442,11 @@ internal fun GalleryItemSheet(
         }
       }
     }
+
+    // Beside the sheet, never inside it: a window opened inside the sheet's own can leave
+    // the sheet ignoring touches once it closes.
+    if (captionOpen) CaptionSheet(item.caption, title.trim(), onDismiss = { captionOpen = false })
+    com.hazel.android.ui.screens.download.SheetPickWindows(open = pickOpen, picks = picks, onChange = { picks = it })
 
     when (dialog) {
         ItemDialog.NONE -> Unit

@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.components.ActionsRow
 import android.content.ClipData
@@ -147,10 +148,12 @@ fun rememberIncognitoSwitch(onFeedback: (String) -> Unit): IncognitoSwitch {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val incognito by remember(context) { SettingsRepository.getIncognito(context) }.collectAsState(initial = false)
+    val haptics = rememberHaptics()
     return IncognitoSwitch(incognito) {
         val enabled = !incognito
         scope.launch { SettingsRepository.setIncognito(context, enabled) }
         onFeedback(if (enabled) "Incognito: Enabled" else "Incognito: Disabled")
+        haptics.toggle(enabled)
     }
 }
 

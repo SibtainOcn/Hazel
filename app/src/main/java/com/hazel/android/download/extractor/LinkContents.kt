@@ -14,7 +14,8 @@ data class LinkEntry(
     val title: String,
     val uploader: String,
     val thumbnail: String?,
-    val durationSeconds: Int
+    val durationSeconds: Int,
+    val mediaKey: String? = null
 )
 
 /**

@@ -64,6 +64,9 @@ object GalleryDlUpdater {
 
     private val isUpdating = AtomicBoolean(false)
 
+    /** An engine build is being fetched or swapped in. */
+    val updating: Boolean get() = isUpdating.get()
+
     private val client = OkHttpClient.Builder()
         .throughProxy()
         .connectTimeout(15, TimeUnit.SECONDS)

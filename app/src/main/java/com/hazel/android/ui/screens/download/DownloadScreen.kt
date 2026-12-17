@@ -43,8 +43,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,7 +79,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -116,29 +113,27 @@ import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.BatchState
 import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
+import com.hazel.android.download.MediaKeys
 import com.hazel.android.download.formatDuration
 import com.hazel.android.ui.components.MediaCardShimmerRow
 import com.hazel.android.ui.components.ResultsSkeleton
 import com.hazel.android.ui.components.SkeletonSpacing
 import com.hazel.android.ui.components.ShimmerHost
 import com.hazel.android.ui.components.refreshShine
-import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.ui.motion.M3Motion
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
 import com.hazel.android.ui.screens.download.batch.BatchDownloadSheet
 import com.hazel.android.util.FolderUtil
-import com.hazel.android.util.LinkKey
 import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaStoreHelper
 import com.hazel.android.util.StoragePaths
 import com.hazel.android.util.copyToClipboard
 import com.hazel.android.util.siteRootOf
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.hazel.android.ui.components.player.InlinePlayer
 import com.hazel.android.download.playback.PlaybackController
@@ -238,7 +233,7 @@ fun DownloadScreen(
     var sheetVisible by remember { mutableStateOf(false) }
     // A card held down, for its action dialog, and the saved copy whose properties are open.
     var heldInfo by remember { mutableStateOf<MediaInfo?>(null) }
-    var propertiesEntry by remember { mutableStateOf<HistoryEntry?>(null) }
+    val propertiesEntry = remember { mutableStateOf<Long?>(null) }
     // Starts a link straight in the large player, from the sheet or a held card.
     val playLarge: (MediaInfo) -> Unit = { info ->
         sheetVisible = false
@@ -286,77 +281,26 @@ fun DownloadScreen(
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }
         .collectAsState(initial = emptyList())
 
-    // The records behind the links on screen, so each one can be asked whether the file it
-    // produced is still on the device. Only the links being shown are looked up, rather
-    // than the whole history, which can run to hundreds of rows.
-    // Matched off the main thread through one index of the history, each link reduced once:
-    // comparing every card with every record took seconds on a long playlist and history.
-    val results = state.results
-    val entryFor by produceState(emptyMap<String, HistoryEntry>(), results, history) {
-        value = withContext(Dispatchers.Default) { matchHistory(results, history) }
-    }
-    val listedEntries = remember(entryFor) { entryFor.values.distinct() }
-    val presence = rememberPresence(listedEntries)
-
-    /**
-     * Links in the list that were downloaded before and whose file is still on the device.
-     *
-     * The record on its own was taken as proof, so a link whose file the user had since
-     * deleted came back marked as downloaded and was left out of the set action. The record
-     * is a record of what happened, not of what is there, and a file that has gone is a
-     * link worth fetching again.
-     */
-    val savedUrls by remember(state.results, listedEntries) {
-        derivedStateOf {
-            entryFor.filterValues { presence[it.id] == true }.keys
-        }
-    }
-
-    /**
-     * The links the set action still owes a download on.
-     *
-     * Both records are consulted. The batch says what finished in this run, and the history
-     * says what finished in any run, which is what a link read after a restart turns on.
-     */
-    // Whether a run is going on, counting one that is sitting paused. The run's own flag
-    // goes false the moment a pause stops the queue, which is how a paused set came to offer
-    // the action that would start it over, alongside controls for dropping links out of a
-    // queue that is still holding them.
-    val runInHand = state.isDownloading || state.batch.any {
-        it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
-    }
-
-    val pendingResults = remember(state.results, state.batch, savedUrls) {
-        state.results.filterNot { info ->
-            state.batch.any { item -> item.url == info.url && item.state == BatchState.DONE } ||
-                info.url in savedUrls
-        }
-    }
+    // The records behind the links on screen, so each can be asked whether its file is still on the device.
+    val records = rememberListedRecords(state.results)
+    val savedUrls = records.present.keys
 
     // The set action belongs to a set the user put together: several links pasted at once,
     // or a playlist or channel read from one link. A keyword search lands several cards too,
     // but those are a list to choose from rather than a set to take whole, so it stays away.
-    // Shown for a set the whole time it is on screen, while it downloads and after it is
-    // saved. It offers what is not already in the queue, the whole set again once all of
-    // it is saved, and the queue itself when every link is already in hand.
+    // It always opens the sheet with the whole set: the sheet leaves out what is queued and
+    // what is already on the device, and says so above the list.
     val showDownloadAll = state.results.size > 1 && state.searchQuery.isBlank()
-    val inHandUrls = state.batch.filter {
-        it.state == BatchState.QUEUED || it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
-    }.mapTo(mutableSetOf()) { it.url }
-    val notInHand = pendingResults.filterNot { it.url in inHandUrls }
-    val downloadAllResults = when {
-        notInHand.isNotEmpty() -> notInHand
-        runInHand -> emptyList()
-        else -> state.results
+    val inHandUrls = remember(state.batch) {
+        state.batch.filter {
+            it.state == BatchState.QUEUED || it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
+        }.mapTo(HashSet()) { it.url }
     }
-
-    var alreadyHave by remember { mutableStateOf<HistoryEntry?>(null) }
-
-    // Marks a link that arrived from another app's share sheet. That is the one route into
-    // the app that does not pass through the search screen, so it is the one whose repeat
-    // warning is still raised here rather than there.
-    var cameFromShare by remember { mutableStateOf(false) }
-
+    // Finished in this run: left out even where history keeps no record of it (incognito).
+    val finishedUrls = remember(state.batch) {
+        state.batch.filter { it.state == BatchState.DONE }.mapTo(HashSet()) { it.url }
+    }
+    val repeatChoice = rememberRepeatChoice()
 
     // A single link goes straight to its sheet. A set of links does not, because the list
     // itself is the thing to look at first.
@@ -377,16 +321,7 @@ fun DownloadScreen(
             resolved != downloadViewModel.autoOpenedUrl && !state.isMultiple &&
                     !state.isDownloading && !state.isComplete -> {
                 downloadViewModel.markAutoOpened(resolved)
-
-                // A repeat is raised in the search screen, where the link is entered and
-                // the answer is still cheap. A link shared in from another app never goes
-                // through that screen, so it is the one case still checked here.
-                val existing = if (cameFromShare) {
-                    history.firstOrNull { LinkKey.sameMedia(it.url, resolved) }
-                        ?.takeIf { DownloadHistoryRepository.fileExists(context, it) }
-                } else null
-
-                if (existing != null) alreadyHave = existing else sheetVisible = true
+                sheetVisible = true
             }
         }
     }
@@ -398,8 +333,6 @@ fun DownloadScreen(
         // asks, and answering only the last of them is what made two of three links vanish.
         val shares = pendingShares.toList()
         onSharesConsumed()
-
-        cameFromShare = true
 
         // Handed on before anything that suspends. A share arriving mid-drain restarts this
         // effect, and anything left waiting behind a suspension point at that moment would
@@ -470,10 +403,7 @@ fun DownloadScreen(
                 url = state.searchQuery.ifBlank { state.url },
                 shineProgress = searchBarShine.value,
                 fetching = if (state.isFetching && state.fetchDone >= 0) state.fetchDone to state.fetchCount else null,
-                onOpenSearch = {
-                    cameFromShare = false
-                    searchOpen = true
-                },
+                onOpenSearch = { searchOpen = true },
                 onMenuOpen = { homeMenuOpen = true },
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
@@ -701,26 +631,8 @@ fun DownloadScreen(
         // thing done on this screen. Having it one tap away without opening the full search
         // screen saves a step.
         val homePasteClipboard = LocalClipboard.current
-        var homePastePendingDupe by remember { mutableStateOf<Pair<List<String>, HistoryEntry>?>(null) }
 
-        homePastePendingDupe?.let { (links, existing) ->
-            AlreadyDownloadedDialog(
-                entry = existing,
-                onPlay = { com.hazel.android.ui.components.player.OfflinePlayback.play(context, existing) },
-                onOpenLocation = {
-                    MediaOpener.openLocation(context, saveDirs.of(existing.isVideo).uri, existing.isVideo)
-                },
-                onDownloadAgain = {
-                    homePastePendingDupe = null
-                    downloadViewModel.fetchAll(links)
-                },
-                onDismiss = { homePastePendingDupe = null }
-            )
-        }
-
-
-        // What a tap on the paste button does: the clip read as one link or several, with
-        // the repeat warning raised first for anything already saved.
+        // What a tap on the paste button does: the clip read as one link or several.
         val pasteFromClipboard: () -> Unit = {
                     scope.launch {
                         val pasted = homePasteClipboard.getClipEntry()?.clipData
@@ -733,17 +645,7 @@ fun DownloadScreen(
                         }
                         val links = pasted.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotBlank() }.distinct()
                         if (links.isEmpty()) return@launch
-                        val existing = links.firstNotNullOfOrNull { link ->
-                            history
-                                .firstOrNull { LinkKey.sameMedia(it.url, link) }
-                                ?.takeIf { DownloadHistoryRepository.fileExists(context, it) }
-                        }
-                        if (existing != null) {
-                            homePastePendingDupe = links to existing
-                        } else {
-                            cameFromShare = false
-                            downloadViewModel.fetchAll(links)
-                        }
+                        downloadViewModel.fetchAll(links)
                     }
         }
 
@@ -798,7 +700,7 @@ fun DownloadScreen(
             if (showDownloadAll) {
                 DownloadAllButton(
                     onClick = {
-                        if (downloadAllResults.isEmpty()) onOpenQueue() else batchSheetVisible = true
+                        batchSheetVisible = true
                     }
                 )
             }
@@ -822,8 +724,8 @@ fun DownloadScreen(
 
     heldInfo?.let { info ->
         // The saved copy, if its file is still there; presence is already read off the main thread.
-        val entry = entryFor[info.url]
-        val onDevice = entry?.takeIf { info.url in savedUrls }
+        val entry = records.all[info.url]?.firstOrNull()
+        val onDevice = records.present[info.url]?.firstOrNull()
         MediaHoldDialog(
             info = info,
             onDismiss = { heldInfo = null },
@@ -835,7 +737,7 @@ fun DownloadScreen(
                 sheetVisible = true
             },
             onOpen = onDevice?.let { saved -> { heldInfo = null; MediaOpener.play(context, saved.fileUri, saved.isVideo) } },
-            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry = saved } },
+            onProperties = entry?.let { saved -> { heldInfo = null; propertiesEntry.value = saved.id } },
             // The link alone: what to download is decided when it is, with the settings then.
             onSave = {
                 heldInfo = null
@@ -858,13 +760,13 @@ fun DownloadScreen(
         )
     }
 
-    propertiesEntry?.let { entry ->
+    com.hazel.android.ui.screens.history.OpenEntry(propertiesEntry, history) { entry ->
         DownloadPropertiesSheet(
             entry = entry,
-            present = presence[entry.id] ?: false,
-            onDismiss = { propertiesEntry = null },
+            present = records.present.values.any { list -> list.any { it.id == entry.id } },
+            onDismiss = { propertiesEntry.value = null },
             onRemove = {
-                propertiesEntry = null
+                propertiesEntry.value = null
                 scope.launch { DownloadHistoryRepository.remove(context, entry.id) }
             },
             onDelete = null
@@ -873,9 +775,7 @@ fun DownloadScreen(
 
     if (searchOpen) {
         SearchScreen(
-            // Opened empty rather than prefilled: a prefilled field would filter the
-            // history down to that one link, hiding every other link already used.
-            initialQuery = "",
+            initialQuery = state.searchQuery.ifBlank { state.url },
             onSearch = { queries ->
                 searchOpen = false
                 stopPlaying()
@@ -897,24 +797,12 @@ fun DownloadScreen(
         )
     }
 
-    alreadyHave?.let { existing ->
-        AlreadyDownloadedDialog(
-            entry = existing,
-            onPlay = { com.hazel.android.ui.components.player.OfflinePlayback.play(context, existing) },
-            onOpenLocation = {
-                MediaOpener.openLocation(context, saveDirs.of(existing.isVideo).uri, existing.isVideo)
-            },
-            onDownloadAgain = {
-                alreadyHave = null
-                sheetVisible = true
-            },
-            onDismiss = { alreadyHave = null }
-        )
-    }
-
     // A failure notification that was tapped opens on its dialog.
+    var tappedFailure by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.errorLog == null) { if (state.errorLog == null) tappedFailure = null }
     LaunchedEffect(pendingFailure) {
         pendingFailure?.let {
+            tappedFailure = it.message.hashCode()
             downloadViewModel.showFailure(it.message, it.signInSite)
             onPendingFailureConsumed()
         }
@@ -940,7 +828,8 @@ fun DownloadScreen(
                 else signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(state.url)))
             },
             onContinueAnyway = downloadViewModel::continueWithoutMetadata,
-            onDismiss = downloadViewModel::clearErrorLog
+            onDismiss = downloadViewModel::clearErrorLog,
+            rejectOnShow = log.hashCode() != tappedFailure
         )
     }
 
@@ -949,6 +838,7 @@ fun DownloadScreen(
     val resetSaveDir: (Boolean) -> Unit = { isVideo ->
         scope.launch { SettingsRepository.resetSaveDir(context, isVideo) }
     }
+    val repeatGuard = rememberRepeatGuard(saveDirs)
 
     if (sheetVisible) {
         state.info?.let { info ->
@@ -968,33 +858,35 @@ fun DownloadScreen(
                 onPickSaveDir = pickSaveDir,
                 onResetSaveDir = resetSaveDir,
                 onDownload = { format, audioLanguage, title, author, oneOff ->
-                    sheetVisible = false
-                    if (!info.hasResolvedFormats && info.url in formatsReading) {
-                        // Chosen before the read finished: it starts the moment the
-                        // formats land, applied to what the link turned out to hold.
-                        downloadViewModel.downloadOnceFormatsRead(
-                            context = context,
-                            info = info,
-                            format = format,
-                            options = options.with(oneOff),
-                            title = title,
-                            author = author,
-                            audioLanguage = audioLanguage,
-                            saveDirs = saveDirs
-                        )
-                    } else {
-                        // The sheet's own link, named rather than left to whatever the
-                        // state points at by the time the button is pressed.
-                        downloadViewModel.startDownload(
-                            context = context,
-                            format = format,
-                            options = options.with(oneOff),
-                            title = title,
-                            author = author,
-                            audioLanguage = audioLanguage,
-                            info = info,
-                            saveDirs = saveDirs
-                        )
+                    repeatGuard.check(info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = { sheetVisible = false }) {
+                        sheetVisible = false
+                        if (!info.hasResolvedFormats && info.url in formatsReading) {
+                            // Chosen before the read finished: it starts the moment the
+                            // formats land, applied to what the link turned out to hold.
+                            downloadViewModel.downloadOnceFormatsRead(
+                                context = context,
+                                info = info,
+                                format = format,
+                                options = options.with(oneOff),
+                                title = title,
+                                author = author,
+                                audioLanguage = audioLanguage,
+                                saveDirs = saveDirs
+                            )
+                        } else {
+                            // The sheet's own link, named rather than left to whatever the
+                            // state points at by the time the button is pressed.
+                            downloadViewModel.startDownload(
+                                context = context,
+                                format = format,
+                                options = options.with(oneOff),
+                                title = title,
+                                author = author,
+                                audioLanguage = audioLanguage,
+                                info = info,
+                                saveDirs = saveDirs
+                            )
+                        }
                     }
                 },
                 onDismiss = { sheetVisible = false },
@@ -1017,7 +909,14 @@ fun DownloadScreen(
 
     if (batchSheetVisible) {
         BatchDownloadSheet(
-            results = downloadAllResults,
+            results = state.results,
+            onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present,
+            queued = inHandUrls,
+            finished = finishedUrls,
+            onOpenQueue = {
+                batchSheetVisible = false
+                onOpenQueue()
+            },
             sourceUrl = state.url,
             options = options,
             onOptionsChange = {
@@ -1030,14 +929,17 @@ fun DownloadScreen(
             readingUrls = formatsReading,
             onRefreshFormats = downloadViewModel::refreshFormats,
             onRemove = downloadViewModel::removeResult,
-            onDownload = { plans ->
+            onDownload = { plans, picks ->
                 batchSheetVisible = false
-                downloadViewModel.startBatch(context, plans, options, saveDirs = saveDirs, sourceUrl = state.url)
+                downloadViewModel.startBatch(context, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = state.url)
+            },
+            onDownloadOne = { plan, picks ->
+                downloadViewModel.startBatch(context, listOf(plan), options.with(picks), saveDirs = saveDirs)
             },
             onDismiss = { batchSheetVisible = false },
-            onSave = { plans ->
+            onSave = { plans, picks ->
                 batchSheetVisible = false
-                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options, saveDirs, state.url)
+                com.hazel.android.download.SavedDownloads.saveSet(context, plans, options.with(picks), saveDirs, state.url)
             }
         )
     }
@@ -1265,8 +1167,6 @@ private fun MediaCard(
     onOpenSheet: () -> Unit,
     onHold: () -> Unit = {}
 ) {
-    val haptics = LocalHapticFeedback.current
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -1283,10 +1183,7 @@ private fun MediaCard(
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
-                    onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onHold()
-                    },
+                    onLongClick = onHold,
                     onClick = onOpenSheet
                 )
         ) {
@@ -1387,15 +1284,18 @@ private fun MediaCard(
                 DisposableEffect(info.url) { onDispose { onPlayerGone() } }
             }
             if (player != null && playerInCard) {
+                val menus = com.hazel.android.ui.components.player.rememberPlayerMenus()
                 InlinePlayer(
                     controller = player,
                     thumbnail = info.thumbnail,
                     fullscreen = playerFullscreen,
                     onFullscreen = onFullscreen,
+                    menus = menus,
                     onClose = onStopPlaying,
                     onDownload = onOpenSheet,
                     modifier = Modifier.fillMaxSize()
                 )
+                com.hazel.android.ui.components.player.PlayerMenuWindows(player, menus)
             }
         }
     }
@@ -1453,18 +1353,11 @@ internal fun CornerTag(
  * the individual media address is trimmed away.
  */
 
-/**
- * Each listed link's history record, by link. The first record for a media wins, as a scan
- * of the history in order would find it.
- */
-internal fun matchHistory(results: List<MediaInfo>, history: List<HistoryEntry>): Map<String, HistoryEntry> {
+/** Each listed link's history records of the same media, newest first. */
+internal fun matchHistory(results: List<MediaInfo>, history: List<HistoryEntry>): Map<String, List<HistoryEntry>> {
     if (results.isEmpty() || history.isEmpty()) return emptyMap()
-    val byKey = HashMap<String, HistoryEntry>(history.size)
-    history.forEach { entry ->
-        val key = LinkKey.canonical(entry.url)
-        if (key.isNotBlank()) byKey.putIfAbsent(key, entry)
-    }
-    val found = HashMap<String, HistoryEntry>()
-    results.forEach { info -> byKey[LinkKey.canonical(info.url)]?.let { found[info.url] = it } }
+    val index = MediaKeys.Index(history)
+    val found = HashMap<String, List<HistoryEntry>>()
+    results.forEach { info -> index.find(info.pageUrl ?: info.url, info.mediaKey).takeIf { it.isNotEmpty() }?.let { found[info.url] = it } }
     return found
 }

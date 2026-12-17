@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,9 +26,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.ColorLens
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.InstallMobile
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -48,13 +58,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
 import com.hazel.android.ui.screens.preferences.ShapedIcon
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.ui.motion.M3Motion
@@ -71,7 +82,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.3.21"
+    const val RELEASE_ID = "2.4.20"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -138,12 +149,18 @@ fun WhatsNewDialog(onDismiss: () -> Unit) {
                             )
                         }
                     }
-                    Text(
-                        text = stringResource(R.string.whats_new_version, WhatsNew.RELEASE_ID),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
+                    val last = current >= total
+                    Button(
+                        onClick = { if (last) onDismiss() else current++ },
+                        modifier = Modifier.padding(start = 12.dp).height(32.dp),
+                        contentPadding = ActionPadding
+                    ) {
+                        Text(
+                            text = stringResource(if (last) R.string.whats_new_done else R.string.guide_next),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -168,27 +185,21 @@ fun WhatsNewDialog(onDismiss: () -> Unit) {
                             title = stringResource(R.string.whats_new_glass_title),
                             description = stringResource(R.string.whats_new_glass_desc)
                         )
-                        WhatsNewCard.HIGHLIGHTS -> HighlightsStep()
+                        WhatsNewCard.HIGHLIGHTS -> HighlightsStep(stringResource(R.string.whats_new_version, WhatsNew.RELEASE_ID))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
-
                 if (total > 1) {
-                    StepDots(total = total, current = current)
-                    Spacer(modifier = Modifier.height(20.dp))
-                }
-
-                // layout-safe: an optional icon button beside one action that takes the rest of the row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (total > 1) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    // layout-safe: a fixed back button beside the dots, which take the rest of the row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         FilledTonalIconButton(
                             onClick = { if (current > 1) current-- },
                             enabled = current > 1,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(40.dp),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = colors.surfaceContainerHighest,
                                 contentColor = colors.onSurface
@@ -197,24 +208,11 @@ fun WhatsNewDialog(onDismiss: () -> Unit) {
                             Icon(
                                 painter = painterResource(R.drawable.back),
                                 contentDescription = stringResource(R.string.guide_back),
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                    }
-                    val last = current >= total
-                    Button(
-                        onClick = { if (last) onDismiss() else current++ },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        contentPadding = ActionPadding
-                    ) {
-                        Text(
-                            text = stringResource(if (last) R.string.whats_new_done else R.string.guide_next),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(modifier = Modifier.weight(1f)) { StepDots(total = total, current = current) }
+                        Spacer(modifier = Modifier.width(40.dp))
                     }
                 }
             }
@@ -227,13 +225,32 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 /** The release's main features and fixes, one short row each. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun HighlightsStep() {
+private fun HighlightsStep(version: String) {
     val items = listOf(
         Highlight(Icons.Outlined.BookmarkAdd, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_saved_title, R.string.whats_new_saved_desc),
-        Highlight(Icons.Outlined.Translate, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_languages_title, R.string.whats_new_languages_desc)
+        Highlight(Icons.Outlined.Subtitles, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_subtitles_title, R.string.whats_new_subtitles_desc),
+        Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tags_title, R.string.whats_new_tags_desc),
+        Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
+        Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc),
+        Highlight(Icons.Outlined.GridView, MaterialShapes.Square.toShape(), R.string.whats_new_grid_title, R.string.whats_new_grid_desc),
+        Highlight(Icons.Outlined.Swipe, MaterialShapes.SoftBurst.toShape(), R.string.whats_new_drag_title, R.string.whats_new_drag_desc),
+        Highlight(Icons.Outlined.InstallMobile, MaterialShapes.Pill.toShape(), R.string.whats_new_install_title, R.string.whats_new_install_desc),
+        Highlight(Icons.Outlined.ContentCut, MaterialShapes.Clover4Leaf.toShape(), R.string.whats_new_cut_title, R.string.whats_new_cut_desc),
+        Highlight(Icons.Outlined.ClosedCaption, MaterialShapes.Sunny.toShape(), R.string.whats_new_burn_title, R.string.whats_new_burn_desc),
+        Highlight(Icons.Outlined.ColorLens, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_colourful_title, R.string.whats_new_colourful_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
-        StepTitle(stringResource(R.string.whats_new_highlights_title))
+        // layout-safe: the version keeps its width and the title wraps in the rest of the row
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.weight(1f)) { StepTitle(stringResource(R.string.whats_new_highlights_title)) }
+            Text(
+                text = version,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
         Spacer(modifier = Modifier.height(18.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items.forEach { item ->

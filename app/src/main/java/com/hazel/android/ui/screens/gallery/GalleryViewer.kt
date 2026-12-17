@@ -55,8 +55,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
@@ -94,6 +96,9 @@ fun GalleryViewer(
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             // The player of the video in view, if one is playing, for the seek bar below.
             var activePlayer by remember { mutableStateOf<androidx.media3.exoplayer.ExoPlayer?>(null) }
+            // The panel's height, so a video's captions sit above it.
+            var panelHeight by remember { mutableStateOf(0.dp) }
+            val density = LocalDensity.current
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
                 Box(
@@ -103,7 +108,7 @@ fun GalleryViewer(
                 ) {
                     items.getOrNull(page)?.let { item ->
                         val active = page == pager.currentPage
-                        ViewerPage(item = item, active = active, onRefresh = onRefresh, onPlayer = { if (active || it == null) activePlayer = it })
+                        ViewerPage(item = item, active = active, captionClearance = panelHeight, onRefresh = onRefresh, onPlayer = { if (active || it == null) activePlayer = it })
                     }
                 }
             }
@@ -153,6 +158,7 @@ fun GalleryViewer(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
+                    .onSizeChanged { panelHeight = with(density) { it.height.toDp() } }
                     .background(Color.Black.copy(alpha = 0.55f))
                     .navigationBarsPadding()
                     .padding(top = 12.dp, bottom = 12.dp)
@@ -245,6 +251,7 @@ fun GalleryViewer(
 private fun ViewerPage(
     item: GalleryItem,
     active: Boolean,
+    captionClearance: androidx.compose.ui.unit.Dp,
     onRefresh: suspend (GalleryItem, String?) -> String? = { _, _ -> null },
     onPlayer: (androidx.media3.exoplayer.ExoPlayer?) -> Unit) {
     var zoom by remember { mutableFloatStateOf(1f) }
@@ -287,7 +294,7 @@ private fun ViewerPage(
         if (item.isVideo) {
             val direct = item.playUrl ?: item.url.takeIf { it.startsWith("http") }
             val page = item.ytdlPage
-            GalleryVideo(direct = direct, page = page, active = active, refresh = { failed -> onRefresh(item, failed) }, onPlayer = onPlayer)
+            GalleryVideo(direct = direct, page = page, active = active, captionClearance = captionClearance, refresh = { failed -> onRefresh(item, failed) }, onPlayer = onPlayer)
         }
     }
 }

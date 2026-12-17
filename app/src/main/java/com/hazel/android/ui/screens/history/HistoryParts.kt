@@ -38,6 +38,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.Dp
+import com.hazel.android.util.FolderAccess
 import com.hazel.android.R
 import com.hazel.android.download.DownloadViewModelHolder
 import com.hazel.android.gallery.queue.GalleryQueue
@@ -68,6 +76,63 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
     val accent = MaterialTheme.colorScheme.primary
     val progress = active.progress?.coerceIn(0f, 1f)
     val shown by animateFloatAsState(active.bar.coerceIn(0f, 1f), tween(600), label = "activeProgress")
+    TopCard(
+        onClick = onClick,
+        modifier = modifier,
+        badge = {
+            CircularWavyProgressIndicator(
+                progress = { shown },
+                modifier = Modifier.size(38.dp),
+                color = accent,
+                trackColor = accent.copy(alpha = 0.2f),
+                amplitude = { if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it) }
+            )
+            Icon(Icons.Filled.Download, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+        }
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    active.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (progress != null) Text(
+                    "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+            val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+            LinearWavyProgressIndicator(
+                progress = { shown },
+                modifier = Modifier.fillMaxWidth(),
+                color = accent,
+                trackColor = track,
+                amplitude = { (if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it)) * 0.6f },
+                wavelength = 48.dp,
+                waveSpeed = 12.dp
+            )
+        }
+    }
+}
+
+/** A card at the top of All Downloads: a cookie badge, then [content]; the running download and folder access use it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TopCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    endPadding: Dp = 16.dp,
+    badge: @Composable BoxScope.() -> Unit,
+    content: @Composable RowScope.() -> Unit
+) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -75,56 +140,64 @@ internal fun ActiveDownloadCard(onClick: () -> Unit, modifier: Modifier = Modifi
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = 12.dp, end = endPadding, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(MaterialShapes.Cookie9Sided.toShape())
-                    .background(accent.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularWavyProgressIndicator(
-                    progress = { shown },
-                    modifier = Modifier.size(38.dp),
-                    color = accent,
-                    trackColor = accent.copy(alpha = 0.2f),
-                    amplitude = { if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it) }
-                )
-                Icon(Icons.Filled.Download, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
-            }
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+                content = badge
+            )
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        active.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (progress != null) Text(
-                        "${(progress * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
-                val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                LinearWavyProgressIndicator(
-                    progress = { shown },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = accent,
-                    trackColor = track,
-                    amplitude = { (if (progress == null) 1f else WavyProgressIndicatorDefaults.indicatorAmplitude(it)) * 0.6f },
-                    wavelength = 48.dp,
-                    waveSpeed = 12.dp
-                )
-            }
+            content()
+        }
+    }
+}
+
+/** Files Hazel cannot open since a reinstall, in [need]'s folder; a tap asks for that folder again. */
+@Composable
+internal fun FolderAccessCard(need: FolderAccess.Need, onAllow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    TopCard(
+        onClick = onAllow,
+        modifier = modifier,
+        endPadding = 4.dp,
+        badge = {
+            Icon(
+                Icons.Filled.Folder,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                need.label,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                pluralStringResource(R.plurals.history_access_needed, need.ids.size, need.ids.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.history_hidden_access_allow),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = accent,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.history_select_close))
         }
     }
 }
@@ -155,13 +228,18 @@ private val CardOverlayFill = Color.Black.copy(alpha = 0.6f)
 /** The card's audio, video or picture mark. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CardKindMark(icon: ImageVector) {
+internal fun CardKindMark(icon: ImageVector, kind: com.hazel.android.ui.theme.MediaKind) {
     Box(
         modifier = Modifier
             .size(28.dp)
             .background(CardOverlayFill, MaterialShapes.Cookie9Sided.toShape()),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = if (com.hazel.android.ui.theme.LocalColourfulIcons.current) kind.hue.dark else Color.White
+        )
     }
 }

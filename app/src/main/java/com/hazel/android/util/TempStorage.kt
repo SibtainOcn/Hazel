@@ -59,6 +59,9 @@ object TempStorage {
     /** The trimmer's working copies; kept while an export runs. */
     const val TRIMS = "trims"
 
+    /** Finished downloads Hazel could not save to the user's folders; moved, never cleared. */
+    const val KEPT = "kept"
+
     private const val GALLERY_WORK_PREFIX = "gallery-"
     private const val GALLERY_CACHE = "gallery-dl.sqlite3"
 
@@ -122,7 +125,50 @@ object TempStorage {
                 descriptionRes = R.string.cleanup_category_trims_description,
                 bytes = sizeOf(StoragePaths.tempTrims)
             )
+        ) + keptCategory(context)
+    }
+
+    /** Listed only while something is kept, so the row never shows for most users. */
+    private fun keptCategory(context: Context): List<TempCategory> {
+        val bytes = KeptDownloads.files(context).sumOf { it.length() }
+        if (bytes <= 0L) return emptyList()
+        return listOf(
+            TempCategory(
+                id = KEPT,
+                labelRes = R.string.cleanup_category_kept_label,
+                descriptionRes = R.string.cleanup_category_kept_description,
+                bytes = bytes,
+                safeToClear = false
+            )
         )
+    }
+
+    /**
+     * Moves every kept download into Downloads and points its History entry there.
+     * Returns how many could not be moved; those stay kept.
+     */
+    suspend fun moveKept(context: Context): Int = withContext(Dispatchers.IO) {
+        val (moved, failed) = KeptDownloads.publishAll(context)
+        relocate(context, moved)
+        failed
+    }
+
+    /** Moves the one kept download at [fileUri] into Downloads, as [moveKept] does; false when it stays kept. */
+    suspend fun moveKept(context: Context, fileUri: String): Boolean = withContext(Dispatchers.IO) {
+        val file = KeptDownloads.keptFileOf(context, android.net.Uri.parse(fileUri)) ?: return@withContext false
+        val moved = KeptDownloads.publish(context, file) ?: return@withContext false
+        relocate(context, listOf(moved.copy(oldUri = fileUri)))
+        true
+    }
+
+    private suspend fun relocate(context: Context, moved: List<KeptDownloads.Moved>) {
+        com.hazel.android.data.DownloadHistoryRepository.relocate(
+            context,
+            moved.associate {
+                it.oldUri to com.hazel.android.data.DownloadHistoryRepository.Relocation(it.newUri, it.relativePath, it.name)
+            }
+        )
+        MediaPresence.forget()
     }
 
     /** Total across every category, for the summary shown on the settings row. */
@@ -150,9 +196,15 @@ object TempStorage {
             // Through the cache itself, so what it holds in memory goes with the files.
             LINK_READS -> InfoCache.clear()
             HISTORY_THUMBS -> HistoryThumbnails.clearAll(context)
-            "partial_downloads" -> SdCards.workRoots(context).forEach { root ->
-                root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
-            }
+            // A run holds the turn from its first file to its save, and its files must not go from under it.
+            "partial_downloads" -> return@withContext YtDlpEngine.whenIdle {
+                if (com.hazel.android.download.DownloadTurn.busy) return@whenIdle null
+                SdCards.workRoots(context).forEach { root ->
+                    root.listFiles()?.filterNot { it.isGalleryWork() }?.forEach { runCatching { it.deleteRecursively() } }
+                }
+            } != null
+            // The user's own downloads: moved by [moveKept], never deleted as a cleanup.
+            KEPT -> return@withContext false
             "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
             "other_cache" -> {
@@ -206,6 +258,18 @@ object TempStorage {
         }
     }
 
+    /**
+     * Cache entries auto clean leaves to their owner: a downloaded app update waiting to be
+     * installed (the updater removes it once it is not ahead), and a backup being written.
+     * A backup folder an hour old was left by one that never finished, and may go.
+     */
+    internal fun heldElsewhere(name: String, modified: Long, now: Long): Boolean =
+        name == UPDATES_DIR ||
+            (name.startsWith(com.hazel.android.data.BackupRepository.STAGING_PREFIX) && now - modified < STALE_STAGING_MS)
+
+    private const val UPDATES_DIR = "updates"
+    private const val STALE_STAGING_MS = 60 * 60 * 1000L
+
     private fun cacheUnits(context: Context): List<CacheUnit> {
         val cache = context.cacheDir
         val files = listOf(
@@ -216,7 +280,10 @@ object TempStorage {
         }
         // Other cache entries go whole, so a library's cache folder is never left half removed.
         val other = cache.listFiles().orEmpty()
-            .filterNot { it.name in OWN_CATEGORY || it.name == EngineRuntime.TEMP_DIR || it.isCookieFile() }
+            .filterNot {
+                it.name in OWN_CATEGORY || it.name == EngineRuntime.TEMP_DIR || it.isCookieFile() ||
+                    heldElsewhere(it.name, it.lastModified(), System.currentTimeMillis())
+            }
             .map { entry ->
                 val inside = entry.walkBottomUp().filter { it.isFile }.toList()
                 CacheUnit(entry, inside.sumOf { it.length() }, inside.maxOfOrNull { it.lastModified() } ?: entry.lastModified())

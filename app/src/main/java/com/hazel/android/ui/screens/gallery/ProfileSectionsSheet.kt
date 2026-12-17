@@ -50,6 +50,7 @@ import com.hazel.android.gallery.GalleryProfiles
 import com.hazel.android.gallery.ProfileSection
 import com.hazel.android.gallery.ProfileSite
 import com.hazel.android.ui.components.SheetHeaderLayout
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.cookies.StatePill
 import com.hazel.android.ui.screens.download.ToggleRow
 import com.hazel.android.ui.theme.sheetBlackColor
@@ -77,6 +78,7 @@ fun ProfileSectionsSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
     val close: (() -> Unit) -> Unit = { then ->
         scope.launch { sheetState.hide() }.invokeOnCompletion { then() }
     }
@@ -128,7 +130,11 @@ fun ProfileSectionsSheet(
                         signedIn = signedIn,
                         first = index == 0,
                         last = index == sections.lastIndex,
-                        onClick = { onChosen(GalleryProfiles.toggle(chosen, section)) }
+                        onClick = {
+                            val next = GalleryProfiles.toggle(chosen, section)
+                            if (next != chosen) haptics.toggle(section in next)
+                            onChosen(next)
+                        }
                     )
                 }
             }

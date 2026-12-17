@@ -90,6 +90,7 @@ import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.keepFlingInSheet
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
 import com.hazel.android.ui.screens.download.BadgeTone
@@ -186,6 +187,7 @@ internal fun GalleryPostSheet(
         options = it
         saveGalleryOptions(context, it)
     }
+    val haptics = rememberHaptics()
 
     var kept by remember(items) { mutableStateOf(initialPicks?.let { wanted -> items.filter { it.index in wanted }.ifEmpty { null } } ?: items) }
     var filter by remember { mutableStateOf(GalleryFilter.ALL) }
@@ -194,6 +196,13 @@ internal fun GalleryPostSheet(
     var choices by remember(items) { mutableStateOf(emptyMap<Int, FileChoice>()) }
     var opened by remember { mutableStateOf<GalleryItem?>(null) }
     var videoPicks by remember(items) { mutableStateOf(emptyMap<Int, VideoDownload>()) }
+    var sheetPicks by remember(items) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
+    fun pickedVideo(index: Int): VideoDownload? = videoPicks[index]?.let {
+        if (!sheetPicks.any) it
+        else VideoDownload(it.read, it.plan, it.options.copy(tags = sheetPicks.tags, hideFromGallery = sheetPicks.hide))
+    }
     var openedVideo by remember { mutableStateOf<GalleryItem?>(null) }
     var handedOff by remember(items) { mutableStateOf(false) }
     DisposableEffect(items) {
@@ -223,7 +232,6 @@ internal fun GalleryPostSheet(
         query = ""
         searchOpen = false
     }
-    val focusManager = LocalFocusManager.current
     val bounds = remember { SearchBounds() }
 
     // What Download takes: the ticked files, or every file of the chosen kind when none are.
@@ -232,10 +240,10 @@ internal fun GalleryPostSheet(
         val (own, shared) = targets.filter { it.index !in videoPicks }.partition { it.index in choices }
         val whole = shared.size == items.size
         return buildList {
-            if (shared.isNotEmpty()) add(GalleryPick(if (whole) null else shared.map { it.index }, base))
+            if (shared.isNotEmpty()) add(GalleryPick(if (whole) null else shared.map { it.index }, base.with(sheetPicks)))
             own.forEach { file ->
                 val choice = choices.getValue(file.index)
-                add(GalleryPick(listOf(file.index), choice.options, choice.title, choice.author))
+                add(GalleryPick(listOf(file.index), choice.options.with(sheetPicks), choice.title, choice.author))
             }
         }
     }
@@ -245,6 +253,10 @@ internal fun GalleryPostSheet(
     }
     fun toggle(item: GalleryItem) {
         selected = if (item.index in selected) selected - item.index else selected + item.index
+    }
+    fun tapToggle(item: GalleryItem) {
+        haptics.toggle(item.index !in selected)
+        toggle(item)
     }
 
     var feedback by remember { mutableStateOf<Feedback?>(null) }
@@ -264,6 +276,8 @@ internal fun GalleryPostSheet(
         onDismiss = onDismiss,
         sheetMaxWidth = if (twoPane) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth
     ) {
+        // Read here, in the window the search field is drawn in, which a share host's sheet may be.
+        val focusManager = LocalFocusManager.current
         Box(
             modifier = Modifier.endsSearchOnTouchOutside(searchOpen, bounds) {
                 if (query.isBlank()) closeSearch() else focusManager.clearFocus()
@@ -276,7 +290,7 @@ internal fun GalleryPostSheet(
         val titleBlock: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier = modifier) {
                 Text(
-                    stringResource(R.string.batch_header_title),
+                    stringResource(R.string.batch_overview),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -293,7 +307,7 @@ internal fun GalleryPostSheet(
                 onClick = {
                     options?.let { base ->
                         handedOff = true
-                        val toYtDlp = targets.mapNotNull { videoPicks[it.index] }
+                        val toYtDlp = targets.mapNotNull { pickedVideo(it.index) }
                         val job = postVideos?.takeIf { toYtDlp.isNotEmpty() }?.let { v ->
                             v.links.download(toYtDlp, saveDirs, v.onMissed)
                         }
@@ -304,7 +318,7 @@ internal fun GalleryPostSheet(
                 onSave = onSave?.let { save ->
                     {
                         options?.let { base ->
-                            val videos = targets.mapNotNull { videoPicks[it.index] }.map {
+                            val videos = targets.mapNotNull { pickedVideo(it.index) }.map {
                                 it.plan.toQueued(it.options, saveDirs.of(it.plan.format.hasVideo).uri)
                             }
                             save(picks(base), videos)
@@ -455,12 +469,12 @@ internal fun GalleryPostSheet(
                             typeDescription = stringResource(if (item.isVideo) R.string.gallery_video else R.string.gallery_image),
                             selectionMode = selecting,
                             checked = item.index in selected,
-                            onClick = { if (selecting) toggle(item) else open(item) },
+                            onClick = { if (selecting) tapToggle(item) else open(item) },
                             onLongClick = {
                                 if (!selecting) selecting = true
                                 toggle(item)
                             },
-                            onTypeClick = { if (selecting) toggle(item) else open(item) },
+                            onTypeClick = { if (selecting) tapToggle(item) else open(item) },
                             removeAsked = pendingRemove?.index == item.index,
                             onAskRemove = { pendingRemove = item }
                         ) {
@@ -491,7 +505,8 @@ internal fun GalleryPostSheet(
                         metadataLabel.takeIf { current.writeMetadata },
                         postDateLabel.takeIf { current.keepPostDate },
                         zipLabel.takeIf { current.packZip },
-                        cookiesLabel.takeIf { cookiesOn }
+                        cookiesLabel.takeIf { cookiesOn },
+                        com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
                     ).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },
@@ -504,26 +519,38 @@ internal fun GalleryPostSheet(
                         OptionChip(filenameLabel, Icons.Filled.Edit, active = filenameOn, compact = true) {
                             dialog = PostDialog.FILENAME
                         }
-                        OptionChip(skipLabel, Icons.Filled.SkipNext, active = current.skipDownloaded, compact = true) {
+                        OptionChip(skipLabel, Icons.Filled.SkipNext, active = current.skipDownloaded, compact = true, ticks = false) {
                             update(current.copy(skipDownloaded = !current.skipDownloaded))
+                            haptics.toggle(!current.skipDownloaded)
                         }
-                        OptionChip(metadataLabel, Icons.Filled.DataObject, active = current.writeMetadata, compact = true) {
+                        OptionChip(metadataLabel, Icons.Filled.DataObject, active = current.writeMetadata, compact = true, ticks = false) {
                             update(current.copy(writeMetadata = !current.writeMetadata))
+                            haptics.toggle(!current.writeMetadata)
                         }
                         if (items.any { it.caption.isNotBlank() }) {
-                            OptionChip(stringResource(R.string.gallery_caption), Icons.Filled.FormatQuote, active = current.embedCaption, compact = true) {
+                            OptionChip(stringResource(R.string.gallery_caption), Icons.Filled.FormatQuote, active = current.embedCaption, compact = true, ticks = false) {
                                 update(current.copy(embedCaption = !current.embedCaption))
+                                haptics.toggle(!current.embedCaption)
                             }
                         }
-                        OptionChip(postDateLabel, Icons.Filled.Schedule, active = current.keepPostDate, compact = true) {
+                        OptionChip(postDateLabel, Icons.Filled.Schedule, active = current.keepPostDate, compact = true, ticks = false) {
                             update(current.copy(keepPostDate = !current.keepPostDate))
+                            haptics.toggle(!current.keepPostDate)
                         }
-                        OptionChip(zipLabel, Icons.Filled.FolderZip, active = current.packZip, compact = true) {
+                        OptionChip(zipLabel, Icons.Filled.FolderZip, active = current.packZip, compact = true, ticks = false) {
                             update(current.copy(packZip = !current.packZip))
+                            haptics.toggle(!current.packZip)
                         }
                         OptionChip(cookiesLabel, Icons.Filled.Cookie, active = cookiesOn, compact = true) {
                             dialog = PostDialog.COOKIES
                         }
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = sheetPicks,
+                            onChange = { sheetPicks = it },
+                            open = pickOpen,
+                            compact = true,
+                            onNote = { feedback = Feedback(it) }
+                        )
                     }
                 }
             }
@@ -674,7 +701,7 @@ internal fun GalleryPostSheet(
     }
 
     // A sheet of its own even when this list fills a share host's sheet, never drawn over it.
-    opened?.let { item -> CompositionLocalProvider(LocalInHostSheet provides false) {
+    opened?.let { item -> CompositionLocalProvider(LocalHostSheet provides null) {
         GalleryItemSheet(
             item = item,
             postUrl = postUrl,
@@ -703,6 +730,12 @@ internal fun GalleryPostSheet(
             }
         )
     } } }
+
+    com.hazel.android.ui.screens.download.SheetPickWindows(
+        open = pickOpen,
+        picks = sheetPicks,
+        onChange = { sheetPicks = it }
+    )
 
     when (dialog) {
         PostDialog.NONE -> Unit

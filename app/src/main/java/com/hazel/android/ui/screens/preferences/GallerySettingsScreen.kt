@@ -102,7 +102,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.Folder,
                         title = stringResource(R.string.gallery_settings_save_folder),
                         value = saveDirs.labelOf(SaveKind.GALLERY),
-                        onClick = { folderOpen = true }
+                        onClick = { folderOpen = true },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -110,7 +111,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.PhotoSizeSelectLarge,
                         title = stringResource(R.string.gallery_settings_image_size),
                         value = stringResource(imageSizeLabel(options.imageSize)),
-                        onClick = { open = GalleryChoice.IMAGE_SIZE }
+                        onClick = { open = GalleryChoice.IMAGE_SIZE },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -118,7 +120,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.HighQuality,
                         title = stringResource(R.string.gallery_settings_video_quality),
                         value = stringResource(videoLabel(options.videoMode)),
-                        onClick = { open = GalleryChoice.VIDEO }
+                        onClick = { open = GalleryChoice.VIDEO },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -126,7 +129,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.DriveFileRenameOutline,
                         title = stringResource(R.string.options_filename_title),
                         value = options.safeTemplate ?: stringResource(R.string.gallery_settings_filename_default),
-                        onClick = { open = GalleryChoice.FILENAME }
+                        onClick = { open = GalleryChoice.FILENAME },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -176,7 +180,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.DeleteSweep,
                         title = stringResource(R.string.gallery_settings_clear_record),
                         summary = stringResource(R.string.gallery_settings_clear_record_hint),
-                        onClick = { open = GalleryChoice.CLEAR_RECORD }
+                        onClick = { open = GalleryChoice.CLEAR_RECORD },
+                        trailing = { PreferencesChevron() }
                     )
                 }
             )
@@ -190,7 +195,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.FormatListNumbered,
                         title = stringResource(R.string.gallery_posts_per_search),
                         value = posts.toString(),
-                        onClick = { open = GalleryChoice.POSTS }
+                        onClick = { open = GalleryChoice.POSTS },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -198,7 +204,8 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.PhotoLibrary,
                         title = stringResource(R.string.gallery_show),
                         value = stringResource(showLabel(show)),
-                        onClick = { open = GalleryChoice.SHOW }
+                        onClick = { open = GalleryChoice.SHOW },
+                        trailing = { PreferencesChevron() }
                     )
                 },
                 {
@@ -214,7 +221,7 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
 
         SettingsSection(
             title = stringResource(R.string.gallery_settings_profiles),
-            rows = com.hazel.android.ui.screens.download.profileRows(profileAsk, onOpen = { profileSheet = it })
+            rows = com.hazel.android.ui.screens.download.profileRows(profileAsk, chevrons = true, onOpen = { profileSheet = it })
         )
         profileSheet?.let { site ->
             com.hazel.android.ui.screens.gallery.SavedProfileSectionsSheet(site = site, onDismiss = { profileSheet = null })
@@ -228,11 +235,12 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         icon = Icons.Filled.Replay,
                         title = stringResource(R.string.gallery_settings_retries),
                         value = options.retries.toString(),
-                        onClick = { open = GalleryChoice.RETRIES }
+                        onClick = { open = GalleryChoice.RETRIES },
+                        trailing = { PreferencesChevron() }
                     )
                 },
-                { ActionSettingRow(icon = Icons.Filled.Cookie, title = stringResource(R.string.preferences_cookies), onClick = onOpenCookies) },
-                { ActionSettingRow(icon = Icons.Filled.Lan, title = stringResource(R.string.advanced_proxy), onClick = onOpenProxy) }
+                { ActionSettingRow(icon = Icons.Filled.Cookie, title = stringResource(R.string.preferences_cookies), onClick = onOpenCookies, trailing = { PreferencesChevron() }) },
+                { ActionSettingRow(icon = Icons.Filled.Lan, title = stringResource(R.string.advanced_proxy), onClick = onOpenProxy, trailing = { PreferencesChevron() }) }
             )
         )
     }

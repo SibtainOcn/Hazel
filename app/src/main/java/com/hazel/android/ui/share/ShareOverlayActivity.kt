@@ -2,6 +2,8 @@ package com.hazel.android.ui.share
 
 import com.hazel.android.ui.components.player.PlayRequests
 import com.hazel.android.ui.components.player.canStream
+import com.hazel.android.ui.components.HapticGate
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.toGlass
 import com.hazel.android.ui.theme.glassPalette
 import com.hazel.android.ui.theme.LocalGlassPalette
@@ -11,8 +13,12 @@ import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlassSolid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.hazel.android.ui.screens.download.rememberListedRecords
+import com.hazel.android.ui.screens.download.rememberRepeatChoice
+import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
 import androidx.compose.ui.res.stringResource
+import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.GenericFormats
 import android.app.Activity
 import android.content.Context
@@ -120,7 +126,7 @@ private fun OverlayTheme(accentName: String, glass: Boolean, style: GlassStyle, 
         LocalDarkTheme provides true,
         LocalGlassPalette provides palette
     ) {
-        MaterialTheme(colorScheme = scheme, typography = HazelTypography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = HazelTypography) { HapticGate(content) }
     }
 }
 
@@ -154,6 +160,8 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** The Failed tab's entry this sheet was opened from; what it queues settles that entry. */
     private var retryOf by mutableStateOf<String?>(null)
+    /** The failure on the Failed tab this sheet was opened from, for the same link. */
+    private var retryFailure by mutableStateOf<Long?>(null)
     /** The files a saved post was kept with, ticked when its sheet opens. */
     private var savedPicks by mutableStateOf<Set<Int>?>(null)
 
@@ -245,12 +253,14 @@ class ShareOverlayActivity : ComponentActivity() {
         sharedUrl = firstUrl
         mode = intent.pickMode(firstUrl)
         retryOf = intent.retryOfFor(firstUrl)
+        retryFailure = intent.retryFailureFor(retryOf)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
         // Only on a first start: an activity brought back after its process was reclaimed
         // must not download the same link a second time.
         if (savedInstanceState == null) startShare(firstUrl, intent)
+        com.hazel.android.update.HazelUpdater.checkFromOverlay(this)
 
         setContent {
             // Keyed on the link, so a second share delivered to this same sheet starts over
@@ -297,6 +307,8 @@ class ShareOverlayActivity : ComponentActivity() {
                 }
 
                 val pickSaveDir = rememberSaveDirPicker(saveDirs)
+                val repeatGuard = rememberRepeatGuard(saveDirs)
+                val repeatChoice = rememberRepeatChoice()
 
                 val resetSaveDir: (Boolean) -> Unit = { isVideo ->
                     scope.launch { SettingsRepository.resetSaveDir(this@ShareOverlayActivity, isVideo) }
@@ -313,11 +325,12 @@ class ShareOverlayActivity : ComponentActivity() {
 
                 // Opened from the Failed tab: its log stays one tap away on the sheet. Nothing is read otherwise.
                 val failedLink = retryOf
-                val failedEntry by produceState<com.hazel.android.data.FailedDownload?>(null, failedLink) {
+                val failedId = retryFailure
+                val failedEntry by produceState<com.hazel.android.data.FailedDownload?>(null, failedLink, failedId) {
                     val link = failedLink ?: return@produceState
                     com.hazel.android.data.FailedDownloadRepository.getFailed(applicationContext)
                         .catch { android.util.Log.w("HazelShare", "Could not read the failed list", it) }
-                        .collect { list -> value = list.firstOrNull { it.url == link } }
+                        .collect { list -> value = list.firstOrNull { it.id == failedId } ?: list.firstOrNull { it.url == link } }
                 }
                 var showLog by remember { mutableStateOf(false) }
                 // Kept stable: a new lambda each pass would redraw every sheet reading it.
@@ -330,6 +343,7 @@ class ShareOverlayActivity : ComponentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val readHere = readStarted && state.url == url
                         val results = if (readHere) state.results else emptyList()
+                        val listed = rememberListedRecords(results)
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
                         // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
                         val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
@@ -346,6 +360,8 @@ class ShareOverlayActivity : ComponentActivity() {
                         // with this attempt's log in place of the last one.
                         LaunchedEffect(failure) {
                             val log = failure ?: return@LaunchedEffect
+                            val tapped = retryFailure
+                            if (tapped != null && com.hazel.android.data.FailedDownloadRepository.refreshLogOf(applicationContext, tapped, url, log)) return@LaunchedEffect
                             com.hazel.android.data.FailedDownloadRepository.recordRead(
                                 applicationContext,
                                 com.hazel.android.data.FailedDownload(url = url, title = url, author = "", thumbnail = null, isVideo = true, errorLog = log)
@@ -360,6 +376,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onPlay = if (fromApp) { { item -> PlayRequests.play(item); closeOverlay() } } else null,
                                 onQueued = { requests, videos ->
                                     requests.forEach { request -> queueGallery { request.copy(retryOf = retryOf ?: request.retryOf) } }
+                                    if (requests.isNotEmpty() || videos != null) settleTappedFailure(url)
                                     // Kept open until the videos are queued, so their download starts in the foreground.
                                     scope.launch {
                                         videos?.join()
@@ -388,8 +405,14 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             // Said by the queue toast; a failure lands in Failed and, for a
                             // video, in a notification, as any background download's does.
-                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO ->
-                                LaunchedEffect(Unit) { closeOverlay() }
+                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO -> {
+                                val haptics = rememberHaptics()
+                                LaunchedEffect(Unit) {
+                                    com.hazel.android.util.HapticSwitch.settle(applicationContext)
+                                    haptics.confirm()
+                                    closeOverlay()
+                                }
+                            }
 
                             failure != null -> NoResultsDialog(
                                 message = failure,
@@ -397,6 +420,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 canFetchCookies = com.hazel.android.ui.screens.download.isCookieRelated(failure),
                                 canContinue = false,
                                 canAddCookies = true,
+                                rejectOnShow = true,
                                 onCopyLog = {
                                     copyToClipboard(this@ShareOverlayActivity, failure)
                                     Toast.makeText(
@@ -420,6 +444,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             results.size > 1 -> BatchDownloadSheet(
                                 results = results,
+                                onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present,
                                 sourceUrl = url,
                                 options = options,
                                 onOptionsChange = { changed ->
@@ -432,13 +457,14 @@ class ShareOverlayActivity : ComponentActivity() {
                                 readingUrls = formatsReading,
                                 onRefreshFormats = downloadViewModel::refreshFormats,
                                 onRemove = downloadViewModel::removeResult,
-                                onDownload = { plans ->
-                                    downloadViewModel.startBatch(applicationContext, plans, options, saveDirs = saveDirs, sourceUrl = url)
+                                onDownload = { plans, picks ->
+                                    settleTappedFailure(url)
+                                    downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
                                     closeOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
-                                onSave = { plans ->
-                                    com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options, saveDirs, url)
+                                onSave = { plans, picks ->
+                                    com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options.with(picks), saveDirs, url)
                                     closeOverlay()
                                 }
                             )
@@ -472,32 +498,37 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        if (resolved != null) {
-                                            downloadViewModel.startDownload(
-                                                context = applicationContext,
-                                                format = format,
-                                                options = options.with(oneOff),
-                                                title = title,
-                                                author = author,
-                                                audioLanguage = audioLanguage,
-                                                info = resolved,
-                                                saveDirs = saveDirs
-                                            )
-                                        } else {
-                                            // Not read yet: the choice waits for the read and
-                                            // starts the moment it lands.
-                                            downloadViewModel.downloadOnceRead(
-                                                context = applicationContext,
-                                                url = url,
-                                                format = format,
-                                                options = options.with(oneOff),
-                                                title = title,
-                                                author = author,
-                                                audioLanguage = audioLanguage,
-                                                treeUri = saveDirs.of(format.hasVideo).uri
-                                            )
+                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
+                                            if (resolved != null) {
+                                                settleTappedFailure(url)
+                                                downloadViewModel.startDownload(
+                                                    context = applicationContext,
+                                                    format = format,
+                                                    options = options.with(oneOff),
+                                                    title = title,
+                                                    author = author,
+                                                    audioLanguage = audioLanguage,
+                                                    info = resolved,
+                                                    saveDirs = saveDirs
+                                                )
+                                            } else {
+                                                // Not read yet: the choice waits for the read and
+                                                // starts the moment it lands.
+                                                downloadViewModel.downloadOnceRead(
+                                                    context = applicationContext,
+                                                    url = url,
+                                                    format = format,
+                                                    options = options.with(oneOff),
+                                                    title = title,
+                                                    author = author,
+                                                    audioLanguage = audioLanguage,
+                                                    treeUri = saveDirs.of(format.hasVideo).uri,
+                                                    checkRepeats = !approved,
+                                                    onQueued = tappedFailureSettler(url)
+                                                )
+                                            }
+                                            closeOverlay()
                                         }
-                                        closeOverlay()
                                     },
                                     onDismiss = { closeOverlay() },
                                     onSave = { format, audioLanguage, title, author, oneOff ->
@@ -559,6 +590,7 @@ class ShareOverlayActivity : ComponentActivity() {
         }
         mode = intent.pickMode(url)
         retryOf = intent.retryOfFor(url)
+        retryFailure = intent.retryFailureFor(retryOf)
         savedPicks = intent.getIntArrayExtra(EXTRA_SAVED_PICKS)?.toSet()
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
@@ -664,6 +696,28 @@ class ShareOverlayActivity : ComponentActivity() {
 
         /** The failed link a sheet opened from the Failed tab retries. */
         const val EXTRA_RETRY_OF = "hazel.retry_of"
+
+        /** The id of the failure a sheet opened from the Failed tab retries. */
+        const val EXTRA_RETRY_FAILURE = "hazel.retry_failure"
+    }
+
+    /** The tapped failure, kept only with [retryOf], for the link being shared. */
+    private fun Intent.retryFailureFor(retryOf: String?): Long? =
+        getLongExtra(EXTRA_RETRY_FAILURE, -1L).takeIf { retryOf != null && hasExtra(EXTRA_RETRY_FAILURE) }
+
+    /** A download asked for from the tapped failure's sheet settles that failure, as its own. */
+    private fun settleTappedFailure(url: String) {
+        tappedFailureSettler(url)?.invoke()
+    }
+
+    private fun tappedFailureSettler(url: String): (() -> Unit)? {
+        val id = retryFailure ?: return null
+        return {
+            HazelApp.instance.applicationScope.launch {
+                runCatching { com.hazel.android.data.FailedDownloadRepository.standForLink(HazelApp.instance, id, url) }
+                    .onFailure { android.util.Log.w("HazelShare", "Could not update the failed list", it) }
+            }
+        }
     }
 
     /** Kept only for the link being shared, so another app's extra cannot settle a different failure. */

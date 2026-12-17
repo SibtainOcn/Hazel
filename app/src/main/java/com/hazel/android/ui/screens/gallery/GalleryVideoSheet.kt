@@ -190,22 +190,23 @@ internal fun GalleryVideoSheet(
             removed += info.url
             if (removed.size == items.size) onDismiss()
         },
-        onDownload = { plans ->
+        onDownload = { plans, sheetPicks ->
             handedOff = true
-            val picks = plans.mapNotNull { plan -> reads[plan.info.url]?.let { VideoDownload(it, plan, options) } }
-            val picked = picks.map { it.read }.toSet()
-            reads.values.filter { it !in picked }.forEach { it.cancel() }
+            val picked = options.with(sheetPicks)
+            val picks = plans.mapNotNull { plan -> reads[plan.info.url]?.let { VideoDownload(it, plan, picked) } }
+            val reading = picks.map { it.read }.toSet()
+            reads.values.filter { it !in reading }.forEach { it.cancel() }
             onQueued(links.download(picks, saveDirs, onMissed))
         },
         onDismiss = onDismiss,
-        onSave = { plans ->
+        onSave = { plans, sheetPicks ->
             val page = post.items.firstNotNullOfOrNull { it.postUrl } ?: post.source
             com.hazel.android.download.SavedDownloads.save(context) {
                 listOf(
                     com.hazel.android.download.SavedDownloads.postItem(
                         page,
                         requests = emptyList(),
-                        videos = plans.map { it.toQueued(options, saveDirs.of(it.format.hasVideo).uri) }
+                        videos = plans.map { it.toQueued(options.with(sheetPicks), saveDirs.of(it.format.hasVideo).uri) }
                     )
                 )
             }

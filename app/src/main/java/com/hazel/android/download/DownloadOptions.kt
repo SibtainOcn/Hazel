@@ -11,10 +11,10 @@ import java.util.Locale
  * downloads, so the sheet always reopens on the settings that were last used.
  */
 /**
- * How a cut is made: [QUICK] has yt-dlp fetch only the part, cut at keyframes; [PRECISE] also
- * re-encodes the ends; [AFTER] downloads the whole file and trims it on the phone.
+ * How a cut is made: [QUICK] has yt-dlp fetch only the part, cut at keyframes; [AFTER] downloads
+ * the whole file and trims it on the phone.
  */
-enum class CutMode { QUICK, PRECISE, AFTER }
+enum class CutMode { QUICK, AFTER }
 
 data class DownloadOptions(
     /** Output container. Blank means "Default": whatever the source already provides. */
@@ -46,6 +46,17 @@ data class DownloadOptions(
      * Off, they are kept beside it, which is yt-dlp's `--write-subs` next to `--embed-subs`.
      */
     val deleteSubsAfterEmbed: Boolean = true,
+    /**
+     * One subtitle track drawn into the picture, which encodes the video again. The sheet can
+     * turn it on or off for one download; embedding is skipped while it is on.
+     */
+    val burnSubs: Boolean = false,
+    /** [BurnLanguagePref] name: the track a burn takes when none is picked on the sheet. */
+    val burnLanguage: String = "",
+    /** Burned text colour, background and size, by [SubColor], [SubBox] and [SubSize] name. */
+    val subColor: String = SubColor.CYAN.name,
+    val subBox: String = SubBox.DARK.name,
+    val subSize: String = SubSize.MEDIUM.name,
 
     /** SponsorBlock at all. Off, nothing is cut or marked whatever the categories say. */
     val useSponsorBlock: Boolean = true,
@@ -76,13 +87,22 @@ data class DownloadOptions(
     val sectionStart: Double = -1.0,
     /** End of the part to download, in seconds. */
     val sectionEnd: Double = -1.0,
-    /** `--force-keyframes-at-cuts`: exact cut points, at the cost of re-encoding around them. */
-    val preciseCuts: Boolean = false,
     val trimAfterDownload: Boolean = false,
     /** `--live-from-start`: a stream already live is taken from its beginning, not from now. */
     val liveFromStart: Boolean = false,
     /** `--wait-for-video`: a stream not started yet is waited for, then downloaded. */
-    val waitForVideo: Boolean = false
+    val waitForVideo: Boolean = false,
+    /** Tags picked on the sheet, added to the download's history entry. */
+    val tags: List<String> = emptyList(),
+    /** Ticked (true) or unticked (false) on the sheet; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null,
+    /** The subtitle key picked on the sheet to burn; blank follows [burnLanguage]. */
+    val burnPick: String = "",
+    /**
+     * Whether [burnPick] is an uploaded track (false: an auto caption), fixed as the download is
+     * queued; null when not known. See [withBurnTrack].
+     */
+    val burnUploaded: Boolean? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
@@ -101,10 +121,25 @@ data class DownloadOptions(
 
     /** The whole file is downloaded, then cut by [LocalTrim]; otherwise yt-dlp cuts while downloading. */
     val trimsAfterDownload: Boolean
-        get() = hasSection && trimAfterDownload && !preciseCuts && canTrimAfterDownload
+        get() = hasSection && trimAfterDownload && canTrimAfterDownload
 
     val cutsWhileDownloading: Boolean
         get() = hasSection && !trimsAfterDownload
+
+    /** A burn needs one finished video, so not while chapters are split into files. */
+    val burnsSubtitles: Boolean
+        get() = burnSubs && !splitByChapters
+
+    /** Embedding takes the subtitles out of the picture's way, so a burn skips it. */
+    val embedsSubtitles: Boolean
+        get() = embedSubs && !burnsSubtitles
+
+    val burnLanguagePref: BurnLanguagePref
+        get() = BurnLanguagePref.of(burnLanguage)
+
+    val subColorPref: SubColor get() = SubColor.of(subColor)
+    val subBoxPref: SubBox get() = SubBox.of(subBox)
+    val subSizePref: SubSize get() = SubSize.of(subSize)
 
     val audioCodecPreference: AudioCodec?
         get() = AudioCodec.entries.firstOrNull { it.name == preferredAudioCodec }
@@ -135,14 +170,21 @@ data class DownloadOptions(
     val subtitleBadge: Int
         get() = listOf(embedSubs, writeSubs, writeAutoSubs).count { it }
 
+    /** These options with the tags and Hide picked on a sheet for these downloads. */
+    fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): DownloadOptions =
+        copy(tags = picks.tags, hideFromGallery = picks.hide, burnSubs = picks.burn ?: burnSubs)
+
     /** These options with a download's own choices laid over them. */
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(
         sectionStart = if (oneOff.hasSection) oneOff.sectionStart else -1.0,
         sectionEnd = if (oneOff.hasSection) oneOff.sectionEnd else -1.0,
-        preciseCuts = oneOff.hasSection && cutMode == CutMode.PRECISE,
         trimAfterDownload = oneOff.hasSection && cutMode == CutMode.AFTER,
         liveFromStart = oneOff.liveFromStart,
-        waitForVideo = oneOff.waitForVideo
+        waitForVideo = oneOff.waitForVideo,
+        tags = oneOff.tags,
+        hideFromGallery = oneOff.hideFromGallery,
+        burnSubs = oneOff.burnSubs ?: burnSubs,
+        burnPick = oneOff.burnPick
     )
 
     companion object {
@@ -168,7 +210,14 @@ data class OneOffOptions(
     val sectionStart: Double = -1.0,
     val sectionEnd: Double = -1.0,
     val liveFromStart: Boolean = false,
-    val waitForVideo: Boolean = false
+    val waitForVideo: Boolean = false,
+    val tags: List<String> = emptyList(),
+    /** Hide for this download; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null,
+    /** Burn subtitles for this download; null follows the Processing setting. */
+    val burnSubs: Boolean? = null,
+    /** The subtitle key to burn; blank follows the Processing setting. */
+    val burnPick: String = ""
 ) {
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart
@@ -176,16 +225,37 @@ data class OneOffOptions(
 
 /**
  * A time as the cut fields show it: "1:02:03.250" or "2:03.250", the milliseconds only
- * when there are any.
+ * when there are any. With a known [length] it takes the length's shape, so 0 on a
+ * 2:22:29 video is "0:00:00" and on a 45:00 one "00:00".
  */
-fun formatTimestamp(seconds: Double): String {
+fun formatTimestamp(seconds: Double, length: Double = 0.0): String {
     val totalMillis = Math.round(seconds.coerceAtLeast(0.0) * 1000)
     val h = totalMillis / 3_600_000
     val m = (totalMillis % 3_600_000) / 60_000
     val s = (totalMillis % 60_000) / 1000
     val ms = totalMillis % 1000
-    val clock = if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
+    val shape = TimeShape.of(length)
+    val clock = if (h > 0 || shape.hourDigits > 0) {
+        "%0${shape.hourDigits.coerceAtLeast(1)}d:%02d:%02d".format(Locale.ROOT, h, m, s)
+    } else {
+        "%0${shape.minuteDigits}d:%02d".format(Locale.ROOT, m, s)
+    }
     return if (ms > 0) "%s.%03d".format(Locale.ROOT, clock, ms) else clock
+}
+
+/** How many hour and minute digits a time on media of a given length shows. */
+data class TimeShape(val hourDigits: Int, val minuteDigits: Int) {
+    companion object {
+        fun of(length: Double): TimeShape {
+            val whole = Math.round(length.coerceAtLeast(0.0))
+            val hours = whole / 3600
+            return when {
+                hours > 0 -> TimeShape(hours.toString().length, 2)
+                whole >= 600 -> TimeShape(0, 2)
+                else -> TimeShape(0, 1)
+            }
+        }
+    }
 }
 
 /**

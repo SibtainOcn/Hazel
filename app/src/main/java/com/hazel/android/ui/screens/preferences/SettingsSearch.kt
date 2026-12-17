@@ -91,8 +91,10 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.notifications_failed to null, R.string.notifications_stopped to null,
         R.string.notifications_waiting_wifi to null
     )
+    on(app, "app_settings", R.string.haptics_title to R.string.haptics_summary)
     on(prefs, "media_settings", R.string.preferences_media_settings to null)
-    on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_screen_description)
+    on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_reading_description)
+    on(media, "search_playback", R.string.preferences_search_playback to R.string.search_playback_description)
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
     on(media, "processing", R.string.preferences_processing to R.string.processing_description)
     on(prefs, "gallery_settings", R.string.preferences_gallery_settings to R.string.gallery_settings_description)
@@ -106,6 +108,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
+        R.string.processing_instant_save_as to null,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
         R.string.share_label_adaptive to R.string.guide_share_adaptive,
         R.string.save_to_hazel to R.string.guide_share_save
@@ -123,6 +126,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(
         R.string.processing_title, "processing",
+        R.string.already_downloaded_title to R.string.repeat_description,
         R.string.processing_instant_save_as to null,
         R.string.processing_sheet_opens_on to null,
         R.string.processing_use_sponsorblock to R.string.processing_use_sponsorblock_summary,
@@ -135,11 +139,18 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.processing_audio_language to null,
         R.string.processing_audio_codec to null,
         R.string.processing_audio_format to null,
+        R.string.options_subtitles_title to null,
         R.string.options_subtitles_embed to null,
+        R.string.options_subtitles_burn to R.string.options_subtitles_burn_hint,
+        R.string.burn_language_title to null,
         R.string.options_subtitles_save to null,
         R.string.options_subtitles_save_auto to null,
         R.string.processing_delete_subs to R.string.processing_delete_subs_summary,
         R.string.options_subtitles_languages_title to null,
+        R.string.subtitles_section_style to null,
+        R.string.subtitles_text_color to null,
+        R.string.subtitles_background to null,
+        R.string.subtitles_text_size to null,
         R.string.processing_video_format to null,
         R.string.options_chapters_in_videos to null,
         R.string.processing_video_codec to null,
@@ -179,7 +190,15 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(
         R.string.storage_locations_title, "storage_locations",
-        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description
+        R.string.storage_locations_wifi_only to R.string.storage_locations_wifi_only_description,
+        R.string.hide_new_downloads to R.string.hide_new_downloads_description,
+        R.string.history_tags_title to R.string.tags_row_summary
+    )
+    on(
+        R.string.history_tags_title, "tags_settings",
+        R.string.history_group_by_tag to R.string.tags_group_by_description,
+        R.string.auto_tag_author to R.string.auto_tag_author_description,
+        R.string.auto_tag_site to R.string.auto_tag_site_description
     )
     on(
         R.string.cookies_title, "cookies",
@@ -193,7 +212,10 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_title, "fetch_settings",
         R.string.fetch_settings_read_with to null,
         R.string.fetch_settings_patience to null,
-        R.string.fetch_settings_force_ipv4 to R.string.fetch_settings_force_ipv4_description,
+        R.string.fetch_settings_force_ipv4 to R.string.fetch_settings_force_ipv4_description
+    )
+    on(
+        R.string.preferences_search_playback, "search_playback",
         R.string.fetch_settings_search_on to null,
         R.string.fetch_settings_search_with to null,
         R.string.fetch_settings_search_results to null,
@@ -201,6 +223,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.fetch_settings_play_with to null,
         R.string.fetch_settings_play_quality to null,
         R.string.fetch_settings_play_audio to null,
+        R.string.player_captions to null,
         R.string.fetch_settings_play_background to null
     )
     on(

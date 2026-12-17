@@ -25,9 +25,11 @@ import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.MediaFormat
+import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.SavedDownloads
 import com.hazel.android.ui.screens.download.FormatSheet
+import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -66,7 +68,6 @@ fun SavedItemSheet(
         mutableStateOf(
             queued.options.copy(
                 cutMode = when {
-                    queued.options.preciseCuts -> CutMode.PRECISE
                     queued.options.trimAfterDownload -> CutMode.AFTER
                     else -> queued.options.cutMode
                 }
@@ -74,18 +75,26 @@ fun SavedItemSheet(
         )
     }
     val initialOneOff = remember(queued) {
-        OneOffOptions(queued.options.sectionStart, queued.options.sectionEnd, queued.options.liveFromStart, queued.options.waitForVideo)
+        OneOffOptions(
+            queued.options.sectionStart, queued.options.sectionEnd, queued.options.liveFromStart, queued.options.waitForVideo,
+            queued.options.tags, queued.options.hideFromGallery,
+            burnSubs = queued.options.burnSubs, burnPick = queued.options.burnPick
+        )
     }
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveDirPicker(saveDirs)
+    val repeatGuard = rememberRepeatGuard(saveDirs)
     val openedDirs by produceState<SaveDirs?>(initialValue = null) {
         value = runCatching { SettingsRepository.getSaveDirs(context).first() }.getOrNull()
     }
 
+    // A read from the cache does not know the post a file link came from; the saved choice does.
+    fun withRecord(info: MediaInfo) = info.copy(pageUrl = info.pageUrl ?: record.info.pageUrl, mediaKey = info.mediaKey ?: record.info.mediaKey)
+
     // The saved folder, unless one was picked here, the link now saves as the other kind, or
     // the folder's grant was left behind by a restore; then where the sheet shows.
     fun planFor(format: MediaFormat, audioLanguage: String?, title: String, author: String): Pair<DownloadPlan, String> {
-        val plan = DownloadPlan(cached, format, title.ifBlank { queued.title }, author.ifBlank { queued.author }, audioLanguage)
+        val plan = DownloadPlan(withRecord(cached), format, title.ifBlank { queued.title }, author.ifBlank { queued.author }, audioLanguage)
         val shown = saveDirs.of(format.hasVideo)
         val picked = openedDirs?.let { it.of(format.hasVideo) != shown } == true
         val keep = !picked && format.hasVideo == queued.hasVideo && queued.treeUri.isNotBlank()
@@ -105,9 +114,11 @@ fun SavedItemSheet(
         onPickSaveDir = pickSaveDir,
         onResetSaveDir = { isVideo -> scope.launch { SettingsRepository.resetSaveDir(context, isVideo) } },
         onDownload = { format, audioLanguage, title, author, oneOff ->
-            val (plan, treeUri) = planFor(format, audioLanguage, title, author)
-            downloadViewModel.startBatch(context, listOf(plan), options.with(oneOff), treeUri)
-            onDismiss()
+            repeatGuard.check(withRecord(cached), format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = onDismiss) {
+                val (plan, treeUri) = planFor(format, audioLanguage, title, author)
+                downloadViewModel.startBatch(context, listOf(plan), options.with(oneOff), treeUri)
+                onDismiss()
+            }
         },
         onSave = { format, audioLanguage, title, author, oneOff ->
             val (plan, treeUri) = planFor(format, audioLanguage, title, author)

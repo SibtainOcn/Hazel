@@ -48,8 +48,15 @@ data class GalleryOptions(
     /** The post's caption is written into each JPEG and PNG saved. */
     val embedCaption: Boolean = false,
     /** How often a failed request is tried again. */
-    val retries: Int = DEFAULT_RETRIES
+    val retries: Int = DEFAULT_RETRIES,
+    /** Tags picked on the sheet for this download only; never saved as a default. */
+    val tags: List<String> = emptyList(),
+    /** Ticked (true) or unticked (false) on the sheet for this download only; null follows Hide new downloads. */
+    val hideFromGallery: Boolean? = null
 ) {
+    fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): GalleryOptions =
+        copy(tags = picks.tags, hideFromGallery = picks.hide)
+
     /** The template is a name, never a path, so files cannot land outside the work folder. */
     val safeTemplate: String?
         get() = filenameTemplate.trim().takeIf { it.isNotEmpty() && '/' !in it && '\\' !in it && ".." !in it }

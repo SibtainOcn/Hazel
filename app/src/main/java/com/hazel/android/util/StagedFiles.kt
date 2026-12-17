@@ -46,6 +46,9 @@ object StagedFiles {
         return out
     }
 
+    /** [files] with the newest last, so a caller keeping the last one moved keeps the download, not a sidecar written before it. */
+    fun newestLast(files: List<StagedFile>): List<StagedFile> = files.sortedBy { it.file.lastModified() }
+
     /** Deletes empty folders under [root], deepest first, keeping [root] itself. */
     fun pruneEmptyFolders(root: File, maxDepth: Int = MAX_DEPTH) {
         if (maxDepth < 0) return

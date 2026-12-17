@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.data.SettingsRepository
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.ui.components.MenuTone
@@ -9,6 +10,14 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.SwapVert
 import com.hazel.android.ui.theme.sheetRaisedColor
 import com.hazel.android.ui.theme.sheetButtonColor
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.Shape
+import com.hazel.android.ui.theme.accentTint
+import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
@@ -16,8 +25,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -63,7 +70,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.BottomSheetDefaults
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
-import com.hazel.android.ui.components.ShapeIconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +83,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -123,7 +130,6 @@ import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.download.WORST_HEIGHT
 import com.hazel.android.download.BatchAudioFormats
 import com.hazel.android.download.GenericFormats
-import com.hazel.android.download.formatFileSize
 import com.hazel.android.download.languageLabel
 import com.hazel.android.ui.screens.download.AudioLanguageSheet
 import com.hazel.android.ui.screens.download.ChaptersDialog
@@ -138,13 +144,14 @@ import com.hazel.android.ui.screens.download.FormatSheet
 import com.hazel.android.ui.screens.download.OptionChip
 import com.hazel.android.ui.screens.download.SheetSection
 import com.hazel.android.ui.screens.download.SponsorBlockDialog
-import com.hazel.android.ui.screens.download.SubtitlesDialog
 import com.hazel.android.ui.screens.download.ThumbnailDialog
 import com.hazel.android.ui.screens.download.FormatSelectionSheet
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.util.SdCard
 import com.hazel.android.ui.components.keepFlingInSheet
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /**
@@ -192,16 +199,62 @@ fun BatchDownloadSheet(
     /** Reads these links' formats again, with the given reader or the setting's. */
     onRefreshFormats: (List<MediaInfo>, ListingSource?, Boolean) -> Unit = { _, _, _ -> },
     onRemove: (MediaInfo) -> Unit,
-    onDownload: (List<DownloadPlan>) -> Unit,
+    /** The plans, with the tags and Hide picked for all of them. */
+    onDownload: (List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit,
     onDismiss: () -> Unit,
     /** Keeps the links in Saved with what each row is set to, from the arrow beside Download; null hides it. */
-    onSave: ((List<DownloadPlan>) -> Unit)? = null
+    onSave: ((List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null,
+    /** Each link's copies still on the device; a link with one of the set's kind is left out until added back. */
+    onDevice: Map<String, List<com.hazel.android.data.HistoryEntry>> = emptyMap(),
+    /** Links of the set already queued or running; left out and counted above the list. */
+    queued: Set<String> = emptySet(),
+    /** Links of the set finished in this run; left out like copies on the device. */
+    finished: Set<String> = emptySet(),
+    /** Opens the download queue from the queued line; null leaves the line as a notice. */
+    onOpenQueue: (() -> Unit)? = null,
+    /** Downloads one link now from its own sheet, leaving the set open; null keeps that sheet to OK. */
+    onDownloadOne: ((DownloadPlan, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null
 ) {
+    var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
+    val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val haptics = rememberHaptics()
 
-    val state = rememberBatchDownloadState(results)
+    // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
+    val state = remember { BatchDownloadState() }
+    var addedBack by remember { mutableStateOf(emptySet<String>()) }
+    // Links saved only as the other kind, which the user chose to leave out as well.
+    var otherKindOut by remember { mutableStateOf(emptySet<String>()) }
+    // Links saved only as the other kind that the user chose to download again.
+    var otherKindKept by remember { mutableStateOf(emptySet<String>()) }
+    // Sent from a link's own sheet and kept out until the queue lists them, so a quick Download of the set cannot take them twice.
+    var sentNow by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(queued) { if (sentNow.isNotEmpty()) sentNow = sentNow - queued }
+    val inQueue = remember(results, queued) { if (queued.isEmpty()) 0 else results.count { it.url in queued } }
+    val checksCopies = onDevice.isNotEmpty() && !options.splitByChapters
+    val leftOut = remember(results, onDevice, queued, finished, addedBack, otherKindOut, state.videoTab, state.formatFor, options.splitByChapters) {
+        results.filter { info ->
+            info.url !in queued && info.url !in addedBack && (
+                info.url in finished ||
+                    checksCopies && (info.url in otherKindOut || onDevice[info.url]?.any { it.isVideo == state.rowIsVideo(info) } == true)
+                )
+        }
+    }
+    val included = remember(results, leftOut, queued, sentNow) {
+        if (leftOut.isEmpty() && inQueue == 0 && sentNow.isEmpty()) results
+        else leftOut.mapTo(HashSet()) { it.url }.let { out ->
+            results.filter { it.url !in out && it.url !in queued && it.url !in sentNow }
+        }
+    }
+    // Still in the set but already on the device as the other kind (audio for a video row, or the reverse).
+    val otherKind = remember(included, onDevice, otherKindKept, state.videoTab, state.formatFor, options.splitByChapters) {
+        if (!checksCopies) emptyList()
+        else included.filter { info -> info.url !in otherKindKept && onDevice[info.url]?.any { it.isVideo != state.rowIsVideo(info) } == true }
+    }
+    state.show(included, results)
     // The set starts from the download settings, and follows them if they change.
     LaunchedEffect(
         options.videoQuality, options.preferredVideoCodec,
@@ -222,7 +275,6 @@ fun BatchDownloadSheet(
     val focused = results.firstOrNull { it.url == focusedUrl }
 
     val plans = state.plans
-    val totalBytes = state.totalBytes
 
     // ── Search ──
     //
@@ -230,9 +282,9 @@ fun BatchDownloadSheet(
     // Closing the search clears it, so the whole set is back the moment the field goes.
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val shown = remember(results, query) {
+    val shown = remember(included, query) {
         val q = query.trim()
-        if (q.isEmpty()) results else results.filter { it.matches(q) }
+        if (q.isEmpty()) included else included.filter { it.matches(q) }
     }
     val closeSearch = {
         query = ""
@@ -291,175 +343,160 @@ fun BatchDownloadSheet(
         // The sheet's parts, each written once and placed by the layout below: stacked, or
         // side by side on a phone held sideways.
 
-        // ── Header ──
-        val titleBlock: @Composable (Modifier) -> Unit = { modifier ->
-            Column(modifier = modifier) {
-                Text(
-                    stringResource(R.string.batch_header_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    stringResource(R.string.batch_header_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
         val downloadButton: @Composable (Modifier) -> Unit = { modifier ->
             BatchDownloadButton(
                 enabled = plans.isNotEmpty(),
-                onClick = { onDownload(plans) },
-                modifier = modifier,
-                onSave = onSave?.let { save -> { save(plans) } }
+                onClick = { onDownload(plans, sheetPicks) },
+                modifier = modifier
             )
         }
 
         // ── What the list holds, and the controls that act on the list itself ──
-        val listBar: @Composable () -> Unit = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(start = SIDE, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (searchOpen) {
-                    LinkSearchField(
-                        query = query,
-                        onQueryChange = { query = it },
-                        onClose = closeSearch,
-                        modifier = Modifier
-                            .weight(1f)
-                            .onGloballyPositioned { bounds.field = it }
-                    )
+        val overview: @Composable () -> Unit = {
+            Text(
+                stringResource(R.string.batch_overview),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp)
+            )
+        }
+        val countTag: @Composable () -> Unit = {
+            LinkCountTag(
+                text = if (state.selectionMode) {
+                    pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
                 } else {
-                    Text(
-                        if (state.selectionMode) {
-                            pluralStringResource(
-                                R.plurals.batch_selected,
-                                state.selected.size,
-                                state.selected.size
-                            )
-                        } else {
-                            pluralStringResource(R.plurals.batch_links, results.size, results.size)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (totalBytes > 0) {
-                        Spacer(modifier = Modifier.width(12.dp))
-                        // What Download will fetch added up: the ticked links, or the whole
-                        // set when none are ticked. A link whose
-                        // formats have not been read yet reports no size, so while any are
-                        // outstanding the figure is marked as a floor rather than the total.
-                        Text(
-                            "~ ${formatFileSize(totalBytes)}" +
-                                    if (state.allSizesKnown) "" else " +",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    ShapeIconButton(onClick = { searchOpen = true }) {
-                        Icon(
-                            Icons.Filled.Search,
-                            contentDescription = stringResource(R.string.batch_search_open),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-                ShapeIconButton(
-                    onClick = {
-                        if (state.selectionMode) state.endSelection() else state.startSelection()
-                    },
-                    active = state.selectionMode
+                    pluralStringResource(R.plurals.batch_links, included.size, included.size)
+                },
+                onEndSelection = if (state.selectionMode) state::endSelection else null
+            )
+        }
+        val moreButton: @Composable (Shape) -> Unit = { shape ->
+            Box {
+                HeaderButton(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    label = stringResource(R.string.batch_list_options),
+                    shape = shape,
+                    onClick = { listMenuOpen = true }
+                )
+                DropdownMenu(
+                    expanded = listMenuOpen,
+                    onDismissRequest = { listMenuOpen = false }
                 ) {
-                    Icon(
-                        Icons.Filled.SelectAll,
-                        contentDescription = stringResource(
-                            if (state.selectionMode) R.string.batch_stop_selecting
-                            else R.string.batch_start_selecting
-                        ),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-                Box {
-                    ShapeIconButton(onClick = { listMenuOpen = true }) {
-                        Icon(
-                            painterResource(R.drawable.ic_more_vert),
-                            contentDescription = stringResource(R.string.batch_list_options),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = listMenuOpen,
-                        onDismissRequest = { listMenuOpen = false }
-                    ) {
-                        if (!state.selectionMode) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_select_links)) },
-                                icon = Icons.Filled.Checklist,
-                                tone = MenuTone.Accent,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.startSelection()
-                                }
-                            )
-                        } else {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_select_all)) },
-                                icon = Icons.Filled.SelectAll,
-                                tone = MenuTone.Accent,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.selectAll()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_invert)) },
-                                icon = Icons.Filled.SwapVert,
-                                tone = MenuTone.Info,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.invertSelection()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_remove_selected)) },
-                                icon = Icons.Filled.Delete,
-                                tone = MenuTone.Danger,
-                                enabled = state.selected.isNotEmpty(),
-                                onClick = {
-                                    listMenuOpen = false
-                                    results.filter { it.url in state.selected }.forEach(onRemove)
-                                    state.endSelection()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_done)) },
-                                icon = Icons.Filled.Done,
-                                tone = MenuTone.Neutral,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.endSelection()
-                                }
+                    onSave?.let { save ->
+                        if (plans.isNotEmpty()) {
+                            com.hazel.android.ui.screens.download.SaveToHazelItem(
+                                close = { listMenuOpen = false },
+                                onSave = { save(plans, sheetPicks) }
                             )
                         }
                     }
+                    if (!state.selectionMode) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_select_links)) },
+                            icon = Icons.Filled.Checklist,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                listMenuOpen = false
+                                state.startSelection()
+                            }
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_select_all)) },
+                            icon = Icons.Filled.SelectAll,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                listMenuOpen = false
+                                state.selectAll()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_invert)) },
+                            icon = Icons.Filled.SwapVert,
+                            tone = MenuTone.Info,
+                            onClick = {
+                                listMenuOpen = false
+                                state.invertSelection()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_remove_selected)) },
+                            icon = Icons.Filled.Delete,
+                            tone = MenuTone.Danger,
+                            enabled = state.selected.isNotEmpty(),
+                            onClick = {
+                                listMenuOpen = false
+                                results.filter { it.url in state.selected }.forEach(onRemove)
+                                state.endSelection()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_done)) },
+                            icon = Icons.Filled.Done,
+                            tone = MenuTone.Neutral,
+                            onClick = {
+                                listMenuOpen = false
+                                state.endSelection()
+                            }
+                        )
+                    }
                 }
+            }
+        }
+        // Download, Search and the menu as one connected group; beside the list, Download has its own place.
+        val listTools: @Composable (Boolean) -> Unit = { withDownload ->
+            Row(modifier = Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (withDownload) {
+                    BatchDownloadFace(
+                        enabled = plans.isNotEmpty(),
+                        onClick = {
+                            onDownload(plans, sheetPicks)
+                            haptics.confirm()
+                        },
+                        shape = HEADER_START,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                }
+                HeaderButton(
+                    painter = rememberVectorPainter(Icons.Filled.Search),
+                    label = stringResource(if (searchOpen) R.string.batch_search_close else R.string.batch_search_open),
+                    shape = if (withDownload) HEADER_MIDDLE else HEADER_START,
+                    active = searchOpen,
+                    modifier = Modifier.onGloballyPositioned { bounds.toggle = it },
+                    onClick = { if (searchOpen) closeSearch() else searchOpen = true }
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                moreButton(HEADER_END)
+            }
+        }
+        val listBar: @Composable (Modifier) -> Unit = { modifier ->
+            Row(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                countTag()
+                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.weight(1f))
+                listTools(false)
+            }
+        }
+        // Opens under the header, which stays as it was, notices and Download included.
+        val searchRow: @Composable () -> Unit = {
+            if (searchOpen) {
+                LinkSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onClose = closeSearch,
+                    modifier = Modifier
+                        .padding(start = SIDE, end = SIDE, top = 8.dp)
+                        .fillMaxWidth()
+                        .onGloballyPositioned { bounds.field = it }
+                )
             }
         }
 
@@ -468,6 +505,34 @@ fun BatchDownloadSheet(
         val shrink = rememberScrollShrink()
         // A new query starts at the top of what it found.
         LaunchedEffect(query) { if (query.isNotEmpty()) linkListState.scrollToItem(0) }
+        // Above the list rather than inside it, so they add to the sheet's height instead of
+        // taking rows away from the list's fixed height.
+        val hasNotices = leftOut.isNotEmpty() || inQueue > 0 || otherKind.isNotEmpty()
+        val notices: @Composable () -> Unit = {
+            if (hasNotices) {
+                Box(modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp)) {
+                    RepeatNotices(
+                        leftOut = leftOut.size,
+                        allLeftOut = included.isEmpty() && leftOut.isNotEmpty(),
+                        otherKind = otherKind.size,
+                        otherIsVideo = otherKind.firstOrNull()?.let { !state.rowIsVideo(it) } ?: false,
+                        running = inQueue,
+                        onShow = { openSheet = BatchSheet.LEFT_OUT },
+                        onDownloadAgain = {
+                            addedBack = addedBack + leftOut.map { it.url }
+                            otherKindOut = emptySet()
+                        },
+                        onSkipOther = {
+                            val urls = otherKind.mapTo(HashSet()) { it.url }
+                            otherKindOut = otherKindOut + urls
+                            addedBack = addedBack - urls
+                        },
+                        onKeepOther = { otherKindKept = otherKindKept + otherKind.map { it.url } },
+                        onOpenRunning = onOpenQueue
+                    )
+                }
+            }
+        }
         val linkList: @Composable (Modifier) -> Unit = { modifier ->
             if (searchOpen && shown.isEmpty()) {
                 Text(
@@ -502,6 +567,7 @@ fun BatchDownloadSheet(
                         checked = info.url in state.selected,
                         onClick = {
                             if (state.selectionMode) {
+                                haptics.toggle(info.url !in state.selected)
                                 state.toggle(info)
                             } else {
                                 // A link that came from a listing has no formats yet, so
@@ -546,7 +612,7 @@ fun BatchDownloadSheet(
 
             val thumbnailOn = options.thumbnailBadge > 0
             val chaptersOn = options.chapterBadge(isVideo) > 0
-            val subtitlesOn = isVideo && options.subtitleBadge > 0
+            val subtitlesOn = isVideo && (options.subtitleBadge > 0 || options.with(sheetPicks).burnsSubtitles)
             val bitrateOn = !isVideo && options.audioQuality.isNotBlank()
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val filenameOn = options.filenameTemplate.isNotBlank()
@@ -571,7 +637,8 @@ fun BatchDownloadSheet(
                         audioLanguageLabel.takeIf { languageOn },
                         sponsorBlockLabel.takeIf { sponsorBlockOn },
                         filenameLabel.takeIf { filenameOn },
-                        cookiesLabel.takeIf { cookiesOn }
+                        cookiesLabel.takeIf { cookiesOn },
+                        com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
                     ).plus(containerLabel).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },
@@ -613,6 +680,7 @@ fun BatchDownloadSheet(
                                 compact = true,
                                 icon = Icons.Filled.ClosedCaption,
                                 active = subtitlesOn,
+                                count = options.subtitleBadge,
                                 onClick = { openSheet = BatchSheet.SUBTITLES }
                             )
                         } else {
@@ -639,6 +707,7 @@ fun BatchDownloadSheet(
                             compact = true,
                             icon = Icons.Filled.Paid,
                             active = sponsorBlockOn,
+                            count = options.sponsorBlockBadge,
                             onClick = { openSheet = BatchSheet.SPONSORBLOCK }
                         )
                         OptionChip(
@@ -654,6 +723,13 @@ fun BatchDownloadSheet(
                             icon = Icons.Filled.Cookie,
                             active = cookiesOn,
                             onClick = { openSheet = BatchSheet.COOKIES }
+                        )
+                        com.hazel.android.ui.screens.download.SheetPickChips(
+                            picks = sheetPicks,
+                            onChange = { sheetPicks = it },
+                            open = pickOpen,
+                            compact = true,
+                            onNote = { feedback = BatchFeedback(it) }
                         )
                     }
                 }
@@ -711,8 +787,11 @@ fun BatchDownloadSheet(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    listBar()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    overview()
+                    listBar(Modifier.padding(horizontal = SIDE))
+                    searchRow()
+                    Spacer(modifier = Modifier.height(12.dp))
+                    notices()
                     linkList(Modifier.weight(1f))
                     Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
                 }
@@ -726,8 +805,6 @@ fun BatchDownloadSheet(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                     ) {
-                        titleBlock(Modifier.padding(horizontal = SIDE))
-                        Spacer(modifier = Modifier.height(12.dp))
                         adjustSection()
                         Spacer(modifier = Modifier.height(12.dp))
                         actionBar()
@@ -744,17 +821,16 @@ fun BatchDownloadSheet(
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // The button moves under the heading only where a word of it would otherwise break.
+                // The heading, then one row: the count and the Download group, centred on each other;
+                // the group moves under the count only where it would not fit beside it.
+                overview()
                 SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
-                    titleBlock(Modifier)
-                    downloadButton(Modifier.height(44.dp))
+                    countTag()
+                    listTools(true)
                 }
+                searchRow()
 
                 Spacer(modifier = Modifier.height(12.dp))
-
-                listBar()
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 // A phone shows a few links and leaves the rest of the sheet to the options; a
                 // tablet has the height for many more, and holding it to the phone's few left a
@@ -764,20 +840,36 @@ fun BatchDownloadSheet(
                 } else {
                     280.dp
                 }
-                // While searching, the list keeps its full height however few links match, so
-                // the sheet does not shrink and drop the search field behind the keyboard.
-                linkList(
-                    Modifier
+                // Scrolls only when notices and Adjust don't fit, so the list keeps its rows and the bar stays in view.
+                val middleScroll = rememberScrollState()
+                // Opening Adjust follows its chips down while they unfold.
+                LaunchedEffect(adjustOpen) {
+                    if (adjustOpen) withTimeoutOrNull(ADJUST_FOLLOW_MS) {
+                        snapshotFlow { middleScroll.maxValue }.collectLatest { middleScroll.animateScrollTo(it) }
+                    }
+                }
+                Column(
+                    modifier = Modifier
                         .weight(1f, fill = false)
-                        .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
-                        .testTag(BATCH_LINK_LIST_TAG)
-                )
+                        .keepFlingInSheet()
+                        .verticalScroll(middleScroll)
+                ) {
+                    notices()
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    // While searching, the list keeps its full height however few links match, so
+                    // the sheet does not shrink and drop the search field behind the keyboard.
+                    linkList(
+                        Modifier
+                            .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
+                            .testTag(BATCH_LINK_LIST_TAG)
+                    )
 
-                adjustSection()
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    adjustSection()
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
 
                 actionBar()
 
@@ -843,7 +935,14 @@ fun BatchDownloadSheet(
     // It is the single download sheet, not a second version of it: the same tabs, fields
     // and quality row, with its action handing the choice back to the set instead of
     // starting a download of its own.
-    if (focused != null && openSheet == BatchSheet.NONE) {
+    com.hazel.android.ui.screens.download.SheetPickWindows(
+        open = pickOpen,
+        picks = sheetPicks,
+        onChange = { sheetPicks = it }
+    )
+
+    // Over the left-out list too: OK there keeps the choice and adds the link back.
+    if (focused != null && (openSheet == BatchSheet.NONE || openSheet == BatchSheet.LEFT_OUT)) {
         FormatSheet(
             info = focused,
             options = options,
@@ -858,7 +957,15 @@ fun BatchDownloadSheet(
             onResetSaveDir = onResetSaveDir,
             onDownload = { format, audioLanguage, title, author, _ ->
                 state.setChoice(focused, format, title, author, audioLanguage)
+                if (openSheet == BatchSheet.LEFT_OUT) addedBack = addedBack + focused.url
                 focusedUrl = null
+            },
+            onDownloadNow = onDownloadOne?.let { downloadOne ->
+                { format, audioLanguage, title, author ->
+                    downloadOne(DownloadPlan(focused, format, title.ifBlank { focused.title }, author, audioLanguage), sheetPicks)
+                    sentNow = sentNow + focused.url
+                    focusedUrl = null
+                }
             },
             onDismiss = { focusedUrl = null }
         )
@@ -924,7 +1031,8 @@ fun BatchDownloadSheet(
                     state.setQualityCeiling(GenericFormats.ceilingOf(step))
                     openSheet = BatchSheet.NONE
                 },
-                onDismiss = { openSheet = BatchSheet.NONE }
+                onDismiss = { openSheet = BatchSheet.NONE },
+                fixedHeightFraction = BATCH_FORMAT_SHEET_HEIGHT
             )
         }
 
@@ -952,7 +1060,8 @@ fun BatchDownloadSheet(
                 linkUrls = remember(targets) { targets.map { it.url } },
                 canChooseSource = remember(targets) {
                     targets.isNotEmpty() && targets.all { NewPipeEngine.handlesStream(it.url) }
-                }
+                },
+                fixedHeightFraction = BATCH_FORMAT_SHEET_HEIGHT
             )
         }
 
@@ -980,6 +1089,26 @@ fun BatchDownloadSheet(
 
         // Sign-ins are kept per site; a set from one playlist is one site, so its first link
         // stands for where to sign in.
+        BatchSheet.LEFT_OUT -> if (leftOut.isEmpty()) {
+            LaunchedEffect(Unit) { openSheet = BatchSheet.NONE }
+        } else {
+            LeftOutSheet(
+                leftOut = leftOut,
+                copies = onDevice,
+                isVideo = state::rowIsVideo,
+                onOpen = { info -> focusedUrl = info.url },
+                onAddBack = { info -> addedBack = addedBack + info.url },
+                onAddAllBack = {
+                    addedBack = addedBack + leftOut.map { it.url }
+                    openSheet = BatchSheet.NONE
+                },
+                onDismiss = {
+                    openSheet = BatchSheet.NONE
+                    focusedUrl = null
+                }
+            )
+        }
+
         BatchSheet.COOKIES -> CookiesDialog(
             url = results.firstOrNull()?.url.orEmpty(),
             onDismiss = { openSheet = BatchSheet.NONE }
@@ -1016,10 +1145,13 @@ fun BatchDownloadSheet(
             onDismiss = { openSheet = BatchSheet.NONE }
         )
 
-        BatchSheet.SUBTITLES -> SubtitlesDialog(
+        BatchSheet.SUBTITLES -> com.hazel.android.ui.screens.preferences.SubtitlesScreen(
             options = options,
-            onChange = onOptionsChange,
-            onDismiss = { openSheet = BatchSheet.NONE }
+            onUpdate = { change -> onOptionsChange(change(options)) },
+            onDismiss = { openSheet = BatchSheet.NONE },
+            burn = (sheetPicks.burn ?: options.burnSubs).takeIf { state.videoTab },
+            onBurnChange = { sheetPicks = sheetPicks.copy(burn = it) },
+            burnLanguage = com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
         )
 
         BatchSheet.SPONSORBLOCK -> SponsorBlockDialog(
@@ -1159,7 +1291,9 @@ internal fun Modifier.endsSearchOnTouchOutside(searchOpen: Boolean, bounds: Sear
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val sheet = bounds.sheet ?: return@awaitEachGesture
                 val field = bounds.field?.takeIf { it.isAttached } ?: return@awaitEachGesture
-                if (!field.boundsInRoot().contains(sheet.localToRoot(down.position))) onOutside()
+                val at = sheet.localToRoot(down.position)
+                val onToggle = bounds.toggle?.takeIf { it.isAttached }?.boundsInRoot()?.contains(at) == true
+                if (!onToggle && !field.boundsInRoot().contains(at)) onOutside()
             }
         }
 
@@ -1174,15 +1308,17 @@ internal fun BatchDownloadButton(
     modifier: Modifier = Modifier,
     onSave: (() -> Unit)? = null
 ) {
+    val haptics = rememberHaptics()
+    val download = { onClick(); haptics.confirm() }
     if (onSave == null) {
-        BatchDownloadFace(enabled, onClick, RoundedCornerShape(20.dp), modifier)
+        BatchDownloadFace(enabled, download, RoundedCornerShape(20.dp), modifier)
         return
     }
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.15f else 0.06f)
     var open by remember { mutableStateOf(false) }
     Row(modifier = modifier.width(IntrinsicSize.Max), verticalAlignment = Alignment.CenterVertically) {
         BatchDownloadFace(
-            enabled, onClick,
+            enabled, download,
             RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
             Modifier.weight(1f).fillMaxHeight()
         )
@@ -1244,6 +1380,8 @@ private fun MediaInfo.matches(query: String): Boolean =
 internal class SearchBounds {
     var sheet: LayoutCoordinates? = null
     var field: LayoutCoordinates? = null
+    /** The button that opens and closes the search, which handles its own touches. */
+    var toggle: LayoutCoordinates? = null
 }
 
 /** How far the sheet's content sits from its sides: close to the edge, so the list gets the width. */
@@ -1257,6 +1395,61 @@ private val SIDE = BATCH_SIDE
  */
 internal const val TWO_PANE_MIN_WIDTH_DP = 600
 internal const val BATCH_LINK_LIST_TAG = "batch_link_list"
+
+private val HEADER_START = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+private val HEADER_MIDDLE = RoundedCornerShape(8.dp)
+private val HEADER_END = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
+
+/** How many links the set holds, or how many are ticked while selecting; then a tap ends selecting. */
+@Composable
+private fun LinkCountTag(text: String, onEndSelection: (() -> Unit)?) {
+    val selecting = onEndSelection != null
+    val shape = RoundedCornerShape(50)
+    val color = if (selecting) accentTint() else sheetButtonColor
+    val content = if (selecting) accentInk() else MaterialTheme.colorScheme.onSurface
+    val label: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = if (selecting) 10.dp else 14.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+            if (selecting) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.batch_stop_selecting), modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+    if (onEndSelection != null) {
+        Surface(onClick = onEndSelection, shape = shape, color = color, contentColor = content, content = label)
+    } else {
+        Surface(shape = shape, color = color, contentColor = content, content = label)
+    }
+}
+
+/** One of the header's connected buttons, drawn like the single sheet's link and incognito group. */
+@Composable
+private fun HeaderButton(
+    painter: Painter,
+    label: String,
+    shape: Shape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(shape)
+            .background(if (active) accent else accent.copy(alpha = 0.15f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painter, contentDescription = label, modifier = Modifier.size(22.dp), tint = if (active) MaterialTheme.colorScheme.onPrimary else accent)
+    }
+}
+
+private const val ADJUST_FOLLOW_MS = 600L
 internal const val TWO_PANE_MAX_HEIGHT_DP = 480
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
@@ -1265,7 +1458,7 @@ private class BatchFeedback(val message: String)
 /** Which sheet the buttons or a row's type button has opened, if any. */
 private enum class BatchSheet {
     NONE, TYPE, ITEM_TYPE, QUALITY, AUDIO_FORMAT, BITRATE, CONTAINER, SAVE_DIR, AUDIO_LANGUAGE,
-    THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES
+    THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES, LEFT_OUT
 }
 
 /** The row among [choices] that stands for the set's current audio choice. */
@@ -1307,3 +1500,6 @@ private val MediaFormat.badgeText: String
         val kbps = bitrateKbps.roundToInt()
         return if (kbps > 0) "$codec ${kbps}K" else codec
     }
+
+/** The set's quality and audio format sheets open at this share of the screen and scroll inside it. */
+private const val BATCH_FORMAT_SHEET_HEIGHT = 0.4f

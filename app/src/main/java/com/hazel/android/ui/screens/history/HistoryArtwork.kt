@@ -15,8 +15,19 @@ import coil3.compose.AsyncImage
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.util.HistoryThumbnails
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 private enum class Source { LOOKING, COPY, LINK, SYSTEM, NONE }
+
+/** What last showed for an entry, kept for [thumbnail] only. */
+private class Shown(val thumbnail: String?, val source: Source, val model: Any)
+
+/**
+ * Pictures that loaded, by entry. A tile made again (the grid re-breaking its rows, a filter
+ * or sort) starts from here instead of blank. A file or address per entry, so it stays small;
+ * one that stops loading falls back through [next] as before.
+ */
+private val shown = ConcurrentHashMap<Long, Shown>()
 
 /**
  * A row's picture: saved copy, then recorded link, then the system thumbnail for the file.
@@ -34,8 +45,9 @@ internal fun HistoryArtworkImage(
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
 
-    var source by remember(entry.id, entry.thumbnail) { mutableStateOf(Source.LOOKING) }
-    var model by remember(entry.id, entry.thumbnail) { mutableStateOf<Any?>(null) }
+    val last = remember(entry.id, entry.thumbnail) { shown[entry.id]?.takeIf { it.thumbnail == entry.thumbnail } }
+    var source by remember(entry.id, entry.thumbnail) { mutableStateOf(last?.source ?: Source.LOOKING) }
+    var model by remember(entry.id, entry.thumbnail) { mutableStateOf(last?.model) }
 
     fun next(from: Source) {
         when (from) {
@@ -84,12 +96,16 @@ internal fun HistoryArtworkImage(
             alpha = alpha,
             colorFilter = colorFilter,
             onSuccess = {
+                // What the file gave is the saved copy by now.
+                val kept = if (source == Source.SYSTEM) Source.COPY else source
+                model?.let { shown[entry.id] = Shown(entry.thumbnail, kept, it) }
                 // Keep it now, from Coil's bytes, before the link expires.
                 if (source == Source.LINK) {
                     scope.launch { HistoryThumbnails.keepFromImageCache(context, entry.id, entry.thumbnail) }
                 }
             },
             onError = {
+                shown.remove(entry.id)
                 scope.launch {
                     if (source == Source.COPY || source == Source.SYSTEM) {
                         HistoryThumbnails.discard(context, entry.id)

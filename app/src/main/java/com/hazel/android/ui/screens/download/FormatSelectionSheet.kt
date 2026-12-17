@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.ui.res.vectorResource
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.theme.sheetButtonColor
@@ -186,16 +187,23 @@ fun FormatSelectionSheet(
     /** Why the last read of the link's formats failed, shown in place of the list's own. */
     readError: String? = null,
     /** The soundtrack a video-only row is muxed with, counted in that row's size. */
-    mergeAudio: MediaFormat? = null
+    mergeAudio: MediaFormat? = null,
+    /** Opens at one fixed height, this share of the screen, with the list scrolling inside it; null keeps half and full height. */
+    fixedHeightFraction: Float? = null
 ) {
     // Half height on open. The sheet is a list, and a list is readable from the top down,
     // so the whole screen is offered rather than demanded.
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = if (fixedHeightFraction != null) {
+        rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    } else {
+        rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    }
 
     var sort by remember { mutableStateOf(FormatSort.QUALITY) }
     var filter by remember { mutableStateOf(FormatFilter.ALL) }
     var filterSheetOpen by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(selected) }
+    val haptics = rememberHaptics()
 
     // The reader these formats came from: the one that read them, once they are read, and
     // the setting before that. While a switch is reading, the reader picked is shown.
@@ -391,11 +399,20 @@ fun FormatSelectionSheet(
                 screenHeight * PANE_HEIGHT_FRACTION,
                 screenHeight - PANE_HEIGHT_RESERVED
             ).dp.coerceIn(PANE_HEIGHT_MIN, PANE_HEIGHT_MAX)
+            val fixedHeight = fixedHeightFraction?.let {
+                minOf(screenHeight * it, screenHeight - PANE_HEIGHT_RESERVED).dp.coerceAtLeast(PANE_HEIGHT_MIN)
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (showRail) Modifier.height(paneHeight + bottomInset) else Modifier)
+                    .then(
+                        when {
+                            fixedHeight != null -> Modifier.height(fixedHeight + bottomInset)
+                            showRail -> Modifier.height(paneHeight + bottomInset)
+                            else -> Modifier
+                        }
+                    )
                     .padding(horizontal = if (showRail) 12.dp else 0.dp)
             ) {
                 if (showRail && hidingRows) {
@@ -427,7 +444,7 @@ fun FormatSelectionSheet(
                     state = listState,
                     modifier = Modifier
                         .weight(1f)
-                        .then(if (showRail) Modifier.fillMaxHeight() else Modifier)
+                        .then(if (showRail || fixedHeight != null) Modifier.fillMaxHeight() else Modifier)
                         .keepFlingInSheet(),
                     verticalArrangement = Arrangement.spacedBy(if (showRail) 6.dp else PLAIN_LIST_GAP),
                     contentPadding = PaddingValues(bottom = bottomInset)
@@ -470,7 +487,10 @@ fun FormatSelectionSheet(
                                     // By id: a list rebuilt while formats arrive holds new
                                     // objects for the same entries.
                                     selected = row.format.formatId == draft?.formatId,
-                                    onClick = { draft = row.format },
+                                    onClick = {
+                                        if (row.format.formatId != draft?.formatId) haptics.pick()
+                                        draft = row.format
+                                    },
                                     mergeAudio = mergeAudio,
                                     compact = true,
                                     shape = if (showRail) RoundedCornerShape(14.dp) else groupShape(position, count),
@@ -594,6 +614,7 @@ private fun FormatRail(
         ) {
             // One connected group: the outer ends of the column are round and the corners
             // between stops are tight. The chosen stop rounds off on its own.
+            val haptics = rememberHaptics()
             stops.forEachIndexed { index, stop ->
                 // Keyed, so a stop keeps its own animation state when others arrive above
                 // it while the formats are read, instead of inheriting its neighbour's.
@@ -605,7 +626,10 @@ private fun FormatRail(
                         selected = stop.key == activeKey,
                         first = index == 0,
                         last = index == stops.lastIndex,
-                        onClick = { onPick(stop.key) }
+                        onClick = {
+                            onPick(stop.key)
+                            if (stop.key != activeKey) haptics.pick()
+                        }
                     )
                 }
             }
@@ -824,6 +848,7 @@ private fun FilterGroup(title: String, labels: List<String>, selected: Int, onSe
     val outer = 20.dp
     val inner = 6.dp
     val mark = MaterialShapes.Cookie9Sided.toShape()
+    val haptics = rememberHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         labels.forEachIndexed { index, label ->
             val on = index == selected
@@ -838,7 +863,7 @@ private fun FilterGroup(title: String, labels: List<String>, selected: Int, onSe
                         if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
                     )
-                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(index) })
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(index); if (!on) haptics.pick() })
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

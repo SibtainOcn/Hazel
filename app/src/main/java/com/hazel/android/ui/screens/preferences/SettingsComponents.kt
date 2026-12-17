@@ -1,10 +1,12 @@
 package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.components.backButtonShape
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -55,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,7 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.R
 
 /*
@@ -165,7 +168,11 @@ internal fun ConnectedRows(
                     .fillMaxWidth()
                     .clip(groupShape(index, rows.size))
                     .background(color)
-            ) { row() }
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.hazel.android.ui.theme.LocalRowIndex provides index
+                ) { row() }
+            }
         }
     }
 }
@@ -180,17 +187,20 @@ internal fun SwitchSettingRow(
     summary: String? = null,
     enabled: Boolean = true,
     /** A caution under the summary, on its own tinted fill so it reads apart from it. */
-    note: String? = null
+    note: String? = null,
+    footer: (@Composable () -> Unit)? = null
 ) {
+    val toggle = rememberHaptics().toggled(onCheckedChange)
     SettingRow(
         icon = icon,
         title = title,
         summary = summary,
         enabled = enabled,
-        onClick = { onCheckedChange(!checked) },
-        note = note
+        onClick = { toggle(!checked) },
+        note = note,
+        footer = footer
     ) {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = toggle, enabled = enabled)
     }
 }
 
@@ -234,6 +244,7 @@ internal fun SplitSwitchSettingRow(
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
 ) {
+    val toggle = rememberHaptics().toggled(onCheckedChange)
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f)) {
             SettingRow(icon = icon, title = title, summary = summary, enabled = true, onClick = onOpen, valueStyle = true)
@@ -244,7 +255,7 @@ internal fun SplitSwitchSettingRow(
         )
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = toggle,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
     }
@@ -260,17 +271,18 @@ private val rowIconShapes = listOf(
     MaterialShapes.Cookie4Sided,
     MaterialShapes.Sunny,
     MaterialShapes.Cookie4Sided,
-    MaterialShapes.Clover4Leaf
+    MaterialShapes.Gem
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
+internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f, tint: Color? = null) {
+    val hue = tint ?: com.hazel.android.ui.theme.rowHueColor(icon.name)
     if (!LocalShapedSettingIcons.current) {
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            tint = hue.copy(alpha = alpha),
             modifier = Modifier.size(20.dp)
         )
         return
@@ -280,13 +292,13 @@ internal fun SettingIcon(icon: ImageVector, alpha: Float = 1f) {
         modifier = Modifier
             .size(40.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f * alpha)),
+            .background(hue.copy(alpha = 0.16f * alpha)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+            tint = hue.copy(alpha = alpha),
             modifier = Modifier.size(20.dp)
         )
     }
@@ -301,6 +313,7 @@ private fun SettingRow(
     onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
     note: String? = null,
+    footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val alpha = if (enabled) 1f else 0.38f
@@ -344,6 +357,7 @@ private fun SettingRow(
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
+            footer?.invoke()
         }
         if (trailing != null) {
             Spacer(modifier = Modifier.width(12.dp))
@@ -492,30 +506,44 @@ internal fun ChoiceRow(
     chosen: Boolean,
     role: Role,
     onClick: () -> Unit,
-    shape: RoundedCornerShape = RoundedCornerShape(GroupOuter),
-    leading: (@Composable () -> Unit)? = null
+    shape: Shape = RoundedCornerShape(GroupOuter),
+    container: Color? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    /** A shorter row with a smaller label, for a short dialog of a few choices. */
+    compact: Boolean = false
 ) {
+    val haptics = rememberHaptics()
+    val click = when (role) {
+        Role.Checkbox -> { { onClick(); haptics.toggle(!chosen) } }
+        Role.RadioButton -> { { onClick(); if (!chosen) haptics.pick() } }
+        else -> onClick
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = if (compact) 52.dp else 60.dp)
             .clip(shape)
             .background(
                 if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
-            .clickable(role = role, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .then(
+                if (onLongClick == null) Modifier.clickable(role = role, onClick = click)
+                else Modifier.combinedClickable(role = role, onClick = click, onLongClick = onLongClick)
+            )
+            .padding(horizontal = if (compact) 14.dp else 18.dp, vertical = if (compact) 8.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) {
             leading()
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(if (compact) 12.dp else 14.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 label,
-                style = MaterialTheme.typography.titleMedium,
+                style = if (compact) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium,
                 fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
@@ -527,6 +555,10 @@ internal fun ChoiceRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        if (trailing != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            trailing()
         }
         if (chosen || role == Role.Checkbox) {
             Spacer(modifier = Modifier.width(12.dp))

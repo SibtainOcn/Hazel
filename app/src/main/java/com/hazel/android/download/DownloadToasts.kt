@@ -19,7 +19,10 @@ object DownloadToasts {
         SAVED(R.string.toast_saved_pick),
         SECURED(R.string.toast_download_secured),
         STANDBY(R.string.toast_download_standby),
-        NOT_SAVED_INCOGNITO(R.string.toast_saved_incognito)
+        NOT_SAVED_INCOGNITO(R.string.toast_saved_incognito),
+        KEPT(R.string.toast_files_kept),
+        ALSO_QUEUED(R.string.repeat_also_queued),
+        REPEAT_SKIPPED(R.string.already_downloaded_title)
     }
 
     /** A run of adds (a profile's sections, a mixed post) says it once. */
@@ -48,13 +51,22 @@ object DownloadToasts {
 
     fun queued(context: Context, waits: Boolean) = show(context, if (waits) Kind.STANDBY else Kind.SECURED)
 
+    /** Whether Hazel's own screen is in front, where it may still open an activity. */
+    val inFront: Boolean get() = host != null
+
+    /** Says [text] in the app's pill when the app is in front, else as a system toast. */
+    fun say(context: Context, text: String) {
+        val app = context.applicationContext
+        main.post { host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+    }
+
     fun show(context: Context, kind: Kind) {
         val app = context.applicationContext
         main.post {
             val queued = kind == Kind.SECURED || kind == Kind.STANDBY
             if (queued && activityInFront && host != null) return@post
             val now = SystemClock.elapsedRealtime()
-            if (kind != Kind.NOT_SAVED_INCOGNITO && now - lastShownAt < QUIET_MS) return@post
+            if (kind != Kind.NOT_SAVED_INCOGNITO && kind != Kind.KEPT && kind != Kind.REPEAT_SKIPPED && now - lastShownAt < QUIET_MS) return@post
             lastShownAt = now
             val text = app.getString(kind.text)
             host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show()

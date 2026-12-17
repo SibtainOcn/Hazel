@@ -85,7 +85,6 @@ import com.hazel.android.gallery.GalleryRequest
 import com.hazel.android.gallery.GalleryRequests
 import com.hazel.android.gallery.queue.request
 import com.hazel.android.gallery.queue.GalleryQueue
-import com.hazel.android.ui.components.BetaTag
 import com.hazel.android.ui.components.EmptyState
 import com.hazel.android.ui.components.ResultsSkeleton
 import com.hazel.android.ui.screens.download.DownloadAllButton
@@ -549,8 +548,7 @@ fun GalleryScreen(
                             icon = painterResource(R.drawable.gallery_tab),
                             title = viewModel.notice?.let { stringResource(it.text, *it.args.toTypedArray()) }
                                 ?: stringResource(R.string.gallery_empty_title),
-                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null },
-                            badge = { BetaTag() }
+                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null }
                         )
                         if (viewModel.failure != null) {
                             TextButton(onClick = { logOpen = true }) { Text(stringResource(R.string.gallery_view_log)) }
@@ -667,7 +665,7 @@ fun GalleryScreen(
 
     if (searchOpen) {
         SearchScreen(
-            initialQuery = "",
+            initialQuery = viewModel.query.takeIf { viewModel.linkCount <= 1 }.orEmpty(),
             imagesFirst = true,
             onSearch = { links ->
                 searchOpen = false
@@ -695,6 +693,7 @@ fun GalleryScreen(
             GalleryHoldDialog(
                 post = post,
                 item = item,
+                scope = scope,
                 onDismiss = { held = null },
                 onView = { viewing = postIndex to position },
                 onDownload = { openItem(postIndex, position) }
@@ -749,7 +748,8 @@ fun GalleryScreen(
                 signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
             },
             onContinueAnyway = {},
-            onDismiss = viewModel::dismissFailureDialog
+            onDismiss = viewModel::dismissFailureDialog,
+            rejectOnShow = true
         )
     }
 

@@ -1,0 +1,32 @@
+name: Release labels
+
+# Takes Awaiting Release off every issue and pull request once a stable release succeeds.
+# Kept apart from labels.yml so this job never shows as skipped on a pull request.
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions: {}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  released:
+    name: Released
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Remove Awaiting Release
+        run: |
+          numbers=$(gh api -X GET search/issues -f q="repo:$GH_REPO label:\"Awaiting Release\"" -f per_page=100 --paginate --jq '.items[].number')
+          for n in $numbers; do
+            gh api -X DELETE "repos/$GH_REPO/issues/$n/labels/Awaiting%20Release" > /dev/null
+          done

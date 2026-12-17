@@ -9,8 +9,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import com.hazel.android.ui.components.HapticGate
 import androidx.core.view.WindowCompat
 
 @Composable
@@ -94,7 +97,12 @@ fun HazelTheme(
     }
 
     val palette = glassPalette(glassStyle, darkTheme, if (darkTheme) accent.dark else accent.light)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val colourful by androidx.compose.runtime.remember(context) {
+        com.hazel.android.data.SettingsRepository.isColourfulIcons(context)
+    }.collectAsState(initial = false)
     CompositionLocalProvider(
+        LocalColourfulIcons provides colourful,
         LocalGlass provides glass,
         LocalDarkTheme provides darkTheme,
         LocalGlassPalette provides palette,
@@ -105,7 +113,7 @@ fun HazelTheme(
         ) {
             // One loop for every loading placeholder under this theme, so a sheet and the
             // sheet it opens move together.
-            ProvideLoadingClock(content)
+            HapticGate { ProvideLoadingClock(content) }
         }
     }
 }

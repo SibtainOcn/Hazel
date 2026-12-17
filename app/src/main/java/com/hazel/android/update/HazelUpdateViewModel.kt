@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -69,6 +70,21 @@ class HazelUpdateViewModel(application: Application) : AndroidViewModel(applicat
 
     fun setWifiOnly(enabled: Boolean) {
         viewModelScope.launch { SettingsRepository.setHazelUpdateWifiOnly(getApplication(), enabled) }
+    }
+
+    val installMethod: StateFlow<InstallMethod> = SettingsRepository.getHazelInstallMethod(application)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, InstallMethod.SYSTEM)
+    val installApp: StateFlow<String?> = SettingsRepository.getHazelInstallApp(application)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val autoInstall: StateFlow<Boolean> = SettingsRepository.getHazelAutoInstall(application)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setInstallMethod(method: InstallMethod, app: String? = null) {
+        viewModelScope.launch { SettingsRepository.setHazelInstallMethod(getApplication(), method, app) }
+    }
+
+    fun setAutoInstall(enabled: Boolean) {
+        viewModelScope.launch { SettingsRepository.setHazelAutoInstall(getApplication(), enabled) }
     }
 
     fun setAutoDownload(enabled: Boolean) {
@@ -196,19 +212,22 @@ class HazelUpdateViewModel(application: Application) : AndroidViewModel(applicat
             _uiState.value = UiState.Available(ready.info)
             return
         }
-        try {
-            HazelUpdater.installApk(targetContext, ready.apkFile)
-        } catch (e: Exception) {
-            android.util.Log.w("Hazel", "Hazel installer could not be opened: ${e.javaClass.simpleName}")
-            _uiState.value = UiState.Error(getApplication<Application>().getString(R.string.upd_install_failed), ready.info)
-            return
-        }
-        if (HazelUpdater.canInstallApks(targetContext)) {
-            viewModelScope.launch {
-                SettingsRepository.setHazelUpdateAvailable(getApplication(), false)
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val method = installMethod.value
+            if (method.background) DownloadToasts.say(app, app.getString(R.string.upd_installing))
+            val outcome = ApkInstaller.install(targetContext, ready.apkFile, method, installApp.value)
+            if (outcome is ApkInstaller.Outcome.Failed) {
+                _uiState.value = UiState.Error(outcome.reason, ready.info)
+            } else if (method.background || HazelUpdater.canInstallApks(targetContext)) {
+                SettingsRepository.setHazelUpdateAvailable(app, false)
             }
         }
     }
+
+    /** Whether the chosen method needs Android's "install unknown apps" permission. */
+    fun needsInstallPermission(): Boolean =
+        ApkInstaller.needsInstallPermission(getApplication(), installMethod.value, installApp.value)
 
     fun dismiss() {
         if (_uiState.value is UiState.Downloading) return

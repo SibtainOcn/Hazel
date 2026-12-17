@@ -4,7 +4,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -34,18 +34,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.SoftIconButton
-import com.hazel.android.ui.components.SoftIconPill
-import com.hazel.android.ui.components.SoftPillButton
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.SegmentIconButton
+import com.hazel.android.ui.components.SegmentPosition
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.hazel.android.ui.components.pressScale
 
 /**
  * Which engine the search screen talks to, as the download sheet's Audio / Video tabs:
@@ -74,39 +74,76 @@ internal fun MediaGallerySwitch(gallery: Boolean, onGallery: (Boolean) -> Unit, 
     }
 }
 
-/** A header button on a seven-sided cookie, as the search screen's "i" and three dots are. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * The search screen's header buttons as one connected group: search (only while links are
+ * queued, to read them all), the site filter (filled with the accent while one site is
+ * picked), the "i" guide, and the menu.
+ */
 @Composable
-internal fun CookieButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Surface(
-        onClick = onClick,
-        shape = MaterialShapes.Cookie7Sided.toShape(),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        interactionSource = interaction,
-        modifier = modifier.pressScale(interaction, pressed = 0.9f).size(44.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) { content() }
-    }
-}
-
-/** The search screen's "i" (the guide to what each side finds) and its menu, on one shared pill. */
-@Composable
-internal fun GuideMenuPill(onGuide: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
-    SoftIconPill(modifier = modifier) {
-        SoftPillButton(onClick = onGuide) {
-            Text("i", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+internal fun SearchHeaderGroup(
+    showSearch: Boolean,
+    onSearch: () -> Unit,
+    filterActive: Boolean,
+    canFilter: Boolean,
+    onFilter: () -> Unit,
+    onGuide: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        if (showSearch) {
+            SegmentIconButton(
+                onClick = onSearch,
+                position = SegmentPosition.First,
+                size = HEADER_SEGMENT_HEIGHT,
+                width = HEADER_SEGMENT_WIDTH
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.fetch_settings_search),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
-        SoftPillButton(onClick = onMenu) {
+        SegmentIconButton(
+            onClick = onFilter,
+            position = if (showSearch) SegmentPosition.Middle else SegmentPosition.First,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH,
+            selected = filterActive,
+            enabled = canFilter
+        ) {
+            Icon(
+                Icons.Outlined.FilterAlt,
+                contentDescription = stringResource(R.string.search_filter_site),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        SegmentIconButton(
+            onClick = onGuide,
+            position = SegmentPosition.Middle,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH
+        ) {
+            Text("i", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        SegmentIconButton(
+            onClick = onMenu,
+            position = SegmentPosition.Last,
+            size = HEADER_SEGMENT_HEIGHT,
+            width = HEADER_SEGMENT_WIDTH
+        ) {
             Icon(
                 painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.search_more),
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
 }
+
+private val HEADER_SEGMENT_HEIGHT = 44.dp
+private val HEADER_SEGMENT_WIDTH = 46.dp
 
 /**
  * What Media and Gallery each find, what profile links and pasted links do, and when to sign
@@ -126,6 +163,7 @@ internal fun SearchGuideScreen(onBack: () -> Unit) {
         onDismissRequest = onBack,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        DialogSystemBars()
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize().glassScreen()) {
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(

@@ -80,6 +80,7 @@ object YtDlpEngine {
      */
     fun stop(processId: String): Boolean {
         LocalTrim.stop()
+        BurnSubs.stop()
         val stopped = try {
             EngineRuntime.stop(processId)
         } catch (_: Exception) {

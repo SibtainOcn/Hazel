@@ -1,5 +1,6 @@
 package com.hazel.android.ui.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -59,7 +61,8 @@ fun FlatChip(
     badge: Int = 0,
     leading: (@Composable () -> Unit)? = null,
     compact: Boolean = false,
-    tonal: Boolean = false
+    tonal: Boolean = false,
+    onLongClick: (() -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
     val content = when {
@@ -68,24 +71,20 @@ fun FlatChip(
         selected -> scheme.primary
         else -> scheme.onSurface
     }
+    val fill = when {
+        tonal && selected -> scheme.primary
+        tonal -> tonalRest()
+        selected -> scheme.primary.copy(alpha = 0.15f)
+        else -> restingFill()
+    }
+    val sized = modifier
+        .height(if (compact) 34.dp else 36.dp)
+        .semantics {
+            this.selected = selected
+            role = Role.Button
+        }
     val chip = @Composable {
-        Surface(
-            onClick = onClick,
-            shape = ChipShape,
-            color = when {
-                tonal && selected -> scheme.primary
-                tonal -> tonalRest()
-                selected -> scheme.primary.copy(alpha = 0.15f)
-                else -> restingFill()
-            },
-            contentColor = content,
-            modifier = modifier
-                .height(if (compact) 34.dp else 36.dp)
-                .semantics {
-                    this.selected = selected
-                    role = Role.Button
-                }
-        ) {
+        val body = @Composable {
             Row(
                 modifier = Modifier.padding(horizontal = if (compact) 10.dp else 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
@@ -109,10 +108,22 @@ fun FlatChip(
                 )
             }
         }
+        if (onLongClick == null) {
+            Surface(onClick = onClick, shape = ChipShape, color = fill, contentColor = content, modifier = sized) { body() }
+        } else {
+            Surface(
+                shape = ChipShape,
+                color = fill,
+                contentColor = content,
+                modifier = sized
+                    .clip(ChipShape)
+                    .combinedClickable(onLongClick = onLongClick, onClick = onClick)
+            ) { body() }
+        }
     }
 
     if (badge > 0) {
-        BadgedBox(badge = { Badge { Text(badge.toString()) } }) { chip() }
+        BadgedBox(badge = { Badge(containerColor = scheme.primary, contentColor = scheme.onPrimary) { Text(badge.toString()) } }) { chip() }
     } else {
         chip()
     }

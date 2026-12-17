@@ -1,0 +1,8 @@
+* Saved tab: keep links and download them later, with a Save to Hazel share entry
+* Captions in the player, one Subtitles screen and burned-in subtitles
+* Tags, groups, Archive and Hide from gallery in All Downloads
+* Photo grid layout and drag to select in All Downloads
+* Duplicate items: Already downloaded can skip a repeat or keep both
+* Easier cuts: type times or scroll wheels
+* Turkish, Urdu and Korean translations
+* Colourful icons, Suggested looks, haptics and many fixes

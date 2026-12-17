@@ -38,6 +38,7 @@ fun HeaderActionsPill(
     modifier: Modifier = Modifier
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
+    val haptics = rememberHaptics()
     Row(
         modifier = modifier
             .padding(vertical = 4.dp)
@@ -51,7 +52,7 @@ fun HeaderActionsPill(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .toggleable(value = wifiOnly, role = Role.Switch, onValueChange = { onWifiToggle() }),
+                .toggleable(value = wifiOnly, role = Role.Switch, onValueChange = { onWifiToggle(); haptics.toggle(it) }),
             contentAlignment = Alignment.Center
         ) {
             // Accent while downloads wait for Wi-Fi, faint while they use any connection.
