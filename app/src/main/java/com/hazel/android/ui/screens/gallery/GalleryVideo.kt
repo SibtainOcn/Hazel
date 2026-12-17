@@ -71,7 +71,6 @@ import com.hazel.android.download.playback.PlayerFactory
 import com.hazel.android.download.playback.StreamResolver
 import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.LeftToRight
-import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.CaptionLayer
 import com.hazel.android.ui.components.player.PlayerSurface
@@ -113,7 +112,6 @@ internal fun GalleryVideo(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
     val key = direct ?: page
     var player by remember(key) { mutableStateOf<ExoPlayer?>(null) }
@@ -280,10 +278,7 @@ internal fun GalleryVideo(
         ) {
             if (captionTracks.isNotEmpty()) {
                 ShapeIconButton(
-                    onClick = {
-                        haptics.toggle(!captionPrefs.on)
-                        scope.launch { PlayerCaptionSettings.update(context) { it.copy(on = !it.on) } }
-                    },
+                    onClick = { scope.launch { PlayerCaptionSettings.update(context) { it.copy(on = !it.on) } } },
                     size = 44.dp
                 ) {
                     Icon(
@@ -296,7 +291,6 @@ internal fun GalleryVideo(
             ShapeIconButton(
                 onClick = {
                     muted = !muted
-                    haptics.toggle(!muted)
                     current.volume = if (muted) 0f else 1f
                 },
                 size = 44.dp

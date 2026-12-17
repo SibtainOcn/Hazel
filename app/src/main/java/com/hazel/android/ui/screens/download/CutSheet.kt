@@ -80,7 +80,6 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.ui.components.LeftToRight
-import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
@@ -651,7 +650,6 @@ private fun PreviewControls(
     onJumpStart: () -> Unit,
     onJumpEnd: () -> Unit
 ) = LeftToRight {
-    val haptics = rememberHaptics()
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onJumpStart) {
             Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.options_cut_jump_start))
@@ -674,20 +672,14 @@ private fun PreviewControls(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
         if (controller.hasVideo && controller.captionTracks.isNotEmpty()) {
-            IconButton(onClick = {
-                haptics.toggle(controller.captionTrack == null)
-                controller.toggleCaptions()
-            }) {
+            IconButton(onClick = controller::toggleCaptions) {
                 Icon(
                     if (controller.captionTrack != null) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionDisabled,
                     contentDescription = stringResource(R.string.player_captions)
                 )
             }
         }
-        IconButton(onClick = {
-            haptics.toggle(controller.isMuted)
-            controller.mute(!controller.isMuted)
-        }) {
+        IconButton(onClick = { controller.mute(!controller.isMuted) }) {
             Icon(
                 if (controller.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                 contentDescription = stringResource(
