@@ -859,8 +859,8 @@
     <string name="batch_bar_container">Kapsayıcı</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">İndir</string>
     <string name="batch_header_subtitle">İndirmeyi ayarla</string>
+    <string name="batch_overview">Genel bakış</string>
     <string name="batch_download_action">İndir</string>
     <string name="batch_stop_selecting">Seçmeyi durdur</string>
     <string name="batch_start_selecting">Bağlantıları seç</string>
@@ -878,14 +878,27 @@
         <item quantity="one">%d bağlantı</item>
         <item quantity="other">%d bağlantı</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d zaten indirildi, dışarıda bırakıldı</item>
-        <item quantity="other">%d zaten indirildi, dışarıda bırakıldı</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d zaten indirildi, atlandı</item>
+        <item quantity="other">%d zaten indirildi, atlandı</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d zaten kuyrukta</item>
-        <item quantity="other">%d zaten kuyrukta</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d zaten cihazda ses olarak var</item>
+        <item quantity="other">%d zaten cihazda ses olarak var</item>
     </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d zaten cihazda video olarak var</item>
+        <item quantity="other">%d zaten cihazda video olarak var</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Video olarak yeniden indirilsin mi?</string>
+    <string name="batch_download_again_as_audio">Ses olarak yeniden indirilsin mi?</string>
+    <string name="batch_skip_them">Atla</string>
+    <string name="batch_download_too">Yine de indir</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d zaten çalışıyor</item>
+        <item quantity="other">%d zaten çalışıyor</item>
+    </plurals>
+    <string name="batch_open_running">Aç</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d zaten indirildi</item>
         <item quantity="other">%d öğenin tümü zaten indirildi</item>

@@ -891,8 +891,8 @@
     <string name="batch_bar_container">Контейнер</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Загрузка</string>
     <string name="batch_header_subtitle">Настроить загрузку</string>
+    <string name="batch_overview">Обзор</string>
     <string name="batch_download_action">Скачать</string>
     <string name="batch_stop_selecting">Завершить выбор</string>
     <string name="batch_start_selecting">Выбрать ссылки</string>
@@ -914,18 +914,35 @@
         <item quantity="many">%d ссылок</item>
         <item quantity="other">%d ссылок</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d уже загружено, пропущено</item>
-        <item quantity="few">%d уже загружены, пропущены</item>
-        <item quantity="many">%d уже загружено, пропущено</item>
-        <item quantity="other">%d уже загружено, пропущено</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">Уже скачано, пропущено: %d</item>
+        <item quantity="few">Уже скачано, пропущено: %d</item>
+        <item quantity="many">Уже скачано, пропущено: %d</item>
+        <item quantity="other">Уже скачано, пропущено: %d</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d уже в очереди</item>
-        <item quantity="few">%d уже в очереди</item>
-        <item quantity="many">%d уже в очереди</item>
-        <item quantity="other">%d уже в очереди</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">Уже на устройстве как аудио: %d</item>
+        <item quantity="few">Уже на устройстве как аудио: %d</item>
+        <item quantity="many">Уже на устройстве как аудио: %d</item>
+        <item quantity="other">Уже на устройстве как аудио: %d</item>
     </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">Уже на устройстве как видео: %d</item>
+        <item quantity="few">Уже на устройстве как видео: %d</item>
+        <item quantity="many">Уже на устройстве как видео: %d</item>
+        <item quantity="other">Уже на устройстве как видео: %d</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Скачать снова как видео?</string>
+    <string name="batch_download_again_as_audio">Скачать снова как аудио?</string>
+    <string name="batch_skip_them">Пропустить</string>
+    <string name="batch_download_too">Скачать всё равно</string>
+    <plurals name="batch_running">
+        <item quantity="one">Уже идёт: %d</item>
+        <item quantity="few">Уже идёт: %d</item>
+        <item quantity="many">Уже идёт: %d</item>
+        <item quantity="other">Уже идёт: %d</item>
+    </plurals>
+    <string name="batch_open_running">Открыть</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d уже загружено</item>
         <item quantity="few">Все %d уже загружены</item>

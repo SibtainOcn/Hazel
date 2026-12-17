@@ -843,8 +843,8 @@
     <string name="batch_bar_container">Container</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Herunterladen</string>
     <string name="batch_header_subtitle">Download anpassen</string>
+    <string name="batch_overview">Übersicht</string>
     <string name="batch_download_action">Herunterladen</string>
     <string name="batch_stop_selecting">Auswahl beenden</string>
     <string name="batch_start_selecting">Links auswählen</string>
@@ -862,14 +862,27 @@
         <item quantity="one">%d Link</item>
         <item quantity="other">%d Links</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d schon heruntergeladen, ausgelassen</item>
-        <item quantity="other">%d schon heruntergeladen, ausgelassen</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d bereits heruntergeladen, übersprungen</item>
+        <item quantity="other">%d bereits heruntergeladen, übersprungen</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d schon in der Warteschlange</item>
-        <item quantity="other">%d schon in der Warteschlange</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d bereits als Audio auf dem Gerät</item>
+        <item quantity="other">%d bereits als Audio auf dem Gerät</item>
     </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d bereits als Video auf dem Gerät</item>
+        <item quantity="other">%d bereits als Video auf dem Gerät</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Als Video erneut herunterladen?</string>
+    <string name="batch_download_again_as_audio">Als Audio erneut herunterladen?</string>
+    <string name="batch_skip_them">Überspringen</string>
+    <string name="batch_download_too">Trotzdem laden</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d laufen bereits</item>
+        <item quantity="other">%d laufen bereits</item>
+    </plurals>
+    <string name="batch_open_running">Öffnen</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d ist schon heruntergeladen</item>
         <item quantity="other">Alle %d sind schon heruntergeladen</item>

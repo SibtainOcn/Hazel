@@ -290,7 +290,7 @@ internal fun GalleryPostSheet(
         val titleBlock: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier = modifier) {
                 Text(
-                    stringResource(R.string.batch_header_title),
+                    stringResource(R.string.batch_overview),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )

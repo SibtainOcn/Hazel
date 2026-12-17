@@ -13,13 +13,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,9 +40,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -45,116 +56,171 @@ import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.history.SplitButton
 import com.hazel.android.ui.screens.history.rowShape
 import com.hazel.android.ui.screens.history.splitShape
+import com.hazel.android.ui.theme.accentInk
+import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.sheetRaisedColor
 
-/** The lines over the list saying what Download all leaves out, as one joined group. */
+/** What Download all does with links already on the device or already running, shown over the list. */
 @Composable
-internal fun LeftOutLines(leftOut: Int, inQueue: Int, onShow: () -> Unit) {
-    val count = (if (leftOut > 0) 1 else 0) + (if (inQueue > 0) 1 else 0)
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (leftOut > 0) {
-            LeftOutLine(
+internal fun RepeatNotices(
+    leftOut: Int,
+    allLeftOut: Boolean,
+    otherKind: Int,
+    otherIsVideo: Boolean,
+    running: Int,
+    onShow: () -> Unit,
+    onDownloadAgain: () -> Unit,
+    onSkipOther: () -> Unit,
+    onKeepOther: () -> Unit,
+    onOpenRunning: (() -> Unit)?
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        when {
+            allLeftOut -> QuestionCard(
+                title = pluralStringResource(R.plurals.batch_all_downloaded, leftOut, leftOut),
+                subtitle = null,
+                leading = R.string.batch_left_out_show to onShow,
+                trailing = R.string.already_downloaded_download_again to onDownloadAgain
+            )
+            leftOut > 0 -> NoticeRow(
                 icon = Icons.Filled.CheckCircle,
-                text = pluralStringResource(R.plurals.batch_left_out, leftOut, leftOut),
-                shape = rowShape(0, count),
-                action = stringResource(R.string.batch_left_out_show),
+                text = pluralStringResource(R.plurals.batch_skipped, leftOut, leftOut),
+                action = R.string.batch_left_out_show,
                 onClick = onShow
             )
         }
-        if (inQueue > 0) {
-            LeftOutLine(
+        if (otherKind > 0) {
+            QuestionCard(
+                title = pluralStringResource(
+                    if (otherIsVideo) R.plurals.batch_on_device_as_video else R.plurals.batch_on_device_as_audio,
+                    otherKind, otherKind
+                ),
+                subtitle = stringResource(if (otherIsVideo) R.string.batch_download_again_as_audio else R.string.batch_download_again_as_video),
+                leading = R.string.batch_skip_them to onSkipOther,
+                trailing = R.string.batch_download_too to onKeepOther
+            )
+        }
+        if (running > 0) {
+            NoticeRow(
                 icon = Icons.Filled.Schedule,
-                text = pluralStringResource(R.plurals.batch_in_queue, inQueue, inQueue),
-                shape = rowShape(count - 1, count)
+                text = pluralStringResource(R.plurals.batch_running, running, running),
+                action = onOpenRunning?.let { R.string.batch_open_running },
+                onClick = onOpenRunning,
+                accent = false
             )
         }
     }
 }
 
+/** A short question over the list with its two answers as an M3 connected button group. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun LeftOutLine(
-    icon: ImageVector,
-    text: String,
-    shape: androidx.compose.ui.graphics.Shape,
-    action: String? = null,
-    onClick: (() -> Unit)? = null
+private fun QuestionCard(
+    title: String,
+    subtitle: String?,
+    leading: Pair<Int, () -> Unit>,
+    trailing: Pair<Int, () -> Unit>
 ) {
-    val content: @Composable () -> Unit = {
+    Surface(shape = RoundedCornerShape(16.dp), color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+                val lead = ButtonGroupDefaults.connectedLeadingButtonShapes()
+                FilledTonalButton(
+                    onClick = leading.second,
+                    shapes = ButtonShapes(lead.shape, lead.pressedShape),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = sheetButtonColor,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    ButtonLabel(stringResource(leading.first))
+                }
+                val trail = ButtonGroupDefaults.connectedTrailingButtonShapes()
+                Button(
+                    onClick = trailing.second,
+                    shapes = ButtonShapes(trail.shape, trail.pressedShape),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    ButtonLabel(stringResource(trailing.first))
+                }
+            }
+        }
+    }
+}
+
+/** One line over the list with a tonal action button; at least 56dp tall so it is easy to tap. */
+@Composable
+private fun NoticeRow(icon: ImageVector, text: String, action: Int?, onClick: (() -> Unit)?, accent: Boolean = true) {
+    Surface(shape = RoundedCornerShape(16.dp), color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 icon,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                tint = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
-            )
-            if (action != null) {
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    action,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            if (action != null && onClick != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                FilledTonalButton(
+                    onClick = onClick,
+                    colors = accentTonal(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).widthIn(max = sideButtonMax())
+                ) {
+                    Text(stringResource(action), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
-    if (onClick != null) {
-        Surface(onClick = onClick, shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth(), content = content)
-    } else {
-        Surface(shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth(), content = content)
-    }
 }
 
-/** Shown in place of the list when every link is already downloaded as the set's kind. */
+/** A button's label: two centred lines at most, so long translations and big fonts wrap instead of being cut. */
 @Composable
-internal fun AllDownloadedCard(count: Int, onShow: () -> Unit, onDownloadAgain: () -> Unit) {
-    Surface(shape = rowShape(0, 1), color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    pluralStringResource(R.plurals.batch_all_downloaded, count, count),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                SplitButton(
-                    R.string.batch_left_out_show, splitShape(start = true), sheetButtonColor,
-                    MaterialTheme.colorScheme.onSurface, Modifier.weight(1f), onShow
-                )
-                SplitButton(
-                    R.string.already_downloaded_download_again, splitShape(start = false), MaterialTheme.colorScheme.primary,
-                    MaterialTheme.colorScheme.onPrimary, Modifier.weight(1f), onDownloadAgain
-                )
-            }
-        }
-    }
+private fun ButtonLabel(text: String) {
+    Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
 }
 
-/** The links Download all leaves out, each with the copy already on the device; any can be added back. */
+/** The accent's own tonal fill, the same one the app's other tonal buttons use, in every theme and glass style. */
+@Composable
+private fun accentTonal() = ButtonDefaults.filledTonalButtonColors(containerColor = accentTint(), contentColor = accentInk())
+
+/** At most this much of the width goes to a row's button, so the text beside it always keeps room. */
+@Composable
+private fun sideButtonMax() = (LocalConfiguration.current.screenWidthDp * 0.4f).dp
+
+/** Too narrow a screen or too big a font for a worded button beside a title: the button shows its icon. */
+@Composable
+private fun compactRow(): Boolean =
+    LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.3f
+
+/** The links Download all leaves out, each with the copy already on the device; any can be added back, or tapped for its own sheet. */
 @Composable
 internal fun LeftOutSheet(
     leftOut: List<MediaInfo>,
     copies: Map<String, List<HistoryEntry>>,
     isVideo: (MediaInfo) -> Boolean,
+    onOpen: (MediaInfo) -> Unit,
     onAddBack: (MediaInfo) -> Unit,
     onAddAllBack: () -> Unit,
     onDismiss: () -> Unit
@@ -172,8 +238,8 @@ internal fun LeftOutSheet(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             itemsIndexed(leftOut, key = { _, info -> info.url }) { index, info ->
-                val copy = copies[info.url]?.firstOrNull { it.isVideo == isVideo(info) }
-                LeftOutRow(info, copy, rowShape(index, leftOut.size)) { onAddBack(info) }
+                val copy = copies[info.url]?.let { list -> list.firstOrNull { it.isVideo == isVideo(info) } ?: list.firstOrNull() }
+                LeftOutRow(info, copy, rowShape(index, leftOut.size), onOpen = { onOpen(info) }, onAddBack = { onAddBack(info) })
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -191,8 +257,14 @@ internal fun LeftOutSheet(
 }
 
 @Composable
-private fun LeftOutRow(info: MediaInfo, copy: HistoryEntry?, shape: androidx.compose.ui.graphics.Shape, onAddBack: () -> Unit) {
-    Surface(shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
+private fun LeftOutRow(
+    info: MediaInfo,
+    copy: HistoryEntry?,
+    shape: androidx.compose.ui.graphics.Shape,
+    onOpen: () -> Unit,
+    onAddBack: () -> Unit
+) {
+    Surface(onClick = onOpen, shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -231,12 +303,20 @@ private fun LeftOutRow(info: MediaInfo, copy: HistoryEntry?, shape: androidx.com
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            FilledTonalButton(
-                onClick = onAddBack,
-                contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = Modifier.heightIn(min = 36.dp)
-            ) {
-                Text(stringResource(R.string.batch_add_back), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            val addBack = stringResource(R.string.batch_add_back)
+            if (compactRow()) {
+                FilledTonalIconButton(onClick = onAddBack, colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = accentTint(), contentColor = accentInk())) {
+                    Icon(Icons.Filled.Add, contentDescription = addBack)
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = onAddBack,
+                    colors = accentTonal(),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).widthIn(max = sideButtonMax())
+                ) {
+                    Text(addBack, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

@@ -859,8 +859,8 @@
     <string name="batch_bar_container">کنٹینر</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">ڈاؤن لوڈ</string>
     <string name="batch_header_subtitle">ڈاؤن لوڈ ایڈجسٹ کریں</string>
+    <string name="batch_overview">جائزہ</string>
     <string name="batch_download_action">ڈاؤن لوڈ کریں</string>
     <string name="batch_stop_selecting">منتخب کرنا بند کریں</string>
     <string name="batch_start_selecting">لنکس منتخب کریں</string>
@@ -878,14 +878,27 @@
         <item quantity="one">%d لنک</item>
         <item quantity="other">%d لنکس</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d پہلے سے ڈاؤن لوڈ ہے، چھوڑ دیا گیا</item>
-        <item quantity="other">%d پہلے سے ڈاؤن لوڈ ہیں، چھوڑ دیے گئے</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
+        <item quantity="other">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d پہلے سے قطار میں ہے</item>
-        <item quantity="other">%d پہلے سے قطار میں ہیں</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
     </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
+    </plurals>
+    <string name="batch_download_again_as_video">انہیں ویڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>
+    <string name="batch_download_again_as_audio">انہیں آڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>
+    <string name="batch_skip_them">چھوڑ دیں</string>
+    <string name="batch_download_too">پھر بھی ڈاؤن لوڈ کریں</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d پہلے سے چل رہے ہیں</item>
+        <item quantity="other">%d پہلے سے چل رہے ہیں</item>
+    </plurals>
+    <string name="batch_open_running">کھولیں</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d پہلے سے ڈاؤن لوڈ ہے</item>
         <item quantity="other">تمام %d پہلے سے ڈاؤن لوڈ ہیں</item>

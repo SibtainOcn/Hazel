@@ -207,7 +207,9 @@ fun FormatSheet(
     ) -> Unit,
     onDismiss: () -> Unit,
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
-    onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null
+    onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
+    /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null
 ) {
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
@@ -429,7 +431,31 @@ fun FormatSheet(
                 // Live options only reach a download that can use them.
                 val sentOneOff = if (info.isLive || info.isUpcoming) oneOff
                 else oneOff.copy(liveFromStart = false, waitForVideo = false)
-                SheetDownloadSplit(
+                if (confirmAsApply && onDownloadNow != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SheetDownloadPill(
+                            label = stringResource(R.string.format_sheet_download),
+                            icon = Icons.Filled.Download,
+                            enabled = selected != null,
+                            onClick = {
+                                selected?.let {
+                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim())
+                                    haptics.confirm()
+                                }
+                            },
+                            tonal = true,
+                            joinedEnd = 8.dp
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        SheetDownloadPill(
+                            label = stringResource(R.string.format_sheet_ok),
+                            icon = Icons.Filled.Check,
+                            enabled = selected != null,
+                            onClick = { selected?.let { onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff) } },
+                            joinedStart = 8.dp
+                        )
+                    }
+                } else SheetDownloadSplit(
                     label = if (confirmAsApply) stringResource(R.string.format_sheet_ok) else stringResource(R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = selected != null,
@@ -1444,10 +1470,18 @@ internal fun SheetDownloadPill(
     /** Only the cookie and its icon, with [label] read out instead of shown. */
     iconOnly: Boolean = false,
     /** The leading half of a split button: its end corners stay this small, next to the other half. */
-    joinedEnd: androidx.compose.ui.unit.Dp? = null
+    joinedEnd: androidx.compose.ui.unit.Dp? = null,
+    /** The trailing half of a pair: its start corners stay this small. */
+    joinedStart: androidx.compose.ui.unit.Dp? = null,
+    /** The quieter of a pair: an accent tint with accent text instead of the filled accent. */
+    tonal: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val fill = if (enabled) colors.primary else colors.primary.copy(alpha = 0.12f)
+    val fill = when {
+        !enabled -> colors.primary.copy(alpha = 0.12f)
+        tonal -> colors.primary.copy(alpha = 0.15f)
+        else -> colors.primary
+    }
     // The M3 Expressive press: squeezed a little and its corners tightened, sprung back on release.
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val corner by com.hazel.android.ui.components.pressCorner(interaction, resting = 24.dp, pressed = 14.dp)
@@ -1455,11 +1489,15 @@ internal fun SheetDownloadPill(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(
-            topStart = corner, bottomStart = corner,
+            topStart = joinedStart ?: corner, bottomStart = joinedStart ?: corner,
             topEnd = joinedEnd ?: corner, bottomEnd = joinedEnd ?: corner
         ),
         color = fill,
-        contentColor = if (enabled) colors.onPrimary else colors.primary.copy(alpha = 0.5f),
+        contentColor = when {
+            !enabled -> colors.primary.copy(alpha = 0.5f)
+            tonal -> colors.primary
+            else -> colors.onPrimary
+        },
         interactionSource = interaction,
         modifier = modifier
             .pressScale(interaction, pressed = 0.94f)
@@ -1479,7 +1517,7 @@ internal fun SheetDownloadPill(
             ) {
                 // Glass themes make `surface` see-through, which left a disabled pill's icon
                 // with nothing to cut into the cookie, so it takes the opaque page colour.
-                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (enabled) fill else opaqueSurface())
+                Icon(icon, null, modifier = Modifier.size(18.dp), tint = if (!enabled) opaqueSurface() else if (tonal) colors.onPrimary else fill)
             }
             if (!iconOnly) {
                 Spacer(modifier = Modifier.width(10.dp))

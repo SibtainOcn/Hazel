@@ -819,8 +819,8 @@
     <string name="batch_bar_container">Wadah</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Unduh</string>
     <string name="batch_header_subtitle">Sesuaikan unduhan</string>
+    <string name="batch_overview">Ringkasan</string>
     <string name="batch_download_action">Unduh</string>
     <string name="batch_stop_selecting">Selesai memilih</string>
     <string name="batch_start_selecting">Pilih tautan</string>
@@ -836,12 +836,23 @@
     <plurals name="batch_links">
         <item quantity="other">%d tautan</item>
     </plurals>
-    <plurals name="batch_left_out">
+    <plurals name="batch_skipped">
         <item quantity="other">%d sudah diunduh, dilewati</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="other">%d sudah ada di antrean</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d sudah ada di perangkat sebagai audio</item>
     </plurals>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d sudah ada di perangkat sebagai video</item>
+    </plurals>
+    <string name="batch_download_again_as_video">Unduh lagi sebagai video?</string>
+    <string name="batch_download_again_as_audio">Unduh lagi sebagai audio?</string>
+    <string name="batch_skip_them">Lewati</string>
+    <string name="batch_download_too">Unduh juga</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d sudah berjalan</item>
+    </plurals>
+    <string name="batch_open_running">Buka</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">Semua %d sudah diunduh</item>
     </plurals>

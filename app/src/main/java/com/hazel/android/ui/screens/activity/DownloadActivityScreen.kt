@@ -702,6 +702,8 @@ fun DownloadActivityScreen(
                             // A card's Resume is its own link's, as its Pause is.
                             onResume = { downloadViewModel.resumeItem(item.id) },
                             onDetails = queued?.let { { detailsFor = it } },
+                            // The link's normal sheet, read afresh, for another download of it; this one runs on.
+                            onFetch = queued?.let { q -> { SavedDownloads.openMediaSheet(context, q.url) } },
                             // A link waiting to resume opens its sheet like any waiting link.
                             onOpenSheet = { queued?.let { detailsFor = it } }
                         )
@@ -721,7 +723,8 @@ fun DownloadActivityScreen(
                                 item = item,
                                 wifiOnly = wifiOnly,
                                 onRemove = { downloadViewModel.removeQueued(context, item.id) },
-                                onOpen = { detailsFor = item }
+                                onOpen = { detailsFor = item },
+                                onFetch = { SavedDownloads.openMediaSheet(context, item.url) }
                             )
                         }
                     }

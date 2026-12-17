@@ -202,18 +202,6 @@ class BatchDownloadState {
 
     val plans: List<DownloadPlan> get() = plansState.value
 
-    /** Every link's chosen format added up, which is what the whole set will cost. */
-    val totalBytes: Long
-        get() = plans.sumOf { it.format.bytesWith(it.info.mergeAudioFor(it.audioLanguage)) }
-
-    /**
-     * False while some link has not reported a size yet, which is the case for a link from
-     * a listing whose formats nobody has opened. The total is then a floor rather than the
-     * whole figure, and is marked as one.
-     */
-    val allSizesKnown: Boolean
-        get() = plans.size == targets.size && plans.all { it.format.fileSizeBytes > 0L }
-
     // ── Changes from the action bar, which land on [targets] ──
 
     fun setDownloadType(isVideo: Boolean) {
