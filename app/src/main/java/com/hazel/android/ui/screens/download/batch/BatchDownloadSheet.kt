@@ -1031,7 +1031,8 @@ fun BatchDownloadSheet(
                     state.setQualityCeiling(GenericFormats.ceilingOf(step))
                     openSheet = BatchSheet.NONE
                 },
-                onDismiss = { openSheet = BatchSheet.NONE }
+                onDismiss = { openSheet = BatchSheet.NONE },
+                fixedHeightFraction = BATCH_FORMAT_SHEET_HEIGHT
             )
         }
 
@@ -1059,7 +1060,8 @@ fun BatchDownloadSheet(
                 linkUrls = remember(targets) { targets.map { it.url } },
                 canChooseSource = remember(targets) {
                     targets.isNotEmpty() && targets.all { NewPipeEngine.handlesStream(it.url) }
-                }
+                },
+                fixedHeightFraction = BATCH_FORMAT_SHEET_HEIGHT
             )
         }
 
@@ -1498,3 +1500,6 @@ private val MediaFormat.badgeText: String
         val kbps = bitrateKbps.roundToInt()
         return if (kbps > 0) "$codec ${kbps}K" else codec
     }
+
+/** The set's quality and audio format sheets open at this share of the screen and scroll inside it. */
+private const val BATCH_FORMAT_SHEET_HEIGHT = 0.4f

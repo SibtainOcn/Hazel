@@ -187,11 +187,17 @@ fun FormatSelectionSheet(
     /** Why the last read of the link's formats failed, shown in place of the list's own. */
     readError: String? = null,
     /** The soundtrack a video-only row is muxed with, counted in that row's size. */
-    mergeAudio: MediaFormat? = null
+    mergeAudio: MediaFormat? = null,
+    /** Opens at one fixed height, this share of the screen, with the list scrolling inside it; null keeps half and full height. */
+    fixedHeightFraction: Float? = null
 ) {
     // Half height on open. The sheet is a list, and a list is readable from the top down,
     // so the whole screen is offered rather than demanded.
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = if (fixedHeightFraction != null) {
+        rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    } else {
+        rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    }
 
     var sort by remember { mutableStateOf(FormatSort.QUALITY) }
     var filter by remember { mutableStateOf(FormatFilter.ALL) }
@@ -393,11 +399,20 @@ fun FormatSelectionSheet(
                 screenHeight * PANE_HEIGHT_FRACTION,
                 screenHeight - PANE_HEIGHT_RESERVED
             ).dp.coerceIn(PANE_HEIGHT_MIN, PANE_HEIGHT_MAX)
+            val fixedHeight = fixedHeightFraction?.let {
+                minOf(screenHeight * it, screenHeight - PANE_HEIGHT_RESERVED).dp.coerceAtLeast(PANE_HEIGHT_MIN)
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (showRail) Modifier.height(paneHeight + bottomInset) else Modifier)
+                    .then(
+                        when {
+                            fixedHeight != null -> Modifier.height(fixedHeight + bottomInset)
+                            showRail -> Modifier.height(paneHeight + bottomInset)
+                            else -> Modifier
+                        }
+                    )
                     .padding(horizontal = if (showRail) 12.dp else 0.dp)
             ) {
                 if (showRail && hidingRows) {
@@ -429,7 +444,7 @@ fun FormatSelectionSheet(
                     state = listState,
                     modifier = Modifier
                         .weight(1f)
-                        .then(if (showRail) Modifier.fillMaxHeight() else Modifier)
+                        .then(if (showRail || fixedHeight != null) Modifier.fillMaxHeight() else Modifier)
                         .keepFlingInSheet(),
                     verticalArrangement = Arrangement.spacedBy(if (showRail) 6.dp else PLAIN_LIST_GAP),
                     contentPadding = PaddingValues(bottom = bottomInset)
