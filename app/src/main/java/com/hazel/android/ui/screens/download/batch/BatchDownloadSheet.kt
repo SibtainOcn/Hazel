@@ -76,6 +76,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -142,7 +143,9 @@ import com.hazel.android.ui.screens.download.FormatSelectionSheet
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.util.SdCard
 import com.hazel.android.ui.components.keepFlingInSheet
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /**
@@ -833,8 +836,6 @@ fun BatchDownloadSheet(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                notices()
-
                 // A phone shows a few links and leaves the rest of the sheet to the options; a
                 // tablet has the height for many more, and holding it to the phone's few left a
                 // tall sheet scrolling a short strip.
@@ -843,20 +844,36 @@ fun BatchDownloadSheet(
                 } else {
                     280.dp
                 }
-                // While searching, the list keeps its full height however few links match, so
-                // the sheet does not shrink and drop the search field behind the keyboard.
-                linkList(
-                    Modifier
+                // Scrolls only when notices and Adjust don't fit, so the list keeps its rows and the bar stays in view.
+                val middleScroll = rememberScrollState()
+                // Opening Adjust follows its chips down while they unfold.
+                LaunchedEffect(adjustOpen) {
+                    if (adjustOpen) withTimeoutOrNull(ADJUST_FOLLOW_MS) {
+                        snapshotFlow { middleScroll.maxValue }.collectLatest { middleScroll.animateScrollTo(it) }
+                    }
+                }
+                Column(
+                    modifier = Modifier
                         .weight(1f, fill = false)
-                        .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
-                        .testTag(BATCH_LINK_LIST_TAG)
-                )
+                        .keepFlingInSheet()
+                        .verticalScroll(middleScroll)
+                ) {
+                    notices()
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    // While searching, the list keeps its full height however few links match, so
+                    // the sheet does not shrink and drop the search field behind the keyboard.
+                    linkList(
+                        Modifier
+                            .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
+                            .testTag(BATCH_LINK_LIST_TAG)
+                    )
 
-                adjustSection()
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    adjustSection()
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
 
                 actionBar()
 
@@ -1369,6 +1386,8 @@ private val SIDE = BATCH_SIDE
  */
 internal const val TWO_PANE_MIN_WIDTH_DP = 600
 internal const val BATCH_LINK_LIST_TAG = "batch_link_list"
+
+private const val ADJUST_FOLLOW_MS = 600L
 internal const val TWO_PANE_MAX_HEIGHT_DP = 480
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
