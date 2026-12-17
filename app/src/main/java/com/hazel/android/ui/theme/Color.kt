@@ -31,39 +31,33 @@ val DarkSurfaceContainerHighest = Color(0xFF1F1F1F)
 val DarkOutline = Color(0xFF3A3A3A)
 val DarkOutlineVariant = Color(0xFF242424)
 
-// Light Theme — a warm paper ground rather than a neutral white.
+// Light Theme — a warm cream ground rather than a neutral white.
 //
 // A pure white background under a full-bleed thumbnail reads as glare, and Material's own
 // light defaults tint their container tones violet, which fought the accent in the search
-// field and the navigation bar. Every tone here is mixed towards paper instead, so the
+// field and the navigation bar. Every tone here is mixed towards cream instead, so the
 // surfaces stay quiet and the accent is the only colour on the screen.
-//
-// The warmth is carried at low saturation on purpose. The search field and the navigation
-// bar take the highest container tones and cover a lot of the screen, so a beige strong
-// enough to read as a colour on a small swatch reads as a stain across a whole bar. These
-// are warm against white and neutral against each other, which is the balance that lets the
-// artwork on the cards be the only saturated thing in view.
-val LightBackground = Color(0xFFF7F5F1)
-val LightSurface = Color(0xFFFDFCFA)
-val LightSurfaceVariant = Color(0xFFECE8E1)
+val LightBackground = Color(0xFFF2ECE1)
+val LightSurface = Color(0xFFF8F4EC)
+val LightSurfaceVariant = Color(0xFFE0D7C8)
 val LightOnBackground = Color(0xFF1F1D1A)
 val LightOnSurface = Color(0xFF44413B)
-val LightOnSurfaceVariant = Color(0xFF5E5A53)
-val LightOutline = Color(0xFF8D8880)
-val LightOutlineVariant = Color(0xFFDEDAD2)
+val LightOnSurfaceVariant = Color(0xFF5C5750)
+val LightOutline = Color(0xFF8A8276)
+val LightOutlineVariant = Color(0xFFD9D0C1)
 
 // Container tones, lightest to darkest. Cards sit on the lower ones; the search field and
 // the navigation bar take the higher ones, which is what gives them an edge against the
 // background without needing a border to carry it.
-val LightSurfaceContainerLowest = Color(0xFFFFFEFC)
-val LightSurfaceContainerLow = Color(0xFFFAF8F5)
-val LightSurfaceContainer = Color(0xFFF5F2EE)
-val LightSurfaceContainerHigh = Color(0xFFF0EDE8)
-val LightSurfaceContainerHighest = Color(0xFFEAE6E0)
-val LightSurfaceBright = Color(0xFFFDFCFA)
-val LightSurfaceDim = Color(0xFFE2DED7)
+val LightSurfaceContainerLowest = Color(0xFFFBF8F2)
+val LightSurfaceContainerLow = Color(0xFFF6F1E8)
+val LightSurfaceContainer = Color(0xFFEFE8DC)
+val LightSurfaceContainerHigh = Color(0xFFEBE3D5)
+val LightSurfaceContainerHighest = Color(0xFFE4DBCC)
+val LightSurfaceBright = Color(0xFFF8F4EC)
+val LightSurfaceDim = Color(0xFFDBD1C1)
 val LightInverseSurface = Color(0xFF34322E)
-val LightInverseOnSurface = Color(0xFFF7F4EF)
+val LightInverseOnSurface = Color(0xFFF5EFE4)
 
 // Default Brand — Hazel Cyan
 val HazelCyan = Color(0xFF00BCD4)
