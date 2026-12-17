@@ -36,7 +36,11 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.AccentColors
+import com.hazel.android.ui.theme.DarkBackground
+import com.hazel.android.ui.theme.GlassDarkBase
+import com.hazel.android.ui.theme.GlassLightBase
 import com.hazel.android.ui.theme.GlassStyle
+import com.hazel.android.ui.theme.LightOnBackground
 import com.hazel.android.ui.theme.glassPreview
 
 /** A ready-made appearance: theme, accent, glass style (null for no glass) and colourful icons, set in one tap. */
@@ -57,8 +61,8 @@ internal val AppearanceLooks = listOf(
     AppearanceLook(R.string.appearance_look_indigo_glass, dark = true, accent = "Indigo", glass = GlassStyle.ACCENT, colourful = false),
     AppearanceLook(R.string.appearance_look_vivid_teal, dark = true, accent = "Teal", glass = null, colourful = true),
     AppearanceLook(R.string.appearance_look_mono_glass, dark = true, accent = "White", glass = GlassStyle.MONO, colourful = false),
-    AppearanceLook(R.string.appearance_look_sand_glass, dark = true, accent = "White", glass = GlassStyle.SAND, colourful = false),
-    AppearanceLook(R.string.appearance_look_daylight, dark = false, accent = "Teal", glass = null, colourful = true),
+    AppearanceLook(R.string.appearance_look_daylight, dark = false, accent = "Teal", glass = GlassStyle.ACCENT, colourful = true),
+    AppearanceLook(R.string.appearance_look_teal_glass, dark = true, accent = "Teal", glass = GlassStyle.ACCENT, colourful = false),
 )
 
 @Composable
@@ -97,12 +101,14 @@ private fun LookCard(look: AppearanceLook, selected: Boolean, onClick: () -> Uni
     val scheme = MaterialTheme.colorScheme
     val accent = AccentColors.find { it.name == look.accent } ?: AccentColors.first()
     val tint = if (look.dark) accent.dark else accent.light
-    val base = if (look.dark) Color(0xFF141418) else Color(0xFFF4F4F6)
-    val bar = if (look.dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)
+    val base = when {
+        !look.dark -> GlassLightBase
+        look.glass != null -> GlassDarkBase
+        else -> DarkBackground
+    }
+    val bar = if (look.dark) Color.White.copy(alpha = 0.08f) else LightOnBackground.copy(alpha = 0.06f)
     val glass = look.glass?.let { style ->
-        val colors = if (style == GlassStyle.ACCENT) listOf(accent.dark, accent.dark.copy(alpha = 0.5f), base)
-        else glassPreview(style)
-        Brush.linearGradient(colors.map { it.copy(alpha = it.alpha * 0.45f) })
+        Brush.linearGradient(glassPreview(style, look.dark, tint).map { it.copy(alpha = 0.45f) })
     }
     val kinds = if (look.colourful) listOf(Color(0xFF16B8E6), Color(0xFFFF4FA8)) else listOf(bar, bar)
 

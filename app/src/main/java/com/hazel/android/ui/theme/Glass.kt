@@ -100,7 +100,7 @@ fun glassPalette(style: GlassStyle, dark: Boolean, accent: Color): List<Color> {
     return remember(style, dark, accent, context) {
         val base = when (style) {
             GlassStyle.AURORA -> return@remember if (dark) AuroraDark else AuroraLight
-            GlassStyle.ACCENT -> listOf(accent, shiftHue(accent, 30f), shiftHue(accent, -35f), shiftHue(accent, 160f))
+            GlassStyle.ACCENT -> accentPalette(accent)
             GlassStyle.SUNSET, GlassStyle.OCEAN, GlassStyle.NEBULA, GlassStyle.FOREST, GlassStyle.MONO,
             GlassStyle.ROSE, GlassStyle.EMBER, GlassStyle.LAGOON, GlassStyle.DUSK, GlassStyle.SAND ->
                 fixedPalette(style) ?: AuroraDark
@@ -116,6 +116,15 @@ fun glassPalette(style: GlassStyle, dark: Boolean, accent: Color): List<Color> {
 }
 
 fun glassPreview(style: GlassStyle): List<Color> = fixedPalette(style) ?: AuroraDark
+
+fun glassPreview(style: GlassStyle, dark: Boolean, accent: Color): List<Color> {
+    val base = if (style == GlassStyle.ACCENT) accentPalette(accent)
+    else fixedPalette(style) ?: return if (dark) AuroraDark else AuroraLight
+    return if (dark) base else base.pastel()
+}
+
+private fun accentPalette(accent: Color) =
+    listOf(accent, shiftHue(accent, 30f), shiftHue(accent, -35f), shiftHue(accent, 160f))
 
 val GlassDarkBase = Color(0xFF000000)
 val GlassLightBase = LightBackground
