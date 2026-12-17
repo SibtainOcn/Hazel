@@ -60,7 +60,7 @@ release-notes.md
 /temp/
 ISSUES.md
 DISCORD-PLAN.md
-
+CLAUDE.md
 # ── Terraform: secrets and generated state ──
 main.tf
 *.tfvars
