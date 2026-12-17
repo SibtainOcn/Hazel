@@ -211,7 +211,9 @@ fun BatchDownloadSheet(
     /** Links of the set finished in this run; left out like copies on the device. */
     finished: Set<String> = emptySet(),
     /** Opens the download queue from the queued line; null leaves the line as a notice. */
-    onOpenQueue: (() -> Unit)? = null
+    onOpenQueue: (() -> Unit)? = null,
+    /** Downloads one link now from its own sheet, leaving the set open; null keeps that sheet to OK. */
+    onDownloadOne: ((DownloadPlan, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null
 ) {
     var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
@@ -228,6 +230,9 @@ fun BatchDownloadSheet(
     var otherKindOut by remember { mutableStateOf(emptySet<String>()) }
     // Links saved only as the other kind that the user chose to download again.
     var otherKindKept by remember { mutableStateOf(emptySet<String>()) }
+    // Sent from a link's own sheet and kept out until the queue lists them, so a quick Download of the set cannot take them twice.
+    var sentNow by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(queued) { if (sentNow.isNotEmpty()) sentNow = sentNow - queued }
     val inQueue = remember(results, queued) { if (queued.isEmpty()) 0 else results.count { it.url in queued } }
     val checksCopies = onDevice.isNotEmpty() && !options.splitByChapters
     val leftOut = remember(results, onDevice, queued, finished, addedBack, otherKindOut, state.videoTab, state.formatFor, options.splitByChapters) {
@@ -238,9 +243,11 @@ fun BatchDownloadSheet(
                 )
         }
     }
-    val included = remember(results, leftOut, queued) {
-        if (leftOut.isEmpty() && inQueue == 0) results
-        else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out && it.url !in queued } }
+    val included = remember(results, leftOut, queued, sentNow) {
+        if (leftOut.isEmpty() && inQueue == 0 && sentNow.isEmpty()) results
+        else leftOut.mapTo(HashSet()) { it.url }.let { out ->
+            results.filter { it.url !in out && it.url !in queued && it.url !in sentNow }
+        }
     }
     // Still in the set but already on the device as the other kind (audio for a video row, or the reverse).
     val otherKind = remember(included, onDevice, otherKindKept, state.videoTab, state.formatFor, options.splitByChapters) {
@@ -952,6 +959,13 @@ fun BatchDownloadSheet(
                 state.setChoice(focused, format, title, author, audioLanguage)
                 if (openSheet == BatchSheet.LEFT_OUT) addedBack = addedBack + focused.url
                 focusedUrl = null
+            },
+            onDownloadNow = onDownloadOne?.let { downloadOne ->
+                { format, audioLanguage, title, author ->
+                    downloadOne(DownloadPlan(focused, format, title.ifBlank { focused.title }, author, audioLanguage), sheetPicks)
+                    sentNow = sentNow + focused.url
+                    focusedUrl = null
+                }
             },
             onDismiss = { focusedUrl = null }
         )

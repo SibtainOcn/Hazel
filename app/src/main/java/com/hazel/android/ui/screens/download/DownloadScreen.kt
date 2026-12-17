@@ -933,6 +933,9 @@ fun DownloadScreen(
                 batchSheetVisible = false
                 downloadViewModel.startBatch(context, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = state.url)
             },
+            onDownloadOne = { plan, picks ->
+                downloadViewModel.startBatch(context, listOf(plan), options.with(picks), saveDirs = saveDirs)
+            },
             onDismiss = { batchSheetVisible = false },
             onSave = { plans, picks ->
                 batchSheetVisible = false
