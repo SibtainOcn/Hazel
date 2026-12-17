@@ -928,7 +928,8 @@ fun BatchDownloadSheet(
         onChange = { sheetPicks = it }
     )
 
-    if (focused != null && openSheet == BatchSheet.NONE) {
+    // Over the left-out list too: OK there keeps the choice and adds the link back.
+    if (focused != null && (openSheet == BatchSheet.NONE || openSheet == BatchSheet.LEFT_OUT)) {
         FormatSheet(
             info = focused,
             options = options,
@@ -943,6 +944,7 @@ fun BatchDownloadSheet(
             onResetSaveDir = onResetSaveDir,
             onDownload = { format, audioLanguage, title, author, _ ->
                 state.setChoice(focused, format, title, author, audioLanguage)
+                if (openSheet == BatchSheet.LEFT_OUT) addedBack = addedBack + focused.url
                 focusedUrl = null
             },
             onDismiss = { focusedUrl = null }
@@ -1072,12 +1074,16 @@ fun BatchDownloadSheet(
                 leftOut = leftOut,
                 copies = onDevice,
                 isVideo = state::rowIsVideo,
+                onOpen = { info -> focusedUrl = info.url },
                 onAddBack = { info -> addedBack = addedBack + info.url },
                 onAddAllBack = {
                     addedBack = addedBack + leftOut.map { it.url }
                     openSheet = BatchSheet.NONE
                 },
-                onDismiss = { openSheet = BatchSheet.NONE }
+                onDismiss = {
+                    openSheet = BatchSheet.NONE
+                    focusedUrl = null
+                }
             )
         }
 
@@ -1373,7 +1379,6 @@ private enum class BatchSheet {
     NONE, TYPE, ITEM_TYPE, QUALITY, AUDIO_FORMAT, BITRATE, CONTAINER, SAVE_DIR, AUDIO_LANGUAGE,
     THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES, LEFT_OUT
 }
-
 
 /** The row among [choices] that stands for the set's current audio choice. */
 private fun currentAudioChoice(

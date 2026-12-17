@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
@@ -25,6 +27,8 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,9 +40,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -50,6 +56,8 @@ import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.history.SplitButton
 import com.hazel.android.ui.screens.history.rowShape
 import com.hazel.android.ui.screens.history.splitShape
+import com.hazel.android.ui.theme.accentInk
+import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.sheetRaisedColor
 
@@ -131,18 +139,25 @@ private fun QuestionCard(
                 FilledTonalButton(
                     onClick = leading.second,
                     shapes = ButtonShapes(lead.shape, lead.pressedShape),
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = sheetButtonColor),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = sheetButtonColor,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(leading.first), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    ButtonLabel(stringResource(leading.first))
                 }
                 val trail = ButtonGroupDefaults.connectedTrailingButtonShapes()
                 Button(
                     onClick = trailing.second,
                     shapes = ButtonShapes(trail.shape, trail.pressedShape),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(trailing.first), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    ButtonLabel(stringResource(trailing.first))
                 }
             }
         }
@@ -167,20 +182,45 @@ private fun NoticeRow(icon: ImageVector, text: String, action: Int?, onClick: ((
             Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             if (action != null && onClick != null) {
                 Spacer(modifier = Modifier.width(8.dp))
-                FilledTonalButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.heightIn(min = 40.dp)) {
-                    Text(stringResource(action), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                FilledTonalButton(
+                    onClick = onClick,
+                    colors = accentTonal(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).widthIn(max = sideButtonMax())
+                ) {
+                    Text(stringResource(action), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
     }
 }
 
-/** The links Download all leaves out, each with the copy already on the device; any can be added back. */
+/** A button's label: two centred lines at most, so long translations and big fonts wrap instead of being cut. */
+@Composable
+private fun ButtonLabel(text: String) {
+    Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+}
+
+/** The accent's own tonal fill, the same one the app's other tonal buttons use, in every theme and glass style. */
+@Composable
+private fun accentTonal() = ButtonDefaults.filledTonalButtonColors(containerColor = accentTint(), contentColor = accentInk())
+
+/** At most this much of the width goes to a row's button, so the text beside it always keeps room. */
+@Composable
+private fun sideButtonMax() = (LocalConfiguration.current.screenWidthDp * 0.4f).dp
+
+/** Too narrow a screen or too big a font for a worded button beside a title: the button shows its icon. */
+@Composable
+private fun compactRow(): Boolean =
+    LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.3f
+
+/** The links Download all leaves out, each with the copy already on the device; any can be added back, or tapped for its own sheet. */
 @Composable
 internal fun LeftOutSheet(
     leftOut: List<MediaInfo>,
     copies: Map<String, List<HistoryEntry>>,
     isVideo: (MediaInfo) -> Boolean,
+    onOpen: (MediaInfo) -> Unit,
     onAddBack: (MediaInfo) -> Unit,
     onAddAllBack: () -> Unit,
     onDismiss: () -> Unit
@@ -199,7 +239,7 @@ internal fun LeftOutSheet(
         ) {
             itemsIndexed(leftOut, key = { _, info -> info.url }) { index, info ->
                 val copy = copies[info.url]?.let { list -> list.firstOrNull { it.isVideo == isVideo(info) } ?: list.firstOrNull() }
-                LeftOutRow(info, copy, rowShape(index, leftOut.size)) { onAddBack(info) }
+                LeftOutRow(info, copy, rowShape(index, leftOut.size), onOpen = { onOpen(info) }, onAddBack = { onAddBack(info) })
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -217,8 +257,14 @@ internal fun LeftOutSheet(
 }
 
 @Composable
-private fun LeftOutRow(info: MediaInfo, copy: HistoryEntry?, shape: androidx.compose.ui.graphics.Shape, onAddBack: () -> Unit) {
-    Surface(shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
+private fun LeftOutRow(
+    info: MediaInfo,
+    copy: HistoryEntry?,
+    shape: androidx.compose.ui.graphics.Shape,
+    onOpen: () -> Unit,
+    onAddBack: () -> Unit
+) {
+    Surface(onClick = onOpen, shape = shape, color = sheetRaisedColor, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -257,12 +303,20 @@ private fun LeftOutRow(info: MediaInfo, copy: HistoryEntry?, shape: androidx.com
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            FilledTonalButton(
-                onClick = onAddBack,
-                contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = Modifier.heightIn(min = 36.dp)
-            ) {
-                Text(stringResource(R.string.batch_add_back), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            val addBack = stringResource(R.string.batch_add_back)
+            if (compactRow()) {
+                FilledTonalIconButton(onClick = onAddBack, colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = accentTint(), contentColor = accentInk())) {
+                    Icon(Icons.Filled.Add, contentDescription = addBack)
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = onAddBack,
+                    colors = accentTonal(),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).widthIn(max = sideButtonMax())
+                ) {
+                    Text(addBack, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
