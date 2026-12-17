@@ -197,6 +197,7 @@ fun FormatSelectionSheet(
     var filter by remember { mutableStateOf(FormatFilter.ALL) }
     var filterSheetOpen by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(selected) }
+    val haptics = rememberHaptics()
 
     // The reader these formats came from: the one that read them, once they are read, and
     // the setting before that. While a switch is reading, the reader picked is shown.
@@ -471,7 +472,10 @@ fun FormatSelectionSheet(
                                     // By id: a list rebuilt while formats arrive holds new
                                     // objects for the same entries.
                                     selected = row.format.formatId == draft?.formatId,
-                                    onClick = { draft = row.format },
+                                    onClick = {
+                                        if (row.format.formatId != draft?.formatId) haptics.pick()
+                                        draft = row.format
+                                    },
                                     mergeAudio = mergeAudio,
                                     compact = true,
                                     shape = if (showRail) RoundedCornerShape(14.dp) else groupShape(position, count),

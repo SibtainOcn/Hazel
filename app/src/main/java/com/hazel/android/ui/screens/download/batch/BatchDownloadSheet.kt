@@ -206,6 +206,7 @@ fun BatchDownloadSheet(
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val haptics = rememberHaptics()
 
     // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
     val state = remember { BatchDownloadState() }
@@ -535,6 +536,7 @@ fun BatchDownloadSheet(
                         checked = info.url in state.selected,
                         onClick = {
                             if (state.selectionMode) {
+                                haptics.toggle(info.url !in state.selected)
                                 state.toggle(info)
                             } else {
                                 // A link that came from a listing has no formats yet, so

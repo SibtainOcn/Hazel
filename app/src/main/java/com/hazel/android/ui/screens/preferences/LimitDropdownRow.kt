@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import com.hazel.android.ui.components.DropdownMenu
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -57,6 +58,7 @@ internal fun <T> LimitDropdownRow(
     onSelect: (T) -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val haptics = rememberHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -113,6 +115,7 @@ internal fun <T> LimitDropdownRow(
                             selected = value == selected,
                             onClick = {
                                 menuOpen = false
+                                if (value != selected) haptics.pick()
                                 onSelect(value)
                             },
                             trailingIcon = if (value == selected) {

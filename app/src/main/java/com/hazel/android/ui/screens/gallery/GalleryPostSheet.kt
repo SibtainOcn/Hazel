@@ -254,6 +254,10 @@ internal fun GalleryPostSheet(
     fun toggle(item: GalleryItem) {
         selected = if (item.index in selected) selected - item.index else selected + item.index
     }
+    fun tapToggle(item: GalleryItem) {
+        haptics.toggle(item.index !in selected)
+        toggle(item)
+    }
 
     var feedback by remember { mutableStateOf<Feedback?>(null) }
     var shownFeedback by remember { mutableStateOf("") }
@@ -465,12 +469,12 @@ internal fun GalleryPostSheet(
                             typeDescription = stringResource(if (item.isVideo) R.string.gallery_video else R.string.gallery_image),
                             selectionMode = selecting,
                             checked = item.index in selected,
-                            onClick = { if (selecting) toggle(item) else open(item) },
+                            onClick = { if (selecting) tapToggle(item) else open(item) },
                             onLongClick = {
                                 if (!selecting) selecting = true
                                 toggle(item)
                             },
-                            onTypeClick = { if (selecting) toggle(item) else open(item) },
+                            onTypeClick = { if (selecting) tapToggle(item) else open(item) },
                             removeAsked = pendingRemove?.index == item.index,
                             onAskRemove = { pendingRemove = item }
                         ) {
@@ -515,25 +519,25 @@ internal fun GalleryPostSheet(
                         OptionChip(filenameLabel, Icons.Filled.Edit, active = filenameOn, compact = true) {
                             dialog = PostDialog.FILENAME
                         }
-                        OptionChip(skipLabel, Icons.Filled.SkipNext, active = current.skipDownloaded, compact = true) {
+                        OptionChip(skipLabel, Icons.Filled.SkipNext, active = current.skipDownloaded, compact = true, ticks = false) {
                             update(current.copy(skipDownloaded = !current.skipDownloaded))
                             haptics.toggle(!current.skipDownloaded)
                         }
-                        OptionChip(metadataLabel, Icons.Filled.DataObject, active = current.writeMetadata, compact = true) {
+                        OptionChip(metadataLabel, Icons.Filled.DataObject, active = current.writeMetadata, compact = true, ticks = false) {
                             update(current.copy(writeMetadata = !current.writeMetadata))
                             haptics.toggle(!current.writeMetadata)
                         }
                         if (items.any { it.caption.isNotBlank() }) {
-                            OptionChip(stringResource(R.string.gallery_caption), Icons.Filled.FormatQuote, active = current.embedCaption, compact = true) {
+                            OptionChip(stringResource(R.string.gallery_caption), Icons.Filled.FormatQuote, active = current.embedCaption, compact = true, ticks = false) {
                                 update(current.copy(embedCaption = !current.embedCaption))
                                 haptics.toggle(!current.embedCaption)
                             }
                         }
-                        OptionChip(postDateLabel, Icons.Filled.Schedule, active = current.keepPostDate, compact = true) {
+                        OptionChip(postDateLabel, Icons.Filled.Schedule, active = current.keepPostDate, compact = true, ticks = false) {
                             update(current.copy(keepPostDate = !current.keepPostDate))
                             haptics.toggle(!current.keepPostDate)
                         }
-                        OptionChip(zipLabel, Icons.Filled.FolderZip, active = current.packZip, compact = true) {
+                        OptionChip(zipLabel, Icons.Filled.FolderZip, active = current.packZip, compact = true, ticks = false) {
                             update(current.copy(packZip = !current.packZip))
                             haptics.toggle(!current.packZip)
                         }

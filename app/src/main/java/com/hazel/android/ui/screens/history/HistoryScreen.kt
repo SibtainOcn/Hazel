@@ -351,6 +351,7 @@ fun HistoryScreen(
         }
     }
 
+    val haptics = rememberHaptics()
     fun actionsFor(entry: HistoryEntry): EntryActions {
         val present = presence[entry.id] ?: true
         val open: () -> Unit = {
@@ -363,7 +364,10 @@ fun HistoryScreen(
                 }
             }
         }
-        val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
+        val toggle = {
+            haptics.toggle(entry.id !in selected)
+            selected = HistorySelection.toggle(selected, entry.id)
+        }
         return EntryActions(
             onOpen = if (selecting) toggle else open,
             onHold = if (selecting) { {} } else { { held.value = entry.id } },
@@ -398,6 +402,7 @@ fun HistoryScreen(
                 allChosen = HistorySelection.allChosen(selected, visible),
                 onClose = exitSelection,
                 onToggleAll = {
+                    haptics.toggle(!HistorySelection.allChosen(selected, visible))
                     selected = if (HistorySelection.allChosen(selected, visible)) emptySet()
                     else HistorySelection.all(visible)
                 },
@@ -750,6 +755,7 @@ fun HistoryScreen(
                         picked = if (selecting) { entry -> entry.id in selected } else null,
                         onPickGroup = {
                             val ids = line.group.entries.mapTo(LinkedHashSet()) { it.id }
+                            haptics.toggle(!selected.containsAll(ids))
                             selected = if (selected.containsAll(ids)) selected - ids else selected + ids
                         }
                     )
@@ -1218,6 +1224,7 @@ enum class HistoryView(
 /** The screen's title, which opens the other views. */
 @Composable
 private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+    val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
     Box {
         Row(
@@ -1249,6 +1256,7 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
                     selected = option == view,
                     onClick = {
                         open = false
+                        if (option != view) haptics.pick()
                         onPick(option)
                     }
                 )

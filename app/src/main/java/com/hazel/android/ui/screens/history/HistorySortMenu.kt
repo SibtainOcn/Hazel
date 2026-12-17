@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.hazel.android.R
 import com.hazel.android.data.HistorySort
 import com.hazel.android.ui.components.CookieTick
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.MenuItemSize
@@ -69,6 +70,7 @@ internal fun HistorySortItems(
     onSort: (HistorySort, reversed: Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
     val descending = sort.descendingFirst != reversed
     Row(
         modifier = Modifier
@@ -76,7 +78,7 @@ internal fun HistorySortItems(
             .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(colors.primary.copy(alpha = if (LocalDarkTheme.current) 0.2f else 0.14f))
-            .clickable(role = Role.Button) { onSort(sort, !reversed) }
+            .clickable(role = Role.Button) { haptics.pick(); onSort(sort, !reversed) }
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -124,7 +126,7 @@ internal fun HistorySortItems(
             trailingIcon = if (current) { { CookieTick(selected = true) } } else null,
             onClick = {
                 onDismiss()
-                if (!current) onSort(option, false)
+                if (!current) { haptics.pick(); onSort(option, false) }
             }
         )
     }

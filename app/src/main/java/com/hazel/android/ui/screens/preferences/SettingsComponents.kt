@@ -515,7 +515,11 @@ internal fun ChoiceRow(
     compact: Boolean = false
 ) {
     val haptics = rememberHaptics()
-    val click = if (role == Role.Checkbox) { { onClick(); haptics.toggle(!chosen) } } else onClick
+    val click = when (role) {
+        Role.Checkbox -> { { onClick(); haptics.toggle(!chosen) } }
+        Role.RadioButton -> { { onClick(); if (!chosen) haptics.pick() } }
+        else -> onClick
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()

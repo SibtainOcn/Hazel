@@ -1493,7 +1493,8 @@ internal fun SheetDownloadPill(
  * One of the adjust options. While it is set it takes the accent, icon and all, and an option
  * that counts something (subtitles, SponsorBlock categories, tags) shows that [count] in an
  * accent badge. [quiet] dims a chip whose option would have no effect on this link, while
- * still letting it be opened.
+ * still letting it be opened. A tap ticks, unless [ticks] is off for a chip that plays its own
+ * on or off tick.
  */
 @Composable
 internal fun OptionChip(
@@ -1503,8 +1504,10 @@ internal fun OptionChip(
     quiet: Boolean = false,
     compact: Boolean = true,
     count: Int = 0,
+    ticks: Boolean = true,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val tint = when {
         active -> MaterialTheme.colorScheme.primary
         quiet -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -1512,7 +1515,7 @@ internal fun OptionChip(
     }
     FlatChip(
         label = label,
-        onClick = onClick,
+        onClick = { onClick(); if (ticks) haptics.pick() },
         selected = active,
         badge = if (active) count else 0,
         leading = { Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 15.dp else 16.dp), tint = tint) },

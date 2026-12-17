@@ -390,6 +390,7 @@ fun DownloadActivityScreen(
             onClose = { savedPicked = null },
             onPickAll = {
                 val all = shownSaved.mapTo(mutableSetOf()) { it.url }
+                haptics.toggle(savedPicking.size != all.size)
                 savedPicked = if (savedPicking.size == all.size) emptySet() else all
             },
             onDownload = {
@@ -418,6 +419,7 @@ fun DownloadActivityScreen(
             )
             IconButton(onClick = {
                 val all = shownFailed.mapTo(mutableSetOf()) { it.id }
+                haptics.toggle(picking.size != all.size)
                 picked = if (picking.size == all.size) emptySet() else all
             }) {
                 Icon(Icons.Filled.SelectAll, stringResource(R.string.batch_menu_select_all))
@@ -737,7 +739,10 @@ fun DownloadActivityScreen(
                             selected = picked?.let { item.id in it },
                             retrying = item.id in retryingIds,
                             onLongPress = { toggle(item.id) },
-                            onOpen = { if (picked != null) toggle(item.id) else reopen(item) },
+                            onOpen = {
+                                val now = picked
+                                if (now != null) { haptics.toggle(item.id !in now); toggle(item.id) } else reopen(item)
+                            },
                             onViewLog = { viewLog = item },
                             onRetry = { tapRetry(item) },
                             onLink = { linkFor = item.url },
@@ -760,6 +765,7 @@ fun DownloadActivityScreen(
                                     context, item, picking = savedPicked != null,
                                     onOpen = { openSaved(item) },
                                     onPick = { toggleSaved(item.url) },
+                                    onTapPick = { haptics.toggle(item.url !in savedPicked.orEmpty()); toggleSaved(item.url) },
                                     onDownloaded = haptics::confirm
                                 )
                             )

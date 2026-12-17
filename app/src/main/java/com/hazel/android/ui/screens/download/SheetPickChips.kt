@@ -108,6 +108,7 @@ internal fun SheetHideChip(
         active = hiding,
         quiet = incognito,
         compact = compact,
+        ticks = false,
         onClick = {
             when {
                 incognito -> note(incognitoNote)

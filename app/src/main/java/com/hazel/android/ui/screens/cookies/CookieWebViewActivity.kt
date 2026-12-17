@@ -99,6 +99,7 @@ import com.hazel.android.download.DownloadNotificationHelper
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.WebViewProxy
 import com.hazel.android.ui.components.DropdownMenu
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.MenuTone
@@ -200,6 +201,7 @@ class CookieWebViewActivity : ComponentActivity() {
         var desktopMode by remember { mutableStateOf(false) }
         var textZoom by remember { mutableIntStateOf(100) }
         var menuOpen by remember { mutableStateOf(false) }
+        val haptics = rememberHaptics()
         var helpOpen by remember { mutableStateOf(false) }
         var saving by remember { mutableStateOf(false) }
         // Solid once the site has set its login cookie; sites not known are always solid.
@@ -302,7 +304,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                 tone = MenuTone.Accent,
                                 selected = desktopMode,
                                 trailingIcon = { MenuValue(stringResource(if (desktopMode) R.string.cookie_webview_on else R.string.cookie_webview_off)) },
-                                onClick = { menuOpen = false; setDesktop(!desktopMode) }
+                                onClick = { menuOpen = false; haptics.toggle(!desktopMode); setDesktop(!desktopMode) }
                             )
                             SliderRow(Icons.Filled.ZoomIn, stringResource(R.string.cookie_webview_page_zoom), zoomPercent, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP) { percent ->
                                 val zoom = if (popup != null) popupZoom else pageZoom

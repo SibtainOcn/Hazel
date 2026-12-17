@@ -383,6 +383,7 @@ internal fun GalleryItemSheet(
                     )
                     OptionChip(
                         label = metadataLabel,
+                        ticks = false,
                         icon = Icons.Filled.DataObject,
                         active = current.writeMetadata,
                         onClick = { update(current.copy(writeMetadata = !current.writeMetadata)); haptics.toggle(!current.writeMetadata) }
@@ -391,6 +392,7 @@ internal fun GalleryItemSheet(
                         // Writes the caption into each JPEG or PNG saved.
                         OptionChip(
                             label = captionLabel,
+                            ticks = false,
                             icon = Icons.Filled.FormatQuote,
                             active = current.embedCaption,
                             onClick = { update(current.copy(embedCaption = !current.embedCaption)); haptics.toggle(!current.embedCaption) }
@@ -398,6 +400,7 @@ internal fun GalleryItemSheet(
                     }
                     OptionChip(
                         label = postDateLabel,
+                        ticks = false,
                         icon = Icons.Filled.Schedule,
                         active = current.keepPostDate,
                         onClick = { update(current.copy(keepPostDate = !current.keepPostDate)); haptics.toggle(!current.keepPostDate) }
