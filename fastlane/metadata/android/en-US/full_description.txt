@@ -17,6 +17,13 @@ Images
 * Works with Instagram, X, Reddit, Pinterest, Tumblr and many more sites through gallery-dl
 * Share a post to Hazel Gallery to choose what to save, or to Instant Gallery to save it at once
 
+Your downloads
+
+* See them as cards, rows or a photo grid under month headings, and search by title, author, tag or site
+* Tag downloads by hand or automatically by author or site, filter by tag, or group each tag as a carousel
+* Archive clears the list without deleting files; Hide from gallery keeps files out of gallery apps
+* Saving the same media again asks to skip it or keep both
+
 Choosing what you get
 
 * Pick from the formats and containers the source actually offers
@@ -28,7 +35,8 @@ Processing
 
 * SponsorBlock: cut out sponsors, intros and other segments
 * Chapters: embed them in the file, or split it into one file per chapter
-* Subtitles: burn them in, save them alongside, or both, in the languages you choose
+* Subtitles: embed them, save them alongside, or burn one track into the picture in the style you choose
+* Captions in the player, in the language and look you pick
 * An offline video to audio converter
 
 Privacy
@@ -39,7 +47,7 @@ Privacy
 Settings
 
 * Dark and light themes with an accent colour of your choosing
-* Available in English, Spanish, Hindi, Simplified Chinese, Brazilian Portuguese, French, German, Russian, Japanese and Indonesian, or whichever of those your device is already set to
+* Available in English, Spanish, Hindi, Simplified Chinese, Brazilian Portuguese, French, German, Russian, Japanese, Indonesian, Turkish, Urdu and Korean, or whichever of those your device is already set to
 * The yt-dlp engine updates on its own, from the Stable, Nightly or Master channel, and gallery-dl updates from PyPI
 
 Hazel is free software under the GNU GPL v3.0, and it always will be.

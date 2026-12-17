@@ -17,6 +17,26 @@ Hazel has two places for links. Use the one that fits what you want to save.
 - Stories, highlights and private posts need you signed in to that site, in Preferences under Cookies.
 - If a link fails in one place, try the other before [opening an issue](https://github.com/SibtainOcn/Hazel/issues/new/choose).
 
+## 🗂️ Your downloads
+Everything you save is listed in **All Downloads**. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#library)
+
+| Feature | What it does |
+|---|---|
+| Layouts | Cards, rows, or a photo grid under month headings. Drag across items to pick many at once. |
+| Search | Finds a download by title, author, tag, file name, quality or site. |
+| Tags and groups | Tag downloads by hand, from the download options, or automatically by author or site. Filter by tag, or show each tag as a carousel. |
+| Archive | Takes a download off the list without deleting the file. |
+| Hide from gallery | Moves the file to a Hidden folder gallery apps skip: per download, per tag, or for every new download. |
+| Already downloaded | Saving the same media again asks to skip it or keep both. |
+
+## 🎬 Captions and subtitles
+- **In the player:** pick a caption language from the player's menu. Whether they start on, their language and their look are set in Preferences → Media settings → Search and playback → Player captions.
+- **Burned into the video:** one subtitle track drawn into the picture, so it shows in any player, in the language and style you choose. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#options)
+
+## ⬆️ Updating Hazel
+- **Stable** or **Nightly**, in Preferences → Software update → Hazel. Nightly also moves on to a newer stable release by itself.
+- **Install method:** the Android installer, Silent update, Shizuku or Sui, root, or another installer app. Methods that need no tap can install updates automatically, once nothing is downloading or playing. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#updates)
+
 ## 📚 Quick Links
 | Page | What's inside |
 |---|---|
@@ -38,16 +58,17 @@ Hazel has two places for links. Use the one that fits what you want to save.
 |---|---|
 | Playlists and many links | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#playlists) |
 | Share from other apps (four targets) | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#share) |
-| Search and play | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#search) |
+| Search and play, player captions | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#search) |
 | Stories, highlights and posts (Gallery) | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#images) |
-| Quality, cut, cleaner files, live streams | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#options) |
+| Quality, cut, subtitles, burned subtitles, live streams | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#options) |
 | Where your files go (incl. SD card) | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#storage) |
-| Background downloads | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#background) |
+| Your downloads: grid, tags, Archive, Hide from gallery | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#library) |
+| Background downloads, Saved tab, Already downloaded | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#background) |
 | Sites that need a sign-in | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#signin) |
-| Keeping Hazel working | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#updates) |
+| Keeping Hazel working, install methods | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#updates) |
 | Incognito | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#privacy) |
 | Use a proxy | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#proxy) |
-| Convert to audio | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#convert) |
+| Convert and trim | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#convert) |
 | Backup, temp files, look and language | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#backup) |
 
 ## ❓ FAQ sections

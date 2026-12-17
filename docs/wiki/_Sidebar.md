@@ -1,5 +1,8 @@
 **[🏠 Home](Home)**
 - [Where each link goes](Home#-where-each-link-goes)
+- [Your downloads](Home#%EF%B8%8F-your-downloads)
+- [Captions and subtitles](Home#-captions-and-subtitles)
+- [Updating Hazel](Home#%EF%B8%8F-updating-hazel)
 
 **🚀 Getting started**
 - [Install Hazel](https://sibtainocn.github.io/Hazel/hazel/guide.html#install)
@@ -13,12 +16,13 @@
 - [Stories, highlights and posts](https://sibtainocn.github.io/Hazel/hazel/guide.html#images)
 - [Quality and extras](https://sibtainocn.github.io/Hazel/hazel/guide.html#options)
 - [Where your files go](https://sibtainocn.github.io/Hazel/hazel/guide.html#storage)
+- [Your downloads](https://sibtainocn.github.io/Hazel/hazel/guide.html#library)
 - [Background downloads](https://sibtainocn.github.io/Hazel/hazel/guide.html#background)
 - [Sites that need a sign-in](https://sibtainocn.github.io/Hazel/hazel/guide.html#signin)
 - [Keeping Hazel working](https://sibtainocn.github.io/Hazel/hazel/guide.html#updates)
 - [Incognito](https://sibtainocn.github.io/Hazel/hazel/guide.html#privacy)
 - [Use a proxy](https://sibtainocn.github.io/Hazel/hazel/guide.html#proxy)
-- [Convert to audio](https://sibtainocn.github.io/Hazel/hazel/guide.html#convert)
+- [Convert and trim](https://sibtainocn.github.io/Hazel/hazel/guide.html#convert)
 - [Backup and tidying up](https://sibtainocn.github.io/Hazel/hazel/guide.html#backup)
 
 **❓ FAQ**
