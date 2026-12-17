@@ -26,6 +26,18 @@ data class AutoTagRules(
         return sites.any { key == it || key.endsWith(".$it") }
     }
 
+    /**
+     * The part of these rules that tags more than [old] did: a rule just turned on, or one whose
+     * list gained a name or became every one. Tags the user deleted stay deleted on other changes.
+     */
+    fun addedSince(old: AutoTagRules): AutoTagRules = copy(
+        author = author && (!old.author || widens(old.authors, authors)),
+        site = site && (!old.site || widens(old.sites, sites))
+    )
+
+    private fun widens(before: Set<String>, after: Set<String>): Boolean =
+        before.isNotEmpty() && (after.isEmpty() || after.any { it !in before })
+
     companion object {
         /** [name] as authors are compared: single spaces, any case; null when blank. */
         fun authorKey(name: String): String? = DownloadHistoryRepository.cleanTag(name)?.lowercase()

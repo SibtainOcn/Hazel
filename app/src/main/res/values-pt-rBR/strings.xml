@@ -579,6 +579,17 @@
     <string name="tags_hide_on">Ocultar os downloads dela</string>
     <string name="tags_hide_off">Parar de ocultar os downloads dela</string>
     <string name="tags_row_hides">%1$s · Oculta novos downloads</string>
+    <string name="tags_notice">Ativar tags por autor ou por site também marca os downloads que você já tem, incluindo os arquivados e ocultos. Se uma tag estiver definida para ocultar seus downloads, os arquivos que ela passa a abranger vão para a pasta Ocultos, fora dos apps de galeria.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d oculto</item>
+        <item quantity="many">%d ocultos</item>
+        <item quantity="other">%d ocultos</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d arquivado</item>
+        <item quantity="many">%d arquivados</item>
+        <item quantity="other">%d arquivados</item>
+    </plurals>
     <string name="tags_hide_dialog_title">Ocultar “%1$s” da galeria?</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="one">Novos downloads com “%2$s” ficarão ocultos dos apps de galeria. Você já tem %1$d download com esta tag.</item>
@@ -1096,7 +1107,12 @@
     <string name="storage_locations_wifi_only_description">Os downloads esperam em vez de usar os dados móveis</string>
     <string name="hide_new_downloads">Ocultar todos os novos downloads</string>
     <string name="hide_new_downloads_description">Cada novo download vai para a pasta Ocultos, fora dos apps de galeria</string>
-    <string name="auto_tag_title">Marcar novos downloads</string>
+    <string name="auto_tag_title">Tags automáticas</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d download marcado</item>
+        <item quantity="many">%d downloads marcados</item>
+        <item quantity="other">%d downloads marcados</item>
+    </plurals>
     <string name="auto_tag_author">Por autor</string>
     <string name="auto_tag_author_description">Marca cada download com o canal ou a conta</string>
     <string name="auto_tag_site">Por site</string>

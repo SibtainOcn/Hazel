@@ -563,6 +563,13 @@
     <string name="tags_hide_on">このタグのダウンロードを非表示</string>
     <string name="tags_hide_off">このタグのダウンロードを非表示にしない</string>
     <string name="tags_row_hides">%1$s · 新しいダウンロードを非表示</string>
+    <string name="tags_notice">作成者別またはサイト別のタグをオンにすると、アーカイブ済みや非表示のものも含め、既存のダウンロードにもタグが付きます。ダウンロードを非表示にする設定のタグでは、対象になったファイルが非表示フォルダに移動し、ギャラリーアプリに表示されなくなります。</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d 件非表示</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d 件アーカイブ</item>
+    </plurals>
     <string name="tags_hide_dialog_title">「%1$s」をギャラリーから隠しますか？</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="other">「%2$s」タグの新しいダウンロードはギャラリーアプリに表示されません。このタグのダウンロードはすでに %1$d 件あります。</item>
@@ -1032,7 +1039,10 @@
     <string name="storage_locations_wifi_only_description">モバイルデータ通信を使用せず待機します</string>
     <string name="hide_new_downloads">新しいダウンロードをすべて非表示</string>
     <string name="hide_new_downloads_description">新しいダウンロードはすべて非表示フォルダに入り、ギャラリーアプリに表示されません</string>
-    <string name="auto_tag_title">新しいダウンロードにタグ付け</string>
+    <string name="auto_tag_title">自動タグ</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">%d 件のダウンロードにタグを付けました</item>
+    </plurals>
     <string name="auto_tag_author">作成者別</string>
     <string name="auto_tag_author_description">ダウンロードごとにチャンネルやアカウント名でタグ付け</string>
     <string name="auto_tag_site">サイト別</string>

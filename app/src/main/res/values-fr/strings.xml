@@ -579,6 +579,17 @@
     <string name="tags_hide_on">Masquer ses téléchargements</string>
     <string name="tags_hide_off">Ne plus masquer ses téléchargements</string>
     <string name="tags_row_hides">%1$s · Masque les nouveaux téléchargements</string>
+    <string name="tags_notice">Activer les étiquettes par auteur ou par site étiquette aussi les téléchargements que vous avez déjà, y compris ceux archivés et masqués. Si une étiquette masque ses téléchargements, les fichiers qu\'elle couvre désormais passent dans le dossier Masqués, hors des applis de galerie.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d masqué</item>
+        <item quantity="many">%d masqués</item>
+        <item quantity="other">%d masqués</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d archivé</item>
+        <item quantity="many">%d archivés</item>
+        <item quantity="other">%d archivés</item>
+    </plurals>
     <string name="tags_hide_dialog_title">Masquer « %1$s » de votre galerie ?</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="one">Les nouveaux téléchargements avec « %2$s » seront masqués des galeries. Vous avez déjà %1$d téléchargement avec cette étiquette.</item>
@@ -1096,7 +1107,12 @@
     <string name="storage_locations_wifi_only_description">Les téléchargements attendent au lieu d\'utiliser les données mobiles</string>
     <string name="hide_new_downloads">Masquer tous les nouveaux téléchargements</string>
     <string name="hide_new_downloads_description">Chaque nouveau téléchargement va dans le dossier Masqués, hors des applis de galerie</string>
-    <string name="auto_tag_title">Étiqueter les nouveaux téléchargements</string>
+    <string name="auto_tag_title">Étiquettes automatiques</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d téléchargement étiqueté</item>
+        <item quantity="many">%d téléchargements étiquetés</item>
+        <item quantity="other">%d téléchargements étiquetés</item>
+    </plurals>
     <string name="auto_tag_author">Par auteur</string>
     <string name="auto_tag_author_description">Étiquette chaque téléchargement avec sa chaîne ou son compte</string>
     <string name="auto_tag_site">Par site</string>

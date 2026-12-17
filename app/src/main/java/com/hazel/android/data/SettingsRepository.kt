@@ -736,10 +736,12 @@ object SettingsRepository {
         sites = prefs[AUTO_TAG_SITES_KEY].orEmpty()
     )
 
-    /** Changes the stored rules with [change], read in the same write so no earlier change is lost. */
-    suspend fun updateAutoTagRules(context: Context, change: (AutoTagRules) -> AutoTagRules) {
-        context.dataStore.edit { prefs ->
-            val rules = change(autoTagRules(prefs))
+    /** Changes the stored rules with [change], read in the same write so no earlier change is lost; answers the rules before and after. */
+    suspend fun updateAutoTagRules(context: Context, change: (AutoTagRules) -> AutoTagRules): Pair<AutoTagRules, AutoTagRules> {
+        var before = AutoTagRules()
+        val prefs = context.dataStore.edit { prefs ->
+            before = autoTagRules(prefs)
+            val rules = change(before)
             prefs[AUTO_TAG_AUTHOR_KEY] = rules.author
             prefs[AUTO_TAG_SITE_KEY] = rules.site
             prefs[AUTO_TAG_AUTHORS_KEY] = rules.authors
@@ -747,6 +749,7 @@ object SettingsRepository {
             // By type was removed; its switch is dropped once the rules are saved again.
             prefs.remove(AUTO_TAG_TYPE_KEY)
         }
+        return before to autoTagRules(prefs)
     }
 
     private val HISTORY_GROUP_BY_TAG_KEY = booleanPreferencesKey("history_group_by_tag")
