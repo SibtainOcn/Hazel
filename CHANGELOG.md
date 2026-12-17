@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.4.20] - 2026-12-17
 ### Added
 - Captions in the trimmer and in gallery videos, with a CC button to turn them on or off when the video has any.
 - Hazel updates are also checked when a share sheet or the player opens (at most every 6 hours), so people who only share to Hazel still get them; the check on opening the app runs at most once an hour.
@@ -62,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices, pick dialogs, selecting items, option chips and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
+- Download all and multi-link sheets: the Quality and audio Format sheets open at a fixed 40% of the screen and scroll inside, so they keep taking taps and no longer flicker at full height.
 - All Downloads, Hidden and Archived: with search open the results scroll freely and every item, chip and menu works; a drag puts the keyboard away, and only the close button or back ends the search. Search matches every word typed across title, author, tags, file name, quality and site, inside tag carousels too.
 - Download all opens its sheet every time, skips links already running or downloaded, asks before downloading songs saved as the other kind again, its notices no longer shrink the list, and a tap on a left-out song opens its own sheet.
 - Download all sheet: an Overview heading over the link count (also on the Gallery Download all sheet); Download, Search and menu form one connected group with Save to Hazel in the menu, the size total is gone, quality tags use the quality sheet's tint, and the row type button uses the cookie mark.
@@ -125,7 +128,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads settings: Wi-Fi only and Tags on top, then the save folders; a Hidden files section lists every Hidden folder that still holds files, including ones inside picked folders.
 - All Downloads item sheet shows at most three lines of the title.
 - All Downloads ⋮ menu rows are more compact.
-- What's new for 2.3.21-nightly.5 shows nine rows: Saved, new languages, tags, Archive, Hide from gallery, grid layout, install methods, easier cuts and burned subtitles.
+- What's new for 2.4.20 lists Saved, subtitles, tags, Archive, Hide from gallery, grid layout, drag to select, install methods, easier cuts, burned subtitles and colourful icons.
 - Download queue is now Download Activity, In queue is now Waiting, and the tabs run Running, Waiting, Saved, Failed.
 - Download Activity header drops its Temporary files button; Temporary files stays in Preferences; the All Downloads menu no longer lists it.
 - Download sheet: Play joins the link and incognito buttons, and the Save to Hazel menu row is smaller; artwork without a thumbnail shows the Hazel logo on a seven-sided cookie.
