@@ -79,6 +79,17 @@ object SettingsRepository {
         }
     }
 
+    /** A suggested look, in one write; a null [glassStyle] turns glass off and keeps the chosen style. */
+    suspend fun applyAppearance(context: Context, dark: Boolean, accent: String, glassStyle: String?, colourful: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[DARK_THEME_KEY] = dark
+            prefs[ACCENT_COLOR_KEY] = accent
+            prefs[GLASS_KEY] = glassStyle != null
+            if (glassStyle != null) prefs[GLASS_STYLE_KEY] = glassStyle
+            prefs[COLOURFUL_ICONS_KEY] = colourful
+        }
+    }
+
     fun isColourfulIcons(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[COLOURFUL_ICONS_KEY] ?: false }
 

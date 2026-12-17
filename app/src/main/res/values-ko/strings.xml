@@ -981,6 +981,12 @@
     <string name="appearance_glass">글래스 효과</string>
     <string name="appearance_colourful_icons">컬러 아이콘</string>
     <string name="appearance_colourful_icons_summary">종류별 색상, 버튼은 강조 색상 유지</string>
+    <string name="appearance_looks_title">추천 스타일</string>
+    <string name="appearance_look_indigo_glass">인디고 글래스</string>
+    <string name="appearance_look_vivid_teal">비비드 틸</string>
+    <string name="appearance_look_mono_glass">모노 글래스</string>
+    <string name="appearance_look_sand_glass">샌드 글래스</string>
+    <string name="appearance_look_daylight">데이라이트</string>
     <string name="glass_style_title">글래스 스타일</string>
     <string name="glass_style_aurora">오로라</string>
     <string name="glass_style_accent">강조색</string>

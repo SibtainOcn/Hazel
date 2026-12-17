@@ -989,6 +989,12 @@
     <string name="appearance_glass">Glaseffekt</string>
     <string name="appearance_colourful_icons">Farbige Symbole</string>
     <string name="appearance_colourful_icons_summary">Farben nach Art; Schaltflächen behalten die Akzentfarbe</string>
+    <string name="appearance_looks_title">Vorgeschlagene Looks</string>
+    <string name="appearance_look_indigo_glass">Indigo-Glas</string>
+    <string name="appearance_look_vivid_teal">Lebhaftes Petrol</string>
+    <string name="appearance_look_mono_glass">Mono-Glas</string>
+    <string name="appearance_look_sand_glass">Sand-Glas</string>
+    <string name="appearance_look_daylight">Tageslicht</string>
     <string name="glass_style_title">Glasstil</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Akzent</string>
