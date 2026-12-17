@@ -118,7 +118,8 @@ fun glassPalette(style: GlassStyle, dark: Boolean, accent: Color): List<Color> {
 fun glassPreview(style: GlassStyle): List<Color> = fixedPalette(style) ?: AuroraDark
 
 val GlassDarkBase = Color(0xFF000000)
-val GlassLightBase = Color(0xFFF6F7FB)
+val GlassLightBase = LightBackground
+private val GlassLightInk = LightOnBackground
 
 // A bell-shaped fade that reaches zero with no slope, so a glow has no visible rim.
 private val FalloffStops = floatArrayOf(0f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f, 0.9f, 1f)
@@ -214,7 +215,7 @@ private fun overlayBase(dark: Boolean, solid: Boolean): Color = when {
 @Composable
 fun tonalFill(alpha: Float): Color {
     if (!LocalGlass.current) return MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)
-    val ink = if (LocalDarkTheme.current) Color.White else Color(0xFF0F172A)
+    val ink = if (LocalDarkTheme.current) Color.White else GlassLightInk
     return ink.copy(alpha = 0.06f + alpha * 0.1f)
 }
 
@@ -279,13 +280,13 @@ fun ColorScheme.toGlass(dark: Boolean): ColorScheme = if (dark) {
 } else {
     copy(
         background = Color.Transparent,
-        surface = Color.White.copy(alpha = 0.6f),
-        surfaceVariant = Color(0xFF0F172A).copy(alpha = 0.05f),
-        surfaceContainerLowest = Color.White.copy(alpha = 0.7f),
-        surfaceContainerLow = Color.White.copy(alpha = 0.5f),
-        surfaceContainer = Color(0xFFFFFFFF),
-        surfaceContainerHigh = Color.White.copy(alpha = 0.75f),
-        surfaceContainerHighest = Color.White.copy(alpha = 0.85f),
-        outlineVariant = Color(0xFF0F172A).copy(alpha = 0.08f),
+        surface = GlassLightInk.copy(alpha = 0.04f),
+        surfaceVariant = GlassLightInk.copy(alpha = 0.055f),
+        surfaceContainerLowest = GlassLightInk.copy(alpha = 0.015f),
+        surfaceContainerLow = GlassLightInk.copy(alpha = 0.03f),
+        surfaceContainer = LightSurfaceContainer,
+        surfaceContainerHigh = GlassLightInk.copy(alpha = 0.065f),
+        surfaceContainerHighest = GlassLightInk.copy(alpha = 0.085f),
+        outlineVariant = GlassLightInk.copy(alpha = 0.08f),
     )
 }

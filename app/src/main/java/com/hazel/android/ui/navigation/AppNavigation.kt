@@ -5,6 +5,7 @@ import com.hazel.android.ui.components.rememberCollapsingHeader
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.hazel.android.ui.theme.GlassLightBase
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -432,7 +433,7 @@ fun AppNavigation(
                     }?.route,
                     containerColor = when {
                         glassEnabled && isDarkTheme -> Color.Black.copy(alpha = 0.3f)
-                        glassEnabled -> Color.White.copy(alpha = 0.45f)
+                        glassEnabled -> GlassLightBase.copy(alpha = 0.6f)
                         isDarkTheme -> Color(0xFF000000)
                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
                     },
