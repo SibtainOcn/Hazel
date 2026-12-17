@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -256,14 +257,16 @@ private val LogButtonPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp
 /** A true red, bright enough to read on dark artwork in either theme. */
 private val ErrorOnArtwork = Color(0xFFFF5A52)
 
-/** A link waiting its turn, with the choice it will download as. Tapping it shows its details. */
+/** A link waiting its turn, with the choice it will download as. Tapping it shows its details; its menu also offers Fetch. */
 @Composable
 fun WaitingCard(
     item: QueuedDownload,
     onRemove: () -> Unit,
     onOpen: () -> Unit = {},
     /** Wi-Fi only downloads are on: the card says it waits for Wi-Fi. */
-    wifiOnly: Boolean = false
+    wifiOnly: Boolean = false,
+    /** Opens the link's normal sheet for another download of it; null leaves the menu out. */
+    onFetch: (() -> Unit)? = null
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -285,14 +288,16 @@ fun WaitingCard(
             TitleBlock(
                 title = item.title,
                 author = item.author,
-                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 48.dp)
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = if (onFetch != null) 84.dp else 48.dp)
             )
 
-            DismissButton(
-                description = stringResource(R.string.download_remove_link),
-                onClick = onRemove,
-                modifier = Modifier.align(Alignment.TopEnd)
-            )
+            Row(modifier = Modifier.align(Alignment.TopEnd), verticalAlignment = Alignment.CenterVertically) {
+                if (onFetch != null) WaitingMenu(onDetails = onOpen, onFetch = onFetch)
+                DismissButton(
+                    description = stringResource(R.string.download_remove_link),
+                    onClick = onRemove
+                )
+            }
 
             Row(
                 modifier = Modifier
@@ -797,6 +802,50 @@ private fun SelectMark(selected: Boolean, modifier: Modifier = Modifier) {
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onPrimary
+            )
+        }
+    }
+}
+
+/** The waiting card's corner menu: Details and Fetch. */
+@Composable
+private fun WaitingMenu(onDetails: () -> Unit, onFetch: () -> Unit) {
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box {
+        Box(
+            modifier = Modifier
+                .padding(top = 8.dp, bottom = 8.dp, start = 8.dp)
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable { open = true },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                androidx.compose.ui.res.painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.download_options),
+                modifier = Modifier.size(16.dp),
+                tint = Color.White
+            )
+        }
+        com.hazel.android.ui.components.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            com.hazel.android.ui.components.DropdownMenuItem(
+                text = { Text(stringResource(R.string.format_sheet_section_details)) },
+                icon = Icons.Filled.Info,
+                tone = com.hazel.android.ui.components.MenuTone.Info,
+                onClick = {
+                    open = false
+                    onDetails()
+                }
+            )
+            com.hazel.android.ui.components.DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_card_fetch)) },
+                icon = Icons.Filled.Refresh,
+                tone = com.hazel.android.ui.components.MenuTone.Accent,
+                onClick = {
+                    open = false
+                    onFetch()
+                }
             )
         }
     }

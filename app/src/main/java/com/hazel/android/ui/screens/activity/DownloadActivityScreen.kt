@@ -723,7 +723,8 @@ fun DownloadActivityScreen(
                                 item = item,
                                 wifiOnly = wifiOnly,
                                 onRemove = { downloadViewModel.removeQueued(context, item.id) },
-                                onOpen = { detailsFor = item }
+                                onOpen = { detailsFor = item },
+                                onFetch = { SavedDownloads.openMediaSheet(context, item.url) }
                             )
                         }
                     }
