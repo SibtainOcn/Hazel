@@ -68,10 +68,10 @@ fun AppSettingsScreen(
     SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
         ConnectedRows(listOf(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
-            { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }) },
-            { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), players.getValue(DefaultPlayers.Kind.AUDIO).second, onClick = { picking = DefaultPlayers.Kind.AUDIO }) },
-            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }) },
-            { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }) },
+            { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }, trailing = { PreferencesChevron() }) },
+            { ValueSettingRow(Icons.Filled.Headphones, stringResource(R.string.default_player_audio), players.getValue(DefaultPlayers.Kind.AUDIO).second, onClick = { picking = DefaultPlayers.Kind.AUDIO }, trailing = { PreferencesChevron() }) },
+            { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }, trailing = { PreferencesChevron() }) },
+            { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }, trailing = { PreferencesChevron() }) },
             { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) },
             {
                 SwitchSettingRow(
