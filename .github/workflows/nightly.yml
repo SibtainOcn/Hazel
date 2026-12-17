@@ -69,6 +69,13 @@ jobs:
           fi
 
           STABLE=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\(.*\)".*$/\1/p' app/build.gradle.kts | head -n 1)
+          # The version was moved up ahead of its stable release: no nightly until v$STABLE is
+          # tagged, or the next one would be numbered past a stable that is not out yet.
+          if [ -z "$(git ls-remote --tags origin "refs/tags/v$STABLE")" ]; then
+            echo "::notice::Stable $STABLE is not released yet (no v$STABLE tag); no nightly until it is."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           IFS=. read -r MAJOR MINOR PATCH <<< "${STABLE%%-*}"
           NEXT="$MAJOR.$MINOR.$((PATCH + 1))"
           PLANNED="${{ vars.HAZEL_NEXT_VERSION }}"
