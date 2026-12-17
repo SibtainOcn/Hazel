@@ -345,25 +345,25 @@ fun BatchDownloadSheet(
         }
 
         // ── What the list holds, and the controls that act on the list itself ──
+        val overview: @Composable () -> Unit = {
+            Text(
+                stringResource(R.string.batch_overview),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp)
+            )
+        }
         val countTag: @Composable () -> Unit = {
-            Column {
-                Text(
-                    stringResource(R.string.batch_overview),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                LinkCountTag(
-                    text = if (state.selectionMode) {
-                        pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
-                    } else {
-                        pluralStringResource(R.plurals.batch_links, included.size, included.size)
-                    },
-                    onEndSelection = if (state.selectionMode) state::endSelection else null
-                )
-            }
+            LinkCountTag(
+                text = if (state.selectionMode) {
+                    pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
+                } else {
+                    pluralStringResource(R.plurals.batch_links, included.size, included.size)
+                },
+                onEndSelection = if (state.selectionMode) state::endSelection else null
+            )
         }
         val moreButton: @Composable (Shape) -> Unit = { shape ->
             Box {
@@ -780,6 +780,7 @@ fun BatchDownloadSheet(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
+                    overview()
                     listBar(Modifier.padding(horizontal = SIDE))
                     searchRow()
                     Spacer(modifier = Modifier.height(12.dp))
@@ -813,8 +814,9 @@ fun BatchDownloadSheet(
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // One row: the count, then the Download group, which moves under it only where it
-                // would not fit beside it.
+                // The heading, then one row: the count and the Download group, centred on each other;
+                // the group moves under the count only where it would not fit beside it.
+                overview()
                 SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
                     countTag()
                     listTools(true)
