@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Light theme uses a warm cream ground, and Glass on light lets the glow show through cards and rows as it does on dark.
+- Appearance looks: Daylight turns on accent glass, Sand glass gives way to Teal glass, and the previews match the real colours.
 
 ## [2.4.20] - 2026-12-17
 ### Added
