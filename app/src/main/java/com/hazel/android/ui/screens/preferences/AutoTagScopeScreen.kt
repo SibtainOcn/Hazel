@@ -5,26 +5,32 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -35,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -42,19 +49,21 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.data.AutoTagRules
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.ui.components.Dialog
+import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.ExpressiveTextField
-import com.hazel.android.ui.components.FitChip
-import com.hazel.android.ui.components.FitChipRows
-import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.screens.cookies.SignInBrowser
 import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.screens.history.rowShape
 import com.hazel.android.ui.theme.LocalDarkTheme
+import com.hazel.android.ui.theme.glassScreen
 
 internal enum class AutoTagScope { AUTHOR, SITE }
 
@@ -79,13 +88,13 @@ internal fun authorSuggestions(history: List<HistoryEntry>): List<String> {
     return counts.values.sortedByDescending { it.second }.take(AUTO_TAG_SUGGESTIONS).map { it.first }
 }
 
-/** The picked-state blue of the auto tag label and sheet, the same whatever the accent. */
+/** The picked-state blue of the auto tag label, the same whatever the accent. */
 private object PickBlue {
     val fill: Color @Composable get() = if (LocalDarkTheme.current) Color(0xFF1B2A3F) else Color(0xFFD6E3FF)
     val ink: Color @Composable get() = if (LocalDarkTheme.current) Color(0xFFA9C7FF) else Color(0xFF2B5C9E)
 }
 
-/** What a rule applies to, under its switch; opens [AutoTagScopeSheet]. */
+/** What a rule applies to, under its switch; opens [AutoTagScopeScreen]. */
 @Composable
 internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
     Row(
@@ -116,19 +125,18 @@ internal fun AutoTagScopePill(text: String, onClick: () -> Unit) {
 }
 
 /**
- * Whether a rule tags every author or site, or only the chosen ones: [suggestions] from the
- * user's downloads as chips, and a field for any other. [onSave] gets an empty set for all.
+ * Whether a rule tags every author or site, or only the chosen ones, as a full screen: the
+ * field stays above the list so the keyboard never covers it, and long names wrap. [onSave]
+ * gets an empty set for all; back leaves the rule unchanged.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AutoTagScopeSheet(
+internal fun AutoTagScopeScreen(
     scope: AutoTagScope,
     chosen: Set<String>,
     suggestions: List<String>,
     onSave: (Set<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val site = scope == AutoTagScope.SITE
     val keyOf: (String) -> String? = if (site) AutoTagRules::siteKey else AutoTagRules::authorKey
     var only by remember { mutableStateOf(chosen.isNotEmpty()) }
@@ -160,74 +168,110 @@ internal fun AutoTagScopeSheet(
         return true
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(if (site) R.string.auto_tag_site_sheet_title else R.string.auto_tag_author_sheet_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).padding(end = 12.dp)
-                )
-                SheetDownloadPill(
-                    label = stringResource(R.string.language_confirm),
-                    icon = Icons.Filled.Check,
-                    enabled = true,
-                    onClick = {
-                        if (!only) {
-                            onSave(emptySet())
-                        } else if (addField()) {
-                            onSave(picked.toSet())
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        DialogSystemBars()
+        Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SoftIconButton(onClick = onDismiss) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBackIos,
+                            contentDescription = stringResource(R.string.settings_back),
+                            modifier = Modifier.size(20.dp).padding(start = 4.dp)
+                        )
+                    }
+                    Text(
+                        stringResource(if (site) R.string.auto_tag_site_sheet_title else R.string.auto_tag_author_sheet_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
+                    )
+                    SheetDownloadPill(
+                        label = stringResource(R.string.language_confirm),
+                        icon = Icons.Filled.Check,
+                        enabled = true,
+                        onClick = {
+                            if (!only) {
+                                onSave(emptySet())
+                            } else if (addField()) {
+                                onSave(picked.toSet())
+                            }
+                        }
+                    )
+                }
+                Column(modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp)) {
+                    ScopeToggle(
+                        allLabel = stringResource(if (site) R.string.auto_tag_scope_all_sites else R.string.auto_tag_scope_all_authors),
+                        only = only,
+                        onChange = { only = it }
+                    )
+                    if (only) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        ExpressiveTextField(
+                            value = field,
+                            onValueChange = {
+                                field = it
+                                fieldError = false
+                            },
+                            placeholder = {
+                                Text(stringResource(if (site) R.string.auto_tag_site_field else R.string.auto_tag_author_field))
+                            },
+                            isError = fieldError,
+                            supportingText = if (fieldError) {
+                                { Text(stringResource(R.string.auto_tag_site_invalid)) }
+                            } else null,
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = if (site) KeyboardType.Uri else KeyboardType.Text,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(onDone = { addField() }),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                if (only && shown.isNotEmpty()) {
+                    val pickedNow = pickedKeys()
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        item(key = "caption") {
+                            Text(
+                                stringResource(if (site) R.string.auto_tag_your_sites else R.string.auto_tag_from_downloads),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 5.dp)
+                            )
+                        }
+                        itemsIndexed(shown, key = { _, value -> keyOf(value) ?: value }) { index, value ->
+                            val key = keyOf(value).orEmpty()
+                            val name = if (site) names[key] else null
+                            val isPicked = key in pickedNow
+                            ChoiceRow(
+                                label = name ?: value,
+                                description = if (name != null) key else null,
+                                chosen = isPicked,
+                                role = Role.Checkbox,
+                                shape = rowShape(index, shown.size),
+                                onClick = {
+                                    if (isPicked) picked.removeAll { keyOf(it) == key } else picked += value
+                                }
+                            )
                         }
                     }
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            ScopeToggle(
-                allLabel = stringResource(if (site) R.string.auto_tag_scope_all_sites else R.string.auto_tag_scope_all_authors),
-                only = only,
-                onChange = { only = it }
-            )
-            if (only) {
-                val chips = shown.map { value ->
-                    val key = keyOf(value).orEmpty()
-                    FitChip(key = key, label = if (site) names[key] ?: value else value, selected = key in pickedKeys())
                 }
-                if (chips.isNotEmpty()) {
-                    Text(
-                        stringResource(if (site) R.string.auto_tag_your_sites else R.string.auto_tag_from_downloads),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 8.dp)
-                    )
-                    FitChipRows(chips = chips, selectedFill = PickBlue.fill, selectedInk = PickBlue.ink, onToggle = { chip ->
-                        if (chip.selected) picked.removeAll { keyOf(it) == chip.key }
-                        else shown.firstOrNull { keyOf(it) == chip.key }?.let { picked += it }
-                    })
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-                ExpressiveTextField(
-                    value = field,
-                    onValueChange = {
-                        field = it
-                        fieldError = false
-                    },
-                    placeholder = {
-                        Text(stringResource(if (site) R.string.auto_tag_site_field else R.string.auto_tag_author_field))
-                    },
-                    isError = fieldError,
-                    supportingText = if (fieldError) {
-                        { Text(stringResource(R.string.auto_tag_site_invalid)) }
-                    } else null,
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = if (site) KeyboardType.Uri else KeyboardType.Text,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { addField() }),
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }
