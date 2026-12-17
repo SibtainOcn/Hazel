@@ -340,12 +340,119 @@ fun BatchDownloadSheet(
             BatchDownloadButton(
                 enabled = plans.isNotEmpty(),
                 onClick = { onDownload(plans, sheetPicks) },
-                modifier = modifier,
-                onSave = onSave?.let { save -> { save(plans, sheetPicks) } }
+                modifier = modifier
             )
         }
 
         // ── What the list holds, and the controls that act on the list itself ──
+        val countTag: @Composable () -> Unit = {
+            LinkCountTag(
+                text = if (state.selectionMode) {
+                    pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
+                } else {
+                    pluralStringResource(R.plurals.batch_links, included.size, included.size)
+                },
+                selecting = state.selectionMode
+            )
+        }
+        val moreButton: @Composable (Shape) -> Unit = { shape ->
+            Box {
+                HeaderButton(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    label = stringResource(R.string.batch_list_options),
+                    shape = shape,
+                    onClick = { listMenuOpen = true }
+                )
+                DropdownMenu(
+                    expanded = listMenuOpen,
+                    onDismissRequest = { listMenuOpen = false }
+                ) {
+                    onSave?.let { save ->
+                        if (plans.isNotEmpty()) {
+                            com.hazel.android.ui.screens.download.SaveToHazelItem(
+                                close = { listMenuOpen = false },
+                                onSave = { save(plans, sheetPicks) }
+                            )
+                        }
+                    }
+                    if (!state.selectionMode) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_select_links)) },
+                            icon = Icons.Filled.Checklist,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                listMenuOpen = false
+                                state.startSelection()
+                            }
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_select_all)) },
+                            icon = Icons.Filled.SelectAll,
+                            tone = MenuTone.Accent,
+                            onClick = {
+                                listMenuOpen = false
+                                state.selectAll()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_invert)) },
+                            icon = Icons.Filled.SwapVert,
+                            tone = MenuTone.Info,
+                            onClick = {
+                                listMenuOpen = false
+                                state.invertSelection()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_remove_selected)) },
+                            icon = Icons.Filled.Delete,
+                            tone = MenuTone.Danger,
+                            enabled = state.selected.isNotEmpty(),
+                            onClick = {
+                                listMenuOpen = false
+                                results.filter { it.url in state.selected }.forEach(onRemove)
+                                state.endSelection()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.batch_menu_done)) },
+                            icon = Icons.Filled.Done,
+                            tone = MenuTone.Neutral,
+                            onClick = {
+                                listMenuOpen = false
+                                state.endSelection()
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        // Download, Search and the menu as one connected group; beside the list, Download has its own place.
+        val listTools: @Composable (Boolean) -> Unit = { withDownload ->
+            Row(modifier = Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (withDownload) {
+                    BatchDownloadFace(
+                        enabled = plans.isNotEmpty(),
+                        onClick = {
+                            onDownload(plans, sheetPicks)
+                            haptics.confirm()
+                        },
+                        shape = HEADER_START,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                }
+                HeaderButton(
+                    painter = rememberVectorPainter(if (state.selectionMode) Icons.Filled.Close else Icons.Filled.Search),
+                    label = stringResource(if (state.selectionMode) R.string.batch_stop_selecting else R.string.batch_search_open),
+                    shape = if (withDownload) HEADER_MIDDLE else HEADER_START,
+                    onClick = { if (state.selectionMode) state.endSelection() else searchOpen = true }
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                moreButton(HEADER_END)
+            }
+        }
         val listBar: @Composable (Modifier) -> Unit = { modifier ->
             Row(
                 modifier = modifier
@@ -363,87 +470,12 @@ fun BatchDownloadSheet(
                             .onGloballyPositioned { bounds.field = it }
                     )
                     Spacer(modifier = Modifier.width(6.dp))
+                    moreButton(HEADER_ALONE)
                 } else {
-                    LinkCountTag(
-                        text = if (state.selectionMode) {
-                            pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
-                        } else {
-                            pluralStringResource(R.plurals.batch_links, included.size, included.size)
-                        },
-                        selecting = state.selectionMode
-                    )
+                    countTag()
                     Spacer(modifier = Modifier.width(8.dp))
                     Spacer(modifier = Modifier.weight(1f))
-                    HeaderButton(
-                        painter = rememberVectorPainter(if (state.selectionMode) Icons.Filled.Close else Icons.Filled.Search),
-                        label = stringResource(if (state.selectionMode) R.string.batch_stop_selecting else R.string.batch_search_open),
-                        shape = HEADER_START,
-                        onClick = { if (state.selectionMode) state.endSelection() else searchOpen = true }
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                }
-                Box {
-                    HeaderButton(
-                        painter = painterResource(R.drawable.ic_more_vert),
-                        label = stringResource(R.string.batch_list_options),
-                        shape = if (searchOpen) HEADER_ALONE else HEADER_END,
-                        onClick = { listMenuOpen = true }
-                    )
-                    DropdownMenu(
-                        expanded = listMenuOpen,
-                        onDismissRequest = { listMenuOpen = false }
-                    ) {
-                        if (!state.selectionMode) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_select_links)) },
-                                icon = Icons.Filled.Checklist,
-                                tone = MenuTone.Accent,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.startSelection()
-                                }
-                            )
-                        } else {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_select_all)) },
-                                icon = Icons.Filled.SelectAll,
-                                tone = MenuTone.Accent,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.selectAll()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_invert)) },
-                                icon = Icons.Filled.SwapVert,
-                                tone = MenuTone.Info,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.invertSelection()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_remove_selected)) },
-                                icon = Icons.Filled.Delete,
-                                tone = MenuTone.Danger,
-                                enabled = state.selected.isNotEmpty(),
-                                onClick = {
-                                    listMenuOpen = false
-                                    results.filter { it.url in state.selected }.forEach(onRemove)
-                                    state.endSelection()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.batch_menu_done)) },
-                                icon = Icons.Filled.Done,
-                                tone = MenuTone.Neutral,
-                                onClick = {
-                                    listMenuOpen = false
-                                    state.endSelection()
-                                }
-                            )
-                        }
-                    }
+                    listTools(false)
                 }
             }
         }
@@ -767,14 +799,14 @@ fun BatchDownloadSheet(
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // One row: the count and list controls, then Download, which moves under them only
-                // where they would not fit beside it. Searching gives the field the whole row.
+                // One row: the count, then the Download group, which moves under it only where it
+                // would not fit beside it. Searching gives the field the whole row.
                 if (searchOpen) {
                     listBar(Modifier.padding(horizontal = SIDE))
                 } else {
                     SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
-                        listBar(Modifier)
-                        downloadButton(Modifier.height(44.dp))
+                        countTag()
+                        listTools(true)
                     }
                 }
 
@@ -1332,6 +1364,7 @@ internal const val TWO_PANE_MIN_WIDTH_DP = 600
 internal const val BATCH_LINK_LIST_TAG = "batch_link_list"
 
 private val HEADER_START = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+private val HEADER_MIDDLE = RoundedCornerShape(8.dp)
 private val HEADER_END = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
 private val HEADER_ALONE = RoundedCornerShape(22.dp)
 
