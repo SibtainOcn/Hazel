@@ -100,7 +100,7 @@ fun BatchDownloadCard(
             // where one link was changed does not look uniform.
             MetaBadge(
                 formatLabel.uppercase(),
-                tone = if (isAdjusted) BadgeTone.SOLID else BadgeTone.NEUTRAL
+                tone = if (isAdjusted) BadgeTone.SOLID else BadgeTone.ACCENT
             )
         }
         if (sizeLabel.isNotBlank()) MetaBadge(sizeLabel, tone = BadgeTone.SIZE)

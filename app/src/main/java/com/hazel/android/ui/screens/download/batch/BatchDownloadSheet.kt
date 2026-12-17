@@ -10,6 +10,14 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.SwapVert
 import com.hazel.android.ui.theme.sheetRaisedColor
 import com.hazel.android.ui.theme.sheetButtonColor
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.Shape
+import com.hazel.android.ui.theme.accentTint
+import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
@@ -62,7 +70,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.BottomSheetDefaults
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
-import com.hazel.android.ui.components.ShapeIconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -123,7 +130,6 @@ import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.download.WORST_HEIGHT
 import com.hazel.android.download.BatchAudioFormats
 import com.hazel.android.download.GenericFormats
-import com.hazel.android.download.formatFileSize
 import com.hazel.android.download.languageLabel
 import com.hazel.android.ui.screens.download.AudioLanguageSheet
 import com.hazel.android.ui.screens.download.ChaptersDialog
@@ -262,7 +268,6 @@ fun BatchDownloadSheet(
     val focused = results.firstOrNull { it.url == focusedUrl }
 
     val plans = state.plans
-    val totalBytes = state.totalBytes
 
     // ── Search ──
     //
@@ -331,22 +336,6 @@ fun BatchDownloadSheet(
         // The sheet's parts, each written once and placed by the layout below: stacked, or
         // side by side on a phone held sideways.
 
-        // ── Header ──
-        val titleBlock: @Composable (Modifier) -> Unit = { modifier ->
-            Column(modifier = modifier) {
-                Text(
-                    stringResource(R.string.batch_header_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    stringResource(R.string.batch_header_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
         val downloadButton: @Composable (Modifier) -> Unit = { modifier ->
             BatchDownloadButton(
                 enabled = plans.isNotEmpty(),
@@ -357,12 +346,11 @@ fun BatchDownloadSheet(
         }
 
         // ── What the list holds, and the controls that act on the list itself ──
-        val listBar: @Composable () -> Unit = {
+        val listBar: @Composable (Modifier) -> Unit = { modifier ->
             Row(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(start = SIDE, end = 4.dp),
+                    .heightIn(min = 44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (searchOpen) {
@@ -374,76 +362,33 @@ fun BatchDownloadSheet(
                             .weight(1f)
                             .onGloballyPositioned { bounds.field = it }
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
                 } else {
-                    Text(
-                        if (state.selectionMode) {
-                            pluralStringResource(
-                                R.plurals.batch_selected,
-                                state.selected.size,
-                                state.selected.size
-                            )
+                    LinkCountTag(
+                        text = if (state.selectionMode) {
+                            pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
                         } else {
                             pluralStringResource(R.plurals.batch_links, included.size, included.size)
                         },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        selecting = state.selectionMode
                     )
-                    if (totalBytes > 0) {
-                        Spacer(modifier = Modifier.width(12.dp))
-                        // What Download will fetch added up: the ticked links, or the whole
-                        // set when none are ticked. A link whose
-                        // formats have not been read yet reports no size, so while any are
-                        // outstanding the figure is marked as a floor rather than the total.
-                        Text(
-                            "~ ${formatFileSize(totalBytes)}" +
-                                    if (state.allSizesKnown) "" else " +",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-
+                    Spacer(modifier = Modifier.width(8.dp))
                     Spacer(modifier = Modifier.weight(1f))
-
-                    ShapeIconButton(onClick = { searchOpen = true }) {
-                        Icon(
-                            Icons.Filled.Search,
-                            contentDescription = stringResource(R.string.batch_search_open),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-                ShapeIconButton(
-                    onClick = {
-                        if (state.selectionMode) state.endSelection() else state.startSelection()
-                    },
-                    active = state.selectionMode
-                ) {
-                    Icon(
-                        Icons.Filled.SelectAll,
-                        contentDescription = stringResource(
-                            if (state.selectionMode) R.string.batch_stop_selecting
-                            else R.string.batch_start_selecting
-                        ),
-                        modifier = Modifier.size(20.dp)
+                    HeaderButton(
+                        painter = rememberVectorPainter(if (state.selectionMode) Icons.Filled.Close else Icons.Filled.Search),
+                        label = stringResource(if (state.selectionMode) R.string.batch_stop_selecting else R.string.batch_search_open),
+                        shape = HEADER_START,
+                        onClick = { if (state.selectionMode) state.endSelection() else searchOpen = true }
                     )
+                    Spacer(modifier = Modifier.width(3.dp))
                 }
-
-                Spacer(modifier = Modifier.width(6.dp))
                 Box {
-                    ShapeIconButton(onClick = { listMenuOpen = true }) {
-                        Icon(
-                            painterResource(R.drawable.ic_more_vert),
-                            contentDescription = stringResource(R.string.batch_list_options),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    HeaderButton(
+                        painter = painterResource(R.drawable.ic_more_vert),
+                        label = stringResource(R.string.batch_list_options),
+                        shape = if (searchOpen) HEADER_ALONE else HEADER_END,
+                        onClick = { listMenuOpen = true }
+                    )
                     DropdownMenu(
                         expanded = listMenuOpen,
                         onDismissRequest = { listMenuOpen = false }
@@ -790,8 +735,8 @@ fun BatchDownloadSheet(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    listBar()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    listBar(Modifier.padding(horizontal = SIDE))
+                    Spacer(modifier = Modifier.height(12.dp))
                     notices()
                     linkList(Modifier.weight(1f))
                     Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
@@ -806,8 +751,6 @@ fun BatchDownloadSheet(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                     ) {
-                        titleBlock(Modifier.padding(horizontal = SIDE))
-                        Spacer(modifier = Modifier.height(12.dp))
                         adjustSection()
                         Spacer(modifier = Modifier.height(12.dp))
                         actionBar()
@@ -824,17 +767,18 @@ fun BatchDownloadSheet(
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // The button moves under the heading only where a word of it would otherwise break.
-                SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
-                    titleBlock(Modifier)
-                    downloadButton(Modifier.height(44.dp))
+                // One row: the count and list controls, then Download, which moves under them only
+                // where they would not fit beside it. Searching gives the field the whole row.
+                if (searchOpen) {
+                    listBar(Modifier.padding(horizontal = SIDE))
+                } else {
+                    SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
+                        listBar(Modifier)
+                        downloadButton(Modifier.height(44.dp))
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-
-                listBar()
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 // A phone shows a few links and leaves the rest of the sheet to the options; a
                 // tablet has the height for many more, and holding it to the phone's few left a
@@ -1386,6 +1330,45 @@ private val SIDE = BATCH_SIDE
  */
 internal const val TWO_PANE_MIN_WIDTH_DP = 600
 internal const val BATCH_LINK_LIST_TAG = "batch_link_list"
+
+private val HEADER_START = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+private val HEADER_END = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
+private val HEADER_ALONE = RoundedCornerShape(22.dp)
+
+/** How many links the set holds, or how many are ticked while selecting. */
+@Composable
+private fun LinkCountTag(text: String, selecting: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (selecting) accentTint() else sheetButtonColor,
+        contentColor = if (selecting) accentInk() else MaterialTheme.colorScheme.onSurface
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+        )
+    }
+}
+
+/** One of the header's connected buttons, drawn like the single sheet's link and incognito group. */
+@Composable
+private fun HeaderButton(painter: Painter, label: String, shape: Shape, onClick: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(shape)
+            .background(accent.copy(alpha = 0.15f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painter, contentDescription = label, modifier = Modifier.size(22.dp), tint = accent)
+    }
+}
 
 private const val ADJUST_FOLLOW_MS = 600L
 internal const val TWO_PANE_MAX_HEIGHT_DP = 480
