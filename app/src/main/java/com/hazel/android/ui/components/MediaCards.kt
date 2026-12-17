@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.WifiOff
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -100,7 +101,7 @@ fun CornerTag(
  * track; after that the track moves through the stages yt-dlp runs. Pausing, resuming and cancelling are in the corner menu.
  *
  * A paused card resumes when tapped, its pause sign included, and its pill says how much is
- * already in hand. [onDetails], where given, adds Details to the corner menu.
+ * already in hand. [onDetails], where given, adds Details to the corner menu, and [onFetch] Fetch.
  */
 @Composable
 fun MediaCard(
@@ -129,7 +130,8 @@ fun MediaCard(
     /** Null for a download that cannot be paused, which then offers no Pause. */
     onPause: (() -> Unit)? = {},
     onResume: () -> Unit = {},
-    onDetails: (() -> Unit)? = null
+    onDetails: (() -> Unit)? = null,
+    onFetch: (() -> Unit)? = null
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
@@ -321,6 +323,17 @@ fun MediaCard(
                                 onClick = {
                                     menuOpen = false
                                     open()
+                                }
+                            )
+                        }
+                        onFetch?.let { fetch ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.history_card_fetch)) },
+                                icon = Icons.Filled.Refresh,
+                                tone = MenuTone.Accent,
+                                onClick = {
+                                    menuOpen = false
+                                    fetch()
                                 }
                             )
                         }
