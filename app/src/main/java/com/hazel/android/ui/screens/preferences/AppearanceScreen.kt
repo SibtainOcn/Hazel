@@ -91,6 +91,19 @@ fun AppearanceScreen(
     val toggleGlass = { onToggleGlass(); haptics.toggle(!glassEnabled) }
 
     SettingsScreen(title = stringResource(R.string.appearance_title), onBack = onBack) {
+        AppearanceLooksRow(
+            isDark = isDarkTheme,
+            accentName = accentName,
+            glassOn = glassEnabled,
+            glassStyle = glassStyle,
+            colourful = colourful,
+            onApply = { look ->
+                scope.launch {
+                    SettingsRepository.applyAppearance(context, look.dark, look.accent, look.glass?.key, look.colourful)
+                }
+            }
+        )
+
         ConnectedRows(listOf(
             {
                 // Dark theme toggle

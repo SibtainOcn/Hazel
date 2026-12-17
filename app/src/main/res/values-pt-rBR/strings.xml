@@ -1031,6 +1031,12 @@
     <string name="appearance_glass">Efeito vidro</string>
     <string name="appearance_colourful_icons">Ícones coloridos</string>
     <string name="appearance_colourful_icons_summary">Cores por tipo; os botões mantêm o destaque</string>
+    <string name="appearance_looks_title">Visuais sugeridos</string>
+    <string name="appearance_look_indigo_glass">Vidro índigo</string>
+    <string name="appearance_look_vivid_teal">Verde-azulado vivo</string>
+    <string name="appearance_look_mono_glass">Vidro mono</string>
+    <string name="appearance_look_sand_glass">Vidro areia</string>
+    <string name="appearance_look_daylight">Luz do dia</string>
     <string name="glass_style_title">Estilo do vidro</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Destaque</string>

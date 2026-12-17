@@ -1031,6 +1031,12 @@
     <string name="appearance_glass">Efecto cristal</string>
     <string name="appearance_colourful_icons">Iconos de colores</string>
     <string name="appearance_colourful_icons_summary">Colores por tipo; los botones mantienen el acento</string>
+    <string name="appearance_looks_title">Estilos sugeridos</string>
+    <string name="appearance_look_indigo_glass">Cristal índigo</string>
+    <string name="appearance_look_vivid_teal">Turquesa vivo</string>
+    <string name="appearance_look_mono_glass">Cristal mono</string>
+    <string name="appearance_look_sand_glass">Cristal arena</string>
+    <string name="appearance_look_daylight">Luz de día</string>
     <string name="glass_style_title">Estilo de cristal</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Acento</string>

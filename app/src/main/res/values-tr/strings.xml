@@ -1022,6 +1022,12 @@
     <string name="appearance_glass">Cam efekti</string>
     <string name="appearance_colourful_icons">Renkli simgeler</string>
     <string name="appearance_colourful_icons_summary">Türe göre renkler; düğmeler vurgu rengini korur</string>
+    <string name="appearance_looks_title">Önerilen görünümler</string>
+    <string name="appearance_look_indigo_glass">Çivit cam</string>
+    <string name="appearance_look_vivid_teal">Canlı turkuaz</string>
+    <string name="appearance_look_mono_glass">Mono cam</string>
+    <string name="appearance_look_sand_glass">Kum cam</string>
+    <string name="appearance_look_daylight">Gün ışığı</string>
     <string name="glass_style_title">Cam stili</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Vurgu</string>

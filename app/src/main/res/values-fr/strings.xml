@@ -1031,6 +1031,12 @@
     <string name="appearance_glass">Effet verre</string>
     <string name="appearance_colourful_icons">Icônes colorées</string>
     <string name="appearance_colourful_icons_summary">Couleurs par type ; les boutons gardent l\'accent</string>
+    <string name="appearance_looks_title">Styles suggérés</string>
+    <string name="appearance_look_indigo_glass">Verre indigo</string>
+    <string name="appearance_look_vivid_teal">Sarcelle vive</string>
+    <string name="appearance_look_mono_glass">Verre mono</string>
+    <string name="appearance_look_sand_glass">Verre sable</string>
+    <string name="appearance_look_daylight">Plein jour</string>
     <string name="glass_style_title">Style de verre</string>
     <string name="glass_style_aurora">Aurore</string>
     <string name="glass_style_accent">Accent</string>

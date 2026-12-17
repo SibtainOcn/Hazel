@@ -1064,6 +1064,12 @@
     <string name="appearance_glass">Эффект стекла</string>
     <string name="appearance_colourful_icons">Цветные значки</string>
     <string name="appearance_colourful_icons_summary">Цвета по типу; кнопки остаются в акцентном цвете</string>
+    <string name="appearance_looks_title">Готовые стили</string>
+    <string name="appearance_look_indigo_glass">Индиго-стекло</string>
+    <string name="appearance_look_vivid_teal">Яркий бирюзовый</string>
+    <string name="appearance_look_mono_glass">Моно-стекло</string>
+    <string name="appearance_look_sand_glass">Песочное стекло</string>
+    <string name="appearance_look_daylight">Дневной</string>
     <string name="glass_style_title">Стиль стекла</string>
     <string name="glass_style_aurora">Сияние</string>
     <string name="glass_style_accent">Акцент</string>

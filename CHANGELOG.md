@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download sheets opened from Download Activity (Running, Waiting, Saved, Failed) have Play, which opens the video in Hazel's player.
 - Saved cards open their actions in a centred dialog from the menu button or a long press, with Select to pick several; Open in browser is now Open link.
 - Long-press dialogs on Home, Gallery and Saved show their actions as plain text buttons, two to a row.
+- Appearance has Suggested looks: five ready-made combinations of theme, accent, glass and colourful icons, set in one tap.
 - Image viewer choice in App settings: Hazel's own viewer for downloaded pictures, or another installed app.
 - Hazel's image viewer swipes through the downloaded pictures of the list it was opened from (every picture when opened elsewhere), with a counter and thumbnail row at the bottom.
 - All Downloads item menu has Show file and Share.

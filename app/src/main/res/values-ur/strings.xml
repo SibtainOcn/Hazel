@@ -1022,6 +1022,12 @@
     <string name="appearance_glass">گلاس ایفیکٹ</string>
     <string name="appearance_colourful_icons">رنگین آئیکن</string>
     <string name="appearance_colourful_icons_summary">قسم کے مطابق رنگ؛ بٹن ایکسنٹ رنگ میں رہتے ہیں</string>
+    <string name="appearance_looks_title">تجویز کردہ انداز</string>
+    <string name="appearance_look_indigo_glass">انڈیگو گلاس</string>
+    <string name="appearance_look_vivid_teal">شوخ ٹیل</string>
+    <string name="appearance_look_mono_glass">مونو گلاس</string>
+    <string name="appearance_look_sand_glass">ریتلا گلاس</string>
+    <string name="appearance_look_daylight">دن کی روشنی</string>
     <string name="glass_style_title">گلاس اسٹائل</string>
     <string name="glass_style_aurora">ارورا</string>
     <string name="glass_style_accent">ایکسینٹ</string>

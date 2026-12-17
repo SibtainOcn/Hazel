@@ -965,6 +965,12 @@
     <string name="appearance_glass">Efek kaca</string>
     <string name="appearance_colourful_icons">Ikon berwarna</string>
     <string name="appearance_colourful_icons_summary">Warna per jenis; tombol tetap memakai aksen</string>
+    <string name="appearance_looks_title">Tampilan yang disarankan</string>
+    <string name="appearance_look_indigo_glass">Kaca indigo</string>
+    <string name="appearance_look_vivid_teal">Teal cerah</string>
+    <string name="appearance_look_mono_glass">Kaca mono</string>
+    <string name="appearance_look_sand_glass">Kaca pasir</string>
+    <string name="appearance_look_daylight">Siang</string>
     <string name="glass_style_title">Gaya kaca</string>
     <string name="glass_style_aurora">Aurora</string>
     <string name="glass_style_accent">Aksen</string>
