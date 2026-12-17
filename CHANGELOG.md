@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices, pick dialogs, selecting items, option chips and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
+- Download all opens its sheet every time, leaves out links already queued or finished, and its notices no longer shrink the list.
 - Downloaded videos with captions inside no longer show each caption line twice.
 - Hazel Gallery share and the downloaded video player keep taking taps after quality, link, cookies, tags, captions or full screen are opened from them and closed.
 - Download sheets keep taking taps after Tags, Hide from gallery or a caption is opened from them; a check in the unit tests stops a sheet or dialog from being opened inside another sheet again.

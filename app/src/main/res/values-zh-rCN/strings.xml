@@ -842,6 +842,14 @@
     <plurals name="batch_in_queue">
         <item quantity="other">%d 个已在队列中</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="other">%d 个仅保存为音频</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="other">%d 个仅保存为视频</item>
+    </plurals>
+    <string name="batch_leave_out">排除</string>
+    <string name="batch_open_queue">打开</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">全部 %d 个都已下载</item>
     </plurals>

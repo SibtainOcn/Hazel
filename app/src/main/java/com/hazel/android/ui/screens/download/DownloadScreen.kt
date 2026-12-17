@@ -285,39 +285,22 @@ fun DownloadScreen(
     val records = rememberListedRecords(state.results)
     val savedUrls = records.present.keys
 
-    // Whether a run is going on, counting one that is sitting paused. The run's own flag
-    // goes false the moment a pause stops the queue, which is how a paused set came to offer
-    // the action that would start it over, alongside controls for dropping links out of a
-    // queue that is still holding them.
-    val runInHand = state.isDownloading || state.batch.any {
-        it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
-    }
-
-    // What finished in this run is left out here; what finished in any run is left out by the sheet, by kind.
-    val pendingResults = remember(state.results, state.batch) {
-        state.results.filterNot { info ->
-            state.batch.any { item -> item.url == info.url && item.state == BatchState.DONE }
-        }
-    }
-
     // The set action belongs to a set the user put together: several links pasted at once,
     // or a playlist or channel read from one link. A keyword search lands several cards too,
     // but those are a list to choose from rather than a set to take whole, so it stays away.
-    // Shown for a set the whole time it is on screen, while it downloads and after it is
-    // saved. It offers what is not already in the queue, the whole set again once all of
-    // it is saved, and the queue itself when every link is already in hand.
+    // It always opens the sheet with the whole set: the sheet leaves out what is queued and
+    // what is already on the device, and says so above the list.
     val showDownloadAll = state.results.size > 1 && state.searchQuery.isBlank()
-    val inHandUrls = state.batch.filter {
-        it.state == BatchState.QUEUED || it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
-    }.mapTo(mutableSetOf()) { it.url }
-    val notInHand = pendingResults.filterNot { it.url in inHandUrls }
-    val downloadAllResults = when {
-        notInHand.isNotEmpty() -> notInHand
-        runInHand -> emptyList()
-        else -> state.results
+    val inHandUrls = remember(state.batch) {
+        state.batch.filter {
+            it.state == BatchState.QUEUED || it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED
+        }.mapTo(HashSet()) { it.url }
+    }
+    // Finished in this run: left out even where history keeps no record of it (incognito).
+    val finishedUrls = remember(state.batch) {
+        state.batch.filter { it.state == BatchState.DONE }.mapTo(HashSet()) { it.url }
     }
     val repeatChoice = rememberRepeatChoice()
-    val queuedInSet = if (notInHand.isNotEmpty()) pendingResults.size - notInHand.size else 0
 
     // A single link goes straight to its sheet. A set of links does not, because the list
     // itself is the thing to look at first.
@@ -717,7 +700,7 @@ fun DownloadScreen(
             if (showDownloadAll) {
                 DownloadAllButton(
                     onClick = {
-                        if (downloadAllResults.isEmpty()) onOpenQueue() else batchSheetVisible = true
+                        batchSheetVisible = true
                     }
                 )
             }
@@ -926,9 +909,14 @@ fun DownloadScreen(
 
     if (batchSheetVisible) {
         BatchDownloadSheet(
-            results = downloadAllResults,
+            results = state.results,
             onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present,
-            inQueue = queuedInSet,
+            queued = inHandUrls,
+            finished = finishedUrls,
+            onOpenQueue = {
+                batchSheetVisible = false
+                onOpenQueue()
+            },
             sourceUrl = state.url,
             options = options,
             onOptionsChange = {

@@ -929,6 +929,16 @@
         <item quantity="one">%d already in the queue</item>
         <item quantity="other">%d already in the queue</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d saved as audio only</item>
+        <item quantity="other">%d saved as audio only</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d saved as video only</item>
+        <item quantity="other">%d saved as video only</item>
+    </plurals>
+    <string name="batch_leave_out">Leave out</string>
+    <string name="batch_open_queue">Open</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d is already downloaded</item>
         <item quantity="other">All %d are already downloaded</item>

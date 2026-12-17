@@ -898,6 +898,18 @@
         <item quantity="many">%d já estão na fila</item>
         <item quantity="other">%d já estão na fila</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d salvos só como áudio</item>
+        <item quantity="many">%d salvos só como áudio</item>
+        <item quantity="other">%d salvos só como áudio</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d salvos só como vídeo</item>
+        <item quantity="many">%d salvos só como vídeo</item>
+        <item quantity="other">%d salvos só como vídeo</item>
+    </plurals>
+    <string name="batch_leave_out">Deixar de fora</string>
+    <string name="batch_open_queue">Abrir</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d já foi baixado</item>
         <item quantity="many">Todos os %d já foram baixados</item>

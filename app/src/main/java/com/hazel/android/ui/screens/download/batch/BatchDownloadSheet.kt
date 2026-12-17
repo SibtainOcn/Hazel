@@ -197,8 +197,12 @@ fun BatchDownloadSheet(
     onSave: ((List<DownloadPlan>, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null,
     /** Each link's copies still on the device; a link with one of the set's kind is left out until added back. */
     onDevice: Map<String, List<com.hazel.android.data.HistoryEntry>> = emptyMap(),
-    /** Links of the set already queued, which the host has left out. */
-    inQueue: Int = 0
+    /** Links of the set already queued or running; left out and counted above the list. */
+    queued: Set<String> = emptySet(),
+    /** Links of the set finished in this run; left out like copies on the device. */
+    finished: Set<String> = emptySet(),
+    /** Opens the download queue from the queued line; null leaves the line as a notice. */
+    onOpenQueue: (() -> Unit)? = null
 ) {
     var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
@@ -211,14 +215,26 @@ fun BatchDownloadSheet(
     // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
     val state = remember { BatchDownloadState() }
     var addedBack by remember { mutableStateOf(emptySet<String>()) }
-    val leftOut = remember(results, onDevice, addedBack, state.videoTab, state.formatFor, options.splitByChapters) {
-        if (onDevice.isEmpty() || options.splitByChapters) emptyList()
-        else results.filter { info ->
-            info.url !in addedBack && onDevice[info.url]?.any { it.isVideo == state.rowIsVideo(info) } == true
+    // Links saved only as the other kind, which the user chose to leave out as well.
+    var otherKindOut by remember { mutableStateOf(emptySet<String>()) }
+    val inQueue = remember(results, queued) { if (queued.isEmpty()) 0 else results.count { it.url in queued } }
+    val checksCopies = onDevice.isNotEmpty() && !options.splitByChapters
+    val leftOut = remember(results, onDevice, queued, finished, addedBack, otherKindOut, state.videoTab, state.formatFor, options.splitByChapters) {
+        results.filter { info ->
+            info.url !in queued && info.url !in addedBack && (
+                info.url in finished ||
+                    checksCopies && (info.url in otherKindOut || onDevice[info.url]?.any { it.isVideo == state.rowIsVideo(info) } == true)
+                )
         }
     }
-    val included = remember(results, leftOut) {
-        if (leftOut.isEmpty()) results else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out } }
+    val included = remember(results, leftOut, queued) {
+        if (leftOut.isEmpty() && inQueue == 0) results
+        else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out && it.url !in queued } }
+    }
+    // Still in the set but already on the device as the other kind (audio for a video row, or the reverse).
+    val otherKind = remember(included, onDevice, state.videoTab, state.formatFor, options.splitByChapters) {
+        if (!checksCopies) emptyList()
+        else included.filter { info -> onDevice[info.url]?.any { it.isVideo != state.rowIsVideo(info) } == true }
     }
     state.show(included, results)
     // The set starts from the download settings, and follows them if they change.
@@ -487,6 +503,42 @@ fun BatchDownloadSheet(
         val shrink = rememberScrollShrink()
         // A new query starts at the top of what it found.
         LaunchedEffect(query) { if (query.isNotEmpty()) linkListState.scrollToItem(0) }
+        // Above the list rather than inside it, so they add to the sheet's height instead of
+        // taking rows away from the list's fixed height.
+        val hasNotices = !searchOpen && (leftOut.isNotEmpty() || inQueue > 0 || otherKind.isNotEmpty())
+        val notices: @Composable () -> Unit = {
+            if (hasNotices) {
+                val otherIsVideo = otherKind.firstOrNull()?.let { !state.rowIsVideo(it) } ?: false
+                Column(
+                    modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (included.isEmpty() && leftOut.isNotEmpty()) {
+                        AllDownloadedCard(
+                            count = leftOut.size,
+                            onShow = { openSheet = BatchSheet.LEFT_OUT },
+                            onDownloadAgain = {
+                                addedBack = addedBack + leftOut.map { it.url }
+                                otherKindOut = emptySet()
+                            }
+                        )
+                    }
+                    LeftOutLines(
+                        leftOut = if (included.isEmpty()) 0 else leftOut.size,
+                        inQueue = inQueue,
+                        otherKind = otherKind.size,
+                        otherIsVideo = otherIsVideo,
+                        onShow = { openSheet = BatchSheet.LEFT_OUT },
+                        onOpenQueue = onOpenQueue,
+                        onLeaveOutOther = {
+                            val urls = otherKind.mapTo(HashSet()) { it.url }
+                            otherKindOut = otherKindOut + urls
+                            addedBack = addedBack - urls
+                        }
+                    )
+                }
+            }
+        }
         val linkList: @Composable (Modifier) -> Unit = { modifier ->
             if (searchOpen && shown.isEmpty()) {
                 Text(
@@ -508,21 +560,6 @@ fun BatchDownloadSheet(
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (!searchOpen) {
-                    if (included.isEmpty() && leftOut.isNotEmpty()) {
-                        item(key = LEFT_OUT_KEY) {
-                            AllDownloadedCard(
-                                count = leftOut.size,
-                                onShow = { openSheet = BatchSheet.LEFT_OUT },
-                                onDownloadAgain = { addedBack = addedBack + leftOut.map { it.url } }
-                            )
-                        }
-                    } else if (leftOut.isNotEmpty() || inQueue > 0) {
-                        item(key = LEFT_OUT_KEY) {
-                            LeftOutLines(leftOut.size, inQueue) { openSheet = BatchSheet.LEFT_OUT }
-                        }
-                    }
-                }
                 items(shown, key = { info -> info.url }) { info ->
                     val format = state.formatOf(info)
                     Box(modifier = Modifier.scrollShrink(shrink)) {
@@ -758,6 +795,7 @@ fun BatchDownloadSheet(
                 ) {
                     listBar()
                     Spacer(modifier = Modifier.height(8.dp))
+                    notices()
                     linkList(Modifier.weight(1f))
                     Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
                 }
@@ -800,6 +838,8 @@ fun BatchDownloadSheet(
                 listBar()
 
                 Spacer(modifier = Modifier.height(8.dp))
+
+                notices()
 
                 // A phone shows a few links and leaves the rest of the sheet to the options; a
                 // tablet has the height for many more, and holding it to the phone's few left a
@@ -1340,7 +1380,6 @@ private enum class BatchSheet {
     THUMBNAIL, CHAPTERS, SUBTITLES, SPONSORBLOCK, FILENAME, COOKIES, LEFT_OUT
 }
 
-private const val LEFT_OUT_KEY = "#left-out"
 
 /** The row among [choices] that stands for the set's current audio choice. */
 private fun currentAudioChoice(

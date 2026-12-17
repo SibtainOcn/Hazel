@@ -926,6 +926,20 @@
         <item quantity="many">%d уже в очереди</item>
         <item quantity="other">%d уже в очереди</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">Только аудио сохранено: %d</item>
+        <item quantity="few">Только аудио сохранено: %d</item>
+        <item quantity="many">Только аудио сохранено: %d</item>
+        <item quantity="other">Только аудио сохранено: %d</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">Только видео сохранено: %d</item>
+        <item quantity="few">Только видео сохранено: %d</item>
+        <item quantity="many">Только видео сохранено: %d</item>
+        <item quantity="other">Только видео сохранено: %d</item>
+    </plurals>
+    <string name="batch_leave_out">Исключить</string>
+    <string name="batch_open_queue">Открыть</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d уже загружено</item>
         <item quantity="few">Все %d уже загружены</item>

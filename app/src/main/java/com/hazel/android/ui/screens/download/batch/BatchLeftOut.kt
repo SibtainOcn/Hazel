@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,23 +52,47 @@ import com.hazel.android.ui.theme.sheetRaisedColor
 
 /** The lines over the list saying what Download all leaves out, as one joined group. */
 @Composable
-internal fun LeftOutLines(leftOut: Int, inQueue: Int, onShow: () -> Unit) {
-    val count = (if (leftOut > 0) 1 else 0) + (if (inQueue > 0) 1 else 0)
+internal fun LeftOutLines(
+    leftOut: Int,
+    inQueue: Int,
+    otherKind: Int,
+    otherIsVideo: Boolean,
+    onShow: () -> Unit,
+    onOpenQueue: (() -> Unit)?,
+    onLeaveOutOther: () -> Unit
+) {
+    val count = listOf(leftOut, inQueue, otherKind).count { it > 0 }
+    if (count == 0) return
+    var index = 0
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (leftOut > 0) {
             LeftOutLine(
                 icon = Icons.Filled.CheckCircle,
                 text = pluralStringResource(R.plurals.batch_left_out, leftOut, leftOut),
-                shape = rowShape(0, count),
+                shape = rowShape(index++, count),
                 action = stringResource(R.string.batch_left_out_show),
                 onClick = onShow
+            )
+        }
+        if (otherKind > 0) {
+            LeftOutLine(
+                icon = if (otherIsVideo) Icons.Filled.Videocam else Icons.Filled.MusicNote,
+                text = pluralStringResource(
+                    if (otherIsVideo) R.plurals.batch_saved_as_video else R.plurals.batch_saved_as_audio,
+                    otherKind, otherKind
+                ),
+                shape = rowShape(index++, count),
+                action = stringResource(R.string.batch_leave_out),
+                onClick = onLeaveOutOther
             )
         }
         if (inQueue > 0) {
             LeftOutLine(
                 icon = Icons.Filled.Schedule,
                 text = pluralStringResource(R.plurals.batch_in_queue, inQueue, inQueue),
-                shape = rowShape(count - 1, count)
+                shape = rowShape(index, count),
+                action = onOpenQueue?.let { stringResource(R.string.batch_open_queue) },
+                onClick = onOpenQueue
             )
         }
     }
@@ -172,7 +198,7 @@ internal fun LeftOutSheet(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             itemsIndexed(leftOut, key = { _, info -> info.url }) { index, info ->
-                val copy = copies[info.url]?.firstOrNull { it.isVideo == isVideo(info) }
+                val copy = copies[info.url]?.let { list -> list.firstOrNull { it.isVideo == isVideo(info) } ?: list.firstOrNull() }
                 LeftOutRow(info, copy, rowShape(index, leftOut.size)) { onAddBack(info) }
             }
         }

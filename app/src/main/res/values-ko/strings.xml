@@ -857,6 +857,14 @@
     <plurals name="batch_in_queue">
         <item quantity="other">%d개는 이미 대기열에 있어요</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="other">%d개는 오디오로만 저장됨</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="other">%d개는 동영상으로만 저장됨</item>
+    </plurals>
+    <string name="batch_leave_out">제외</string>
+    <string name="batch_open_queue">열기</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">%d개 모두 이미 다운로드했어요</item>
     </plurals>

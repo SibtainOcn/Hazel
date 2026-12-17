@@ -886,6 +886,16 @@
         <item quantity="one">%d zaten kuyrukta</item>
         <item quantity="other">%d zaten kuyrukta</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d yalnızca ses olarak kayıtlı</item>
+        <item quantity="other">%d yalnızca ses olarak kayıtlı</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d yalnızca video olarak kayıtlı</item>
+        <item quantity="other">%d yalnızca video olarak kayıtlı</item>
+    </plurals>
+    <string name="batch_leave_out">Dışarıda bırak</string>
+    <string name="batch_open_queue">Aç</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d zaten indirildi</item>
         <item quantity="other">%d öğenin tümü zaten indirildi</item>

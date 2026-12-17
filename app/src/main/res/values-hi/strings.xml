@@ -870,6 +870,16 @@
         <item quantity="one">%d पहले से कतार में है</item>
         <item quantity="other">%d पहले से कतार में हैं</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d सिर्फ़ ऑडियो के रूप में सहेजे गए</item>
+        <item quantity="other">%d सिर्फ़ ऑडियो के रूप में सहेजे गए</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d सिर्फ़ वीडियो के रूप में सहेजे गए</item>
+        <item quantity="other">%d सिर्फ़ वीडियो के रूप में सहेजे गए</item>
+    </plurals>
+    <string name="batch_leave_out">छोड़ दें</string>
+    <string name="batch_open_queue">खोलें</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d पहले से डाउनलोड है</item>
         <item quantity="other">सभी %d पहले से डाउनलोड हैं</item>

@@ -898,6 +898,18 @@
         <item quantity="many">%d déjà dans la file</item>
         <item quantity="other">%d déjà dans la file</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d enregistrés en audio seulement</item>
+        <item quantity="many">%d enregistrés en audio seulement</item>
+        <item quantity="other">%d enregistrés en audio seulement</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d enregistrés en vidéo seulement</item>
+        <item quantity="many">%d enregistrés en vidéo seulement</item>
+        <item quantity="other">%d enregistrés en vidéo seulement</item>
+    </plurals>
+    <string name="batch_leave_out">Exclure</string>
+    <string name="batch_open_queue">Ouvrir</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d est déjà téléchargé</item>
         <item quantity="many">Les %d sont déjà téléchargés</item>

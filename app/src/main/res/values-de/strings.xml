@@ -870,6 +870,16 @@
         <item quantity="one">%d schon in der Warteschlange</item>
         <item quantity="other">%d schon in der Warteschlange</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="one">%d nur als Audio gespeichert</item>
+        <item quantity="other">%d nur als Audio gespeichert</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="one">%d nur als Video gespeichert</item>
+        <item quantity="other">%d nur als Video gespeichert</item>
+    </plurals>
+    <string name="batch_leave_out">Weglassen</string>
+    <string name="batch_open_queue">Öffnen</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d ist schon heruntergeladen</item>
         <item quantity="other">Alle %d sind schon heruntergeladen</item>

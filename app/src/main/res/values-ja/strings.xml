@@ -842,6 +842,14 @@
     <plurals name="batch_in_queue">
         <item quantity="other">%d 件はすでにキューにあります</item>
     </plurals>
+    <plurals name="batch_saved_as_audio">
+        <item quantity="other">%d 件は音声のみ保存済み</item>
+    </plurals>
+    <plurals name="batch_saved_as_video">
+        <item quantity="other">%d 件は動画のみ保存済み</item>
+    </plurals>
+    <string name="batch_leave_out">除外</string>
+    <string name="batch_open_queue">開く</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">%d 件すべてダウンロード済みです</item>
     </plurals>
