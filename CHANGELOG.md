@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Captions in the trimmer and in gallery videos, with a CC button to turn them on or off when the video has any.
 - Hazel updates are also checked when a share sheet or the player opens (at most every 6 hours), so people who only share to Hazel still get them; the check on opening the app runs at most once an hour.
 - Search history: hold a Recent entry for Select, Copy, Share and Remove; swipe left to start picking several (select all, copy, remove), swipe right to remove; filter Recent by site from the header.
 - Captions in the player: a Captions row in the player menu picks the language (Off, uploaded, auto captions, more languages), and a Player captions screen in Playback settings sets whether they start on, the language and their look (on, in the original language, Cyan on black by default). Downloaded videos show the captions inside them.
@@ -58,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
 
 ### Fixed
+- Downloaded videos with captions inside no longer show each caption line twice.
 - Hazel Gallery share and the downloaded video player keep taking taps after quality, link, cookies, tags, captions or full screen are opened from them and closed.
 - Download sheets keep taking taps after Tags, Hide from gallery or a caption is opened from them; a check in the unit tests stops a sheet or dialog from being opened inside another sheet again.
 - An automatic update install no longer restarts Hazel in the middle of something: it waits until no Hazel screen is open and nothing is downloading, converting or playing, then installs on its own.
@@ -96,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- The mini player's pause button is see-through while the video plays.
 - All Downloads menus are sized between compact and full; the sort menu no longer opens too wide when a field with a tick is chosen, and the Status dialog is a little tighter.
 - The Beta tag is gone from the Images tab of search options and from the Gallery tab.
 - Player Captions sheet: Style sits as a pill beside the title, so it stays in reach with many languages, and the original language is listed first.

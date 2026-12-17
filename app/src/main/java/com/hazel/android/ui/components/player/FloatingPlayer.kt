@@ -14,6 +14,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -213,6 +214,8 @@ private val MiniShape = RoundedCornerShape(20.dp)
 private val LargeShape = RoundedCornerShape(28.dp)
 private val MiniMargin = 12.dp
 private val MiniMaxWidth = 208.dp
+/** The mini player's pause button is see-through while the video plays, so the picture shows behind it. */
+private const val PLAYING_BUTTON_ALPHA = 0.45f
 private val Fly = spring<Rect>(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
 
 /** The mini player's width on a screen [hostWidth] wide: about half a phone's width. */
@@ -329,6 +332,7 @@ private fun MiniCard(
         }
         if (controller.hasVideo) {
             PlayerSurface(player = if (attached) controller.player else null, modifier = Modifier.fillMaxSize())
+            CaptionLayer(controller.caption, controller.captionPrefs, lifted = false)
         }
         AnimatedVisibility(visible = controls, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.18f))) {
@@ -350,11 +354,13 @@ private fun MiniCard(
                             modifier = Modifier.size(32.dp)
                         )
                     } else {
+                        val buttonAlpha by animateFloatAsState(if (controller.wantsToPlay) PLAYING_BUTTON_ALPHA else 1f, label = "miniButtonAlpha")
                         MorphingPlayButton(
                             playing = controller.wantsToPlay,
                             onClick = controller::toggle,
                             color = accent,
-                            size = 44.dp
+                            size = 44.dp,
+                            modifier = Modifier.graphicsLayer { alpha = buttonAlpha }
                         ) {
                             Icon(
                                 if (controller.wantsToPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
