@@ -383,6 +383,7 @@
     <string name="docs_changelog">Değişiklik günlüğü</string>
     <string name="docs_whats_new">Yenilikler</string>
     <string name="docs_license">Lisans</string>
+    <string name="docs_notice">Telif bildirimi</string>
     <string name="docs_open_in_browser">Tarayıcıda aç</string>
     <string name="docs_error_title">Bu sayfa yüklenemedi</string>
     <string name="docs_error_body">Bağlantınızı kontrol edin ve tekrar deneyin.</string>

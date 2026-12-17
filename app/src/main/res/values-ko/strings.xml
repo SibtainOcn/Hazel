@@ -377,6 +377,7 @@
     <string name="docs_changelog">변경 사항</string>
     <string name="docs_whats_new">새로운 기능</string>
     <string name="docs_license">라이선스</string>
+    <string name="docs_notice">저작권 고지</string>
     <string name="docs_open_in_browser">브라우저에서 열기</string>
     <string name="docs_error_title">이 페이지를 불러올 수 없어요</string>
     <string name="docs_error_body">인터넷 연결을 확인하고 다시 시도해 주세요.</string>

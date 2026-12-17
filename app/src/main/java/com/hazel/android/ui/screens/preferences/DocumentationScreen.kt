@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Copyright
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material3.Icon
@@ -103,6 +104,7 @@ enum class DocPage(
     FAQ(R.string.docs_faq, Icons.Filled.QuestionAnswer, "${SITE}faq.html"),
     CHANGELOG(R.string.docs_changelog, Icons.Filled.History, "$REPO/blob/main/CHANGELOG.md", "$RAW/CHANGELOG.md"),
     LICENSE(R.string.docs_license, Icons.Filled.Gavel, "$REPO/blob/main/LICENSE", "$RAW/LICENSE", plain = true),
+    NOTICE(R.string.docs_notice, Icons.Filled.Copyright, "$REPO/blob/main/NOTICE", "$RAW/NOTICE", plain = true),
 
     /** The repository's home page, opened only by the GitHub button; not listed or searched. */
     GITHUB(R.string.github_open_desc, Icons.Filled.Language, REPO);
@@ -169,7 +171,10 @@ fun DocumentationScreen(
                 .padding(horizontal = 20.dp)
         ) {
             ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(R.string.preferences_getting_started, Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.flatMap { page ->
-                val row: @Composable () -> Unit = { DocRow(page.labelRes, page.icon) { onOpen(page) } }
+                val row: @Composable () -> Unit = {
+                    val summary = if (page == DocPage.LICENSE) stringResource(R.string.docs_license_notice) else null
+                    DocRow(page.labelRes, page.icon, summary) { onOpen(page) }
+                }
                 if (page != DocPage.CHANGELOG) listOf(row)
                 else listOf(row, { DocRow(R.string.docs_whats_new, Icons.Filled.NewReleases) { whatsNewVisible = true } })
             })
@@ -192,10 +197,12 @@ fun DocumentationScreen(
 private fun DocRow(
     @androidx.annotation.StringRes label: Int,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    summary: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(stringResource(label)) },
+        supportingContent = summary?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
         leadingContent = { SettingIcon(icon) },
         trailingContent = {
             Icon(
