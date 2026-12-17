@@ -819,8 +819,8 @@
     <string name="batch_bar_container">コンテナ</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">ダウンロード</string>
     <string name="batch_header_subtitle">ダウンロードを調整</string>
+    <string name="batch_overview">概要</string>
     <string name="batch_download_action">ダウンロード</string>
     <string name="batch_stop_selecting">選択を終了</string>
     <string name="batch_start_selecting">リンクを選択</string>

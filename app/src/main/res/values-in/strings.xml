@@ -819,8 +819,8 @@
     <string name="batch_bar_container">Wadah</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Unduh</string>
     <string name="batch_header_subtitle">Sesuaikan unduhan</string>
+    <string name="batch_overview">Ringkasan</string>
     <string name="batch_download_action">Unduh</string>
     <string name="batch_stop_selecting">Selesai memilih</string>
     <string name="batch_start_selecting">Pilih tautan</string>

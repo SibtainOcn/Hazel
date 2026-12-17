@@ -834,8 +834,8 @@
     <string name="batch_bar_container">컨테이너</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">다운로드</string>
     <string name="batch_header_subtitle">다운로드 조정</string>
+    <string name="batch_overview">개요</string>
     <string name="batch_download_action">다운로드</string>
     <string name="batch_stop_selecting">선택 중지</string>
     <string name="batch_start_selecting">링크 선택</string>

@@ -61,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Download all opens its sheet every time, skips links already running or downloaded, asks before downloading songs saved as the other kind again, its notices no longer shrink the list, and a tap on a left-out song opens its own sheet.
-- Download all sheet: one header row with the link count; Download, Search and menu form one connected group with Save to Hazel in the menu, the size total is gone, quality tags use the quality sheet's tint, and the row type button uses the cookie mark.
+- Download all sheet: an Overview heading over the link count (also on the Gallery Download all sheet); Download, Search and menu form one connected group with Save to Hazel in the menu, the size total is gone, quality tags use the quality sheet's tint, and the row type button uses the cookie mark.
 - Downloaded videos with captions inside no longer show each caption line twice.
 - Hazel Gallery share and the downloaded video player keep taking taps after quality, link, cookies, tags, captions or full screen are opened from them and closed.
 - Download sheets keep taking taps after Tags, Hide from gallery or a caption is opened from them; a check in the unit tests stops a sheet or dialog from being opened inside another sheet again.

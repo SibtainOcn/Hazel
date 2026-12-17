@@ -819,8 +819,8 @@
     <string name="batch_bar_container">封装格式</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">下载</string>
     <string name="batch_header_subtitle">调整下载</string>
+    <string name="batch_overview">概览</string>
     <string name="batch_download_action">下载</string>
     <string name="batch_stop_selecting">结束选择</string>
     <string name="batch_start_selecting">选择链接</string>

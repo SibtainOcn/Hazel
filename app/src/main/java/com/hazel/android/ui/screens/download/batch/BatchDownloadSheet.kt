@@ -346,14 +346,24 @@ fun BatchDownloadSheet(
 
         // ── What the list holds, and the controls that act on the list itself ──
         val countTag: @Composable () -> Unit = {
-            LinkCountTag(
-                text = if (state.selectionMode) {
-                    pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
-                } else {
-                    pluralStringResource(R.plurals.batch_links, included.size, included.size)
-                },
-                selecting = state.selectionMode
-            )
+            Column {
+                Text(
+                    stringResource(R.string.batch_overview),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                LinkCountTag(
+                    text = if (state.selectionMode) {
+                        pluralStringResource(R.plurals.batch_selected, state.selected.size, state.selected.size)
+                    } else {
+                        pluralStringResource(R.plurals.batch_links, included.size, included.size)
+                    },
+                    selecting = state.selectionMode
+                )
+            }
         }
         val moreButton: @Composable (Shape) -> Unit = { shape ->
             Box {

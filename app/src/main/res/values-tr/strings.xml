@@ -859,8 +859,8 @@
     <string name="batch_bar_container">Kapsayıcı</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">İndir</string>
     <string name="batch_header_subtitle">İndirmeyi ayarla</string>
+    <string name="batch_overview">Genel bakış</string>
     <string name="batch_download_action">İndir</string>
     <string name="batch_stop_selecting">Seçmeyi durdur</string>
     <string name="batch_start_selecting">Bağlantıları seç</string>

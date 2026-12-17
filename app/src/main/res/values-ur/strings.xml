@@ -859,8 +859,8 @@
     <string name="batch_bar_container">کنٹینر</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">ڈاؤن لوڈ</string>
     <string name="batch_header_subtitle">ڈاؤن لوڈ ایڈجسٹ کریں</string>
+    <string name="batch_overview">جائزہ</string>
     <string name="batch_download_action">ڈاؤن لوڈ کریں</string>
     <string name="batch_stop_selecting">منتخب کرنا بند کریں</string>
     <string name="batch_start_selecting">لنکس منتخب کریں</string>

@@ -843,8 +843,8 @@
     <string name="batch_bar_container">Container</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Herunterladen</string>
     <string name="batch_header_subtitle">Download anpassen</string>
+    <string name="batch_overview">Übersicht</string>
     <string name="batch_download_action">Herunterladen</string>
     <string name="batch_stop_selecting">Auswahl beenden</string>
     <string name="batch_start_selecting">Links auswählen</string>

@@ -891,8 +891,8 @@
     <string name="batch_bar_container">Контейнер</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Загрузка</string>
     <string name="batch_header_subtitle">Настроить загрузку</string>
+    <string name="batch_overview">Обзор</string>
     <string name="batch_download_action">Скачать</string>
     <string name="batch_stop_selecting">Завершить выбор</string>
     <string name="batch_start_selecting">Выбрать ссылки</string>

@@ -843,8 +843,8 @@
     <string name="batch_bar_container">कंटेनर</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">डाउनलोड</string>
     <string name="batch_header_subtitle">डाउनलोड सेट करें</string>
+    <string name="batch_overview">अवलोकन</string>
     <string name="batch_download_action">डाउनलोड</string>
     <string name="batch_stop_selecting">चुनना बंद करें</string>
     <string name="batch_start_selecting">लिंक चुनें</string>

@@ -902,8 +902,8 @@
     <string name="batch_bar_container">Container</string>
 
     <!-- Batch download sheet -->
-    <string name="batch_header_title">Download</string>
     <string name="batch_header_subtitle">Adjust download</string>
+    <string name="batch_overview">Overview</string>
     <string name="batch_download_action">Download</string>
     <string name="batch_stop_selecting">Stop selecting</string>
     <string name="batch_start_selecting">Select links</string>
