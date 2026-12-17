@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Documentation shows the copyright line under License and a Notice page with the license's additional terms.
+
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 

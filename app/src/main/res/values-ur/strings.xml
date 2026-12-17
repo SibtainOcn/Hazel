@@ -383,6 +383,7 @@
     <string name="docs_changelog">تبدیلیوں کا لاگ</string>
     <string name="docs_whats_new">نیا کیا ہے</string>
     <string name="docs_license">لائسنس</string>
+    <string name="docs_notice">نوٹس</string>
     <string name="docs_open_in_browser">براؤزر میں کھولیں</string>
     <string name="docs_error_title">یہ صفحہ لوڈ نہیں ہو سکا</string>
     <string name="docs_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
