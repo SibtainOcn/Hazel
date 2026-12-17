@@ -882,13 +882,13 @@
         <item quantity="one">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
         <item quantity="other">%d پہلے سے ڈاؤن لوڈ، چھوڑ دیے</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d پہلے سے فون میں آڈیو کے طور پر</item>
-        <item quantity="other">%d پہلے سے فون میں آڈیو کے طور پر</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں آڈیو کے طور پر</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d پہلے سے فون میں ویڈیو کے طور پر</item>
-        <item quantity="other">%d پہلے سے فون میں ویڈیو کے طور پر</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
+        <item quantity="other">%d پہلے سے ڈیوائس میں ویڈیو کے طور پر</item>
     </plurals>
     <string name="batch_download_again_as_video">انہیں ویڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>
     <string name="batch_download_again_as_audio">انہیں آڈیو کے طور پر دوبارہ ڈاؤن لوڈ کریں؟</string>

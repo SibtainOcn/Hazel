@@ -866,13 +866,13 @@
         <item quantity="one">%d पहले से डाउनलोड, छोड़े गए</item>
         <item quantity="other">%d पहले से डाउनलोड, छोड़े गए</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d पहले से फ़ोन में ऑडियो के रूप में</item>
-        <item quantity="other">%d पहले से फ़ोन में ऑडियो के रूप में</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d पहले से डिवाइस में ऑडियो के रूप में</item>
+        <item quantity="other">%d पहले से डिवाइस में ऑडियो के रूप में</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d पहले से फ़ोन में वीडियो के रूप में</item>
-        <item quantity="other">%d पहले से फ़ोन में वीडियो के रूप में</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d पहले से डिवाइस में वीडियो के रूप में</item>
+        <item quantity="other">%d पहले से डिवाइस में वीडियो के रूप में</item>
     </plurals>
     <string name="batch_download_again_as_video">इन्हें वीडियो के रूप में फिर से डाउनलोड करें?</string>
     <string name="batch_download_again_as_audio">इन्हें ऑडियो के रूप में फिर से डाउनलोड करें?</string>

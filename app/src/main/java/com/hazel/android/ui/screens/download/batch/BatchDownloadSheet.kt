@@ -361,7 +361,7 @@ fun BatchDownloadSheet(
                     } else {
                         pluralStringResource(R.plurals.batch_links, included.size, included.size)
                     },
-                    selecting = state.selectionMode
+                    onEndSelection = if (state.selectionMode) state::endSelection else null
                 )
             }
         }
@@ -454,10 +454,12 @@ fun BatchDownloadSheet(
                     Spacer(modifier = Modifier.width(3.dp))
                 }
                 HeaderButton(
-                    painter = rememberVectorPainter(if (state.selectionMode) Icons.Filled.Close else Icons.Filled.Search),
-                    label = stringResource(if (state.selectionMode) R.string.batch_stop_selecting else R.string.batch_search_open),
+                    painter = rememberVectorPainter(Icons.Filled.Search),
+                    label = stringResource(if (searchOpen) R.string.batch_search_close else R.string.batch_search_open),
                     shape = if (withDownload) HEADER_MIDDLE else HEADER_START,
-                    onClick = { if (state.selectionMode) state.endSelection() else searchOpen = true }
+                    active = searchOpen,
+                    modifier = Modifier.onGloballyPositioned { bounds.toggle = it },
+                    onClick = { if (searchOpen) closeSearch() else searchOpen = true }
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 moreButton(HEADER_END)
@@ -470,23 +472,24 @@ fun BatchDownloadSheet(
                     .heightIn(min = 44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (searchOpen) {
-                    LinkSearchField(
-                        query = query,
-                        onQueryChange = { query = it },
-                        onClose = closeSearch,
-                        modifier = Modifier
-                            .weight(1f)
-                            .onGloballyPositioned { bounds.field = it }
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    moreButton(HEADER_ALONE)
-                } else {
-                    countTag()
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Spacer(modifier = Modifier.weight(1f))
-                    listTools(false)
-                }
+                countTag()
+                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.weight(1f))
+                listTools(false)
+            }
+        }
+        // Opens under the header, which stays as it was, notices and Download included.
+        val searchRow: @Composable () -> Unit = {
+            if (searchOpen) {
+                LinkSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onClose = closeSearch,
+                    modifier = Modifier
+                        .padding(start = SIDE, end = SIDE, top = 8.dp)
+                        .fillMaxWidth()
+                        .onGloballyPositioned { bounds.field = it }
+                )
             }
         }
 
@@ -497,7 +500,7 @@ fun BatchDownloadSheet(
         LaunchedEffect(query) { if (query.isNotEmpty()) linkListState.scrollToItem(0) }
         // Above the list rather than inside it, so they add to the sheet's height instead of
         // taking rows away from the list's fixed height.
-        val hasNotices = !searchOpen && (leftOut.isNotEmpty() || inQueue > 0 || otherKind.isNotEmpty())
+        val hasNotices = leftOut.isNotEmpty() || inQueue > 0 || otherKind.isNotEmpty()
         val notices: @Composable () -> Unit = {
             if (hasNotices) {
                 Box(modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp)) {
@@ -778,6 +781,7 @@ fun BatchDownloadSheet(
                         .fillMaxHeight()
                 ) {
                     listBar(Modifier.padding(horizontal = SIDE))
+                    searchRow()
                     Spacer(modifier = Modifier.height(12.dp))
                     notices()
                     linkList(Modifier.weight(1f))
@@ -810,15 +814,12 @@ fun BatchDownloadSheet(
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // One row: the count, then the Download group, which moves under it only where it
-                // would not fit beside it. Searching gives the field the whole row.
-                if (searchOpen) {
-                    listBar(Modifier.padding(horizontal = SIDE))
-                } else {
-                    SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
-                        countTag()
-                        listTools(true)
-                    }
+                // would not fit beside it.
+                SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
+                    countTag()
+                    listTools(true)
                 }
+                searchRow()
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -1272,7 +1273,9 @@ internal fun Modifier.endsSearchOnTouchOutside(searchOpen: Boolean, bounds: Sear
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val sheet = bounds.sheet ?: return@awaitEachGesture
                 val field = bounds.field?.takeIf { it.isAttached } ?: return@awaitEachGesture
-                if (!field.boundsInRoot().contains(sheet.localToRoot(down.position))) onOutside()
+                val at = sheet.localToRoot(down.position)
+                val onToggle = bounds.toggle?.takeIf { it.isAttached }?.boundsInRoot()?.contains(at) == true
+                if (!onToggle && !field.boundsInRoot().contains(at)) onOutside()
             }
         }
 
@@ -1359,6 +1362,8 @@ private fun MediaInfo.matches(query: String): Boolean =
 internal class SearchBounds {
     var sheet: LayoutCoordinates? = null
     var field: LayoutCoordinates? = null
+    /** The button that opens and closes the search, which handles its own touches. */
+    var toggle: LayoutCoordinates? = null
 }
 
 /** How far the sheet's content sits from its sides: close to the edge, so the list gets the width. */
@@ -1376,40 +1381,53 @@ internal const val BATCH_LINK_LIST_TAG = "batch_link_list"
 private val HEADER_START = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
 private val HEADER_MIDDLE = RoundedCornerShape(8.dp)
 private val HEADER_END = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
-private val HEADER_ALONE = RoundedCornerShape(22.dp)
 
-/** How many links the set holds, or how many are ticked while selecting. */
+/** How many links the set holds, or how many are ticked while selecting; then a tap ends selecting. */
 @Composable
-private fun LinkCountTag(text: String, selecting: Boolean) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = if (selecting) accentTint() else sheetButtonColor,
-        contentColor = if (selecting) accentInk() else MaterialTheme.colorScheme.onSurface
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-        )
+private fun LinkCountTag(text: String, onEndSelection: (() -> Unit)?) {
+    val selecting = onEndSelection != null
+    val shape = RoundedCornerShape(50)
+    val color = if (selecting) accentTint() else sheetButtonColor
+    val content = if (selecting) accentInk() else MaterialTheme.colorScheme.onSurface
+    val label: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = if (selecting) 10.dp else 14.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+            if (selecting) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.batch_stop_selecting), modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+    if (onEndSelection != null) {
+        Surface(onClick = onEndSelection, shape = shape, color = color, contentColor = content, content = label)
+    } else {
+        Surface(shape = shape, color = color, contentColor = content, content = label)
     }
 }
 
 /** One of the header's connected buttons, drawn like the single sheet's link and incognito group. */
 @Composable
-private fun HeaderButton(painter: Painter, label: String, shape: Shape, onClick: () -> Unit) {
+private fun HeaderButton(
+    painter: Painter,
+    label: String,
+    shape: Shape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false
+) {
     val accent = MaterialTheme.colorScheme.primary
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(44.dp)
             .clip(shape)
-            .background(accent.copy(alpha = 0.15f))
+            .background(if (active) accent else accent.copy(alpha = 0.15f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painter, contentDescription = label, modifier = Modifier.size(22.dp), tint = accent)
+        Icon(painter, contentDescription = label, modifier = Modifier.size(22.dp), tint = if (active) MaterialTheme.colorScheme.onPrimary else accent)
     }
 }
 

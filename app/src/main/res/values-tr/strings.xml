@@ -882,13 +882,13 @@
         <item quantity="one">%d zaten indirildi, atlandı</item>
         <item quantity="other">%d zaten indirildi, atlandı</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d zaten telefonda ses olarak var</item>
-        <item quantity="other">%d zaten telefonda ses olarak var</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d zaten cihazda ses olarak var</item>
+        <item quantity="other">%d zaten cihazda ses olarak var</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d zaten telefonda video olarak var</item>
-        <item quantity="other">%d zaten telefonda video olarak var</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d zaten cihazda video olarak var</item>
+        <item quantity="other">%d zaten cihazda video olarak var</item>
     </plurals>
     <string name="batch_download_again_as_video">Video olarak yeniden indirilsin mi?</string>
     <string name="batch_download_again_as_audio">Ses olarak yeniden indirilsin mi?</string>

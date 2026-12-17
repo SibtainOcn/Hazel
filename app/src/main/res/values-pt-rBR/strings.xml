@@ -893,15 +893,15 @@
         <item quantity="many">%d já baixados, ignorados</item>
         <item quantity="other">%d já baixados, ignorados</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d já no seu celular como áudio</item>
-        <item quantity="many">%d já no seu celular como áudio</item>
-        <item quantity="other">%d já no seu celular como áudio</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d já no seu dispositivo como áudio</item>
+        <item quantity="many">%d já no seu dispositivo como áudio</item>
+        <item quantity="other">%d já no seu dispositivo como áudio</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d já no seu celular como vídeo</item>
-        <item quantity="many">%d já no seu celular como vídeo</item>
-        <item quantity="other">%d já no seu celular como vídeo</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d já no seu dispositivo como vídeo</item>
+        <item quantity="many">%d já no seu dispositivo como vídeo</item>
+        <item quantity="other">%d já no seu dispositivo como vídeo</item>
     </plurals>
     <string name="batch_download_again_as_video">Baixar de novo como vídeo?</string>
     <string name="batch_download_again_as_audio">Baixar de novo como áudio?</string>

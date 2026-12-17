@@ -839,10 +839,10 @@
     <plurals name="batch_skipped">
         <item quantity="other">%d 件はダウンロード済みのためスキップ</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
+    <plurals name="batch_on_device_as_audio">
         <item quantity="other">%d 件は音声として保存済み</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
+    <plurals name="batch_on_device_as_video">
         <item quantity="other">%d 件は動画として保存済み</item>
     </plurals>
     <string name="batch_download_again_as_video">動画としてもう一度ダウンロードしますか？</string>

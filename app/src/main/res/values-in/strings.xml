@@ -839,11 +839,11 @@
     <plurals name="batch_skipped">
         <item quantity="other">%d sudah diunduh, dilewati</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="other">%d sudah ada di ponsel sebagai audio</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d sudah ada di perangkat sebagai audio</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="other">%d sudah ada di ponsel sebagai video</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d sudah ada di perangkat sebagai video</item>
     </plurals>
     <string name="batch_download_again_as_video">Unduh lagi sebagai video?</string>
     <string name="batch_download_again_as_audio">Unduh lagi sebagai audio?</string>

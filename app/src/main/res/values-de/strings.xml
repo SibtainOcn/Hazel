@@ -866,13 +866,13 @@
         <item quantity="one">%d bereits heruntergeladen, übersprungen</item>
         <item quantity="other">%d bereits heruntergeladen, übersprungen</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d bereits als Audio auf dem Handy</item>
-        <item quantity="other">%d bereits als Audio auf dem Handy</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d bereits als Audio auf dem Gerät</item>
+        <item quantity="other">%d bereits als Audio auf dem Gerät</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d bereits als Video auf dem Handy</item>
-        <item quantity="other">%d bereits als Video auf dem Handy</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d bereits als Video auf dem Gerät</item>
+        <item quantity="other">%d bereits als Video auf dem Gerät</item>
     </plurals>
     <string name="batch_download_again_as_video">Als Video erneut herunterladen?</string>
     <string name="batch_download_again_as_audio">Als Audio erneut herunterladen?</string>

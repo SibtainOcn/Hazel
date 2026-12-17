@@ -839,11 +839,11 @@
     <plurals name="batch_skipped">
         <item quantity="other">%d 个已下载，已跳过</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="other">%d 个已作为音频保存在手机上</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="other">%d 个已作为音频保存在设备上</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="other">%d 个已作为视频保存在手机上</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="other">%d 个已作为视频保存在设备上</item>
     </plurals>
     <string name="batch_download_again_as_video">要再次下载为视频吗？</string>
     <string name="batch_download_again_as_audio">要再次下载为音频吗？</string>

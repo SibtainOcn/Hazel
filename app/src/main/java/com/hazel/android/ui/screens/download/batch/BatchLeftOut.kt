@@ -93,7 +93,7 @@ internal fun RepeatNotices(
         if (otherKind > 0) {
             QuestionCard(
                 title = pluralStringResource(
-                    if (otherIsVideo) R.plurals.batch_on_phone_as_video else R.plurals.batch_on_phone_as_audio,
+                    if (otherIsVideo) R.plurals.batch_on_device_as_video else R.plurals.batch_on_device_as_audio,
                     otherKind, otherKind
                 ),
                 subtitle = stringResource(if (otherIsVideo) R.string.batch_download_again_as_audio else R.string.batch_download_again_as_video),

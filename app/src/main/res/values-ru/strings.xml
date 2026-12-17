@@ -920,17 +920,17 @@
         <item quantity="many">Уже скачано, пропущено: %d</item>
         <item quantity="other">Уже скачано, пропущено: %d</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">Уже на телефоне как аудио: %d</item>
-        <item quantity="few">Уже на телефоне как аудио: %d</item>
-        <item quantity="many">Уже на телефоне как аудио: %d</item>
-        <item quantity="other">Уже на телефоне как аудио: %d</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">Уже на устройстве как аудио: %d</item>
+        <item quantity="few">Уже на устройстве как аудио: %d</item>
+        <item quantity="many">Уже на устройстве как аудио: %d</item>
+        <item quantity="other">Уже на устройстве как аудио: %d</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">Уже на телефоне как видео: %d</item>
-        <item quantity="few">Уже на телефоне как видео: %d</item>
-        <item quantity="many">Уже на телефоне как видео: %d</item>
-        <item quantity="other">Уже на телефоне как видео: %d</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">Уже на устройстве как видео: %d</item>
+        <item quantity="few">Уже на устройстве как видео: %d</item>
+        <item quantity="many">Уже на устройстве как видео: %d</item>
+        <item quantity="other">Уже на устройстве как видео: %d</item>
     </plurals>
     <string name="batch_download_again_as_video">Скачать снова как видео?</string>
     <string name="batch_download_again_as_audio">Скачать снова как аудио?</string>

@@ -854,10 +854,10 @@
     <plurals name="batch_skipped">
         <item quantity="other">%d개는 이미 다운로드되어 건너뜀</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
+    <plurals name="batch_on_device_as_audio">
         <item quantity="other">%d개는 이미 오디오로 저장됨</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
+    <plurals name="batch_on_device_as_video">
         <item quantity="other">%d개는 이미 동영상으로 저장됨</item>
     </plurals>
     <string name="batch_download_again_as_video">동영상으로 다시 다운로드할까요?</string>

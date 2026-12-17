@@ -925,13 +925,13 @@
         <item quantity="one">%d already downloaded, skipped</item>
         <item quantity="other">%d already downloaded, skipped</item>
     </plurals>
-    <plurals name="batch_on_phone_as_audio">
-        <item quantity="one">%d already on your phone as audio</item>
-        <item quantity="other">%d already on your phone as audio</item>
+    <plurals name="batch_on_device_as_audio">
+        <item quantity="one">%d already on your device as audio</item>
+        <item quantity="other">%d already on your device as audio</item>
     </plurals>
-    <plurals name="batch_on_phone_as_video">
-        <item quantity="one">%d already on your phone as video</item>
-        <item quantity="other">%d already on your phone as video</item>
+    <plurals name="batch_on_device_as_video">
+        <item quantity="one">%d already on your device as video</item>
+        <item quantity="other">%d already on your device as video</item>
     </plurals>
     <string name="batch_download_again_as_video">Download them again as video?</string>
     <string name="batch_download_again_as_audio">Download them again as audio?</string>
