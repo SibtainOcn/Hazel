@@ -836,20 +836,23 @@
     <plurals name="batch_links">
         <item quantity="other">%d 件のリンク</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="other">%d 件はダウンロード済みのため除外</item>
+    <plurals name="batch_skipped">
+        <item quantity="other">%d 件はダウンロード済みのためスキップ</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="other">%d 件はすでにキューにあります</item>
+    <plurals name="batch_on_phone_as_audio">
+        <item quantity="other">%d 件は音声として保存済み</item>
     </plurals>
-    <plurals name="batch_saved_as_audio">
-        <item quantity="other">%d 件は音声のみ保存済み</item>
+    <plurals name="batch_on_phone_as_video">
+        <item quantity="other">%d 件は動画として保存済み</item>
     </plurals>
-    <plurals name="batch_saved_as_video">
-        <item quantity="other">%d 件は動画のみ保存済み</item>
+    <string name="batch_download_again_as_video">動画としてもう一度ダウンロードしますか？</string>
+    <string name="batch_download_again_as_audio">音声としてもう一度ダウンロードしますか？</string>
+    <string name="batch_skip_them">スキップ</string>
+    <string name="batch_download_too">ダウンロードする</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d 件は実行中</item>
     </plurals>
-    <string name="batch_leave_out">除外</string>
-    <string name="batch_open_queue">開く</string>
+    <string name="batch_open_running">開く</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">%d 件すべてダウンロード済みです</item>
     </plurals>

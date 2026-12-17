@@ -888,28 +888,31 @@
         <item quantity="many">%d de liens</item>
         <item quantity="other">%d liens</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d déjà téléchargé, mis de côté</item>
-        <item quantity="many">%d déjà téléchargés, mis de côté</item>
-        <item quantity="other">%d déjà téléchargés, mis de côté</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d déjà téléchargés, ignorés</item>
+        <item quantity="many">%d déjà téléchargés, ignorés</item>
+        <item quantity="other">%d déjà téléchargés, ignorés</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d déjà dans la file</item>
-        <item quantity="many">%d déjà dans la file</item>
-        <item quantity="other">%d déjà dans la file</item>
+    <plurals name="batch_on_phone_as_audio">
+        <item quantity="one">%d déjà sur votre téléphone en audio</item>
+        <item quantity="many">%d déjà sur votre téléphone en audio</item>
+        <item quantity="other">%d déjà sur votre téléphone en audio</item>
     </plurals>
-    <plurals name="batch_saved_as_audio">
-        <item quantity="one">%d enregistrés en audio seulement</item>
-        <item quantity="many">%d enregistrés en audio seulement</item>
-        <item quantity="other">%d enregistrés en audio seulement</item>
+    <plurals name="batch_on_phone_as_video">
+        <item quantity="one">%d déjà sur votre téléphone en vidéo</item>
+        <item quantity="many">%d déjà sur votre téléphone en vidéo</item>
+        <item quantity="other">%d déjà sur votre téléphone en vidéo</item>
     </plurals>
-    <plurals name="batch_saved_as_video">
-        <item quantity="one">%d enregistrés en vidéo seulement</item>
-        <item quantity="many">%d enregistrés en vidéo seulement</item>
-        <item quantity="other">%d enregistrés en vidéo seulement</item>
+    <string name="batch_download_again_as_video">Les retélécharger en vidéo ?</string>
+    <string name="batch_download_again_as_audio">Les retélécharger en audio ?</string>
+    <string name="batch_skip_them">Les ignorer</string>
+    <string name="batch_download_too">Télécharger aussi</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d déjà en cours</item>
+        <item quantity="many">%d déjà en cours</item>
+        <item quantity="other">%d déjà en cours</item>
     </plurals>
-    <string name="batch_leave_out">Exclure</string>
-    <string name="batch_open_queue">Ouvrir</string>
+    <string name="batch_open_running">Ouvrir</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d est déjà téléchargé</item>
         <item quantity="many">Les %d sont déjà téléchargés</item>

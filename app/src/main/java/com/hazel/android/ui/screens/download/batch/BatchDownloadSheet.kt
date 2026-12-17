@@ -217,6 +217,8 @@ fun BatchDownloadSheet(
     var addedBack by remember { mutableStateOf(emptySet<String>()) }
     // Links saved only as the other kind, which the user chose to leave out as well.
     var otherKindOut by remember { mutableStateOf(emptySet<String>()) }
+    // Links saved only as the other kind that the user chose to download again.
+    var otherKindKept by remember { mutableStateOf(emptySet<String>()) }
     val inQueue = remember(results, queued) { if (queued.isEmpty()) 0 else results.count { it.url in queued } }
     val checksCopies = onDevice.isNotEmpty() && !options.splitByChapters
     val leftOut = remember(results, onDevice, queued, finished, addedBack, otherKindOut, state.videoTab, state.formatFor, options.splitByChapters) {
@@ -232,9 +234,9 @@ fun BatchDownloadSheet(
         else leftOut.mapTo(HashSet()) { it.url }.let { out -> results.filter { it.url !in out && it.url !in queued } }
     }
     // Still in the set but already on the device as the other kind (audio for a video row, or the reverse).
-    val otherKind = remember(included, onDevice, state.videoTab, state.formatFor, options.splitByChapters) {
+    val otherKind = remember(included, onDevice, otherKindKept, state.videoTab, state.formatFor, options.splitByChapters) {
         if (!checksCopies) emptyList()
-        else included.filter { info -> onDevice[info.url]?.any { it.isVideo != state.rowIsVideo(info) } == true }
+        else included.filter { info -> info.url !in otherKindKept && onDevice[info.url]?.any { it.isVideo != state.rowIsVideo(info) } == true }
     }
     state.show(included, results)
     // The set starts from the download settings, and follows them if they change.
@@ -508,33 +510,25 @@ fun BatchDownloadSheet(
         val hasNotices = !searchOpen && (leftOut.isNotEmpty() || inQueue > 0 || otherKind.isNotEmpty())
         val notices: @Composable () -> Unit = {
             if (hasNotices) {
-                val otherIsVideo = otherKind.firstOrNull()?.let { !state.rowIsVideo(it) } ?: false
-                Column(
-                    modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (included.isEmpty() && leftOut.isNotEmpty()) {
-                        AllDownloadedCard(
-                            count = leftOut.size,
-                            onShow = { openSheet = BatchSheet.LEFT_OUT },
-                            onDownloadAgain = {
-                                addedBack = addedBack + leftOut.map { it.url }
-                                otherKindOut = emptySet()
-                            }
-                        )
-                    }
-                    LeftOutLines(
-                        leftOut = if (included.isEmpty()) 0 else leftOut.size,
-                        inQueue = inQueue,
+                Box(modifier = Modifier.padding(start = SIDE, end = SIDE, bottom = 8.dp)) {
+                    RepeatNotices(
+                        leftOut = leftOut.size,
+                        allLeftOut = included.isEmpty() && leftOut.isNotEmpty(),
                         otherKind = otherKind.size,
-                        otherIsVideo = otherIsVideo,
+                        otherIsVideo = otherKind.firstOrNull()?.let { !state.rowIsVideo(it) } ?: false,
+                        running = inQueue,
                         onShow = { openSheet = BatchSheet.LEFT_OUT },
-                        onOpenQueue = onOpenQueue,
-                        onLeaveOutOther = {
+                        onDownloadAgain = {
+                            addedBack = addedBack + leftOut.map { it.url }
+                            otherKindOut = emptySet()
+                        },
+                        onSkipOther = {
                             val urls = otherKind.mapTo(HashSet()) { it.url }
                             otherKindOut = otherKindOut + urls
                             addedBack = addedBack - urls
-                        }
+                        },
+                        onKeepOther = { otherKindKept = otherKindKept + otherKind.map { it.url } },
+                        onOpenRunning = onOpenQueue
                     )
                 }
             }

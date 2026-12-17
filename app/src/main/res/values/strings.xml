@@ -921,24 +921,27 @@
         <item quantity="one">%d link</item>
         <item quantity="other">%d links</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="one">%d already downloaded, left out</item>
-        <item quantity="other">%d already downloaded, left out</item>
+    <plurals name="batch_skipped">
+        <item quantity="one">%d already downloaded, skipped</item>
+        <item quantity="other">%d already downloaded, skipped</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="one">%d already in the queue</item>
-        <item quantity="other">%d already in the queue</item>
+    <plurals name="batch_on_phone_as_audio">
+        <item quantity="one">%d already on your phone as audio</item>
+        <item quantity="other">%d already on your phone as audio</item>
     </plurals>
-    <plurals name="batch_saved_as_audio">
-        <item quantity="one">%d saved as audio only</item>
-        <item quantity="other">%d saved as audio only</item>
+    <plurals name="batch_on_phone_as_video">
+        <item quantity="one">%d already on your phone as video</item>
+        <item quantity="other">%d already on your phone as video</item>
     </plurals>
-    <plurals name="batch_saved_as_video">
-        <item quantity="one">%d saved as video only</item>
-        <item quantity="other">%d saved as video only</item>
+    <string name="batch_download_again_as_video">Download them again as video?</string>
+    <string name="batch_download_again_as_audio">Download them again as audio?</string>
+    <string name="batch_skip_them">Skip them</string>
+    <string name="batch_download_too">Download too</string>
+    <plurals name="batch_running">
+        <item quantity="one">%d already running</item>
+        <item quantity="other">%d already running</item>
     </plurals>
-    <string name="batch_leave_out">Leave out</string>
-    <string name="batch_open_queue">Open</string>
+    <string name="batch_open_running">Open</string>
     <plurals name="batch_all_downloaded">
         <item quantity="one">%d is already downloaded</item>
         <item quantity="other">All %d are already downloaded</item>

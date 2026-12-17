@@ -851,20 +851,23 @@
     <plurals name="batch_links">
         <item quantity="other">링크 %d개</item>
     </plurals>
-    <plurals name="batch_left_out">
-        <item quantity="other">%d개는 이미 다운로드해서 제외</item>
+    <plurals name="batch_skipped">
+        <item quantity="other">%d개는 이미 다운로드되어 건너뜀</item>
     </plurals>
-    <plurals name="batch_in_queue">
-        <item quantity="other">%d개는 이미 대기열에 있어요</item>
+    <plurals name="batch_on_phone_as_audio">
+        <item quantity="other">%d개는 이미 오디오로 저장됨</item>
     </plurals>
-    <plurals name="batch_saved_as_audio">
-        <item quantity="other">%d개는 오디오로만 저장됨</item>
+    <plurals name="batch_on_phone_as_video">
+        <item quantity="other">%d개는 이미 동영상으로 저장됨</item>
     </plurals>
-    <plurals name="batch_saved_as_video">
-        <item quantity="other">%d개는 동영상으로만 저장됨</item>
+    <string name="batch_download_again_as_video">동영상으로 다시 다운로드할까요?</string>
+    <string name="batch_download_again_as_audio">오디오로 다시 다운로드할까요?</string>
+    <string name="batch_skip_them">건너뛰기</string>
+    <string name="batch_download_too">그래도 다운로드</string>
+    <plurals name="batch_running">
+        <item quantity="other">%d개 이미 실행 중</item>
     </plurals>
-    <string name="batch_leave_out">제외</string>
-    <string name="batch_open_queue">열기</string>
+    <string name="batch_open_running">열기</string>
     <plurals name="batch_all_downloaded">
         <item quantity="other">%d개 모두 이미 다운로드했어요</item>
     </plurals>
