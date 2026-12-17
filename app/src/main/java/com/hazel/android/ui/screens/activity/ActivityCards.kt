@@ -227,28 +227,7 @@ fun SavedCard(
             if (selected != null) SelectMark(selected, modifier = Modifier.align(Alignment.TopEnd))
         }
     }
-    if (menuOpen && !picking) SavedCardDialog(title, author, thumbnail, actions) { menuOpen = false }
-}
-
-/** What a saved card offers, from its menu button or a long press, centred on the screen. */
-@Composable
-private fun SavedCardDialog(title: String, subtitle: String, thumbnail: String?, actions: SavedCardActions, onDismiss: () -> Unit) {
-    fun item(label: Int, action: () -> Unit) = com.hazel.android.ui.screens.download.HoldItem(label) { onDismiss(); action() }
-    com.hazel.android.ui.screens.download.HoldMenuDialog(
-        title = title,
-        subtitle = subtitle,
-        thumbnail = thumbnail,
-        onDismiss = onDismiss,
-        main = item(R.string.saved_download_now, actions.onDownload),
-        items = listOf(
-            item(R.string.saved_adjust, actions.onOpen),
-            item(R.string.history_menu_select, actions.onSelect),
-            item(R.string.saved_copy_link, actions.onCopyLink),
-            item(R.string.saved_share_link, actions.onShareLink),
-            item(R.string.saved_open_link, actions.onOpenInBrowser),
-            item(R.string.activity_failed_remove, actions.onRemove)
-        )
-    )
+    if (menuOpen && !picking) SavedMenuSheet(title, author, thumbnail, actions) { menuOpen = false }
 }
 
 /** Three buttons share a row under the log, so each keeps its words rather than its margins. */

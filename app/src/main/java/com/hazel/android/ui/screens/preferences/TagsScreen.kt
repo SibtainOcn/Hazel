@@ -186,7 +186,7 @@ fun TagsScreen(onBack: () -> Unit) {
 
     scopeSheet?.let { scope ->
         val site = scope == AutoTagScope.SITE
-        AutoTagScopeSheet(
+        AutoTagScopeScreen(
             scope = scope,
             chosen = if (site) autoTags.sites else autoTags.authors,
             suggestions = if (site) suggestions.second else suggestions.first,

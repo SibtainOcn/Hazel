@@ -166,24 +166,6 @@ private fun HoldSurface(title: String, subtitle: String, thumbnail: String?, act
     }
 }
 
-/**
- * A hold card that is a menu: [main] on the accent, then [items] two to a row under it.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HoldMenuDialog(
-    title: String,
-    subtitle: String,
-    thumbnail: String?,
-    onDismiss: () -> Unit,
-    main: HoldItem,
-    items: List<HoldItem>
-) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        HapticGate { HoldSurface(title, subtitle, thumbnail) { HoldGrid(main, items) } }
-    }
-}
-
 @Composable
 private fun HoldActions(
     fullScreen: Boolean,
