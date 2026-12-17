@@ -24,6 +24,7 @@ import com.hazel.android.ui.theme.glassSheetColor
 import com.hazel.android.ui.theme.glassSheetGlow
 import androidx.compose.material3.AlertDialog as M3AlertDialog
 import androidx.compose.material3.ModalBottomSheet as M3ModalBottomSheet
+import androidx.compose.ui.window.Dialog as PlatformDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +59,7 @@ fun ModalBottomSheet(
         contentWindowInsets = contentWindowInsets,
         properties = properties,
     ) {
-        Column(Modifier.fillMaxWidth().glassSheetGlow()) { content() }
+        HapticGate { Column(Modifier.fillMaxWidth().glassSheetGlow()) { content() } }
     }
 }
 
@@ -81,12 +82,12 @@ fun AlertDialog(
 ) {
     M3AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
+        confirmButton = { HapticGate(confirmButton) },
         modifier = modifier.glassBackdrop(shape),
-        dismissButton = dismissButton,
+        dismissButton = dismissButton?.let { { HapticGate(it) } },
         icon = icon,
         title = title,
-        text = text,
+        text = text?.let { { HapticGate(it) } },
         shape = shape,
         containerColor = containerColor,
         iconContentColor = iconContentColor,
@@ -95,4 +96,13 @@ fun AlertDialog(
         tonalElevation = tonalElevation,
         properties = properties,
     )
+}
+
+@Composable
+fun Dialog(
+    onDismissRequest: () -> Unit,
+    properties: DialogProperties = DialogProperties(),
+    content: @Composable () -> Unit,
+) {
+    PlatformDialog(onDismissRequest = onDismissRequest, properties = properties) { HapticGate(content) }
 }

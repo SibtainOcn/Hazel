@@ -166,7 +166,8 @@ internal fun GalleryShareContent(
                     signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(url)))
                 },
                 onContinueAnyway = {},
-                onDismiss = onClose
+                onDismiss = onClose,
+                rejectOnShow = true
             )
         }
         state is GalleryRead.Asking -> ProfileAskSheet(

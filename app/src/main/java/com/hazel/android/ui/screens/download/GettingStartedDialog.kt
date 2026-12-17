@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -103,7 +104,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
@@ -745,11 +746,12 @@ private fun TallestStep(sizers: List<@Composable () -> Unit>, content: @Composab
 
 @Composable
 private fun ToggleRow(label: String, icon: ImageVector, shape: Shape, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val toggle = rememberHaptics().toggled(onChange)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = toggle)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

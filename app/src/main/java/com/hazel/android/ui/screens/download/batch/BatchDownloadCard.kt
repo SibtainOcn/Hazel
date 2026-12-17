@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.rememberSwipeThresholdHaptic
 import com.hazel.android.ui.theme.sheetRaisedColor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -130,6 +131,7 @@ internal fun BatchRowCard(
     // Half the row's width before a swipe counts, and only towards the "Remove" label, so a
     // sideways nudge while scrolling the list does not start one.
     val dismissState = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.5f })
+    val measure = rememberSwipeThresholdHaptic(dismissState, 0.5f)
     // A swipe only asks; the sheet shows the question beside itself, not inside this row,
     // so closing it can never leave the sheet ignoring touches. The row slides back once
     // the question is gone and the link is still here.
@@ -141,6 +143,7 @@ internal fun BatchRowCard(
 
     SwipeToDismissBox(
         state = dismissState,
+        modifier = measure,
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value != SwipeToDismissBoxValue.Settled) onAskRemove() },
         backgroundContent = {

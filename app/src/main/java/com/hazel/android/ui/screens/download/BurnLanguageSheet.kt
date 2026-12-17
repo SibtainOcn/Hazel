@@ -44,6 +44,7 @@ import com.hazel.android.R
 import com.hazel.android.download.BurnLanguage
 import com.hazel.android.download.languageLabel
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.theme.sheetBlackColor
 
@@ -62,6 +63,7 @@ fun BurnLanguageSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val haptics = rememberHaptics()
     val rows = remember(uploaded, spoken, translated, selected) {
         val original = BurnLanguage.original(uploaded, spoken)
         BurnLanguage.candidates(uploaded, spoken, translated).map { key ->
@@ -115,7 +117,7 @@ fun BurnLanguageSheet(
                         label = row.label,
                         detail = stringResource(row.kind),
                         selected = row.selected,
-                        onClick = { onPick(row.key) }
+                        onClick = { if (!row.selected) haptics.pick(); onPick(row.key) }
                     )
                 }
             }

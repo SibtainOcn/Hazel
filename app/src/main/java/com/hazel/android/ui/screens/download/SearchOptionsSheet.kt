@@ -435,7 +435,7 @@ private fun ClearShape(
 
 /** The profile-link rows, shared by the three dots menu and Gallery settings: one setting, two doors. */
 @Composable
-internal fun profileRows(ask: Boolean, onOpen: (com.hazel.android.gallery.ProfileSite) -> Unit): List<@Composable () -> Unit> {
+internal fun profileRows(ask: Boolean, chevrons: Boolean = false, onOpen: (com.hazel.android.gallery.ProfileSite) -> Unit): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val rows = mutableListOf<@Composable () -> Unit>()
@@ -456,7 +456,8 @@ internal fun profileRows(ask: Boolean, onOpen: (com.hazel.android.gallery.Profil
                 icon = Icons.Filled.AccountCircle,
                 title = stringResource(R.string.profile_sections_title, site.label),
                 value = sections.map { stringResource(it.label) }.joinToString(", "),
-                onClick = { onOpen(site) }
+                onClick = { onOpen(site) },
+                trailing = if (chevrons) { { com.hazel.android.ui.screens.preferences.PreferencesChevron() } } else null
             )
         }
     }

@@ -312,6 +312,9 @@
     <string name="default_player_image">Visualizador de imagens</string>
     <string name="image_viewer_failed">Não foi possível abrir esta imagem</string>
     <string name="default_player_builtin">Hazel (integrado)</string>
+    <string name="haptics_title">Resposta tátil</string>
+    <string name="haptics_summary">Vibrar ao tocar e segurar, em chaves e ações principais</string>
+    <string name="haptics_unavailable">Este dispositivo não pode vibrar</string>
     <string name="preferences_notifications">Notificações</string>
     <string name="notifications_section_downloads">Downloads</string>
     <string name="notifications_progress">Progresso do download</string>

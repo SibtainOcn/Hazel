@@ -31,6 +31,7 @@ import com.hazel.android.data.SavedItem
 import com.hazel.android.data.SavedRepository
 import com.hazel.android.download.SavedDownloads
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.rememberHaptics
 import kotlinx.coroutines.launch
 
 /** Copies [links], one per line, and says so. */
@@ -61,16 +62,18 @@ internal fun removeSaved(context: Context, urls: Collection<String>) {
     }
 }
 
-/** The card's actions for [item]; [onOpen] opens its sheet, [onPick] starts or changes picking. */
+/** The card's actions for [item]; [onOpen] opens its sheet, [onPick] starts or changes picking, [onTapPick] by a tap. */
 internal fun savedCardActions(
     context: Context,
     item: SavedItem,
     picking: Boolean,
     onOpen: () -> Unit,
-    onPick: () -> Unit
+    onPick: () -> Unit,
+    onTapPick: () -> Unit = onPick,
+    onDownloaded: () -> Unit = {}
 ) = SavedCardActions(
-    onOpen = { if (picking) onPick() else onOpen() },
-    onDownload = { SavedDownloads.download(context, listOf(item)) },
+    onOpen = { if (picking) onTapPick() else onOpen() },
+    onDownload = { if (SavedDownloads.download(context, listOf(item))) onDownloaded() },
     onCopyLink = { copySavedLinks(context, listOf(item.url)) },
     onShareLink = { shareSavedLink(context, item.url) },
     onOpenInBrowser = { openSavedInBrowser(context, item.url) },

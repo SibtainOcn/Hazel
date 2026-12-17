@@ -300,6 +300,9 @@
     <string name="default_player_image">画像ビューアー</string>
     <string name="image_viewer_failed">この画像を開けませんでした</string>
     <string name="default_player_builtin">Hazel（内蔵）</string>
+    <string name="haptics_title">触覚フィードバック</string>
+    <string name="haptics_summary">長押し、スイッチ、主な操作で振動します</string>
+    <string name="haptics_unavailable">このデバイスは振動できません</string>
     <string name="preferences_notifications">通知</string>
     <string name="notifications_section_downloads">ダウンロード</string>
     <string name="notifications_progress">ダウンロードの進行状況</string>

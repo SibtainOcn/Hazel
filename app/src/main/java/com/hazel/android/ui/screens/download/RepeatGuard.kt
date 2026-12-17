@@ -20,6 +20,7 @@ import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.Repeats
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.ui.components.player.OfflinePlayback
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.util.MediaOpener
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +66,7 @@ fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Pair<HistoryEntry, (Boolean) -> Unit>?>(null) }
+    val haptics = rememberHaptics()
 
     pending?.let { (entry, start) ->
         AlreadyDownloadedDialog(
@@ -74,6 +76,7 @@ fun rememberRepeatGuard(saveDirs: SaveDirs): RepeatGuard {
             onDownloadAgain = {
                 pending = null
                 start(true)
+                haptics.confirm()
             },
             onDismiss = { pending = null }
         )

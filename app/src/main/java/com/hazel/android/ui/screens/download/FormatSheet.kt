@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -211,6 +212,7 @@ fun FormatSheet(
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
     val info = withLadderUntilRead(info)
+    val haptics = rememberHaptics()
 
     // Opened at full height. The sheet's own content is a full screen of format rows and
     // fields, so a half-height first stop showed only the header and made an extra drag a
@@ -431,7 +433,12 @@ fun FormatSheet(
                     label = if (confirmAsApply) stringResource(R.string.format_sheet_ok) else stringResource(R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = selected != null,
-                    onClick = { selected?.let { onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff) } },
+                    onClick = {
+                        selected?.let {
+                            onDownload(it, audioLanguage, title.trim(), author.trim(), sentOneOff)
+                            if (!confirmAsApply) haptics.confirm()
+                        }
+                    },
                     menuDescription = stringResource(R.string.save_to_hazel),
                     menu = onSave?.takeUnless { confirmAsApply }?.let { save ->
                         { close ->
@@ -1182,6 +1189,7 @@ internal fun SheetTab(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
     val textColor by animateColorAsState(
         targetValue = when {
@@ -1199,7 +1207,7 @@ internal fun SheetTab(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, enabled = enabled, role = Role.Tab) { onClick(); if (!selected) haptics.pick() }
             .padding(horizontal = SHEET_TAB_PADDING, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -1485,7 +1493,8 @@ internal fun SheetDownloadPill(
  * One of the adjust options. While it is set it takes the accent, icon and all, and an option
  * that counts something (subtitles, SponsorBlock categories, tags) shows that [count] in an
  * accent badge. [quiet] dims a chip whose option would have no effect on this link, while
- * still letting it be opened.
+ * still letting it be opened. A tap ticks, unless [ticks] is off for a chip that plays its own
+ * on or off tick.
  */
 @Composable
 internal fun OptionChip(
@@ -1495,8 +1504,10 @@ internal fun OptionChip(
     quiet: Boolean = false,
     compact: Boolean = true,
     count: Int = 0,
+    ticks: Boolean = true,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val tint = when {
         active -> MaterialTheme.colorScheme.primary
         quiet -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -1504,7 +1515,7 @@ internal fun OptionChip(
     }
     FlatChip(
         label = label,
-        onClick = onClick,
+        onClick = { onClick(); if (ticks) haptics.pick() },
         selected = active,
         badge = if (active) count else 0,
         leading = { Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 15.dp else 16.dp), tint = tint) },

@@ -3,6 +3,7 @@ package com.hazel.android.ui.screens.history
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.MenuItemSize
 import com.hazel.android.ui.components.MenuTone
 import androidx.compose.material.icons.filled.Checklist
@@ -149,7 +150,7 @@ import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.theme.glassBackdrop
 
 /**
@@ -350,6 +351,7 @@ fun HistoryScreen(
         }
     }
 
+    val haptics = rememberHaptics()
     fun actionsFor(entry: HistoryEntry): EntryActions {
         val present = presence[entry.id] ?: true
         val open: () -> Unit = {
@@ -362,7 +364,10 @@ fun HistoryScreen(
                 }
             }
         }
-        val toggle = { selected = HistorySelection.toggle(selected, entry.id) }
+        val toggle = {
+            haptics.toggle(entry.id !in selected)
+            selected = HistorySelection.toggle(selected, entry.id)
+        }
         return EntryActions(
             onOpen = if (selecting) toggle else open,
             onHold = if (selecting) { {} } else { { held.value = entry.id } },
@@ -397,6 +402,7 @@ fun HistoryScreen(
                 allChosen = HistorySelection.allChosen(selected, visible),
                 onClose = exitSelection,
                 onToggleAll = {
+                    haptics.toggle(!HistorySelection.allChosen(selected, visible))
                     selected = if (HistorySelection.allChosen(selected, visible)) emptySet()
                     else HistorySelection.all(visible)
                 },
@@ -749,6 +755,7 @@ fun HistoryScreen(
                         picked = if (selecting) { entry -> entry.id in selected } else null,
                         onPickGroup = {
                             val ids = line.group.entries.mapTo(LinkedHashSet()) { it.id }
+                            haptics.toggle(!selected.containsAll(ids))
                             selected = if (selected.containsAll(ids)) selected - ids else selected + ids
                         }
                     )
@@ -1217,6 +1224,7 @@ enum class HistoryView(
 /** The screen's title, which opens the other views. */
 @Composable
 private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+    val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
     Box {
         Row(
@@ -1248,6 +1256,7 @@ private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
                     selected = option == view,
                     onClick = {
                         open = false
+                        if (option != view) haptics.pick()
                         onPick(option)
                     }
                 )
@@ -1276,9 +1285,10 @@ private fun KindChip(
 ) {
     val tint = kind?.takeIf { !selected && com.hazel.android.ui.theme.LocalColourfulIcons.current }
         ?.let { com.hazel.android.ui.theme.hueColor(it.hue) }
+    val haptics = rememberHaptics()
     FlatChip(
         label = label,
-        onClick = onClick,
+        onClick = { onClick(); haptics.pick() },
         icon = icon,
         selected = selected,
         leading = tint?.let { { Icon(icon, contentDescription = null, tint = it, modifier = Modifier.size(16.dp)) } }

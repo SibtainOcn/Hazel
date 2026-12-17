@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.components.backButtonShape
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.outlined.Collections
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -115,6 +116,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null) {
+    val haptics = rememberHaptics()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -218,7 +220,10 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                         picked = category.id in livePicked,
                         onClick = {
                             when {
-                                picking -> picked = if (category.id in livePicked) livePicked - category.id else livePicked + category.id
+                                picking -> {
+                                    haptics.toggle(category.id !in livePicked)
+                                    picked = if (category.id in livePicked) livePicked - category.id else livePicked + category.id
+                                }
                                 category.id == TempStorage.KEPT -> confirmingMove = category
                                 else -> confirming = category
                             }

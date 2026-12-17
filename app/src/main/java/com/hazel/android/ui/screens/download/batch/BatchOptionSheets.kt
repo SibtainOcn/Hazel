@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -256,6 +257,7 @@ internal fun ChoiceRow(
     onClick: () -> Unit,
     icon: ImageVector? = null
 ) {
+    val haptics = rememberHaptics()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -264,7 +266,7 @@ internal fun ChoiceRow(
     ) {
         Row(
             modifier = Modifier
-                .clickable(onClick = onClick)
+                .clickable { if (!selected) haptics.pick(); onClick() }
                 .padding(horizontal = 16.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

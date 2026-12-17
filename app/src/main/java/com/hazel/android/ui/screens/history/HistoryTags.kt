@@ -37,7 +37,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.components.EqualWidthActions
 import com.hazel.android.ui.screens.preferences.DialogButton
 import com.hazel.android.ui.theme.glassBackdrop
@@ -73,6 +73,7 @@ import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.ToneBadge
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -96,12 +97,13 @@ internal fun TagChips(
     onPick: (String) -> Unit,
     onHold: (String) -> Unit
 ) {
+    val haptics = rememberHaptics()
     tags.forEach { (tag, count) ->
         FlatChip(
             label = "$tag · $count",
             icon = Icons.Filled.Sell,
             selected = tag.equals(picked, ignoreCase = true),
-            onClick = { onPick(tag) },
+            onClick = { onPick(tag); haptics.pick() },
             onLongClick = { onHold(tag) }
         )
     }

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Translate
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -54,7 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -222,6 +223,7 @@ private fun LanguageCard(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     val corner by animateDpAsState(
         if (selected) 28.dp else 16.dp,
         spring<Dp>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
@@ -235,7 +237,7 @@ private fun LanguageCard(
 
     Surface(
         selected = selected,
-        onClick = onClick,
+        onClick = { if (!selected) haptics.pick(); onClick() },
         shape = RoundedCornerShape(corner),
         color = container,
         modifier = Modifier.fillMaxWidth()

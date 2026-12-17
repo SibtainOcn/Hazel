@@ -306,6 +306,9 @@
     <string name="default_player_image">تصویر ویور</string>
     <string name="image_viewer_failed">یہ تصویر نہیں کھل سکی</string>
     <string name="default_player_builtin">Hazel (بلٹ ان)</string>
+    <string name="haptics_title">ہیپٹک فیڈبیک</string>
+    <string name="haptics_summary">دیر تک دبانے، سوئچز اور اہم کاموں پر وائبریٹ کریں</string>
+    <string name="haptics_unavailable">یہ ڈیوائس وائبریٹ نہیں کر سکتی</string>
     <string name="preferences_notifications">اطلاعات</string>
     <string name="notifications_section_downloads">ڈاؤن لوڈز</string>
     <string name="notifications_progress">ڈاؤن لوڈ کی پیشرفت</string>

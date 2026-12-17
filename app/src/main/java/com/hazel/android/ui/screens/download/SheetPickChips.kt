@@ -23,6 +23,7 @@ import com.hazel.android.data.DownloadHistoryRepository.SheetPicks
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.AlertDialog
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.history.DownloadTagsSheet
 import kotlinx.coroutines.launch
 
@@ -99,6 +100,7 @@ internal fun SheetHideChip(
     val byTag = hidingTag != null && !hide
     val byTagNote = stringResource(R.string.sheet_picks_hidden_by_tag_note, hidingTag.orEmpty())
     val hiding = (hide || byTag) && !incognito
+    val haptics = rememberHaptics()
 
     OptionChip(
         label = stringResource(if (byTag && !incognito) R.string.sheet_picks_hidden_by_tag else R.string.history_card_hide),
@@ -106,12 +108,13 @@ internal fun SheetHideChip(
         active = hiding,
         quiet = incognito,
         compact = compact,
+        ticks = false,
         onClick = {
             when {
                 incognito -> note(incognitoNote)
                 byTag -> note(byTagNote)
-                hide -> onChange(picks.copy(hide = false))
-                hintSeen -> onChange(picks.copy(hide = true))
+                hide -> { onChange(picks.copy(hide = false)); haptics.toggle(false) }
+                hintSeen -> { onChange(picks.copy(hide = true)); haptics.toggle(true) }
                 else -> open.hideAsk = true
             }
         }

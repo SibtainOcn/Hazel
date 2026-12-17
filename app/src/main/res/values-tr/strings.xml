@@ -306,6 +306,9 @@
     <string name="default_player_image">Görüntü görüntüleyici</string>
     <string name="image_viewer_failed">Bu görsel açılamadı</string>
     <string name="default_player_builtin">Hazel (yerleşik)</string>
+    <string name="haptics_title">Dokunsal geri bildirim</string>
+    <string name="haptics_summary">Uzun basma, anahtarlar ve önemli işlemlerde titreşim</string>
+    <string name="haptics_unavailable">Bu cihaz titreşemez</string>
     <string name="preferences_notifications">Bildirimler</string>
     <string name="notifications_section_downloads">İndirmeler</string>
     <string name="notifications_progress">İndirme ilerlemesi</string>

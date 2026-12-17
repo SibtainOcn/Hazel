@@ -1,5 +1,6 @@
 package com.hazel.android.update
 
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.theme.LocalGlass
 import androidx.compose.material3.MaterialTheme
@@ -285,7 +286,7 @@ fun UpdateSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Switch(checked = checked, onCheckedChange = onCheckedChange)
+    Switch(checked = checked, onCheckedChange = rememberHaptics().toggled(onCheckedChange))
 }
 
 /**
@@ -298,6 +299,7 @@ fun UpdateSegmentedButton(
     onSelect: (Int) -> Unit
 ) {
     // Connected segments: round at the ends, tight between, the chosen one in the solid accent.
+    val haptics = rememberHaptics()
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         options.forEachIndexed { index, label ->
             val isSelected = index == selectedIndex
@@ -309,7 +311,7 @@ fun UpdateSegmentedButton(
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end))
                     .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .selectable(selected = isSelected, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(index) }
+                    .selectable(selected = isSelected, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(index); if (!isSelected) haptics.pick() }
                     .padding(vertical = 10.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center

@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.data.SettingsRepository
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.ui.components.MenuTone
@@ -205,6 +206,7 @@ fun BatchDownloadSheet(
     // Opened at full height: the list of links and the controls under it do not fit in a
     // half sheet, and a partly open sheet would hide the download action.
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val haptics = rememberHaptics()
 
     // Kept across new result lists: links read in the background arrive as one, and the user's choices must survive it.
     val state = remember { BatchDownloadState() }
@@ -534,6 +536,7 @@ fun BatchDownloadSheet(
                         checked = info.url in state.selected,
                         onClick = {
                             if (state.selectionMode) {
+                                haptics.toggle(info.url !in state.selected)
                                 state.toggle(info)
                             } else {
                                 // A link that came from a listing has no formats yet, so
@@ -1241,15 +1244,17 @@ internal fun BatchDownloadButton(
     modifier: Modifier = Modifier,
     onSave: (() -> Unit)? = null
 ) {
+    val haptics = rememberHaptics()
+    val download = { onClick(); haptics.confirm() }
     if (onSave == null) {
-        BatchDownloadFace(enabled, onClick, RoundedCornerShape(20.dp), modifier)
+        BatchDownloadFace(enabled, download, RoundedCornerShape(20.dp), modifier)
         return
     }
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.15f else 0.06f)
     var open by remember { mutableStateOf(false) }
     Row(modifier = modifier.width(IntrinsicSize.Max), verticalAlignment = Alignment.CenterVertically) {
         BatchDownloadFace(
-            enabled, onClick,
+            enabled, download,
             RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
             Modifier.weight(1f).fillMaxHeight()
         )

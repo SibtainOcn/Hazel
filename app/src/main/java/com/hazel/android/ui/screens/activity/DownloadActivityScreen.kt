@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
@@ -119,12 +120,13 @@ import kotlinx.coroutines.withContext
 @Composable
 private fun ActivityTabChip(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val haptics = rememberHaptics()
     val fill by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else accentTint(),
         label = "chipFill"
     )
     Surface(
-        onClick = onClick,
+        onClick = { onClick(); if (!selected) haptics.pick() },
         interactionSource = interaction,
         shape = RoundedCornerShape(14.dp),
         color = fill,
@@ -187,6 +189,7 @@ fun DownloadActivityScreen(
     onOpenCookies: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val haptics = rememberHaptics()
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -226,6 +229,12 @@ fun DownloadActivityScreen(
     fun retry(item: FailedDownload) {
         Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
         downloadViewModel.retryFailed(context, item)
+    }
+
+    // A failure that never read its link opens its sheet instead of queueing anything.
+    fun tapRetry(item: FailedDownload) {
+        retry(item)
+        if (!GalleryDownloadRequest.isRead(item.queuedPayload)) haptics.confirm()
     }
 
     // Back from signing in from a failure's log, the failure is tried again with the new cookies.
@@ -291,6 +300,7 @@ fun DownloadActivityScreen(
         if (due.isEmpty()) return
         Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
         downloadViewModel.retryAllFailed(context, due)
+        if (due.any { !GalleryDownloadRequest.isRead(it.queuedPayload) }) haptics.confirm()
     }
 
     val pagerState = rememberPagerState(pageCount = { ActivityTab.entries.size })
@@ -380,10 +390,11 @@ fun DownloadActivityScreen(
             onClose = { savedPicked = null },
             onPickAll = {
                 val all = shownSaved.mapTo(mutableSetOf()) { it.url }
+                haptics.toggle(savedPicking.size != all.size)
                 savedPicked = if (savedPicking.size == all.size) emptySet() else all
             },
             onDownload = {
-                SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())
+                if (SavedDownloads.download(context, savedList.filter { it.url in savedPicking }.reversed())) haptics.confirm()
                 savedPicked = null
             },
             onCopy = { copySavedLinks(context, savedList.filter { it.url in savedPicking }.map { it.url }) },
@@ -408,6 +419,7 @@ fun DownloadActivityScreen(
             )
             IconButton(onClick = {
                 val all = shownFailed.mapTo(mutableSetOf()) { it.id }
+                haptics.toggle(picking.size != all.size)
                 picked = if (picking.size == all.size) emptySet() else all
             }) {
                 Icon(Icons.Filled.SelectAll, stringResource(R.string.batch_menu_select_all))
@@ -441,7 +453,10 @@ fun DownloadActivityScreen(
                 }
                 // Wi-Fi only downloads, the same switch as on Preferences and in Downloads settings.
                 com.hazel.android.ui.components.SoftPillButton(
-                    onClick = { com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast) }
+                    onClick = {
+                        com.hazel.android.ui.components.toggleWifiOnly(context, scope, wifiOnly, statusToast)
+                        haptics.toggle(!wifiOnly)
+                    }
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_wifi),
@@ -468,7 +483,7 @@ fun DownloadActivityScreen(
                                 enabled = savedList.isNotEmpty(),
                                 onClick = {
                                     menuOpen = false
-                                    SavedDownloads.download(context, savedList.reversed())
+                                    if (SavedDownloads.download(context, savedList.reversed())) haptics.confirm()
                                 }
                             )
                             DropdownMenuItem(
@@ -724,9 +739,12 @@ fun DownloadActivityScreen(
                             selected = picked?.let { item.id in it },
                             retrying = item.id in retryingIds,
                             onLongPress = { toggle(item.id) },
-                            onOpen = { if (picked != null) toggle(item.id) else reopen(item) },
+                            onOpen = {
+                                val now = picked
+                                if (now != null) { haptics.toggle(item.id !in now); toggle(item.id) } else reopen(item)
+                            },
                             onViewLog = { viewLog = item },
-                            onRetry = { retry(item) },
+                            onRetry = { tapRetry(item) },
                             onLink = { linkFor = item.url },
                             onDismiss = { confirmRemovePicked = setOf(item.id) }
                         )
@@ -746,7 +764,9 @@ fun DownloadActivityScreen(
                                 actions = savedCardActions(
                                     context, item, picking = savedPicked != null,
                                     onOpen = { openSaved(item) },
-                                    onPick = { toggleSaved(item.url) }
+                                    onPick = { toggleSaved(item.url) },
+                                    onTapPick = { haptics.toggle(item.url !in savedPicked.orEmpty()); toggleSaved(item.url) },
+                                    onDownloaded = haptics::confirm
                                 )
                             )
                         }
@@ -820,7 +840,7 @@ fun DownloadActivityScreen(
             },
             onRetry = {
                 viewLog = null
-                retry(item)
+                tapRetry(item)
             },
             onCopy = {
                 copyToClipboard(context, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))

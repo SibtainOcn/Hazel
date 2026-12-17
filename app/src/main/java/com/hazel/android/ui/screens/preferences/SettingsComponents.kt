@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.components.backButtonShape
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.background
@@ -64,7 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import com.hazel.android.R
 
 /*
@@ -189,16 +190,17 @@ internal fun SwitchSettingRow(
     note: String? = null,
     footer: (@Composable () -> Unit)? = null
 ) {
+    val toggle = rememberHaptics().toggled(onCheckedChange)
     SettingRow(
         icon = icon,
         title = title,
         summary = summary,
         enabled = enabled,
-        onClick = { onCheckedChange(!checked) },
+        onClick = { toggle(!checked) },
         note = note,
         footer = footer
     ) {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = toggle, enabled = enabled)
     }
 }
 
@@ -242,6 +244,7 @@ internal fun SplitSwitchSettingRow(
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
 ) {
+    val toggle = rememberHaptics().toggled(onCheckedChange)
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f)) {
             SettingRow(icon = icon, title = title, summary = summary, enabled = true, onClick = onOpen, valueStyle = true)
@@ -252,7 +255,7 @@ internal fun SplitSwitchSettingRow(
         )
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = toggle,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
     }
@@ -511,6 +514,12 @@ internal fun ChoiceRow(
     /** A shorter row with a smaller label, for a short dialog of a few choices. */
     compact: Boolean = false
 ) {
+    val haptics = rememberHaptics()
+    val click = when (role) {
+        Role.Checkbox -> { { onClick(); haptics.toggle(!chosen) } }
+        Role.RadioButton -> { { onClick(); if (!chosen) haptics.pick() } }
+        else -> onClick
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -521,8 +530,8 @@ internal fun ChoiceRow(
                 else container ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
             )
             .then(
-                if (onLongClick == null) Modifier.clickable(role = role, onClick = onClick)
-                else Modifier.combinedClickable(role = role, onClick = onClick, onLongClick = onLongClick)
+                if (onLongClick == null) Modifier.clickable(role = role, onClick = click)
+                else Modifier.combinedClickable(role = role, onClick = click, onLongClick = onLongClick)
             )
             .padding(horizontal = if (compact) 14.dp else 18.dp, vertical = if (compact) 8.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically

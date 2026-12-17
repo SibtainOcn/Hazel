@@ -306,6 +306,9 @@
     <string name="default_player_image">इमेज व्यूअर</string>
     <string name="image_viewer_failed">यह इमेज नहीं खुल सकी</string>
     <string name="default_player_builtin">Hazel (बिल्ट-इन)</string>
+    <string name="haptics_title">हैप्टिक फ़ीडबैक</string>
+    <string name="haptics_summary">लंबे समय तक दबाने, स्विच और मुख्य कार्यों पर वाइब्रेट करें</string>
+    <string name="haptics_unavailable">यह डिवाइस वाइब्रेट नहीं कर सकता</string>
     <string name="preferences_notifications">सूचनाएँ</string>
     <string name="notifications_section_downloads">डाउनलोड</string>
     <string name="notifications_progress">डाउनलोड प्रगति</string>

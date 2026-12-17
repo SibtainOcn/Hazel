@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -131,6 +132,7 @@ internal fun GalleryItemSheet(
     /** Keeps the file in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((options: GalleryOptions, title: String, author: String) -> Unit)? = null
 ) {
+    val haptics = rememberHaptics()
     val context = LocalContext.current
     var options by rememberGalleryOptions()
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }
@@ -203,7 +205,12 @@ internal fun GalleryItemSheet(
                     label = stringResource(if (confirmAsApply) R.string.format_sheet_ok else R.string.format_sheet_download),
                     icon = if (confirmAsApply) Icons.Filled.Check else Icons.Filled.Download,
                     enabled = options != null,
-                    onClick = { options?.let { onDownload(it.with(picks), title.trim(), author.trim(), GallerySave.MEDIA) } },
+                    onClick = {
+                        options?.let {
+                            onDownload(it.with(picks), title.trim(), author.trim(), GallerySave.MEDIA)
+                            if (!confirmAsApply) haptics.confirm()
+                        }
+                    },
                     menuDescription = stringResource(if (hasCaption) R.string.caption_save_choices else R.string.save_to_hazel),
                     menu = if (!menuEntries) null else { close ->
                         // With a caption, the arrow also chooses what is saved.
@@ -219,7 +226,10 @@ internal fun GalleryItemSheet(
                                     tone = listOf(MenuTone.Accent, MenuTone.Info, MenuTone.Neutral)[index],
                                     onClick = {
                                         close()
-                                        options?.let { onDownload(it.with(picks), title.trim(), author.trim(), save) }
+                                        options?.let {
+                                            onDownload(it.with(picks), title.trim(), author.trim(), save)
+                                            haptics.confirm()
+                                        }
                                     }
                                 )
                             }
@@ -373,24 +383,27 @@ internal fun GalleryItemSheet(
                     )
                     OptionChip(
                         label = metadataLabel,
+                        ticks = false,
                         icon = Icons.Filled.DataObject,
                         active = current.writeMetadata,
-                        onClick = { update(current.copy(writeMetadata = !current.writeMetadata)) }
+                        onClick = { update(current.copy(writeMetadata = !current.writeMetadata)); haptics.toggle(!current.writeMetadata) }
                     )
                     if (!item.isVideo) {
                         // Writes the caption into each JPEG or PNG saved.
                         OptionChip(
                             label = captionLabel,
+                            ticks = false,
                             icon = Icons.Filled.FormatQuote,
                             active = current.embedCaption,
-                            onClick = { update(current.copy(embedCaption = !current.embedCaption)) }
+                            onClick = { update(current.copy(embedCaption = !current.embedCaption)); haptics.toggle(!current.embedCaption) }
                         )
                     }
                     OptionChip(
                         label = postDateLabel,
+                        ticks = false,
                         icon = Icons.Filled.Schedule,
                         active = current.keepPostDate,
-                        onClick = { update(current.copy(keepPostDate = !current.keepPostDate)) }
+                        onClick = { update(current.copy(keepPostDate = !current.keepPostDate)); haptics.toggle(!current.keepPostDate) }
                     )
                     OptionChip(
                         label = cookiesLabel,

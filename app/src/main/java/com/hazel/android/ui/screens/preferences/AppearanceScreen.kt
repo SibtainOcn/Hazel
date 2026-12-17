@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import com.hazel.android.ui.components.glassStyleLabel
 import com.hazel.android.ui.components.GlassStyleSwatch
 import com.hazel.android.ui.components.GlassStylePickerDialog
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.foundation.background
@@ -84,7 +85,10 @@ fun AppearanceScreen(
     val currentAccent = AccentColors.find { it.name == accentName } ?: AccentColors.first()
     val colourful by remember(context) { SettingsRepository.isColourfulIcons(context) }.collectAsState(initial = false)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val setColourful = { on: Boolean -> scope.launch { SettingsRepository.setColourfulIcons(context, on) }; Unit }
+    val haptics = rememberHaptics()
+    val setColourful = haptics.toggled { on -> scope.launch { SettingsRepository.setColourfulIcons(context, on) } }
+    val toggleTheme = { onToggleTheme(); haptics.toggle(!isDarkTheme) }
+    val toggleGlass = { onToggleGlass(); haptics.toggle(!glassEnabled) }
 
     SettingsScreen(title = stringResource(R.string.appearance_title), onBack = onBack) {
         ConnectedRows(listOf(
@@ -104,7 +108,7 @@ fun AppearanceScreen(
                     trailingContent = {
                         Switch(
                             checked = isDarkTheme,
-                            onCheckedChange = { onToggleTheme() },
+                            onCheckedChange = { toggleTheme() },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -112,7 +116,7 @@ fun AppearanceScreen(
                         )
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onToggleTheme() }
+                    modifier = Modifier.clickable { toggleTheme() }
                 )
             },
             {
@@ -127,7 +131,7 @@ fun AppearanceScreen(
                     trailingContent = {
                         Switch(
                             checked = glassEnabled,
-                            onCheckedChange = { onToggleGlass() },
+                            onCheckedChange = { toggleGlass() },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -135,7 +139,7 @@ fun AppearanceScreen(
                         )
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onToggleGlass() }
+                    modifier = Modifier.clickable { toggleGlass() }
                 )
             },
             {

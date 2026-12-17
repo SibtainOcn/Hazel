@@ -1,6 +1,7 @@
 package com.hazel.android.ui.screens.download
 
 import com.hazel.android.ui.components.DialogSystemBars
+import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.backButtonShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -94,7 +95,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -208,6 +209,7 @@ fun SearchScreen(
     LaunchedEffect(suggestions) {
         if (selected.isNotEmpty()) selected = selected intersect suggestions.toSet()
     }
+    val haptics = rememberHaptics()
     fun toggle(entry: String) {
         selected = if (entry in selected) selected - entry else selected + entry
     }
@@ -443,6 +445,7 @@ fun SearchScreen(
                     allChosen = selected.size == suggestions.size,
                     onClose = { selected = emptySet() },
                     onToggleAll = {
+                        haptics.toggle(selected.size != suggestions.size)
                         selected = if (selected.size == suggestions.size) emptySet() else suggestions.toSet()
                     },
                     onCopy = {
@@ -703,7 +706,7 @@ fun SearchScreen(
                                 picked = if (selecting) entry in selected else null,
                                 solid = swiping,
                                 onUse = {
-                                    if (selecting) toggle(entry)
+                                    if (selecting) { haptics.toggle(entry !in selected); toggle(entry) }
                                     else {
                                         text = entry
                                         submit()

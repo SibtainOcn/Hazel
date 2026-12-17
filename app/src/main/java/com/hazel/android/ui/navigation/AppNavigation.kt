@@ -2,6 +2,7 @@ package com.hazel.android.ui.navigation
 
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.rememberCollapsingHeader
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.hazel.android.ui.theme.GlassStyle
@@ -452,6 +453,7 @@ fun AppNavigation(
         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
         val historyScreen: @Composable (HistoryView) -> Unit = { view ->
+            val haptics = rememberHaptics()
             HistoryScreen(
                 view = view,
                 onOpenView = { target -> scope.launch { SettingsRepository.setHistoryView(context, target.name) } },
@@ -482,6 +484,7 @@ fun AppNavigation(
                         )
                     } else {
                         downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo, checkRepeats = false)
+                        haptics.confirm()
                     }
                 },
                 onFetchAgain = { entry ->

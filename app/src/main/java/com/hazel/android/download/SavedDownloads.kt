@@ -149,16 +149,18 @@ object SavedDownloads {
         }
     }
 
-    /** Queues [items]; each leaves Saved as it is queued. A playlist opens its sheet instead (the first one, when several). */
-    fun download(context: Context, items: List<SavedItem>) {
-        if (items.isEmpty()) return
+    /**
+     * Queues [items]; each leaves Saved as it is queued. A playlist opens its sheet instead (the first one, when several).
+     * Returns whether anything was queued.
+     */
+    fun download(context: Context, items: List<SavedItem>): Boolean {
+        if (items.isEmpty()) return false
         val app = context.applicationContext
         val plan = plan(items)
         val downloads = DownloadViewModelHolder.get()
+        val queues = plan.media.isNotEmpty() || plan.instantMedia.isNotEmpty() || plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()
         // One toast for the whole action, however many links it queues and however long their reads take.
-        if (plan.media.isNotEmpty() || plan.instantMedia.isNotEmpty() || plan.gallery.isNotEmpty() || plan.instantGallery.isNotEmpty()) {
-            downloads.announceQueued(app)
-        }
+        if (queues) downloads.announceQueued(app)
         plan.media.groupBy { it.options to it.treeUri }.forEach { (key, queued) ->
             downloads.startBatchWithoutRepeats(app, queued.map { it.toPlan() }, key.first, key.second)
         }
@@ -184,6 +186,7 @@ object SavedDownloads {
             nextSheets.addAll(sheets.drop(1))
         }
         sheets.firstOrNull()?.let { openMediaSheet(context, it, chained = sheets.size > 1) }
+        return queues
     }
 
     /** Playlists of one bulk download still to show, each sheet opening when the one before closes. */

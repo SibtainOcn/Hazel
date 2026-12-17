@@ -26,6 +26,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -66,6 +67,7 @@ fun AudioLanguageSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val haptics = rememberHaptics()
 
     // The tag, the name and whether this is the row that is currently set, worked out once
     // rather than per frame.
@@ -112,7 +114,7 @@ fun AudioLanguageSheet(
                     key = { rows[it].code ?: "default" }
                 ) { index ->
                     val row = rows[index]
-                    LanguageRow(row = row, onClick = { onPick(row.code) })
+                    LanguageRow(row = row, onClick = { if (!row.selected) haptics.pick(); onPick(row.code) })
                 }
             }
         }

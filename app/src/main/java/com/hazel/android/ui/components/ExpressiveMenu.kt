@@ -69,13 +69,15 @@ fun DropdownMenu(
         shadowElevation = 6.dp,
         modifier = modifier.glassBackdrop(MenuShape, enabled = glass)
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(min = 196.dp, max = 300.dp)
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            content = content
-        )
+        HapticGate {
+            Column(
+                modifier = Modifier
+                    .widthIn(min = 196.dp, max = 300.dp)
+                    .padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = content
+            )
+        }
     }
 }
 

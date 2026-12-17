@@ -1,5 +1,6 @@
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.rememberHaptics
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -203,7 +204,7 @@ internal fun CookiesDialogContent(
                         ) {
                             Text(stringResource(R.string.cookies_use_title), fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Switch(checked = useCookies, onCheckedChange = onUseCookies)
+                            Switch(checked = useCookies, onCheckedChange = rememberHaptics().toggled(onUseCookies))
                         }
                     }
                 }

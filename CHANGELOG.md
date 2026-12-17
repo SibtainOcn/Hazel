@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Subtitles screen shared by Processing and the download sheets, with a burned subtitle look (Cyan on a dark see-through box by default), text colour, background and size, and a live preview.
 - Burning subtitles shows its percentage in the notification and on the card, runs at a lower priority so the app stays smooth, and overlapping auto-caption lines burn in speech order.
 - A burn uses the subtitle track picked on the sheet (an uploaded track is no longer swapped for the auto captions), and a subtitle refused by the site no longer reads as a network error.
+- Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices, pick dialogs, selecting items, option chips and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
 - Downloaded videos with captions inside no longer show each caption line twice.
@@ -98,6 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallery: Remove in a held item's Properties always finishes, even as the hold dialog closes.
 
 ### Changed
+- App settings and Gallery settings show a chevron on every row that opens something.
 - The mini player's pause button is see-through while the video plays.
 - All Downloads menus are sized between compact and full; the sort menu no longer opens too wide when a field with a tick is chosen, and the Status dialog is a little tighter.
 - The Beta tag is gone from the Images tab of search options and from the Gallery tab.

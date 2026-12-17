@@ -91,6 +91,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.notifications_failed to null, R.string.notifications_stopped to null,
         R.string.notifications_waiting_wifi to null
     )
+    on(app, "app_settings", R.string.haptics_title to R.string.haptics_summary)
     on(prefs, "media_settings", R.string.preferences_media_settings to null)
     on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_reading_description)
     on(media, "search_playback", R.string.preferences_search_playback to R.string.search_playback_description)

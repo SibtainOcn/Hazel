@@ -62,15 +62,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.data.SaveDir
@@ -130,7 +128,6 @@ internal fun SaveLocationScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     var problem by remember { mutableStateOf<Problem?>(null) }
 
     var onCard by remember(saveDir.uri) { mutableStateOf<SdCard?>(null) }
@@ -202,10 +199,6 @@ internal fun SaveLocationScreen(
     fun revealTree(uri: String, path: String) =
         reveal(path, { usable(context, uri) }, { FolderUtil.tryOpenTree(context, Uri.parse(uri)) })
     fun revealCurrent() = if (saveDir.isCustom) revealTree(saveDir.uri, label) else revealInternal()
-    fun hold(open: () -> Unit) {
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        open()
-    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -287,7 +280,7 @@ internal fun SaveLocationScreen(
                             selected = !saveDir.isCustom,
                             shape = locationShape(0, places),
                             onClick = onReset,
-                            onLongClick = { hold { revealInternal() } }
+                            onLongClick = { revealInternal() }
                         )
                         volumes.cards.forEachIndexed { index, (card, space) ->
                             val selected = onCard?.uuid == card.uuid
@@ -303,11 +296,9 @@ internal fun SaveLocationScreen(
                                 shape = locationShape(index + 1, places),
                                 onClick = { onPick(card) },
                                 onLongClick = {
-                                    hold {
-                                        if (selected) revealTree(saveDir.uri, label)
-                                        else reveal(card.name, { SdCards.list(context).any { it.uuid == card.uuid } }) {
-                                            FolderUtil.tryOpenVolume(context, card.uuid)
-                                        }
+                                    if (selected) revealTree(saveDir.uri, label)
+                                    else reveal(card.name, { SdCards.list(context).any { it.uuid == card.uuid } }) {
+                                        FolderUtil.tryOpenVolume(context, card.uuid)
                                     }
                                 }
                             )
@@ -325,7 +316,7 @@ internal fun SaveLocationScreen(
                             shape = locationShape(places - 1, places),
                             onClick = { onPick(null) },
                             onLongClick = if (other) {
-                                { hold { revealTree(saveDir.uri, label) } }
+                                { revealTree(saveDir.uri, label) }
                             } else null
                         )
                     }
@@ -367,15 +358,13 @@ internal fun SaveLocationScreen(
                                         }
                                     },
                                     onLongClick = {
-                                        hold {
-                                            withRecent(dir) {
-                                                if (!runCatching { FolderUtil.tryOpenTree(context, Uri.parse(dir.uri)) }.getOrDefault(false)) {
-                                                    problem = Problem(
-                                                        R.string.save_location_open_title,
-                                                        R.string.save_location_open_no_app,
-                                                        dir.label.ifBlank { dir.uri }
-                                                    )
-                                                }
+                                        withRecent(dir) {
+                                            if (!runCatching { FolderUtil.tryOpenTree(context, Uri.parse(dir.uri)) }.getOrDefault(false)) {
+                                                problem = Problem(
+                                                    R.string.save_location_open_title,
+                                                    R.string.save_location_open_no_app,
+                                                    dir.label.ifBlank { dir.uri }
+                                                )
                                             }
                                         }
                                     }

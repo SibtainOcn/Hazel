@@ -300,6 +300,9 @@
     <string name="default_player_image">Penampil gambar</string>
     <string name="image_viewer_failed">Gambar ini tidak bisa dibuka</string>
     <string name="default_player_builtin">Hazel (bawaan)</string>
+    <string name="haptics_title">Umpan balik haptik</string>
+    <string name="haptics_summary">Getar saat tekan lama, sakelar, dan tindakan penting</string>
+    <string name="haptics_unavailable">Perangkat ini tidak bisa bergetar</string>
     <string name="preferences_notifications">Notifikasi</string>
     <string name="notifications_section_downloads">Unduhan</string>
     <string name="notifications_progress">Progres unduhan</string>
