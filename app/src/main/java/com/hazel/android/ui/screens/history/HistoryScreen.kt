@@ -29,7 +29,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -178,6 +179,7 @@ fun HistoryScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
     val history = remember(all, view) { all.filter(view::lists) }
@@ -232,6 +234,7 @@ fun HistoryScreen(
 
     val visible by remember(history, sort, reversed, query, showAudio, showVideo, showImages, status, tagFilter) {
         androidx.compose.runtime.derivedStateOf {
+        val words = HistorySearch.words(query)
         history
             .asSequence()
             // Neither chip on, or both, is everything; one on narrows to that kind.
@@ -248,11 +251,7 @@ fun HistoryScreen(
                 }
             }
             .filter { entry -> tagFilter == null || entry.tags.any { it.equals(tagFilter, ignoreCase = true) } }
-            .filter { entry ->
-                query.isBlank() || entry.title.contains(query, ignoreCase = true) ||
-                    entry.author.contains(query, ignoreCase = true) ||
-                    entry.tags.any { it.contains(query, ignoreCase = true) }
-            }
+            .filter { entry -> words.isEmpty() || HistorySearch.matches(entry, words) }
             .toList()
             .let { entries ->
                 val ordered = when (sort) {
@@ -275,6 +274,7 @@ fun HistoryScreen(
     }
     BackHandler(enabled = selecting) { exitSelection() }
     BackHandler(enabled = !selecting && groupByTag && tagFilter != null) { tagFilter = null }
+    BackHandler(enabled = searchOpen && !selecting) { dismissSearch() }
 
     val statusToast = rememberStatusToastState()
     fun toast(text: String, ok: Boolean = true) = statusToast.show(text, ok)
@@ -434,7 +434,7 @@ fun HistoryScreen(
             }
             val activeTint = MaterialTheme.colorScheme.primary
             com.hazel.android.ui.components.SoftIconPill {
-                com.hazel.android.ui.components.SoftPillButton(onClick = { searchOpen = !searchOpen }) {
+                com.hazel.android.ui.components.SoftPillButton(onClick = { if (searchOpen) dismissSearch() else searchOpen = true }) {
                     Icon(
                         Icons.Filled.Search,
                         contentDescription = stringResource(R.string.history_search_action),
@@ -702,6 +702,15 @@ fun HistoryScreen(
                     else listState.animateScrollToItem(0)
                 }
             }
+            // Dragging the list puts the keyboard away; the search and its results stay.
+            LaunchedEffect(listState) {
+                listState.interactionSource.interactions.collect {
+                    if (it is DragInteraction.Start) {
+                        keyboard?.hide()
+                        focusManager.clearFocus()
+                    }
+                }
+            }
             val shrink = rememberScrollShrink()
             val photoGrid = layout == HistoryLayout.GRID
             val ratios = rememberMediaRatios(visible, enabled = photoGrid)
@@ -812,16 +821,6 @@ fun HistoryScreen(
                 }
                 FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = 24.dp))
             }
-        }
-        if (searchOpen && !selecting) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { dismissSearch() }
-            )
         }
         com.hazel.android.ui.components.FeatureTip(
             visible = selecting && visible.isNotEmpty() && !(if (gridTip) dragTipGridSeen else dragTipListSeen),

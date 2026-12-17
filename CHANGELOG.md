@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Haptic feedback switch in App settings, on by default: a light tick on long press, switches, choices, pick dialogs, selecting items, option chips and swipe-to-remove, a firm one when a download starts and a distinct one when a link can't be read; plain taps stay silent.
 
 ### Fixed
+- All Downloads, Hidden and Archived: with search open the results scroll freely and every item, chip and menu works; a drag puts the keyboard away, and only the close button or back ends the search. Search matches every word typed across title, author, tags, file name, quality and site, inside tag carousels too.
 - Download all opens its sheet every time, skips links already running or downloaded, asks before downloading songs saved as the other kind again, its notices no longer shrink the list, and a tap on a left-out song opens its own sheet.
 - Download all sheet: an Overview heading over the link count (also on the Gallery Download all sheet); Download, Search and menu form one connected group with Save to Hazel in the menu, the size total is gone, quality tags use the quality sheet's tint, and the row type button uses the cookie mark.
 - Download all: a song's own sheet offers Download beside OK; Download Activity running and waiting cards add Fetch to open the link's sheet for another download.
