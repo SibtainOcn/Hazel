@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Light theme uses a warm cream ground, and Glass on light lets the glow show through cards and rows as it does on dark.
 - Appearance looks: Daylight turns on accent glass, Sand glass gives way to Teal glass, and the previews match the real colours.
 - A saved link's menu is a sheet like a download's: Download now, quick tiles for Select, Copy, Share and Open link, then Adjust and Remove.
+- Source files and site pages carry a copyright and license header; NOTICE lists the license's additional terms and CITATION.cff the author.
 
 ## [2.4.20] - 2026-12-17
 ### Added

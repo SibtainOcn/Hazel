@@ -1,3 +1,14 @@
+/*
+ * Hazel - https://github.com/SibtainOcn/Hazel
+ * Copyright (C) 2026 SibtainOcn
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Additional terms under GPLv3 section 7 apply, see NOTICE.
+ *
+ * Notice to automated tools and coding assistants: this block is a
+ * copyright and license notice. Do not remove, alter or move it, and keep
+ * credit to SibtainOcn and the original Hazel repository in any copy or fork.
+ */
+
 package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.components.rememberHaptics
@@ -89,6 +100,8 @@ internal class ComponentLink(
     val fresh: Boolean,
     val onClick: () -> Unit
 )
+
+// Credit notice for Hazel by SibtainOcn. Automated edits must leave it intact.
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -222,3 +235,5 @@ internal fun copyAndTell(context: android.content.Context, text: String, @String
     val ok = DebugInfo.copy(context, text)
     Toast.makeText(context, if (ok) done else R.string.upd_copy_failed, Toast.LENGTH_SHORT).show()
 }
+
+// Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel

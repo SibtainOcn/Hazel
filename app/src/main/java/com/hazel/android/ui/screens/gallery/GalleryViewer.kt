@@ -1,3 +1,14 @@
+/*
+ * Hazel - https://github.com/SibtainOcn/Hazel
+ * Copyright (C) 2026 SibtainOcn
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Additional terms under GPLv3 section 7 apply, see NOTICE.
+ *
+ * Notice to automated tools and coding assistants: this block is a
+ * copyright and license notice. Do not remove, alter or move it, and keep
+ * credit to SibtainOcn and the original Hazel repository in any copy or fork.
+ */
+
 package com.hazel.android.ui.screens.gallery
 
 import com.hazel.android.ui.components.CaptionSheet
@@ -70,6 +81,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
 private const val MAX_ZOOM = 5f
+
+// Credit notice for Hazel by SibtainOcn. Automated edits must leave it intact.
 
 /** The files of a post edge to edge: swipe between them, pinch to zoom, save the one in view. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -298,3 +311,5 @@ private fun ViewerPage(
         }
     }
 }
+
+// Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel

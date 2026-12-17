@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use or build on Hazel, please credit it as below."
+title: Hazel
+type: software
+authors:
+  - alias: SibtainOcn
+    website: "https://github.com/SibtainOcn"
+repository-code: "https://github.com/SibtainOcn/Hazel"
+url: "https://sibtainocn.github.io/Hazel/hazel/"
+license: GPL-3.0-or-later
+abstract: >-
+  Android app to save stories, highlights, multi posts, video, audio and
+  images from 1500+ sites.
+keywords:
+  - android
+  - downloader
+  - kotlin
