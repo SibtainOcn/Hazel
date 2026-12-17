@@ -1,6 +1,19 @@
 package com.hazel.android.ui.screens.preferences
 
+import android.content.Context
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -25,11 +38,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.hazel.android.HazelApp
 import com.hazel.android.R
 import com.hazel.android.data.AutoTagRules
 import com.hazel.android.data.DownloadHistoryRepository
+import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
+import com.hazel.android.ui.screens.download.PillTag
 import com.hazel.android.ui.screens.history.TagActions
 import com.hazel.android.ui.screens.history.rememberFileDeleter
 import kotlinx.coroutines.Dispatchers
@@ -45,9 +61,20 @@ fun TagsScreen(onBack: () -> Unit) {
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
     val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
+    val places = remember(history) { tagPlaces(history) }
     val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
     val autoTags by remember(context) { SettingsRepository.getAutoTagRules(context) }.collectAsState(initial = AutoTagRules())
-    val setAutoTags: ((AutoTagRules) -> AutoTagRules) -> Unit = { change -> scope.launch { SettingsRepository.updateAutoTagRules(context, change) } }
+    // Runs past this screen: downloads already listed get the new tags, and some files may move.
+    val setAutoTags: ((AutoTagRules) -> AutoTagRules) -> Unit = { change ->
+        val app = context.applicationContext
+        HazelApp.instance.applicationScope.launch {
+            runCatching {
+                val (before, after) = SettingsRepository.updateAutoTagRules(app, change)
+                autoTagSummary(app, DownloadHistoryRepository.applyAutoTags(app, after.addedSince(before)))
+            }.onSuccess { text -> text?.let { DownloadToasts.say(app, it) } }
+                .onFailure { Log.w("TagsScreen", "Auto tags not applied: ${it.javaClass.simpleName}") }
+        }
+    }
     var tagMenu by remember { mutableStateOf<String?>(null) }
     var scopeSheet by remember { mutableStateOf<AutoTagScope?>(null) }
     val suggestions by produceState(emptyList<String>() to emptyList<String>(), history) {
@@ -111,7 +138,9 @@ fun TagsScreen(onBack: () -> Unit) {
             )
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        TagsNotice(stringResource(R.string.tags_notice))
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         if (tags.isEmpty()) {
             Text(
@@ -134,11 +163,20 @@ fun TagsScreen(onBack: () -> Unit) {
                     {
                         val hides = tag.lowercase() in hiding
                         val countText = pluralStringResource(R.plurals.history_group_count, count, count)
+                        val place = places[tag.lowercase()]
                         ActionSettingRow(
                             icon = if (hides) Icons.Filled.HideImage else Icons.Filled.Sell,
                             title = tag,
                             summary = if (hides) stringResource(R.string.tags_row_hides, countText) else countText,
-                            onClick = { tagMenu = tag }
+                            onClick = { tagMenu = tag },
+                            trailing = place?.let {
+                                {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (it.hidden > 0) PillTag(pluralStringResource(R.plurals.tags_pill_hidden, it.hidden, it.hidden))
+                                        if (it.archived > 0) PillTag(pluralStringResource(R.plurals.tags_pill_archived, it.archived, it.archived))
+                                    }
+                                }
+                            }
                         )
                     }
                 }
@@ -169,5 +207,49 @@ fun TagsScreen(onBack: () -> Unit) {
             deleteFiles = deleteFiles,
             onDismiss = { tagMenu = null }
         )
+    }
+}
+
+/** How many of a tag's downloads are hidden (in All Downloads) and how many are archived. */
+private class TagPlace(var hidden: Int = 0, var archived: Int = 0)
+
+/** Each tag's [TagPlace], keyed by its lowercase name; tags whose downloads are all plainly listed are left out. */
+private fun tagPlaces(history: List<HistoryEntry>): Map<String, TagPlace> {
+    val places = HashMap<String, TagPlace>()
+    for (entry in history) {
+        if (!entry.archived && !entry.hidden) continue
+        for (tag in entry.tags) {
+            val place = places.getOrPut(tag.lowercase()) { TagPlace() }
+            if (entry.archived) place.archived++ else place.hidden++
+        }
+    }
+    return places
+}
+
+/** One toast line for what tagging the listed downloads did; null when nothing got a tag. */
+private fun autoTagSummary(context: Context, run: DownloadHistoryRepository.AutoTagRun): String? {
+    if (run.tagged == 0) return null
+    val res = context.resources
+    return listOfNotNull(
+        res.getQuantityString(R.plurals.auto_tag_toast_tagged, run.tagged, run.tagged),
+        run.hidden.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.history_toast_hidden, it, it) },
+        run.failed.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.history_toast_hide_failed, it, it) }
+    ).joinToString(" · ")
+}
+
+@Composable
+private fun TagsNotice(text: String) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(scheme.surfaceContainerHigh)
+            .padding(16.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(20.dp), tint = scheme.primary)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
     }
 }

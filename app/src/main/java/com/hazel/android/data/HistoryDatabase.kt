@@ -188,6 +188,13 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         changed
     }
 
+    /** Adds each entry's own [tags] in one write; returns whether any was new. */
+    fun addTags(tags: Map<Long, Collection<String>>): Boolean = write { db ->
+        var added = false
+        for ((id, names) in tags) added = link(db, id, names) || added
+        added
+    }
+
     /**
      * Renames [from] to [to] on every entry, merging into a tag already named [to] in any case and
      * keeping that tag's spelling. Returns the name the tag ends up with.

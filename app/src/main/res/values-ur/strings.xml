@@ -570,6 +570,15 @@
     <string name="tags_hide_on">اس کے ڈاؤن لوڈز چھپائیں</string>
     <string name="tags_hide_off">اس کے ڈاؤن لوڈز چھپانا بند کریں</string>
     <string name="tags_row_hides">%1$s · نئے ڈاؤن لوڈز چھپاتا ہے</string>
+    <string name="tags_notice">مصنف یا سائٹ کے لحاظ سے ٹیگ آن کرنے پر آپ کے پہلے سے موجود ڈاؤن لوڈز پر بھی ٹیگ لگ جاتے ہیں، آرکائیو اور چھپے ہوئے ڈاؤن لوڈز سمیت۔ اگر کوئی ٹیگ اپنے ڈاؤن لوڈز چھپانے کے لیے سیٹ ہے تو اس میں آنے والی فائلیں چھپے ہوئے فولڈر میں چلی جاتی ہیں اور گیلری ایپس میں نظر نہیں آتیں۔</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="one">%d چھپے ہوئے</item>
+        <item quantity="other">%d چھپے ہوئے</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="one">%d آرکائیو</item>
+        <item quantity="other">%d آرکائیو</item>
+    </plurals>
     <string name="tags_hide_dialog_title">“%1$s” کو گیلری سے چھپائیں؟</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="one">“%2$s” ٹیگ والے نئے ڈاؤن لوڈز گیلری ایپس میں نظر نہیں آئیں گے۔ اس ٹیگ والا %1$d ڈاؤن لوڈ پہلے سے موجود ہے۔</item>
@@ -1087,7 +1096,11 @@
     <string name="storage_locations_wifi_only_description">ڈاؤن لوڈز موبائل ڈیٹا پر چلنے کے بجائے انتظار کرتے ہیں</string>
     <string name="hide_new_downloads">تمام نئی ڈاؤن لوڈز چھپائیں</string>
     <string name="hide_new_downloads_description">ہر نئی ڈاؤن لوڈ چھپے ہوئے فولڈر میں جاتی ہے، گیلری ایپس سے دور</string>
-    <string name="auto_tag_title">نئے ڈاؤن لوڈز پر ٹیگ لگائیں</string>
+    <string name="auto_tag_title">خودکار ٹیگ</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="one">%d ڈاؤن لوڈ پر ٹیگ لگ گیا</item>
+        <item quantity="other">%d ڈاؤن لوڈز پر ٹیگ لگ گئے</item>
+    </plurals>
     <string name="auto_tag_author">مصنف کے لحاظ سے</string>
     <string name="auto_tag_author_description">ہر ڈاؤن لوڈ پر اس کے چینل یا اکاؤنٹ کا ٹیگ</string>
     <string name="auto_tag_site">سائٹ کے لحاظ سے</string>

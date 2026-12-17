@@ -562,6 +562,13 @@
     <string name="tags_hide_on">이 태그의 다운로드 숨기기</string>
     <string name="tags_hide_off">이 태그의 다운로드 숨기지 않기</string>
     <string name="tags_row_hides">%1$s · 새 다운로드 숨김</string>
+    <string name="tags_notice">작성자별 또는 사이트별 태그를 켜면 보관된 항목과 숨긴 항목을 포함해 이미 있는 다운로드에도 태그가 달립니다. 다운로드를 숨기도록 설정된 태그라면 해당 파일이 숨김 폴더로 옮겨져 갤러리 앱에 보이지 않습니다.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d개 숨김</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d개 보관됨</item>
+    </plurals>
     <string name="tags_hide_dialog_title">“%1$s”을(를) 갤러리에서 숨길까요?</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="other">“%2$s” 태그가 붙은 새 다운로드는 갤러리 앱에서 숨겨집니다. 이 태그가 붙은 다운로드가 이미 %1$d개 있어요.</item>
@@ -1054,7 +1061,10 @@
     <string name="storage_locations_wifi_only_description">모바일 데이터에서는 다운로드하지 않고 대기해요</string>
     <string name="hide_new_downloads">새 다운로드 모두 숨기기</string>
     <string name="hide_new_downloads_description">새 다운로드는 모두 숨김 폴더로 이동해 갤러리 앱에 표시되지 않습니다</string>
-    <string name="auto_tag_title">새 다운로드에 태그 달기</string>
+    <string name="auto_tag_title">자동 태그</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">다운로드 %d개에 태그를 달았습니다</item>
+    </plurals>
     <string name="auto_tag_author">작성자별</string>
     <string name="auto_tag_author_description">각 다운로드에 채널이나 계정 이름으로 태그</string>
     <string name="auto_tag_site">사이트별</string>

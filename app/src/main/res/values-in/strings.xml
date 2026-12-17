@@ -563,6 +563,13 @@
     <string name="tags_hide_on">Sembunyikan unduhannya</string>
     <string name="tags_hide_off">Berhenti menyembunyikan unduhannya</string>
     <string name="tags_row_hides">%1$s · Menyembunyikan unduhan baru</string>
+    <string name="tags_notice">Mengaktifkan tag menurut pembuat atau situs juga memberi tag pada unduhan yang sudah Anda miliki, termasuk yang diarsipkan dan disembunyikan. Jika sebuah tag diatur untuk menyembunyikan unduhannya, file yang kini tercakup dipindahkan ke folder Tersembunyi, di luar aplikasi galeri.</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d disembunyikan</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d diarsipkan</item>
+    </plurals>
     <string name="tags_hide_dialog_title">Sembunyikan “%1$s” dari galeri?</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="other">Unduhan baru bertag “%2$s” akan disembunyikan dari aplikasi galeri. Anda sudah punya %1$d unduhan dengan tag ini.</item>
@@ -1032,7 +1039,10 @@
     <string name="storage_locations_wifi_only_description">Unduhan menunggu alih-alih menggunakan data seluler</string>
     <string name="hide_new_downloads">Sembunyikan semua unduhan baru</string>
     <string name="hide_new_downloads_description">Setiap unduhan baru masuk ke folder Tersembunyi, tidak terlihat di aplikasi galeri</string>
-    <string name="auto_tag_title">Beri tag unduhan baru</string>
+    <string name="auto_tag_title">Tag otomatis</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">%d unduhan diberi tag</item>
+    </plurals>
     <string name="auto_tag_author">Menurut pembuat</string>
     <string name="auto_tag_author_description">Beri tag setiap unduhan dengan kanal atau akunnya</string>
     <string name="auto_tag_site">Menurut situs</string>

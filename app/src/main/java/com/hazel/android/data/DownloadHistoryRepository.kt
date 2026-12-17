@@ -481,6 +481,39 @@ object DownloadHistoryRepository {
         return (entry.tags + auto).distinctBy { it.lowercase() }
     }
 
+    /** The auto tags each of [entries] lacks under [rules], keyed by id; entries that lack none are left out. */
+    internal fun missingAutoTags(entries: List<HistoryEntry>, rules: AutoTagRules): Map<Long, List<String>> {
+        if (!rules.any) return emptyMap()
+        val missing = HashMap<Long, List<String>>()
+        for (entry in entries) {
+            val have = entry.tags.mapTo(HashSet()) { it.lowercase() }
+            val add = withAutoTags(entry, rules).filter { it.lowercase() !in have }
+            if (add.isNotEmpty()) missing[entry.id] = add
+        }
+        return missing
+    }
+
+    /** What [applyAutoTags] did: downloads tagged, files moved to Hidden, and files that could not be moved. */
+    data class AutoTagRun(val tagged: Int, val hidden: Int, val failed: Int)
+
+    /**
+     * Gives every download already listed, archived and hidden ones included, the tags [rules]
+     * give new downloads, then hides the files a new tag hides. Finishes even if the caller is cancelled.
+     */
+    suspend fun applyAutoTags(context: Context, rules: AutoTagRules): AutoTagRun = withContext(Dispatchers.IO + NonCancellable) {
+        val db = ready(context)
+        val entries = db.readAll()
+        val adds = missingAutoTags(entries, rules)
+        if (adds.isEmpty()) return@withContext AutoTagRun(0, 0, 0)
+        db.addTags(adds)
+        changed()
+        val hiding = hidingTags(context).first()
+        val toHide = if (hiding.isEmpty()) emptyList()
+        else entries.filter { entry -> !entry.hidden && adds[entry.id]?.any { it.lowercase() in hiding } == true }
+        val moved = if (toHide.isEmpty()) 0 else runCatching { hideMoving(context, toHide).size }.getOrDefault(0)
+        AutoTagRun(adds.size, moved, toHide.size - moved)
+    }
+
     const val TAG_MAX = 40
 
     /** A tag as stored: trimmed, single spaces, at most [TAG_MAX] characters; null when nothing is left. */

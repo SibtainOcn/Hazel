@@ -139,6 +139,19 @@ class HistoryDatabaseTest {
     }
 
     @Test
+    fun `listed downloads get only the auto tags a rule change adds`() {
+        val tagged = entry(1).copy(author = "Ann", tags = listOf("ann"), url = "https://youtube.com/watch?v=x")
+        val bare = entry(2).copy(author = "Bob", url = "https://youtube.com/watch?v=y", archived = true)
+        val authors = AutoTagRules(author = true)
+        assertEquals(mapOf(2L to listOf("Bob")), DownloadHistoryRepository.missingAutoTags(listOf(tagged, bare), authors))
+        val both = authors.copy(site = true)
+        assertEquals(AutoTagRules(author = false, site = true), both.addedSince(authors))
+        assertEquals(false, both.copy(authors = setOf("Ann")).addedSince(both).author)
+        assertEquals(true, both.copy(authors = setOf("Ann", "Bob")).addedSince(both.copy(authors = setOf("Ann"))).author)
+        assertEquals(emptyMap<Long, List<String>>(), DownloadHistoryRepository.missingAutoTags(listOf(bare), both.addedSince(both)))
+    }
+
+    @Test
     fun `a merge keeps the stored entry, and a relocation points it at the new file`() {
         db.record(listOf(entry(1)), limit = 10)
         db.addMissing(listOf(entry(1).copy(title = "backup"), entry(2)), limit = 10)

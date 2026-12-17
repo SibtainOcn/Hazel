@@ -563,6 +563,13 @@
     <string name="tags_hide_on">隐藏其下载</string>
     <string name="tags_hide_off">不再隐藏其下载</string>
     <string name="tags_row_hides">%1$s · 隐藏新下载</string>
+    <string name="tags_notice">开启按作者或按网站添加标签后，已有的下载也会加上标签，包括已归档和已隐藏的。如果某个标签设为隐藏其下载，它新覆盖的文件会移入“隐藏”文件夹，不再出现在图库应用中。</string>
+    <plurals name="tags_pill_hidden">
+        <item quantity="other">%d 个已隐藏</item>
+    </plurals>
+    <plurals name="tags_pill_archived">
+        <item quantity="other">%d 个已归档</item>
+    </plurals>
     <string name="tags_hide_dialog_title">要在图库中隐藏“%1$s”吗？</string>
     <plurals name="tags_hide_dialog_body">
         <item quantity="other">带有“%2$s”标签的新下载不会在图库应用中显示。你已有 %1$d 个带此标签的下载。</item>
@@ -1032,7 +1039,10 @@
     <string name="storage_locations_wifi_only_description">下载会等待，而不使用移动数据</string>
     <string name="hide_new_downloads">隐藏所有新下载</string>
     <string name="hide_new_downloads_description">每个新下载都会放入“已隐藏”文件夹，不在图库应用中显示</string>
-    <string name="auto_tag_title">为新下载添加标签</string>
+    <string name="auto_tag_title">自动标签</string>
+    <plurals name="auto_tag_toast_tagged">
+        <item quantity="other">已为 %d 个下载添加标签</item>
+    </plurals>
     <string name="auto_tag_author">按作者</string>
     <string name="auto_tag_author_description">用频道或账号为每个下载加标签</string>
     <string name="auto_tag_site">按网站</string>
