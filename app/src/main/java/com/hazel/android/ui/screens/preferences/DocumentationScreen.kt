@@ -202,7 +202,7 @@ private fun DocRow(
 ) {
     ListItem(
         headlineContent = { Text(stringResource(label)) },
-        supportingContent = summary?.let { { Text(it) } },
+        supportingContent = summary?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
         leadingContent = { SettingIcon(icon) },
         trailingContent = {
             Icon(

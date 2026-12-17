@@ -395,7 +395,7 @@
     <string name="docs_changelog">Changelog</string>
     <string name="docs_whats_new">What\'s new</string>
     <string name="docs_license">License</string>
-    <string name="docs_license_notice" translatable="false">© 2026 SibtainOcn · GPL-3.0-or-later</string>
+    <string name="docs_license_notice" translatable="false">©\u00A02026\u00A0SibtainOcn\u00A0· GPL-3.0-or-later</string>
     <string name="docs_notice">Notice</string>
     <string name="docs_open_in_browser">Open in browser</string>
     <string name="docs_error_title">Could not load this page</string>
