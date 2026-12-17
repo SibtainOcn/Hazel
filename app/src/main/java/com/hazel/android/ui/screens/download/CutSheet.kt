@@ -36,6 +36,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.ClosedCaptionDisabled
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Edit
@@ -89,6 +91,7 @@ import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.ui.components.player.PlayQualityDialog
 import com.hazel.android.ui.components.player.PlayerSurface
 import com.hazel.android.ui.components.player.playHeights
+import com.hazel.android.ui.components.player.CaptionLayer
 import com.hazel.android.ui.components.player.rememberPlaybackController
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -528,6 +531,7 @@ private fun CutPreview(controller: PlaybackController, thumbnail: String?) {
         }
         if (controller.hasVideo) {
             PlayerSurface(player = controller.player, modifier = Modifier.fillMaxSize())
+            CaptionLayer(controller.caption, controller.captionPrefs, lifted = false)
         }
         if (controller.hasVideo && playHeights(controller).size > 1) {
             PreviewQuality(controller, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
@@ -638,7 +642,7 @@ private fun RowScope.PlayheadMark(label: String, iconFirst: Boolean, shape: Shap
     }
 }
 
-/** Jump to the start, play or pause, jump to the end, the time now, and sound on or off. */
+/** Jump to the start, play or pause, jump to the end, the time now, captions and sound on or off. */
 @Composable
 private fun PreviewControls(
     controller: PlaybackController,
@@ -667,6 +671,14 @@ private fun PreviewControls(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
+        if (controller.hasVideo && controller.captionTracks.isNotEmpty()) {
+            IconButton(onClick = controller::toggleCaptions) {
+                Icon(
+                    if (controller.captionTrack != null) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionDisabled,
+                    contentDescription = stringResource(R.string.player_captions)
+                )
+            }
+        }
         IconButton(onClick = { controller.mute(!controller.isMuted) }) {
             Icon(
                 if (controller.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,

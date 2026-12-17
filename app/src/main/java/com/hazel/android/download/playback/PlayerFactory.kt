@@ -44,6 +44,10 @@ object PlayerFactory {
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .build()
+            .apply {
+                // Captions stay off until one is picked, so a file's default track is not decoded unseen.
+                trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+            }
     }
 
     /**

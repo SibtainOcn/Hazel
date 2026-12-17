@@ -172,8 +172,7 @@ class PlaybackController(
 
         override fun onCues(cueGroup: CueGroup) {
             if (captionTrack?.kind == CaptionKind.EMBEDDED) {
-                caption = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }
-                    .joinToString("\n").ifEmpty { null }
+                caption = Captions.cueText(cueGroup.cues)
             }
         }
 
@@ -325,6 +324,12 @@ class PlaybackController(
         pickedCaption = id
         applyCaptions()
         scope.launch { PlayerCaptionSettings.update(app) { it.copy(on = id != null) } }
+    }
+
+    /** Captions off when on; else on, in the language from the settings. */
+    fun toggleCaptions() {
+        if (captionTrack != null) selectCaption(null)
+        else (Captions.choose(captionTracks, captionPrefs.language) ?: captionTracks.firstOrNull())?.let { selectCaption(it.id) }
     }
 
     /** Puts on the track this video's pick, or else the settings, ask for. */

@@ -23,12 +23,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.ClosedCaptionDisabled
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -52,16 +56,23 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.Tracks
+import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.ExoPlayer
 import com.hazel.android.R
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.gallery.FileLinks
+import com.hazel.android.data.PlayerCaptionPrefs
+import com.hazel.android.data.PlayerCaptionSettings
+import com.hazel.android.download.playback.CaptionTrack
+import com.hazel.android.download.playback.Captions
 import com.hazel.android.download.playback.PlayableStream
 import com.hazel.android.download.playback.PlayerFactory
 import com.hazel.android.download.playback.StreamResolver
 import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.ShapeIconButton
+import com.hazel.android.ui.components.player.CaptionLayer
 import com.hazel.android.ui.components.player.PlayerSurface
 import com.hazel.android.ui.components.player.ScrubTime
 import com.hazel.android.ui.components.player.drawPillThumb
@@ -92,6 +103,8 @@ internal fun GalleryVideo(
     direct: String?,
     page: String?,
     active: Boolean,
+    /** Room left at the bottom for the viewer's panel, so captions sit above it. */
+    captionClearance: Dp,
     /** A fresh file link, given the one that just failed; null when there is none. */
     refresh: suspend (failed: String?) -> String?,
     /** Given the player while it exists, so the viewer can draw its seek bar; null once released. */
@@ -110,6 +123,9 @@ internal fun GalleryVideo(
     var refreshed by remember(key) { mutableStateOf(false) }
     var reading by remember(key) { mutableStateOf<Job?>(null) }
     var readId by remember(key) { mutableStateOf<String?>(null) }
+    var captionTracks by remember(key) { mutableStateOf(emptyList<CaptionTrack>()) }
+    var caption by remember(key) { mutableStateOf<String?>(null) }
+    val captionPrefs by remember { PlayerCaptionSettings.get(context) }.collectAsState(PlayerCaptionPrefs())
 
     fun stopReading() {
         reading?.cancel()
@@ -124,6 +140,8 @@ internal fun GalleryVideo(
         val made = player ?: PlayerFactory.create(context).also { created ->
             created.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
+                override fun onTracksChanged(tracks: Tracks) { captionTracks = PlayerFactory.embeddedCaptions(tracks) }
+                override fun onCues(cueGroup: CueGroup) { caption = Captions.cueText(cueGroup.cues) }
                 override fun onPlaybackStateChanged(state: Int) {
                     buffering = state == Player.STATE_BUFFERING
                     if (state == Player.STATE_ENDED) {
@@ -196,6 +214,8 @@ internal fun GalleryVideo(
             player = null
             playing = false
             buffering = false
+            captionTracks = emptyList()
+            caption = null
         }
     }
     // A missing or expired link is read again as soon as its page shows, so Play rarely waits.
@@ -212,6 +232,13 @@ internal fun GalleryVideo(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
+    // Captions inside the video follow the caption settings; the CC button turns them on or off there.
+    val shownCaption = if (captionPrefs.on) Captions.choose(captionTracks, captionPrefs.language) else null
+    LaunchedEffect(player, shownCaption?.id) {
+        player?.let { PlayerFactory.showEmbeddedCaptions(it, shownCaption?.url) }
+        if (shownCaption == null) caption = null
+    }
+
     val current = player
     if (current == null || !active) {
         if (active) PlayButton(onClick = ::start, modifier = modifier)
@@ -226,6 +253,7 @@ internal fun GalleryVideo(
                     if (current.isPlaying) current.pause() else if (!failed) current.play()
                 }
         )
+        CaptionLayer(caption, captionPrefs, lifted = false, modifier = Modifier.padding(bottom = captionClearance))
         when {
             failed -> Column(
                 modifier = Modifier.align(Alignment.Center),
@@ -241,22 +269,38 @@ internal fun GalleryVideo(
             !playing -> PlayButton(onClick = { current.play() }, modifier = Modifier.align(Alignment.Center))
         }
         // Top right sits clear of the viewer's close button and counter.
-        ShapeIconButton(
-            onClick = {
-                muted = !muted
-                current.volume = if (muted) 0f else 1f
-            },
-            size = 44.dp,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Icon(
-                if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = stringResource(if (muted) R.string.player_unmute else R.string.player_mute),
-                modifier = Modifier.size(22.dp)
-            )
+            if (captionTracks.isNotEmpty()) {
+                ShapeIconButton(
+                    onClick = { scope.launch { PlayerCaptionSettings.update(context) { it.copy(on = !it.on) } } },
+                    size = 44.dp
+                ) {
+                    Icon(
+                        if (shownCaption != null) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionDisabled,
+                        contentDescription = stringResource(R.string.player_captions),
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            ShapeIconButton(
+                onClick = {
+                    muted = !muted
+                    current.volume = if (muted) 0f else 1f
+                },
+                size = 44.dp
+            ) {
+                Icon(
+                    if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    contentDescription = stringResource(if (muted) R.string.player_unmute else R.string.player_mute),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }
