@@ -185,6 +185,7 @@ fun DownloadScreen(
     val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
         .collectAsState(initial = DownloadOptions())
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
+    val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 
     // The kind whose folder the picker is choosing, set as it opens.
 
@@ -856,6 +857,7 @@ fun DownloadScreen(
             FormatSheet(
                 info = info,
                 onPlay = if (info.canStream) { { playLarge(info) } } else null,
+                lyricsSettings = lyricsSettings,
                 options = options,
                 onOptionsChange = {
                     scope.launch { SettingsRepository.setDownloadOptions(context, it) }

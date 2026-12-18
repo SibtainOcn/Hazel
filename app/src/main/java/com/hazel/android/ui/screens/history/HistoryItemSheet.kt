@@ -41,6 +41,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
@@ -203,6 +204,7 @@ internal fun HistoryItemSheetBody(
         actions.onHide?.let { add(SheetAction(hideLabel(actions.hidden), hideIcon(actions.hidden), it)) }
         actions.onMoveToDownloads?.let { add(SheetAction(R.string.history_card_move_downloads, Icons.Filled.SaveAlt, it)) }
         actions.onTrim?.let { add(SheetAction(R.string.history_card_trim, Icons.Filled.ContentCut, it, opens = true)) }
+        actions.onLyrics?.let { add(SheetAction(R.string.lyrics_screen_title, Icons.Filled.Lyrics, it, opens = true)) }
         actions.onConvert?.let { add(SheetAction(R.string.history_card_convert, Icons.Filled.MusicNote, it, opens = true)) }
     }
     val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
