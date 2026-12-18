@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
+- Sheets, dialogs and screens open more smoothly with Glass on.
 
 ### Changed
 - Light theme uses a warm cream ground, and Glass on light lets the glow show through cards and rows as it does on dark.
