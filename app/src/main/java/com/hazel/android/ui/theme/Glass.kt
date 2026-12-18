@@ -23,7 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
@@ -207,18 +215,23 @@ private fun DrawScope.drawAurora(layer: AuroraLayer) = drawIntoCanvas { canvas -
     paint.shader = null
 }
 
-fun Modifier.auroraBackground(dark: Boolean, palette: List<Color>): Modifier = drawWithCache {
-    val layer = auroraLayer(palette, dark, 1f, size, wash = true)
-    val base = if (dark) GlassDarkBase else GlassLightBase
-    onDrawBehind {
-        drawRect(base)
-        drawAurora(layer)
+@Composable
+fun Modifier.glassScreen(): Modifier {
+    if (!LocalGlass.current) return this
+    val dark = LocalDarkTheme.current
+    val palette = LocalGlassPalette.current
+    val glow = rememberGlowLayer()
+    return drawWithCache {
+        val layer = auroraLayer(palette, dark, 1f, size, wash = true)
+        val base = if (dark) GlassDarkBase else GlassLightBase
+        val area = size
+        glow.record(size = glowLayerSize(area.width, area.height)) {
+            drawRect(base, size = area)
+            drawAurora(layer)
+        }
+        onDrawBehind { drawLayer(glow) }
     }
 }
-
-@Composable
-fun Modifier.glassScreen(): Modifier =
-    if (LocalGlass.current) auroraBackground(LocalDarkTheme.current, LocalGlassPalette.current) else this
 
 private val SheetBleed = 64.dp
 
@@ -254,16 +267,35 @@ fun glassSheetColor(containerColor: Color): Color {
     return containerColor.compositeOver(overlayBase(LocalDarkTheme.current, LocalGlassSolid.current))
 }
 
+private val LayerStep = 32.dp
+
+/**
+ * An offscreen layer the glows are painted into once, so a sliding or redrawn sheet shows one
+ * cached picture instead of repainting large gradients every frame. Its height is rounded up
+ * to [LayerStep], so a growing sheet does not allocate a new buffer on every frame.
+ */
+@Composable
+private fun rememberGlowLayer(): GraphicsLayer =
+    rememberGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen }
+
+private fun CacheDrawScope.glowLayerSize(width: Float, height: Float): IntSize {
+    val step = LayerStep.toPx()
+    return IntSize(ceil(width).toInt(), (ceil(height / step) * step).toInt())
+}
+
 @Composable
 fun Modifier.glassSheetGlow(): Modifier {
     if (!LocalGlass.current) return this
     val dark = LocalDarkTheme.current
     val scale = overlayScale(dark, LocalGlassSolid.current)
     val palette = LocalGlassPalette.current
+    val glow = rememberGlowLayer()
     return drawWithCache {
         val bleed = SheetBleed.toPx()
-        val layer = auroraLayer(palette, dark, scale, Size(size.width, size.height + bleed * 2), -bleed)
-        onDrawBehind { drawAurora(layer) }
+        val area = Size(size.width, size.height + bleed * 2)
+        val layer = auroraLayer(palette, dark, scale, area)
+        glow.record(size = glowLayerSize(area.width, area.height)) { drawAurora(layer) }
+        onDrawBehind { translate(top = -bleed) { drawLayer(glow) } }
     }
 }
 
@@ -275,14 +307,17 @@ fun Modifier.glassBackdrop(shape: Shape, solid: Boolean = false, enabled: Boolea
     val base = if (solid) (if (dark) GlassDarkBase else GlassLightBase) else overlayBase(dark, solidGlass)
     val scale = overlayScale(dark, solidGlass)
     val palette = LocalGlassPalette.current
+    val glow = rememberGlowLayer()
     return this
         .clip(shape)
         .drawWithCache {
             val layer = auroraLayer(palette, dark, scale, size)
-            onDrawBehind {
-                drawRect(base)
+            val area = size
+            glow.record(size = glowLayerSize(area.width, area.height)) {
+                drawRect(base, size = area)
                 drawAurora(layer)
             }
+            onDrawBehind { drawLayer(glow) }
         }
 }
 
