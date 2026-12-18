@@ -39,13 +39,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.hazel.android.R
 import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsProvider
@@ -138,7 +136,8 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
 
 /**
  * One row per provider: hold the handle and drag to move it, the switch turns it on or off.
- * The order is saved when the finger lifts, so a drag is one write.
+ * Rows sit in clipped cards, so a held row is lit and moves when the finger lifts, by as many
+ * rows as it was dragged; that is also the one write.
  */
 @Composable
 private fun providerRows(saved: List<LyricsProvider.Entry>, onChange: (List<LyricsProvider.Entry>) -> Unit): List<@Composable () -> Unit> {
@@ -155,8 +154,6 @@ private fun providerRows(saved: List<LyricsProvider.Entry>, onChange: (List<Lyri
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .zIndex(if (lifted) 1f else 0f)
-                    .graphicsLayer { translationY = if (lifted) dragOffset else 0f }
                     .onSizeChanged { rowHeight = it.height.toFloat() }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -171,35 +168,33 @@ private fun providerRows(saved: List<LyricsProvider.Entry>, onChange: (List<Lyri
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { dragging = provider; dragOffset = 0f },
                                 onDragEnd = {
+                                    val at = order.indexOfFirst { it.provider == provider }
+                                    val steps = if (rowHeight > 0f) Math.round(dragOffset / rowHeight) else 0
+                                    val target = (at + steps).coerceIn(0, order.size - 1)
                                     dragging = null
                                     dragOffset = 0f
-                                    onChange(order)
+                                    if (at >= 0 && target != at) {
+                                        order = order.toMutableList().apply { add(target, removeAt(at)) }
+                                        onChange(order)
+                                    }
                                 },
                                 onDragCancel = {
                                     dragging = null
                                     dragOffset = 0f
-                                    onChange(order)
                                 },
                                 onDrag = { change, amount ->
                                     change.consume()
                                     dragOffset += amount.y
-                                    val step = rowHeight.takeIf { it > 0f } ?: return@detectDragGesturesAfterLongPress
-                                    val at = order.indexOfFirst { it.provider == provider }
-                                    val target = when {
-                                        dragOffset > step / 2 && at < order.size - 1 -> at + 1
-                                        dragOffset < -step / 2 && at > 0 -> at - 1
-                                        else -> at
-                                    }
-                                    if (target != at) {
-                                        order = order.toMutableList().apply { add(target, removeAt(at)) }
-                                        dragOffset += if (target > at) -step else step
-                                    }
                                 }
                             )
                         }
                 )
                 Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
-                    Text(provider.label, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        provider.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (lifted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
                     Text(
                         stringResource(
                             when (provider.best) {
