@@ -1,0 +1,161 @@
+import json
+import os
+import sys
+
+
+def ext_of(path):
+    return os.path.splitext(path)[1].lower().lstrip('.')
+
+
+VORBIS = ('opus', 'ogg', 'oga', 'flac')
+MP4 = ('m4a', 'mp4', 'm4b', 'aac')
+
+
+def first(value):
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ''
+    return str(value or '')
+
+
+def open_file(path):
+    import mutagen
+    audio = mutagen.File(path)
+    if audio is None:
+        raise ValueError('unsupported file')
+    return audio
+
+
+def write(path, text, synced):
+    ext = ext_of(path)
+    if ext == 'mp3':
+        from mutagen.id3 import ID3, ID3NoHeaderError, SYLT, USLT
+        try:
+            tags = ID3(path)
+        except ID3NoHeaderError:
+            tags = ID3()
+        tags.delall('USLT')
+        tags.delall('SYLT')
+        tags.add(USLT(encoding=3, lang='eng', desc='', text=text))
+        if synced:
+            tags.add(SYLT(encoding=3, lang='eng', format=2, type=1, desc='',
+                          text=[(str(t), int(ms)) for ms, t in synced]))
+        tags.save(path)
+    elif ext in MP4:
+        from mutagen.mp4 import MP4 as Mp4
+        audio = Mp4(path)
+        if audio.tags is None:
+            audio.add_tags()
+        audio.tags['\xa9lyr'] = [text]
+        audio.save()
+    elif ext in VORBIS:
+        audio = open_file(path)
+        for key in ('UNSYNCEDLYRICS', 'unsyncedlyrics'):
+            if key in audio:
+                del audio[key]
+        audio['LYRICS'] = [text]
+        audio.save()
+    else:
+        raise ValueError('cannot embed in .' + ext)
+
+
+def remove(path):
+    ext = ext_of(path)
+    if ext == 'mp3':
+        from mutagen.id3 import ID3, ID3NoHeaderError
+        try:
+            tags = ID3(path)
+        except ID3NoHeaderError:
+            return
+        tags.delall('USLT')
+        tags.delall('SYLT')
+        tags.save(path)
+    elif ext in MP4:
+        from mutagen.mp4 import MP4 as Mp4
+        audio = Mp4(path)
+        if audio.tags is not None and '\xa9lyr' in audio.tags:
+            del audio.tags['\xa9lyr']
+            audio.save()
+    elif ext in VORBIS:
+        audio = open_file(path)
+        changed = False
+        for key in list(audio.keys()):
+            if key.upper() in ('LYRICS', 'UNSYNCEDLYRICS'):
+                del audio[key]
+                changed = True
+        if changed:
+            audio.save()
+    else:
+        raise ValueError('cannot embed in .' + ext)
+
+
+def read(path):
+    ext = ext_of(path)
+    if ext == 'mp3':
+        from mutagen.id3 import ID3, ID3NoHeaderError
+        try:
+            tags = ID3(path)
+        except ID3NoHeaderError:
+            return None
+        sylt = tags.getall('SYLT')
+        lines = []
+        if sylt and sylt[0].format == 2:
+            lines = [[int(ms), str(t)] for t, ms in sylt[0].text]
+        uslt = tags.getall('USLT')
+        text = str(uslt[0].text) if uslt else ''
+        return {'text': text, 'synced': lines} if text or lines else None
+    audio = open_file(path)
+    if ext in MP4:
+        text = first((audio.tags or {}).get('\xa9lyr'))
+    elif ext in VORBIS:
+        text = ''
+        for key in ('LYRICS', 'UNSYNCEDLYRICS'):
+            text = first(audio.get(key)) or first(audio.get(key.lower()))
+            if text:
+                break
+    else:
+        return None
+    return {'text': text, 'synced': []} if text else None
+
+
+def song(path):
+    audio = open_file(path)
+    length = int(getattr(audio.info, 'length', 0) or 0)
+    ext = ext_of(path)
+    if ext == 'mp3':
+        from mutagen.easyid3 import EasyID3
+        try:
+            tags = EasyID3(path)
+        except Exception:
+            tags = {}
+        get = lambda k: first(tags.get(k))
+        return {'title': get('title'), 'artist': get('artist'), 'album': get('album'), 'duration': length}
+    tags = audio.tags or {}
+    if ext in MP4:
+        get = lambda k: first(tags.get(k))
+        return {'title': get('\xa9nam'), 'artist': get('\xa9ART'), 'album': get('\xa9alb'), 'duration': length}
+    get = lambda k: first(tags.get(k) or tags.get(k.upper()))
+    return {'title': get('title'), 'artist': get('artist'), 'album': get('album'), 'duration': length}
+
+
+def main():
+    req = json.loads(sys.stdin.read())
+    op, path = req['op'], req['path']
+    try:
+        if op == 'write':
+            write(path, req.get('text') or '', req.get('synced') or [])
+            out = {'ok': True}
+        elif op == 'remove':
+            remove(path)
+            out = {'ok': True}
+        elif op == 'read':
+            out = {'ok': True, 'result': read(path)}
+        elif op == 'song':
+            out = {'ok': True, 'result': song(path)}
+        else:
+            out = {'ok': False, 'error': 'unknown op'}
+    except Exception as e:
+        out = {'ok': False, 'error': (str(e) or type(e).__name__)[:300]}
+    sys.stdout.write(json.dumps(out))
+
+
+main()
