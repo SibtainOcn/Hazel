@@ -124,6 +124,7 @@ object LyricsFiles {
             return block(file).first
         }
         val resolver = context.contentResolver
+        if (!writeBack) readablePath(resolver, uri)?.let { return block(it).first }
         users.incrementAndGet()
         val dir = workDir(context)
         val work = File(dir, "edit-${System.nanoTime()}.${extensionOf(context, uri)}")
@@ -144,6 +145,15 @@ object LyricsFiles {
             users.decrementAndGet()
         }
     }
+
+    /** A MediaStore entry's own path when this app can read it there, so a read needs no copy. */
+    private fun readablePath(resolver: ContentResolver, uri: Uri): File? = runCatching {
+        if (uri.authority != MediaStore.AUTHORITY) return null
+        @Suppress("DEPRECATION")
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            ?.let(::File)?.takeIf { it.isFile && it.canRead() }
+    }.getOrNull()
 
     private fun extensionOf(context: Context, uri: Uri): String =
         displayName(context, uri)?.substringAfterLast('.', "")?.takeIf { it.isNotBlank() }

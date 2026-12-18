@@ -200,6 +200,8 @@ fun FormatSheet(
     /** The cut and live settings a saved link was kept with. */
     initialOneOff: OneOffOptions = OneOffOptions(),
     confirmAsApply: Boolean = false,
+    /** With [confirmAsApply]: the host keeps the lyrics choice, so the Lyrics chip shows. */
+    lyricsInApply: Boolean = false,
     /**
      * Set when this media can be streamed, in which case the header offers to play it
      * beside the download action.
@@ -698,7 +700,7 @@ fun FormatSheet(
                 .collectAsState(initial = AdvancedSettingsStore.current)
             val extraArgsOn = advanced.downloadExtraArgs.isNotBlank()
             // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
-            val lyricsShown = !videoTab && !confirmAsApply
+            val lyricsShown = !videoTab && (!confirmAsApply || lyricsInApply)
             val lyricsChip = com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
             val lyricsOn = lyricsShown && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(lyricsChip)
             val lyricsLabel = when (lyricsChip) {
