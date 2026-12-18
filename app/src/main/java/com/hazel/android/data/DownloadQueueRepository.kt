@@ -509,7 +509,8 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         pageUrl = info.pageUrl,
         mediaKey = info.mediaKey,
         audioLanguage = audioLanguage,
-        options = if (format.hasVideo) options.withBurnTrack(info) else options
+        options = (if (format.hasVideo) options.withBurnTrack(info) else options)
+            .let { o -> lyrics?.let { o.copy(lyrics = it) } ?: o }
     )
 }
 

@@ -963,11 +963,13 @@ fun BatchDownloadSheet(
             onRefreshFormats = { source, fresh -> onRefreshFormats(listOf(focused), source, fresh) },
             initialFormat = state.formatOf(focused),
             initialAudioLanguage = state.languageOf(focused),
+            initialOneOff = com.hazel.android.download.OneOffOptions(lyrics = state.lyricsFor[focused.url]),
             confirmAsApply = true,
+            lyricsInApply = true,
             onPickSaveDir = onPickSaveDir,
             onResetSaveDir = onResetSaveDir,
-            onDownload = { format, audioLanguage, title, author, _ ->
-                state.setChoice(focused, format, title, author, audioLanguage)
+            onDownload = { format, audioLanguage, title, author, oneOff ->
+                state.setChoice(focused, format, title, author, audioLanguage, oneOff.lyrics)
                 if (openSheet == BatchSheet.LEFT_OUT) addedBack = addedBack + focused.url
                 focusedUrl = null
             },

@@ -101,7 +101,9 @@ data class DownloadPlan(
      * The soundtrack to take, for a source that published more than one. Null means the
      * one the source leads with, which is every ordinary link.
      */
-    val audioLanguage: String? = null
+    val audioLanguage: String? = null,
+    /** Lyrics picked for this link alone; null follows the download's options. */
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
 )
 
 data class DownloadState(
@@ -3494,7 +3496,7 @@ class DownloadViewModel : ViewModel() {
     private suspend fun lyricsWantFor(app: Context, plan: DownloadPlan, options: DownloadOptions): LyricsStage.Want? {
         if (plan.format.hasVideo) return null
         val settings = com.hazel.android.lyrics.LyricsSettingsStore.current(app)
-        val want = LyricsStage.want(options.lyrics, settings, isAudio = true) ?: return null
+        val want = LyricsStage.want(plan.lyrics ?: options.lyrics, settings, isAudio = true) ?: return null
         if (options.splitByChapters || options.liveFromStart) {
             Log.i("Hazel", "Lyrics skipped: the file is split into chapters or taken from a live start")
             return null
