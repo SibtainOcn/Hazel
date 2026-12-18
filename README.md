@@ -231,13 +231,19 @@ We welcome contributions! See our [CONTRIBUTING.md](https://github.com/SibtainOc
 <h2 align="center">Made with ❤️ by SibtainOcn</h2>
 
 <p align="center">
-  <b>License:</b> <a href="https://github.com/SibtainOcn/Hazel/blob/main/LICENSE">GNU General Public License v3.0</a>
+  <a href="https://github.com/SibtainOcn/Hazel/blob/main/LICENSE">GNU General Public License v3.0</a>
 </p>
 
-<p align="center">© 2026 SibtainOcn. Licensed under GPL-3.0-or-later.</p>
+<p align="center">© 2026 SibtainOcn. Licensed under GPL-3.0-or-later </p>
 
 <h3 align="center">⭐ If Hazel made your downloads easier, don't forget to star the repository! ⭐</h3>
 
+> Hazel's source code is licensed under GPL-3.0-or-later, with additional terms in
+> [NOTICE](https://github.com/SibtainOcn/Hazel/blob/main/NOTICE).
+> No one else may use the name Hazel, its logo or its icons for a downloader app, and
+> the same applies to Hazel's derivatives, including forks and unofficial builds.
+> Forks and copies must keep the copyright notices and credit lines in the source,
+> must not be presented as the original [HAZEL](https://github.com/SibtainOcn/Hazel) or as made by [SibtainOcn](https://github.com/SibtainOcn)
 ---
 
 ## 🪶Alternatives
