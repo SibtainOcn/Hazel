@@ -70,6 +70,9 @@ object TempStorage {
     /** The trimmer's working copies; kept while an export runs. */
     const val TRIMS = "trims"
 
+    /** Copies of saved songs while their lyrics are changed; kept while one is in use. */
+    const val LYRICS = "lyrics_edits"
+
     /** Finished downloads Hazel could not save to the user's folders; moved, never cleared. */
     const val KEPT = "kept"
 
@@ -79,7 +82,8 @@ object TempStorage {
     /** Folders in the cache that have a category of their own, not counted as "other". */
     private val OWN_CATEGORY = setOf(
         "yt-dlp", InfoCache.DIRECTORY_NAME, HistoryThumbnails.DIRECTORY_NAME,
-        GalleryLogs.DIRECTORY_NAME, GALLERY_CACHE, "$GALLERY_CACHE-journal"
+        GalleryLogs.DIRECTORY_NAME, GALLERY_CACHE, "$GALLERY_CACHE-journal",
+        com.hazel.android.ui.screens.lyrics.LyricsFiles.WORK_DIR
     )
 
     suspend fun categories(context: Context): List<TempCategory> = withContext(Dispatchers.IO) {
@@ -135,6 +139,12 @@ object TempStorage {
                 labelRes = R.string.cleanup_category_trims_label,
                 descriptionRes = R.string.cleanup_category_trims_description,
                 bytes = sizeOf(StoragePaths.tempTrims)
+            ),
+            TempCategory(
+                id = LYRICS,
+                labelRes = R.string.lyrics_screen_cleanup_label,
+                descriptionRes = R.string.lyrics_screen_cleanup_description,
+                bytes = sizeOf(com.hazel.android.ui.screens.lyrics.LyricsFiles.workDir(context))
             )
         ) + keptCategory(context)
     }
@@ -220,6 +230,8 @@ object TempStorage {
             KEPT -> return@withContext false
             "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
+            LYRICS -> if (com.hazel.android.ui.screens.lyrics.LyricsFiles.inUse) return@withContext false
+                else wipe(com.hazel.android.ui.screens.lyrics.LyricsFiles.workDir(context))
             "other_cache" -> {
                 cache.listFiles()?.forEach { entry ->
                     // Saved sign-ins live here too, one file per site, and clearing the

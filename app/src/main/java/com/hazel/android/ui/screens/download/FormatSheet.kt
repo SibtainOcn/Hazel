@@ -145,6 +145,7 @@ import com.hazel.android.R
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.readableTitle
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Cookie
 import com.hazel.android.download.DownloadOptions
@@ -220,7 +221,9 @@ fun FormatSheet(
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
     /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
-    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null,
+    /** The Lyrics settings the audio tab's Lyrics chip starts from; a host that reads them passes them in. */
+    lyricsSettings: com.hazel.android.lyrics.LyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 ) {
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
@@ -440,8 +443,9 @@ fun FormatSheet(
                 // The one filled control on the sheet, in the accent, so the thing the
                 // sheet is for is never mistaken for one of the settings around it.
                 // Live options only reach a download that can use them.
-                val sentOneOff = if (info.isLive || info.isUpcoming) oneOff
-                else oneOff.copy(liveFromStart = false, waitForVideo = false)
+                val sentOneOff = (if (info.isLive || info.isUpcoming) oneOff
+                else oneOff.copy(liveFromStart = false, waitForVideo = false))
+                    .let { if (videoTab) it.copy(lyrics = null) else it }
                 if (confirmAsApply && onDownloadNow != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SheetDownloadPill(
@@ -693,6 +697,16 @@ fun FormatSheet(
             val advanced by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getAdvancedSettings(advancedContext) }
                 .collectAsState(initial = AdvancedSettingsStore.current)
             val extraArgsOn = advanced.downloadExtraArgs.isNotBlank()
+            // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
+            val lyricsShown = !videoTab && !confirmAsApply
+            val lyricsChip = com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
+            val lyricsOn = lyricsShown && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(lyricsChip)
+            val lyricsLabel = when (lyricsChip) {
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Off -> stringResource(R.string.lyrics_screen_chip_off)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Auto -> stringResource(R.string.lyrics_screen_chip_auto)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.None -> stringResource(R.string.lyrics_screen_none)
+                is com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Picked -> stringResource(R.string.lyrics_screen_chip_picked, lyricsChip.label)
+            }
 
             val thumbnailOn = options.thumbnailBadge > 0
             val bitrateOn = !videoTab && options.audioQuality.isNotBlank()
@@ -722,6 +736,7 @@ fun FormatSheet(
                     subtitlesLabel.takeIf { subtitlesOn && !fileOnly },
                     sponsorBlockLabel.takeIf { sponsorBlockOn && !fileOnly },
                     cutLabel.takeIf { cutOn },
+                    lyricsLabel.takeIf { lyricsOn },
                     liveLabel.takeIf { liveOn && !fileOnly },
                     pickSummary(com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery))
                         .takeIf { !confirmAsApply },
@@ -796,6 +811,14 @@ fun FormatSheet(
                             icon = Icons.Filled.ContentCut,
                             active = cutOn,
                             onClick = { openDialog = SheetDialog.CUT }
+                        )
+                    }
+                    if (lyricsShown) {
+                        OptionChip(
+                            label = lyricsLabel,
+                            icon = Icons.Filled.Lyrics,
+                            active = lyricsOn,
+                            onClick = { openDialog = SheetDialog.LYRICS }
                         )
                     }
                     OptionChip(
@@ -931,6 +954,22 @@ fun FormatSheet(
             },
             onClear = {
                 oneOff = oneOff.copy(sectionStart = -1.0, sectionEnd = -1.0)
+                openDialog = SheetDialog.NONE
+            },
+            onDismiss = { openDialog = SheetDialog.NONE }
+        )
+
+        SheetDialog.LYRICS -> com.hazel.android.ui.screens.lyrics.LyricsScreen(
+            link = com.hazel.android.ui.screens.lyrics.LyricsLink(
+                url = info.url,
+                title = title.ifBlank { info.title },
+                uploader = author.ifBlank { info.uploader },
+                durationSeconds = info.durationSeconds
+            ),
+            pick = oneOff.lyrics,
+            settings = lyricsSettings,
+            onDone = {
+                oneOff = oneOff.copy(lyrics = it)
                 openDialog = SheetDialog.NONE
             },
             onDismiss = { openDialog = SheetDialog.NONE }
@@ -1266,7 +1305,7 @@ internal fun SheetTab(
 }
 
 /** Which of the sheet's dialogs is open. Only one can be at a time. */
-private enum class SheetDialog { NONE, CUT, LIVE, THUMBNAIL, SPONSORBLOCK, CHAPTERS, SUBTITLES, FILENAME, SAVE_DIR, AUDIO_QUALITY, CONTAINER, COOKIES, EXTRA_ARGS, LINK }
+private enum class SheetDialog { NONE, CUT, LYRICS, LIVE, THUMBNAIL, SPONSORBLOCK, CHAPTERS, SUBTITLES, FILENAME, SAVE_DIR, AUDIO_QUALITY, CONTAINER, COOKIES, EXTRA_ARGS, LINK }
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
 internal class Feedback(val message: String)

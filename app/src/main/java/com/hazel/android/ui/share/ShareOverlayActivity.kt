@@ -287,6 +287,7 @@ class ShareOverlayActivity : ComponentActivity() {
                 val options by remember(this) { SettingsRepository.getDownloadOptions(this) }
                     .collectAsState(initial = DownloadOptions())
                 val saveDirs by remember(this) { SettingsRepository.getSaveDirs(this) }.collectAsState(initial = SaveDirs())
+                val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
                 // The kind whose folder the picker is choosing, set as it opens.
                 val accentName by remember(this) { SettingsRepository.getAccentColor(this) }.collectAsState(initial = "Cyan")
                 val glass by remember(this) { SettingsRepository.isGlassEnabled(this) }.collectAsState(initial = false)
@@ -490,6 +491,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 }
                                 FormatSheet(
                                     info = info,
+                                    lyricsSettings = lyricsSettings,
                                     onPlay = resolved?.takeIf { fromApp && it.canStream }?.let { item ->
                                         { PlayRequests.play(item); closeOverlay() }
                                     },
