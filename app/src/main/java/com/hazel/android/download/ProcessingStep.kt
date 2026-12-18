@@ -36,6 +36,7 @@ enum class ProcessingStep(@param:StringRes val label: Int, val marker: String?) 
     SPLIT(R.string.processing_step_split, "[splitchapters]"),
     TRIM(R.string.processing_step_trim, null),
     BURN(R.string.processing_step_burn, null),
+    LYRICS(R.string.processing_step_lyrics, null),
     SAVE(R.string.processing_step_save, null);
 
     companion object {

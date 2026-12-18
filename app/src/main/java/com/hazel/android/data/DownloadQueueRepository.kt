@@ -368,6 +368,7 @@ object DownloadQueueRepository {
         put("waitForVideo", options.waitForVideo)
         if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
         options.hideFromGallery?.let { put("hideFromGallery", it) }
+        options.lyrics?.let { put("lyrics", com.hazel.android.lyrics.LyricsPicks.encode(it)) }
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -408,6 +409,7 @@ object DownloadQueueRepository {
             sectionStart = json.optDouble("sectionStart", -1.0),
             sectionEnd = json.optDouble("sectionEnd", -1.0),
             trimAfterDownload = json.optBoolean("trimAfterDownload") || json.optBoolean("preciseCuts"),
+            lyrics = com.hazel.android.lyrics.LyricsPicks.decode(json.optJSONObject("lyrics")),
             liveFromStart = json.optBoolean("liveFromStart"),
             waitForVideo = json.optBoolean("waitForVideo"),
             tags = json.optJSONArray("tags")?.let { array ->
