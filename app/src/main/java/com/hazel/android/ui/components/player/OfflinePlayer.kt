@@ -588,7 +588,7 @@ private fun SkipFeedback(seconds: Int) {
     }
 }
 
-private class FileAction(val icon: Painter, val label: String, val onClick: () -> Unit, val selected: Boolean = false)
+private class FileAction(val icon: Painter, val label: String, val selected: Boolean = false, val onClick: () -> Unit)
 
 /**
  * A saved file's actions as icons: one connected group under the music (large corners on the
@@ -618,8 +618,8 @@ private fun FileActionGroup(
         FileAction(rememberVectorPainter(Icons.Filled.Share), stringResource(R.string.properties_share)) {
             MediaOpener.share(context, media.uri, media.mimeType)
         },
-        onLyrics?.let { FileAction(rememberVectorPainter(Icons.Filled.Lyrics), stringResource(R.string.lyrics_screen_title), it, selected = lyricsShown) },
-        onProperties?.let { FileAction(rememberVectorPainter(Icons.Filled.Info), stringResource(R.string.history_card_properties), it) }
+        onLyrics?.let { FileAction(rememberVectorPainter(Icons.Filled.Lyrics), stringResource(R.string.lyrics_screen_title), selected = lyricsShown, onClick = it) },
+        onProperties?.let { FileAction(rememberVectorPainter(Icons.Filled.Info), stringResource(R.string.history_card_properties), onClick = it) }
     )
     if (onPicture) {
         // Plain icons beside full screen, drawn like it, so the picture keeps one quiet control row.
