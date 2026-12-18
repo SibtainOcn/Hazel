@@ -230,7 +230,9 @@ data class OneOffOptions(
     /** Burn subtitles for this download; null follows the Processing setting. */
     val burnSubs: Boolean? = null,
     /** The subtitle key to burn; blank follows the Processing setting. */
-    val burnPick: String = ""
+    val burnPick: String = "",
+    /** Lyrics for this download; null follows the Lyrics settings. */
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
 ) {
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart
