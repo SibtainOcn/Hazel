@@ -41,7 +41,7 @@ enum class SaveKind(val folderName: String, val relativePath: String, val displa
  * Blank means the built-in Hazel folder of its kind.
  */
 enum class ToolDir(val isVideo: Boolean) {
-    TRIMMER_VIDEO(true), TRIMMER_AUDIO(false), CONVERTER(false);
+    TRIMMER_VIDEO(true), TRIMMER_AUDIO(false), CONVERTER(false), LYRICS(false);
 
     val kind: SaveKind get() = SaveKind.of(isVideo)
 
