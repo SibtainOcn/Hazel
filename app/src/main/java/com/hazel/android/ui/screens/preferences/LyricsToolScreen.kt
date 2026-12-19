@@ -49,7 +49,6 @@ import com.hazel.android.ui.screens.lyrics.LyricsEditor
 import com.hazel.android.ui.screens.lyrics.LyricsToolViewModel
 import com.hazel.android.ui.screens.lyrics.rememberLyricsSettings
 import com.hazel.android.util.PickFile
-import com.hazel.android.util.UrlExtractor
 
 private val SONG_TYPES = arrayOf("audio/*")
 
@@ -102,7 +101,7 @@ fun LyricsToolScreen(onBack: () -> Unit) {
         val details = state.details
         val title = details.title.ifBlank { prepared.name.substringBeforeLast('.') }
         val youtubeId = remember(details.link, state.link) {
-            UrlExtractor.extractYouTubeId(details.link) ?: UrlExtractor.extractYouTubeId(state.link)
+            LyricsLookup.youtubeId(details.link) ?: LyricsLookup.youtubeId(state.link)
         }
         val parsed = remember(details.title, details.artist, prepared.name) {
             if (details.title.isNotBlank()) details.artist to details.title
@@ -115,7 +114,9 @@ fun LyricsToolScreen(onBack: () -> Unit) {
                 artist = parsed.first,
                 album = details.album,
                 durationSeconds = prepared.durationSeconds.toInt(),
-                youtubeId = youtubeId
+                youtubeId = youtubeId,
+                // The file's own artist tag, or the one its name gives.
+                artistSure = parsed.first.isNotBlank()
             )
         }
         val own = remember(state.lyrics) {

@@ -52,6 +52,7 @@ class LyricsTextTest {
         assertEquals(listOf(0L, 500L), lines.map { it.timeMs })
         assertEquals(listOf(500L, 700L), lines[1].words.map { it.timeMs })
         assertEquals(listOf(2500L), LrcText.parse("[OFFSET: -1500]\n[00:01.00]a").map { it.timeMs })
+        assertEquals(listOf(1000L), LrcText.parse("\uFEFF[00:01.00]first").map { it.timeMs })
     }
 
     @Test

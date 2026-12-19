@@ -223,7 +223,7 @@ fun FormatSheet(
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
     /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
-    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null,
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, lyrics: com.hazel.android.lyrics.LyricsPick?) -> Unit)? = null,
     /** The Lyrics settings the audio tab's Lyrics chip starts from; a host that reads them passes them in. */
     lyricsSettings: com.hazel.android.lyrics.LyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 ) {
@@ -456,7 +456,7 @@ fun FormatSheet(
                             enabled = selected != null,
                             onClick = {
                                 selected?.let {
-                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim())
+                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim(), sentOneOff.lyrics)
                                     haptics.confirm()
                                 }
                             },

@@ -65,12 +65,24 @@ object LyricsStage {
     }
 
     /** The query from the run's facts, falling back to what the sheet knew and the file's tags. */
-    internal fun query(info: JSONObject?, title: String, uploader: String, url: String, durationSeconds: Int, song: LyricsTags.Song?): LyricsQuery {
+    internal fun query(
+        info: JSONObject?,
+        title: String,
+        uploader: String,
+        url: String,
+        durationSeconds: Int,
+        song: LyricsTags.Song?,
+        removedMs: Long = 0
+    ): LyricsQuery {
         fun s(key: String) = info?.takeUnless { it.isNull(key) }?.optString(key).orEmpty()
         val artist = s("artist").ifBlank { info?.optJSONArray("artists")?.optString(0).orEmpty() }
         val youtube = info?.let { if (s("extractor_key") == "Youtube") s("id").takeIf { id -> id.length == 11 } else null }
             ?: LyricsLookup.youtubeId(s("webpage_url").ifBlank { url })
-        val length = info?.optDouble("duration", 0.0)?.toInt()?.takeIf { it > 0 } ?: durationSeconds
+        // Lyrics match the song's own length. yt-dlp's duration is the cut one once SponsorBlock
+        // removed parts, so the sheet's length comes first, else the removed parts are added back.
+        val length = durationSeconds.takeIf { it > 0 }
+            ?: info?.optDouble("duration", 0.0)?.let { (it + removedMs / 1000.0).toInt() }?.takeIf { it > 0 }
+            ?: 0
         return LyricsMatch.query(
             title = s("title").ifBlank { title.ifBlank { song?.title.orEmpty() } },
             uploader = s("uploader").ifBlank { uploader },
@@ -110,7 +122,9 @@ object LyricsStage {
             }
         }
         val found = picked ?: run {
-            val q = query(info, title, uploader, url, durationSeconds, if (info == null) LyricsTags.song(context, file, forDownload = true) else null)
+            val removed = LyricsTimeline.removedSegments(info?.optJSONArray("sponsorblock_chapters"), shape.removedCategories)
+            val song = if (info == null) LyricsTags.song(context, file, forDownload = true) else null
+            val q = query(info, title, uploader, url, durationSeconds, song, LyricsTimeline.totalMs(removed))
             if (q.track.isBlank() && q.youtubeId == null) return Outcome.NOT_FOUND
             LyricsLookup.find(q, want.order, want.level)
         } ?: return Outcome.NOT_FOUND

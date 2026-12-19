@@ -43,6 +43,20 @@ class LyricsMatchTest {
     }
 
     @Test
+    fun `covers, other songs and other artists are dropped, spelling is forgiven`() {
+        val q = LyricsQuery("晴天", "周杰伦", durationSeconds = 269, artistSure = true)
+        val cover = Lyrics(LyricsProvider.NETEASE, "1", "晴天 (原唱 周杰伦)", "RyaVocal", durationSeconds = 270)
+        val other = Lyrics(LyricsProvider.NETEASE, "2", "七里香", "周杰伦", durationSeconds = 270)
+        val someone = Lyrics(LyricsProvider.NETEASE, "3", "晴天", "舟子", durationSeconds = 268)
+        val right = Lyrics(LyricsProvider.NETEASE, "4", "晴天", "周杰伦", durationSeconds = 269)
+        assertEquals(listOf("4"), LyricsMatch.rank(q, listOf(cover, other, someone, right), LyricsLevel.LINE).map { it.id })
+        val label = LyricsMatch.query("Teri Meri Kahaani | Full Song", "T-Series", durationSeconds = 331)
+        assertEquals(false, label.artistSure)
+        val spelled = Lyrics(LyricsProvider.LRCLIB, "5", "Teri Meri Kahani", "Arijit Singh", durationSeconds = 330)
+        assertEquals(listOf("5"), LyricsMatch.rank(label, listOf(spelled), LyricsLevel.LINE).map { it.id })
+    }
+
+    @Test
     fun `order parsing keeps switches, adds new providers and never all off`() {
         val order = LyricsProvider.parseOrder("lrclib,-kugou,unknown")
         assertEquals(LyricsProvider.LRCLIB, order[0].provider)

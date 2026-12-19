@@ -22,6 +22,10 @@ import com.hazel.android.lyrics.providers.NetEaseSource
 import com.hazel.android.lyrics.providers.QqMusicSource
 import com.hazel.android.lyrics.providers.SimpMusicSource
 import com.hazel.android.lyrics.providers.YoutubeMusicSource
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Every provider behind one door, blocking. A provider that fails is skipped: [find] never
@@ -57,6 +61,10 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
                 source(p).find(query, wanted).also { failedAt.remove(p) }
             } catch (e: Exception) {
                 if (e is InterruptedException) throw e
+                // A stop or pause cuts the request short; that says nothing about the provider.
+                val stopped = Thread.currentThread().isInterrupted ||
+                    (e is java.io.InterruptedIOException && e !is java.net.SocketTimeoutException)
+                if (stopped) break
                 if (e is java.io.IOException) failedAt[p] = System.currentTimeMillis()
                 log("${p.key}: ${e.message ?: e.javaClass.simpleName}")
                 null
@@ -77,11 +85,31 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
                 ?.takeIf { it.isNotEmpty() } ?: source(provider).search(text)
             else -> if (text.isBlank()) emptyList() else source(provider).search(text.trim())
         }
-        val out = raw.mapIndexedNotNull { i, r ->
-            if (r.level != null || i >= LOAD_FOR_LEVEL) r
-            else runCatching { source(provider).load(r) }.getOrNull()?.takeIf { it.loaded }
+        // The first few without a level are loaded side by side under one deadline. A row that
+        // had no text is dropped; one that failed or ran late stays, without its level.
+        val wanted = raw.withIndex().filter { (i, r) -> r.level == null && i < LOAD_FOR_LEVEL }
+        val loaded = HashMap<Int, Lyrics?>()
+        if (wanted.isNotEmpty()) {
+            val tasks = wanted.map { (i, r) -> Callable { i to source(provider).load(r) } }
+            for (task in loader.invokeAll(tasks, LOAD_DEADLINE_MS, TimeUnit.MILLISECONDS)) {
+                if (task.isCancelled) continue
+                val (i, full) = try {
+                    task.get()
+                } catch (e: ExecutionException) {
+                    continue
+                }
+                loaded[i] = full
+            }
         }
-        return out.also { searched.put(key, it) }
+        val out = raw.mapIndexedNotNull { i, r ->
+            when {
+                i !in loaded -> r
+                else -> loaded[i]?.takeIf { it.loaded }
+            }
+        }
+        // A list with late rows is not kept, so the next look can fill their levels in.
+        if (loaded.size == wanted.size) searched.put(key, out)
+        return out
     }
 
     fun load(result: Lyrics): Lyrics? = if (result.loaded) result else source(result.provider).load(result)?.takeIf { it.loaded }
@@ -93,8 +121,12 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
         return source(provider).get(id)?.takeIf { it.loaded }?.also { found.put(key, it) }
     }
 
+    private val loader = Executors.newFixedThreadPool(LOAD_THREADS) { Thread(it, "lyrics-load").apply { isDaemon = true } }
+
     companion object {
         const val LOAD_FOR_LEVEL = 6
+        private const val LOAD_THREADS = 3
+        private const val LOAD_DEADLINE_MS = 8_000L
         private const val COOL_OFF_MS = 5 * 60_000L
     }
 }

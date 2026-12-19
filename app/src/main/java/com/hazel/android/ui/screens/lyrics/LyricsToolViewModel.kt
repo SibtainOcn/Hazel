@@ -124,7 +124,12 @@ class LyricsToolViewModel : ViewModel() {
         viewModelScope.launch {
             val text = try {
                 val lyrics = result.lyrics?.takeIf { result.choice != Choice.NONE }
-                val level = if (result.choice == Choice.FILE) LyricsLevel.WORD else LyricsSettingsStore.current(app).level
+                // The same levels a download saves: the file's own and a pick keep all they have.
+                val level = when (result.choice) {
+                    Choice.FILE -> LyricsLevel.WORD
+                    Choice.PICKED -> lyrics?.level ?: LyricsSettingsStore.current(app).level
+                    else -> LyricsSettingsStore.current(app).level
+                }
                 lyrics?.let { LrcText.render(it, level, result.offsetMs) }?.takeIf { it.isNotBlank() }
             } catch (e: CancellationException) {
                 throw e
@@ -135,12 +140,14 @@ class LyricsToolViewModel : ViewModel() {
             val outcome = FileTrimmer.export(
                 app, prepared, 0.0, end, details, s.cover, artwork,
                 tool = ToolDir.LYRICS,
+                // The copy keeps the song's old lyrics, and for mp3 in a frame players don't read, so
+                // they are always written again or taken out.
                 finish = { out ->
+                    val kept = text ?: s.lyrics?.text?.takeIf { result.choice != Choice.NONE }
                     when {
                         !LyricsTags.canEmbed(out) -> true
-                        result.choice == Choice.NONE -> LyricsTags.remove(app, out)
-                        text != null && result.embed -> LyricsTags.write(app, out, text, runCatching { LrcText.parse(text) }.getOrDefault(emptyList()))
-                        else -> true
+                        result.choice == Choice.NONE || !result.embed || kept.isNullOrBlank() -> LyricsTags.remove(app, out)
+                        else -> LyricsTags.write(app, out, kept, runCatching { LrcText.parse(kept) }.getOrDefault(emptyList()))
                     }
                 }
             ) {}
@@ -167,7 +174,8 @@ class LyricsToolViewModel : ViewModel() {
                     release()
                     _state.value = LyricsToolState(saved = entry, savedWithoutLrc = lrcFailed)
                 }
-                is FileTrimmer.Result.Failed -> _state.update { it.copy(saving = false, failed = true) }
+                // A save left by closing the song ends quietly.
+                is FileTrimmer.Result.Failed -> _state.update { it.copy(saving = false, failed = it.prepared != null) }
                 FileTrimmer.Result.Stopped -> _state.update { it.copy(saving = false) }
             }
         }
