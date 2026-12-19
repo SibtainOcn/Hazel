@@ -11,14 +11,17 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MusicNote
@@ -39,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -112,7 +116,7 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
         ))
         SettingsSection(
             stringResource(R.string.lyrics_settings_section_providers),
-            providerRows(settings.order) { order -> save { it.copy(order = order) } }
+            lyricsProviderRows(settings.order, { order -> save { it.copy(order = order) } })
         )
         Text(
             stringResource(R.string.lyrics_settings_providers_hint),
@@ -135,12 +139,23 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
 }
 
 /**
- * One row per provider: hold the handle and drag to move it, the switch turns it on or off.
- * Rows sit in clipped cards, so a held row is lit and moves when the finger lifts, by as many
- * rows as it was dragged; that is also the one write.
+ * One row per provider, shared by this screen and the Lyrics screen's Sources tab, writing the
+ * same setting. [editing]: hold the handle and drag to move a provider, the switch turns it on
+ * or off. Rows sit in clipped cards, so a held row is lit and moves when the finger lifts, by as
+ * many rows as it was dragged; that is also the one write. Not [editing]: a tap on a provider
+ * picks it ([onPick]), [chosen] is ticked, and providers that are off or [unusable] are dimmed.
  */
 @Composable
-private fun providerRows(saved: List<LyricsProvider.Entry>, onChange: (List<LyricsProvider.Entry>) -> Unit): List<@Composable () -> Unit> {
+internal fun lyricsProviderRows(
+    saved: List<LyricsProvider.Entry>,
+    onChange: (List<LyricsProvider.Entry>) -> Unit,
+    editing: Boolean = true,
+    chosen: LyricsProvider? = null,
+    unusable: (LyricsProvider) -> Boolean = { false },
+    onPick: (LyricsProvider) -> Unit = {},
+    onRefused: (LyricsProvider) -> Unit = {},
+    onLastOn: () -> Unit = {}
+): List<@Composable () -> Unit> {
     var order by remember { mutableStateOf(saved) }
     var dragging by remember { mutableStateOf<LyricsProvider?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
@@ -151,74 +166,97 @@ private fun providerRows(saved: List<LyricsProvider.Entry>, onChange: (List<Lyri
         @Composable {
             val provider = entry.provider
             val lifted = dragging == provider
+            val usable = entry.enabled && !unusable(provider)
+            val dim = if (editing) !entry.enabled else !usable
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { rowHeight = it.height.toFloat() }
+                    .then(
+                        if (editing) Modifier
+                        else Modifier.clickable { if (usable) onPick(provider) else onRefused(provider) }
+                    )
+                    .alpha(if (dim) 0.45f else 1f)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Filled.DragHandle,
-                    contentDescription = stringResource(R.string.lyrics_settings_move, provider.label),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier
-                        .size(24.dp)
-                        .pointerInput(provider) {
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = { dragging = provider; dragOffset = 0f },
-                                onDragEnd = {
-                                    val at = order.indexOfFirst { it.provider == provider }
-                                    val steps = if (rowHeight > 0f) Math.round(dragOffset / rowHeight) else 0
-                                    val target = (at + steps).coerceIn(0, order.size - 1)
-                                    dragging = null
-                                    dragOffset = 0f
-                                    if (at >= 0 && target != at) {
-                                        order = order.toMutableList().apply { add(target, removeAt(at)) }
-                                        onChange(order)
+                if (editing) {
+                    Icon(
+                        Icons.Filled.DragHandle,
+                        contentDescription = stringResource(R.string.lyrics_settings_move, provider.label),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier
+                            .padding(end = 16.dp)
+                            .size(24.dp)
+                            .pointerInput(provider) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = { dragging = provider; dragOffset = 0f },
+                                    onDragEnd = {
+                                        val at = order.indexOfFirst { it.provider == provider }
+                                        val steps = if (rowHeight > 0f) Math.round(dragOffset / rowHeight) else 0
+                                        val target = (at + steps).coerceIn(0, order.size - 1)
+                                        dragging = null
+                                        dragOffset = 0f
+                                        if (at >= 0 && target != at) {
+                                            order = order.toMutableList().apply { add(target, removeAt(at)) }
+                                            onChange(order)
+                                        }
+                                    },
+                                    onDragCancel = {
+                                        dragging = null
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffset += amount.y
                                     }
-                                },
-                                onDragCancel = {
-                                    dragging = null
-                                    dragOffset = 0f
-                                },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    dragOffset += amount.y
-                                }
-                            )
-                        }
-                )
-                Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
+                                )
+                            }
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         provider.label,
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (lifted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        stringResource(
-                            when (provider.best) {
-                                LyricsLevel.WORD -> R.string.lyrics_settings_level_word
-                                LyricsLevel.LINE -> R.string.lyrics_settings_level_line
-                                LyricsLevel.PLAIN -> R.string.lyrics_settings_level_plain
-                            }
-                        ) + if (provider.needsYoutubeId) " · " + stringResource(R.string.lyrics_settings_youtube_only) else "",
+                        when {
+                            !editing && !entry.enabled -> stringResource(R.string.lyrics_screen_source_off)
+                            !editing && unusable(provider) -> stringResource(R.string.lyrics_screen_needs_youtube)
+                            else -> stringResource(
+                                when (provider.best) {
+                                    LyricsLevel.WORD -> R.string.lyrics_settings_level_word
+                                    LyricsLevel.LINE -> R.string.lyrics_settings_level_line
+                                    LyricsLevel.PLAIN -> R.string.lyrics_settings_level_plain
+                                }
+                            ) + if (provider.needsYoutubeId) " · " + stringResource(R.string.lyrics_settings_youtube_only) else ""
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
-                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
-                Switch(
-                    checked = entry.enabled,
-                    onCheckedChange = { on ->
-                        val next = order.map { if (it.provider == provider) it.copy(enabled = on) else it }
-                        // One provider stays on, so matching always has somewhere to look.
-                        if (next.any { it.enabled }) {
-                            order = next
-                            onChange(next)
+                Spacer(Modifier.width(8.dp))
+                if (editing) {
+                    Switch(
+                        checked = entry.enabled,
+                        onCheckedChange = { on ->
+                            val next = order.map { if (it.provider == provider) it.copy(enabled = on) else it }
+                            // One provider stays on, so matching always has somewhere to look.
+                            if (next.any { it.enabled }) {
+                                order = next
+                                onChange(next)
+                            } else onLastOn()
                         }
-                    }
-                )
+                    )
+                } else if (provider == chosen && usable) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.lyrics_screen_source_chosen),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
     }

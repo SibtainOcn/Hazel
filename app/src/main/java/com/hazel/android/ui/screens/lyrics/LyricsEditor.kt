@@ -11,20 +11,25 @@
 
 package com.hazel.android.ui.screens.lyrics
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -33,52 +38,65 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -86,7 +104,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hazel.android.R
 import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.lyrics.LrcText
-import com.hazel.android.lyrics.LyricLine
 import com.hazel.android.lyrics.Lyrics
 import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsLookup
@@ -94,19 +111,30 @@ import com.hazel.android.lyrics.LyricsPick
 import com.hazel.android.lyrics.LyricsProvider
 import com.hazel.android.lyrics.LyricsQuery
 import com.hazel.android.lyrics.LyricsSettings
+import com.hazel.android.lyrics.LyricsSettingsStore
+import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.components.DialogSystemBars
-import com.hazel.android.ui.components.ExpressiveTextField
 import com.hazel.android.ui.components.FlatChip
-import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.HazelWavyIndicator
+import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.SoftIconButton
 import com.hazel.android.ui.components.player.MorphingPlayButton
 import com.hazel.android.ui.components.player.SeekScrub
 import com.hazel.android.ui.components.player.WaveSeekLine
 import com.hazel.android.ui.components.player.formatClock
+import com.hazel.android.ui.components.pressCorner
+import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberHaptics
-import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.components.rememberWavyLoading
+import com.hazel.android.ui.screens.download.SheetSection
+import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.ToggleRow
+import com.hazel.android.ui.screens.download.rememberStatusToastState
+import com.hazel.android.ui.screens.preferences.ConnectedRows
+import com.hazel.android.ui.screens.preferences.lyricsProviderRows
+import com.hazel.android.ui.theme.accentInk
+import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +143,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal enum class Choice { FILE, AUTO, PICKED, NONE }
+
+private enum class Tab { LYRICS, SEARCH, SOURCES }
 
 internal class EditorResult(
     val choice: Choice,
@@ -139,6 +169,7 @@ private sealed interface Results {
     data class Done(val list: List<Lyrics>) : Results
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LyricsEditor(
     playUrl: String,
@@ -162,9 +193,11 @@ internal fun LyricsEditor(
     onDismiss: () -> Unit,
     toast: @Composable BoxScope.() -> Unit = {}
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
     val focus = LocalFocusManager.current
+    val notes = rememberStatusToastState()
 
     var choice by remember { mutableStateOf(initialChoice) }
     // A saved file opens on its own lyrics once they are read.
@@ -175,8 +208,13 @@ internal fun LyricsEditor(
     var offsetMs by remember { mutableLongStateOf(LyricsChoice.clampOffset(initialOffset)) }
     var embed by remember { mutableStateOf(initialEmbed) }
     var saveLrc by remember { mutableStateOf(initialSaveLrc) }
-    var searching by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(Tab.LYRICS) }
+    var savingOpen by remember { mutableStateOf(false) }
+    var sheetOpen by remember { mutableStateOf(false) }
+    var editingSources by remember { mutableStateOf(false) }
     val search = remember { SearchState(searchText) }
+    val providers = remember(settings.activeOrder, youtubeId) { LyricsChoice.searchable(settings.activeOrder, youtubeId != null) }
+    val provider = search.provider?.takeIf { it in providers } ?: providers.firstOrNull()
 
     // The automatic match, looked up once the screen knows what to look for.
     var autoMatch by remember { mutableStateOf<Found>(Found.Loading) }
@@ -197,9 +235,9 @@ internal fun LyricsEditor(
     var picked by remember { mutableStateOf<Found?>(if (initialPick != null) Found.Loading else null) }
     LaunchedEffect(initialPick) {
         val pick = initialPick ?: return@LaunchedEffect
-        val provider = LyricsProvider.of(pick.provider)
-        picked = if (provider == null) Found.Done(null) else try {
-            Found.Done(withContext(Dispatchers.IO) { LyricsLookup.get(provider, pick.id) })
+        val from = LyricsProvider.of(pick.provider)
+        picked = if (from == null) Found.Done(null) else try {
+            Found.Done(withContext(Dispatchers.IO) { LyricsLookup.get(from, pick.id) })
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -244,23 +282,34 @@ internal fun LyricsEditor(
         else -> file == null || shown != null
     }
 
+    fun back() {
+        when {
+            sheetOpen -> sheetOpen = false
+            tab != Tab.LYRICS -> {
+                focus.clearFocus()
+                tab = Tab.LYRICS
+            }
+            else -> onDismiss()
+        }
+    }
+
+    fun saveOrder(order: List<LyricsProvider.Entry>) {
+        scope.launch { LyricsSettingsStore.update(context) { it.copy(order = order) } }
+    }
+
+    val lastOn = stringResource(R.string.lyrics_screen_one_on)
+    val turnedOff = stringResource(R.string.lyrics_screen_turned_off)
+    val needsYoutube = stringResource(R.string.lyrics_screen_needs_youtube)
+
     Dialog(
-        onDismissRequest = { if (searching) searching = false else onDismiss() },
+        onDismissRequest = ::back,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
-            Box {
-                Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
-                    TopBar(
-                        searching = searching,
-                        confirmEnabled = confirmEnabled,
-                        onBack = { if (searching) searching = false else onDismiss() },
-                        onConfirm = {
-                            haptics.confirm()
-                            onConfirm(EditorResult(choice, shown, offsetMs, embed && file?.canEmbed != false, saveLrc))
-                        }
-                    )
+            Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Column(modifier = Modifier.fillMaxSize().imePadding()) {
+                    TopBar(onBack = ::back)
                     PreviewPlayer(
                         controller = controller,
                         started = started,
@@ -270,23 +319,8 @@ internal fun LyricsEditor(
                         onToggle = ::togglePlay,
                         onSkip = { by -> if (started) controller.seekBy(by) else seek(by.coerceAtLeast(0L)) }
                     )
-                    if (searching) {
-                        SearchPane(
-                            state = search,
-                            settings = settings,
-                            youtubeId = youtubeId,
-                            onPick = { lyrics ->
-                                picked = Found.Done(lyrics)
-                                choice = Choice.PICKED
-                                choiceTouched = true
-                                searching = false
-                                focus.clearFocus()
-                            },
-                            scope = scope,
-                            modifier = Modifier.weight(1f)
-                        )
-                    } else {
-                        LyricsPane(
+                    when (tab) {
+                        Tab.LYRICS -> LyricsTab(
                             choice = choice,
                             file = file,
                             autoMatch = autoMatch,
@@ -294,34 +328,94 @@ internal fun LyricsEditor(
                             shown = shown,
                             current = current,
                             playing = controller.isPlaying,
+                            positionMs = { controller.positionMs - offsetMs },
+                            precisePositionMs = { controller.player.currentPosition - offsetMs },
                             embed = embed,
                             saveLrc = saveLrc,
+                            offsetMs = offsetMs,
+                            savingOpen = savingOpen,
                             onChoice = {
                                 haptics.pick()
                                 choice = it
                                 choiceTouched = true
                             },
                             onRetryAuto = { autoRun++ },
-                            onSearch = { searching = true },
                             onEmbed = { embed = it },
                             onSaveLrc = { saveLrc = it },
+                            onOffset = {
+                                haptics.pick()
+                                offsetMs = LyricsChoice.clampOffset(it)
+                            },
+                            onSavingToggle = { savingOpen = !savingOpen },
                             onLine = { line -> seek(LyricsChoice.seekFor(line, offsetMs)) },
                             modifier = Modifier.weight(1f)
                         )
-                        if (lines.isNotEmpty() && choice != Choice.NONE) {
-                            OffsetRow(
-                                offsetMs = offsetMs,
-                                onChange = {
-                                    haptics.pick()
-                                    offsetMs = LyricsChoice.clampOffset(it)
-                                }
-                            )
-                        }
+                        Tab.SEARCH -> SearchTab(
+                            state = search,
+                            provider = provider,
+                            noSources = providers.isEmpty(),
+                            youtubeId = youtubeId,
+                            onPick = { lyrics ->
+                                picked = Found.Done(lyrics)
+                                choice = Choice.PICKED
+                                choiceTouched = true
+                                tab = Tab.LYRICS
+                                focus.clearFocus()
+                            },
+                            onSources = { sheetOpen = true },
+                            scope = scope,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Tab.SOURCES -> SourcesTab(
+                            settings = settings,
+                            editing = editingSources,
+                            chosen = provider,
+                            youtubeId = youtubeId,
+                            onEditing = { editingSources = it },
+                            onOrder = ::saveOrder,
+                            onPick = {
+                                haptics.pick()
+                                search.provider = it
+                                tab = Tab.SEARCH
+                            },
+                            onRefused = { notes.show(if (it.needsYoutubeId && youtubeId == null && settings.order.any { e -> e.provider == it && e.enabled }) needsYoutube else turnedOff, ok = false) },
+                            onLastOn = { notes.show(lastOn, ok = false) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
+                if (!WindowInsets.isImeVisible) {
+                    EditorBar(
+                        tab = tab,
+                        confirmEnabled = confirmEnabled,
+                        onTab = {
+                            if (it != tab) haptics.pick()
+                            tab = it
+                        },
+                        onConfirm = {
+                            haptics.confirm()
+                            onConfirm(EditorResult(choice, shown, offsetMs, embed && file?.canEmbed != false, saveLrc))
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
+                }
+                StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(top = 72.dp))
                 toast()
             }
         }
+    }
+
+    if (sheetOpen) {
+        SourceSheet(
+            providers = providers,
+            chosen = provider,
+            onPick = {
+                haptics.pick()
+                search.provider = it
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false }
+        )
     }
 }
 
@@ -350,7 +444,7 @@ private fun rememberPreviewPlayer(url: String, startNow: Boolean): PlaybackContr
 }
 
 @Composable
-private fun TopBar(searching: Boolean, confirmEnabled: Boolean, onBack: () -> Unit, onConfirm: () -> Unit) {
+private fun TopBar(onBack: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -364,21 +458,13 @@ private fun TopBar(searching: Boolean, confirmEnabled: Boolean, onBack: () -> Un
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            stringResource(if (searching) R.string.lyrics_screen_search else R.string.lyrics_screen_title),
+            stringResource(R.string.lyrics_screen_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        if (!searching) {
-            SheetDownloadPill(
-                label = stringResource(R.string.format_sheet_ok),
-                icon = Icons.Filled.Check,
-                enabled = confirmEnabled,
-                onClick = onConfirm
-            )
-        }
     }
 }
 
@@ -425,7 +511,7 @@ private fun PreviewPlayer(
             val failed = controller.phase == PlaybackController.Phase.FAILED
             val loading = started && controller.phase == PlaybackController.Phase.LOADING && controller.wantsToPlay
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(PLAY_SIZE)) {
-                if (loading) HazelLoadingIndicator(size = 36.dp)
+                if (loading) HazelWavyIndicator(size = 36.dp)
                 else MorphingPlayButton(
                     playing = controller.wantsToPlay,
                     onClick = if (failed) controller::retry else onToggle,
@@ -494,7 +580,7 @@ private fun SkipIcon(forward: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun LyricsPane(
+private fun LyricsTab(
     choice: Choice,
     file: FileState?,
     autoMatch: Found,
@@ -502,130 +588,36 @@ private fun LyricsPane(
     shown: Lyrics?,
     current: Int,
     playing: Boolean,
+    positionMs: () -> Long,
+    precisePositionMs: () -> Long,
     embed: Boolean,
     saveLrc: Boolean,
+    offsetMs: Long,
+    savingOpen: Boolean,
     onChoice: (Choice) -> Unit,
     onRetryAuto: () -> Unit,
-    onSearch: () -> Unit,
     onEmbed: (Boolean) -> Unit,
     onSaveLrc: (Boolean) -> Unit,
-    onLine: (LyricLine) -> Unit,
+    onOffset: (Long) -> Unit,
+    onSavingToggle: () -> Unit,
+    onLine: (com.hazel.android.lyrics.LyricLine) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
-    val list = rememberLazyListState()
     val lines = shown?.lines.orEmpty()
-    // The head above the lines: the choice card and the switches.
-    val headItems = 2
-    LaunchedEffect(current, playing) {
-        if (playing && current >= 0 && !list.isScrollInProgress) {
-            list.animateScrollToItem((headItems + current - LINES_ABOVE).coerceAtLeast(0))
-        }
+    val waiting = when (choice) {
+        Choice.FILE -> file?.reading == true
+        Choice.AUTO -> autoMatch == Found.Loading
+        Choice.PICKED -> picked == Found.Loading
+        Choice.NONE -> false
     }
-    LazyColumn(
-        state = list,
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-    ) {
-        item(key = "choice") {
-            ChoiceCard(choice, file, autoMatch, picked, shown, onChoice, onRetryAuto, onSearch)
-        }
-        item(key = "switches") {
-            if (choice != Choice.NONE) {
-                val canEmbed = file?.canEmbed != false
-                Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
-                    ToggleRow(
-                        label = stringResource(R.string.lyrics_screen_embed),
-                        checked = embed && canEmbed,
-                        onCheckedChange = onEmbed,
-                        enabled = canEmbed,
-                        summary = stringResource(
-                            if (canEmbed) R.string.lyrics_screen_embed_summary else R.string.lyrics_screen_embed_unsupported
-                        )
-                    )
-                    ToggleRow(
-                        label = stringResource(R.string.lyrics_screen_save_lrc),
-                        checked = saveLrc,
-                        onCheckedChange = onSaveLrc,
-                        summary = stringResource(R.string.lyrics_screen_save_lrc_summary)
-                    )
-                }
-            }
-        }
-        if (lines.isNotEmpty()) {
-            itemsIndexed(lines, key = { i, _ -> "line$i" }) { i, line ->
-                val active = i == current
-                Text(
-                    line.text.ifBlank { "♪" },
-                    style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (active) scheme.primary else scheme.onSurface.copy(alpha = if (i < current) 0.45f else 0.7f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onLine(line) }
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                )
-            }
-        } else if (shown != null && shown.plain.isNotBlank()) {
-            item(key = "plain") {
-                Text(
-                    shown.plain,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = scheme.onSurface.copy(alpha = 0.85f),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChoiceCard(
-    choice: Choice,
-    file: FileState?,
-    autoMatch: Found,
-    picked: Found?,
-    shown: Lyrics?,
-    onChoice: (Choice) -> Unit,
-    onRetryAuto: () -> Unit,
-    onSearch: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    val heading = stringResource(
-        when (choice) {
-            Choice.FILE -> R.string.lyrics_screen_source_file
-            Choice.AUTO -> R.string.lyrics_screen_source_auto
-            Choice.PICKED -> R.string.lyrics_screen_source_picked
-            Choice.NONE -> R.string.lyrics_screen_none
-        }
-    )
-    val level = levelLabel(shown?.level)
-    val detail: String? = when {
-        file?.gone == true -> stringResource(R.string.lyrics_screen_file_gone)
-        choice == Choice.FILE && file?.reading == true -> stringResource(R.string.lyrics_screen_reading)
-        choice == Choice.NONE -> stringResource(if (file != null) R.string.lyrics_screen_none_file else R.string.lyrics_screen_none_download)
-        choice == Choice.AUTO && autoMatch == Found.Loading -> stringResource(R.string.lyrics_screen_matching)
-        choice == Choice.AUTO && autoMatch == Found.Failed -> stringResource(R.string.lyrics_screen_match_failed)
-        choice == Choice.PICKED && picked == Found.Loading -> stringResource(R.string.lyrics_screen_loading)
-        choice == Choice.PICKED && picked == Found.Failed -> stringResource(R.string.lyrics_screen_match_failed)
-        shown == null -> stringResource(R.string.lyrics_screen_no_match)
-        choice == Choice.FILE -> level
-        else -> listOfNotNull(shown.provider.label, level).joinToString(" · ")
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(scheme.surfaceContainerHigh)
-            .padding(16.dp)
-    ) {
-        Text(heading, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        if (detail != null) {
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-        }
-        Spacer(Modifier.height(12.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val loader = rememberWavyLoading(waiting)
+    Column(modifier = modifier.fillMaxWidth()) {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            modifier = Modifier.padding(top = 10.dp)
+        ) {
             if (file?.lyrics != null) item {
                 FlatChip(stringResource(R.string.lyrics_screen_source_file), { onChoice(Choice.FILE) }, selected = choice == Choice.FILE, compact = true)
             }
@@ -643,40 +635,144 @@ private fun ChoiceCard(
                     compact = true
                 )
             }
-            item {
-                FlatChip(stringResource(R.string.lyrics_screen_search), onSearch, icon = Icons.Filled.Search, compact = true, tonal = true)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 6.dp)) {
+            Text(
+                choiceStatus(choice, file, autoMatch, picked, shown),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (choice == Choice.AUTO && autoMatch == Found.Failed) {
+                TextButton(onClick = onRetryAuto) { Text(stringResource(R.string.lyrics_screen_retry)) }
             }
         }
-        if (choice == Choice.AUTO && autoMatch == Found.Failed) {
-            TextButton(onClick = onRetryAuto, modifier = Modifier.padding(top = 4.dp)) {
-                Text(stringResource(R.string.lyrics_screen_retry))
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                loader.visible -> HazelWavyIndicator(finished = loader.finishing, modifier = Modifier.align(Alignment.Center))
+                choice == Choice.NONE -> Unit
+                lines.isNotEmpty() -> SyncedLyricsList(
+                    lines = lines,
+                    current = current,
+                    playing = playing,
+                    positionMs = positionMs,
+                    precisePositionMs = precisePositionMs,
+                    onLine = onLine,
+                    textAlign = TextAlign.Start,
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp)
+                )
+                shown != null && shown.plain.isNotBlank() -> Text(
+                    shown.plain,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
+                    color = scheme.onSurface.copy(alpha = 0.85f),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp)
+                )
             }
         }
+        if (choice != Choice.NONE && shown != null && !loader.visible) {
+            SavingSection(
+                canEmbed = file?.canEmbed != false,
+                embed = embed,
+                saveLrc = saveLrc,
+                offsetMs = offsetMs,
+                timed = lines.isNotEmpty(),
+                open = savingOpen,
+                onToggle = onSavingToggle,
+                onEmbed = onEmbed,
+                onSaveLrc = onSaveLrc,
+                onOffset = onOffset
+            )
+        }
+        Spacer(Modifier.height(BAR_ROOM))
     }
 }
 
 @Composable
-internal fun levelLabel(level: LyricsLevel?): String? = when (level) {
-    LyricsLevel.WORD -> stringResource(R.string.lyrics_screen_level_word)
-    LyricsLevel.LINE -> stringResource(R.string.lyrics_screen_level_line)
-    LyricsLevel.PLAIN -> stringResource(R.string.lyrics_screen_level_plain)
-    null -> null
+private fun choiceStatus(choice: Choice, file: FileState?, autoMatch: Found, picked: Found?, shown: Lyrics?): String {
+    val level = levelLabel(shown?.level)
+    return when {
+        file?.gone == true -> stringResource(R.string.lyrics_screen_file_gone)
+        choice == Choice.FILE && file?.reading == true -> stringResource(R.string.lyrics_screen_reading)
+        choice == Choice.NONE -> stringResource(if (file != null) R.string.lyrics_screen_none_file else R.string.lyrics_screen_none_download)
+        choice == Choice.AUTO && autoMatch == Found.Loading -> stringResource(R.string.lyrics_screen_matching)
+        choice == Choice.AUTO && autoMatch == Found.Failed -> stringResource(R.string.lyrics_screen_match_failed)
+        choice == Choice.PICKED && picked == Found.Loading -> stringResource(R.string.lyrics_screen_loading)
+        choice == Choice.PICKED && picked == Found.Failed -> stringResource(R.string.lyrics_screen_match_failed)
+        shown == null -> stringResource(R.string.lyrics_screen_no_match)
+        choice == Choice.FILE -> listOfNotNull(stringResource(R.string.lyrics_screen_source_file), level).joinToString(" · ")
+        choice == Choice.AUTO -> listOfNotNull(stringResource(R.string.lyrics_screen_source_auto), shown.provider.label, level).joinToString(" · ")
+        else -> listOfNotNull(shown.provider.label, level).joinToString(" · ")
+    }
 }
+
+/** Embed, .lrc and timing in one row that opens on a tap; closed, it sums them up. */
+@Composable
+private fun SavingSection(
+    canEmbed: Boolean,
+    embed: Boolean,
+    saveLrc: Boolean,
+    offsetMs: Long,
+    timed: Boolean,
+    open: Boolean,
+    onToggle: () -> Unit,
+    onEmbed: (Boolean) -> Unit,
+    onSaveLrc: (Boolean) -> Unit,
+    onOffset: (Long) -> Unit
+) {
+    val timing = stringResource(R.string.lyrics_screen_offset) + " " +
+        stringResource(R.string.lyrics_screen_offset_value, LyricsChoice.offsetText(offsetMs))
+    val summary = listOfNotNull(
+        stringResource(if (embed && canEmbed) R.string.lyrics_screen_saving_embedded else R.string.lyrics_screen_saving_not_embedded),
+        if (saveLrc) stringResource(R.string.lyrics_screen_saving_lrc) else null,
+        if (timed) timing else null
+    ).joinToString(" · ")
+    Box(Modifier.padding(horizontal = 16.dp)) {
+        SheetSection(
+            icon = Icons.Filled.Save,
+            title = stringResource(R.string.lyrics_screen_saving),
+            summary = summary,
+            expanded = open,
+            onToggle = onToggle,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            ToggleRow(
+                label = stringResource(R.string.lyrics_screen_embed),
+                checked = embed && canEmbed,
+                onCheckedChange = onEmbed,
+                enabled = canEmbed,
+                summary = stringResource(if (canEmbed) R.string.lyrics_screen_embed_summary else R.string.lyrics_screen_embed_unsupported)
+            )
+            ToggleRow(
+                label = stringResource(R.string.lyrics_screen_save_lrc),
+                checked = saveLrc,
+                onCheckedChange = onSaveLrc,
+                summary = stringResource(R.string.lyrics_screen_save_lrc_summary)
+            )
+            if (timed) OffsetRow(offsetMs, onOffset)
+        }
+    }
+}
+
+internal fun levelLabelKey(level: LyricsLevel): Int = when (level) {
+    LyricsLevel.WORD -> R.string.lyrics_screen_level_word
+    LyricsLevel.LINE -> R.string.lyrics_screen_level_line
+    LyricsLevel.PLAIN -> R.string.lyrics_screen_level_plain
+}
+
+@Composable
+internal fun levelLabel(level: LyricsLevel?): String? = level?.let { stringResource(levelLabelKey(it)) }
 
 @Composable
 private fun OffsetRow(offsetMs: Long, onChange: (Long) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(scheme.surfaceContainerHigh)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 2.dp)
     ) {
-        Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(stringResource(R.string.lyrics_screen_offset), style = MaterialTheme.typography.bodyMedium)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.lyrics_screen_offset), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.lyrics_screen_offset_value, LyricsChoice.offsetText(offsetMs)),
                 style = MaterialTheme.typography.bodySmall,
@@ -716,18 +812,18 @@ private fun OffsetButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 }
 
 @Composable
-private fun SearchPane(
+private fun SearchTab(
     state: SearchState,
-    settings: LyricsSettings,
+    provider: LyricsProvider?,
+    noSources: Boolean,
     youtubeId: String?,
     onPick: (Lyrics) -> Unit,
+    onSources: () -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
-    val providers = remember(settings.activeOrder, youtubeId) { LyricsChoice.searchable(settings.activeOrder, youtubeId != null) }
-    val provider = state.provider?.takeIf { it in providers } ?: providers.firstOrNull()
     val asked = state.asked
     val cache = state.cache
     var retry by remember { mutableIntStateOf(0) }
@@ -736,14 +832,13 @@ private fun SearchPane(
     var openFailed by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { openJob?.cancel() } }
 
-    val chosen = provider
-    val key = chosen?.let { LyricsChoice.cacheKey(it, asked) }
+    val key = provider?.let { LyricsChoice.cacheKey(it, asked) }
     LaunchedEffect(key, retry) {
-        if (chosen == null || key == null || asked.isBlank()) return@LaunchedEffect
+        if (provider == null || key == null || asked.isBlank()) return@LaunchedEffect
         if (cache[key] is Results.Done) return@LaunchedEffect
         cache[key] = Results.Loading
         cache[key] = try {
-            Results.Done(withContext(Dispatchers.IO) { LyricsLookup.search(chosen, asked, youtubeId) })
+            Results.Done(withContext(Dispatchers.IO) { LyricsLookup.search(provider, asked, youtubeId) })
         } catch (e: CancellationException) {
             if (cache[key] == Results.Loading) cache.remove(key)
             throw e
@@ -774,67 +869,292 @@ private fun SearchPane(
         }
     }
 
+    fun ask() {
+        state.asked = state.text.trim()
+        focus.clearFocus()
+    }
+
+    val results = key?.let { cache[it] }
+    val loader = rememberWavyLoading(results == Results.Loading)
     Column(modifier = modifier.fillMaxWidth()) {
-        if (providers.isEmpty()) {
+        LyricsSearchBar(
+            text = state.text,
+            onText = { state.text = it },
+            onSearch = ::ask,
+            onMenu = onSources,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)
+        )
+        if (noSources || provider == null) {
             Message(stringResource(R.string.lyrics_screen_no_sources))
             return@Column
         }
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            items(providers, key = { it.key }) { p ->
-                FlatChip(p.label, { state.provider = p }, selected = p == provider, compact = true)
-            }
-        }
-        ExpressiveTextField(
-            value = state.text,
-            onValueChange = { state.text = it },
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.lyrics_screen_search_hint)) },
-            trailingIcon = {
-                Icon(
-                    Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.lyrics_screen_search),
-                    modifier = Modifier.clip(CircleShape).clickable {
-                        state.asked = state.text.trim()
-                        focus.clearFocus()
-                    }.padding(8.dp)
-                )
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                state.asked = state.text.trim()
-                focus.clearFocus()
-            }),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+        val done = results as? Results.Done
+        Text(
+            if (done != null && !loader.visible) {
+                pluralStringResource(R.plurals.lyrics_screen_results, done.list.size, done.list.size, provider.label)
+            } else provider.label,
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 8.dp)
         )
         if (openFailed) Message(stringResource(R.string.lyrics_screen_result_empty), error = true)
-        val name = chosen?.label.orEmpty()
-        when (val results = key?.let { cache[it] }) {
-            null -> Unit
-            Results.Loading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { HazelLoadingIndicator() }
-            Results.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Message(stringResource(R.string.lyrics_screen_search_failed, name), error = true)
+        when {
+            loader.visible -> Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+                HazelWavyIndicator(finished = loader.finishing)
+            }
+            results == Results.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Message(stringResource(R.string.lyrics_screen_search_failed, provider.label), error = true)
                 TextButton(onClick = {
                     key?.let { cache.remove(it) }
                     retry++
                 }) { Text(stringResource(R.string.lyrics_screen_retry)) }
             }
-            is Results.Done -> if (results.list.isEmpty()) {
-                Message(stringResource(R.string.lyrics_screen_search_empty, name))
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(results.list.distinctBy { it.provider.key + "\n" + it.id }, key = { it.provider.key + "\n" + it.id }) { result ->
-                        ResultRow(result, loading = opening == result.provider.key + result.id) { open(result) }
-                    }
+            done != null && done.list.isEmpty() -> Message(stringResource(R.string.lyrics_screen_search_empty, provider.label))
+            done != null -> LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = BAR_ROOM),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(done.list.distinctBy { it.provider.key + "\n" + it.id }, key = { it.provider.key + "\n" + it.id }) { result ->
+                    ResultRow(result, loading = opening == result.provider.key + result.id) { open(result) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The home screen's search bar, here holding the words searched for: the field and its 3-dot
+ * menu as one connected group, round outside and tight where they meet. The menu opens the
+ * sources to search in.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LyricsSearchBar(
+    text: String,
+    onText: (String) -> Unit,
+    onSearch: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    val fieldShape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+    Row(modifier = modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Surface(modifier = Modifier.weight(1f).fillMaxHeight(), shape = fieldShape, color = scheme.surfaceContainerHighest) {
+            Row(modifier = Modifier.fillMaxSize().padding(start = 7.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(MaterialShapes.Cookie7Sided.toShape())
+                        .background(lerp(scheme.primary, scheme.surfaceContainerHighest, 0.25f))
+                        .clickable(role = Role.Button, onClick = onSearch),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_search),
+                        contentDescription = stringResource(R.string.lyrics_screen_search),
+                        modifier = Modifier.size(19.dp),
+                        tint = scheme.onPrimary
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) {
+                        Text(stringResource(R.string.lyrics_screen_search_hint), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                    }
+                    BasicTextField(
+                        value = text,
+                        onValueChange = onText,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+                        cursorBrush = SolidColor(scheme.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+        val press = remember { MutableInteractionSource() }
+        val inner by pressCorner(press, resting = 8.dp, pressed = 18.dp)
+        Surface(
+            onClick = onMenu,
+            interactionSource = press,
+            modifier = Modifier.pressScale(press, pressed = 0.92f).width(50.dp).fillMaxHeight(),
+            shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = 26.dp, bottomEnd = 26.dp),
+            color = scheme.surfaceContainerHighest
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.lyrics_screen_choose_source),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    }
+}
+
+/** The sources that are on and work for this link, in the user's order: a tap searches there. */
+@Composable
+private fun SourceSheet(
+    providers: List<LyricsProvider>,
+    chosen: LyricsProvider?,
+    onPick: (LyricsProvider) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Text(
+            stringResource(R.string.lyrics_screen_sources_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+        Text(
+            stringResource(R.string.lyrics_screen_sheet_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 8.dp)
+        )
+        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
+            items(providers, key = { it.key }) { p ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(role = Role.RadioButton) { onPick(p) }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    RadioButton(selected = p == chosen, onClick = null)
+                    Spacer(Modifier.width(12.dp))
+                    Text(p.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    LevelTag(stringResource(levelLabelKey(p.best)))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourcesTab(
+    settings: LyricsSettings,
+    editing: Boolean,
+    chosen: LyricsProvider?,
+    youtubeId: String?,
+    onEditing: (Boolean) -> Unit,
+    onOrder: (List<LyricsProvider.Entry>) -> Unit,
+    onPick: (LyricsProvider) -> Unit,
+    onRefused: (LyricsProvider) -> Unit,
+    onLastOn: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp, bottom = 12.dp, start = 4.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.lyrics_screen_sources_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(if (editing) R.string.lyrics_screen_sources_edit_hint else R.string.lyrics_screen_sources_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            FlatChip(
+                stringResource(if (editing) R.string.lyrics_screen_done else R.string.lyrics_screen_edit),
+                { onEditing(!editing) },
+                tonal = true
+            )
+        }
+        ConnectedRows(
+            lyricsProviderRows(
+                saved = settings.order,
+                onChange = onOrder,
+                editing = editing,
+                chosen = chosen,
+                unusable = { it.needsYoutubeId && youtubeId == null },
+                onPick = onPick,
+                onRefused = onRefused,
+                onLastOn = onLastOn
+            )
+        )
+        Spacer(Modifier.height(BAR_ROOM))
+    }
+}
+
+/** The tabs as one floating pill, the chosen one named, beside the round OK. */
+@Composable
+private fun EditorBar(
+    tab: Tab,
+    confirmEnabled: Boolean,
+    onTab: (Tab) -> Unit,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer),
+            modifier = Modifier.weight(1f).height(BAR_HEIGHT)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 6.dp)
+            ) {
+                BarTab(Icons.AutoMirrored.Filled.Notes, stringResource(R.string.lyrics_screen_title), tab == Tab.LYRICS) { onTab(Tab.LYRICS) }
+                BarTab(Icons.Filled.Search, stringResource(R.string.lyrics_screen_search), tab == Tab.SEARCH) { onTab(Tab.SEARCH) }
+                BarTab(Icons.Filled.GridView, stringResource(R.string.lyrics_screen_tab_sources), tab == Tab.SOURCES) { onTab(Tab.SOURCES) }
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Surface(
+            onClick = onConfirm,
+            enabled = confirmEnabled,
+            shape = CircleShape,
+            color = if (confirmEnabled) scheme.primary else scheme.onSurface.copy(alpha = 0.12f).compositeOver(scheme.surfaceContainer),
+            modifier = Modifier.size(BAR_HEIGHT)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = stringResource(R.string.format_sheet_ok),
+                    tint = if (confirmEnabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarTab(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    val ink = accentInk()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .height(50.dp)
+            .clip(CircleShape)
+            .background(if (selected) accentTint() else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
+            .animateContentSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Icon(
+            icon,
+            contentDescription = if (selected) null else label,
+            tint = if (selected) ink else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.size(22.dp)
+        )
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
         }
     }
 }
@@ -868,15 +1188,22 @@ private fun ResultRow(result: Lyrics, loading: Boolean, onClick: () -> Unit) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            val facts = listOf(result.artist, LyricsChoice.lengthText(result.durationSeconds), levelLabel(result.level).orEmpty())
+            val facts = listOf(result.artist, LyricsChoice.lengthText(result.durationSeconds))
                 .filter { it.isNotBlank() }
                 .joinToString(" · ")
             if (facts.isNotBlank()) {
                 Text(facts, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (loading) HazelLoadingIndicator(size = 24.dp)
+        Spacer(Modifier.width(8.dp))
+        if (loading) HazelWavyIndicator(size = 24.dp)
+        else levelLabel(result.level)?.let { LevelTag(it) }
     }
+}
+
+@Composable
+private fun LevelTag(text: String) {
+    CardTag(text, background = accentTint(), foreground = accentInk())
 }
 
 @Composable
@@ -894,5 +1221,8 @@ private const val SKIP_SECONDS = 10
 private const val SKIP_MS = SKIP_SECONDS * 1000L
 private val PLAY_SIZE = 52.dp
 private val SKIP_SIZE = 40.dp
+private val BAR_HEIGHT = 64.dp
+/** Room kept under scrolling content for the floating bar. */
+private val BAR_ROOM = 96.dp
 
 // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.

@@ -301,6 +301,27 @@
     <string name="lyrics_screen_source_auto">अपने आप मिला</string>
     <string name="lyrics_screen_source_file">फ़ाइल में</string>
     <string name="lyrics_screen_source_picked">चुने गए</string>
+    <string name="lyrics_screen_tab_sources">स्रोत</string>
+    <string name="lyrics_screen_sources_title">यहाँ खोजें</string>
+    <string name="lyrics_screen_sources_hint">किसी स्रोत पर टैप करके वहाँ खोजें</string>
+    <string name="lyrics_screen_sources_edit_hint">सभी डाउनलोड पर लागू, वही सूची जो मीडिया सेटिंग्स › बोल में है</string>
+    <string name="lyrics_screen_sheet_hint">क्रम और चालू/बंद स्रोत में हैं</string>
+    <string name="lyrics_screen_edit">बदलें</string>
+    <string name="lyrics_screen_done">हो गया</string>
+    <string name="lyrics_screen_choose_source">चुनें कहाँ खोजना है</string>
+    <string name="lyrics_screen_source_off">बंद</string>
+    <string name="lyrics_screen_source_chosen">यहाँ खोज रहे हैं</string>
+    <string name="lyrics_screen_needs_youtube">YouTube लिंक चाहिए</string>
+    <string name="lyrics_screen_turned_off">बंद है। चालू करने के लिए बदलें पर टैप करें</string>
+    <string name="lyrics_screen_one_on">एक स्रोत चालू रहता है</string>
+    <string name="lyrics_screen_saving">सहेजना</string>
+    <string name="lyrics_screen_saving_embedded">जोड़े गए</string>
+    <string name="lyrics_screen_saving_not_embedded">नहीं जोड़े गए</string>
+    <string name="lyrics_screen_saving_lrc">.lrc फ़ाइल</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="one">%2$s · %1$d नतीजा</item>
+        <item quantity="other">%2$s · %1$d नतीजे</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">ऑडियो की भाषा</string>
     <string name="format_sheet_change_audio_language">ऑडियो की भाषा बदलें</string>

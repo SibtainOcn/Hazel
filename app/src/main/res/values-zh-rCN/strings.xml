@@ -295,6 +295,26 @@
     <string name="lyrics_screen_source_auto">自动匹配</string>
     <string name="lyrics_screen_source_file">文件内</string>
     <string name="lyrics_screen_source_picked">已选择</string>
+    <string name="lyrics_screen_tab_sources">来源</string>
+    <string name="lyrics_screen_sources_title">搜索位置</string>
+    <string name="lyrics_screen_sources_hint">点按来源即可在那里搜索</string>
+    <string name="lyrics_screen_sources_edit_hint">适用于所有下载，与 媒体设置 › 歌词 中的列表相同</string>
+    <string name="lyrics_screen_sheet_hint">顺序和开关在“来源”中设置</string>
+    <string name="lyrics_screen_edit">编辑</string>
+    <string name="lyrics_screen_done">完成</string>
+    <string name="lyrics_screen_choose_source">选择搜索位置</string>
+    <string name="lyrics_screen_source_off">已关闭</string>
+    <string name="lyrics_screen_source_chosen">正在此处搜索</string>
+    <string name="lyrics_screen_needs_youtube">需要 YouTube 链接</string>
+    <string name="lyrics_screen_turned_off">已关闭。点按“编辑”可将其开启</string>
+    <string name="lyrics_screen_one_on">至少保留一个来源开启</string>
+    <string name="lyrics_screen_saving">保存</string>
+    <string name="lyrics_screen_saving_embedded">已嵌入</string>
+    <string name="lyrics_screen_saving_not_embedded">未嵌入</string>
+    <string name="lyrics_screen_saving_lrc">.lrc 文件</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="other">%2$s · %1$d 个结果</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">音轨语言</string>
     <string name="format_sheet_change_audio_language">更改音轨语言</string>

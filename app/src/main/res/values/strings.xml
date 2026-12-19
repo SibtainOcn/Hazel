@@ -313,6 +313,27 @@
     <string name="lyrics_screen_source_auto">Automatic match</string>
     <string name="lyrics_screen_source_file">In the file</string>
     <string name="lyrics_screen_source_picked">Picked</string>
+    <string name="lyrics_screen_tab_sources">Sources</string>
+    <string name="lyrics_screen_sources_title">Search in</string>
+    <string name="lyrics_screen_sources_hint">Tap a source to search there</string>
+    <string name="lyrics_screen_sources_edit_hint">Applies to all downloads, same list as Media settings › Lyrics</string>
+    <string name="lyrics_screen_sheet_hint">Order and on/off are in Sources</string>
+    <string name="lyrics_screen_edit">Edit</string>
+    <string name="lyrics_screen_done">Done</string>
+    <string name="lyrics_screen_choose_source">Choose where to search</string>
+    <string name="lyrics_screen_source_off">Off</string>
+    <string name="lyrics_screen_source_chosen">Searching here</string>
+    <string name="lyrics_screen_needs_youtube">Needs a YouTube link</string>
+    <string name="lyrics_screen_turned_off">Turned off. Tap Edit to turn it on</string>
+    <string name="lyrics_screen_one_on">One provider stays on</string>
+    <string name="lyrics_screen_saving">Saving</string>
+    <string name="lyrics_screen_saving_embedded">Embedded</string>
+    <string name="lyrics_screen_saving_not_embedded">Not embedded</string>
+    <string name="lyrics_screen_saving_lrc">.lrc file</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="one">%2$s · %1$d result</item>
+        <item quantity="other">%2$s · %1$d results</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">Audio language</string>
     <string name="format_sheet_change_audio_language">Change audio language</string>

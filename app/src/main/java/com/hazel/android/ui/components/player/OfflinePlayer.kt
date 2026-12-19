@@ -303,6 +303,7 @@ private fun MusicSheet(
                             positionMs = { controller.positionMs },
                             playing = controller.isPlaying,
                             onSeek = controller::seekTo,
+                            precisePositionMs = { controller.player.currentPosition },
                             modifier = Modifier.fillMaxWidth().height(art)
                         )
                     } else {

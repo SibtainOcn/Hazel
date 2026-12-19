@@ -301,6 +301,27 @@
     <string name="lyrics_screen_source_auto">خودکار میل</string>
     <string name="lyrics_screen_source_file">فائل میں</string>
     <string name="lyrics_screen_source_picked">چنے گئے</string>
+    <string name="lyrics_screen_tab_sources">ذرائع</string>
+    <string name="lyrics_screen_sources_title">یہاں تلاش کریں</string>
+    <string name="lyrics_screen_sources_hint">کسی ذریعے پر ٹیپ کر کے وہاں تلاش کریں</string>
+    <string name="lyrics_screen_sources_edit_hint">تمام ڈاؤن لوڈز پر لاگو، وہی فہرست جو میڈیا کی ترتیبات › بول میں ہے</string>
+    <string name="lyrics_screen_sheet_hint">ترتیب اور آن/آف ذرائع میں ہیں</string>
+    <string name="lyrics_screen_edit">ترمیم</string>
+    <string name="lyrics_screen_done">ہو گیا</string>
+    <string name="lyrics_screen_choose_source">منتخب کریں کہاں تلاش کرنا ہے</string>
+    <string name="lyrics_screen_source_off">بند</string>
+    <string name="lyrics_screen_source_chosen">یہاں تلاش ہو رہی ہے</string>
+    <string name="lyrics_screen_needs_youtube">YouTube لنک درکار ہے</string>
+    <string name="lyrics_screen_turned_off">بند ہے۔ آن کرنے کے لیے ترمیم پر ٹیپ کریں</string>
+    <string name="lyrics_screen_one_on">ایک ذریعہ آن رہتا ہے</string>
+    <string name="lyrics_screen_saving">محفوظ کرنا</string>
+    <string name="lyrics_screen_saving_embedded">شامل ہیں</string>
+    <string name="lyrics_screen_saving_not_embedded">شامل نہیں</string>
+    <string name="lyrics_screen_saving_lrc">.lrc فائل</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="one">%2$s · %1$d نتیجہ</item>
+        <item quantity="other">%2$s · %1$d نتائج</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">آڈیو کی زبان</string>
     <string name="format_sheet_change_audio_language">آڈیو کی زبان تبدیل کریں</string>
