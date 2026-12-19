@@ -974,8 +974,8 @@ fun BatchDownloadSheet(
                 focusedUrl = null
             },
             onDownloadNow = onDownloadOne?.let { downloadOne ->
-                { format, audioLanguage, title, author ->
-                    downloadOne(DownloadPlan(focused, format, title.ifBlank { focused.title }, author, audioLanguage), sheetPicks)
+                { format, audioLanguage, title, author, lyrics ->
+                    downloadOne(DownloadPlan(focused, format, title.ifBlank { focused.title }, author, audioLanguage, lyrics), sheetPicks)
                     sentNow = sentNow + focused.url
                     focusedUrl = null
                 }

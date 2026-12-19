@@ -65,7 +65,7 @@ object LyricsFiles {
         if (key != null) synchronized(shownCache) { if (shownCache.containsKey(key)) return@withContext shownCache[key] }
         val path = if (uri.scheme == ContentResolver.SCHEME_FILE) uri.path?.let(::File)?.takeIf { it.isFile }
         else readablePath(context.contentResolver, uri)
-        val inside = path?.takeIf { LyricsTags.canEmbed(it) }?.let {
+        val inside = path?.takeIf { LyricsTags.canEmbed(it) && LyricsTags.mayHold(it) }?.let {
             try {
                 LyricsTags.read(context, it)
             } catch (e: CancellationException) {

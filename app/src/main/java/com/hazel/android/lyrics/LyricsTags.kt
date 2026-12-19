@@ -45,6 +45,46 @@ object LyricsTags {
 
     fun canEmbed(file: File): Boolean = file.extension.lowercase() in EMBEDDABLE
 
+    /**
+     * A quick look for a lyrics tag's name in the file's head and tail, where tags live, so a
+     * song without lyrics is never handed to Python. False means it surely has none.
+     */
+    fun mayHold(file: File): Boolean = runCatching {
+        java.io.RandomAccessFile(file, "r").use { raf ->
+            val length = raf.length()
+            fun chunk(from: Long, size: Int): ByteArray {
+                val bytes = ByteArray(minOf(size.toLong(), (length - from).coerceAtLeast(0)).toInt())
+                raf.seek(from)
+                raf.readFully(bytes)
+                return bytes
+            }
+            val head = chunk(0, PEEK_BYTES)
+            val tail = if (length > PEEK_BYTES) chunk(maxOf(PEEK_BYTES.toLong(), length - PEEK_BYTES), PEEK_BYTES) else ByteArray(0)
+            MARKERS.any { m -> contains(head, m) || contains(tail, m) }
+        }
+    }.getOrDefault(true)
+
+    private fun contains(bytes: ByteArray, marker: ByteArray): Boolean {
+        if (marker.isEmpty() || bytes.size < marker.size) return false
+        outer@ for (i in 0..bytes.size - marker.size) {
+            for (j in marker.indices) {
+                val b = bytes[i + j].toInt()
+                val m = marker[j].toInt()
+                // Letters match either case: Vorbis comment names are written any way.
+                if (b != m && !(m in UPPER_A..UPPER_Z && b == m + CASE_GAP)) continue@outer
+            }
+            return true
+        }
+        return false
+    }
+
+    private const val PEEK_BYTES = 512 * 1024
+    private const val UPPER_A = 'A'.code
+    private const val UPPER_Z = 'Z'.code
+    private const val CASE_GAP = 'a'.code - 'A'.code
+    private val MARKERS = listOf("USLT", "SYLT", "TXXX", "LYRICS").map { it.toByteArray() } +
+        listOf(byteArrayOf(0xA9.toByte(), 'l'.code.toByte(), 'y'.code.toByte(), 'r'.code.toByte()))
+
     suspend fun read(context: Context, file: File): Embedded? {
         if (!canEmbed(file)) return null
         val r = call(context, JSONObject().put("op", "read").put("path", file.absolutePath))?.optJSONObject("result") ?: return null

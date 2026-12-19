@@ -12,16 +12,17 @@
 package com.hazel.android.ui.screens.lyrics
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.lyrics.LyricsLookup
+import com.hazel.android.lyrics.LyricsMatch
 import com.hazel.android.lyrics.LyricsPick
 import com.hazel.android.lyrics.LyricsQuery
 import com.hazel.android.lyrics.LyricsSettings
 import com.hazel.android.lyrics.LyricsSettingsStore
-import com.hazel.android.util.UrlExtractor
 
 /** A link about to be downloaded, as the Lyrics screen needs it. */
 data class LyricsLink(val url: String, val title: String, val uploader: String, val durationSeconds: Int)
@@ -32,7 +33,7 @@ fun rememberLyricsSettings(): LyricsSettings {
     val context = LocalContext.current
     val flow = remember(context) { LyricsSettingsStore.flow(context) }
     val settings by flow.collectAsState(initial = lastSettings)
-    lastSettings = settings
+    SideEffect { lastSettings = settings }
     return settings
 }
 
@@ -50,9 +51,15 @@ fun LyricsScreen(
     val parsed = remember(link.title, link.uploader) {
         runCatching { LyricsLookup.parseTitle(link.title, link.uploader) }.getOrDefault(link.uploader to link.title)
     }
-    val youtubeId = remember(link.url) { UrlExtractor.extractYouTubeId(link.url) }
+    val youtubeId = remember(link.url) { LyricsLookup.youtubeId(link.url) }
     val query = remember(parsed, link.durationSeconds, youtubeId) {
-        LyricsQuery(track = parsed.second, artist = parsed.first, durationSeconds = link.durationSeconds, youtubeId = youtubeId)
+        LyricsQuery(
+            track = parsed.second,
+            artist = parsed.first,
+            durationSeconds = link.durationSeconds,
+            youtubeId = youtubeId,
+            artistSure = LyricsMatch.artistSure(parsed.first, link.uploader)
+        )
     }
     val initialChoice = when {
         pick == null -> Choice.AUTO

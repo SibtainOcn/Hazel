@@ -24,7 +24,8 @@ object LrcText {
     fun parse(text: String): List<LyricLine> {
         val lines = ArrayList<LyricLine>()
         for (line in text.lineSequence()) {
-            val raw = line.trim()
+            // trim() keeps a byte order mark, which files from Windows tools start with.
+            val raw = line.trim().removePrefix("\uFEFF").trim()
             val stamps = ArrayList<MatchResult>()
             var at = 0
             while (true) {
@@ -39,7 +40,7 @@ object LrcText {
             for (s in stamps) lines += LyricLine(millis(s.groupValues[1], s.groupValues[2]), clean, words)
         }
         // A positive [offset:] shows the lyrics that many milliseconds sooner.
-        val offset = text.lineSequence().firstNotNullOfOrNull { OFFSET.matchEntire(it.trim())?.groupValues?.get(1)?.toLongOrNull() } ?: 0L
+        val offset = text.lineSequence().firstNotNullOfOrNull { OFFSET.matchEntire(it.trim().removePrefix("\uFEFF"))?.groupValues?.get(1)?.toLongOrNull() } ?: 0L
         val shifted = if (offset == 0L) lines else lines.map { l ->
             l.copy(timeMs = (l.timeMs - offset).coerceAtLeast(0), words = l.words.map { w -> w.copy(timeMs = (w.timeMs - offset).coerceAtLeast(0)) })
         }

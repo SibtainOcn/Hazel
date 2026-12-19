@@ -63,6 +63,18 @@ class LyricsTimeline(
     }
 
     companion object {
+        /** How long [segments] cover together, overlaps counted once. */
+        fun totalMs(segments: List<LongRange>): Long {
+            var total = 0L
+            var reach = Long.MIN_VALUE
+            for (r in segments.sortedBy { it.first }) {
+                val from = maxOf(r.first, reach)
+                if (r.last > from) total += r.last - from
+                reach = maxOf(reach, r.last)
+            }
+            return total
+        }
+
         /**
          * The removed parts from yt-dlp's `sponsorblock_chapters`: the segments whose category
          * the download removes, in milliseconds.

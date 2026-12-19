@@ -59,7 +59,9 @@ data class LyricsQuery(
     val artist: String = "",
     val album: String = "",
     val durationSeconds: Int = 0,
-    val youtubeId: String? = null
+    val youtubeId: String? = null,
+    /** The artist is the song's own, not a guess from the uploader, so other artists' results are dropped. */
+    val artistSure: Boolean = false
 )
 
 /**

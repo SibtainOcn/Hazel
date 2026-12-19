@@ -8,7 +8,7 @@ def ext_of(path):
 
 
 VORBIS = ('opus', 'ogg', 'oga', 'flac')
-MP4 = ('m4a', 'mp4', 'm4b', 'aac')
+MP4 = ('m4a', 'mp4', 'm4b')
 
 
 def first(value):
@@ -25,14 +25,25 @@ def open_file(path):
     return audio
 
 
+def save_id3(tags, path, fresh=False):
+    # Keep the file's ID3 version: downloads carry v2.3, which more players read than v2.4.
+    if fresh or tags.version < (2, 4, 0):
+        tags.update_to_v23()
+        tags.save(path, v2_version=3)
+    else:
+        tags.save(path)
+
+
 def write(path, text, synced):
     ext = ext_of(path)
     if ext == 'mp3':
         from mutagen.id3 import ID3, ID3NoHeaderError, SYLT, USLT
+        fresh = False
         try:
             tags = ID3(path)
         except ID3NoHeaderError:
             tags = ID3()
+            fresh = True
         tags.delall('USLT')
         tags.delall('SYLT')
         for key in [k for k in tags.keys() if k.upper().startswith('TXXX:LYRICS')]:
@@ -41,7 +52,7 @@ def write(path, text, synced):
         if synced:
             tags.add(SYLT(encoding=3, lang='eng', format=2, type=1, desc='',
                           text=[(str(t), int(ms)) for ms, t in synced]))
-        tags.save(path)
+        save_id3(tags, path, fresh)
     elif ext in MP4:
         from mutagen.mp4 import MP4 as Mp4
         audio = Mp4(path)
@@ -72,7 +83,7 @@ def remove(path):
         tags.delall('SYLT')
         for key in [k for k in tags.keys() if k.upper().startswith('TXXX:LYRICS')]:
             del tags[key]
-        tags.save(path)
+        save_id3(tags, path)
     elif ext in MP4:
         from mutagen.mp4 import MP4 as Mp4
         audio = Mp4(path)
@@ -106,6 +117,12 @@ def read(path):
             lines = [[int(ms), str(t)] for t, ms in sylt[0].text]
         uslt = tags.getall('USLT')
         text = str(uslt[0].text) if uslt else ''
+        if not text:
+            # ffmpeg keeps an mp3's lyrics as a TXXX frame when it copies the file.
+            for key in tags.keys():
+                if key.upper().startswith('TXXX:LYRICS'):
+                    text = first(tags[key].text)
+                    break
         return {'text': text, 'synced': lines} if text or lines else None
     audio = open_file(path)
     if ext in MP4:
