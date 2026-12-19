@@ -35,6 +35,8 @@ def write(path, text, synced):
             tags = ID3()
         tags.delall('USLT')
         tags.delall('SYLT')
+        for key in [k for k in tags.keys() if k.upper().startswith('TXXX:LYRICS')]:
+            del tags[key]
         tags.add(USLT(encoding=3, lang='eng', desc='', text=text))
         if synced:
             tags.add(SYLT(encoding=3, lang='eng', format=2, type=1, desc='',
@@ -68,6 +70,8 @@ def remove(path):
             return
         tags.delall('USLT')
         tags.delall('SYLT')
+        for key in [k for k in tags.keys() if k.upper().startswith('TXXX:LYRICS')]:
+            del tags[key]
         tags.save(path)
     elif ext in MP4:
         from mutagen.mp4 import MP4 as Mp4

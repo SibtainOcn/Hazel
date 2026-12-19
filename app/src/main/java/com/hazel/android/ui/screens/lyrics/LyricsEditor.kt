@@ -11,7 +11,18 @@
 
 package com.hazel.android.ui.screens.lyrics
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -50,6 +61,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -57,6 +69,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -81,10 +94,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -95,6 +114,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -125,6 +145,7 @@ import com.hazel.android.ui.components.player.WaveSeekLine
 import com.hazel.android.ui.components.player.formatClock
 import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
+import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.rememberWavyLoading
 import com.hazel.android.ui.screens.download.SheetSection
@@ -191,6 +212,8 @@ internal fun LyricsEditor(
     busy: Boolean,
     onConfirm: (EditorResult) -> Unit,
     onDismiss: () -> Unit,
+    /** Opens the song's details, where the screen can change them. */
+    onDetails: (() -> Unit)? = null,
     toast: @Composable BoxScope.() -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -309,7 +332,7 @@ internal fun LyricsEditor(
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
-                    TopBar(onBack = ::back)
+                    TopBar(onBack = ::back, onDetails = onDetails)
                     PreviewPlayer(
                         controller = controller,
                         started = started,
@@ -319,75 +342,87 @@ internal fun LyricsEditor(
                         onToggle = ::togglePlay,
                         onSkip = { by -> if (started) controller.seekBy(by) else seek(by.coerceAtLeast(0L)) }
                     )
-                    when (tab) {
-                        Tab.LYRICS -> LyricsTab(
-                            choice = choice,
-                            file = file,
-                            autoMatch = autoMatch,
-                            picked = picked,
-                            shown = shown,
-                            current = current,
-                            playing = controller.isPlaying,
-                            positionMs = { controller.positionMs - offsetMs },
-                            precisePositionMs = { controller.player.currentPosition - offsetMs },
-                            embed = embed,
-                            saveLrc = saveLrc,
-                            offsetMs = offsetMs,
-                            savingOpen = savingOpen,
-                            onChoice = {
-                                haptics.pick()
-                                choice = it
-                                choiceTouched = true
-                            },
-                            onRetryAuto = { autoRun++ },
-                            onEmbed = { embed = it },
-                            onSaveLrc = { saveLrc = it },
-                            onOffset = {
-                                haptics.pick()
-                                offsetMs = LyricsChoice.clampOffset(it)
-                            },
-                            onSavingToggle = { savingOpen = !savingOpen },
-                            onLine = { line -> seek(LyricsChoice.seekFor(line, offsetMs)) },
-                            modifier = Modifier.weight(1f)
-                        )
-                        Tab.SEARCH -> SearchTab(
-                            state = search,
-                            provider = provider,
-                            noSources = providers.isEmpty(),
-                            youtubeId = youtubeId,
-                            onPick = { lyrics ->
-                                picked = Found.Done(lyrics)
-                                choice = Choice.PICKED
-                                choiceTouched = true
-                                tab = Tab.LYRICS
-                                focus.clearFocus()
-                            },
-                            onSources = { sheetOpen = true },
-                            scope = scope,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Tab.SOURCES -> SourcesTab(
-                            settings = settings,
-                            editing = editingSources,
-                            chosen = provider,
-                            youtubeId = youtubeId,
-                            onEditing = { editingSources = it },
-                            onOrder = ::saveOrder,
-                            onPick = {
-                                haptics.pick()
-                                search.provider = it
-                                tab = Tab.SEARCH
-                            },
-                            onRefused = { notes.show(if (it.needsYoutubeId && youtubeId == null && settings.order.any { e -> e.provider == it && e.enabled }) needsYoutube else turnedOff, ok = false) },
-                            onLastOn = { notes.show(lastOn, ok = false) },
-                            modifier = Modifier.weight(1f)
-                        )
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                            (slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 8 * dir } + fadeIn(tween(TAB_FADE_MS))) togetherWith
+                                (slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -it / 8 * dir } + fadeOut(tween(TAB_FADE_MS)))
+                        },
+                        modifier = Modifier.weight(1f),
+                        label = "lyricsTab"
+                    ) { shownTab ->
+                        when (shownTab) {
+                            Tab.LYRICS -> LyricsTab(
+                                choice = choice,
+                                file = file,
+                                autoMatch = autoMatch,
+                                picked = picked,
+                                shown = shown,
+                                current = current,
+                                playing = controller.isPlaying,
+                                positionMs = { controller.positionMs - offsetMs },
+                                precisePositionMs = { controller.player.currentPosition - offsetMs },
+                                embed = embed,
+                                saveLrc = saveLrc,
+                                offsetMs = offsetMs,
+                                savingOpen = savingOpen,
+                                onChoice = {
+                                    haptics.pick()
+                                    choice = it
+                                    choiceTouched = true
+                                },
+                                onRetryAuto = { autoRun++ },
+                                onEmbed = { embed = it },
+                                onSaveLrc = { saveLrc = it },
+                                onOffset = {
+                                    haptics.pick()
+                                    offsetMs = LyricsChoice.clampOffset(it)
+                                },
+                                onSavingToggle = { savingOpen = !savingOpen },
+                                onLine = { line -> seek(LyricsChoice.seekFor(line, offsetMs)) },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Tab.SEARCH -> SearchTab(
+                                state = search,
+                                provider = provider,
+                                noSources = providers.isEmpty(),
+                                youtubeId = youtubeId,
+                                onPick = { lyrics ->
+                                    picked = Found.Done(lyrics)
+                                    choice = Choice.PICKED
+                                    choiceTouched = true
+                                    tab = Tab.LYRICS
+                                    focus.clearFocus()
+                                },
+                                onSources = { sheetOpen = true },
+                                scope = scope,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Tab.SOURCES -> SourcesTab(
+                                settings = settings,
+                                editing = editingSources,
+                                chosen = provider,
+                                youtubeId = youtubeId,
+                                onEditing = { editingSources = it },
+                                onOrder = ::saveOrder,
+                                onPick = {
+                                    haptics.pick()
+                                    search.provider = it
+                                    tab = Tab.SEARCH
+                                },
+                                onRefused = { notes.show(if (it.needsYoutubeId && youtubeId == null && settings.order.any { e -> e.provider == it && e.enabled }) needsYoutube else turnedOff, ok = false) },
+                                onLastOn = { notes.show(lastOn, ok = false) },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
                 }
                 if (!WindowInsets.isImeVisible) {
                     EditorBar(
                         tab = tab,
                         confirmEnabled = confirmEnabled,
+                        busy = busy,
                         onTab = {
                             if (it != tab) haptics.pick()
                             tab = it
@@ -444,7 +479,7 @@ private fun rememberPreviewPlayer(url: String, startNow: Boolean): PlaybackContr
 }
 
 @Composable
-private fun TopBar(onBack: () -> Unit) {
+private fun TopBar(onBack: () -> Unit, onDetails: (() -> Unit)?) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -465,6 +500,11 @@ private fun TopBar(onBack: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
+        if (onDetails != null) {
+            SoftIconButton(onClick = onDetails) {
+                Icon(Icons.Filled.EditNote, contentDescription = stringResource(R.string.lyrics_tool_details), modifier = Modifier.size(22.dp))
+            }
+        }
     }
 }
 
@@ -996,6 +1036,7 @@ private fun LyricsSearchBar(
 }
 
 /** The sources that are on and work for this link, in the user's order: a tap searches there. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SourceSheet(
     providers: List<LyricsProvider>,
@@ -1084,77 +1125,136 @@ private fun SourcesTab(
     }
 }
 
-/** The tabs as one floating pill, the chosen one named, beside the round OK. */
+/**
+ * The tabs as one floating pill, the chosen one named on a highlight that slides between them,
+ * beside the OK button in a pill of the same height.
+ */
 @Composable
 private fun EditorBar(
     tab: Tab,
     confirmEnabled: Boolean,
+    busy: Boolean,
     onTab: (Tab) -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val barColor = scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer)
+    val moving = rememberAnimationsOn()
+    val bounds = remember { mutableStateMapOf<Tab, Pair<Float, Float>>() }
+    var host by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val x = remember { Animatable(0f) }
+    val w = remember { Animatable(0f) }
+    var placed by remember { mutableStateOf(false) }
+    val target = bounds[tab]
+    LaunchedEffect(target) {
+        val (left, width) = target ?: return@LaunchedEffect
+        if (!placed || !moving) {
+            x.snapTo(left)
+            w.snapTo(width)
+            placed = true
+        } else {
+            launch { x.animateTo(left, TAB_SPRING) }
+            launch { w.animateTo(width, TAB_SPRING) }
+        }
+    }
+    val tint = accentTint()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Surface(
-            shape = CircleShape,
-            color = scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer),
-            modifier = Modifier.weight(1f).height(BAR_HEIGHT)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(BAR_HEIGHT)
+                .clip(CircleShape)
+                .background(barColor)
+                .onGloballyPositioned { host = it }
+                .drawBehind {
+                    if (!placed) return@drawBehind
+                    val h = TAB_HEIGHT.toPx()
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(x.value, (size.height - h) / 2f),
+                        size = Size(w.value, h),
+                        cornerRadius = CornerRadius(h / 2f)
+                    )
+                }
         ) {
             Row(
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 6.dp)
+                modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp)
             ) {
-                BarTab(Icons.AutoMirrored.Filled.Notes, stringResource(R.string.lyrics_screen_title), tab == Tab.LYRICS) { onTab(Tab.LYRICS) }
-                BarTab(Icons.Filled.Search, stringResource(R.string.lyrics_screen_search), tab == Tab.SEARCH) { onTab(Tab.SEARCH) }
-                BarTab(Icons.Filled.GridView, stringResource(R.string.lyrics_screen_tab_sources), tab == Tab.SOURCES) { onTab(Tab.SOURCES) }
+                listOf(
+                    Triple(Tab.LYRICS, Icons.AutoMirrored.Filled.Notes, stringResource(R.string.lyrics_screen_title)),
+                    Triple(Tab.SEARCH, Icons.Filled.Search, stringResource(R.string.lyrics_screen_search)),
+                    Triple(Tab.SOURCES, Icons.Filled.GridView, stringResource(R.string.lyrics_screen_tab_sources))
+                ).forEach { (t, icon, label) ->
+                    BarTab(
+                        icon = icon,
+                        label = label,
+                        selected = tab == t,
+                        onClick = { onTab(t) },
+                        modifier = Modifier.onGloballyPositioned { c ->
+                            val h = host
+                            if (h != null && h.isAttached && c.isAttached) {
+                                bounds[t] = h.localPositionOf(c, Offset.Zero).x to c.size.width.toFloat()
+                            }
+                        }
+                    )
+                }
             }
         }
         Spacer(Modifier.width(10.dp))
-        Surface(
-            onClick = onConfirm,
-            enabled = confirmEnabled,
-            shape = CircleShape,
-            color = if (confirmEnabled) scheme.primary else scheme.onSurface.copy(alpha = 0.12f).compositeOver(scheme.surfaceContainer),
-            modifier = Modifier.size(BAR_HEIGHT)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(BAR_HEIGHT).clip(CircleShape).background(barColor)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = stringResource(R.string.format_sheet_ok),
-                    tint = if (confirmEnabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f),
-                    modifier = Modifier.size(28.dp)
-                )
+            Surface(
+                onClick = onConfirm,
+                enabled = confirmEnabled,
+                shape = CircleShape,
+                color = if (confirmEnabled) scheme.primary else scheme.onSurface.copy(alpha = 0.12f),
+                modifier = Modifier.size(TAB_HEIGHT)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (busy) HazelWavyIndicator(size = 30.dp, color = scheme.onSurface)
+                    else Icon(
+                        Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.format_sheet_ok),
+                        tint = if (confirmEnabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f),
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BarTab(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun BarTab(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val ink = accentInk()
+    val tone by animateColorAsState(if (selected) ink else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), label = "tabTone")
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .height(50.dp)
+        modifier = modifier
+            .height(TAB_HEIGHT)
             .clip(CircleShape)
-            .background(if (selected) accentTint() else androidx.compose.ui.graphics.Color.Transparent)
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
-            .animateContentSize()
+            .animateContentSize(TAB_SIZE_SPRING)
             .padding(horizontal = 16.dp)
     ) {
-        Icon(
-            icon,
-            contentDescription = if (selected) null else label,
-            tint = if (selected) ink else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            modifier = Modifier.size(22.dp)
-        )
+        Icon(icon, contentDescription = if (selected) null else label, tint = tone, modifier = Modifier.size(22.dp))
         if (selected) {
             Spacer(Modifier.width(8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tone, maxLines = 1)
         }
     }
 }
@@ -1222,6 +1322,10 @@ private const val SKIP_MS = SKIP_SECONDS * 1000L
 private val PLAY_SIZE = 52.dp
 private val SKIP_SIZE = 40.dp
 private val BAR_HEIGHT = 64.dp
+private val TAB_HEIGHT = 50.dp
+private const val TAB_FADE_MS = 180
+private val TAB_SPRING = spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
+private val TAB_SIZE_SPRING = spring<IntSize>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
 /** Room kept under scrolling content for the floating bar. */
 private val BAR_ROOM = 96.dp
 

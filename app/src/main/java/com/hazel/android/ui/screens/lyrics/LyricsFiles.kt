@@ -53,6 +53,15 @@ object LyricsFiles {
     /** True while a copy is being worked on, so a cleanup leaves [workDir] alone. */
     val inUse: Boolean get() = users.get() > 0
 
+    /** Keeps [workDir] from cleanup while a tool works on a copy there; [release] ends it. */
+    fun hold() {
+        users.incrementAndGet()
+    }
+
+    fun release() {
+        users.updateAndGet { (it - 1).coerceAtLeast(0) }
+    }
+
     fun workDir(context: Context): File = File(context.cacheDir, WORK_DIR)
 
     /** The file's lyrics, tags and whether it can hold lyrics; null when it is gone or unreadable. */
