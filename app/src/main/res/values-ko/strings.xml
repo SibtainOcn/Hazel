@@ -295,6 +295,26 @@
     <string name="lyrics_screen_source_auto">자동 일치</string>
     <string name="lyrics_screen_source_file">파일 안</string>
     <string name="lyrics_screen_source_picked">선택함</string>
+    <string name="lyrics_screen_tab_sources">소스</string>
+    <string name="lyrics_screen_sources_title">검색할 곳</string>
+    <string name="lyrics_screen_sources_hint">소스를 탭하면 거기서 검색합니다</string>
+    <string name="lyrics_screen_sources_edit_hint">모든 다운로드에 적용되며 미디어 설정 › 가사와 같은 목록입니다</string>
+    <string name="lyrics_screen_sheet_hint">순서와 켜기/끄기는 소스에 있습니다</string>
+    <string name="lyrics_screen_edit">편집</string>
+    <string name="lyrics_screen_done">완료</string>
+    <string name="lyrics_screen_choose_source">검색할 곳 선택</string>
+    <string name="lyrics_screen_source_off">꺼짐</string>
+    <string name="lyrics_screen_source_chosen">여기서 검색 중</string>
+    <string name="lyrics_screen_needs_youtube">YouTube 링크가 필요합니다</string>
+    <string name="lyrics_screen_turned_off">꺼져 있습니다. 편집을 탭해 켜세요</string>
+    <string name="lyrics_screen_one_on">소스 하나는 켜져 있어야 합니다</string>
+    <string name="lyrics_screen_saving">저장</string>
+    <string name="lyrics_screen_saving_embedded">넣음</string>
+    <string name="lyrics_screen_saving_not_embedded">넣지 않음</string>
+    <string name="lyrics_screen_saving_lrc">.lrc 파일</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="other">%2$s · 결과 %1$d개</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">오디오 언어</string>
     <string name="format_sheet_change_audio_language">오디오 언어 변경</string>

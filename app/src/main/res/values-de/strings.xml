@@ -301,6 +301,27 @@
     <string name="lyrics_screen_source_auto">Automatischer Treffer</string>
     <string name="lyrics_screen_source_file">In der Datei</string>
     <string name="lyrics_screen_source_picked">Ausgewählt</string>
+    <string name="lyrics_screen_tab_sources">Quellen</string>
+    <string name="lyrics_screen_sources_title">Suchen in</string>
+    <string name="lyrics_screen_sources_hint">Tippe auf eine Quelle, um dort zu suchen</string>
+    <string name="lyrics_screen_sources_edit_hint">Gilt für alle Downloads, dieselbe Liste wie Medien-Einstellungen › Liedtexte</string>
+    <string name="lyrics_screen_sheet_hint">Reihenfolge und Ein/Aus stehen unter Quellen</string>
+    <string name="lyrics_screen_edit">Bearbeiten</string>
+    <string name="lyrics_screen_done">Fertig</string>
+    <string name="lyrics_screen_choose_source">Wählen, wo gesucht wird</string>
+    <string name="lyrics_screen_source_off">Aus</string>
+    <string name="lyrics_screen_source_chosen">Hier wird gesucht</string>
+    <string name="lyrics_screen_needs_youtube">Braucht einen YouTube-Link</string>
+    <string name="lyrics_screen_turned_off">Ausgeschaltet. Tippe auf Bearbeiten, um sie einzuschalten</string>
+    <string name="lyrics_screen_one_on">Eine Quelle bleibt an</string>
+    <string name="lyrics_screen_saving">Speichern</string>
+    <string name="lyrics_screen_saving_embedded">Eingebettet</string>
+    <string name="lyrics_screen_saving_not_embedded">Nicht eingebettet</string>
+    <string name="lyrics_screen_saving_lrc">.lrc-Datei</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="one">%2$s · %1$d Ergebnis</item>
+        <item quantity="other">%2$s · %1$d Ergebnisse</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">Audiosprache</string>
     <string name="format_sheet_change_audio_language">Audiosprache ändern</string>

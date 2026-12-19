@@ -295,6 +295,26 @@
     <string name="lyrics_screen_source_auto">Cocok otomatis</string>
     <string name="lyrics_screen_source_file">Di file</string>
     <string name="lyrics_screen_source_picked">Dipilih</string>
+    <string name="lyrics_screen_tab_sources">Sumber</string>
+    <string name="lyrics_screen_sources_title">Cari di</string>
+    <string name="lyrics_screen_sources_hint">Ketuk sumber untuk mencari di sana</string>
+    <string name="lyrics_screen_sources_edit_hint">Berlaku untuk semua download, daftar yang sama dengan Setelan media › Lirik</string>
+    <string name="lyrics_screen_sheet_hint">Urutan dan aktif/nonaktif ada di Sumber</string>
+    <string name="lyrics_screen_edit">Edit</string>
+    <string name="lyrics_screen_done">Selesai</string>
+    <string name="lyrics_screen_choose_source">Pilih tempat mencari</string>
+    <string name="lyrics_screen_source_off">Nonaktif</string>
+    <string name="lyrics_screen_source_chosen">Mencari di sini</string>
+    <string name="lyrics_screen_needs_youtube">Perlu link YouTube</string>
+    <string name="lyrics_screen_turned_off">Nonaktif. Ketuk Edit untuk mengaktifkannya</string>
+    <string name="lyrics_screen_one_on">Satu sumber tetap aktif</string>
+    <string name="lyrics_screen_saving">Penyimpanan</string>
+    <string name="lyrics_screen_saving_embedded">Disematkan</string>
+    <string name="lyrics_screen_saving_not_embedded">Tidak disematkan</string>
+    <string name="lyrics_screen_saving_lrc">File .lrc</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="other">%2$s · %1$d hasil</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">Bahasa audio</string>
     <string name="format_sheet_change_audio_language">Ubah bahasa audio</string>

@@ -301,6 +301,27 @@
     <string name="lyrics_screen_source_auto">Otomatik eşleşme</string>
     <string name="lyrics_screen_source_file">Dosyada</string>
     <string name="lyrics_screen_source_picked">Seçildi</string>
+    <string name="lyrics_screen_tab_sources">Kaynaklar</string>
+    <string name="lyrics_screen_sources_title">Şurada ara</string>
+    <string name="lyrics_screen_sources_hint">Orada aramak için bir kaynağa dokunun</string>
+    <string name="lyrics_screen_sources_edit_hint">Tüm indirmeler için geçerli, Medya ayarları › Şarkı sözleri ile aynı liste</string>
+    <string name="lyrics_screen_sheet_hint">Sıra ve açma/kapama Kaynaklar\'da</string>
+    <string name="lyrics_screen_edit">Düzenle</string>
+    <string name="lyrics_screen_done">Bitti</string>
+    <string name="lyrics_screen_choose_source">Nerede aranacağını seç</string>
+    <string name="lyrics_screen_source_off">Kapalı</string>
+    <string name="lyrics_screen_source_chosen">Burada aranıyor</string>
+    <string name="lyrics_screen_needs_youtube">YouTube bağlantısı gerekir</string>
+    <string name="lyrics_screen_turned_off">Kapalı. Açmak için Düzenle\'ye dokunun</string>
+    <string name="lyrics_screen_one_on">Bir kaynak açık kalır</string>
+    <string name="lyrics_screen_saving">Kaydetme</string>
+    <string name="lyrics_screen_saving_embedded">Gömülü</string>
+    <string name="lyrics_screen_saving_not_embedded">Gömülü değil</string>
+    <string name="lyrics_screen_saving_lrc">.lrc dosyası</string>
+    <plurals name="lyrics_screen_results">
+        <item quantity="one">%2$s · %1$d sonuç</item>
+        <item quantity="other">%2$s · %1$d sonuç</item>
+    </plurals>
     <string name="format_sheet_sponsorblock">SponsorBlock</string>
     <string name="format_sheet_audio_language">Ses dili</string>
     <string name="format_sheet_change_audio_language">Ses dilini değiştir</string>

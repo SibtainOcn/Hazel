@@ -12,10 +12,12 @@
 package com.hazel.android.ui.screens.lyrics
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -27,18 +29,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.LyricLine
+import com.hazel.android.lyrics.LyricWords
+import com.hazel.android.lyrics.WordSpan
+import com.hazel.android.ui.components.rememberAnimationsOn
 
 /**
  * A file's lyrics beside its playback: synced lines follow [positionMs] with the one playing lit
- * and kept in view, a tap on a line seeks there; plain lyrics scroll as text.
+ * and kept in view, a tap on a line seeks there; plain lyrics scroll as text. [precisePositionMs]
+ * is read every frame while words fill, so it should ask the player itself.
  */
 @Composable
 internal fun SyncedLyrics(
@@ -47,46 +67,181 @@ internal fun SyncedLyrics(
     positionMs: () -> Long,
     playing: Boolean,
     onSeek: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    precisePositionMs: () -> Long = positionMs
 ) {
-    val scheme = MaterialTheme.colorScheme
     if (lines.isEmpty()) {
         Text(
             plain,
-            style = MaterialTheme.typography.bodyLarge,
+            style = lyricRestStyle(),
             textAlign = TextAlign.Center,
-            color = scheme.onSurface.copy(alpha = 0.85f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
             modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 12.dp)
         )
         return
     }
-    val list = rememberLazyListState()
     val current by remember(lines) {
         derivedStateOf { runCatching { LrcText.lineAt(lines, positionMs()) }.getOrDefault(-1) }
     }
+    SyncedLyricsList(
+        lines = lines,
+        current = current,
+        playing = playing,
+        positionMs = positionMs,
+        precisePositionMs = precisePositionMs,
+        onLine = { onSeek(it.timeMs.coerceAtLeast(0L)) },
+        textAlign = TextAlign.Center,
+        contentPadding = PaddingValues(vertical = 12.dp),
+        modifier = modifier
+    )
+}
+
+/**
+ * Synced lines with the one playing lit and kept in view. Where a line carries word timing its
+ * words fill in turn, smoothly unless animations are off. Times are lyric time: the caller takes
+ * any timing offset off [positionMs] and [precisePositionMs].
+ */
+@Composable
+internal fun SyncedLyricsList(
+    lines: List<LyricLine>,
+    current: Int,
+    playing: Boolean,
+    positionMs: () -> Long,
+    precisePositionMs: () -> Long,
+    onLine: (LyricLine) -> Unit,
+    textAlign: TextAlign,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState()
+) {
+    val scheme = MaterialTheme.colorScheme
+    val smooth = rememberAnimationsOn()
+    val spans = remember(lines) { lines.mapIndexed { i, line -> LyricWords.spans(line, lines.getOrNull(i + 1)?.timeMs) } }
+    val filling = playing && smooth && spans.getOrNull(current)?.isNotEmpty() == true
+    val clock = rememberLyricClock(filling, precisePositionMs, positionMs)
     LaunchedEffect(current, playing) {
-        if (playing && current >= 0 && !list.isScrollInProgress) {
-            list.animateScrollToItem((current - LINES_ABOVE).coerceAtLeast(0))
+        if (playing && current >= 0 && !state.isScrollInProgress) {
+            state.animateScrollToItem((current - LINES_ABOVE).coerceAtLeast(0))
         }
     }
-    LazyColumn(state = list, modifier = modifier, contentPadding = PaddingValues(vertical = 12.dp)) {
+    val restStyle = lyricRestStyle()
+    val activeStyle = lyricActiveStyle()
+    LazyColumn(state = state, modifier = modifier.fillMaxWidth(), contentPadding = contentPadding) {
         itemsIndexed(lines, key = { i, _ -> i }) { i, line ->
             val active = i == current
-            Text(
-                line.text.ifBlank { "♪" },
-                style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                color = if (active) scheme.primary else scheme.onSurface.copy(alpha = if (i < current) 0.45f else 0.7f),
+            val words = if (active) spans[i] else emptyList()
+            LyricLineText(
+                text = line.text.ifBlank { "♪" },
+                spans = words,
+                clock = clock,
+                smooth = smooth,
+                style = if (active) activeStyle else restStyle,
+                litColor = scheme.primary,
+                restColor = when {
+                    active -> scheme.onSurface.copy(alpha = 0.5f)
+                    i < current -> scheme.onSurface.copy(alpha = 0.5f)
+                    else -> scheme.onSurface.copy(alpha = 0.75f)
+                },
+                lineLit = active && words.isEmpty(),
+                textAlign = textAlign,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onSeek(line.timeMs.coerceAtLeast(0L)) }
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .clickable { onLine(line) }
+                    .padding(horizontal = 8.dp, vertical = 7.dp)
             )
         }
     }
 }
+
+/**
+ * One line of lyrics. With [spans] its words fill with [litColor] as [clock] passes them, over
+ * the line in [restColor]; the fill is read while drawing, so a frame redraws the line without
+ * composing it again. [lineLit] lights the whole line instead.
+ */
+@Composable
+private fun LyricLineText(
+    text: String,
+    spans: List<WordSpan>,
+    clock: () -> Long,
+    smooth: Boolean,
+    style: TextStyle,
+    litColor: Color,
+    restColor: Color,
+    lineLit: Boolean,
+    textAlign: TextAlign,
+    modifier: Modifier
+) {
+    if (spans.isEmpty()) {
+        Text(text, style = style, color = if (lineLit) litColor else restColor, textAlign = textAlign, modifier = modifier)
+        return
+    }
+    var layout by remember(text, style) { mutableStateOf<TextLayoutResult?>(null) }
+    val boxes = remember(layout) {
+        layout?.let { l -> List(minOf(text.length, l.layoutInput.text.length)) { l.getBoundingBox(it) } }
+    }
+    Box(modifier) {
+        Text(text, style = style, color = restColor, textAlign = textAlign, modifier = Modifier.fillMaxWidth())
+        Text(
+            text,
+            style = style,
+            color = litColor,
+            textAlign = textAlign,
+            onTextLayout = { layout = it },
+            modifier = Modifier.fillMaxWidth().drawWithContent {
+                val chars = boxes ?: return@drawWithContent
+                val result = layout ?: return@drawWithContent
+                val lit = LyricWords.litChars(spans, clock(), smooth).coerceAtMost(chars.size.toFloat())
+                if (lit <= 0f) return@drawWithContent
+                if (lit >= chars.size) {
+                    drawContent()
+                    return@drawWithContent
+                }
+                val pad = 4.dp.toPx()
+                val path = Path()
+                val whole = lit.toInt()
+                for (c in 0 until whole) {
+                    val r = chars[c]
+                    path.addRect(Rect(r.left, r.top - pad, r.right, r.bottom + pad))
+                }
+                val part = lit - whole
+                if (part > 0f) {
+                    val r = chars[whole]
+                    val w = r.width * part
+                    path.addRect(
+                        if (result.getBidiRunDirection(whole) == ResolvedTextDirection.Rtl) Rect(r.right - w, r.top - pad, r.right, r.bottom + pad)
+                        else Rect(r.left, r.top - pad, r.left + w, r.bottom + pad)
+                    )
+                }
+                clipPath(path) { this@drawWithContent.drawContent() }
+            }
+        )
+    }
+}
+
+/**
+ * The time words fill by: [precise] read each frame while [running], else [settled], the
+ * player's reported position, so a paused or seeked line still shows where it stands.
+ */
+@Composable
+private fun rememberLyricClock(running: Boolean, precise: () -> Long, settled: () -> Long): () -> Long {
+    val read by rememberUpdatedState(precise)
+    val atRest by rememberUpdatedState(settled)
+    val frame = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(running) {
+        if (!running) return@LaunchedEffect
+        frame.longValue = read()
+        while (true) withFrameMillis { frame.longValue = read() }
+    }
+    return remember(running) { { if (running) frame.longValue else atRest() } }
+}
+
+@Composable
+private fun lyricRestStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp)
+
+@Composable
+private fun lyricActiveStyle(): TextStyle =
+    MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
 
 // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
 
