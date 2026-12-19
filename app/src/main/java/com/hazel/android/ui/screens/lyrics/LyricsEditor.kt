@@ -72,6 +72,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -138,7 +139,7 @@ import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.ModalBottomSheet
-import com.hazel.android.ui.components.SoftIconButton
+import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.player.MorphingPlayButton
 import com.hazel.android.ui.components.player.SeekScrub
 import com.hazel.android.ui.components.player.WaveSeekLine
@@ -481,17 +482,13 @@ private fun rememberPreviewPlayer(url: String, startNow: Boolean): PlaybackContr
 @Composable
 private fun TopBar(onBack: () -> Unit, onDetails: (() -> Unit)?) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SoftIconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBackIos,
-                contentDescription = stringResource(R.string.settings_back),
-                modifier = Modifier.size(20.dp).padding(start = 4.dp)
-            )
+        IconButton(onClick = onBack, shape = backButtonShape()) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.settings_back))
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             stringResource(R.string.lyrics_screen_title),
             style = MaterialTheme.typography.titleLarge,
@@ -501,8 +498,8 @@ private fun TopBar(onBack: () -> Unit, onDetails: (() -> Unit)?) {
             modifier = Modifier.weight(1f)
         )
         if (onDetails != null) {
-            SoftIconButton(onClick = onDetails) {
-                Icon(Icons.Filled.EditNote, contentDescription = stringResource(R.string.lyrics_tool_details), modifier = Modifier.size(22.dp))
+            IconButton(onClick = onDetails) {
+                Icon(Icons.Filled.EditNote, contentDescription = stringResource(R.string.lyrics_tool_details))
             }
         }
     }
