@@ -7,8 +7,7 @@
 
 Include what an attacker could do, the steps to reproduce it, and the Hazel version.
 You should hear back within a week. Please give us a reasonable time to ship a fix before
-disclosing it publicly; you will be credited in the release notes unless you prefer not
-to be.
+disclosing it publicly.
 
 ## What counts
 
@@ -17,8 +16,14 @@ to be.
 - APKs on GitHub or F-Droid that do not match the source
 - Leaks of personal data, including over the network
 
-Problems inside yt-dlp itself belong to the
-[yt-dlp project](https://github.com/yt-dlp/yt-dlp/security).
+Problems inside the tools Hazel is built on belong to their own projects:
+
+- yt-dlp: [yt-dlp project](https://github.com/yt-dlp/yt-dlp/security)
+- gallery-dl: [report privately](https://github.com/mikf/gallery-dl/security/advisories/new)
+- NewPipe Extractor: [report privately](https://github.com/TeamNewPipe/NewPipeExtractor/security/advisories/new)
+  
+If you aren't sure whether the problem is in Hazel or in one of these, report it to
+Hazel and we will pass it on.
 
 ## Supported versions
 
