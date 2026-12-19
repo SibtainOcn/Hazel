@@ -51,6 +51,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
@@ -257,6 +258,10 @@ private fun MusicSheet(
     val cover by produceState<ImageBitmap?>(null, media.uri) { value = embeddedCover(context, media.uri) }
     val title = media.title.ifBlank { tags.title }
     val artist = media.artist.ifBlank { tags.artist }
+    val lyrics by produceState<com.hazel.android.lyrics.LyricsTags.Embedded?>(null, media.uri) {
+        value = com.hazel.android.ui.screens.lyrics.LyricsFiles.shown(context, media.uri)
+    }
+    var showLyrics by remember(media.uri) { mutableStateOf(false) }
 
     var skip by remember { mutableIntStateOf(0) }
     // The last count, kept while the feedback fades out so it never reads 0.
@@ -290,29 +295,41 @@ private fun MusicSheet(
                     .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    val rest by animateFloatAsState(
-                        if (controller.wantsToPlay) 1f else 0.92f,
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-                        label = "artRest"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(art)
-                            .graphicsLayer { scaleX = rest; scaleY = rest }
-                            .clip(MaterialShapes.Cookie9Sided.toShape())
-                            .background(scheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val image = cover
-                        when {
-                            image != null -> Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                            media.thumbnail != null -> AsyncImage(
-                                model = media.thumbnail,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            else -> ArtworkPlaceholder(Modifier.fillMaxSize())
+                    val shownLyrics = lyrics?.takeIf { showLyrics }
+                    if (shownLyrics != null) {
+                        com.hazel.android.ui.screens.lyrics.SyncedLyrics(
+                            lines = shownLyrics.lines,
+                            plain = shownLyrics.text,
+                            positionMs = { controller.positionMs },
+                            playing = controller.isPlaying,
+                            onSeek = controller::seekTo,
+                            modifier = Modifier.fillMaxWidth().height(art)
+                        )
+                    } else {
+                        val rest by animateFloatAsState(
+                            if (controller.wantsToPlay) 1f else 0.92f,
+                            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                            label = "artRest"
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(art)
+                                .graphicsLayer { scaleX = rest; scaleY = rest }
+                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                .background(scheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val image = cover
+                            when {
+                                image != null -> Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                media.thumbnail != null -> AsyncImage(
+                                    model = media.thumbnail,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                else -> ArtworkPlaceholder(Modifier.fillMaxSize())
+                            }
                         }
                     }
                     androidx.compose.animation.AnimatedVisibility(
@@ -414,7 +431,13 @@ private fun MusicSheet(
                     }
                 }
 
-                FileActionGroup(media, onProperties, onPicture = false)
+                FileActionGroup(
+                    media,
+                    onProperties,
+                    onPicture = false,
+                    onLyrics = if (lyrics != null) ({ showLyrics = !showLyrics }) else null,
+                    lyricsShown = showLyrics
+                )
             }
         }
     }
@@ -565,7 +588,7 @@ private fun SkipFeedback(seconds: Int) {
     }
 }
 
-private class FileAction(val icon: Painter, val label: String, val onClick: () -> Unit)
+private class FileAction(val icon: Painter, val label: String, val selected: Boolean = false, val onClick: () -> Unit)
 
 /**
  * A saved file's actions as icons: one connected group under the music (large corners on the
@@ -576,7 +599,10 @@ private fun FileActionGroup(
     media: OfflineMedia,
     onProperties: (() -> Unit)?,
     onPicture: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Shows or hides the file's lyrics over the artwork; null when the file has none. */
+    onLyrics: (() -> Unit)? = null,
+    lyricsShown: Boolean = false
 ) {
     val context = LocalContext.current
     val entry = media.entry
@@ -592,7 +618,8 @@ private fun FileActionGroup(
         FileAction(rememberVectorPainter(Icons.Filled.Share), stringResource(R.string.properties_share)) {
             MediaOpener.share(context, media.uri, media.mimeType)
         },
-        onProperties?.let { FileAction(rememberVectorPainter(Icons.Filled.Info), stringResource(R.string.history_card_properties), it) }
+        onLyrics?.let { FileAction(rememberVectorPainter(Icons.Filled.Lyrics), stringResource(R.string.lyrics_screen_title), selected = lyricsShown, onClick = it) },
+        onProperties?.let { FileAction(rememberVectorPainter(Icons.Filled.Info), stringResource(R.string.history_card_properties), onClick = it) }
     )
     if (onPicture) {
         // Plain icons beside full screen, drawn like it, so the picture keeps one quiet control row.
@@ -619,8 +646,9 @@ private fun FileActionGroup(
             Surface(
                 onClick = action.onClick,
                 shape = gridShape(0, 1, i, actions.size),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                color = if (action.selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (action.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f).height(56.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {

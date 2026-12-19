@@ -113,7 +113,9 @@ data class DownloadOptions(
      * Whether [burnPick] is an uploaded track (false: an auto caption), fixed as the download is
      * queued; null when not known. See [withBurnTrack].
      */
-    val burnUploaded: Boolean? = null
+    val burnUploaded: Boolean? = null,
+    /** The sheet's lyrics choice; null follows the Lyrics settings. */
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
@@ -195,7 +197,8 @@ data class DownloadOptions(
         tags = oneOff.tags,
         hideFromGallery = oneOff.hideFromGallery,
         burnSubs = oneOff.burnSubs ?: burnSubs,
-        burnPick = oneOff.burnPick
+        burnPick = oneOff.burnPick,
+        lyrics = oneOff.lyrics
     )
 
     companion object {
@@ -230,7 +233,9 @@ data class OneOffOptions(
     /** Burn subtitles for this download; null follows the Processing setting. */
     val burnSubs: Boolean? = null,
     /** The subtitle key to burn; blank follows the Processing setting. */
-    val burnPick: String = ""
+    val burnPick: String = "",
+    /** Lyrics for this download; null follows the Lyrics settings. */
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
 ) {
     val hasSection: Boolean
         get() = sectionStart >= 0.0 && sectionEnd > sectionStart

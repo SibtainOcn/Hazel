@@ -109,6 +109,10 @@ class BatchDownloadState {
     var languageFor by mutableStateOf(emptyMap<String, String?>())
         private set
 
+    /** Lyrics picked on a link's own sheet, keyed by url; a link with none follows the set. */
+    var lyricsFor by mutableStateOf(emptyMap<String, com.hazel.android.lyrics.LyricsPick?>())
+        private set
+
     /** The batch default soundtrack. Null is whatever each source leads with. */
     var audioLanguage by mutableStateOf<String?>(null)
         private set
@@ -208,7 +212,7 @@ class BatchDownloadState {
     private val plansState = derivedStateOf {
         targets.mapNotNull { info ->
             formatOf(info)?.let {
-                DownloadPlan(info, it, titleOf(info), authorOf(info), languageOf(info))
+                DownloadPlan(info, it, titleOf(info), authorOf(info), languageOf(info), lyricsFor[info.url])
             }
         }
     }
@@ -299,8 +303,10 @@ class BatchDownloadState {
         format: MediaFormat,
         title: String,
         author: String,
-        audioLanguage: String?
+        audioLanguage: String?,
+        lyrics: com.hazel.android.lyrics.LyricsPick? = null
     ) {
+        lyricsFor = if (lyrics != null && !format.hasVideo) lyricsFor + (info.url to lyrics) else lyricsFor - info.url
         formatFor = formatFor + (info.url to format)
         titleFor = titleFor + (info.url to title.ifBlank { info.title })
         authorFor = authorFor + (info.url to author)

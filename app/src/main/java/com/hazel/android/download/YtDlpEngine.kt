@@ -92,6 +92,7 @@ object YtDlpEngine {
     fun stop(processId: String): Boolean {
         LocalTrim.stop()
         BurnSubs.stop()
+        com.hazel.android.lyrics.LyricsTags.stop()
         val stopped = try {
             EngineRuntime.stop(processId)
         } catch (_: Exception) {

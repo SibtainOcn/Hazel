@@ -89,7 +89,8 @@ fun SavedItemSheet(
         OneOffOptions(
             queued.options.sectionStart, queued.options.sectionEnd, queued.options.liveFromStart, queued.options.waitForVideo,
             queued.options.tags, queued.options.hideFromGallery,
-            burnSubs = queued.options.burnSubs, burnPick = queued.options.burnPick
+            burnSubs = queued.options.burnSubs, burnPick = queued.options.burnPick,
+            lyrics = queued.options.lyrics
         )
     }
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
