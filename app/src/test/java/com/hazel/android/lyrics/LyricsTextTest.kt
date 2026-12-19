@@ -47,6 +47,14 @@ class LyricsTextTest {
     }
 
     @Test
+    fun `an offset tag moves every stamp`() {
+        val lines = LrcText.parse("[offset:+500]\n[00:01.00]<00:01.00>a <00:01.20>b\n[00:00.20]c")
+        assertEquals(listOf(0L, 500L), lines.map { it.timeMs })
+        assertEquals(listOf(500L, 700L), lines[1].words.map { it.timeMs })
+        assertEquals(listOf(2500L), LrcText.parse("[OFFSET: -1500]\n[00:01.00]a").map { it.timeMs })
+    }
+
+    @Test
     fun `line at a position`() {
         val lines = listOf(LyricLine(1000, "a"), LyricLine(3000, "b"), LyricLine(6000, "c"))
         assertEquals(-1, LrcText.lineAt(lines, 500))

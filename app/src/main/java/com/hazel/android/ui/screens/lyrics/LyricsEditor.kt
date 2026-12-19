@@ -127,6 +127,7 @@ import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.Lyrics
 import com.hazel.android.lyrics.LyricsLevel
+import com.hazel.android.lyrics.LyricsHttpException
 import com.hazel.android.lyrics.LyricsLookup
 import com.hazel.android.lyrics.LyricsPick
 import com.hazel.android.lyrics.LyricsProvider
@@ -187,7 +188,8 @@ private sealed interface Found {
 
 private sealed interface Results {
     data object Loading : Results
-    data object Failed : Results
+    /** [refused]: the source answered but turned the request away, so a retry won't help. */
+    data class Failed(val refused: Boolean = false) : Results
     data class Done(val list: List<Lyrics>) : Results
 }
 
@@ -243,7 +245,7 @@ internal fun LyricsEditor(
     // The automatic match, looked up once the screen knows what to look for.
     var autoMatch by remember { mutableStateOf<Found>(Found.Loading) }
     var autoRun by remember { mutableIntStateOf(0) }
-    LaunchedEffect(query, autoRun) {
+    LaunchedEffect(query, autoRun, settings.activeOrder, settings.level) {
         val wanted = query ?: return@LaunchedEffect
         autoMatch = Found.Loading
         autoMatch = try {
@@ -870,6 +872,7 @@ private fun SearchTab(
     DisposableEffect(Unit) { onDispose { openJob?.cancel() } }
 
     val key = provider?.let { LyricsChoice.cacheKey(it, asked) }
+    LaunchedEffect(key) { openFailed = false }
     LaunchedEffect(key, retry) {
         if (provider == null || key == null || asked.isBlank()) return@LaunchedEffect
         if (cache[key] is Results.Done) return@LaunchedEffect
@@ -880,7 +883,7 @@ private fun SearchTab(
             if (cache[key] == Results.Loading) cache.remove(key)
             throw e
         } catch (e: Exception) {
-            Results.Failed
+            Results.Failed(refused = (e as? LyricsHttpException)?.refused == true)
         }
     }
 
@@ -939,7 +942,9 @@ private fun SearchTab(
             loader.visible -> Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                 HazelWavyIndicator(finished = loader.finishing)
             }
-            results == Results.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            results is Results.Failed && results.refused ->
+                Message(stringResource(R.string.lyrics_screen_search_refused, provider.label), error = true)
+            results is Results.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Message(stringResource(R.string.lyrics_screen_search_failed, provider.label), error = true)
                 TextButton(onClick = {
                     key?.let { cache.remove(it) }

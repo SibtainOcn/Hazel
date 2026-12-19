@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +70,12 @@ fun LyricsToolScreen(onBack: () -> Unit) {
     fun pick() = runCatching { picker.launch(SONG_TYPES) }
         .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
 
+    LaunchedEffect(Unit) {
+        val handed = ToolLaunch.lyrics
+        ToolLaunch.lyrics = null
+        if (handed != null) vm.pick(context, handed.first, handed.second)
+    }
+
     SettingsScreen(
         title = stringResource(R.string.lyrics_tool_title),
         description = stringResource(R.string.lyrics_tool_description),
@@ -94,7 +101,9 @@ fun LyricsToolScreen(onBack: () -> Unit) {
     if (prepared != null) {
         val details = state.details
         val title = details.title.ifBlank { prepared.name.substringBeforeLast('.') }
-        val youtubeId = remember(details.link) { UrlExtractor.extractYouTubeId(details.link) }
+        val youtubeId = remember(details.link, state.link) {
+            UrlExtractor.extractYouTubeId(details.link) ?: UrlExtractor.extractYouTubeId(state.link)
+        }
         val parsed = remember(details.title, details.artist, prepared.name) {
             if (details.title.isNotBlank()) details.artist to details.title
             else runCatching { LyricsLookup.parseTitle(title, details.artist) }.getOrDefault(details.artist to title)

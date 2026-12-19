@@ -26,7 +26,8 @@ class QqMusicSource(http: LyricsHttp) : LyricsSource(http) {
     override fun search(text: String): List<Lyrics> {
         if (text.isBlank()) return emptyList()
         val body = http.get("https://c.y.qq.com/soso/fcgi-bin/client_search_cp?" + LyricsHttp.query(
-            "w" to text, "format" to "json", "p" to 1, "n" to 10, "cr" to 1, "t" to 0
+            "w" to text, "format" to "json", "p" to 1, "n" to 10, "cr" to 1, "t" to 0, "platform" to "h5",
+            "g_tk" to 5381, "zhidaqu" to 1, "catZhida" to 1, "remoteplace" to "txt.mqq.all"
         ), headers)
         val list = json(unwrap(body))?.optJSONObject("data")?.optJSONObject("song")?.optJSONArray("list")
         return list.objects().filter { it.str("songmid").isNotBlank() }.map {

@@ -37,6 +37,8 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
 
     private val found = Memo<String, Lyrics>(64)
     private val searched = Memo<String, List<Lyrics>>(32)
+    /** When each provider last failed to answer; a matching run skips it for a while after. */
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<LyricsProvider, Long>()
 
     fun source(provider: LyricsProvider): LyricsSource = sources.getValue(provider)
 
@@ -50,10 +52,12 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
             if (p.needsYoutubeId && query.youtubeId == null) continue
             // Without a title only the video id can match; a text search would pick a random song.
             if (!p.needsYoutubeId && query.track.isBlank()) continue
+            if (failedAt[p]?.let { System.currentTimeMillis() - it < COOL_OFF_MS } == true) continue
             val match = try {
-                source(p).find(query, wanted)
+                source(p).find(query, wanted).also { failedAt.remove(p) }
             } catch (e: Exception) {
                 if (e is InterruptedException) throw e
+                if (e is java.io.IOException) failedAt[p] = System.currentTimeMillis()
                 log("${p.key}: ${e.message ?: e.javaClass.simpleName}")
                 null
             }?.takeIf { it.loaded } ?: continue
@@ -91,6 +95,7 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
 
     companion object {
         const val LOAD_FOR_LEVEL = 6
+        private const val COOL_OFF_MS = 5 * 60_000L
     }
 }
 

@@ -99,10 +99,18 @@ object LyricsStage {
         val dir = file.parentFile ?: return Outcome.SKIPPED
         val info = runInfo(dir)
         val picked = want.pick?.takeIf { it.picked }?.let { p ->
-            LyricsProvider.of(p.provider)?.let { runCatching { LyricsLookup.get(it, p.id) }.getOrNull() }
+            LyricsProvider.of(p.provider)?.let {
+                try {
+                    LyricsLookup.get(it, p.id)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
         }
         val found = picked ?: run {
-            val q = query(info, title, uploader, url, durationSeconds, if (info == null) LyricsTags.song(context, file) else null)
+            val q = query(info, title, uploader, url, durationSeconds, if (info == null) LyricsTags.song(context, file, forDownload = true) else null)
             if (q.track.isBlank() && q.youtubeId == null) return Outcome.NOT_FOUND
             LyricsLookup.find(q, want.order, want.level)
         } ?: return Outcome.NOT_FOUND
@@ -123,7 +131,7 @@ object LyricsStage {
         }
         if (want.embed && LyricsTags.canEmbed(file)) {
             val lines = if (synced) LrcText.shifted(moved.lines, offset.coerceIn(-LyricsPick.MAX_OFFSET_MS, LyricsPick.MAX_OFFSET_MS)) else emptyList()
-            if (LyricsTags.write(context, file, text, lines)) wrote = true
+            if (LyricsTags.write(context, file, text, lines, forDownload = true)) wrote = true
         }
         // Writing tags touches the audio; without them it may be older than the .lrc after all.
         File(dir, file.nameWithoutExtension + ".lrc").takeIf { it.exists() && it.lastModified() >= file.lastModified() }
