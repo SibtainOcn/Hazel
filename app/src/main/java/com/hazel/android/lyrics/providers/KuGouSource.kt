@@ -26,13 +26,22 @@ class KuGouSource(http: LyricsHttp) : LyricsSource(http) {
 
     override fun search(text: String): List<Lyrics> {
         if (text.isBlank()) return emptyList()
-        val res = json(http.get("https://mobilecdn.kugou.com/api/v3/search/song?" + LyricsHttp.query(
-            "format" to "json", "keyword" to text, "page" to 1, "pagesize" to 10, "showtype" to 1
-        )))
-        return res?.optJSONObject("data")?.optJSONArray("info").objects().filter { it.str("hash").isNotBlank() }.map {
-            result(it.str("hash"), it.str("songname"), it.str("singername"), it.str("album_name"), it.optInt("duration"), hint = LyricsLevel.WORD)
+        val songs = try {
+            val res = json(http.get("https://mobilecdn.kugou.com/api/v3/search/song?" + LyricsHttp.query(
+                "format" to "json", "keyword" to text, "page" to 1, "pagesize" to 10, "showtype" to 1
+            )))
+            res?.optJSONObject("data")?.optJSONArray("info").objects().filter { it.str("hash").isNotBlank() }.map {
+                result(it.str("hash"), it.str("songname"), it.str("singername"), it.str("album_name"), it.optInt("duration"), hint = LyricsLevel.WORD)
+            }
+        } catch (e: java.io.IOException) {
+            emptyList()
         }
+        // The song search can be slow or closed; the lyrics server's own search answers too.
+        return songs.ifEmpty { lyricsSearch(arrayOf("keyword" to text), 0).map(::candidate) }
     }
+
+    private fun candidate(it: org.json.JSONObject) =
+        result("${it.str("id")}|${it.str("accesskey")}", it.str("song"), it.str("singer"), null, (it.optLong("duration") / 1000).toInt(), hint = LyricsLevel.WORD)
 
     private fun lyricsSearch(params: Array<Pair<String, Any?>>, durationSeconds: Int) =
         json(http.get("$API/search?" + LyricsHttp.query(
@@ -43,7 +52,7 @@ class KuGouSource(http: LyricsHttp) : LyricsSource(http) {
     /** The lyrics search ranks official lyrics first when given "artist - title". */
     override fun candidates(q: LyricsQuery): List<Lyrics> =
         lyricsSearch(arrayOf("keyword" to listOf(q.artist, q.track).filter { it.isNotBlank() }.joinToString(" - ")), q.durationSeconds)
-            .map { result("${it.str("id")}|${it.str("accesskey")}", it.str("song"), it.str("singer"), null, (it.optLong("duration") / 1000).toInt(), hint = LyricsLevel.WORD) }
+            .map(::candidate)
 
     override fun get(id: String): Lyrics? = load(result(id))
 

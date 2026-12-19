@@ -13,7 +13,6 @@ package com.hazel.android.lyrics.providers
 
 import com.hazel.android.lyrics.Lyrics
 import com.hazel.android.lyrics.LyricsHttp
-import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsProvider
 import com.hazel.android.lyrics.LyricsQuery
 
@@ -28,7 +27,7 @@ class LyricsOvhSource(http: LyricsHttp) : LyricsSource(http) {
             val artist = it.optJSONObject("artist")?.str("name").orEmpty()
             val title = it.str("title")
             if (artist.isBlank() || title.isBlank()) null
-            else result(id(artist, title), title, artist, it.optJSONObject("album")?.str("title"), it.optInt("duration"), hint = LyricsLevel.PLAIN)
+            else result(id(artist, title), title, artist, it.optJSONObject("album")?.str("title"), it.optInt("duration"))
         }.distinctBy { it.id }.take(10)
     }
 

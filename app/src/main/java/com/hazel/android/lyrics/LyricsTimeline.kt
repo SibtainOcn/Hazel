@@ -49,7 +49,10 @@ class LyricsTimeline(
         if (!changes) return lines
         return lines.mapNotNull { line ->
             val t = map(line.timeMs) ?: return@mapNotNull null
-            line.copy(timeMs = t, words = line.words.mapNotNull { w -> map(w.timeMs)?.let { w.copy(timeMs = it) } })
+            val words = line.words.mapNotNull { w -> map(w.timeMs)?.let { w.copy(timeMs = it) } }
+            // A word cut out of the song leaves the line's text too, so the words still spell it.
+            val text = if (words.size == line.words.size) line.text else words.joinToString("") { it.text }.trim()
+            line.copy(timeMs = t, text = text, words = words)
         }
     }
 

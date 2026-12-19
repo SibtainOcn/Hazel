@@ -177,6 +177,7 @@ private fun LyricLineText(
         return
     }
     var layout by remember(text, style) { mutableStateOf<TextLayoutResult?>(null) }
+    val fillPath = remember { Path() }
     val boxes = remember(layout) {
         layout?.let { l -> List(minOf(text.length, l.layoutInput.text.length)) { l.getBoundingBox(it) } }
     }
@@ -198,7 +199,7 @@ private fun LyricLineText(
                     return@drawWithContent
                 }
                 val pad = 4.dp.toPx()
-                val path = Path()
+                val path = fillPath.apply { reset() }
                 val whole = lit.toInt()
                 for (c in 0 until whole) {
                     val r = chars[c]

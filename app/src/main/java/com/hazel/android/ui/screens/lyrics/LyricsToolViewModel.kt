@@ -26,6 +26,8 @@ import com.hazel.android.lyrics.LyricsTags
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +41,8 @@ import kotlin.math.roundToInt
 data class LyricsToolState(
     /** The picked song; its working copy is [prepared]. */
     val uri: Uri? = null,
+    /** Where the song came from, when All Downloads handed it over; finds YouTube matched lyrics. */
+    val link: String = "",
     val prepared: FileTrimmer.Prepared? = null,
     val details: FileTrimmer.Details = FileTrimmer.Details(),
     val artwork: String? = null,
@@ -62,15 +66,18 @@ class LyricsToolViewModel : ViewModel() {
     private val _state = MutableStateFlow(LyricsToolState())
     val state: StateFlow<LyricsToolState> = _state.asStateFlow()
     private var holding = false
+    private var readJob: Job? = null
 
-    fun pick(context: Context, uri: Uri) {
+    fun pick(context: Context, uri: Uri, link: String = "") {
         val s = _state.value
         if (s.saving || s.reading != null) return
         val app = context.applicationContext
+        val previous = readJob
         s.prepared?.let { FileTrimmer.discard(it.work) }
         hold()
         _state.value = LyricsToolState(reading = 0f)
-        viewModelScope.launch {
+        readJob = viewModelScope.launch {
+            previous?.cancelAndJoin()
             val read = FileTrimmer.prepare(app, uri, File(LyricsFiles.workDir(app), WORK)) { p ->
                 _state.update { if (it.reading != null) it.copy(reading = p) else it }
             }
@@ -78,7 +85,7 @@ class LyricsToolViewModel : ViewModel() {
             val prepared = read?.takeUnless { it.hasVideo }
             if (read != null && prepared == null) FileTrimmer.discard(read.work)
             _state.value = when {
-                prepared != null -> LyricsToolState(uri = uri, prepared = prepared, details = prepared.details)
+                prepared != null -> LyricsToolState(uri = uri, link = link, prepared = prepared, details = prepared.details)
                 _state.value.reading == null -> LyricsToolState()
                 else -> LyricsToolState(unreadable = true)
             }
@@ -130,7 +137,7 @@ class LyricsToolViewModel : ViewModel() {
                 tool = ToolDir.LYRICS,
                 finish = { out ->
                     when {
-                        !LyricsTags.canEmbed(out) -> result.choice == Choice.NONE || !result.embed || text == null
+                        !LyricsTags.canEmbed(out) -> true
                         result.choice == Choice.NONE -> LyricsTags.remove(app, out)
                         text != null && result.embed -> LyricsTags.write(app, out, text, runCatching { LrcText.parse(text) }.getOrDefault(emptyList()))
                         else -> true
@@ -174,6 +181,8 @@ class LyricsToolViewModel : ViewModel() {
 
     /** Leaves the song: a running save or read is stopped and the working copy removed. */
     fun close() {
+        readJob?.cancel()
+        readJob = null
         stop()
         _state.value.prepared?.let { FileTrimmer.discard(it.work) }
         _state.update { it.copy(uri = null, prepared = null, details = FileTrimmer.Details(), artwork = null, cover = CoverChoice.Keep, lyrics = null, lyricsRead = false, saving = false) }

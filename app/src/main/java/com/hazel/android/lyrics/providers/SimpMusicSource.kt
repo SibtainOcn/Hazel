@@ -27,7 +27,7 @@ import org.json.JSONObject
 class SimpMusicSource(http: LyricsHttp) : LyricsSource(http) {
     override val provider = LyricsProvider.SIMPMUSIC
 
-    private val headers = mapOf("User-Agent" to LyricsHttp.APP_AGENT)
+    private val headers = mapOf("Accept" to "application/json")
 
     internal fun parse(o: JSONObject): Lyrics? {
         val word = LrcText.parse(o.str("richSyncLyrics")).takeIf { l -> l.any { it.words.isNotEmpty() } }

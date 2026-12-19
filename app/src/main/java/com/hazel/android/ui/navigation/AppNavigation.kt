@@ -478,6 +478,10 @@ fun AppNavigation(
                     com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("converter")
                 },
+                onLyrics = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.lyrics = android.net.Uri.parse(entry.fileUri) to entry.url
+                    navController.navigate("lyrics_tool")
+                },
                 onOpenRunning = {
                     queueTab = "running"
                     openTab(Screen.DownloadActivity.route)

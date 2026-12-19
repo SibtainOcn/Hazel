@@ -21,36 +21,26 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
-import android.webkit.MimeTypeMap
 import com.hazel.android.lyrics.LrcText
-import com.hazel.android.lyrics.LyricLine
 import com.hazel.android.lyrics.LyricsTags
 import com.hazel.android.util.MediaStoreHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * The lyrics of a saved download: the ones in the file and the .lrc beside it. A file saved
- * through MediaStore or a picked folder is changed as a copy in [workDir], written back, and the
- * copy deleted whatever happens.
+ * The lyrics of a saved song: the ones in the file and the .lrc beside it. The Lyrics tool works
+ * on its copy in [workDir], kept from cleanup while [hold] stands.
  */
 object LyricsFiles {
 
     const val WORK_DIR = "lyrics-edit"
 
-    enum class Outcome { DONE, GONE, REFUSED, UNSUPPORTED, FAILED }
-
-    /** What the file holds, read in one pass. */
-    data class Facts(val embedded: LyricsTags.Embedded?, val song: LyricsTags.Song?, val canEmbed: Boolean)
-
     private val users = AtomicInteger()
 
-    /** True while a copy is being worked on, so a cleanup leaves [workDir] alone. */
+    /** True while the Lyrics tool works on a copy, so a cleanup leaves [workDir] alone. */
     val inUse: Boolean get() = users.get() > 0
 
     /** Keeps [workDir] from cleanup while a tool works on a copy there; [release] ends it. */
@@ -64,96 +54,47 @@ object LyricsFiles {
 
     fun workDir(context: Context): File = File(context.cacheDir, WORK_DIR)
 
-    /** The file's lyrics, tags and whether it can hold lyrics; null when it is gone or unreadable. */
-    suspend fun facts(context: Context, fileUri: String): Facts? = withContext(Dispatchers.IO) {
-        try {
-            onPlainFile(context, Uri.parse(fileUri), writeBack = false) { file ->
-                Facts(LyricsTags.read(context, file), LyricsTags.song(context, file), LyricsTags.canEmbed(file)) to false
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not read a file's lyrics: ${e.javaClass.simpleName}")
-            null
-        }
-    }
-
-    /** Lyrics to show for a file: its own, else the .lrc beside it; null when it has neither. */
+    /**
+     * Lyrics to show for a file: its own, else the .lrc beside it; null when it has neither. Its
+     * own are read only where the file can be read in place, never through a copy, and the answer
+     * is kept until the file changes, so the player opening a song costs little.
+     */
     suspend fun shown(context: Context, fileUri: String): LyricsTags.Embedded? = withContext(Dispatchers.IO) {
-        val inside = try {
-            onPlainFile(context, Uri.parse(fileUri), writeBack = false) { LyricsTags.read(context, it) to false }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
-        inside?.takeIf { it.text.isNotBlank() || it.lines.isNotEmpty() }
-            ?: readSidecar(context, fileUri)?.let { LyricsTags.Embedded(it, LrcText.parse(it)) }
-    }
-
-    /** Writes [text] and [lines] into the file, or takes its lyrics out when [text] is null. */
-    suspend fun embed(context: Context, fileUri: String, text: String?, lines: List<LyricLine>): Outcome =
-        withContext(Dispatchers.IO) {
+        val uri = Uri.parse(fileUri)
+        val key = stamp(context, uri)?.let { "$fileUri|$it" }
+        if (key != null) synchronized(shownCache) { if (shownCache.containsKey(key)) return@withContext shownCache[key] }
+        val path = if (uri.scheme == ContentResolver.SCHEME_FILE) uri.path?.let(::File)?.takeIf { it.isFile }
+        else readablePath(context.contentResolver, uri)
+        val inside = path?.takeIf { LyricsTags.canEmbed(it) }?.let {
             try {
-                onPlainFile(context, Uri.parse(fileUri), writeBack = true) { file ->
-                    when {
-                        text == null -> {
-                            val removed = LyricsTags.remove(context, file)
-                            (if (removed) Outcome.DONE else Outcome.FAILED) to removed
-                        }
-                        !LyricsTags.canEmbed(file) -> Outcome.UNSUPPORTED to false
-                        LyricsTags.write(context, file, text, lines) -> Outcome.DONE to true
-                        else -> Outcome.FAILED to false
-                    }
-                }
+                LyricsTags.read(context, it)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: FileNotFoundException) {
-                Outcome.GONE
-            } catch (_: SecurityException) {
-                Outcome.REFUSED
             } catch (e: Exception) {
-                Log.w(TAG, "Could not change a file's lyrics: ${e.javaClass.simpleName}")
-                Outcome.FAILED
+                null
             }
         }
-
-    /**
-     * Runs [block] on a plain file with [uri]'s content: the file itself for a file path, else a
-     * copy. With [writeBack], a copy [block] reports as changed replaces the original.
-     */
-    private suspend fun <T> onPlainFile(
-        context: Context,
-        uri: Uri,
-        writeBack: Boolean,
-        block: suspend (File) -> Pair<T, Boolean>
-    ): T {
-        if (uri.scheme == ContentResolver.SCHEME_FILE) {
-            val file = uri.path?.let(::File)?.takeIf { it.isFile } ?: throw FileNotFoundException()
-            return block(file).first
+        val found = inside?.takeIf { it.text.isNotBlank() || it.lines.isNotEmpty() }
+            ?: readSidecar(context, fileUri)?.let { LyricsTags.Embedded(it, LrcText.parse(it)) }
+        if (key != null) synchronized(shownCache) {
+            shownCache[key] = found
+            while (shownCache.size > SHOWN_KEPT) shownCache.remove(shownCache.keys.first())
         }
-        val resolver = context.contentResolver
-        if (!writeBack) readablePath(resolver, uri)?.let { return block(it).first }
-        users.incrementAndGet()
-        val dir = workDir(context)
-        val work = File(dir, "edit-${System.nanoTime()}.${extensionOf(context, uri)}")
-        try {
-            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("No work folder")
-            val input = resolver.openInputStream(uri) ?: throw FileNotFoundException()
-            input.use { from -> work.outputStream().use { from.copyTo(it) } }
-            val (value, changed) = block(work)
-            if (writeBack && changed) {
-                val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull()
-                    ?: resolver.openOutputStream(uri, "w")
-                    ?: throw IOException("No way to write the file back")
-                out.use { to -> work.inputStream().use { it.copyTo(to) } }
-            }
-            return value
-        } finally {
-            work.delete()
-            users.decrementAndGet()
-        }
+        found
     }
+
+    private val shownCache = LinkedHashMap<String, LyricsTags.Embedded?>()
+
+    private fun forgetShown() = synchronized(shownCache) { shownCache.clear() }
+    private const val SHOWN_KEPT = 16
+
+    /** The file's size and last change, so a kept answer ends when the file is written. */
+    private fun stamp(context: Context, uri: Uri): String? = runCatching {
+        if (uri.scheme == ContentResolver.SCHEME_FILE) {
+            uri.path?.let(::File)?.takeIf { it.isFile }?.let { "${it.length()}:${it.lastModified()}" }
+        } else context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) "${c.getLong(0)}:${if (c.columnCount > 1) c.getLong(1) else 0}" else null }
+    }.getOrNull()
 
     /** A MediaStore entry's own path when this app can read it there, so a read needs no copy. */
     private fun readablePath(resolver: ContentResolver, uri: Uri): File? = runCatching {
@@ -163,11 +104,6 @@ object LyricsFiles {
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
             ?.let(::File)?.takeIf { it.isFile && it.canRead() }
     }.getOrNull()
-
-    private fun extensionOf(context: Context, uri: Uri): String =
-        displayName(context, uri)?.substringAfterLast('.', "")?.takeIf { it.isNotBlank() }
-            ?: context.contentResolver.getType(uri)?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
-            ?: "bin"
 
     private fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -198,6 +134,7 @@ object LyricsFiles {
 
     /** Writes [text] as the .lrc beside the file; false when Hazel cannot reach that folder. */
     suspend fun saveSidecar(context: Context, fileUri: String, text: String): Boolean = withContext(Dispatchers.IO) {
+        forgetShown()
         runCatching {
             val resolver = context.contentResolver
             val bytes = text.toByteArray()
@@ -223,19 +160,6 @@ object LyricsFiles {
                 null -> false
             }
         }.onFailure { Log.w(TAG, "Could not save a .lrc: ${it.javaClass.simpleName}") }.getOrDefault(false)
-    }
-
-    /** Deletes the .lrc beside the file; true when none is left that Hazel can see. */
-    suspend fun removeSidecar(context: Context, fileUri: String): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
-            val resolver = context.contentResolver
-            when (val beside = besideOf(context, Uri.parse(fileUri))) {
-                is PlainBeside -> !beside.file.exists() || beside.file.delete()
-                is DocumentBeside -> findDocument(resolver, beside)?.let { DocumentsContract.deleteDocument(resolver, it) } ?: true
-                is StoreBeside -> findStored(resolver, beside)?.let { resolver.delete(it, null, null) > 0 } ?: true
-                null -> true
-            }
-        }.getOrDefault(false)
     }
 
     private fun besideOf(context: Context, uri: Uri): Beside? = runCatching {

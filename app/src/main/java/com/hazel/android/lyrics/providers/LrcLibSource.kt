@@ -51,7 +51,7 @@ class LrcLibSource(http: LyricsHttp) : LyricsSource(http) {
         if (q.artist.isNotBlank()) {
             val exact = parse(json(http.get("$API/get?" + LyricsHttp.query(
                 "track_name" to q.track, "artist_name" to q.artist,
-                "album_name" to q.album, "duration" to q.durationSeconds.takeIf { it > 0 }
+                "album_name" to q.album, "duration" to q.durationSeconds.takeIf { it in 1..3600 }
             ), headers)))
             if (exact != null) return exact
         }

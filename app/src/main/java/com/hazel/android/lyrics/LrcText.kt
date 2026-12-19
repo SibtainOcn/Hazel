@@ -18,6 +18,7 @@ object LrcText {
 
     private val LINE_STAMP = Regex("""\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)]""")
     private val WORD_STAMP = Regex("""<(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)>""")
+    private val OFFSET = Regex("""^\[offset:\s*([+-]?\d+)\s*]$""", RegexOption.IGNORE_CASE)
 
     /** Lines of LRC or enhanced LRC text, sorted by time; plain text gives none. */
     fun parse(text: String): List<LyricLine> {
@@ -37,7 +38,12 @@ object LrcText {
             val clean = if (words.isEmpty()) content.trim() else words.joinToString("") { it.text }.trim()
             for (s in stamps) lines += LyricLine(millis(s.groupValues[1], s.groupValues[2]), clean, words)
         }
-        return lines.sortedBy { it.timeMs }
+        // A positive [offset:] shows the lyrics that many milliseconds sooner.
+        val offset = text.lineSequence().firstNotNullOfOrNull { OFFSET.matchEntire(it.trim())?.groupValues?.get(1)?.toLongOrNull() } ?: 0L
+        val shifted = if (offset == 0L) lines else lines.map { l ->
+            l.copy(timeMs = (l.timeMs - offset).coerceAtLeast(0), words = l.words.map { w -> w.copy(timeMs = (w.timeMs - offset).coerceAtLeast(0)) })
+        }
+        return shifted.sortedBy { it.timeMs }
     }
 
     private fun words(content: String): List<LyricWord> {

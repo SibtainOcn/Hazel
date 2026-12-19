@@ -39,12 +39,18 @@ interface LyricsHttp {
     }
 }
 
+/** A provider's server answered with an error [code]; 401, 403 and 451 mean it turned the request away. */
+class LyricsHttpException(val code: Int) : IOException("HTTP $code") {
+    val refused: Boolean get() = code == 401 || code == 403 || code == 451
+}
+
 /** One answer from the network, as [RetryingHttp] sees it. */
 class HttpAnswer(val code: Int, val body: String, val retryAfterSeconds: Long? = null)
 
 /**
- * Retries rate limits and server errors a few times with a capped wait; any other failure
- * is final. [fetch] does one request.
+ * Retries rate limits, server errors and a dropped connection a few times with a capped wait;
+ * a timeout, an unknown host or a refused connection is final, so one slow source never holds
+ * a search for long. [fetch] does one request.
  */
 class RetryingHttp(
     private val attempts: Int = 3,
@@ -64,13 +70,13 @@ class RetryingHttp(
             val answer = try {
                 fetch(method, url, body, type, all)
             } catch (e: IOException) {
-                if (last || Thread.currentThread().isInterrupted) throw e
+                if (last || Thread.currentThread().isInterrupted || !retryable(e)) throw e
                 null
             }
             if (answer != null) {
                 if (answer.code == 404) return null
                 if (answer.code in 200..399) return answer.body
-                if (answer.code !in RETRY_CODES || last) throw IOException("HTTP ${answer.code}")
+                if (answer.code !in RETRY_CODES || last) throw LyricsHttpException(answer.code)
             }
             val wait = answer?.retryAfterSeconds?.coerceIn(0, MAX_WAIT_SECONDS)?.times(1000) ?: (1000L shl attempt)
             sleep(wait.coerceAtMost(MAX_WAIT_SECONDS * 1000))
@@ -78,9 +84,12 @@ class RetryingHttp(
         return null
     }
 
+    private fun retryable(e: IOException): Boolean =
+        e is java.net.SocketException && e !is java.net.ConnectException && e !is java.net.NoRouteToHostException
+
     companion object {
         private val RETRY_CODES = setOf(429, 500, 502, 503, 504)
-        private const val MAX_WAIT_SECONDS = 8L
+        private const val MAX_WAIT_SECONDS = 4L
     }
 }
 
@@ -91,9 +100,9 @@ internal object OkHttpLyrics {
     private val client by lazy {
         OkHttpClient.Builder()
             .throughProxy()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(12, TimeUnit.SECONDS)
             .build()
     }
 

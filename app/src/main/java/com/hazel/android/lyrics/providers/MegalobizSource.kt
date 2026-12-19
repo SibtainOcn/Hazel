@@ -23,7 +23,7 @@ class MegalobizSource(http: LyricsHttp) : LyricsSource(http) {
 
     override fun search(text: String): List<Lyrics> {
         if (text.isBlank()) return emptyList()
-        val page = http.get("$SITE/search/all?" + LyricsHttp.query("qry" to text)) ?: return emptyList()
+        val page = http.get("$SITE/search/all?" + LyricsHttp.query("qry" to text, "searchButton.x" to "0", "searchButton.y" to "0")) ?: return emptyList()
         return parseSearch(page).map { (path, name) ->
             val (artist, track) = splitName(name)
             result(path, track, artist, hint = LyricsLevel.LINE)

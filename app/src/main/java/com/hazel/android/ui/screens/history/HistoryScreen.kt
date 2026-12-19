@@ -182,6 +182,7 @@ fun HistoryScreen(
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    onLyrics: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
     onOpenView: (HistoryView) -> Unit = {},
     onOpenTags: () -> Unit = {}
@@ -222,8 +223,6 @@ fun HistoryScreen(
     var confirmHide by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var tagFilter by remember { mutableStateOf<String?>(null) }
     var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
-    var lyricsFor by remember { mutableStateOf<HistoryEntry?>(null) }
-    val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
     var tagMenu by remember { mutableStateOf<String?>(null) }
     val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
@@ -406,7 +405,7 @@ fun HistoryScreen(
             onTags = { editTagsFor = listOf(entry) },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
-            onLyrics = { lyricsFor = entry }.takeIf { canEditLyrics(entry, present) }
+            onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
         )
     }
 
@@ -937,7 +936,7 @@ fun HistoryScreen(
             options = buildList {
                 one?.let { add(ActionOption(R.string.history_card_properties, Icons.Filled.Info, MenuTone.Info) { properties.value = it.id }) }
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
-                one?.takeIf { canEditLyrics(it, onePresent) }?.let { add(ActionOption(R.string.lyrics_screen_title, Icons.Filled.Lyrics, MenuTone.Neutral) { lyricsFor = it }) }
+                one?.takeIf { canEditLyrics(it, onePresent) }?.let { add(ActionOption(R.string.lyrics_screen_title, Icons.Filled.Lyrics, MenuTone.Neutral) { onLyrics(it) }) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
                 if (entries.any { presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri) }) {
                     val allHidden = entries.all { it.hidden }
@@ -958,18 +957,6 @@ fun HistoryScreen(
                 one?.takeIf { canConvert(it, onePresent) }?.let { add(ActionOption(R.string.history_card_convert, Icons.Filled.MusicNote, MenuTone.Neutral) { onConvert(it) }) }
             },
             onDismiss = { actionFor = null }
-        )
-    }
-
-    lyricsFor?.let { entry ->
-        com.hazel.android.ui.screens.lyrics.LyricsFileScreen(
-            entry = entry,
-            settings = lyricsSettings,
-            onDone = { message ->
-                lyricsFor = null
-                toast(message)
-            },
-            onDismiss = { lyricsFor = null }
         )
     }
 
