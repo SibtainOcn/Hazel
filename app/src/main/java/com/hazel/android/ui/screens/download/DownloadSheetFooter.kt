@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Lyrics
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -86,6 +87,27 @@ fun SheetLinkButton(
             contentDescription = stringResource(R.string.sheet_link_options),
             modifier = Modifier.size(24.dp),
             tint = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+/** Opens the Lyrics screen for the song; filled in the accent while the download gets lyrics. */
+@Composable
+fun SheetLyricsButton(on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .background(if (on) accent.copy(alpha = 0.22f) else tonalFill(0.55f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Filled.Lyrics,
+            contentDescription = stringResource(R.string.lyrics_screen_title),
+            modifier = Modifier.size(22.dp),
+            tint = if (on) accent else MaterialTheme.colorScheme.onSurface
         )
     }
 }

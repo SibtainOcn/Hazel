@@ -124,10 +124,9 @@ class LyricsToolViewModel : ViewModel() {
         viewModelScope.launch {
             val text = try {
                 val lyrics = result.lyrics?.takeIf { result.choice != Choice.NONE }
-                // The same levels a download saves: the file's own and a pick keep all they have.
+                // The same levels a download saves: the file's own and the user's keep all they have.
                 val level = when (result.choice) {
                     Choice.FILE, Choice.OWN -> LyricsLevel.WORD
-                    Choice.PICKED -> lyrics?.level ?: LyricsSettingsStore.current(app).level
                     else -> LyricsSettingsStore.current(app).level
                 }
                 lyrics?.let { LrcText.render(it, level, result.offsetMs) }?.takeIf { it.isNotBlank() }

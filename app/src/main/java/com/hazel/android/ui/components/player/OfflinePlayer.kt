@@ -45,7 +45,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -54,7 +56,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -616,9 +617,6 @@ private fun FileActionGroup(
                 MediaOpener.showFile(context, it.fileUri, it.isVideo, it.isImage, it.hidden)
             }
         },
-        FileAction(rememberVectorPainter(Icons.Filled.Share), stringResource(R.string.properties_share)) {
-            MediaOpener.share(context, media.uri, media.mimeType)
-        },
         onLyrics?.let { FileAction(rememberVectorPainter(Icons.Filled.Lyrics), stringResource(R.string.lyrics_screen_title), selected = lyricsShown, onClick = it) },
         onProperties?.let { FileAction(rememberVectorPainter(Icons.Filled.Info), stringResource(R.string.history_card_properties), onClick = it) }
     )
@@ -639,38 +637,33 @@ private fun FileActionGroup(
         }
         return
     }
+    // A compact centred group: pill ends outside, small corners where two meet.
     Row(
-        horizontalArrangement = Arrangement.spacedBy(GAP),
+        horizontalArrangement = Arrangement.spacedBy(GAP, Alignment.CenterHorizontally),
         modifier = modifier.fillMaxWidth()
     ) {
         actions.forEachIndexed { i, action ->
+            val first = i == 0
+            val last = i == actions.size - 1
             Surface(
                 onClick = action.onClick,
-                shape = gridShape(0, 1, i, actions.size),
+                shape = RoundedCornerShape(
+                    topStart = if (first) CornerSize(50) else CornerSize(INNER),
+                    bottomStart = if (first) CornerSize(50) else CornerSize(INNER),
+                    topEnd = if (last) CornerSize(50) else CornerSize(INNER),
+                    bottomEnd = if (last) CornerSize(50) else CornerSize(INNER)
+                ),
                 color = if (action.selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = if (action.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f).height(56.dp)
+                modifier = Modifier.weight(1f, fill = false).widthIn(min = 48.dp).width(ACTION_WIDTH).height(ACTION_HEIGHT)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(action.icon, contentDescription = action.label, modifier = Modifier.size(24.dp))
+                    Icon(action.icon, contentDescription = action.label, modifier = Modifier.size(22.dp))
                 }
             }
         }
     }
-}
-
-private fun gridShape(row: Int, rows: Int, index: Int, count: Int): RoundedCornerShape {
-    val first = index == 0
-    val last = index == count - 1
-    val top = row == 0
-    val bottom = row == rows - 1
-    return RoundedCornerShape(
-        topStart = if (top && first) OUTER else INNER,
-        topEnd = if (top && last) OUTER else INNER,
-        bottomStart = if (bottom && first) OUTER else INNER,
-        bottomEnd = if (bottom && last) OUTER else INNER
-    )
 }
 
 /** The cover art inside the file, scaled down to what the sheet shows; null when there is none. */
@@ -702,6 +695,7 @@ private val VIDEO_MAX_HEIGHT: Dp = 420.dp
 private val SCRUB_ROOM: Dp = 40.dp
 private val PLAY_SIZE: Dp = 76.dp
 private val SKIP_SIZE: Dp = 56.dp
-private val OUTER: Dp = 22.dp
 private val INNER: Dp = 8.dp
+private val ACTION_WIDTH: Dp = 64.dp
+private val ACTION_HEIGHT: Dp = 48.dp
 private val GAP: Dp = 3.dp
