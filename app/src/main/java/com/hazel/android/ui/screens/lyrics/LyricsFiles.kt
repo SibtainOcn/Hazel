@@ -26,13 +26,15 @@ import com.hazel.android.lyrics.LyricsTags
 import com.hazel.android.util.MediaStoreHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * The lyrics of a saved song: the ones in the file and the .lrc beside it. The Lyrics tool works
- * on its copy in [workDir], kept from cleanup while [hold] stands.
+ * The lyrics of a saved song: the ones in the file and the .lrc beside it. The Lyrics tool and a
+ * read of a song only open as a stream work on copies in [workDir], kept from cleanup while [hold] stands.
  */
 object LyricsFiles {
 
@@ -56,8 +58,8 @@ object LyricsFiles {
 
     /**
      * Lyrics to show for a file: its own, else the .lrc beside it; null when it has neither. Its
-     * own are read only where the file can be read in place, never through a copy, and the answer
-     * is kept until the file changes, so the player opening a song costs little.
+     * own are read in place where the file allows, else through a short-lived copy made only when
+     * its tags look to hold lyrics, and the answer is kept until the file changes.
      */
     suspend fun shown(context: Context, fileUri: String): LyricsTags.Embedded? = withContext(Dispatchers.IO) {
         val uri = Uri.parse(fileUri)
@@ -65,14 +67,17 @@ object LyricsFiles {
         if (key != null) synchronized(shownCache) { if (shownCache.containsKey(key)) return@withContext shownCache[key] }
         val path = if (uri.scheme == ContentResolver.SCHEME_FILE) uri.path?.let(::File)?.takeIf { it.isFile }
         else readablePath(context.contentResolver, uri)
-        val inside = path?.takeIf { LyricsTags.canEmbed(it) && LyricsTags.mayHold(it) }?.let {
-            try {
-                LyricsTags.read(context, it)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
+        val inside = try {
+            when {
+                path != null -> path.takeIf { LyricsTags.canEmbed(it) && LyricsTags.mayHold(it) }?.let { LyricsTags.read(context, it) }
+                uri.scheme == ContentResolver.SCHEME_CONTENT -> readCopied(context, uri)
+                else -> null
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not read a file's lyrics: ${e.javaClass.simpleName}")
+            null
         }
         val found = inside?.takeIf { it.text.isNotBlank() || it.lines.isNotEmpty() }
             ?: readSidecar(context, fileUri)?.let { LyricsTags.Embedded(it, LrcText.parse(it)) }
@@ -81,6 +86,47 @@ object LyricsFiles {
             while (shownCache.size > SHOWN_KEPT) shownCache.remove(shownCache.keys.first())
         }
         found
+    }
+
+    /**
+     * The lyrics inside a song this app can only open as a stream, like one in a picked folder
+     * or on an SD card: copied into [workDir] and read there, the copy deleted whatever happens.
+     */
+    private suspend fun readCopied(context: Context, uri: Uri): LyricsTags.Embedded? {
+        val ext = displayName(context, uri)?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        if (ext.isEmpty() || !LyricsTags.canEmbed(File("song.$ext"))) return null
+        val resolver = context.contentResolver
+        val likely = resolver.openFileDescriptor(uri, "r")?.use { pfd ->
+            java.io.FileInputStream(pfd.fileDescriptor).channel.use { channel ->
+                LyricsTags.mayHold(channel) && channel.size() <= MAX_COPY_BYTES
+            }
+        } ?: false
+        if (!likely) return null
+        hold()
+        val dir = workDir(context)
+        val copy = File(dir, "shown-${System.nanoTime()}.$ext")
+        try {
+            if (!dir.isDirectory && !dir.mkdirs()) return null
+            val input = resolver.openInputStream(uri) ?: return null
+            input.use { from ->
+                copy.outputStream().use { to ->
+                    val buffer = ByteArray(COPY_BUFFER)
+                    var total = 0L
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val read = from.read(buffer)
+                        if (read < 0) break
+                        total += read
+                        if (total > MAX_COPY_BYTES) return null
+                        to.write(buffer, 0, read)
+                    }
+                }
+            }
+            return LyricsTags.read(context, copy)
+        } finally {
+            copy.delete()
+            release()
+        }
     }
 
     private val shownCache = LinkedHashMap<String, LyricsTags.Embedded?>()
@@ -92,8 +138,12 @@ object LyricsFiles {
     private fun stamp(context: Context, uri: Uri): String? = runCatching {
         if (uri.scheme == ContentResolver.SCHEME_FILE) {
             uri.path?.let(::File)?.takeIf { it.isFile }?.let { "${it.length()}:${it.lastModified()}" }
-        } else context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED), null, null, null)
-            ?.use { c -> if (c.moveToFirst()) "${c.getLong(0)}:${if (c.columnCount > 1) c.getLong(1) else 0}" else null }
+        } else {
+            val changed = if (DocumentsContract.isDocumentUri(context, uri)) DocumentsContract.Document.COLUMN_LAST_MODIFIED
+            else MediaStore.MediaColumns.DATE_MODIFIED
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE, changed), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) "${c.getLong(0)}:${if (c.columnCount > 1) c.getLong(1) else 0}" else null }
+        }
     }.getOrNull()
 
     /** A MediaStore entry's own path when this app can read it there, so a read needs no copy. */
@@ -256,6 +306,9 @@ object LyricsFiles {
 
     /** Larger than any lyrics file, so a stray file of that name is never read whole. */
     private const val MAX_LRC_BYTES = 512 * 1024
+    /** Larger than nearly any song; a bigger file shows only the .lrc beside it. */
+    private const val MAX_COPY_BYTES = 300L * 1024 * 1024
+    private const val COPY_BUFFER = 64 * 1024
     private const val LRC_MIME = "application/octet-stream"
     private const val TAG = "HazelLyrics"
 }
