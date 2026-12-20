@@ -1533,6 +1533,7 @@
     <string name="shortcut_search">搜索</string>
     <string name="shortcut_converter">转换器</string>
     <string name="guide_step_share_title">分享到 Hazel</string>
+    <string name="guide_tools_desc">编辑手机里已有的歌曲和视频。可在 偏好设置 &gt; 工具 中找到。</string>
     <string name="ytdlp_update_channel_name">引擎更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp 引擎更新提醒</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s 可用</string>

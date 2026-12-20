@@ -1658,6 +1658,7 @@
     <string name="shortcut_search">Search</string>
     <string name="shortcut_converter">Converter</string>
     <string name="guide_step_share_title">Share to Hazel</string>
+    <string name="guide_tools_desc">Edit songs and videos already on your phone. Find them in Preferences &gt; Tools.</string>
     <string name="advanced_section_network">Network</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Could not connect through the proxy set in Advanced. Check that it is running and its address is right.</string>

@@ -1574,6 +1574,7 @@
     <string name="shortcut_search">खोजें</string>
     <string name="shortcut_converter">कन्वर्टर</string>
     <string name="guide_step_share_title">Hazel पर शेयर करें</string>
+    <string name="guide_tools_desc">फ़ोन में पहले से मौजूद गाने और वीडियो बदलें। ये प्राथमिकताएँ &gt; उपकरण में मिलेंगे।</string>
     <string name="ytdlp_update_channel_name">इंजन अपडेट</string>
     <string name="ytdlp_update_channel_description">yt-dlp इंजन अपडेट की सूचनाएं</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s उपलब्ध है</string>

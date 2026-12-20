@@ -1596,6 +1596,7 @@
     <string name="shortcut_search">تلاش</string>
     <string name="shortcut_converter">کنورٹر</string>
     <string name="guide_step_share_title">Hazel پر شیئر کریں</string>
+    <string name="guide_tools_desc">فون میں پہلے سے موجود گانے اور ویڈیوز میں تبدیلی کریں۔ یہ ترجیحات &gt; ٹولز میں ملیں گے۔</string>
     <string name="advanced_section_network">نیٹ ورک</string>
     <string name="advanced_proxy">پراکسی</string>
     <string name="proxy_error_unreachable">جدید ترتیبات میں سیٹ کردہ پراکسی کے ذریعے کنیکٹ نہیں ہو سکا۔ چیک کریں کہ آیا یہ چل رہی ہے اور اس کا پتہ درست ہے۔</string>

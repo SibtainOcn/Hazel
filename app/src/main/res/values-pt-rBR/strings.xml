@@ -1615,6 +1615,7 @@
     <string name="shortcut_search">Pesquisar</string>
     <string name="shortcut_converter">Conversor</string>
     <string name="guide_step_share_title">Compartilhar com o Hazel</string>
+    <string name="guide_tools_desc">Edite músicas e vídeos que já estão no celular. Ficam em Preferências &gt; Ferramentas.</string>
     <string name="ytdlp_update_channel_name">Atualizações do mecanismo</string>
     <string name="ytdlp_update_channel_description">Alertas de atualização do mecanismo yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s está disponível</string>
