@@ -309,6 +309,7 @@
     <string name="lyrics_screen_own_title">آپ کے بول</string>
     <string name="lyrics_screen_own_use">یہ بول استعمال کریں</string>
     <string name="lyrics_screen_own_text">متن</string>
+    <string name="lyrics_read_lines">سطریں</string>
     <string name="lyrics_screen_own_preview">پیش منظر</string>
     <string name="lyrics_screen_own_placeholder">بول پیسٹ یا ٹائپ کریں۔ [00:12.50] جیسی لائنیں ہم وقت ہوتی ہیں</string>
     <string name="lyrics_screen_own_partly">کچھ ہم وقت</string>
@@ -872,6 +873,10 @@
     <string name="properties_saved_to">یہاں محفوظ ہوا</string>
     <string name="properties_downloaded">ڈاؤن لوڈ ہوا</string>
     <string name="properties_source">ذریعہ</string>
+    <string name="properties_lyrics_saved_in">کہاں محفوظ ہیں</string>
+    <string name="properties_lyrics_in_file">گانے کی فائل</string>
+    <string name="properties_lyrics_in_lrc">.lrc فائل</string>
+    <string name="properties_lyrics_in_both">گانے کی فائل اور ایک .lrc فائل</string>
     <string name="properties_name">نام</string>
     <string name="properties_section_media">میڈیا</string>
     <string name="properties_section_again">دوبارہ حاصل کریں</string>

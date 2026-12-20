@@ -303,6 +303,7 @@
     <string name="lyrics_screen_own_title">내 가사</string>
     <string name="lyrics_screen_own_use">이 가사 사용</string>
     <string name="lyrics_screen_own_text">텍스트</string>
+    <string name="lyrics_read_lines">줄</string>
     <string name="lyrics_screen_own_preview">미리보기</string>
     <string name="lyrics_screen_own_placeholder">가사를 붙여넣거나 입력하세요. [00:12.50] 같은 줄은 동기화돼요</string>
     <string name="lyrics_screen_own_partly">일부 동기화</string>
@@ -843,6 +844,10 @@
     <string name="properties_saved_to">저장 위치</string>
     <string name="properties_downloaded">다운로드 날짜</string>
     <string name="properties_source">소스</string>
+    <string name="properties_lyrics_saved_in">저장 위치</string>
+    <string name="properties_lyrics_in_file">노래 파일</string>
+    <string name="properties_lyrics_in_lrc">.lrc 파일</string>
+    <string name="properties_lyrics_in_both">노래 파일과 .lrc 파일</string>
     <string name="properties_name">이름</string>
     <string name="properties_section_media">미디어</string>
     <string name="properties_section_again">다시 받기</string>

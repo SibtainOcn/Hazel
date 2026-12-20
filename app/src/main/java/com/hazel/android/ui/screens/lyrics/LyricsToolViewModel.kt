@@ -136,6 +136,7 @@ class LyricsToolViewModel : ViewModel() {
                 null
             }
             val end = prepared.durationSeconds.takeIf { it > 0 }?.plus(1.0) ?: WHOLE_FILE_S
+            var embedded = false
             val outcome = FileTrimmer.export(
                 app, prepared, 0.0, end, details, s.cover, artwork,
                 tool = ToolDir.LYRICS,
@@ -147,6 +148,7 @@ class LyricsToolViewModel : ViewModel() {
                         !LyricsTags.canEmbed(out) -> true
                         result.choice == Choice.NONE || !result.embed || kept.isNullOrBlank() -> LyricsTags.remove(app, out)
                         else -> LyricsTags.write(app, out, kept, runCatching { LrcText.parse(kept) }.getOrDefault(emptyList()))
+                            .also { embedded = it }
                     }
                 }
             ) {}
@@ -166,7 +168,8 @@ class LyricsToolViewModel : ViewModel() {
                         savedPath = outcome.savedPath,
                         isVideo = false,
                         sizeBytes = outcome.sizeBytes,
-                        completedAt = System.currentTimeMillis()
+                        completedAt = System.currentTimeMillis(),
+                        lyricsSource = if (embedded || (text != null && result.saveLrc && !lrcFailed)) sourceOf(result) else ""
                     )
                     if (!SettingsRepository.getIncognito(app).first()) DownloadHistoryRepository.record(app, entry)
                     FileTrimmer.discard(prepared.work)
@@ -178,6 +181,13 @@ class LyricsToolViewModel : ViewModel() {
                 FileTrimmer.Result.Stopped -> _state.update { it.copy(saving = false) }
             }
         }
+    }
+
+    /** Where the saved lyrics came from, for the download's record; blank for the file's own, whose source is not known. */
+    private fun sourceOf(result: EditorResult): String = when (result.choice) {
+        Choice.OWN -> com.hazel.android.lyrics.LyricsStage.SOURCE_OWN
+        Choice.AUTO, Choice.PICKED -> result.lyrics?.provider?.key.orEmpty()
+        Choice.FILE, Choice.NONE -> ""
     }
 
     fun stop() {

@@ -315,6 +315,7 @@
     <string name="lyrics_screen_own_title">Vos paroles</string>
     <string name="lyrics_screen_own_use">Utiliser ces paroles</string>
     <string name="lyrics_screen_own_text">Texte</string>
+    <string name="lyrics_read_lines">Lignes</string>
     <string name="lyrics_screen_own_preview">Aperçu</string>
     <string name="lyrics_screen_own_placeholder">Collez ou tapez les paroles. Les lignes comme [00:12.50] sont synchronisées</string>
     <string name="lyrics_screen_own_partly">Partiellement synchronisées</string>
@@ -902,6 +903,10 @@
     <string name="properties_saved_to">Enregistré dans</string>
     <string name="properties_downloaded">Téléchargé le</string>
     <string name="properties_source">Source</string>
+    <string name="properties_lyrics_saved_in">Enregistrées dans</string>
+    <string name="properties_lyrics_in_file">Le fichier du morceau</string>
+    <string name="properties_lyrics_in_lrc">Fichier .lrc</string>
+    <string name="properties_lyrics_in_both">Le fichier du morceau et un fichier .lrc</string>
     <string name="properties_name">Nom</string>
     <string name="properties_section_media">Média</string>
     <string name="properties_section_again">Récupérer à nouveau</string>

@@ -303,6 +303,7 @@
     <string name="lyrics_screen_own_title">你的歌词</string>
     <string name="lyrics_screen_own_use">使用这些歌词</string>
     <string name="lyrics_screen_own_text">文本</string>
+    <string name="lyrics_read_lines">逐行</string>
     <string name="lyrics_screen_own_preview">预览</string>
     <string name="lyrics_screen_own_placeholder">粘贴或输入歌词。像 [00:12.50] 这样的行是同步的</string>
     <string name="lyrics_screen_own_partly">部分同步</string>
@@ -844,6 +845,10 @@
     <string name="properties_saved_to">保存到</string>
     <string name="properties_downloaded">下载时间</string>
     <string name="properties_source">来源</string>
+    <string name="properties_lyrics_saved_in">保存位置</string>
+    <string name="properties_lyrics_in_file">歌曲文件</string>
+    <string name="properties_lyrics_in_lrc">.lrc 文件</string>
+    <string name="properties_lyrics_in_both">歌曲文件和 .lrc 文件</string>
     <string name="properties_name">名称</string>
     <string name="properties_section_media">媒体</string>
     <string name="properties_section_again">再次获取</string>

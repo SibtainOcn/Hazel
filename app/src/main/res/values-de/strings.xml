@@ -309,6 +309,7 @@
     <string name="lyrics_screen_own_title">Dein Liedtext</string>
     <string name="lyrics_screen_own_use">Diesen Liedtext verwenden</string>
     <string name="lyrics_screen_own_text">Text</string>
+    <string name="lyrics_read_lines">Zeilen</string>
     <string name="lyrics_screen_own_preview">Vorschau</string>
     <string name="lyrics_screen_own_placeholder">Liedtext einfügen oder tippen. Zeilen wie [00:12.50] sind synchron</string>
     <string name="lyrics_screen_own_partly">Teilweise synchron</string>
@@ -873,6 +874,10 @@
     <string name="properties_saved_to">Gespeichert in</string>
     <string name="properties_downloaded">Heruntergeladen</string>
     <string name="properties_source">Quelle</string>
+    <string name="properties_lyrics_saved_in">Gespeichert in</string>
+    <string name="properties_lyrics_in_file">Die Musikdatei</string>
+    <string name="properties_lyrics_in_lrc">.lrc-Datei</string>
+    <string name="properties_lyrics_in_both">Die Musikdatei und eine .lrc-Datei</string>
     <string name="properties_name">Name</string>
     <string name="properties_section_media">Medien</string>
     <string name="properties_section_again">Erneut holen</string>

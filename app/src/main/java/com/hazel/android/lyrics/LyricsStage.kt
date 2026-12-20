@@ -28,7 +28,15 @@ object LyricsStage {
     const val RUN_TEMPLATE =
         "after_move:%(.{id,track,artist,artists,album,duration,extractor_key,title,uploader,webpage_url,sponsorblock_chapters})j"
 
-    enum class Outcome { WRITTEN, NOT_FOUND, SKIPPED }
+    /** What the step came to; [Written] names where the lyrics came from. */
+    sealed interface Outcome {
+        data class Written(val source: String) : Outcome
+        data object NotFound : Outcome
+        data object Skipped : Outcome
+    }
+
+    /** The source recorded for the user's own lyrics. */
+    const val SOURCE_OWN = "own"
 
     /** What the download asked for, settled from the sheet's choice over the settings. */
     data class Want(val pick: LyricsPick?, val embed: Boolean, val saveLrc: Boolean, val level: LyricsLevel, val order: List<LyricsProvider>)
@@ -108,7 +116,7 @@ object LyricsStage {
         url: String,
         durationSeconds: Int
     ): Outcome {
-        val dir = file.parentFile ?: return Outcome.SKIPPED
+        val dir = file.parentFile ?: return Outcome.Skipped
         val info = runInfo(dir)
         val picked = want.pick?.takeIf { it.picked }?.let { p ->
             LyricsProvider.of(p.provider)?.let {
@@ -127,17 +135,17 @@ object LyricsStage {
             val removed = LyricsTimeline.removedSegments(info?.optJSONArray("sponsorblock_chapters"), shape.removedCategories)
             val song = if (info == null) LyricsTags.song(context, file, forDownload = true) else null
             val q = query(info, title, uploader, url, durationSeconds, song, LyricsTimeline.totalMs(removed))
-            if (q.track.isBlank() && q.youtubeId == null) return Outcome.NOT_FOUND
+            if (q.track.isBlank() && q.youtubeId == null) return Outcome.NotFound
             LyricsLookup.find(q, want.order, want.level)
-        } ?: return Outcome.NOT_FOUND
+        } ?: return Outcome.NotFound
 
         // The user's own lyrics keep all they have; a match or a pick is saved at the Timing setting, as the Lyrics screen shows.
         val level = if (own != null) own.level ?: want.level else minOf(found.level ?: LyricsLevel.PLAIN, want.level)
         val moved = timeline(info, shape).apply(found)
-        if (found.lines.isNotEmpty() && moved.lines.isEmpty() && moved.plain.isBlank()) return Outcome.NOT_FOUND
+        if (found.lines.isNotEmpty() && moved.lines.isEmpty() && moved.plain.isBlank()) return Outcome.NotFound
         val offset = want.pick?.offsetMs ?: 0L
         val text = LrcText.render(moved, level, offset)
-        if (text.isBlank()) return Outcome.NOT_FOUND
+        if (text.isBlank()) return Outcome.NotFound
         val synced = level != LyricsLevel.PLAIN && moved.lines.isNotEmpty()
 
         var wrote = false
@@ -154,6 +162,6 @@ object LyricsStage {
         File(dir, file.nameWithoutExtension + ".lrc").takeIf { it.exists() && it.lastModified() >= file.lastModified() }
             ?.setLastModified((file.lastModified() - 2000).coerceAtLeast(0))
         Log.i("Hazel", "Lyrics from ${found.provider.key} (${level.key}): ${if (wrote) "written" else "not written"}")
-        return if (wrote) Outcome.WRITTEN else Outcome.NOT_FOUND
+        return if (wrote) Outcome.Written(if (own != null) SOURCE_OWN else found.provider.key) else Outcome.NotFound
     }
 }
