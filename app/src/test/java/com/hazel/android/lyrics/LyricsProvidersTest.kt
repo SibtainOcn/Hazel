@@ -14,9 +14,7 @@ package com.hazel.android.lyrics
 import com.hazel.android.lyrics.providers.GeniusSource
 import com.hazel.android.lyrics.providers.KuGouSource
 import com.hazel.android.lyrics.providers.LyricsOvhSource
-import com.hazel.android.lyrics.providers.MegalobizSource
 import com.hazel.android.lyrics.providers.NetEaseSource
-import com.hazel.android.lyrics.providers.QqMusicSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -69,20 +67,8 @@ class LyricsProvidersTest {
     @Test
     fun `video providers are skipped without a youtube id`() {
         val http = Routes()
-        LyricsEngine(http).find(LyricsQuery("T", "A"), listOf(LyricsProvider.YOUTUBE_MUSIC, LyricsProvider.SIMPMUSIC), LyricsLevel.LINE)
+        LyricsEngine(http).find(LyricsQuery("T", "A"), listOf(LyricsProvider.YOUTUBE_MUSIC), LyricsLevel.LINE)
         assertTrue(http.asked.isEmpty())
-    }
-
-    @Test
-    fun `simpmusic prefers word synced entries for a video`() {
-        val http = Routes(
-            "api-lyrics.simpmusic.org/v1/dQw4w9WgXcQ" to """{"type":"success","success":true,"data":[
-                {"id":"a","videoId":"dQw4w9WgXcQ","songTitle":"Song","artistName":"Band","durationSeconds":200,"plainLyric":"hello","syncedLyrics":"[00:01.00]hello"},
-                {"id":"b","videoId":"dQw4w9WgXcQ","songTitle":"Song","artistName":"Band","durationSeconds":200,"richSyncLyrics":"[00:01.00]<00:01.00>hel<00:01.40>lo"}]}"""
-        )
-        val found = LyricsEngine(http).find(LyricsQuery("Song", "Band", youtubeId = "dQw4w9WgXcQ"), listOf(LyricsProvider.SIMPMUSIC), LyricsLevel.WORD)
-        assertEquals(LyricsLevel.WORD, found?.level)
-        assertEquals("hello", found?.lines?.single()?.text)
     }
 
     @Test
@@ -123,29 +109,6 @@ class LyricsProvidersTest {
         val lines = NetEaseSource.parseYrc("[1000,900](1000,300,0)Hey (1300,600,0)you\n{\"t\":0}")
         assertEquals("Hey you", lines.single().text)
         assertEquals(listOf(1000L, 1300L), lines.single().words.map { it.timeMs })
-    }
-
-    @Test
-    fun `qq lyrics decode from base64, entities or jsonp`() {
-        val b64 = kotlin.io.encoding.Base64.Default.encode("[00:01.00]你好".toByteArray())
-        assertEquals("[00:01.00]你好", QqMusicSource.decode(b64))
-        assertEquals("[00:01.00]it's", QqMusicSource.decode("&#91;00&#58;01&#46;00&#93;it&#39;s").let { it })
-        assertEquals("{\"a\":1}", QqMusicSource.unwrap("MusicJsonCallback({\"a\":1})"))
-        val http = Routes("fcg_query_lyric_new" to """{"retcode":0,"code":0,"lyric":"$b64"}""")
-        val loaded = LyricsEngine(http).get(LyricsProvider.QQ_MUSIC, "003OUlho2HcRHC")
-        assertEquals("你好", loaded?.lines?.single()?.text)
-    }
-
-    @Test
-    fun `megalobiz search links and lrc block`() {
-        val search = """<a class="entity_name" href="/lrc/maker/Yellow+by+Coldplay.123" title="x">Yellow by Coldplay</a>
-            <a href="/lrc/maker/Yellow+by+Coldplay.123">again</a><a href="/other">no</a>"""
-        val results = MegalobizSource.parseSearch(search)
-        assertEquals(listOf("/lrc/maker/Yellow+by+Coldplay.123"), results.map { it.first })
-        assertEquals("Coldplay" to "Yellow", MegalobizSource.splitName(results[0].second))
-        val page = """<div class="lyrics_details"><span id="lrc_123_lyrics">[00:01.00]Look at the stars<br>
-            [00:03.00]Look how they shine</span></div>"""
-        assertEquals(2, com.hazel.android.lyrics.LrcText.parse(MegalobizSource.parseLrc(page)!!).size)
     }
 
     @Test

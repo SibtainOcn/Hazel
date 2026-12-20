@@ -1448,6 +1448,9 @@
     <string name="lyrics_settings_providers_hint">Проверяются сверху вниз. Удерживайте маркер, чтобы переместить источник.</string>
     <string name="lyrics_settings_youtube_only">Только ссылки YouTube</string>
     <string name="lyrics_settings_move">Переместить %1$s</string>
+    <string name="lyrics_provider_notice_title">Включить %1$s?</string>
+    <string name="lyrics_provider_notice_china">%1$s — музыкальный сервис из Китая. Чтобы найти текст, ему отправляются название, исполнитель и длительность песни.</string>
+    <string name="lyrics_provider_notice_small">%1$s — небольшой сервер, который поддерживает один человек, поэтому он может работать медленно или перестать отвечать. Чтобы найти текст, ему отправляются название и исполнитель песни.</string>
     <string name="processing_step_save">Сохранение</string>
     <string name="options_cut_title">Обрезать</string>
     <string name="options_cut_start">Начало</string>

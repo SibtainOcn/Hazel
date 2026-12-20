@@ -1329,6 +1329,9 @@
     <string name="lyrics_settings_providers_hint">上から順に試します。ハンドルを長押しして並べ替えます。</string>
     <string name="lyrics_settings_youtube_only">YouTube のリンクのみ</string>
     <string name="lyrics_settings_move">%1$s を移動</string>
+    <string name="lyrics_provider_notice_title">%1$s をオンにしますか？</string>
+    <string name="lyrics_provider_notice_china">%1$s は中国を拠点とする音楽サービスです。歌詞を探すため、曲名・アーティスト・長さが送信されます。</string>
+    <string name="lyrics_provider_notice_small">%1$s は個人が運営する小さなサーバーのため、遅くなったり応答しなくなったりすることがあります。歌詞を探すため、曲名とアーティストが送信されます。</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">カット</string>
     <string name="options_cut_start">開始</string>

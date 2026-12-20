@@ -61,7 +61,7 @@ class LyricsChoiceTest {
 
     @Test
     fun `video matched providers need a youtube link`() {
-        val order = listOf(LyricsProvider.YOUTUBE_MUSIC, LyricsProvider.LRCLIB, LyricsProvider.SIMPMUSIC)
+        val order = listOf(LyricsProvider.YOUTUBE_MUSIC, LyricsProvider.LRCLIB)
         assertEquals(listOf(LyricsProvider.LRCLIB), LyricsChoice.searchable(order, hasYoutubeId = false))
         assertEquals(order, LyricsChoice.searchable(order, hasYoutubeId = true))
     }

@@ -1369,6 +1369,9 @@
     <string name="lyrics_settings_providers_hint">ऊपर से आज़माए जाते हैं। किसी प्रदाता को हिलाने के लिए हैंडल दबाकर रखें।</string>
     <string name="lyrics_settings_youtube_only">केवल YouTube लिंक</string>
     <string name="lyrics_settings_move">%1$s हिलाएँ</string>
+    <string name="lyrics_provider_notice_title">%1$s चालू करें?</string>
+    <string name="lyrics_provider_notice_china">%1$s चीन में स्थित एक म्यूज़िक सेवा है। लिरिक्स ढूँढने के लिए गाने का नाम, कलाकार और लंबाई उसे भेजी जाती है।</string>
+    <string name="lyrics_provider_notice_small">%1$s एक व्यक्ति का चलाया छोटा सर्वर है, इसलिए यह धीमा हो सकता है या जवाब देना बंद कर सकता है। लिरिक्स ढूँढने के लिए गाने का नाम और कलाकार उसे भेजे जाते हैं।</string>
     <string name="processing_step_save">सहेजना</string>
     <string name="options_cut_title">काटें</string>
     <string name="options_cut_start">शुरुआत</string>

@@ -1409,6 +1409,9 @@
     <string name="lyrics_settings_providers_hint">Essayés de haut en bas. Maintenez une poignée pour déplacer un fournisseur.</string>
     <string name="lyrics_settings_youtube_only">Liens YouTube uniquement</string>
     <string name="lyrics_settings_move">Déplacer %1$s</string>
+    <string name="lyrics_provider_notice_title">Activer %1$s ?</string>
+    <string name="lyrics_provider_notice_china">%1$s est un service de musique basé en Chine. Pour trouver les paroles, le titre, l’artiste et la durée du morceau lui sont envoyés.</string>
+    <string name="lyrics_provider_notice_small">%1$s est un petit serveur géré par une seule personne : il peut être lent ou ne plus répondre. Pour trouver les paroles, le titre et l’artiste du morceau lui sont envoyés.</string>
     <string name="processing_step_save">Enregistrer</string>
     <string name="options_cut_title">Découper</string>
     <string name="options_cut_start">Début</string>

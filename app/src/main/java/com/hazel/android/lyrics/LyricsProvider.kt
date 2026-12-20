@@ -12,20 +12,29 @@
 package com.hazel.android.lyrics
 
 /**
- * Lyrics sources. The order here is the default order automatic matching tries them in;
- * [key] is what settings, the queue and backups store.
+ * Lyrics sources. The order here is the default order automatic matching tries them in, and
+ * [onByDefault] the ones it starts with; [key] is what settings, the queue and backups store.
+ * [notice] marks a source a user is told about before turning it on: a music service in
+ * China, or a small server run by one person.
  */
-enum class LyricsProvider(val key: String, val label: String, val best: LyricsLevel, val needsYoutubeId: Boolean = false) {
+enum class LyricsProvider(
+    val key: String,
+    val label: String,
+    val best: LyricsLevel,
+    val needsYoutubeId: Boolean = false,
+    val onByDefault: Boolean = true,
+    val notice: Notice? = null
+) {
     LRCRED("lrcred", "lrc.red", LyricsLevel.WORD),
-    YOUTUBE_MUSIC("youtube_music", "YouTube Music", LyricsLevel.LINE, needsYoutubeId = true),
-    SIMPMUSIC("simpmusic", "SimpMusic", LyricsLevel.WORD, needsYoutubeId = true),
     LRCLIB("lrclib", "LRCLIB", LyricsLevel.LINE),
-    KUGOU("kugou", "KuGou", LyricsLevel.WORD),
-    NETEASE("netease", "NetEase", LyricsLevel.WORD),
-    QQ_MUSIC("qqmusic", "QQ Music", LyricsLevel.LINE),
-    MEGALOBIZ("megalobiz", "Megalobiz", LyricsLevel.LINE),
+    KUGOU("kugou", "KuGou", LyricsLevel.WORD, notice = Notice.CHINA),
     GENIUS("genius", "Genius", LyricsLevel.PLAIN),
-    LYRICS_OVH("lyricsovh", "lyrics.ovh", LyricsLevel.PLAIN);
+    NETEASE("netease", "NetEase", LyricsLevel.WORD, onByDefault = false, notice = Notice.CHINA),
+    LYRICS_OVH("lyricsovh", "lyrics.ovh", LyricsLevel.PLAIN, onByDefault = false, notice = Notice.SMALL_SERVER),
+    YOUTUBE_MUSIC("youtube_music", "YouTube Music", LyricsLevel.LINE, needsYoutubeId = true, onByDefault = false);
+
+    /** Why a source is worth a word before it is turned on. */
+    enum class Notice { CHINA, SMALL_SERVER }
 
     /** A provider in the user's order; switched off ones are skipped. */
     data class Entry(val provider: LyricsProvider, val enabled: Boolean = true)
@@ -34,16 +43,17 @@ enum class LyricsProvider(val key: String, val label: String, val best: LyricsLe
         fun of(key: String?): LyricsProvider? = entries.firstOrNull { it.key == key }
 
         /**
-         * The order saved as "key,-key,...", "-" marking a switched off provider. Unknown keys are
-         * dropped, providers missing from it go at the end, and all off turns them all back on.
+         * The order saved as "key,-key,...", "-" marking a switched off provider. Unknown keys,
+         * such as sources since removed, are dropped; providers missing from it go at the end as
+         * they are by default, and all off turns the default ones back on.
          */
         fun parseOrder(saved: String?): List<Entry> {
             val parsed = saved.orEmpty().split(',').mapNotNull { token ->
                 val t = token.trim()
                 of(t.removePrefix("-"))?.let { Entry(it, !t.startsWith("-")) }
             }.distinctBy { it.provider }
-            val all = parsed + entries.filter { p -> parsed.none { it.provider == p } }.map { Entry(it) }
-            return if (all.none { it.enabled }) all.map { it.copy(enabled = true) } else all
+            val all = parsed + entries.filter { p -> parsed.none { it.provider == p } }.map { Entry(it, it.onByDefault) }
+            return if (all.none { it.enabled }) all.map { it.copy(enabled = it.provider.onByDefault) } else all
         }
 
         fun orderString(order: List<Entry>): String =

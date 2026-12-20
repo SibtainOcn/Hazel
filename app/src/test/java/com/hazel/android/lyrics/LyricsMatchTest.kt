@@ -58,12 +58,18 @@ class LyricsMatchTest {
 
     @Test
     fun `order parsing keeps switches, adds new providers and never all off`() {
-        val order = LyricsProvider.parseOrder("lrclib,-kugou,unknown")
+        val order = LyricsProvider.parseOrder("lrclib,-kugou,unknown,qqmusic")
         assertEquals(LyricsProvider.LRCLIB, order[0].provider)
         assertEquals(false, order[1].enabled)
         assertEquals(LyricsProvider.entries.size, order.size)
+        // Providers it didn't list come as they are by default.
+        assertEquals(LyricsProvider.entries.filter { it != LyricsProvider.LRCLIB && it != LyricsProvider.KUGOU }.map { it.onByDefault },
+            order.drop(2).map { it.enabled })
+        val fresh = LyricsProvider.parseOrder(null)
+        assertEquals(listOf(LyricsProvider.LRCRED, LyricsProvider.LRCLIB, LyricsProvider.KUGOU, LyricsProvider.GENIUS),
+            fresh.filter { it.enabled }.map { it.provider })
         val allOff = LyricsProvider.parseOrder(LyricsProvider.entries.joinToString(",") { "-" + it.key })
-        assertEquals(true, allOff.all { it.enabled })
+        assertEquals(LyricsProvider.entries.filter { it.onByDefault }, allOff.filter { it.enabled }.map { it.provider })
         assertEquals(order, LyricsProvider.parseOrder(LyricsProvider.orderString(order)))
     }
 }

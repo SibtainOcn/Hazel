@@ -1329,6 +1329,9 @@
     <string name="lyrics_settings_providers_hint">从上往下依次尝试。按住拖动手柄可调整顺序。</string>
     <string name="lyrics_settings_youtube_only">仅限 YouTube 链接</string>
     <string name="lyrics_settings_move">移动 %1$s</string>
+    <string name="lyrics_provider_notice_title">要开启 %1$s 吗？</string>
+    <string name="lyrics_provider_notice_china">%1$s 是一家总部位于中国的音乐服务。为查找歌词，会向其发送歌曲名、歌手和时长。</string>
+    <string name="lyrics_provider_notice_small">%1$s 是由个人运营的小型服务器，可能较慢或停止响应。为查找歌词，会向其发送歌曲名和歌手。</string>
     <string name="processing_step_save">保存</string>
     <string name="options_cut_title">剪切</string>
     <string name="options_cut_start">开始</string>
