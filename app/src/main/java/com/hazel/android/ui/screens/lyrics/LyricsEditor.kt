@@ -182,7 +182,7 @@ import kotlinx.coroutines.withContext
 
 internal enum class Choice { FILE, AUTO, PICKED, OWN, NONE }
 
-private enum class Tab { LYRICS, SEARCH, SOURCES }
+internal enum class Tab { LYRICS, SEARCH, SOURCES }
 
 internal class EditorResult(
     val choice: Choice,
@@ -195,13 +195,13 @@ internal class EditorResult(
 /** The saved file the editor works on: [lyrics] are the ones in it. */
 internal class FileState(val reading: Boolean, val gone: Boolean, val lyrics: Lyrics?, val canEmbed: Boolean)
 
-private sealed interface Found {
+internal sealed interface Found {
     data object Loading : Found
     data object Failed : Found
     data class Done(val lyrics: Lyrics?) : Found
 }
 
-private sealed interface Results {
+internal sealed interface Results {
     data object Loading : Results
     /** [refused]: the source turned the request away; [unreadable]: it answered in a shape we can't read. Neither is helped by a retry. */
     data class Failed(val refused: Boolean = false, val unreadable: Boolean = false) : Results
@@ -234,6 +234,8 @@ internal fun LyricsEditor(
     onDetails: (() -> Unit)? = null,
     /** Lyrics the user gave before, as LRC or plain text. */
     initialOwn: String = "",
+    /** What was found before for this song, kept by the host; a screen with none keeps its own. */
+    session: LyricsSession? = null,
     toast: @Composable BoxScope.() -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -241,6 +243,8 @@ internal fun LyricsEditor(
     val haptics = rememberHaptics()
     val focus = LocalFocusManager.current
     val notes = rememberStatusToastState()
+    val ownSession = remember { LyricsSession(scope) }
+    val kept = session ?: ownSession
 
     var choice by remember { mutableStateOf(initialChoice) }
     // A saved file opens on its own lyrics once they are read.
@@ -251,27 +255,21 @@ internal fun LyricsEditor(
     var offsetMs by remember { mutableLongStateOf(LyricsChoice.clampOffset(initialOffset)) }
     var embed by remember { mutableStateOf(initialEmbed) }
     var saveLrc by remember { mutableStateOf(initialSaveLrc) }
-    var tab by remember { mutableStateOf(Tab.LYRICS) }
+    var tab by remember { mutableStateOf(kept.tab) }
+    LaunchedEffect(tab) { kept.tab = tab }
     var savingOpen by remember { mutableStateOf(false) }
     var sheetOpen by remember { mutableStateOf(false) }
     var editingSources by remember { mutableStateOf(false) }
-    val search = remember { SearchState(searchText) }
+    val search = remember { kept.search(searchText) }
     val providers = remember(settings.activeOrder, youtubeId) { LyricsChoice.searchable(settings.activeOrder, youtubeId != null) }
     val provider = search.provider?.takeIf { it in providers } ?: providers.firstOrNull()
 
     // The automatic match, looked up once the screen knows what to look for.
-    var autoMatch by remember { mutableStateOf<Found>(Found.Loading) }
-    var autoRun by remember { mutableIntStateOf(0) }
-    LaunchedEffect(query, autoRun, settings.activeOrder, settings.level) {
+    // A match the host started before the screen opened goes on; the same one is never asked twice.
+    val autoMatch = kept.auto
+    LaunchedEffect(query, settings.activeOrder, settings.level) {
         val wanted = query ?: return@LaunchedEffect
-        autoMatch = Found.Loading
-        autoMatch = try {
-            Found.Done(withContext(Dispatchers.IO) { LyricsLookup.find(wanted, settings.activeOrder, settings.level) })
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Found.Failed
-        }
+        kept.findAuto(wanted, settings.activeOrder, settings.level)
     }
 
     // What was picked: kept by its id in the one-off options, or a search result.
@@ -279,8 +277,8 @@ internal fun LyricsEditor(
     LaunchedEffect(initialPick) {
         val pick = initialPick ?: return@LaunchedEffect
         val from = LyricsProvider.of(pick.provider)
-        picked = if (from == null) Found.Done(null) else try {
-            Found.Done(withContext(Dispatchers.IO) { LyricsLookup.get(from, pick.id) })
+        picked = if (from == null) Found.Done(null) else kept.loaded(from, pick.id)?.let { Found.Done(it) } ?: try {
+            Found.Done(withContext(Dispatchers.IO) { LyricsLookup.get(from, pick.id) }?.also(kept::keep))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -475,7 +473,7 @@ internal fun LyricsEditor(
                                     choice = it
                                     choiceTouched = true
                                 },
-                                onRetryAuto = { autoRun++ },
+                                onRetryAuto = { query?.let { kept.findAuto(it, settings.activeOrder, settings.level, again = true) } },
                                 onEmbed = { embed = it },
                                 onSaveLrc = { saveLrc = it },
                                 onOffset = {
@@ -497,6 +495,7 @@ internal fun LyricsEditor(
                                 noSources = providers.isEmpty(),
                                 youtubeId = youtubeId,
                                 onPick = { lyrics ->
+                                    kept.keep(lyrics)
                                     picked = Found.Done(lyrics)
                                     choice = Choice.PICKED
                                     choiceTouched = true
@@ -1466,7 +1465,7 @@ private fun BarTab(
 
 /** The search as it was left, and its results by provider and text, for as long as the screen is open. */
 @androidx.compose.runtime.Stable
-private class SearchState(initialText: String) {
+internal class SearchState(initialText: String) {
     var provider by mutableStateOf<LyricsProvider?>(null)
     var text by mutableStateOf(initialText)
     var asked by mutableStateOf(initialText)

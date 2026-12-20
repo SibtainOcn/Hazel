@@ -324,6 +324,24 @@ fun FormatSheet(
     // A cut and the live options belong to this download, so they start empty for every
     // link and are never written to the saved settings.
     var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
+    // What the Lyrics screen finds for this link, kept while the sheet is open so it opens again
+    // as it was left. On the Audio tab the automatic match starts at once, and one already
+    // running when the screen opens goes on there.
+    val lyricsKept = com.hazel.android.ui.screens.lyrics.rememberLyricsSheetState(info.url)
+    val lyricsLink = com.hazel.android.ui.screens.lyrics.LyricsLink(
+        url = info.url,
+        title = title.ifBlank { info.title },
+        uploader = author.ifBlank { info.uploader },
+        durationSeconds = info.durationSeconds
+    )
+    LaunchedEffect(lyricsLink, videoTab, lyricsSettings.enabled, lyricsSettings.activeOrder, lyricsSettings.level, oneOff.lyrics?.mode) {
+        val mode = oneOff.lyrics?.mode
+        val wanted = if (mode == null) lyricsSettings.enabled else mode == com.hazel.android.lyrics.LyricsPick.Mode.AUTO
+        if (videoTab || !wanted || (confirmAsApply && !lyricsInApply)) return@LaunchedEffect
+        // A title being typed waits for the last key.
+        kotlinx.coroutines.delay(LYRICS_PREFETCH_SETTLE_MS)
+        lyricsKept.prefetch(lyricsLink, lyricsSettings)
+    }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
     var burnSheetVisible by remember { mutableStateOf(false) }
@@ -974,12 +992,8 @@ fun FormatSheet(
         )
 
         SheetDialog.LYRICS -> com.hazel.android.ui.screens.lyrics.LyricsScreen(
-            link = com.hazel.android.ui.screens.lyrics.LyricsLink(
-                url = info.url,
-                title = title.ifBlank { info.title },
-                uploader = author.ifBlank { info.uploader },
-                durationSeconds = info.durationSeconds
-            ),
+            link = lyricsLink,
+            kept = lyricsKept,
             pick = oneOff.lyrics,
             settings = lyricsSettings,
             onDone = {
@@ -1256,6 +1270,8 @@ internal fun SheetSection(
 }
 
 private const val SECTION_FADE_MS = 150
+/** How long the sheet waits after the title last changed before it looks up lyrics. */
+private const val LYRICS_PREFETCH_SETTLE_MS = 600L
 
 /** How many sections can be open at once before the oldest closes. */
 private const val MAX_OPEN_SECTIONS = 2
