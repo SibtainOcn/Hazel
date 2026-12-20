@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.components.player
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.animation.core.spring
@@ -173,10 +177,25 @@ internal fun MorphingPlayButton(
     val morph = remember { Morph(MaterialShapes.Pentagon, MaterialShapes.Cookie6Sided) }
     val progress = animateFloatAsState(
         if (playing) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
+        // Into play with a little life; back to the pentagon gently, with no bounce.
+        animationSpec = if (playing) spring(dampingRatio = 0.6f, stiffness = 400f) else spring(dampingRatio = 1f, stiffness = 220f),
         label = "playMorph"
     )
-    val spin = rememberLoop(running = playing && motion, periodMs = SPIN_PERIOD_MS, span = 360f)
+    // The turn goes on from where it is: playing it keeps turning, paused it slows to the next
+    // angle where the pentagon looks as it did at rest, never winding back.
+    val spin = remember { Animatable(0f) }
+    LaunchedEffect(playing, motion) {
+        if (playing && motion) {
+            while (true) {
+                spin.animateTo(spin.value + 360f, tween(SPIN_PERIOD_MS, easing = LinearEasing))
+                spin.snapTo(spin.value % 360f)
+            }
+        } else if (motion) {
+            val rest = kotlin.math.ceil(spin.value / PENTAGON_STEP) * PENTAGON_STEP
+            spin.animateTo(rest, spring(dampingRatio = 1f, stiffness = Spring.StiffnessVeryLow))
+            spin.snapTo(rest % 360f)
+        } else spin.snapTo(0f)
+    }
     val shape by remember { derivedStateOf { MorphShape(morph, progress.value.coerceIn(0f, 1f)) } }
 
     Box(
@@ -190,7 +209,7 @@ internal fun MorphingPlayButton(
             Modifier
                 .matchParentSize()
                 .graphicsLayer {
-                    rotationZ = if (motion) spin.value * progress.value else 0f
+                    rotationZ = if (motion) spin.value else 0f
                     this.shape = shape
                     clip = true
                 }
@@ -205,5 +224,7 @@ private val WAVELENGTH = 40.dp
 private val WAVE_HEIGHT = 2.dp
 private const val WAVE_PERIOD_MS = 2200
 private const val SPIN_PERIOD_MS = 9000
+/** The pentagon looks the same every fifth of a turn. */
+private const val PENTAGON_STEP = 72f
 
 // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.

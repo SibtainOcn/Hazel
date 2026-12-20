@@ -44,11 +44,13 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -207,45 +209,57 @@ private fun LyricLineText(
         return
     }
     var layout by remember(text, style) { mutableStateOf<TextLayoutResult?>(null) }
-    val fillPath = remember { Path() }
     val boxes = remember(layout) {
         layout?.let { l -> List(minOf(text.length, l.layoutInput.text.length)) { l.getBoundingBox(it) } }
     }
     Box(modifier) {
         Text(text, style = style, color = restColor, textAlign = textAlign, modifier = Modifier.fillMaxWidth())
+        // The sung part over the line: the words behind the singing lit whole, the word being sung
+        // lit up to the singing with a soft edge, so the colour flows on from word to word.
         Text(
             text,
             style = style,
             color = litColor,
             textAlign = textAlign,
             onTextLayout = { layout = it },
-            modifier = Modifier.fillMaxWidth().drawWithContent {
-                val chars = boxes ?: return@drawWithContent
-                val result = layout ?: return@drawWithContent
-                val lit = LyricWords.litChars(spans, clock(), smooth).coerceAtMost(chars.size.toFloat())
-                if (lit <= 0f) return@drawWithContent
-                if (lit >= chars.size) {
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    val chars = boxes ?: return@drawWithContent
+                    val result = layout ?: return@drawWithContent
+                    val lit = LyricWords.litChars(spans, clock(), smooth).coerceAtMost(chars.size.toFloat())
+                    if (lit <= 0f) return@drawWithContent
                     drawContent()
-                    return@drawWithContent
-                }
-                val pad = 4.dp.toPx()
-                val path = fillPath.apply { reset() }
-                val whole = lit.toInt()
-                for (c in 0 until whole) {
-                    val r = chars[c]
-                    path.addRect(Rect(r.left, r.top - pad, r.right, r.bottom + pad))
-                }
-                val part = lit - whole
-                if (part > 0f) {
-                    val r = chars[whole]
-                    val w = r.width * part
-                    path.addRect(
-                        if (result.getBidiRunDirection(whole) == ResolvedTextDirection.Rtl) Rect(r.right - w, r.top - pad, r.right, r.bottom + pad)
-                        else Rect(r.left, r.top - pad, r.left + w, r.bottom + pad)
+                    if (lit >= chars.size) return@drawWithContent
+                    val whole = lit.toInt()
+                    val box = chars[whole]
+                    val rtl = result.getBidiRunDirection(whole) == ResolvedTextDirection.Rtl
+                    val edge = if (rtl) box.right - box.width * (lit - whole) else box.left + box.width * (lit - whole)
+                    val row = result.getLineForOffset(whole)
+                    val top = result.getLineTop(row)
+                    val bottom = result.getLineBottom(row)
+                    val feather = FILL_FEATHER.toPx()
+                    val far = size.width + feather
+                    // Only the first row reaches up past its box; any higher, it would dim the row above.
+                    val above = if (row == 0) ROW_BLEED.toPx() else 0f
+                    // What is not sung yet is taken out: the rest of this row through a fade, then every row under it.
+                    drawRect(
+                        brush = if (rtl) Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = edge - feather / 2f, endX = edge + feather / 2f)
+                        else Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = edge - feather / 2f, endX = edge + feather / 2f),
+                        topLeft = Offset(if (rtl) -feather else edge - feather / 2f, top - above),
+                        size = Size(if (rtl) edge + feather * 1.5f else far - edge + feather / 2f, bottom - top + above),
+                        blendMode = BlendMode.DstOut
                     )
+                    if (row < result.lineCount - 1) {
+                        drawRect(
+                            color = Color.Black,
+                            topLeft = Offset(-feather, bottom),
+                            size = Size(far + feather, size.height - bottom + ROW_BLEED.toPx()),
+                            blendMode = BlendMode.DstOut
+                        )
+                    }
                 }
-                clipPath(path) { this@drawWithContent.drawContent() }
-            }
         )
     }
 }
@@ -261,13 +275,27 @@ private fun rememberLyricClock(running: Boolean, precise: () -> Long, settled: (
     val frame = remember { mutableLongStateOf(0L) }
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        frame.longValue = read()
-        while (true) withFrameMillis {
-            // The player's position can step back a little between its updates; the fill only
-            // moves forward unless the step is a real seek.
+        // Runs on the frame clock from the player's last place, so the fill moves every frame
+        // rather than in the player's steps, and eases onto the player's own reading.
+        var anchorPos = read().toDouble()
+        var anchorAt = -1L
+        frame.longValue = anchorPos.toLong()
+        while (true) withFrameMillis { at ->
+            if (anchorAt < 0) anchorAt = at
+            val guess = anchorPos + (at - anchorAt)
             val now = read()
+            val drift = now - guess
+            if (kotlin.math.abs(drift) > SEEK_MS) {
+                // A seek, or a stall the player has caught up from: start again from it.
+                anchorPos = now.toDouble()
+                anchorAt = at
+            } else {
+                anchorPos += drift * DRIFT_PULL
+            }
+            val next = (anchorPos + (at - anchorAt)).toLong()
             val last = frame.longValue
-            frame.longValue = if (now < last && last - now < JITTER_MS) last else now
+            // Only forward, unless the player went back by more than a little.
+            frame.longValue = if (next < last && last - next < JITTER_MS) last else next
         }
     }
     return remember(running) { { if (running) frame.longValue else atRest() } }
@@ -283,6 +311,14 @@ private val LINE_FADES = listOf(1f, 0.62f, 0.48f, 0.38f, 0.3f)
 private const val UNSUNG_ALPHA = 0.42f
 private const val LINE_TONE_MS = 260
 private const val JITTER_MS = 750L
+/** A gap this large between the frame clock and the player is a seek, not drift. */
+private const val SEEK_MS = 250L
+/** How much of the drift each frame takes back. */
+private const val DRIFT_PULL = 0.08
+/** How wide the soft edge of the singing is. */
+private val FILL_FEATHER = 18.dp
+/** How far a row's fill reaches past its line box, so tall letters are never cut. */
+private val ROW_BLEED = 6.dp
 
 // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
 
