@@ -78,7 +78,6 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.layout.Layout
 import androidx.compose.material3.Icon
@@ -443,13 +442,7 @@ private fun PlayerArea(
                 Box(modifier = Modifier.align(Alignment.Center)) {
                     when {
                         controller.phase == PlaybackController.Phase.FAILED -> FailedNote(controller.url, controller.failureLog, onRetry = controller::retry)
-                        loading -> CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                            strokeWidth = 4.dp,
-                            strokeCap = StrokeCap.Round,
-                            modifier = Modifier.size(44.dp)
-                        )
+                        loading -> com.hazel.android.ui.components.HazelWavyIndicator(size = 48.dp)
                         else -> MorphingPlayButton(
                             playing = controller.wantsToPlay,
                             onClick = controller::toggle,

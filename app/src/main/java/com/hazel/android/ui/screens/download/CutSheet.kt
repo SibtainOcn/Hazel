@@ -60,7 +60,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -553,11 +552,7 @@ private fun CutPreview(controller: PlaybackController, thumbnail: String?) {
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White
             )
-            !ready || controller.isBuffering -> CircularProgressIndicator(
-                color = Color.White,
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(32.dp)
-            )
+            !ready || controller.isBuffering -> com.hazel.android.ui.components.HazelWavyIndicator(size = 36.dp, color = Color.White)
         }
     }
 }

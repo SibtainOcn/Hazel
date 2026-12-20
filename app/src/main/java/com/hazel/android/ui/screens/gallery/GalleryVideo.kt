@@ -80,7 +80,6 @@ import com.hazel.android.download.playback.Captions
 import com.hazel.android.download.playback.PlayableStream
 import com.hazel.android.download.playback.PlayerFactory
 import com.hazel.android.download.playback.StreamResolver
-import com.hazel.android.ui.components.HazelLoadingIndicator
 import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.CaptionLayer
@@ -276,7 +275,7 @@ internal fun GalleryVideo(
                     Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.player_retry))
                 }
             }
-            buffering -> HazelLoadingIndicator(modifier = Modifier.align(Alignment.Center), size = 56.dp)
+            buffering -> com.hazel.android.ui.components.HazelWavyIndicator(modifier = Modifier.align(Alignment.Center), size = 52.dp)
             !playing -> PlayButton(onClick = { current.play() }, modifier = Modifier.align(Alignment.Center))
         }
         // Top right sits clear of the viewer's close button and counter.
