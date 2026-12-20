@@ -35,3 +35,24 @@ class PickFile : ActivityResultContract<Array<String>, Uri?>() {
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
         intent?.data.takeIf { resultCode == Activity.RESULT_OK }
 }
+
+/**
+ * A song from the file picker or from a music app. The picker's sheet lists file apps only, so
+ * this asks with a chooser that also offers the music apps that hand out a song from their own
+ * library; [title] heads it.
+ */
+class PickSong(private val title: String) : ActivityResultContract<Unit, Uri?>() {
+
+    override fun createIntent(context: Context, input: Unit): Intent {
+        val files = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+        val library = Intent(Intent.ACTION_PICK, android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)
+        val players = context.packageManager.queryIntentActivities(library, 0)
+            .filter { it.activityInfo.packageName != context.packageName }
+            .map { Intent(library).setClassName(it.activityInfo.packageName, it.activityInfo.name) }
+        if (players.isEmpty()) return files
+        return Intent.createChooser(files, title).putExtra(Intent.EXTRA_INITIAL_INTENTS, players.toTypedArray())
+    }
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
+        intent?.data.takeIf { resultCode == Activity.RESULT_OK }
+}
