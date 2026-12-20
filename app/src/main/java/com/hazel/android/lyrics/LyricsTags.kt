@@ -50,18 +50,21 @@ object LyricsTags {
      * song without lyrics is never handed to Python. False means it surely has none.
      */
     fun mayHold(file: File): Boolean = runCatching {
-        java.io.RandomAccessFile(file, "r").use { raf ->
-            val length = raf.length()
-            fun chunk(from: Long, size: Int): ByteArray {
-                val bytes = ByteArray(minOf(size.toLong(), (length - from).coerceAtLeast(0)).toInt())
-                raf.seek(from)
-                raf.readFully(bytes)
-                return bytes
-            }
-            val head = chunk(0, PEEK_BYTES)
-            val tail = if (length > PEEK_BYTES) chunk(maxOf(PEEK_BYTES.toLong(), length - PEEK_BYTES), PEEK_BYTES) else ByteArray(0)
-            MARKERS.any { m -> contains(head, m) || contains(tail, m) }
+        java.io.RandomAccessFile(file, "r").use { mayHold(it.channel) }
+    }.getOrDefault(true)
+
+    /** [mayHold] for an open file, such as one a picked folder hands over; true when its length is unknown. */
+    fun mayHold(channel: java.nio.channels.FileChannel): Boolean = runCatching {
+        val length = channel.size()
+        if (length <= 0) return@runCatching true
+        fun chunk(from: Long): ByteArray {
+            val buffer = java.nio.ByteBuffer.allocate(minOf(PEEK_BYTES.toLong(), length - from).toInt())
+            while (buffer.hasRemaining() && channel.read(buffer, from + buffer.position()) > 0) Unit
+            return buffer.array().copyOf(buffer.position())
         }
+        val head = chunk(0)
+        val tail = if (length > PEEK_BYTES) chunk(maxOf(PEEK_BYTES.toLong(), length - PEEK_BYTES)) else ByteArray(0)
+        MARKERS.any { m -> contains(head, m) || contains(tail, m) }
     }.getOrDefault(true)
 
     private fun contains(bytes: ByteArray, marker: ByteArray): Boolean {
