@@ -285,6 +285,7 @@
     <string name="lyrics_screen_remove">Şarkı sözünü kaldır</string>
     <string name="lyrics_screen_result_empty">Bu sözlerde metin yok. Başka birini seç</string>
     <string name="lyrics_screen_retry">Tekrar dene</string>
+    <string name="lyrics_screen_refresh">Yenile</string>
     <string name="lyrics_screen_save_lrc">.lrc kaydet</string>
     <string name="lyrics_screen_save_lrc_summary">Şarkının yanında bir söz dosyası</string>
     <string name="lyrics_screen_search">Ara</string>

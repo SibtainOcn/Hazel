@@ -279,6 +279,7 @@
     <string name="lyrics_screen_remove">移除歌词</string>
     <string name="lyrics_screen_result_empty">这份歌词没有文本，请换一份</string>
     <string name="lyrics_screen_retry">重试</string>
+    <string name="lyrics_screen_refresh">刷新</string>
     <string name="lyrics_screen_save_lrc">保存 .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">放在歌曲旁边的歌词文件</string>
     <string name="lyrics_screen_search">搜索</string>

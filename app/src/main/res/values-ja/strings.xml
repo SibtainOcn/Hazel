@@ -279,6 +279,7 @@
     <string name="lyrics_screen_remove">歌詞を削除</string>
     <string name="lyrics_screen_result_empty">この歌詞にはテキストがありません。別のものを選んでください</string>
     <string name="lyrics_screen_retry">再試行</string>
+    <string name="lyrics_screen_refresh">更新</string>
     <string name="lyrics_screen_save_lrc">.lrc を保存</string>
     <string name="lyrics_screen_save_lrc_summary">曲の隣に置く歌詞ファイル</string>
     <string name="lyrics_screen_search">検索</string>

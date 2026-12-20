@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -73,6 +74,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -110,6 +112,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -165,9 +168,8 @@ import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.ToggleRow
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.preferences.ChoiceRow
-import com.hazel.android.ui.screens.preferences.ConnectedRows
 import com.hazel.android.ui.screens.preferences.groupShape
-import com.hazel.android.ui.screens.preferences.lyricsProviderRows
+import com.hazel.android.ui.screens.preferences.LyricsProviderList
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
@@ -569,6 +571,12 @@ internal fun LyricsEditor(
             onPick = {
                 haptics.pick()
                 search.provider = it
+                sheetOpen = false
+            },
+            onRefresh = {
+                haptics.pick()
+                provider?.let { p -> search.fresh += LyricsChoice.cacheKey(p, search.asked) }
+                search.refreshes++
                 sheetOpen = false
             },
             onDismiss = { sheetOpen = false }
@@ -1012,12 +1020,13 @@ private fun SearchTab(
 
     val key = provider?.let { LyricsChoice.cacheKey(it, asked) }
     LaunchedEffect(key) { openFailed = false }
-    LaunchedEffect(key, retry) {
+    LaunchedEffect(key, retry, state.refreshes) {
         if (provider == null || key == null || asked.isBlank()) return@LaunchedEffect
-        if (cache[key] is Results.Done) return@LaunchedEffect
+        val fresh = state.fresh.remove(key)
+        if (!fresh && cache[key] is Results.Done) return@LaunchedEffect
         cache[key] = Results.Loading
         cache[key] = try {
-            Results.Done(withContext(Dispatchers.IO) { LyricsLookup.search(provider, asked, youtubeId) })
+            Results.Done(withContext(Dispatchers.IO) { LyricsLookup.search(provider, asked, youtubeId, fresh = fresh || retry > 0) })
         } catch (e: CancellationException) {
             if (cache[key] == Results.Loading) cache.remove(key)
             throw e
@@ -1185,38 +1194,68 @@ private fun SourceSheet(
     providers: List<LyricsProvider>,
     chosen: LyricsProvider?,
     onPick: (LyricsProvider) -> Unit,
+    onRefresh: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    // Opens as sheets do and drags up to at most this share of the screen; past it the list scrolls.
+    val tallest = (LocalConfiguration.current.screenHeightDp * SHEET_MAX_SHARE).dp
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            stringResource(R.string.lyrics_screen_sources_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-        Text(
-            stringResource(R.string.lyrics_screen_sheet_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 8.dp)
-        )
-        // The app's choice rows, as in the tags sheet: one group, the chosen source lit with its tick.
-        LazyColumn(
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            itemsIndexed(providers, key = { _, p -> p.key }) { index, p ->
-                ChoiceRow(
-                    label = p.label,
-                    description = null,
-                    chosen = p == chosen,
-                    role = Role.RadioButton,
-                    shape = groupShape(index, providers.size),
-                    leading = { ToneBadge(Icons.Filled.Lyrics, MenuTone.Accent) },
-                    trailing = { LevelTag(stringResource(levelLabelKey(p.best))) },
-                    onClick = { onPick(p) }
-                )
+        Column(Modifier.heightIn(max = tallest)) {
+            // The refresh sits beside the title, as the clears do in the search options sheet.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, bottom = 8.dp)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.lyrics_screen_sources_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        stringResource(R.string.lyrics_screen_sheet_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    com.hazel.android.ui.components.ShapeIconButton(onClick = onRefresh, filled = true, size = 52.dp) {
+                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.lyrics_screen_refresh), modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.lyrics_screen_refresh),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 84.dp)
+                    )
+                }
+            }
+            // The app's choice rows, as in the tags sheet: one group, the chosen source lit with its tick.
+            LazyColumn(
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.weight(1f, fill = false)
+            ) {
+                itemsIndexed(providers, key = { _, p -> p.key }) { index, p ->
+                    ChoiceRow(
+                        label = p.label,
+                        description = null,
+                        chosen = p == chosen,
+                        role = Role.RadioButton,
+                        shape = groupShape(index, providers.size),
+                        leading = { ToneBadge(Icons.Filled.Lyrics, MenuTone.Accent) },
+                        trailing = { LevelTag(stringResource(levelLabelKey(p.best))) },
+                        onClick = { onPick(p) }
+                    )
+                }
             }
         }
     }
@@ -1253,17 +1292,15 @@ private fun SourcesTab(
                 tonal = true
             )
         }
-        ConnectedRows(
-            lyricsProviderRows(
-                saved = settings.order,
-                onChange = onOrder,
-                editing = editing,
-                chosen = chosen,
-                unusable = { it.needsYoutubeId && youtubeId == null },
-                onPick = onPick,
-                onRefused = onRefused,
-                onLastOn = onLastOn
-            )
+        LyricsProviderList(
+            saved = settings.order,
+            onChange = onOrder,
+            editing = editing,
+            chosen = chosen,
+            unusable = { it.needsYoutubeId && youtubeId == null },
+            onPick = onPick,
+            onRefused = onRefused,
+            onLastOn = onLastOn
         )
         Spacer(Modifier.height(BAR_ROOM))
     }
@@ -1287,20 +1324,21 @@ private fun EditorBar(
     val moving = rememberAnimationsOn()
     val bounds = remember { mutableStateMapOf<Tab, Pair<Float, Float>>() }
     var host by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val x = remember { Animatable(0f) }
-    val w = remember { Animatable(0f) }
+    // One run from where the highlight is to the open tab, aimed at that tab's place as it is
+    // each frame, so it lands on the tab while the tab itself is still widening for its label.
+    val progress = remember { Animatable(1f) }
+    val from = remember { floatArrayOf(0f, 0f) }
+    val shown = remember { floatArrayOf(0f, 0f) }
     var placed by remember { mutableStateOf(false) }
-    val target = bounds[tab]
-    LaunchedEffect(target) {
-        val (left, width) = target ?: return@LaunchedEffect
+    if (!placed && bounds[tab] != null) placed = true
+    LaunchedEffect(tab) {
         if (!placed || !moving) {
-            x.snapTo(left)
-            w.snapTo(width)
-            placed = true
-        } else {
-            launch { x.animateTo(left, TAB_SPRING) }
-            launch { w.animateTo(width, TAB_SPRING) }
+            progress.snapTo(1f)
+            return@LaunchedEffect
         }
+        shown.copyInto(from)
+        progress.snapTo(0f)
+        progress.animateTo(1f, TAB_SPRING)
     }
     val tint = accentTint()
     Row(
@@ -1315,12 +1353,15 @@ private fun EditorBar(
                 .background(barColor)
                 .onGloballyPositioned { host = it }
                 .drawBehind {
-                    if (!placed) return@drawBehind
+                    val (left, width) = bounds[tab] ?: return@drawBehind
+                    val t = progress.value
+                    shown[0] = from[0] + (left - from[0]) * t
+                    shown[1] = from[1] + (width - from[1]) * t
                     val h = TAB_HEIGHT.toPx()
                     drawRoundRect(
                         color = tint,
-                        topLeft = Offset(x.value, (size.height - h) / 2f),
-                        size = Size(w.value, h),
+                        topLeft = Offset(shown[0], (size.height - h) / 2f),
+                        size = Size(shown[1], h),
                         cornerRadius = CornerRadius(h / 2f)
                     )
                 }
@@ -1406,6 +1447,9 @@ private fun BarTab(
     ) {
         Icon(icon, contentDescription = if (selected) null else label, tint = tone, modifier = Modifier.size(22.dp))
         if (selected) {
+            // The label fades in as the tab widens for it, rather than showing whole at once.
+            val shownLabel = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { shownLabel.animateTo(1f, tween(LABEL_FADE_MS)) }
             Spacer(Modifier.width(8.dp))
             Text(
                 label,
@@ -1413,7 +1457,8 @@ private fun BarTab(
                 fontWeight = FontWeight.SemiBold,
                 color = tone,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.graphicsLayer { alpha = shownLabel.value }
             )
         }
     }
@@ -1426,6 +1471,9 @@ private class SearchState(initialText: String) {
     var text by mutableStateOf(initialText)
     var asked by mutableStateOf(initialText)
     val cache = mutableStateMapOf<String, Results>()
+    /** Searches to ask again, past the lists kept from before; [refreshes] starts them. */
+    val fresh = mutableSetOf<String>()
+    var refreshes by mutableIntStateOf(0)
 }
 
 @Composable
@@ -1482,11 +1530,14 @@ private const val SKIP_MS = SKIP_SECONDS * 1000L
 private val PLAY_SIZE = 52.dp
 private val SKIP_SIZE = 40.dp
 private val MAX_WIDTH = 720.dp
+private const val SHEET_MAX_SHARE = 0.8f
 private val BAR_HEIGHT = 64.dp
 private val TAB_HEIGHT = 50.dp
 private const val TAB_FADE_MS = 180
-private val TAB_SPRING = spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
-private val TAB_SIZE_SPRING = spring<IntSize>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
+private val TAB_SPRING = spring<Float>(dampingRatio = 0.85f, stiffness = TAB_STIFFNESS)
+private val TAB_SIZE_SPRING = spring<IntSize>(dampingRatio = 0.85f, stiffness = TAB_STIFFNESS)
+private const val TAB_STIFFNESS = 700f
+private const val LABEL_FADE_MS = 180
 /** Room kept under scrolling content for the floating bar. */
 private val BAR_ROOM = 96.dp
 

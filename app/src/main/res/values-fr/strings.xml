@@ -291,6 +291,7 @@
     <string name="lyrics_screen_remove">Retirer les paroles</string>
     <string name="lyrics_screen_result_empty">Ces paroles n\'ont pas de texte. Choisis-en d\'autres</string>
     <string name="lyrics_screen_retry">Réessayer</string>
+    <string name="lyrics_screen_refresh">Actualiser</string>
     <string name="lyrics_screen_save_lrc">Enregistrer le .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">Un fichier de paroles à côté du morceau</string>
     <string name="lyrics_screen_search">Rechercher</string>
