@@ -95,4 +95,20 @@ class LyricsChoiceTest {
         assertNull(LyricsChoice.parentDocumentId("msf:12"))
         assertNull(LyricsChoice.parentDocumentId("noid"))
     }
+
+    @Test
+    fun `own lyrics shape, stamping and the next row`() {
+        val text = "[ti:Song]\nfirst line\n[00:05.00]second\n\nthird"
+        assertEquals(LyricsChoice.OwnShape(lines = 3, untimed = 2), LyricsChoice.ownShape(text))
+        assertEquals(1, LyricsChoice.firstUntimed(text))
+        assertEquals(2, LyricsChoice.rowAt(text, text.indexOf("second")))
+        val (stamped, next) = LyricsChoice.stampRow(text, 1, 1500)!!
+        assertEquals("[ti:Song]\n[00:01.50]first line\n[00:05.00]second\n\nthird", stamped)
+        assertEquals(stamped.indexOf("[00:05.00]"), next)
+        val (again, _) = LyricsChoice.stampRow(stamped, 2, 6000)!!
+        assertTrue(again.contains("[00:06.00]second"))
+        assertNull(LyricsChoice.stampRow(text, 0, 1000))
+        assertNull(LyricsChoice.stampRow(text, 3, 1000))
+        assertEquals(false, LyricsChoice.ownShape("plain\nwords").synced)
+    }
 }

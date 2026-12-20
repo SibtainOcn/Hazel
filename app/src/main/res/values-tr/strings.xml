@@ -257,6 +257,7 @@
     <string name="lyrics_screen_chip_off">Şarkı sözü: Kapalı</string>
     <string name="lyrics_screen_chip_auto">Şarkı sözü: Otomatik</string>
     <string name="lyrics_screen_chip_picked">Şarkı sözü: %1$s</string>
+    <string name="lyrics_screen_chip_own">Şarkı sözü: Kendi sözlerin</string>
     <string name="lyrics_screen_none">Şarkı sözü yok</string>
     <string name="lyrics_screen_auto">Otomatik</string>
     <string name="lyrics_screen_cleanup_label">Şarkı sözü düzenlemeleri</string>
@@ -294,6 +295,39 @@
     <string name="lyrics_screen_source_auto">Otomatik eşleşme</string>
     <string name="lyrics_screen_source_file">Dosyada</string>
     <string name="lyrics_screen_source_picked">Seçildi</string>
+    <string name="lyrics_screen_off">Kapalı</string>
+    <string name="lyrics_screen_own">Kendi sözlerin</string>
+    <string name="lyrics_screen_own_empty">Elindeki sözleri ekle</string>
+    <string name="lyrics_screen_own_paste">Sözleri yapıştır</string>
+    <string name="lyrics_screen_own_paste_hint">Kopyaladığından, LRC veya düz metin</string>
+    <string name="lyrics_screen_own_import">Dosya içe aktar</string>
+    <string name="lyrics_screen_own_import_hint">Herhangi bir klasörden .lrc, .txt veya .ttml</string>
+    <string name="lyrics_screen_own_write">Kendin yaz</string>
+    <string name="lyrics_screen_own_write_hint">Yaz, sonra çalarken her satıra zaman damgası vur</string>
+    <string name="lyrics_screen_own_edit">Sözlerini düzenle</string>
+    <string name="lyrics_screen_own_title">Sözlerin</string>
+    <string name="lyrics_screen_own_use">Bu sözleri kullan</string>
+    <string name="lyrics_screen_own_text">Metin</string>
+    <string name="lyrics_screen_own_preview">Önizleme</string>
+    <string name="lyrics_screen_own_placeholder">Sözleri yapıştır veya yaz. [00:12.50] gibi satırlar senkronludur</string>
+    <string name="lyrics_screen_own_partly">Kısmen senkronlu</string>
+    <string name="lyrics_screen_own_from">%1$s kaynağından</string>
+    <string name="lyrics_screen_own_stamp">%1$d. satıra %2$s damgası vur</string>
+    <string name="lyrics_screen_own_stamp_next">Sonraki satıra %1$s damgası vur</string>
+    <string name="lyrics_screen_own_all_timed">Her satırın zamanı var</string>
+    <string name="lyrics_screen_own_nothing_pasted">Yapıştırılacak bir şey yok</string>
+    <string name="lyrics_screen_own_bad_file">.lrc, .txt veya .ttml dosyası seç</string>
+    <string name="lyrics_screen_own_unreadable">Dosya okunamadı</string>
+    <string name="lyrics_screen_own_add_lines">Önce birkaç satır ekle</string>
+    <string name="lyrics_screen_own_no_preview">Henüz çalınacak bir şey yok. Akışını görmek için zaman ekle</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="one">%d satır</item>
+        <item quantity="other">%d satır</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="one">%d zamansız</item>
+        <item quantity="other">%d zamansız</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">Kaynaklar</string>
     <string name="lyrics_screen_sources_title">Şurada ara</string>
     <string name="lyrics_screen_sources_hint">Orada aramak için bir kaynağa dokunun</string>

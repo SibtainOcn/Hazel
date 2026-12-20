@@ -121,7 +121,9 @@ object LyricsStage {
                 }
             }
         }
-        val found = picked ?: run {
+        val own = want.pick?.takeIf { it.own }?.let { LrcText.lyricsOf(it.text) }?.takeIf { it.loaded }
+        val chosen = own ?: picked
+        val found = chosen ?: run {
             val removed = LyricsTimeline.removedSegments(info?.optJSONArray("sponsorblock_chapters"), shape.removedCategories)
             val song = if (info == null) LyricsTags.song(context, file, forDownload = true) else null
             val q = query(info, title, uploader, url, durationSeconds, song, LyricsTimeline.totalMs(removed))
@@ -129,7 +131,7 @@ object LyricsStage {
             LyricsLookup.find(q, want.order, want.level)
         } ?: return Outcome.NOT_FOUND
 
-        val level = if (picked != null) picked.level ?: want.level else minOf(found.level ?: LyricsLevel.PLAIN, want.level)
+        val level = if (chosen != null) chosen.level ?: want.level else minOf(found.level ?: LyricsLevel.PLAIN, want.level)
         val moved = timeline(info, shape).apply(found)
         if (found.lines.isNotEmpty() && moved.lines.isEmpty() && moved.plain.isBlank()) return Outcome.NOT_FOUND
         val offset = want.pick?.offsetMs ?: 0L

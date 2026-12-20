@@ -257,6 +257,7 @@
     <string name="lyrics_screen_chip_off">بول: بند</string>
     <string name="lyrics_screen_chip_auto">بول: خودکار</string>
     <string name="lyrics_screen_chip_picked">بول: %1$s</string>
+    <string name="lyrics_screen_chip_own">بول: اپنے</string>
     <string name="lyrics_screen_none">کوئی بول نہیں</string>
     <string name="lyrics_screen_auto">خودکار</string>
     <string name="lyrics_screen_cleanup_label">بولوں کی ترامیم</string>
@@ -294,6 +295,39 @@
     <string name="lyrics_screen_source_auto">خودکار میل</string>
     <string name="lyrics_screen_source_file">فائل میں</string>
     <string name="lyrics_screen_source_picked">چنے گئے</string>
+    <string name="lyrics_screen_off">بند</string>
+    <string name="lyrics_screen_own">اپنے</string>
+    <string name="lyrics_screen_own_empty">اپنے پاس کے بول شامل کریں</string>
+    <string name="lyrics_screen_own_paste">بول پیسٹ کریں</string>
+    <string name="lyrics_screen_own_paste_hint">جو کاپی کیا ہے، LRC یا سادہ متن</string>
+    <string name="lyrics_screen_own_import">فائل امپورٹ کریں</string>
+    <string name="lyrics_screen_own_import_hint">کسی بھی فولڈر سے .lrc، .txt یا .ttml</string>
+    <string name="lyrics_screen_own_write">خود لکھیں</string>
+    <string name="lyrics_screen_own_write_hint">ٹائپ کریں، پھر چلتے وقت ہر لائن پر وقت لگائیں</string>
+    <string name="lyrics_screen_own_edit">اپنے بول بدلیں</string>
+    <string name="lyrics_screen_own_title">آپ کے بول</string>
+    <string name="lyrics_screen_own_use">یہ بول استعمال کریں</string>
+    <string name="lyrics_screen_own_text">متن</string>
+    <string name="lyrics_screen_own_preview">پیش منظر</string>
+    <string name="lyrics_screen_own_placeholder">بول پیسٹ یا ٹائپ کریں۔ [00:12.50] جیسی لائنیں ہم وقت ہوتی ہیں</string>
+    <string name="lyrics_screen_own_partly">کچھ ہم وقت</string>
+    <string name="lyrics_screen_own_from">%1$s سے</string>
+    <string name="lyrics_screen_own_stamp">لائن %1$d پر %2$s لگائیں</string>
+    <string name="lyrics_screen_own_stamp_next">اگلی لائن پر %1$s لگائیں</string>
+    <string name="lyrics_screen_own_all_timed">ہر لائن کا وقت ہے</string>
+    <string name="lyrics_screen_own_nothing_pasted">پیسٹ کرنے کو کچھ نہیں</string>
+    <string name="lyrics_screen_own_bad_file">.lrc، .txt یا .ttml فائل چنیں</string>
+    <string name="lyrics_screen_own_unreadable">وہ فائل پڑھی نہیں جا سکی</string>
+    <string name="lyrics_screen_own_add_lines">پہلے کچھ لائنیں شامل کریں</string>
+    <string name="lyrics_screen_own_no_preview">ابھی چلانے کو کچھ نہیں۔ چلتا دیکھنے کے لیے وقت شامل کریں</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="one">%d لائن</item>
+        <item quantity="other">%d لائنیں</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="one">%d بغیر وقت</item>
+        <item quantity="other">%d بغیر وقت</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">ذرائع</string>
     <string name="lyrics_screen_sources_title">یہاں تلاش کریں</string>
     <string name="lyrics_screen_sources_hint">کسی ذریعے پر ٹیپ کر کے وہاں تلاش کریں</string>

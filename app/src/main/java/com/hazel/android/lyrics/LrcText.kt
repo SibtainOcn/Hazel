@@ -21,6 +21,12 @@ object LrcText {
     private val OFFSET = Regex("""^\[offset:\s*([+-]?\d+)\s*]$""", RegexOption.IGNORE_CASE)
 
     /** Lines of LRC or enhanced LRC text, sorted by time; plain text gives none. */
+    /** Lyrics the user gave as text: synced where it has stamps, else plain. */
+    fun lyricsOf(text: String): Lyrics {
+        val lines = parse(text)
+        return Lyrics(LyricsProvider.entries.first(), "", lines = lines, plain = if (lines.isEmpty()) text.removePrefix("\uFEFF").trim() else "")
+    }
+
     fun parse(text: String): List<LyricLine> {
         val lines = ArrayList<LyricLine>()
         for (line in text.lineSequence()) {

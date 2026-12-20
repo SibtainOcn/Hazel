@@ -251,6 +251,7 @@
     <string name="lyrics_screen_chip_off">歌詞: オフ</string>
     <string name="lyrics_screen_chip_auto">歌詞: 自動</string>
     <string name="lyrics_screen_chip_picked">歌詞: %1$s</string>
+    <string name="lyrics_screen_chip_own">歌詞: 自分の歌詞</string>
     <string name="lyrics_screen_none">歌詞なし</string>
     <string name="lyrics_screen_auto">自動</string>
     <string name="lyrics_screen_cleanup_label">歌詞の編集</string>
@@ -288,6 +289,37 @@
     <string name="lyrics_screen_source_auto">自動マッチ</string>
     <string name="lyrics_screen_source_file">ファイル内</string>
     <string name="lyrics_screen_source_picked">選択済み</string>
+    <string name="lyrics_screen_off">オフ</string>
+    <string name="lyrics_screen_own">自分の歌詞</string>
+    <string name="lyrics_screen_own_empty">手元の歌詞を追加します</string>
+    <string name="lyrics_screen_own_paste">歌詞を貼り付け</string>
+    <string name="lyrics_screen_own_paste_hint">コピーした内容から、LRC または普通のテキスト</string>
+    <string name="lyrics_screen_own_import">ファイルをインポート</string>
+    <string name="lyrics_screen_own_import_hint">任意のフォルダの .lrc、.txt、.ttml</string>
+    <string name="lyrics_screen_own_write">自分で書く</string>
+    <string name="lyrics_screen_own_write_hint">入力して、再生しながら各行に時間を付けます</string>
+    <string name="lyrics_screen_own_edit">自分の歌詞を編集</string>
+    <string name="lyrics_screen_own_title">あなたの歌詞</string>
+    <string name="lyrics_screen_own_use">この歌詞を使う</string>
+    <string name="lyrics_screen_own_text">テキスト</string>
+    <string name="lyrics_screen_own_preview">プレビュー</string>
+    <string name="lyrics_screen_own_placeholder">歌詞を貼り付けるか入力します。[00:12.50] のような行は同期されます</string>
+    <string name="lyrics_screen_own_partly">一部同期</string>
+    <string name="lyrics_screen_own_from">%1$s から</string>
+    <string name="lyrics_screen_own_stamp">%1$d 行目に %2$s を付ける</string>
+    <string name="lyrics_screen_own_stamp_next">次の行に %1$s を付ける</string>
+    <string name="lyrics_screen_own_all_timed">すべての行に時間があります</string>
+    <string name="lyrics_screen_own_nothing_pasted">貼り付ける内容がありません</string>
+    <string name="lyrics_screen_own_bad_file">.lrc、.txt、.ttml ファイルを選んでください</string>
+    <string name="lyrics_screen_own_unreadable">そのファイルを読み込めませんでした</string>
+    <string name="lyrics_screen_own_add_lines">先に何行か追加してください</string>
+    <string name="lyrics_screen_own_no_preview">まだ再生できません。時間を付けると流れます</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="other">%d 行</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="other">時間なし %d 行</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">ソース</string>
     <string name="lyrics_screen_sources_title">検索先</string>
     <string name="lyrics_screen_sources_hint">ソースをタップするとそこで検索します</string>
