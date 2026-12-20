@@ -502,27 +502,30 @@ fun FormatSheet(
             // them, and a short bar under the chosen word says which without ruling a line
             // across the sheet. The link and incognito buttons take the room to their right,
             // rather than a row of their own at the end of the sheet.
-            // layout-safe: the tabs and two icon buttons; nothing here holds a long label
+            // layout-safe: the tabs shorten with an ellipsis before the icon buttons give way
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // The tabs take the room the buttons leave, and their words shorten before the
+                // buttons on a narrow screen or with a large font.
                 Row(
                     // The words, not their touch targets, line up with the heading.
-                    modifier = Modifier.offset(x = -SHEET_TAB_PADDING),
+                    modifier = Modifier.weight(1f).offset(x = -SHEET_TAB_PADDING),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SheetTab(
                         label = stringResource(R.string.format_sheet_tab_audio),
                         selected = !videoTab,
                         enabled = info.audioFormats.isNotEmpty(),
-                        onClick = { videoTab = false }
+                        onClick = { videoTab = false },
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     SheetTab(
                         label = stringResource(R.string.format_sheet_tab_video),
                         selected = videoTab,
                         enabled = info.videoFormats.isNotEmpty(),
-                        onClick = { videoTab = true }
+                        onClick = { videoTab = true },
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
-                Spacer(modifier = Modifier.weight(1f))
                 // Play, link and incognito as one connected group, round at the outside.
                 val startShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
                 if (onPlay != null) {
@@ -547,6 +550,14 @@ fun FormatSheet(
                     shape = if (onPlay != null) RoundedCornerShape(8.dp) else startShape
                 )
                 Spacer(modifier = Modifier.width(3.dp))
+                // Lyrics one tap away for a song, lit while this download gets them.
+                if (!videoTab && (!confirmAsApply || lyricsInApply)) {
+                    val lyricsAdded = com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(
+                        com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
+                    )
+                    SheetLyricsButton(on = lyricsAdded, onClick = { openDialog = SheetDialog.LYRICS })
+                    Spacer(modifier = Modifier.width(3.dp))
+                }
                 com.hazel.android.ui.screens.download.LocalFailureLog.current?.let { showLog ->
                     com.hazel.android.ui.screens.download.SheetErrorButton(onClick = showLog)
                     Spacer(modifier = Modifier.width(3.dp))
@@ -1266,7 +1277,8 @@ internal fun SheetTab(
     label: String,
     selected: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
@@ -1284,7 +1296,7 @@ internal fun SheetTab(
         label = "sheetTabBar"
     )
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .selectable(selected = selected, enabled = enabled, role = Role.Tab) { onClick(); if (!selected) haptics.pick() }
             .padding(horizontal = SHEET_TAB_PADDING, vertical = 8.dp),
@@ -1294,7 +1306,9 @@ internal fun SheetTab(
             label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = textColor
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.height(6.dp))
         Box(

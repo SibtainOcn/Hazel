@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
@@ -78,7 +80,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,7 +146,9 @@ import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.FlatChip
 import com.hazel.android.ui.components.HazelWavyIndicator
+import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.player.MorphingPlayButton
 import com.hazel.android.ui.components.player.SeekScrub
@@ -160,7 +163,9 @@ import com.hazel.android.ui.screens.download.SheetSection
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.ToggleRow
 import com.hazel.android.ui.screens.download.rememberStatusToastState
+import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.ConnectedRows
+import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.screens.preferences.lyricsProviderRows
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
@@ -480,6 +485,7 @@ internal fun LyricsEditor(
                                 onImport = ::importOwn,
                                 onWrite = { openOwn("", null) },
                                 onEditOwn = { openOwn(ownText, null) },
+                                levelCap = settings.level,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Tab.SEARCH -> SearchTab(
@@ -761,6 +767,7 @@ private fun LyricsTab(
     onImport: () -> Unit,
     onWrite: () -> Unit,
     onEditOwn: () -> Unit,
+    levelCap: LyricsLevel,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -801,7 +808,7 @@ private fun LyricsTab(
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 6.dp)) {
             Text(
-                choiceStatus(choice, file, autoMatch, picked, shown),
+                choiceStatus(choice, file, autoMatch, picked, shown, levelCap),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 maxLines = 2,
@@ -857,8 +864,9 @@ private fun LyricsTab(
 }
 
 @Composable
-private fun choiceStatus(choice: Choice, file: FileState?, autoMatch: Found, picked: Found?, shown: Lyrics?): String {
-    val level = levelLabel(shown?.level)
+private fun choiceStatus(choice: Choice, file: FileState?, autoMatch: Found, picked: Found?, shown: Lyrics?, cap: LyricsLevel): String {
+    // A match or a pick is saved at the Timing setting, so the line says what will be saved.
+    val level = levelLabel(shown?.level?.let { if (choice == Choice.AUTO || choice == Choice.PICKED) minOf(it, cap) else it })
     return when {
         file?.gone == true -> stringResource(R.string.lyrics_screen_file_gone)
         choice == Choice.FILE && file?.reading == true -> stringResource(R.string.lyrics_screen_reading)
@@ -1190,21 +1198,22 @@ private fun SourceSheet(
             color = scheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 8.dp)
         )
-        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
-            items(providers, key = { it.key }) { p ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.RadioButton) { onPick(p) }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    RadioButton(selected = p == chosen, onClick = null)
-                    Spacer(Modifier.width(12.dp))
-                    Text(p.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    LevelTag(stringResource(levelLabelKey(p.best)))
-                }
+        // The app's choice rows, as in the tags sheet: one group, the chosen source lit with its tick.
+        LazyColumn(
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            itemsIndexed(providers, key = { _, p -> p.key }) { index, p ->
+                ChoiceRow(
+                    label = p.label,
+                    description = null,
+                    chosen = p == chosen,
+                    role = Role.RadioButton,
+                    shape = groupShape(index, providers.size),
+                    leading = { ToneBadge(Icons.Filled.Lyrics, MenuTone.Accent) },
+                    trailing = { LevelTag(stringResource(levelLabelKey(p.best))) },
+                    onClick = { onPick(p) }
+                )
             }
         }
     }
@@ -1380,7 +1389,15 @@ private fun BarTab(
         modifier = modifier
             .height(TAB_HEIGHT)
             .clip(CircleShape)
-            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
+            // The sliding highlight is the press feedback; a ripple of its own would draw a second
+            // pill at the tab before the highlight gets there.
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                role = Role.Tab,
+                onClickLabel = label,
+                onClick = onClick
+            )
             .animateContentSize(TAB_SIZE_SPRING)
             .padding(horizontal = 16.dp)
     ) {

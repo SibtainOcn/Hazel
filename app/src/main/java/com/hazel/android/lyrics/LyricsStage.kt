@@ -131,7 +131,8 @@ object LyricsStage {
             LyricsLookup.find(q, want.order, want.level)
         } ?: return Outcome.NOT_FOUND
 
-        val level = if (chosen != null) chosen.level ?: want.level else minOf(found.level ?: LyricsLevel.PLAIN, want.level)
+        // The user's own lyrics keep all they have; a match or a pick is saved at the Timing setting, as the Lyrics screen shows.
+        val level = if (own != null) own.level ?: want.level else minOf(found.level ?: LyricsLevel.PLAIN, want.level)
         val moved = timeline(info, shape).apply(found)
         if (found.lines.isNotEmpty() && moved.lines.isEmpty() && moved.plain.isBlank()) return Outcome.NOT_FOUND
         val offset = want.pick?.offsetMs ?: 0L

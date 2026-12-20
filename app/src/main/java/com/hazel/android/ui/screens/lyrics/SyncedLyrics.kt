@@ -11,6 +11,12 @@
 
 package com.hazel.android.ui.screens.lyrics
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +47,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,7 +81,7 @@ internal fun SyncedLyrics(
     if (lines.isEmpty()) {
         Text(
             plain,
-            style = lyricRestStyle(),
+            style = lyricStyle().copy(fontWeight = FontWeight.Normal),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
             modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 12.dp)
@@ -124,31 +132,52 @@ internal fun SyncedLyricsList(
             state.animateScrollToItem((current - LINES_ABOVE).coerceAtLeast(0))
         }
     }
-    val restStyle = lyricRestStyle()
-    val activeStyle = lyricActiveStyle()
+    // One text size for every line: the line playing grows by scale, not by a new size, so the
+    // list never lays out again as it moves on, and lines brighten as they near it.
+    val style = lyricStyle()
     LazyColumn(state = state, modifier = modifier.fillMaxWidth(), contentPadding = contentPadding) {
         itemsIndexed(lines, key = { i, _ -> i }) { i, line ->
             val active = i == current
             val words = if (active) spans[i] else emptyList()
+            val distance = if (current < 0) LINE_FADES.size else kotlin.math.abs(i - current)
+            val scale = animateFloatAsState(
+                if (active) ACTIVE_SCALE else 1f,
+                if (smooth) spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow) else snap(),
+                label = "lyricScale"
+            )
+            val fade = animateFloatAsState(
+                LINE_FADES.getOrElse(distance) { LINE_FADES.last() },
+                if (smooth) spring(stiffness = Spring.StiffnessLow) else snap(),
+                label = "lyricFade"
+            )
+            val origin = if (textAlign == TextAlign.Center) TransformOrigin.Center else TransformOrigin(0f, 0.5f)
             LyricLineText(
                 text = line.text.ifBlank { "♪" },
                 spans = words,
                 clock = clock,
                 smooth = smooth,
-                style = if (active) activeStyle else restStyle,
+                style = style,
                 litColor = scheme.primary,
-                restColor = when {
-                    active -> scheme.onSurface.copy(alpha = 0.5f)
-                    i < current -> scheme.onSurface.copy(alpha = 0.5f)
-                    else -> scheme.onSurface.copy(alpha = 0.75f)
-                },
+                restColor = if (active && words.isNotEmpty()) scheme.onSurface.copy(alpha = UNSUNG_ALPHA) else scheme.onSurface,
                 lineLit = active && words.isEmpty(),
                 textAlign = textAlign,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .clickable { onLine(line) }
-                    .padding(horizontal = 8.dp, vertical = 7.dp)
+                    // Room for the line playing to grow without reaching past the edge.
+                    .padding(
+                        start = if (textAlign == TextAlign.Center) 14.dp else 8.dp,
+                        end = if (textAlign == TextAlign.Center) 14.dp else 20.dp,
+                        top = 7.dp,
+                        bottom = 7.dp
+                    )
+                    .graphicsLayer {
+                        transformOrigin = origin
+                        scaleX = scale.value
+                        scaleY = scale.value
+                        alpha = fade.value
+                    }
             )
         }
     }
@@ -173,7 +202,8 @@ private fun LyricLineText(
     modifier: Modifier
 ) {
     if (spans.isEmpty()) {
-        Text(text, style = style, color = if (lineLit) litColor else restColor, textAlign = textAlign, modifier = modifier)
+        val tone by animateColorAsState(if (lineLit) litColor else restColor, tween(if (smooth) LINE_TONE_MS else 0), label = "lyricTone")
+        Text(text, style = style, color = tone, textAlign = textAlign, modifier = modifier)
         return
     }
     var layout by remember(text, style) { mutableStateOf<TextLayoutResult?>(null) }
@@ -232,17 +262,27 @@ private fun rememberLyricClock(running: Boolean, precise: () -> Long, settled: (
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
         frame.longValue = read()
-        while (true) withFrameMillis { frame.longValue = read() }
+        while (true) withFrameMillis {
+            // The player's position can step back a little between its updates; the fill only
+            // moves forward unless the step is a real seek.
+            val now = read()
+            val last = frame.longValue
+            frame.longValue = if (now < last && last - now < JITTER_MS) last else now
+        }
     }
     return remember(running) { { if (running) frame.longValue else atRest() } }
 }
 
 @Composable
-private fun lyricRestStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp)
+private fun lyricStyle(): TextStyle =
+    MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
 
-@Composable
-private fun lyricActiveStyle(): TextStyle =
-    MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
+private const val ACTIVE_SCALE = 1.06f
+/** How bright a line is by its distance from the one playing. */
+private val LINE_FADES = listOf(1f, 0.62f, 0.48f, 0.38f, 0.3f)
+private const val UNSUNG_ALPHA = 0.42f
+private const val LINE_TONE_MS = 260
+private const val JITTER_MS = 750L
 
 // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
 

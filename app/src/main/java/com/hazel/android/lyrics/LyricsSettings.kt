@@ -27,7 +27,7 @@ data class LyricsSettings(
     val enabled: Boolean = false,
     val embed: Boolean = true,
     val saveLrc: Boolean = false,
-    val level: LyricsLevel = LyricsLevel.LINE,
+    val level: LyricsLevel = LyricsLevel.WORD,
     val order: List<LyricsProvider.Entry> = LyricsProvider.parseOrder(null)
 ) {
     val activeOrder: List<LyricsProvider> get() = order.filter { it.enabled }.map { it.provider }
