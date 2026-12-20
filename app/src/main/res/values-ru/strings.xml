@@ -303,6 +303,7 @@
     <string name="lyrics_screen_search_empty">На %1$s ничего не найдено</string>
     <string name="lyrics_screen_search_failed">Не удалось связаться с %1$s. Повторите</string>
     <string name="lyrics_screen_search_refused">%1$s отклонил поиск. Попробуйте другой источник</string>
+    <string name="lyrics_screen_search_unreadable">Не удалось прочитать результаты %1$s. Попробуйте другой источник</string>
     <string name="lyrics_screen_search_hint">Исполнитель и песня</string>
     <string name="lyrics_screen_source_auto">Автоматический подбор</string>
     <string name="lyrics_screen_source_file">В файле</string>

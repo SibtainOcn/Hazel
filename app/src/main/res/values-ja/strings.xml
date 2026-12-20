@@ -285,6 +285,7 @@
     <string name="lyrics_screen_search_empty">%1$s では見つかりませんでした</string>
     <string name="lyrics_screen_search_failed">%1$s に接続できません。もう一度お試しください</string>
     <string name="lyrics_screen_search_refused">%1$s に検索を断られました。別のソースを試してください</string>
+    <string name="lyrics_screen_search_unreadable">%1$s の結果を読み込めませんでした。別のソースを試してください</string>
     <string name="lyrics_screen_search_hint">アーティストと曲名</string>
     <string name="lyrics_screen_source_auto">自動マッチ</string>
     <string name="lyrics_screen_source_file">ファイル内</string>

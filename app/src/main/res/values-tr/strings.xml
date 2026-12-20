@@ -291,6 +291,7 @@
     <string name="lyrics_screen_search_empty">%1$s üzerinde bir şey bulunamadı</string>
     <string name="lyrics_screen_search_failed">%1$s erişilemiyor. Tekrar dene</string>
     <string name="lyrics_screen_search_refused">%1$s aramayı reddetti. Başka bir kaynak dene</string>
+    <string name="lyrics_screen_search_unreadable">%1$s sonuçları okunamadı. Başka bir kaynak dene</string>
     <string name="lyrics_screen_search_hint">Sanatçı ve şarkı</string>
     <string name="lyrics_screen_source_auto">Otomatik eşleşme</string>
     <string name="lyrics_screen_source_file">Dosyada</string>

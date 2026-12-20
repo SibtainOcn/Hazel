@@ -22,8 +22,8 @@ class LyricsOvhSource(http: LyricsHttp) : LyricsSource(http) {
 
     override fun search(text: String): List<Lyrics> {
         if (text.isBlank()) return emptyList()
-        val res = json(http.get("$API/suggest/${LyricsHttp.path(text)}"))
-        return res?.optJSONArray("data").objects().mapNotNull {
+        val res = json(http.get("$API/suggest/${LyricsHttp.path(text)}")) ?: return emptyList()
+        return (res.optJSONArray("data") ?: throw unreadable()).objects().mapNotNull {
             val artist = it.optJSONObject("artist")?.str("name").orEmpty()
             val title = it.str("title")
             if (artist.isBlank() || title.isBlank()) null

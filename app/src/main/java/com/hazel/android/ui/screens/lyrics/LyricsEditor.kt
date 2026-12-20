@@ -141,6 +141,7 @@ import com.hazel.android.lyrics.LyricsProvider
 import com.hazel.android.lyrics.LyricsQuery
 import com.hazel.android.lyrics.LyricsSettings
 import com.hazel.android.lyrics.LyricsSettingsStore
+import com.hazel.android.lyrics.LyricsShapeException
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.components.DialogSystemBars
@@ -200,8 +201,8 @@ private sealed interface Found {
 
 private sealed interface Results {
     data object Loading : Results
-    /** [refused]: the source answered but turned the request away, so a retry won't help. */
-    data class Failed(val refused: Boolean = false) : Results
+    /** [refused]: the source turned the request away; [unreadable]: it answered in a shape we can't read. Neither is helped by a retry. */
+    data class Failed(val refused: Boolean = false, val unreadable: Boolean = false) : Results
     data class Done(val list: List<Lyrics>) : Results
 }
 
@@ -1021,7 +1022,7 @@ private fun SearchTab(
             if (cache[key] == Results.Loading) cache.remove(key)
             throw e
         } catch (e: Exception) {
-            Results.Failed(refused = (e as? LyricsHttpException)?.refused == true)
+            Results.Failed(refused = (e as? LyricsHttpException)?.refused == true, unreadable = e is LyricsShapeException)
         }
     }
 
@@ -1082,6 +1083,8 @@ private fun SearchTab(
             }
             results is Results.Failed && results.refused ->
                 Message(stringResource(R.string.lyrics_screen_search_refused, provider.label), error = true)
+            results is Results.Failed && results.unreadable ->
+                Message(stringResource(R.string.lyrics_screen_search_unreadable, provider.label), error = true)
             results is Results.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Message(stringResource(R.string.lyrics_screen_search_failed, provider.label), error = true)
                 TextButton(onClick = {

@@ -285,6 +285,7 @@
     <string name="lyrics_screen_search_empty">%1$s에서 찾지 못했습니다</string>
     <string name="lyrics_screen_search_failed">%1$s에 연결할 수 없습니다. 다시 시도하세요</string>
     <string name="lyrics_screen_search_refused">%1$s에서 검색을 거부했어요. 다른 소스를 사용해 보세요</string>
+    <string name="lyrics_screen_search_unreadable">%1$s의 결과를 읽을 수 없어요. 다른 소스를 사용해 보세요</string>
     <string name="lyrics_screen_search_hint">아티스트와 노래</string>
     <string name="lyrics_screen_source_auto">자동 일치</string>
     <string name="lyrics_screen_source_file">파일 안</string>

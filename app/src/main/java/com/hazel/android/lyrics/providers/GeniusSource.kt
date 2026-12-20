@@ -22,8 +22,9 @@ class GeniusSource(http: LyricsHttp) : LyricsSource(http) {
 
     override fun search(text: String): List<Lyrics> {
         if (text.isBlank()) return emptyList()
-        val res = json(http.get("$SITE/api/search/song?" + LyricsHttp.query("q" to text, "per_page" to 10)))
-        val hits = res?.optJSONObject("response")?.optJSONArray("sections").objects().flatMap { it.optJSONArray("hits").objects() }
+        val res = json(http.get("$SITE/api/search/song?" + LyricsHttp.query("q" to text, "per_page" to 10))) ?: return emptyList()
+        val sections = res.optJSONObject("response")?.optJSONArray("sections") ?: throw unreadable()
+        val hits = sections.objects().flatMap { it.optJSONArray("hits").objects() }
         return hits.mapNotNull { it.optJSONObject("result") }
             .filter { !it.optBoolean("instrumental") && it.str("path").startsWith("/") }
             .map {
@@ -37,11 +38,14 @@ class GeniusSource(http: LyricsHttp) : LyricsSource(http) {
         if (result.loaded) return result
         if (!result.id.startsWith("/") || result.id.startsWith("//")) return null
         val page = http.get(SITE + result.id) ?: return null
-        return withText(result, emptyList(), parsePage(page) ?: return null)
+        // A song page always has the lyrics containers, unless Genius marks it as an instrumental.
+        val text = parsePage(page) ?: if (page.contains(INSTRUMENTAL, ignoreCase = true)) return null else throw unreadable()
+        return withText(result, emptyList(), text)
     }
 
     companion object {
         private const val SITE = "https://genius.com"
+        private const val INSTRUMENTAL = "instrumental"
         private val CONTAINER = Regex("""<div[^>]*data-lyrics-container="true"[^>]*>""")
         private val RAW_BREAK = Regex("""\s*\n\s*""")
         private val EXCLUDED = Regex("""<div[^>]*data-exclude-from-selection="true"[^>]*>.*?</div>""", RegexOption.DOT_MATCHES_ALL)

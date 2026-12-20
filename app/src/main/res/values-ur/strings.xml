@@ -291,6 +291,7 @@
     <string name="lyrics_screen_search_empty">%1$s پر کچھ نہیں ملا</string>
     <string name="lyrics_screen_search_failed">%1$s تک رسائی نہیں ہو سکی۔ دوبارہ کوشش کریں</string>
     <string name="lyrics_screen_search_refused">%1$s نے تلاش مسترد کر دی۔ کوئی اور ذریعہ آزمائیں</string>
+    <string name="lyrics_screen_search_unreadable">%1$s کے نتائج پڑھے نہیں جا سکے۔ کوئی اور ذریعہ آزمائیں</string>
     <string name="lyrics_screen_search_hint">فنکار اور گانا</string>
     <string name="lyrics_screen_source_auto">خودکار میل</string>
     <string name="lyrics_screen_source_file">فائل میں</string>

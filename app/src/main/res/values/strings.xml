@@ -303,6 +303,7 @@
     <string name="lyrics_screen_search_empty">Nothing found on %1$s</string>
     <string name="lyrics_screen_search_failed">Couldn\'t reach %1$s. Try again</string>
     <string name="lyrics_screen_search_refused">%1$s turned the search away. Try another source</string>
+    <string name="lyrics_screen_search_unreadable">Couldn\'t read results from %1$s. Try another source</string>
     <string name="lyrics_screen_search_hint">Artist and song</string>
     <string name="lyrics_screen_source_auto">Automatic match</string>
     <string name="lyrics_screen_source_file">In the file</string>

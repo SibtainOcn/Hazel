@@ -291,6 +291,7 @@
     <string name="lyrics_screen_search_empty">%1$s पर कुछ नहीं मिला</string>
     <string name="lyrics_screen_search_failed">%1$s तक नहीं पहुँच सके। फिर कोशिश करें</string>
     <string name="lyrics_screen_search_refused">%1$s ने खोज अस्वीकार कर दी। कोई दूसरा स्रोत आज़माएँ</string>
+    <string name="lyrics_screen_search_unreadable">%1$s के नतीजे पढ़े नहीं जा सके। कोई दूसरा स्रोत आज़माएँ</string>
     <string name="lyrics_screen_search_hint">कलाकार और गाना</string>
     <string name="lyrics_screen_source_auto">अपने आप मिला</string>
     <string name="lyrics_screen_source_file">फ़ाइल में</string>
