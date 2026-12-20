@@ -75,10 +75,13 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
         return best?.also { found.put(key, it) }
     }
 
-    /** Results for typed text; the first few without a known level are loaded so the list can show it. */
-    fun search(provider: LyricsProvider, text: String, youtubeId: String?): List<Lyrics> {
+    /**
+     * Results for typed text; the first few without a known level are loaded so the list can show
+     * it. [fresh] asks the provider again rather than giving the list kept from before.
+     */
+    fun search(provider: LyricsProvider, text: String, youtubeId: String?, fresh: Boolean = false): List<Lyrics> {
         val key = "search|${provider.key}|${text.trim().lowercase()}|$youtubeId"
-        searched.get(key)?.let { return it }
+        if (!fresh) searched.get(key)?.let { return it }
         val raw = when (provider) {
             LyricsProvider.YOUTUBE_MUSIC -> youtubeId?.let { (source(provider) as YoutubeMusicSource).forVideo(it) }.orEmpty()
             LyricsProvider.SIMPMUSIC -> youtubeId?.let { (source(provider) as SimpMusicSource).forVideo(it) }

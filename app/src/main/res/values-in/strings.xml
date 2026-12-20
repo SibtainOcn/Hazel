@@ -279,6 +279,7 @@
     <string name="lyrics_screen_remove">Hapus lirik</string>
     <string name="lyrics_screen_result_empty">Lirik ini tidak berisi teks. Pilih yang lain</string>
     <string name="lyrics_screen_retry">Coba lagi</string>
+    <string name="lyrics_screen_refresh">Muat ulang</string>
     <string name="lyrics_screen_save_lrc">Simpan .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">File lirik di sebelah lagu</string>
     <string name="lyrics_screen_search">Cari</string>

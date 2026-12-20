@@ -279,6 +279,7 @@
     <string name="lyrics_screen_remove">가사 삭제</string>
     <string name="lyrics_screen_result_empty">이 가사에는 텍스트가 없습니다. 다른 것을 고르세요</string>
     <string name="lyrics_screen_retry">다시 시도</string>
+    <string name="lyrics_screen_refresh">새로고침</string>
     <string name="lyrics_screen_save_lrc">.lrc 저장</string>
     <string name="lyrics_screen_save_lrc_summary">노래 옆에 두는 가사 파일</string>
     <string name="lyrics_screen_search">검색</string>

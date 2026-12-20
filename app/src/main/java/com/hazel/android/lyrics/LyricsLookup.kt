@@ -25,8 +25,8 @@ object LyricsLookup {
         runInterruptible(Dispatchers.IO) { engine.find(query, order, wanted) }
 
     /** A provider's results for typed text; [youtubeId] for providers that match by video. Throws when the provider fails. */
-    suspend fun search(provider: LyricsProvider, text: String, youtubeId: String? = null): List<Lyrics> =
-        runInterruptible(Dispatchers.IO) { engine.search(provider, text, youtubeId) }
+    suspend fun search(provider: LyricsProvider, text: String, youtubeId: String? = null, fresh: Boolean = false): List<Lyrics> =
+        runInterruptible(Dispatchers.IO) { engine.search(provider, text, youtubeId, fresh) }
 
     /** [result] with its text, or null when it has none. */
     suspend fun load(result: Lyrics): Lyrics? = runInterruptible(Dispatchers.IO) { engine.load(result) }

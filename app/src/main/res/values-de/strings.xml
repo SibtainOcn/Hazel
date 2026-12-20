@@ -285,6 +285,7 @@
     <string name="lyrics_screen_remove">Songtext entfernen</string>
     <string name="lyrics_screen_result_empty">Dieser Songtext hat keinen Text. Wähl einen anderen</string>
     <string name="lyrics_screen_retry">Erneut versuchen</string>
+    <string name="lyrics_screen_refresh">Aktualisieren</string>
     <string name="lyrics_screen_save_lrc">.lrc speichern</string>
     <string name="lyrics_screen_save_lrc_summary">Eine Songtext-Datei neben dem Song</string>
     <string name="lyrics_screen_search">Suchen</string>

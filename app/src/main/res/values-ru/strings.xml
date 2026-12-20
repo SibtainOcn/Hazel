@@ -297,6 +297,7 @@
     <string name="lyrics_screen_remove">Удалить текст</string>
     <string name="lyrics_screen_result_empty">В этом тексте нет слов. Выберите другой</string>
     <string name="lyrics_screen_retry">Повторить</string>
+    <string name="lyrics_screen_refresh">Обновить</string>
     <string name="lyrics_screen_save_lrc">Сохранить .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">Файл текста рядом с песней</string>
     <string name="lyrics_screen_search">Поиск</string>

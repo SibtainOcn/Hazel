@@ -297,6 +297,7 @@
     <string name="lyrics_screen_remove">Remove lyrics</string>
     <string name="lyrics_screen_result_empty">These lyrics have no text. Pick another</string>
     <string name="lyrics_screen_retry">Try again</string>
+    <string name="lyrics_screen_refresh">Refresh</string>
     <string name="lyrics_screen_save_lrc">Save .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">A lyrics file beside the song</string>
     <string name="lyrics_screen_search">Search</string>

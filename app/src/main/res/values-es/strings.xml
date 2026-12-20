@@ -291,6 +291,7 @@
     <string name="lyrics_screen_remove">Quitar letra</string>
     <string name="lyrics_screen_result_empty">Esta letra no tiene texto. Elige otra</string>
     <string name="lyrics_screen_retry">Reintentar</string>
+    <string name="lyrics_screen_refresh">Actualizar</string>
     <string name="lyrics_screen_save_lrc">Guardar .lrc</string>
     <string name="lyrics_screen_save_lrc_summary">Un archivo de letra junto a la canción</string>
     <string name="lyrics_screen_search">Buscar</string>

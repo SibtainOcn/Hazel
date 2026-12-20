@@ -285,6 +285,7 @@
     <string name="lyrics_screen_remove">बोल हटाएँ</string>
     <string name="lyrics_screen_result_empty">इन बोलों में कोई टेक्स्ट नहीं है। दूसरे चुनें</string>
     <string name="lyrics_screen_retry">फिर कोशिश करें</string>
+    <string name="lyrics_screen_refresh">रीफ़्रेश</string>
     <string name="lyrics_screen_save_lrc">.lrc सहेजें</string>
     <string name="lyrics_screen_save_lrc_summary">गाने के पास एक बोल फ़ाइल</string>
     <string name="lyrics_screen_search">खोजें</string>

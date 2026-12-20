@@ -285,6 +285,7 @@
     <string name="lyrics_screen_remove">بول ہٹائیں</string>
     <string name="lyrics_screen_result_empty">ان بولوں میں کوئی متن نہیں۔ کوئی اور چنیں</string>
     <string name="lyrics_screen_retry">دوبارہ کوشش کریں</string>
+    <string name="lyrics_screen_refresh">ریفریش</string>
     <string name="lyrics_screen_save_lrc">.lrc محفوظ کریں</string>
     <string name="lyrics_screen_save_lrc_summary">گانے کے ساتھ ایک بول فائل</string>
     <string name="lyrics_screen_search">تلاش</string>
