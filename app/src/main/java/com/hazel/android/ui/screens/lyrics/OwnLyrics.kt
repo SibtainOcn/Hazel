@@ -17,11 +17,14 @@ import android.provider.OpenableColumns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -111,6 +114,7 @@ internal fun OwnStart(onPaste: () -> Unit, onImport: () -> Unit, onWrite: () -> 
  * change, a preview that runs it, a stamp that times the line at the cursor from the player,
  * and the same timing as the Saving row.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OwnLyricsEditor(
     draft: OwnDraft,
@@ -219,7 +223,8 @@ internal fun OwnLyricsEditor(
             }
         }
         val row = if (preview) LyricsChoice.firstUntimed(text) else LyricsChoice.rowAt(text, draft.value.selection.start)
-        val at = LrcText.stamp(precisePositionMs()).substringBefore('.')
+        // Shown from the player's ticking position, so the label keeps up while it plays.
+        val at = LrcText.stamp(positionMs()).substringBefore('.')
         FilledTonalButton(
             onClick = {
                 if (row < 0) {
@@ -238,7 +243,8 @@ internal fun OwnLyricsEditor(
                 else stringResource(R.string.lyrics_screen_own_stamp, row + 1, at)
             )
         }
-        OffsetRow(offsetMs, onOffset)
+        // While typing, the text gets the room; the timing is back once the keyboard closes.
+        if (!WindowInsets.isImeVisible) OffsetRow(offsetMs, onOffset)
         Spacer(Modifier.padding(bottom = 12.dp))
     }
 }

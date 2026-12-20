@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -402,7 +403,8 @@ internal fun LyricsEditor(
         DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Column(modifier = Modifier.fillMaxSize().imePadding()) {
+                // On a tablet or a phone on its side the screen keeps a readable width, centred.
+                Column(modifier = Modifier.fillMaxHeight().widthIn(max = MAX_WIDTH).fillMaxWidth().align(Alignment.TopCenter).imePadding()) {
                     TopBar(
                         onBack = ::back,
                         onDetails = onDetails.takeIf { ownDraft == null },
@@ -544,7 +546,7 @@ internal fun LyricsEditor(
                             haptics.confirm()
                             onConfirm(EditorResult(choice, shown, offsetMs, embed && file?.canEmbed != false, saveLrc))
                         },
-                        modifier = Modifier.align(Alignment.BottomCenter)
+                        modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_WIDTH)
                     )
                 }
                 StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(top = 72.dp))
@@ -1326,7 +1328,8 @@ private fun EditorBar(
                         label = label,
                         selected = tab == t,
                         onClick = { onTab(t) },
-                        modifier = Modifier.onGloballyPositioned { c ->
+                        // The open tab gives way first, so a long label or a large font never pushes the others out.
+                        modifier = (if (tab == t) Modifier.weight(1f, fill = false) else Modifier).onGloballyPositioned { c ->
                             val h = host
                             if (h != null && h.isAttached && c.isAttached) {
                                 bounds[t] = h.localPositionOf(c, Offset.Zero).x to c.size.width.toFloat()
@@ -1384,7 +1387,14 @@ private fun BarTab(
         Icon(icon, contentDescription = if (selected) null else label, tint = tone, modifier = Modifier.size(22.dp))
         if (selected) {
             Spacer(Modifier.width(8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tone, maxLines = 1)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = tone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -1451,6 +1461,7 @@ private const val SKIP_SECONDS = 10
 private const val SKIP_MS = SKIP_SECONDS * 1000L
 private val PLAY_SIZE = 52.dp
 private val SKIP_SIZE = 40.dp
+private val MAX_WIDTH = 720.dp
 private val BAR_HEIGHT = 64.dp
 private val TAB_HEIGHT = 50.dp
 private const val TAB_FADE_MS = 180
