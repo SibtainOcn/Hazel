@@ -1574,6 +1574,7 @@
     <string name="shortcut_search">Suchen</string>
     <string name="shortcut_converter">Konverter</string>
     <string name="guide_step_share_title">An Hazel teilen</string>
+    <string name="guide_tools_desc">Bearbeite Songs und Videos, die schon auf deinem Handy sind. Du findest sie unter Einstellungen &gt; Werkzeuge.</string>
     <string name="ytdlp_update_channel_name">Engine-Updates</string>
     <string name="ytdlp_update_channel_description">Hinweise zu Updates der yt-dlp-Engine</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s ist verfügbar</string>

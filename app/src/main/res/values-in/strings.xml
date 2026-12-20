@@ -1533,6 +1533,7 @@
     <string name="shortcut_search">Cari</string>
     <string name="shortcut_converter">Konverter</string>
     <string name="guide_step_share_title">Bagikan ke Hazel</string>
+    <string name="guide_tools_desc">Edit lagu dan video yang sudah ada di ponsel. Temukan di Preferensi &gt; Alat.</string>
     <string name="ytdlp_update_channel_name">Pembaruan mesin</string>
     <string name="ytdlp_update_channel_description">Pemberitahuan pembaruan mesin yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s tersedia</string>

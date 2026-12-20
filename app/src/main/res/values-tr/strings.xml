@@ -1596,6 +1596,7 @@
     <string name="shortcut_search">Ara</string>
     <string name="shortcut_converter">Dönüştürücü</string>
     <string name="guide_step_share_title">Hazel ile paylaş</string>
+    <string name="guide_tools_desc">Telefonunuzdaki şarkıları ve videoları düzenleyin. Tercihler &gt; Araçlar bölümünde bulunur.</string>
     <string name="advanced_section_network">Ağ</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Gelişmiş ayarlarda belirlenen proxy üzerinden bağlanılamadı. Çalıştığından ve adresinin doğru olduğundan emin olun.</string>
