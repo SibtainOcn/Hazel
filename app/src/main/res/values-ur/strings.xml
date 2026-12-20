@@ -1063,7 +1063,7 @@
     <string name="widget_quick_actions_label">Hazel فوری اقدامات</string>
     <string name="widget_quick_actions_description">کاپی کیا گیا لنک پیسٹ کریں یا اپنے ڈاؤن لوڈز کھولیں</string>
     <string name="widget_tools_label">Hazel ٹولز</string>
-    <string name="widget_tools_description">ویڈیو یا آڈیو فائل کو ٹرم یا تبدیل کریں</string>
+    <string name="widget_tools_description">فائل ٹرم یا تبدیل کریں، یا گانے میں بول شامل کریں</string>
     <string name="notification_wifi_title">Wi-Fi کا انتظار ہے</string>
     <string name="notification_wifi_text">ڈاؤن لوڈز صرف Wi-Fi پر سیٹ ہیں۔ جب آپ دوبارہ Wi-Fi سے کنیکٹ ہوں گے تو یہ شروع ہو جائیں گے۔</string>
     <string name="notification_run_cancelled_title">ڈاؤن لوڈز منسوخ ہو گئے</string>

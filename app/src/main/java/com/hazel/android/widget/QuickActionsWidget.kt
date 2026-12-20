@@ -38,12 +38,13 @@ class QuickActionsWidget : AppWidgetProvider() {
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.
 
-/** Home-screen widget: open the Trimmer or the Converter. */
+/** Home-screen widget: open the Trimmer, the Converter or the Lyrics tool. */
 class ToolsWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
         WidgetActions.update(context, manager, ids, R.layout.widget_tools) { views ->
             views.setOnClickPendingIntent(R.id.action_trimmer, WidgetActions.openApp(context, "trimmer", 5006))
             views.setOnClickPendingIntent(R.id.action_converter, WidgetActions.openApp(context, "converter", 5005))
+            views.setOnClickPendingIntent(R.id.action_lyrics, WidgetActions.openApp(context, "lyrics_tool", 5007))
         }
 }
 
