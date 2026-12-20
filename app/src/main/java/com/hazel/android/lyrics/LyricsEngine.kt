@@ -17,10 +17,7 @@ import com.hazel.android.lyrics.providers.LrcLibSource
 import com.hazel.android.lyrics.providers.LrcRedSource
 import com.hazel.android.lyrics.providers.LyricsOvhSource
 import com.hazel.android.lyrics.providers.LyricsSource
-import com.hazel.android.lyrics.providers.MegalobizSource
 import com.hazel.android.lyrics.providers.NetEaseSource
-import com.hazel.android.lyrics.providers.QqMusicSource
-import com.hazel.android.lyrics.providers.SimpMusicSource
 import com.hazel.android.lyrics.providers.YoutubeMusicSource
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
@@ -35,8 +32,8 @@ import java.util.concurrent.TimeUnit
 class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
 
     private val sources: Map<LyricsProvider, LyricsSource> = listOf(
-        LrcRedSource(http), YoutubeMusicSource(http), SimpMusicSource(http), LrcLibSource(http), KuGouSource(http),
-        NetEaseSource(http), QqMusicSource(http), MegalobizSource(http), GeniusSource(http), LyricsOvhSource(http)
+        LrcRedSource(http), LrcLibSource(http), KuGouSource(http), GeniusSource(http),
+        NetEaseSource(http), LyricsOvhSource(http), YoutubeMusicSource(http)
     ).associateBy { it.provider }
 
     private val found = Memo<String, Lyrics>(64)
@@ -83,9 +80,9 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
         val key = "search|${provider.key}|${text.trim().lowercase()}|$youtubeId"
         if (!fresh) searched.get(key)?.let { return it }
         val raw = when (provider) {
+            // Matched by the video, it names no song: the row takes the words searched for.
             LyricsProvider.YOUTUBE_MUSIC -> youtubeId?.let { (source(provider) as YoutubeMusicSource).forVideo(it) }.orEmpty()
-            LyricsProvider.SIMPMUSIC -> youtubeId?.let { (source(provider) as SimpMusicSource).forVideo(it) }
-                ?.takeIf { it.isNotEmpty() } ?: source(provider).search(text)
+                .map { if (it.track.isBlank()) it.copy(track = text.trim()) else it }
             else -> if (text.isBlank()) emptyList() else source(provider).search(text.trim())
         }
         // The first few without a level are loaded side by side under one deadline. A row that

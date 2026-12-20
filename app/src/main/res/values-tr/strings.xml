@@ -1391,6 +1391,9 @@
     <string name="lyrics_settings_providers_hint">Yukarıdan aşağı denenir. Bir sağlayıcıyı taşımak için tutamacı basılı tutun.</string>
     <string name="lyrics_settings_youtube_only">Yalnızca YouTube bağlantıları</string>
     <string name="lyrics_settings_move">%1$s öğesini taşı</string>
+    <string name="lyrics_provider_notice_title">%1$s açılsın mı?</string>
+    <string name="lyrics_provider_notice_china">%1$s, Çin merkezli bir müzik hizmetidir. Şarkı sözlerini bulmak için şarkının adı, sanatçısı ve süresi ona gönderilir.</string>
+    <string name="lyrics_provider_notice_small">%1$s, tek bir kişinin işlettiği küçük bir sunucudur; yavaş olabilir veya yanıt vermeyi bırakabilir. Şarkı sözlerini bulmak için şarkının adı ve sanatçısı ona gönderilir.</string>
     <string name="processing_step_save">Kaydet</string>
     <string name="options_cut_title">Kes</string>
     <string name="options_cut_start">Başlangıç</string>

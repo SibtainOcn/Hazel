@@ -1329,6 +1329,9 @@
     <string name="lyrics_settings_providers_hint">Dicoba dari atas. Tahan pegangan untuk memindahkan penyedia.</string>
     <string name="lyrics_settings_youtube_only">Hanya tautan YouTube</string>
     <string name="lyrics_settings_move">Pindahkan %1$s</string>
+    <string name="lyrics_provider_notice_title">Aktifkan %1$s?</string>
+    <string name="lyrics_provider_notice_china">%1$s adalah layanan musik yang berbasis di Tiongkok. Untuk mencari lirik, judul, artis, dan durasi lagu dikirim ke sana.</string>
+    <string name="lyrics_provider_notice_small">%1$s adalah server kecil yang dikelola satu orang, jadi bisa lambat atau berhenti merespons. Untuk mencari lirik, judul dan artis lagu dikirim ke sana.</string>
     <string name="processing_step_save">Simpan</string>
     <string name="options_cut_title">Potong</string>
     <string name="options_cut_start">Mulai</string>

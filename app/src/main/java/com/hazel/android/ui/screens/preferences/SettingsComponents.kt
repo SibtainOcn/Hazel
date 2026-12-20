@@ -630,13 +630,26 @@ internal fun ConfirmSettingDialog(
  */
 @Composable
 internal fun SuggestionsConsentDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConsentDialog(
+        icon = Icons.Filled.Lightbulb,
+        title = stringResource(R.string.search_suggestions_confirm_title),
+        body = stringResource(R.string.search_suggestions_confirm_body),
+        confirm = stringResource(R.string.search_suggestions_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
+}
+
+/** Asked before something is turned on that sends what the user types or plays to another service. */
+@Composable
+internal fun ConsentDialog(icon: ImageVector, title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Filled.Lightbulb, null) },
-        title = { Text(stringResource(R.string.search_suggestions_confirm_title), fontWeight = FontWeight.Bold) },
-        text = { Text(stringResource(R.string.search_suggestions_confirm_body)) },
+        icon = { Icon(icon, null) },
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = { Text(body) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.search_suggestions_confirm)) }
+            TextButton(onClick = onConfirm) { Text(confirm) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.download_cancel)) }

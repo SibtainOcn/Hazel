@@ -1448,6 +1448,9 @@
     <string name="lyrics_settings_providers_hint">Tried from the top. Hold a handle to move a provider.</string>
     <string name="lyrics_settings_youtube_only">YouTube links only</string>
     <string name="lyrics_settings_move">Move %1$s</string>
+    <string name="lyrics_provider_notice_title">Turn on %1$s?</string>
+    <string name="lyrics_provider_notice_china">%1$s is a music service based in China. To find lyrics, the song\'s title, artist and length are sent to it.</string>
+    <string name="lyrics_provider_notice_small">%1$s is a small server run by one person, so it can be slow or stop answering. To find lyrics, the song\'s title and artist are sent to it.</string>
     <string name="processing_step_save">Save</string>
     <string name="options_cut_title">Cut</string>
     <string name="options_cut_start">Start</string>

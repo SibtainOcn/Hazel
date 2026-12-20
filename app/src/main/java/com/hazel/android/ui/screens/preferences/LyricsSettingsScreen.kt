@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Tune
@@ -196,6 +197,18 @@ internal fun LyricsProviderList(
 
     fun shiftOf(p: LyricsProvider) = shifts.getOrPut(p) { Animatable(0f) }
 
+    // A source worth a word is turned on only once the user has read it.
+    var asking by remember { mutableStateOf<LyricsProvider?>(null) }
+
+    fun switch(p: LyricsProvider, on: Boolean) {
+        val next = order.map { if (it.provider == p) it.copy(enabled = on) else it }
+        // One provider stays on, so matching always has somewhere to look.
+        if (next.any { it.enabled }) {
+            order = next
+            latestOnChange(next)
+        } else onLastOn()
+    }
+
     fun start(p: LyricsProvider) {
         if (dragging != null) return
         lift = 0f
@@ -271,17 +284,30 @@ internal fun LyricsProviderList(
                         )
                     } else Modifier,
                     onClick = { if (entry.enabled && !unusable(provider)) onPick(provider) else onRefused(provider) },
-                    onSwitch = { on ->
-                        val next = order.map { if (it.provider == provider) it.copy(enabled = on) else it }
-                        // One provider stays on, so matching always has somewhere to look.
-                        if (next.any { it.enabled }) {
-                            order = next
-                            onChange(next)
-                        } else onLastOn()
-                    }
+                    onSwitch = { on -> if (on && provider.notice != null) asking = provider else switch(provider, on) }
                 )
             }
         }
+    }
+    asking?.let { provider ->
+        val notice = provider.notice ?: return@let
+        ConsentDialog(
+            icon = Icons.Filled.Lyrics,
+            title = stringResource(R.string.lyrics_provider_notice_title, provider.label),
+            body = stringResource(
+                when (notice) {
+                    LyricsProvider.Notice.CHINA -> R.string.lyrics_provider_notice_china
+                    LyricsProvider.Notice.SMALL_SERVER -> R.string.lyrics_provider_notice_small
+                },
+                provider.label
+            ),
+            confirm = stringResource(R.string.search_suggestions_confirm),
+            onConfirm = {
+                asking = null
+                switch(provider, true)
+            },
+            onDismiss = { asking = null }
+        )
     }
 }
 

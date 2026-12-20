@@ -1391,6 +1391,9 @@
     <string name="lyrics_settings_providers_hint">اوپر سے آزمائے جاتے ہیں۔ کسی فراہم کنندہ کو ہلانے کے لیے ہینڈل دبائے رکھیں۔</string>
     <string name="lyrics_settings_youtube_only">صرف YouTube لنکس</string>
     <string name="lyrics_settings_move">%1$s منتقل کریں</string>
+    <string name="lyrics_provider_notice_title">%1$s آن کریں؟</string>
+    <string name="lyrics_provider_notice_china">%1$s چین میں قائم ایک موسیقی سروس ہے۔ بول ڈھونڈنے کے لیے گانے کا نام، فنکار اور دورانیہ اسے بھیجا جاتا ہے۔</string>
+    <string name="lyrics_provider_notice_small">%1$s ایک شخص کا چلایا ہوا چھوٹا سرور ہے، اس لیے یہ سست ہو سکتا ہے یا جواب دینا بند کر سکتا ہے۔ بول ڈھونڈنے کے لیے گانے کا نام اور فنکار اسے بھیجے جاتے ہیں۔</string>
     <string name="processing_step_save">محفوظ کریں</string>
     <string name="options_cut_title">کاٹیں</string>
     <string name="options_cut_start">آغاز</string>
