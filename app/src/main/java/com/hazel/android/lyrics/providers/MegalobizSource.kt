@@ -36,6 +36,8 @@ class MegalobizSource(http: LyricsHttp) : LyricsSource(http) {
         if (result.loaded) return result
         if (!result.id.startsWith("/lrc/maker/")) return null
         val page = http.get(SITE + result.id) ?: return null
+        // Every LRC page holds its lyrics block; a page without one is a changed site.
+        if (!LYRICS.containsMatchIn(page)) throw unreadable()
         val lrc = parseLrc(page) ?: return null
         return withText(result, LrcText.parse(lrc).filter { it.text.isNotBlank() })
     }

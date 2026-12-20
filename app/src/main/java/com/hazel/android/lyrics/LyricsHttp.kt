@@ -44,6 +44,12 @@ class LyricsHttpException(val code: Int) : IOException("HTTP $code") {
     val refused: Boolean get() = code == 401 || code == 403 || code == 451
 }
 
+/**
+ * A provider answered, but not in the shape its reader knows, as when a site changes its page:
+ * counted as the provider failing, not as a song without lyrics.
+ */
+class LyricsShapeException(val providerKey: String) : IOException("Unreadable answer from $providerKey")
+
 /** One answer from the network, as [RetryingHttp] sees it. */
 class HttpAnswer(val code: Int, val body: String, val retryAfterSeconds: Long? = null)
 

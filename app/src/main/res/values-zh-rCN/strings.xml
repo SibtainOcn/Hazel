@@ -285,6 +285,7 @@
     <string name="lyrics_screen_search_empty">在 %1$s 上没有找到</string>
     <string name="lyrics_screen_search_failed">无法连接 %1$s，请重试</string>
     <string name="lyrics_screen_search_refused">%1$s 拒绝了搜索。请换一个来源试试</string>
+    <string name="lyrics_screen_search_unreadable">无法读取 %1$s 的结果。请换一个来源试试</string>
     <string name="lyrics_screen_search_hint">歌手和歌曲</string>
     <string name="lyrics_screen_source_auto">自动匹配</string>
     <string name="lyrics_screen_source_file">文件内</string>

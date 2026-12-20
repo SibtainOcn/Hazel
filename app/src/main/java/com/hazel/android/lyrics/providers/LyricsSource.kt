@@ -18,6 +18,7 @@ import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsMatch
 import com.hazel.android.lyrics.LyricsProvider
 import com.hazel.android.lyrics.LyricsQuery
+import com.hazel.android.lyrics.LyricsShapeException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -69,13 +70,18 @@ abstract class LyricsSource(protected val http: LyricsHttp) {
         return r.copy(lines = lines, plain = text)
     }
 
-    protected fun json(body: String?): JSONObject? = body?.trim()?.takeIf { it.startsWith("{") }?.let {
-        runCatching { JSONObject(it) }.getOrNull()
+    /** The answer as JSON; null for no answer, [LyricsShapeException] for an answer that isn't JSON. */
+    protected fun json(body: String?): JSONObject? {
+        val text = body?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { JSONObject(text) }.getOrElse { throw unreadable() }
     }
 
-    protected fun jsonArray(body: String?): JSONArray? = body?.trim()?.takeIf { it.startsWith("[") }?.let {
-        runCatching { JSONArray(it) }.getOrNull()
+    protected fun jsonArray(body: String?): JSONArray? {
+        val text = body?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { JSONArray(text) }.getOrElse { throw unreadable() }
     }
+
+    protected fun unreadable() = LyricsShapeException(provider.key)
 }
 
 internal fun JSONArray?.objects(): List<JSONObject> =

@@ -291,6 +291,7 @@
     <string name="lyrics_screen_search_empty">Nichts gefunden auf %1$s</string>
     <string name="lyrics_screen_search_failed">%1$s nicht erreichbar. Versuch es erneut</string>
     <string name="lyrics_screen_search_refused">%1$s hat die Suche abgelehnt. Probier eine andere Quelle</string>
+    <string name="lyrics_screen_search_unreadable">Ergebnisse von %1$s konnten nicht gelesen werden. Probier eine andere Quelle</string>
     <string name="lyrics_screen_search_hint">Künstler und Song</string>
     <string name="lyrics_screen_source_auto">Automatischer Treffer</string>
     <string name="lyrics_screen_source_file">In der Datei</string>

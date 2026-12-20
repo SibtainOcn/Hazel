@@ -285,6 +285,7 @@
     <string name="lyrics_screen_search_empty">Tidak ada hasil di %1$s</string>
     <string name="lyrics_screen_search_failed">Tidak bisa menjangkau %1$s. Coba lagi</string>
     <string name="lyrics_screen_search_refused">%1$s menolak pencarian. Coba sumber lain</string>
+    <string name="lyrics_screen_search_unreadable">Hasil dari %1$s tidak dapat dibaca. Coba sumber lain</string>
     <string name="lyrics_screen_search_hint">Artis dan lagu</string>
     <string name="lyrics_screen_source_auto">Cocok otomatis</string>
     <string name="lyrics_screen_source_file">Di file</string>

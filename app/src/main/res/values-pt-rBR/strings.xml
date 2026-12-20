@@ -297,6 +297,7 @@
     <string name="lyrics_screen_search_empty">Nada encontrado em %1$s</string>
     <string name="lyrics_screen_search_failed">Não foi possível acessar %1$s. Tente de novo</string>
     <string name="lyrics_screen_search_refused">%1$s recusou a busca. Tente outra fonte</string>
+    <string name="lyrics_screen_search_unreadable">Não foi possível ler os resultados de %1$s. Tente outra fonte</string>
     <string name="lyrics_screen_search_hint">Artista e música</string>
     <string name="lyrics_screen_source_auto">Correspondência automática</string>
     <string name="lyrics_screen_source_file">No arquivo</string>

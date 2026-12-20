@@ -177,4 +177,22 @@ class LyricsProvidersTest {
         assertEquals(1, calls)
         assertNull(RetryingHttp(sleep = {}) { _, _, _, _, _ -> HttpAnswer(404, "") }.get("u"))
     }
+
+    @Test
+    fun `an answer in a shape the reader doesn't know is a failure, not missing lyrics`() {
+        val html = "<html><body>Just a moment</body></html>"
+        val genius = Routes("genius.com/api/search" to html, "genius.com/song" to "<html>moved</html>", "genius.com/calm" to "<p>This song is an instrumental</p>")
+        val engine = LyricsEngine(genius)
+        assertTrue(runCatching { engine.search(LyricsProvider.GENIUS, "Song", null) }.exceptionOrNull() is LyricsShapeException)
+        assertTrue(runCatching { engine.load(Lyrics(LyricsProvider.GENIUS, "/song")) }.exceptionOrNull() is LyricsShapeException)
+        assertNull(engine.load(Lyrics(LyricsProvider.GENIUS, "/calm")))
+
+        val http = Routes("lrc.red" to html, "lrclib.net/api/get?" to """{"id":1,"plainLyrics":"words"}""")
+        val skipping = LyricsEngine(http)
+        val order = listOf(LyricsProvider.LRCRED, LyricsProvider.LRCLIB)
+        assertEquals(LyricsProvider.LRCLIB, skipping.find(LyricsQuery("T", "A"), order, LyricsLevel.LINE)?.provider)
+        http.asked.clear()
+        skipping.find(LyricsQuery("Other", "B"), order, LyricsLevel.LINE)
+        assertTrue(http.asked.none { it.contains("lrc.red") })
+    }
 }
