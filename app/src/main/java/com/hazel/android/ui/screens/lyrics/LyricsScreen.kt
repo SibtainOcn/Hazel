@@ -13,9 +13,11 @@ package com.hazel.android.ui.screens.lyrics
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.LyricsLevel
@@ -41,6 +43,39 @@ fun rememberLyricsSettings(): LyricsSettings {
 
 @Volatile private var lastSettings = LyricsSettings()
 
+/** What a link's song is looked up by, and the words its search starts with. */
+internal fun lyricsLookupOf(link: LyricsLink): Pair<LyricsQuery, String> {
+    val parsed = runCatching { LyricsLookup.parseTitle(link.title, link.uploader) }.getOrDefault(link.uploader to link.title)
+    val query = LyricsQuery(
+        track = parsed.second,
+        artist = parsed.first,
+        durationSeconds = link.durationSeconds,
+        youtubeId = LyricsLookup.youtubeId(link.url),
+        artistSure = LyricsMatch.artistSure(parsed.first, link.uploader)
+    )
+    return query to LyricsChoice.searchText(parsed.first, parsed.second)
+}
+
+/**
+ * What a download sheet keeps of the Lyrics screen while it is open, so the screen opens again
+ * as it was left; started early, its automatic match is ready when the screen opens.
+ */
+@Stable
+class LyricsSheetState internal constructor(internal val session: LyricsSession) {
+    /** Starts the automatic match for [link] in the background, unless it is running or done. */
+    fun prefetch(link: LyricsLink, settings: LyricsSettings) {
+        if (link.title.isBlank()) return
+        session.findAuto(lyricsLookupOf(link).first, settings.activeOrder, settings.level)
+    }
+}
+
+/** A new [LyricsSheetState] for [key], kept while the caller stays composed; its work stops with it. */
+@Composable
+fun rememberLyricsSheetState(key: Any?): LyricsSheetState {
+    val scope = rememberCoroutineScope()
+    return remember(key) { LyricsSheetState(LyricsSession(scope)) }
+}
+
 /** The lyrics for one download: OK hands back the choice, carried in the download's one-off options. */
 @Composable
 fun LyricsScreen(
@@ -48,21 +83,12 @@ fun LyricsScreen(
     pick: LyricsPick?,
     settings: LyricsSettings,
     onDone: (LyricsPick) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    kept: LyricsSheetState? = null
 ) {
-    val parsed = remember(link.title, link.uploader) {
-        runCatching { LyricsLookup.parseTitle(link.title, link.uploader) }.getOrDefault(link.uploader to link.title)
-    }
-    val youtubeId = remember(link.url) { LyricsLookup.youtubeId(link.url) }
-    val query = remember(parsed, link.durationSeconds, youtubeId) {
-        LyricsQuery(
-            track = parsed.second,
-            artist = parsed.first,
-            durationSeconds = link.durationSeconds,
-            youtubeId = youtubeId,
-            artistSure = LyricsMatch.artistSure(parsed.first, link.uploader)
-        )
-    }
+    val lookup = remember(link) { lyricsLookupOf(link) }
+    val query = lookup.first
+    val youtubeId = query.youtubeId
     val initialChoice = when {
         pick == null -> Choice.AUTO
         pick.mode == LyricsPick.Mode.NONE -> Choice.NONE
@@ -78,7 +104,7 @@ fun LyricsScreen(
         durationSeconds = link.durationSeconds,
         youtubeId = youtubeId,
         query = query,
-        searchText = LyricsChoice.searchText(parsed.first, parsed.second),
+        searchText = lookup.second,
         settings = settings,
         initialChoice = initialChoice,
         initialPick = pick?.takeIf { it.picked },
@@ -107,7 +133,8 @@ fun LyricsScreen(
             )
         },
         onDismiss = onDismiss,
-        initialOwn = pick?.takeIf { it.own }?.text.orEmpty()
+        initialOwn = pick?.takeIf { it.own }?.text.orEmpty(),
+        session = kept?.session
     )
 }
 
