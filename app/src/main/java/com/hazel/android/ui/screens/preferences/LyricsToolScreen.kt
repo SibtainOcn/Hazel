@@ -48,9 +48,8 @@ import com.hazel.android.ui.screens.lyrics.LyricsChoice
 import com.hazel.android.ui.screens.lyrics.LyricsEditor
 import com.hazel.android.ui.screens.lyrics.LyricsToolViewModel
 import com.hazel.android.ui.screens.lyrics.rememberLyricsSettings
-import com.hazel.android.util.PickFile
+import com.hazel.android.util.PickSong
 
-private val SONG_TYPES = arrayOf("audio/*")
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
 
@@ -63,10 +62,10 @@ fun LyricsToolScreen(onBack: () -> Unit) {
     val settings = rememberLyricsSettings()
     var editing by remember { mutableStateOf(false) }
 
-    val picker = rememberLauncherForActivityResult(PickFile()) { uri ->
+    val picker = rememberLauncherForActivityResult(PickSong(stringResource(R.string.lyrics_tool_pick))) { uri ->
         if (uri != null) vm.pick(context, uri)
     }
-    fun pick() = runCatching { picker.launch(SONG_TYPES) }
+    fun pick() = runCatching { picker.launch(Unit) }
         .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
 
     LaunchedEffect(Unit) {

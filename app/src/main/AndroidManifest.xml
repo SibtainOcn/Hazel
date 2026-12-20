@@ -39,6 +39,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Music apps that hand out a song from their library, offered beside the file picker. -->
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:scheme="content" android:mimeType="vnd.android.cursor.dir/audio" />
+        </intent>
         <!-- Players and viewers, so one can be picked for downloaded audio, video and pictures. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
