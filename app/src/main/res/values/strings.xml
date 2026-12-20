@@ -269,6 +269,7 @@
     <string name="lyrics_screen_chip_off">Lyrics: Off</string>
     <string name="lyrics_screen_chip_auto">Lyrics: Auto</string>
     <string name="lyrics_screen_chip_picked">Lyrics: %1$s</string>
+    <string name="lyrics_screen_chip_own">Lyrics: Your own</string>
     <string name="lyrics_screen_none">No lyrics</string>
     <string name="lyrics_screen_auto">Auto</string>
     <string name="lyrics_screen_cleanup_label">Lyrics edits</string>
@@ -306,6 +307,39 @@
     <string name="lyrics_screen_source_auto">Automatic match</string>
     <string name="lyrics_screen_source_file">In the file</string>
     <string name="lyrics_screen_source_picked">Picked</string>
+    <string name="lyrics_screen_off">Off</string>
+    <string name="lyrics_screen_own">Your own</string>
+    <string name="lyrics_screen_own_empty">Add lyrics you have yourself</string>
+    <string name="lyrics_screen_own_paste">Paste lyrics</string>
+    <string name="lyrics_screen_own_paste_hint">From what you copied, LRC or plain text</string>
+    <string name="lyrics_screen_own_import">Import a file</string>
+    <string name="lyrics_screen_own_import_hint">.lrc, .txt or .ttml from any folder</string>
+    <string name="lyrics_screen_own_write">Write them</string>
+    <string name="lyrics_screen_own_write_hint">Type, then stamp each line while it plays</string>
+    <string name="lyrics_screen_own_edit">Edit your lyrics</string>
+    <string name="lyrics_screen_own_title">Your lyrics</string>
+    <string name="lyrics_screen_own_use">Use these lyrics</string>
+    <string name="lyrics_screen_own_text">Text</string>
+    <string name="lyrics_screen_own_preview">Preview</string>
+    <string name="lyrics_screen_own_placeholder">Paste or type lyrics. Lines like [00:12.50] are synced</string>
+    <string name="lyrics_screen_own_partly">Partly synced</string>
+    <string name="lyrics_screen_own_from">From %1$s</string>
+    <string name="lyrics_screen_own_stamp">Stamp line %1$d at %2$s</string>
+    <string name="lyrics_screen_own_stamp_next">Stamp next line at %1$s</string>
+    <string name="lyrics_screen_own_all_timed">Every line has a time</string>
+    <string name="lyrics_screen_own_nothing_pasted">Nothing to paste</string>
+    <string name="lyrics_screen_own_bad_file">Pick a .lrc, .txt or .ttml file</string>
+    <string name="lyrics_screen_own_unreadable">Couldn\'t read that file</string>
+    <string name="lyrics_screen_own_add_lines">Add some lines first</string>
+    <string name="lyrics_screen_own_no_preview">Nothing to play yet. Add times to see it run</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="one">%d without a time</item>
+        <item quantity="other">%d without a time</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">Sources</string>
     <string name="lyrics_screen_sources_title">Search in</string>
     <string name="lyrics_screen_sources_hint">Tap a source to search there</string>

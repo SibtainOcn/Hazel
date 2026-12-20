@@ -74,13 +74,19 @@ data class LyricsPick(
     val id: String = "",
     val offsetMs: Long = 0,
     val embed: Boolean = true,
-    val saveLrc: Boolean = false
+    val saveLrc: Boolean = false,
+    /** For [Mode.OWN]: the lyrics the user pasted, imported or wrote, as LRC or plain text. */
+    val text: String = ""
 ) {
-    enum class Mode { AUTO, PICKED, NONE }
+    enum class Mode { AUTO, PICKED, NONE, OWN }
 
     val picked: Boolean get() = mode == Mode.PICKED && id.isNotBlank()
 
+    val own: Boolean get() = mode == Mode.OWN && text.isNotBlank()
+
     companion object {
         const val MAX_OFFSET_MS = 30_000L
+        /** Longer than any song's lyrics, so a stray paste never fills the queue. */
+        const val MAX_TEXT_CHARS = 100_000
     }
 }

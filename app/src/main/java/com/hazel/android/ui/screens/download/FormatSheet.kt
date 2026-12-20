@@ -708,6 +708,7 @@ fun FormatSheet(
                 com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Auto -> stringResource(R.string.lyrics_screen_chip_auto)
                 com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.None -> stringResource(R.string.lyrics_screen_none)
                 is com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Picked -> stringResource(R.string.lyrics_screen_chip_picked, lyricsChip.label)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Own -> stringResource(R.string.lyrics_screen_chip_own)
             }
 
             val thumbnailOn = options.thumbnailBadge > 0

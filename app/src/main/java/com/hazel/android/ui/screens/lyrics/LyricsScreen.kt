@@ -17,6 +17,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.hazel.android.lyrics.LrcText
+import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsLookup
 import com.hazel.android.lyrics.LyricsMatch
 import com.hazel.android.lyrics.LyricsPick
@@ -64,6 +66,7 @@ fun LyricsScreen(
     val initialChoice = when {
         pick == null -> Choice.AUTO
         pick.mode == LyricsPick.Mode.NONE -> Choice.NONE
+        pick.own -> Choice.OWN
         pick.picked -> Choice.PICKED
         else -> Choice.AUTO
     }
@@ -88,6 +91,10 @@ fun LyricsScreen(
             onDone(
                 when {
                     result.choice == Choice.NONE || (!result.embed && !result.saveLrc) -> LyricsPick(LyricsPick.Mode.NONE)
+                    result.choice == Choice.OWN && result.lyrics != null -> LyricsPick(
+                        LyricsPick.Mode.OWN, offsetMs = result.offsetMs, embed = result.embed, saveLrc = result.saveLrc,
+                        text = LrcText.render(result.lyrics, LyricsLevel.WORD).take(LyricsPick.MAX_TEXT_CHARS)
+                    )
                     result.choice == Choice.PICKED && result.lyrics != null -> LyricsPick(
                         LyricsPick.Mode.PICKED, result.lyrics.provider.key, result.lyrics.id,
                         result.offsetMs, result.embed, result.saveLrc
@@ -99,7 +106,8 @@ fun LyricsScreen(
                 }
             )
         },
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        initialOwn = pick?.takeIf { it.own }?.text.orEmpty()
     )
 }
 

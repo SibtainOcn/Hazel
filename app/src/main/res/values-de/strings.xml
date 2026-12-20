@@ -257,6 +257,7 @@
     <string name="lyrics_screen_chip_off">Songtext: Aus</string>
     <string name="lyrics_screen_chip_auto">Songtext: Auto</string>
     <string name="lyrics_screen_chip_picked">Songtext: %1$s</string>
+    <string name="lyrics_screen_chip_own">Songtext: Eigene</string>
     <string name="lyrics_screen_none">Kein Songtext</string>
     <string name="lyrics_screen_auto">Auto</string>
     <string name="lyrics_screen_cleanup_label">Songtext-Bearbeitungen</string>
@@ -294,6 +295,39 @@
     <string name="lyrics_screen_source_auto">Automatischer Treffer</string>
     <string name="lyrics_screen_source_file">In der Datei</string>
     <string name="lyrics_screen_source_picked">Ausgewählt</string>
+    <string name="lyrics_screen_off">Aus</string>
+    <string name="lyrics_screen_own">Eigene</string>
+    <string name="lyrics_screen_own_empty">Füge Liedtexte hinzu, die du selbst hast</string>
+    <string name="lyrics_screen_own_paste">Liedtext einfügen</string>
+    <string name="lyrics_screen_own_paste_hint">Aus der Zwischenablage, LRC oder reiner Text</string>
+    <string name="lyrics_screen_own_import">Datei importieren</string>
+    <string name="lyrics_screen_own_import_hint">.lrc, .txt oder .ttml aus jedem Ordner</string>
+    <string name="lyrics_screen_own_write">Selbst schreiben</string>
+    <string name="lyrics_screen_own_write_hint">Tippen, dann jede Zeile beim Abspielen stempeln</string>
+    <string name="lyrics_screen_own_edit">Eigenen Liedtext bearbeiten</string>
+    <string name="lyrics_screen_own_title">Dein Liedtext</string>
+    <string name="lyrics_screen_own_use">Diesen Liedtext verwenden</string>
+    <string name="lyrics_screen_own_text">Text</string>
+    <string name="lyrics_screen_own_preview">Vorschau</string>
+    <string name="lyrics_screen_own_placeholder">Liedtext einfügen oder tippen. Zeilen wie [00:12.50] sind synchron</string>
+    <string name="lyrics_screen_own_partly">Teilweise synchron</string>
+    <string name="lyrics_screen_own_from">Aus %1$s</string>
+    <string name="lyrics_screen_own_stamp">Zeile %1$d auf %2$s stempeln</string>
+    <string name="lyrics_screen_own_stamp_next">Nächste Zeile auf %1$s stempeln</string>
+    <string name="lyrics_screen_own_all_timed">Jede Zeile hat eine Zeit</string>
+    <string name="lyrics_screen_own_nothing_pasted">Nichts zum Einfügen</string>
+    <string name="lyrics_screen_own_bad_file">Wähle eine .lrc-, .txt- oder .ttml-Datei</string>
+    <string name="lyrics_screen_own_unreadable">Die Datei konnte nicht gelesen werden</string>
+    <string name="lyrics_screen_own_add_lines">Füge zuerst ein paar Zeilen hinzu</string>
+    <string name="lyrics_screen_own_no_preview">Noch nichts abzuspielen. Füge Zeiten hinzu, um es laufen zu sehen</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="one">%d Zeile</item>
+        <item quantity="other">%d Zeilen</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="one">%d ohne Zeit</item>
+        <item quantity="other">%d ohne Zeit</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">Quellen</string>
     <string name="lyrics_screen_sources_title">Suchen in</string>
     <string name="lyrics_screen_sources_hint">Tippe auf eine Quelle, um dort zu suchen</string>

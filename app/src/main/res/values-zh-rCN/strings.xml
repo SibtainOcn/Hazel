@@ -251,6 +251,7 @@
     <string name="lyrics_screen_chip_off">歌词：关</string>
     <string name="lyrics_screen_chip_auto">歌词：自动</string>
     <string name="lyrics_screen_chip_picked">歌词：%1$s</string>
+    <string name="lyrics_screen_chip_own">歌词：自己的</string>
     <string name="lyrics_screen_none">无歌词</string>
     <string name="lyrics_screen_auto">自动</string>
     <string name="lyrics_screen_cleanup_label">歌词编辑</string>
@@ -288,6 +289,37 @@
     <string name="lyrics_screen_source_auto">自动匹配</string>
     <string name="lyrics_screen_source_file">文件内</string>
     <string name="lyrics_screen_source_picked">已选择</string>
+    <string name="lyrics_screen_off">关闭</string>
+    <string name="lyrics_screen_own">自己的</string>
+    <string name="lyrics_screen_own_empty">添加你手上的歌词</string>
+    <string name="lyrics_screen_own_paste">粘贴歌词</string>
+    <string name="lyrics_screen_own_paste_hint">来自你复制的内容，LRC 或纯文本</string>
+    <string name="lyrics_screen_own_import">导入文件</string>
+    <string name="lyrics_screen_own_import_hint">任意文件夹中的 .lrc、.txt 或 .ttml</string>
+    <string name="lyrics_screen_own_write">自己写</string>
+    <string name="lyrics_screen_own_write_hint">输入后，在播放时为每行打上时间</string>
+    <string name="lyrics_screen_own_edit">编辑你的歌词</string>
+    <string name="lyrics_screen_own_title">你的歌词</string>
+    <string name="lyrics_screen_own_use">使用这些歌词</string>
+    <string name="lyrics_screen_own_text">文本</string>
+    <string name="lyrics_screen_own_preview">预览</string>
+    <string name="lyrics_screen_own_placeholder">粘贴或输入歌词。像 [00:12.50] 这样的行是同步的</string>
+    <string name="lyrics_screen_own_partly">部分同步</string>
+    <string name="lyrics_screen_own_from">来自 %1$s</string>
+    <string name="lyrics_screen_own_stamp">在 %2$s 标记第 %1$d 行</string>
+    <string name="lyrics_screen_own_stamp_next">在 %1$s 标记下一行</string>
+    <string name="lyrics_screen_own_all_timed">每一行都有时间</string>
+    <string name="lyrics_screen_own_nothing_pasted">没有可粘贴的内容</string>
+    <string name="lyrics_screen_own_bad_file">请选择 .lrc、.txt 或 .ttml 文件</string>
+    <string name="lyrics_screen_own_unreadable">无法读取该文件</string>
+    <string name="lyrics_screen_own_add_lines">请先添加几行</string>
+    <string name="lyrics_screen_own_no_preview">还没有可播放的内容。添加时间后即可滚动</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="other">%d 行</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="other">%d 行没有时间</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">来源</string>
     <string name="lyrics_screen_sources_title">搜索位置</string>
     <string name="lyrics_screen_sources_hint">点按来源即可在那里搜索</string>

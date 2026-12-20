@@ -67,6 +67,9 @@ class LyricsStageTest {
         val back = LyricsPicks.decode(JSONObject(LyricsPicks.encode(pick).toString()))
         assertEquals(pick.copy(offsetMs = LyricsPick.MAX_OFFSET_MS), back)
         assertNull(LyricsPicks.decode(JSONObject("{}")))
+        val own = LyricsPick(LyricsPick.Mode.OWN, offsetMs = 250, text = "[00:01.00]mine")
+        assertEquals(own, LyricsPicks.decode(JSONObject(LyricsPicks.encode(own).toString())))
+        assertEquals(true, own.own)
     }
 }
 

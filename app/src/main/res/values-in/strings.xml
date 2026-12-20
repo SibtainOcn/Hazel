@@ -251,6 +251,7 @@
     <string name="lyrics_screen_chip_off">Lirik: Mati</string>
     <string name="lyrics_screen_chip_auto">Lirik: Otomatis</string>
     <string name="lyrics_screen_chip_picked">Lirik: %1$s</string>
+    <string name="lyrics_screen_chip_own">Lirik: Milik sendiri</string>
     <string name="lyrics_screen_none">Tanpa lirik</string>
     <string name="lyrics_screen_auto">Otomatis</string>
     <string name="lyrics_screen_cleanup_label">Edit lirik</string>
@@ -288,6 +289,37 @@
     <string name="lyrics_screen_source_auto">Cocok otomatis</string>
     <string name="lyrics_screen_source_file">Di file</string>
     <string name="lyrics_screen_source_picked">Dipilih</string>
+    <string name="lyrics_screen_off">Nonaktif</string>
+    <string name="lyrics_screen_own">Milik sendiri</string>
+    <string name="lyrics_screen_own_empty">Tambahkan lirik yang Anda punya</string>
+    <string name="lyrics_screen_own_paste">Tempel lirik</string>
+    <string name="lyrics_screen_own_paste_hint">Dari yang Anda salin, LRC atau teks biasa</string>
+    <string name="lyrics_screen_own_import">Impor file</string>
+    <string name="lyrics_screen_own_import_hint">.lrc, .txt, atau .ttml dari folder mana pun</string>
+    <string name="lyrics_screen_own_write">Tulis sendiri</string>
+    <string name="lyrics_screen_own_write_hint">Ketik, lalu beri waktu tiap baris saat diputar</string>
+    <string name="lyrics_screen_own_edit">Edit lirik Anda</string>
+    <string name="lyrics_screen_own_title">Lirik Anda</string>
+    <string name="lyrics_screen_own_use">Pakai lirik ini</string>
+    <string name="lyrics_screen_own_text">Teks</string>
+    <string name="lyrics_screen_own_preview">Pratinjau</string>
+    <string name="lyrics_screen_own_placeholder">Tempel atau ketik lirik. Baris seperti [00:12.50] tersinkron</string>
+    <string name="lyrics_screen_own_partly">Sebagian tersinkron</string>
+    <string name="lyrics_screen_own_from">Dari %1$s</string>
+    <string name="lyrics_screen_own_stamp">Beri baris %1$d waktu %2$s</string>
+    <string name="lyrics_screen_own_stamp_next">Beri baris berikutnya waktu %1$s</string>
+    <string name="lyrics_screen_own_all_timed">Semua baris punya waktu</string>
+    <string name="lyrics_screen_own_nothing_pasted">Tidak ada yang bisa ditempel</string>
+    <string name="lyrics_screen_own_bad_file">Pilih file .lrc, .txt, atau .ttml</string>
+    <string name="lyrics_screen_own_unreadable">File itu tidak dapat dibaca</string>
+    <string name="lyrics_screen_own_add_lines">Tambahkan beberapa baris dulu</string>
+    <string name="lyrics_screen_own_no_preview">Belum ada yang bisa diputar. Tambahkan waktu untuk melihatnya berjalan</string>
+    <plurals name="lyrics_screen_own_lines">
+        <item quantity="other">%d baris</item>
+    </plurals>
+    <plurals name="lyrics_screen_own_untimed">
+        <item quantity="other">%d tanpa waktu</item>
+    </plurals>
     <string name="lyrics_screen_tab_sources">Sumber</string>
     <string name="lyrics_screen_sources_title">Cari di</string>
     <string name="lyrics_screen_sources_hint">Ketuk sumber untuk mencari di sana</string>
