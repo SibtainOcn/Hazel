@@ -43,6 +43,15 @@ class LyricsMatchTest {
     }
 
     @Test
+    fun `a result with no length must name the very track`() {
+        val q = LyricsQuery("Love", "Someone", durationSeconds = 200)
+        val longer = Lyrics(LyricsProvider.GENIUS, "1", "Lovely", "Other")
+        val same = Lyrics(LyricsProvider.GENIUS, "2", "Love (feat. Guest)", "Someone")
+        val timed = Lyrics(LyricsProvider.LRCLIB, "3", "Love Song", durationSeconds = 201)
+        assertEquals(listOf("3", "2"), LyricsMatch.rank(q, listOf(longer, same, timed), LyricsLevel.LINE).map { it.id })
+    }
+
+    @Test
     fun `covers, other songs and other artists are dropped, spelling is forgiven`() {
         val q = LyricsQuery("晴天", "周杰伦", durationSeconds = 269, artistSure = true)
         val cover = Lyrics(LyricsProvider.NETEASE, "1", "晴天 (原唱 周杰伦)", "RyaVocal", durationSeconds = 270)

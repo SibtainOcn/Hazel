@@ -34,8 +34,7 @@ def save_id3(tags, path, fresh=False):
         tags.save(path)
 
 
-def write(path, text, synced):
-    ext = ext_of(path)
+def write(path, text, synced, ext):
     if ext == 'mp3':
         from mutagen.id3 import ID3, ID3NoHeaderError, SYLT, USLT
         fresh = False
@@ -71,8 +70,7 @@ def write(path, text, synced):
         raise ValueError('cannot embed in .' + ext)
 
 
-def remove(path):
-    ext = ext_of(path)
+def remove(path, ext):
     if ext == 'mp3':
         from mutagen.id3 import ID3, ID3NoHeaderError
         try:
@@ -158,15 +156,35 @@ def song(path):
     return {'title': get('title'), 'artist': get('artist'), 'album': get('album'), 'duration': length}
 
 
+def safely(path, change):
+    # Tags are changed on a copy that then takes the file's place, so a run stopped midway
+    # leaves the song as it was.
+    import shutil
+    temp = path + PART
+    try:
+        shutil.copyfile(path, temp)
+        change(temp, ext_of(path))
+        with open(temp, 'rb+') as f:
+            os.fsync(f.fileno())
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp):
+            os.remove(temp)
+
+
+PART = '.lyrics.part'
+
+
 def main():
     req = json.loads(sys.stdin.read())
     op, path = req['op'], req['path']
     try:
         if op == 'write':
-            write(path, req.get('text') or '', req.get('synced') or [])
+            text, synced = req.get('text') or '', req.get('synced') or []
+            safely(path, lambda p, ext: write(p, text, synced, ext))
             out = {'ok': True}
         elif op == 'remove':
-            remove(path)
+            safely(path, remove)
             out = {'ok': True}
         elif op == 'read':
             out = {'ok': True, 'result': read(path)}
@@ -175,7 +193,7 @@ def main():
         else:
             out = {'ok': False, 'error': 'unknown op'}
     except Exception as e:
-        out = {'ok': False, 'error': (str(e) or type(e).__name__)[:300]}
+        out = {'ok': False, 'error': type(e).__name__}
     sys.stdout.write(json.dumps(out))
 
 

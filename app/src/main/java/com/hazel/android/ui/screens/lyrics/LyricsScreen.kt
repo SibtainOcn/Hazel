@@ -73,7 +73,9 @@ class LyricsSheetState internal constructor(internal val session: LyricsSession)
 @Composable
 fun rememberLyricsSheetState(key: Any?): LyricsSheetState {
     val scope = rememberCoroutineScope()
-    return remember(key) { LyricsSheetState(LyricsSession(scope)) }
+    val state = remember(key) { LyricsSheetState(LyricsSession(scope)) }
+    androidx.compose.runtime.DisposableEffect(state) { onDispose { state.session.cancel() } }
+    return state
 }
 
 /** The lyrics for one download: OK hands back the choice, carried in the download's one-off options. */

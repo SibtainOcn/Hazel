@@ -85,8 +85,8 @@ class KuGouSource(http: LyricsHttp) : LyricsSource(http) {
     companion object {
         private const val API = "https://lyrics.kugou.com"
         private val KEY = intArrayOf(64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105)
-        private val LINE = Regex("""^\[(\d+),(\d+)]""")
-        private val WORD = Regex("""<(\d+),(\d+),-?\d+>""")
+        private val LINE = Regex("""^\[(\d{1,9}),(\d{1,9})]""")
+        private val WORD = Regex("""<(\d{1,9}),(\d{1,9}),-?\d+>""")
         private val TAG = Regex("""^\[(ti|ar|al):(.*)]$""")
         private const val MAX_TEXT = 1 shl 20
 

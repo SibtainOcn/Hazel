@@ -114,10 +114,17 @@ object LyricsStage {
         title: String,
         uploader: String,
         url: String,
-        durationSeconds: Int
+        durationSeconds: Int,
+        /** Where the run wrote [RUN_INFO]: the work folder, which may hold the file in a folder of its own. */
+        infoDir: File? = null
     ): Outcome {
         val dir = file.parentFile ?: return Outcome.Skipped
-        val info = runInfo(dir)
+        // A container that holds no lyrics tag, with no .lrc asked for, is not worth a lookup.
+        if (!want.saveLrc && !LyricsTags.canEmbed(file)) {
+            Log.i("Hazel", "Lyrics skipped: .${file.extension} holds no lyrics tag")
+            return Outcome.Skipped
+        }
+        val info = runInfo(infoDir ?: dir)
         val picked = want.pick?.takeIf { it.picked }?.let { p ->
             LyricsProvider.of(p.provider)?.let {
                 try {

@@ -100,7 +100,7 @@ internal object Html {
     private val TAG = Regex("<[^>]+>")
     private val BR = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
     private val NUMERIC = Regex("&#(x?)([0-9a-fA-F]+);")
-    private val NAMED = mapOf("&amp;" to "&", "&lt;" to "<", "&gt;" to ">", "&quot;" to "\"", "&apos;" to "'", "&#39;" to "'", "&nbsp;" to " ")
+    private val NAMED = mapOf("&lt;" to "<", "&gt;" to ">", "&quot;" to "\"", "&apos;" to "'", "&#39;" to "'", "&nbsp;" to " ", "&amp;" to "&")
 
     fun text(html: String): String {
         val noTags = TAG.replace(BR.replace(html, "\n"), "")

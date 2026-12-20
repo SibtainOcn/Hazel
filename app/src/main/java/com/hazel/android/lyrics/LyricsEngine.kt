@@ -38,38 +38,59 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
 
     private val found = Memo<String, Lyrics>(64)
     private val searched = Memo<String, List<Lyrics>>(32)
-    /** When each provider last failed to answer; a matching run skips it for a while after. */
-    private val failedAt = java.util.concurrent.ConcurrentHashMap<LyricsProvider, Long>()
+    private data class Failure(val count: Int, val at: Long)
+
+    /** Failures in a row and the last one's time; a matching run skips a provider for a while after. */
+    private val failures = java.util.concurrent.ConcurrentHashMap<LyricsProvider, Failure>()
 
     fun source(provider: LyricsProvider): LyricsSource = sources.getValue(provider)
 
     fun find(query: LyricsQuery, order: List<LyricsProvider>, wanted: LyricsLevel): Lyrics? {
-        val providers = order.distinct().ifEmpty { LyricsProvider.entries }
+        val providers = order.distinct().ifEmpty { return null }
         val key = "find|${query}|${providers.joinToString(",") { it.key }}|${wanted.key}"
         found.get(key)?.let { return it }
         var best: Lyrics? = null
+        // Only an answer from every provider is kept: one cut short or skipped may do better next time.
+        var whole = true
         for (p in providers) {
-            if (Thread.currentThread().isInterrupted) break
+            if (Thread.currentThread().isInterrupted) return best
             if (p.needsYoutubeId && query.youtubeId == null) continue
             // Without a title only the video id can match; a text search would pick a random song.
             if (!p.needsYoutubeId && query.track.isBlank()) continue
-            if (failedAt[p]?.let { System.currentTimeMillis() - it < COOL_OFF_MS } == true) continue
+            if (coolingOff(p)) {
+                whole = false
+                continue
+            }
             val match = try {
-                source(p).find(query, wanted).also { failedAt.remove(p) }
+                source(p).find(query, wanted).also { failures.remove(p) }
             } catch (e: Exception) {
                 if (e is InterruptedException) throw e
                 // A stop or pause cuts the request short; that says nothing about the provider.
-                val stopped = Thread.currentThread().isInterrupted ||
-                    (e is java.io.InterruptedIOException && e !is java.net.SocketTimeoutException)
-                if (stopped) break
-                if (e is java.io.IOException) failedAt[p] = System.currentTimeMillis()
-                log("${p.key}: ${e.message ?: e.javaClass.simpleName}")
+                if (Thread.currentThread().isInterrupted) return best
+                whole = false
+                // An answer that refuses or can't be read marks a broken source at once; a slow
+                // or dropped connection needs a second time in a row.
+                val weight = if (e is LyricsShapeException || e is LyricsHttpException) FAILURES_TO_COOL else 1
+                if (e is java.io.IOException) failures.merge(p, Failure(weight, System.currentTimeMillis())) { old, _ ->
+                    Failure(old.count + weight, System.currentTimeMillis())
+                }
+                log("${p.key}: ${e.javaClass.simpleName}")
                 null
             }?.takeIf { it.loaded } ?: continue
             if ((match.level ?: continue) >= wanted) return match.also { found.put(key, it) }
             best = LyricsMatch.better(best, match)
         }
-        return best?.also { found.put(key, it) }
+        return best?.also { if (whole) found.put(key, it) }
+    }
+
+    /** A provider that failed twice in a row, or answered as a broken source, is left out for a while. */
+    private fun coolingOff(p: LyricsProvider): Boolean {
+        val f = failures[p] ?: return false
+        if (System.currentTimeMillis() - f.at >= COOL_OFF_MS) {
+            failures.remove(p)
+            return false
+        }
+        return f.count >= FAILURES_TO_COOL
     }
 
     /**
@@ -128,6 +149,7 @@ class LyricsEngine(http: LyricsHttp, private val log: (String) -> Unit = {}) {
         private const val LOAD_THREADS = 3
         private const val LOAD_DEADLINE_MS = 8_000L
         private const val COOL_OFF_MS = 5 * 60_000L
+        private const val FAILURES_TO_COOL = 2
     }
 }
 

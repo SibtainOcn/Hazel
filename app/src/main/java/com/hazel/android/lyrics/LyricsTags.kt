@@ -39,6 +39,9 @@ object LyricsTags {
     private const val MAX_OUTPUT = 4 * 1024 * 1024
     private const val MAX_ERROR = 2000
     private const val READ_JOIN_MS = 2_000L
+    /** The copy lyrics_tags.py writes on before it replaces the file. */
+    private const val WORK_SUFFIX = ".lyrics.part"
+    private val QUOTED = Regex("""'[^']*'|"[^"]*"""")
 
     @Volatile private var script: String? = null
     private val running: MutableSet<Process> = Collections.synchronizedSet(HashSet())
@@ -154,13 +157,15 @@ object LyricsTags {
             val out = String(bytes, Charsets.UTF_8)
             val reply = runCatching { JSONObject(out.trim()) }.getOrNull()
             if (reply?.optBoolean("ok") == true) return@runInterruptible reply
+            // Python's messages name the file, which is the song's title: kept out of the log.
             val why = reply?.optString("error") ?: errors.readText().takeLast(MAX_ERROR).trim()
-            Log.w("Hazel", "Lyrics tags ${request.optString("op")}: ${why.substringAfterLast('/')}")
+                .lineSequence().lastOrNull().orEmpty().replace(QUOTED, "'…'").substringAfterLast('/')
+            Log.w("Hazel", "Lyrics tags ${request.optString("op")}: $why")
             null
         } catch (e: InterruptedException) {
             throw e
         } catch (e: Exception) {
-            Log.w("Hazel", "Lyrics tags ${request.optString("op")}: ${e.message}")
+            Log.w("Hazel", "Lyrics tags ${request.optString("op")}: ${e.javaClass.simpleName}")
             null
         } finally {
             process?.let {
@@ -168,6 +173,8 @@ object LyricsTags {
                 running -= it
             }
             errors?.delete()
+            // The copy a stopped write was working on.
+            request.optString("path").takeIf { it.isNotEmpty() }?.let { File(it + WORK_SUFFIX).delete() }
         }
     }
 }

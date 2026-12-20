@@ -3527,7 +3527,7 @@ class DownloadViewModel : ViewModel() {
             val work = async {
                 kotlinx.coroutines.withTimeoutOrNull(LYRICS_TIMEOUT_MS) {
                     try {
-                        LyricsStage.run(app, file, want, shape, plan.title, plan.author, plan.info.url, plan.info.durationSeconds)
+                        LyricsStage.run(app, file, want, shape, plan.title, plan.author, plan.info.url, plan.info.durationSeconds, downloadDir)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
