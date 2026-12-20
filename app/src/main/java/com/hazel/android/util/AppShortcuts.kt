@@ -35,7 +35,8 @@ object AppShortcuts {
         Jump("queue", "queue", R.string.nav_activity, R.drawable.shortcut_queue),
         Jump("settings", "preferences", R.string.nav_preferences, R.drawable.shortcut_settings),
         Jump("converter", "converter", R.string.shortcut_converter, R.drawable.shortcut_converter),
-        Jump("trimmer", "trimmer", R.string.trimmer_title, R.drawable.shortcut_trimmer)
+        Jump("trimmer", "trimmer", R.string.trimmer_title, R.drawable.shortcut_trimmer),
+        Jump("lyrics", "lyrics_tool", R.string.lyrics_tool_title, R.drawable.shortcut_lyrics)
     )
 
     // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
