@@ -346,6 +346,8 @@ class DownloadViewModel : ViewModel() {
 
     /** Whether this download's subtitles went into the picture, for its history entry. */
     @Volatile private var burnedNow = false
+    /** Where this download's saved lyrics came from; blank when none were saved. */
+    @Volatile private var lyricsFromNow = ""
 
     /** A cut not yet reported on by ffmpeg, followed by its size on disk. */
     @Volatile private var liveRun = false
@@ -1849,6 +1851,7 @@ class DownloadViewModel : ViewModel() {
                 LocalTrim.arm()
                 BurnSubs.arm()
                 burnedNow = false
+                lyricsFromNow = ""
                 val burnKeys = if (plan.format.hasVideo && options.burnsSubtitles) burnKeysFor(plan.info, options) else BurnTracks.NONE
                 val lyricsWant = lyricsWantFor(app, plan, options)
                 // ffmpeg never continues a cut, so a part file left by a pause is not progress.
@@ -3529,9 +3532,9 @@ class DownloadViewModel : ViewModel() {
                         throw e
                     } catch (e: Exception) {
                         Log.w("Hazel", "Lyrics failed: ${e.javaClass.simpleName}")
-                        LyricsStage.Outcome.NOT_FOUND
+                        LyricsStage.Outcome.NotFound
                     }
-                } ?: LyricsStage.Outcome.NOT_FOUND
+                } ?: LyricsStage.Outcome.NotFound
             }
             while (work.isActive) {
                 if (stopped()) {
@@ -3544,9 +3547,8 @@ class DownloadViewModel : ViewModel() {
             work.await()
         }
         if (stopped()) throw CancellationException("Lyrics stopped")
-        if (outcome != LyricsStage.Outcome.WRITTEN) {
-            _state.update { it.copy(status = app.getString(R.string.processing_step_lyrics_none)) }
-        }
+        if (outcome is LyricsStage.Outcome.Written) lyricsFromNow = outcome.source
+        else _state.update { it.copy(status = app.getString(R.string.processing_step_lyrics_none)) }
     }
 
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
@@ -3758,7 +3760,8 @@ class DownloadViewModel : ViewModel() {
                     bitrateKbps = plan.format.bitrateKbps,
                     embedded = embeddedExtras(options, plan.format.hasVideo),
                     mediaKey = info.mediaKey,
-                    clip = options.hasSection || options.splitByChapters
+                    clip = options.hasSection || options.splitByChapters,
+                    lyricsSource = lyricsFromNow
                 ),
                 DownloadHistoryRepository.SheetPicks(options.tags, options.hideFromGallery),
                 download = true

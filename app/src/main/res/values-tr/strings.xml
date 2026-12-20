@@ -309,6 +309,7 @@
     <string name="lyrics_screen_own_title">Sözlerin</string>
     <string name="lyrics_screen_own_use">Bu sözleri kullan</string>
     <string name="lyrics_screen_own_text">Metin</string>
+    <string name="lyrics_read_lines">Satırlar</string>
     <string name="lyrics_screen_own_preview">Önizleme</string>
     <string name="lyrics_screen_own_placeholder">Sözleri yapıştır veya yaz. [00:12.50] gibi satırlar senkronludur</string>
     <string name="lyrics_screen_own_partly">Kısmen senkronlu</string>
@@ -872,6 +873,10 @@
     <string name="properties_saved_to">Kayıt yeri</string>
     <string name="properties_downloaded">İndirilme</string>
     <string name="properties_source">Kaynak</string>
+    <string name="properties_lyrics_saved_in">Kaydedildiği yer</string>
+    <string name="properties_lyrics_in_file">Şarkı dosyası</string>
+    <string name="properties_lyrics_in_lrc">.lrc dosyası</string>
+    <string name="properties_lyrics_in_both">Şarkı dosyası ve bir .lrc dosyası</string>
     <string name="properties_name">Ad</string>
     <string name="properties_section_media">Medya</string>
     <string name="properties_section_again">Tekrar al</string>

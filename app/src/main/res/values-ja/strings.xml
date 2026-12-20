@@ -303,6 +303,7 @@
     <string name="lyrics_screen_own_title">あなたの歌詞</string>
     <string name="lyrics_screen_own_use">この歌詞を使う</string>
     <string name="lyrics_screen_own_text">テキスト</string>
+    <string name="lyrics_read_lines">行</string>
     <string name="lyrics_screen_own_preview">プレビュー</string>
     <string name="lyrics_screen_own_placeholder">歌詞を貼り付けるか入力します。[00:12.50] のような行は同期されます</string>
     <string name="lyrics_screen_own_partly">一部同期</string>
@@ -844,6 +845,10 @@
     <string name="properties_saved_to">保存先</string>
     <string name="properties_downloaded">ダウンロード日時</string>
     <string name="properties_source">ソース</string>
+    <string name="properties_lyrics_saved_in">保存先</string>
+    <string name="properties_lyrics_in_file">曲のファイル</string>
+    <string name="properties_lyrics_in_lrc">.lrc ファイル</string>
+    <string name="properties_lyrics_in_both">曲のファイルと .lrc ファイル</string>
     <string name="properties_name">名前</string>
     <string name="properties_section_media">メディア</string>
     <string name="properties_section_again">もう一度取得</string>

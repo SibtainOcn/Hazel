@@ -56,12 +56,18 @@ object LyricsFiles {
 
     fun workDir(context: Context): File = File(context.cacheDir, WORK_DIR)
 
+    /** A file's lyrics and where they are: in the file itself, in the .lrc beside it, or both. */
+    data class Found(val lyrics: LyricsTags.Embedded, val inFile: Boolean, val lrc: Boolean)
+
+    /** Lyrics to show for a file: its own, else the .lrc beside it; null when it has neither. */
+    suspend fun shown(context: Context, fileUri: String): LyricsTags.Embedded? = found(context, fileUri)?.lyrics
+
     /**
-     * Lyrics to show for a file: its own, else the .lrc beside it; null when it has neither. Its
-     * own are read in place where the file allows, else through a short-lived copy made only when
-     * its tags look to hold lyrics, and the answer is kept until the file changes.
+     * A file's lyrics with where they are. Its own are read in place where the file allows, else
+     * through a short-lived copy made only when its tags look to hold lyrics, and the answer is
+     * kept until the file changes.
      */
-    suspend fun shown(context: Context, fileUri: String): LyricsTags.Embedded? = withContext(Dispatchers.IO) {
+    suspend fun found(context: Context, fileUri: String): Found? = withContext(Dispatchers.IO) {
         val uri = Uri.parse(fileUri)
         val key = stamp(context, uri)?.let { "$fileUri|$it" }
         if (key != null) synchronized(shownCache) { if (shownCache.containsKey(key)) return@withContext shownCache[key] }
@@ -79,8 +85,13 @@ object LyricsFiles {
             Log.w(TAG, "Could not read a file's lyrics: ${e.javaClass.simpleName}")
             null
         }
-        val found = inside?.takeIf { it.text.isNotBlank() || it.lines.isNotEmpty() }
-            ?: readSidecar(context, fileUri)?.let { LyricsTags.Embedded(it, LrcText.parse(it)) }
+        val own = inside?.takeIf { it.text.isNotBlank() || it.lines.isNotEmpty() }
+        val sidecar = readSidecar(context, fileUri)
+        val found = when {
+            own != null -> Found(own, inFile = true, lrc = sidecar != null)
+            sidecar != null -> Found(LyricsTags.Embedded(sidecar, LrcText.parse(sidecar)), inFile = false, lrc = true)
+            else -> null
+        }
         if (key != null) synchronized(shownCache) {
             shownCache[key] = found
             while (shownCache.size > SHOWN_KEPT) shownCache.remove(shownCache.keys.first())
@@ -129,7 +140,7 @@ object LyricsFiles {
         }
     }
 
-    private val shownCache = LinkedHashMap<String, LyricsTags.Embedded?>()
+    private val shownCache = LinkedHashMap<String, Found?>()
 
     private fun forgetShown() = synchronized(shownCache) { shownCache.clear() }
     private const val SHOWN_KEPT = 16

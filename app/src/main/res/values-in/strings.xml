@@ -303,6 +303,7 @@
     <string name="lyrics_screen_own_title">Lirik Anda</string>
     <string name="lyrics_screen_own_use">Pakai lirik ini</string>
     <string name="lyrics_screen_own_text">Teks</string>
+    <string name="lyrics_read_lines">Baris</string>
     <string name="lyrics_screen_own_preview">Pratinjau</string>
     <string name="lyrics_screen_own_placeholder">Tempel atau ketik lirik. Baris seperti [00:12.50] tersinkron</string>
     <string name="lyrics_screen_own_partly">Sebagian tersinkron</string>
@@ -844,6 +845,10 @@
     <string name="properties_saved_to">Disimpan ke</string>
     <string name="properties_downloaded">Waktu diunduh</string>
     <string name="properties_source">Sumber</string>
+    <string name="properties_lyrics_saved_in">Disimpan di</string>
+    <string name="properties_lyrics_in_file">File lagu</string>
+    <string name="properties_lyrics_in_lrc">File .lrc</string>
+    <string name="properties_lyrics_in_both">File lagu dan file .lrc</string>
     <string name="properties_name">Nama</string>
     <string name="properties_section_media">Media</string>
     <string name="properties_section_again">Ambil lagi</string>

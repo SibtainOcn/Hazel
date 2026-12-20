@@ -309,6 +309,7 @@
     <string name="lyrics_screen_own_title">आपके बोल</string>
     <string name="lyrics_screen_own_use">ये बोल इस्तेमाल करें</string>
     <string name="lyrics_screen_own_text">टेक्स्ट</string>
+    <string name="lyrics_read_lines">पंक्तियाँ</string>
     <string name="lyrics_screen_own_preview">प्रीव्यू</string>
     <string name="lyrics_screen_own_placeholder">बोल पेस्ट या टाइप करें। [00:12.50] जैसी लाइनें सिंक होती हैं</string>
     <string name="lyrics_screen_own_partly">कुछ सिंक</string>
@@ -873,6 +874,10 @@
     <string name="properties_saved_to">यहाँ सहेजा गया</string>
     <string name="properties_downloaded">डाउनलोड किया</string>
     <string name="properties_source">स्रोत</string>
+    <string name="properties_lyrics_saved_in">कहाँ सेव हैं</string>
+    <string name="properties_lyrics_in_file">गाने की फ़ाइल</string>
+    <string name="properties_lyrics_in_lrc">.lrc फ़ाइल</string>
+    <string name="properties_lyrics_in_both">गाने की फ़ाइल और एक .lrc फ़ाइल</string>
     <string name="properties_name">नाम</string>
     <string name="properties_section_media">मीडिया</string>
     <string name="properties_section_again">फिर से पाएँ</string>

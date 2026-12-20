@@ -66,6 +66,46 @@ class HistoryDatabaseTest {
     }
 
     @Test
+    fun `a song's lyrics source is kept in the list and in a backup, and older records have none`() {
+        db.record(listOf(entry(1).copy(lyricsSource = "lrclib"), entry(2)), limit = 5)
+        assertEquals(mapOf(1L to "lrclib", 2L to ""), db.readAll().associate { it.id to it.lyricsSource })
+        val backup = DownloadHistoryRepository.encode(db.readAll())
+        assertEquals(mapOf(1L to "lrclib", 2L to ""), DownloadHistoryRepository.decode(backup).associate { it.id to it.lyricsSource })
+        assertEquals("", DownloadHistoryRepository.decode("""[{"id":3,"url":"c"}]""").single().lyricsSource)
+    }
+
+    @Test
+    fun `a list saved before lyrics sources opens with every record kept`() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val name = "history-v3-test.db"
+        context.deleteDatabase(name)
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name).apply { parentFile?.mkdirs() }, null).use { old ->
+            old.execSQL(
+                """CREATE TABLE entries (id INTEGER PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL,
+                thumbnail TEXT, duration INTEGER NOT NULL, file_name TEXT NOT NULL, file_uri TEXT NOT NULL, saved_path TEXT NOT NULL,
+                is_video INTEGER NOT NULL, size INTEGER NOT NULL, completed_at INTEGER NOT NULL, format_label TEXT NOT NULL,
+                codec TEXT NOT NULL, bitrate REAL NOT NULL, embedded TEXT NOT NULL, is_image INTEGER NOT NULL, is_gallery INTEGER NOT NULL,
+                archived INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0, hidden_from TEXT, media_key TEXT,
+                clip INTEGER NOT NULL DEFAULT 0)"""
+            )
+            old.execSQL("CREATE TABLE entry_tags (entry_id INTEGER NOT NULL, tag TEXT NOT NULL COLLATE NOCASE, PRIMARY KEY (entry_id, tag))")
+            old.execSQL("CREATE TABLE IF NOT EXISTS media_sizes (entry_id INTEGER PRIMARY KEY, w INTEGER NOT NULL, h INTEGER NOT NULL)")
+            old.execSQL(
+                "INSERT INTO entries (id, url, title, author, duration, file_name, file_uri, saved_path, is_video, size, completed_at, " +
+                    "format_label, codec, bitrate, embedded, is_image, is_gallery) VALUES (7, 'u', 'song', '', 0, 'a.mp3', '', '', 0, 0, 7, '', '', 0, '', 0, 0)"
+            )
+            old.version = 3
+        }
+        val upgraded = HistoryDatabase(context, name)
+        try {
+            assertEquals(listOf(7L to ""), upgraded.readAll().map { it.id to it.lyricsSource })
+        } finally {
+            upgraded.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
     fun `tile shapes go out in a backup and come back with a restore, and skipped files get a fresh try`() {
         val backup = DownloadHistoryRepository.encode(listOf(entry(1), entry(2)), mapOf(1L to (300 to 600)))
         val sizes = DownloadHistoryRepository.decodeSizes(backup)

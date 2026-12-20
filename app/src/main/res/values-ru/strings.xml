@@ -321,6 +321,7 @@
     <string name="lyrics_screen_own_title">Ваш текст</string>
     <string name="lyrics_screen_own_use">Использовать этот текст</string>
     <string name="lyrics_screen_own_text">Текст</string>
+    <string name="lyrics_read_lines">Строки</string>
     <string name="lyrics_screen_own_preview">Просмотр</string>
     <string name="lyrics_screen_own_placeholder">Вставьте или введите текст. Строки вида [00:12.50] синхронизированы</string>
     <string name="lyrics_screen_own_partly">Частично синхронизирован</string>
@@ -931,6 +932,10 @@
     <string name="properties_saved_to">Сохранено в</string>
     <string name="properties_downloaded">Загружено</string>
     <string name="properties_source">Источник</string>
+    <string name="properties_lyrics_saved_in">Где сохранены</string>
+    <string name="properties_lyrics_in_file">Файл песни</string>
+    <string name="properties_lyrics_in_lrc">Файл .lrc</string>
+    <string name="properties_lyrics_in_both">Файл песни и файл .lrc</string>
     <string name="properties_name">Имя</string>
     <string name="properties_section_media">Медиа</string>
     <string name="properties_section_again">Получить снова</string>

@@ -86,7 +86,12 @@ data class HistoryEntry(
     /** [com.hazel.android.download.MediaKeys.of]; null on records made before it. */
     val mediaKey: String? = null,
     /** A cut or one chapter's file, so it never counts as the whole media. */
-    val clip: Boolean = false
+    val clip: Boolean = false,
+    /**
+     * Where the lyrics saved with it came from: a [com.hazel.android.lyrics.LyricsProvider] key, or
+     * [com.hazel.android.lyrics.LyricsStage.SOURCE_OWN] for the user's own. Blank when none were saved or the record is older.
+     */
+    val lyricsSource: String = ""
 ) {
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
@@ -617,6 +622,7 @@ object DownloadHistoryRepository {
                     entry.hiddenFrom?.let { put("hiddenFrom", it) }
                     entry.mediaKey?.let { put("mediaKey", it) }
                     if (entry.clip) put("clip", true)
+                    if (entry.lyricsSource.isNotBlank()) put("lyricsSource", entry.lyricsSource)
                     if (entry.tags.isNotEmpty()) put("tags", JSONArray(entry.tags))
                     sizes[entry.id]?.let { (w, h) ->
                         put("w", w)
@@ -658,6 +664,7 @@ object DownloadHistoryRepository {
                         hiddenFrom = json.optString("hiddenFrom").takeIf { it.isNotBlank() },
                         mediaKey = json.optString("mediaKey").takeIf { it.isNotBlank() },
                         clip = json.optBoolean("clip"),
+                        lyricsSource = json.optString("lyricsSource"),
                         tags = json.optJSONArray("tags")?.let { list ->
                             (0 until list.length()).mapNotNull { cleanTag(list.optString(it)) }.distinctBy { it.lowercase() }
                         }.orEmpty()

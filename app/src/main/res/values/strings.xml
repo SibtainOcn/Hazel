@@ -321,6 +321,7 @@
     <string name="lyrics_screen_own_title">Your lyrics</string>
     <string name="lyrics_screen_own_use">Use these lyrics</string>
     <string name="lyrics_screen_own_text">Text</string>
+    <string name="lyrics_read_lines">Lines</string>
     <string name="lyrics_screen_own_preview">Preview</string>
     <string name="lyrics_screen_own_placeholder">Paste or type lyrics. Lines like [00:12.50] are synced</string>
     <string name="lyrics_screen_own_partly">Partly synced</string>
@@ -893,6 +894,10 @@
     <string name="properties_saved_to">Saved to</string>
     <string name="properties_downloaded">Downloaded</string>
     <string name="properties_source">Source</string>
+    <string name="properties_lyrics_saved_in">Saved in</string>
+    <string name="properties_lyrics_in_file">The song file</string>
+    <string name="properties_lyrics_in_lrc">.lrc file</string>
+    <string name="properties_lyrics_in_both">The song file and a .lrc file</string>
     <string name="properties_name">Name</string>
     <string name="properties_section_media">Media</string>
     <string name="properties_section_again">Get it again</string>

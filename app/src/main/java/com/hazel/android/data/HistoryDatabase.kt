@@ -50,7 +50,8 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
                 hidden INTEGER NOT NULL DEFAULT 0,
                 hidden_from TEXT,
                 media_key TEXT,
-                clip INTEGER NOT NULL DEFAULT 0
+                clip INTEGER NOT NULL DEFAULT 0,
+                lyrics_source TEXT NOT NULL DEFAULT ''
             )"""
         )
         db.execSQL("CREATE INDEX ${TABLE}_completed ON $TABLE(completed_at)")
@@ -73,6 +74,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             db.execSQL("ALTER TABLE $TABLE ADD COLUMN media_key TEXT")
             db.execSQL("ALTER TABLE $TABLE ADD COLUMN clip INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 4) db.execSQL("ALTER TABLE $TABLE ADD COLUMN lyrics_source TEXT NOT NULL DEFAULT ''")
     }
 
     fun ratios(): Map<Long, Float> = sizes().mapValues { (_, size) -> size.first.toFloat() / size.second }
@@ -314,6 +316,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         put("hidden_from", entry.hiddenFrom)
         put("media_key", entry.mediaKey)
         put("clip", entry.clip)
+        put("lyrics_source", entry.lyricsSource)
     }
 
     private class Columns(cursor: Cursor) {
@@ -340,6 +343,7 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
         val hiddenFrom = cursor.getColumnIndexOrThrow("hidden_from")
         val mediaKey = cursor.getColumnIndexOrThrow("media_key")
         val clip = cursor.getColumnIndexOrThrow("clip")
+        val lyricsSource = cursor.getColumnIndexOrThrow("lyrics_source")
 
         fun entry(c: Cursor) = HistoryEntry(
             id = c.getLong(id),
@@ -364,13 +368,14 @@ internal class HistoryDatabase(context: Context, name: String? = NAME) :
             hidden = c.getInt(hidden) != 0,
             hiddenFrom = if (c.isNull(hiddenFrom)) null else c.getString(hiddenFrom),
             mediaKey = if (c.isNull(mediaKey)) null else c.getString(mediaKey),
-            clip = c.getInt(clip) != 0
+            clip = c.getInt(clip) != 0,
+            lyricsSource = c.getString(lyricsSource).orEmpty()
         )
     }
 
     companion object {
         const val NAME = "history.db"
-        internal const val VERSION = 3
+        internal const val VERSION = 4
         private const val TABLE = "entries"
         private const val TAGS = "entry_tags"
         private const val SIZES = "media_sizes"
