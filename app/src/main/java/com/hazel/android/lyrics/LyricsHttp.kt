@@ -12,9 +12,12 @@
 package com.hazel.android.lyrics
 
 import com.hazel.android.download.NetworkProxy.throughProxy
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.URLEncoder
@@ -71,8 +74,9 @@ class RetryingHttp(
 
     private fun request(method: String, url: String, body: String?, type: String?, headers: Map<String, String>): String? {
         val all = mapOf("User-Agent" to LyricsHttp.BROWSER_AGENT) + headers
+        val started = System.currentTimeMillis()
         for (attempt in 0 until attempts) {
-            val last = attempt == attempts - 1
+            val last = attempt == attempts - 1 || System.currentTimeMillis() - started > MAX_TOTAL_MS
             val answer = try {
                 fetch(method, url, body, type, all)
             } catch (e: IOException) {
@@ -85,7 +89,7 @@ class RetryingHttp(
                 if (answer.code !in RETRY_CODES || last) throw LyricsHttpException(answer.code)
             }
             val wait = answer?.retryAfterSeconds?.coerceIn(0, MAX_WAIT_SECONDS)?.times(1000) ?: (1000L shl attempt)
-            sleep(wait.coerceAtMost(MAX_WAIT_SECONDS * 1000))
+            sleep(wait.coerceIn(MIN_WAIT_MS, MAX_WAIT_SECONDS * 1000))
         }
         return null
     }
@@ -96,6 +100,9 @@ class RetryingHttp(
     companion object {
         private val RETRY_CODES = setOf(429, 500, 502, 503, 504)
         private const val MAX_WAIT_SECONDS = 4L
+        private const val MIN_WAIT_MS = 500L
+        /** No new try starts once a request has taken this long. */
+        private const val MAX_TOTAL_MS = 15_000L
     }
 }
 
@@ -116,11 +123,36 @@ internal object OkHttpLyrics {
         val builder = Request.Builder().url(url)
         headers.forEach { (k, v) -> builder.header(k, v) }
         if (method == "POST") builder.post((body ?: "").toRequestBody((type ?: "text/plain").toMediaType()))
-        client.newCall(builder.build()).execute().use { res ->
-            val source = res.body.source()
-            source.request(MAX_BYTES + 1)
-            if (source.buffer.size > MAX_BYTES) throw IOException("response too large")
-            HttpAnswer(res.code, source.buffer.readUtf8(), res.header("Retry-After")?.toLongOrNull())
+        val call = client.newCall(builder.build())
+        // Run on OkHttp's own threads and waited for here, so a stop or pause, which interrupts
+        // this thread, cancels the call at once rather than after its timeout.
+        val answer = java.util.concurrent.CompletableFuture<HttpAnswer>()
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                answer.completeExceptionally(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                try {
+                    response.use { res ->
+                        val source = res.body.source()
+                        source.request(MAX_BYTES + 1)
+                        if (source.buffer.size > MAX_BYTES) throw IOException("response too large")
+                        answer.complete(HttpAnswer(res.code, source.buffer.readUtf8(), res.header("Retry-After")?.toLongOrNull()))
+                    }
+                } catch (e: Exception) {
+                    answer.completeExceptionally(e as? IOException ?: IOException(e))
+                }
+            }
+        })
+        try {
+            answer.get()
+        } catch (e: InterruptedException) {
+            call.cancel()
+            Thread.currentThread().interrupt()
+            throw java.io.InterruptedIOException("stopped")
+        } catch (e: java.util.concurrent.ExecutionException) {
+            throw e.cause as? IOException ?: IOException(e.cause)
         }
     }
 }

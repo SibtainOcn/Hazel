@@ -334,10 +334,15 @@ fun FormatSheet(
         uploader = author.ifBlank { info.uploader },
         durationSeconds = info.durationSeconds
     )
-    LaunchedEffect(lyricsLink, videoTab, lyricsSettings.enabled, lyricsSettings.activeOrder, lyricsSettings.level, oneOff.lyrics?.mode) {
+    // The download writes lyrics only for one song with somewhere to put them, as the Lyrics step decides.
+    val lyricsWritten = !videoTab && !options.splitByChapters && !oneOff.liveFromStart &&
+        com.hazel.android.lyrics.LyricsStage.want(oneOff.lyrics, lyricsSettings, isAudio = true) != null
+    LaunchedEffect(lyricsLink, lyricsWritten, lyricsSettings.activeOrder, lyricsSettings.level, oneOff.lyrics?.mode) {
         val mode = oneOff.lyrics?.mode
-        val wanted = if (mode == null) lyricsSettings.enabled else mode == com.hazel.android.lyrics.LyricsPick.Mode.AUTO
-        if (videoTab || !wanted || (confirmAsApply && !lyricsInApply)) return@LaunchedEffect
+        val auto = mode == null || mode == com.hazel.android.lyrics.LyricsPick.Mode.AUTO
+        if (!lyricsWritten || !auto || (confirmAsApply && !lyricsInApply)) return@LaunchedEffect
+        // A card not read yet has no length to match against; the read brings it.
+        if (!info.hasResolvedFormats && info.durationSeconds <= 0) return@LaunchedEffect
         // A title being typed waits for the last key.
         kotlinx.coroutines.delay(LYRICS_PREFETCH_SETTLE_MS)
         lyricsKept.prefetch(lyricsLink, lyricsSettings)
@@ -570,7 +575,7 @@ fun FormatSheet(
                 Spacer(modifier = Modifier.width(3.dp))
                 // Lyrics one tap away for a song, lit while this download gets them.
                 if (!videoTab && (!confirmAsApply || lyricsInApply)) {
-                    val lyricsAdded = com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(
+                    val lyricsAdded = lyricsWritten && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(
                         com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
                     )
                     SheetLyricsButton(on = lyricsAdded, onClick = { openDialog = SheetDialog.LYRICS })
@@ -731,7 +736,7 @@ fun FormatSheet(
             // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
             val lyricsShown = !videoTab && (!confirmAsApply || lyricsInApply)
             val lyricsChip = com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
-            val lyricsOn = lyricsShown && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(lyricsChip)
+            val lyricsOn = lyricsShown && lyricsWritten && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(lyricsChip)
             val lyricsLabel = when (lyricsChip) {
                 com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Off -> stringResource(R.string.lyrics_screen_chip_off)
                 com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Auto -> stringResource(R.string.lyrics_screen_chip_auto)

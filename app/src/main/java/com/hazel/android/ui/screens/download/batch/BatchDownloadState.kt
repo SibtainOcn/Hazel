@@ -68,6 +68,9 @@ class BatchDownloadState {
             if (languageFor.keys.any { it !in urls }) {
                 languageFor = languageFor.filterKeys { it in urls }
             }
+            if (lyricsFor.keys.any { it !in urls }) {
+                lyricsFor = lyricsFor.filterKeys { it in urls }
+            }
             if (selected.any { it !in shown }) {
                 selected = selected.filterTo(mutableSetOf()) { it in shown }
             }

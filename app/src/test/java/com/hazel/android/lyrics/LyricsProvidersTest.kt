@@ -158,4 +158,36 @@ class LyricsProvidersTest {
         skipping.find(LyricsQuery("Other", "B"), order, LyricsLevel.LINE)
         assertTrue(http.asked.none { it.contains("lrc.red") })
     }
+
+    @Test
+    fun `a slow provider is passed over, not the end of the match, and nothing partial is kept`() {
+        val routes = Routes("lrclib.net/api/get?" to """{"id":1,"plainLyrics":"words"}""")
+        val http = object : LyricsHttp {
+            override fun get(url: String, headers: Map<String, String>): String? {
+                if (url.contains("lrc.red")) {
+                    routes.asked += url
+                    throw java.io.InterruptedIOException("timeout")
+                }
+                return routes.get(url, headers)
+            }
+            override fun post(url: String, body: String, contentType: String, headers: Map<String, String>) = get(url, headers)
+        }
+        val engine = LyricsEngine(http)
+        val order = listOf(LyricsProvider.LRCRED, LyricsProvider.LRCLIB)
+        assertEquals(LyricsProvider.LRCLIB, engine.find(LyricsQuery("T", "A"), order, LyricsLevel.LINE)?.provider)
+        routes.asked.clear()
+        engine.find(LyricsQuery("T", "A"), order, LyricsLevel.LINE)
+        assertTrue(routes.asked.any { it.contains("lrc.red") })
+        routes.asked.clear()
+        engine.find(LyricsQuery("T", "A"), order, LyricsLevel.LINE)
+        assertTrue(routes.asked.none { it.contains("lrc.red") })
+    }
+
+    @Test
+    fun `stamps too long to be times are skipped`() {
+        val big = "9".repeat(25)
+        assertTrue(KuGouSource.parseKrc("[$big,1]<0,1,0>x").isEmpty())
+        assertTrue(NetEaseSource.parseYrc("[$big,1](0,1,0)x").isEmpty())
+        assertEquals("&lt;b>", com.hazel.android.lyrics.providers.Html.unescape("&amp;lt;b>"))
+    }
 }

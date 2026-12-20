@@ -68,6 +68,14 @@ internal class LyricsSession(private val scope: CoroutineScope) {
         }
     }
 
+    /** Stops a match still running; the next look asks again. */
+    fun cancel() {
+        if (autoJob?.isActive == true) {
+            autoJob?.cancel()
+            autoKey = null
+        }
+    }
+
     fun loaded(provider: LyricsProvider, id: String): Lyrics? = loaded[keyOf(provider, id)]
 
     fun keep(lyrics: Lyrics) {

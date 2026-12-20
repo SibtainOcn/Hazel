@@ -132,7 +132,7 @@ object LyricsMatch {
     fun rank(q: LyricsQuery, results: List<Lyrics>, wanted: LyricsLevel): List<Lyrics> {
         val title = norm(q.track)
         return results
-            .filter { durationGap(q, it) <= DURATION_TOLERANCE_SECONDS && fits(q, it) }
+            .filter { durationGap(q, it) <= DURATION_TOLERANCE_SECONDS && fits(q, it) && (lengthChecked(q, it) || sameTrack(q, it)) }
             .sortedWith(
                 compareBy<Lyrics>(
                     { norm(it.track) != title },
@@ -142,6 +142,14 @@ object LyricsMatch {
                     { durationGap(q, it) }
                 )
             )
+    }
+
+    private fun lengthChecked(q: LyricsQuery, r: Lyrics) = q.durationSeconds <= 0 || r.durationSeconds > 0
+
+    /** A result whose length can't be checked must name the very track. */
+    private fun sameTrack(q: LyricsQuery, r: Lyrics): Boolean {
+        val want = norm(stripFeat(q.track))
+        return want.isNotEmpty() && want == norm(stripFeat(r.track))
     }
 
     /** The more detailed of two matches, the first on a tie. */

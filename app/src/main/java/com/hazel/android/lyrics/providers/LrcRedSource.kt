@@ -67,6 +67,7 @@ internal object Ttml {
     }
 
     fun parse(text: String): Pair<List<LyricLine>, String> {
+        if (text.contains("<!DOCTYPE", ignoreCase = true)) return emptyList<LyricLine>() to ""
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
             runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }

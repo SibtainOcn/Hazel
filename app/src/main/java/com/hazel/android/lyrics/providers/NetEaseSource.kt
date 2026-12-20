@@ -59,8 +59,8 @@ class NetEaseSource(http: LyricsHttp) : LyricsSource(http) {
         private const val API = "https://music.163.com/api"
         private const val FORM = "application/x-www-form-urlencoded"
         private val PLACEHOLDERS = setOf("暂无歌词", "纯音乐，请欣赏", "纯音乐, 请欣赏")
-        private val LINE = Regex("""^\[(\d+),(\d+)]""")
-        private val WORD = Regex("""\((\d+),(\d+),-?\d+\)""")
+        private val LINE = Regex("""^\[(\d{1,9}),(\d{1,9})]""")
+        private val WORD = Regex("""\((\d{1,9}),(\d{1,9}),-?\d+\)""")
 
         /** `[lineStart,lineDur](wordStart,wordDur,0)word...`, word times absolute. */
         fun parseYrc(text: String): List<LyricLine> = text.lineSequence().mapNotNull { raw ->

@@ -48,7 +48,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -83,7 +82,7 @@ import kotlinx.coroutines.launch
 fun LyricsSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by remember(context) { LyricsSettingsStore.flow(context) }.collectAsState(initial = LyricsSettings())
+    val settings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
     var choosingLevel by remember { mutableStateOf(false) }
 
     fun save(change: (LyricsSettings) -> LyricsSettings) {

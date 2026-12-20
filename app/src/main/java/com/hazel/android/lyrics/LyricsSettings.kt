@@ -59,12 +59,14 @@ object LyricsSettingsStore {
 
     suspend fun update(context: Context, change: (LyricsSettings) -> LyricsSettings) {
         context.dataStore.edit { prefs ->
-            val next = change(prefs.settings())
+            val now = prefs.settings()
+            val next = change(now)
             prefs[ENABLED] = next.enabled
             prefs[EMBED] = next.embed
             prefs[SAVE_LRC] = next.saveLrc
             prefs[LEVEL] = next.level.key
-            prefs[ORDER] = LyricsProvider.orderString(next.order)
+            // An order never changed stays unsaved, so it follows the defaults as they change.
+            if (prefs[ORDER] != null || next.order != now.order) prefs[ORDER] = LyricsProvider.orderString(next.order)
         }
     }
 }
