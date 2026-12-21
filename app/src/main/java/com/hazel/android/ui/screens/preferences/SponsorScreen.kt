@@ -295,7 +295,7 @@ private fun HeroCard() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(colors.surfaceContainerHigh)
+            .background(com.hazel.android.ui.theme.glassPanelFill())
             .padding(24.dp)
     ) {
         ShapedIcon(Icons.Filled.Favorite, MaterialShapes.Cookie9Sided.toShape(), size = 52.dp)
