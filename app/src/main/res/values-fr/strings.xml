@@ -813,6 +813,7 @@
         <item quantity="other">%d téléchargements</item>
     </plurals>
     <string name="history_tag_deleted">Supprimé</string>
+    <string name="history_tag_no_access">Aucun accès</string>
     <string name="history_tag_hidden">Masqué</string>
     <string name="history_toast_file_gone">Ce fichier n\'est plus sur votre appareil</string>
     <string name="history_tab_failed">Échecs</string>

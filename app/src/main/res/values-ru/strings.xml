@@ -840,6 +840,7 @@
         <item quantity="other">%d загрузки</item>
     </plurals>
     <string name="history_tag_deleted">Удалено</string>
+    <string name="history_tag_no_access">Нет доступа</string>
     <string name="history_tag_hidden">Скрыт</string>
     <string name="history_toast_file_gone">Этот файл больше не найден на устройстве</string>
     <string name="history_tab_failed">С ошибкой</string>

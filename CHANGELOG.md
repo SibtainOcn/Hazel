@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 - Sheets, dialogs and screens open more smoothly with Glass on.
+- Downloads in the default Hazel folder open again after a reinstall, once access to the folder is allowed.
 - The Developer card on Support and the language banner use the same fill as the rows instead of a solid accent block.
 
 ### Changed

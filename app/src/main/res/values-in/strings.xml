@@ -759,6 +759,7 @@
         <item quantity="other">%d unduhan</item>
     </plurals>
     <string name="history_tag_deleted">Dihapus</string>
+    <string name="history_tag_no_access">Tanpa akses</string>
     <string name="history_tag_hidden">Tersembunyi</string>
     <string name="history_toast_file_gone">File ini sudah tidak ada di perangkat Anda</string>
     <string name="history_tab_failed">Gagal</string>
