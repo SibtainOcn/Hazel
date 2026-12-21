@@ -145,6 +145,7 @@ import com.hazel.android.R
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.readableTitle
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Cookie
 import com.hazel.android.download.DownloadOptions
@@ -199,6 +200,8 @@ fun FormatSheet(
     /** The cut and live settings a saved link was kept with. */
     initialOneOff: OneOffOptions = OneOffOptions(),
     confirmAsApply: Boolean = false,
+    /** With [confirmAsApply]: the host keeps the lyrics choice, so the Lyrics chip shows. */
+    lyricsInApply: Boolean = false,
     /**
      * Set when this media can be streamed, in which case the header offers to play it
      * beside the download action.
@@ -220,7 +223,9 @@ fun FormatSheet(
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
     /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
-    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String) -> Unit)? = null
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, lyrics: com.hazel.android.lyrics.LyricsPick?) -> Unit)? = null,
+    /** The Lyrics settings the audio tab's Lyrics chip starts from; a host that reads them passes them in. */
+    lyricsSettings: com.hazel.android.lyrics.LyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 ) {
     // The quality ladder until the link is read, then its own formats, for every host.
     @Suppress("NAME_SHADOWING")
@@ -319,6 +324,29 @@ fun FormatSheet(
     // A cut and the live options belong to this download, so they start empty for every
     // link and are never written to the saved settings.
     var oneOff by remember(info.url) { mutableStateOf(initialOneOff) }
+    // What the Lyrics screen finds for this link, kept while the sheet is open so it opens again
+    // as it was left. On the Audio tab the automatic match starts at once, and one already
+    // running when the screen opens goes on there.
+    val lyricsKept = com.hazel.android.ui.screens.lyrics.rememberLyricsSheetState(info.url)
+    val lyricsLink = com.hazel.android.ui.screens.lyrics.LyricsLink(
+        url = info.url,
+        title = title.ifBlank { info.title },
+        uploader = author.ifBlank { info.uploader },
+        durationSeconds = info.durationSeconds
+    )
+    // The download writes lyrics only for one song with somewhere to put them, as the Lyrics step decides.
+    val lyricsWritten = !videoTab && !options.splitByChapters && !oneOff.liveFromStart &&
+        com.hazel.android.lyrics.LyricsStage.want(oneOff.lyrics, lyricsSettings, isAudio = true) != null
+    LaunchedEffect(lyricsLink, lyricsWritten, lyricsSettings.activeOrder, lyricsSettings.level, oneOff.lyrics?.mode) {
+        val mode = oneOff.lyrics?.mode
+        val auto = mode == null || mode == com.hazel.android.lyrics.LyricsPick.Mode.AUTO
+        if (!lyricsWritten || !auto || (confirmAsApply && !lyricsInApply)) return@LaunchedEffect
+        // A card not read yet has no length to match against; the read brings it.
+        if (!info.hasResolvedFormats && info.durationSeconds <= 0) return@LaunchedEffect
+        // A title being typed waits for the last key.
+        kotlinx.coroutines.delay(LYRICS_PREFETCH_SETTLE_MS)
+        lyricsKept.prefetch(lyricsLink, lyricsSettings)
+    }
     var formatSheetVisible by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
     var burnSheetVisible by remember { mutableStateOf(false) }
@@ -440,8 +468,9 @@ fun FormatSheet(
                 // The one filled control on the sheet, in the accent, so the thing the
                 // sheet is for is never mistaken for one of the settings around it.
                 // Live options only reach a download that can use them.
-                val sentOneOff = if (info.isLive || info.isUpcoming) oneOff
-                else oneOff.copy(liveFromStart = false, waitForVideo = false)
+                val sentOneOff = (if (info.isLive || info.isUpcoming) oneOff
+                else oneOff.copy(liveFromStart = false, waitForVideo = false))
+                    .let { if (videoTab) it.copy(lyrics = null) else it }
                 if (confirmAsApply && onDownloadNow != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SheetDownloadPill(
@@ -450,7 +479,7 @@ fun FormatSheet(
                             enabled = selected != null,
                             onClick = {
                                 selected?.let {
-                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim())
+                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim(), sentOneOff.lyrics)
                                     haptics.confirm()
                                 }
                             },
@@ -496,27 +525,30 @@ fun FormatSheet(
             // them, and a short bar under the chosen word says which without ruling a line
             // across the sheet. The link and incognito buttons take the room to their right,
             // rather than a row of their own at the end of the sheet.
-            // layout-safe: the tabs and two icon buttons; nothing here holds a long label
+            // layout-safe: the tabs shorten with an ellipsis before the icon buttons give way
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // The tabs take the room the buttons leave, and their words shorten before the
+                // buttons on a narrow screen or with a large font.
                 Row(
                     // The words, not their touch targets, line up with the heading.
-                    modifier = Modifier.offset(x = -SHEET_TAB_PADDING),
+                    modifier = Modifier.weight(1f).offset(x = -SHEET_TAB_PADDING),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SheetTab(
                         label = stringResource(R.string.format_sheet_tab_audio),
                         selected = !videoTab,
                         enabled = info.audioFormats.isNotEmpty(),
-                        onClick = { videoTab = false }
+                        onClick = { videoTab = false },
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     SheetTab(
                         label = stringResource(R.string.format_sheet_tab_video),
                         selected = videoTab,
                         enabled = info.videoFormats.isNotEmpty(),
-                        onClick = { videoTab = true }
+                        onClick = { videoTab = true },
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
-                Spacer(modifier = Modifier.weight(1f))
                 // Play, link and incognito as one connected group, round at the outside.
                 val startShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
                 if (onPlay != null) {
@@ -541,6 +573,14 @@ fun FormatSheet(
                     shape = if (onPlay != null) RoundedCornerShape(8.dp) else startShape
                 )
                 Spacer(modifier = Modifier.width(3.dp))
+                // Lyrics one tap away for a song, lit while this download gets them.
+                if (!videoTab && (!confirmAsApply || lyricsInApply)) {
+                    val lyricsAdded = lyricsWritten && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(
+                        com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
+                    )
+                    SheetLyricsButton(on = lyricsAdded, onClick = { openDialog = SheetDialog.LYRICS })
+                    Spacer(modifier = Modifier.width(3.dp))
+                }
                 com.hazel.android.ui.screens.download.LocalFailureLog.current?.let { showLog ->
                     com.hazel.android.ui.screens.download.SheetErrorButton(onClick = showLog)
                     Spacer(modifier = Modifier.width(3.dp))
@@ -693,6 +733,17 @@ fun FormatSheet(
             val advanced by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getAdvancedSettings(advancedContext) }
                 .collectAsState(initial = AdvancedSettingsStore.current)
             val extraArgsOn = advanced.downloadExtraArgs.isNotBlank()
+            // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
+            val lyricsShown = !videoTab && (!confirmAsApply || lyricsInApply)
+            val lyricsChip = com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
+            val lyricsOn = lyricsShown && lyricsWritten && com.hazel.android.ui.screens.lyrics.LyricsChoice.adds(lyricsChip)
+            val lyricsLabel = when (lyricsChip) {
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Off -> stringResource(R.string.lyrics_screen_chip_off)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Auto -> stringResource(R.string.lyrics_screen_chip_auto)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.None -> stringResource(R.string.lyrics_screen_none)
+                is com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Picked -> stringResource(R.string.lyrics_screen_chip_picked, lyricsChip.label)
+                com.hazel.android.ui.screens.lyrics.LyricsChoice.Chip.Own -> stringResource(R.string.lyrics_screen_chip_own)
+            }
 
             val thumbnailOn = options.thumbnailBadge > 0
             val bitrateOn = !videoTab && options.audioQuality.isNotBlank()
@@ -722,6 +773,7 @@ fun FormatSheet(
                     subtitlesLabel.takeIf { subtitlesOn && !fileOnly },
                     sponsorBlockLabel.takeIf { sponsorBlockOn && !fileOnly },
                     cutLabel.takeIf { cutOn },
+                    lyricsLabel.takeIf { lyricsOn },
                     liveLabel.takeIf { liveOn && !fileOnly },
                     pickSummary(com.hazel.android.data.DownloadHistoryRepository.SheetPicks(oneOff.tags, oneOff.hideFromGallery))
                         .takeIf { !confirmAsApply },
@@ -796,6 +848,14 @@ fun FormatSheet(
                             icon = Icons.Filled.ContentCut,
                             active = cutOn,
                             onClick = { openDialog = SheetDialog.CUT }
+                        )
+                    }
+                    if (lyricsShown) {
+                        OptionChip(
+                            label = lyricsLabel,
+                            icon = Icons.Filled.Lyrics,
+                            active = lyricsOn,
+                            onClick = { openDialog = SheetDialog.LYRICS }
                         )
                     }
                     OptionChip(
@@ -931,6 +991,18 @@ fun FormatSheet(
             },
             onClear = {
                 oneOff = oneOff.copy(sectionStart = -1.0, sectionEnd = -1.0)
+                openDialog = SheetDialog.NONE
+            },
+            onDismiss = { openDialog = SheetDialog.NONE }
+        )
+
+        SheetDialog.LYRICS -> com.hazel.android.ui.screens.lyrics.LyricsScreen(
+            link = lyricsLink,
+            kept = lyricsKept,
+            pick = oneOff.lyrics,
+            settings = lyricsSettings,
+            onDone = {
+                oneOff = oneOff.copy(lyrics = it)
                 openDialog = SheetDialog.NONE
             },
             onDismiss = { openDialog = SheetDialog.NONE }
@@ -1203,6 +1275,8 @@ internal fun SheetSection(
 }
 
 private const val SECTION_FADE_MS = 150
+/** How long the sheet waits after the title last changed before it looks up lyrics. */
+private const val LYRICS_PREFETCH_SETTLE_MS = 600L
 
 /** How many sections can be open at once before the oldest closes. */
 private const val MAX_OPEN_SECTIONS = 2
@@ -1224,7 +1298,8 @@ internal fun SheetTab(
     label: String,
     selected: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
@@ -1242,7 +1317,7 @@ internal fun SheetTab(
         label = "sheetTabBar"
     )
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .selectable(selected = selected, enabled = enabled, role = Role.Tab) { onClick(); if (!selected) haptics.pick() }
             .padding(horizontal = SHEET_TAB_PADDING, vertical = 8.dp),
@@ -1252,7 +1327,9 @@ internal fun SheetTab(
             label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = textColor
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
@@ -1266,7 +1343,7 @@ internal fun SheetTab(
 }
 
 /** Which of the sheet's dialogs is open. Only one can be at a time. */
-private enum class SheetDialog { NONE, CUT, LIVE, THUMBNAIL, SPONSORBLOCK, CHAPTERS, SUBTITLES, FILENAME, SAVE_DIR, AUDIO_QUALITY, CONTAINER, COOKIES, EXTRA_ARGS, LINK }
+private enum class SheetDialog { NONE, CUT, LYRICS, LIVE, THUMBNAIL, SPONSORBLOCK, CHAPTERS, SUBTITLES, FILENAME, SAVE_DIR, AUDIO_QUALITY, CONTAINER, COOKIES, EXTRA_ARGS, LINK }
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
 internal class Feedback(val message: String)

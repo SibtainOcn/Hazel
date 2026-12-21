@@ -108,12 +108,22 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(media, "search_playback", R.string.preferences_search_playback to R.string.search_playback_description)
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
     on(media, "processing", R.string.preferences_processing to R.string.processing_description)
+    on(media, "lyrics_settings", R.string.lyrics_settings_title to R.string.lyrics_settings_description)
+    on(
+        R.string.lyrics_settings_title, "lyrics_settings",
+        R.string.lyrics_settings_auto to R.string.lyrics_settings_auto_summary,
+        R.string.lyrics_settings_embed to R.string.lyrics_settings_embed_summary,
+        R.string.lyrics_settings_lrc to R.string.lyrics_settings_lrc_summary,
+        R.string.lyrics_settings_level to null,
+        R.string.lyrics_settings_section_providers to R.string.lyrics_settings_providers_hint
+    )
     on(prefs, "gallery_settings", R.string.preferences_gallery_settings to R.string.gallery_settings_description)
     on(prefs, "storage_locations", R.string.preferences_downloads to null)
     on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
     on(prefs, "tools", R.string.tools_title to null)
     on(R.string.tools_title, "converter", R.string.preferences_converter to null)
     on(R.string.tools_title, "trimmer", R.string.trimmer_row_title to null)
+    on(R.string.tools_title, "lyrics_tool", R.string.lyrics_tool_row to null)
     on(prefs, "storage_cleanup", R.string.preferences_temporary_files to R.string.cleanup_header_description)
     on(prefs, "share_menu", R.string.preferences_share_menu to R.string.share_menu_description)
     on(

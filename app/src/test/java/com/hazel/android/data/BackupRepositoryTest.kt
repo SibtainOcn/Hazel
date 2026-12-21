@@ -106,6 +106,30 @@ class BackupRepositoryTest {
 
 
     @Test
+    fun lyricsSettingsAndAQueuedSongsLyricsChoiceComeBack() {
+        val backup = mutablePreferencesOf(
+            booleanPreferencesKey("lyrics_enabled") to true,
+            booleanPreferencesKey("lyrics_embed") to false,
+            booleanPreferencesKey("lyrics_save_lrc") to true,
+            stringPreferencesKey("lyrics_level") to "line",
+            stringPreferencesKey("lyrics_providers") to "lrclib,-kugou,lrcred",
+            stringPreferencesKey("download_queue") to
+                """[{"id":"q1","url":"u","options":{"lyrics":{"mode":"OWN","text":"[00:01.00]Hi"}}}]"""
+        )
+        val everything = BackupCategory.entries.toSet()
+        val target = mutablePreferencesOf()
+        BackupRepository.apply(target, BackupRepository.parse(BackupRepository.export(backup, everything).toString()), everything)
+        assertEquals(true, target[booleanPreferencesKey("lyrics_enabled")])
+        assertEquals(false, target[booleanPreferencesKey("lyrics_embed")])
+        assertEquals(true, target[booleanPreferencesKey("lyrics_save_lrc")])
+        assertEquals("line", target[stringPreferencesKey("lyrics_level")])
+        assertEquals("lrclib,-kugou,lrcred", target[stringPreferencesKey("lyrics_providers")])
+        val lyrics = JSONArray(target[stringPreferencesKey("download_queue")]).getJSONObject(0)
+            .getJSONObject("options").getJSONObject("lyrics")
+        assertEquals("OWN" to "[00:01.00]Hi", lyrics.getString("mode") to lyrics.getString("text"))
+    }
+
+    @Test
     fun newerFormatIsBlocked() {
         val json = BackupRepository.export(source, BackupCategory.entries.toSet())
             .put("formatVersion", BackupRepository.FORMAT_VERSION + 1)

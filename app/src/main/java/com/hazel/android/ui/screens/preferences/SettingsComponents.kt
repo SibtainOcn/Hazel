@@ -151,6 +151,14 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
  */
 @Composable
 internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) {
+    SettingsSectionTitle(title)
+    ConnectedRows(rows)
+    Spacer(modifier = Modifier.height(16.dp))
+}
+
+/** A section's title, for a section that draws its own group. */
+@Composable
+internal fun SettingsSectionTitle(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
@@ -158,8 +166,6 @@ internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) 
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 4.dp)
     )
-    ConnectedRows(rows)
-    Spacer(modifier = Modifier.height(16.dp))
 }
 
 /**
@@ -624,13 +630,26 @@ internal fun ConfirmSettingDialog(
  */
 @Composable
 internal fun SuggestionsConsentDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConsentDialog(
+        icon = Icons.Filled.Lightbulb,
+        title = stringResource(R.string.search_suggestions_confirm_title),
+        body = stringResource(R.string.search_suggestions_confirm_body),
+        confirm = stringResource(R.string.search_suggestions_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
+}
+
+/** Asked before something is turned on that sends what the user types or plays to another service. */
+@Composable
+internal fun ConsentDialog(icon: ImageVector, title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Filled.Lightbulb, null) },
-        title = { Text(stringResource(R.string.search_suggestions_confirm_title), fontWeight = FontWeight.Bold) },
-        text = { Text(stringResource(R.string.search_suggestions_confirm_body)) },
+        icon = { Icon(icon, null) },
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = { Text(body) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.search_suggestions_confirm)) }
+            TextButton(onClick = onConfirm) { Text(confirm) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.download_cancel)) }

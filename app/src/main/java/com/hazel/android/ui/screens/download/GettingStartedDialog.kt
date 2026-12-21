@@ -58,6 +58,9 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Handyman
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -101,6 +104,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -232,6 +236,7 @@ fun GettingStartedDialog(
                         { ShareStep(onOpenShareMenu = {}) },
                         { LanguageStep() },
                         { NotificationsStep(onOpenNotifications = {}) },
+                        { ToolsStep() },
                         { StepHeader(rememberVectorPainter(Icons.Rounded.BatteryChargingFull), MaterialShapes.Gem.toShape(), stringResource(R.string.guide_step4_title), stringResource(R.string.guide_step_battery_unrestricted)) }
                     )
                 ) {
@@ -259,6 +264,8 @@ fun GettingStartedDialog(
                         LanguageStep()
                     } else if (step == NOTIFICATIONS_STEP) {
                         NotificationsStep(onOpenNotifications)
+                    } else if (step == TOOLS_STEP) {
+                        ToolsStep()
                     } else {
                         val data = stepData(step)
                         StepHeader(
@@ -642,6 +649,32 @@ internal fun UpdatesStep() {
     }
 }
 
+/** The tools for files already on the phone, as Preferences > Tools lists them. */
+@Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun ToolsStep() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        StepIcon(rememberVectorPainter(Icons.Rounded.Handyman), MaterialShapes.Flower.toShape(), size = 64.dp)
+        Spacer(modifier = Modifier.height(16.dp))
+        StepTitle(stringResource(R.string.tools_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        StepDescription(stringResource(R.string.guide_tools_desc))
+        Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        ) {
+            InfoRow(stringResource(R.string.preferences_converter), ImageVector.vectorResource(R.drawable.music), MaterialShapes.Cookie9Sided.toShape())
+            RowDivider()
+            InfoRow(stringResource(R.string.trimmer_row_title), Icons.Rounded.ContentCut, MaterialShapes.Cookie7Sided.toShape())
+            RowDivider()
+            InfoRow(stringResource(R.string.lyrics_tool_row), Icons.Rounded.Lyrics, MaterialShapes.Cookie6Sided.toShape())
+        }
+    }
+}
+
 /** Sharing into Hazel: its mark, what sharing does, and the way to the Share Menu screen. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -773,6 +806,20 @@ private fun ToggleRow(label: String, icon: ImageVector, shape: Shape, checked: B
 }
 
 @Composable
+private fun InfoRow(label: String, icon: ImageVector, shape: Shape) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RowIcon(icon, shape)
+        RowLabel(label, Modifier.weight(1f))
+    }
+}
+
+@Composable
 private fun PickRow(
     label: String,
     icon: ImageVector,
@@ -850,9 +897,10 @@ private const val LANGUAGE_STEP = 1
 private const val APPEARANCE_STEP = 3
 private const val UPDATES_STEP = 4
 private const val SHARE_STEP = 6
-private const val BATTERY_STEP = 7
-private const val NOTIFICATIONS_STEP = 8
-private const val TOTAL_STEPS = 8
+private const val TOOLS_STEP = 7
+private const val BATTERY_STEP = 8
+private const val NOTIFICATIONS_STEP = 9
+private const val TOTAL_STEPS = 9
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -869,7 +917,7 @@ private fun stepData(step: Int): StepInfo = when (step) {
         shape = MaterialShapes.Clover4Leaf.toShape(),
         icon = Icons.Rounded.VideoSettings
     )
-    7 -> StepInfo(
+    BATTERY_STEP -> StepInfo(
         titleRes = R.string.guide_step4_title,
         descRes = R.string.guide_step_battery_unrestricted,
         shape = MaterialShapes.Gem.toShape(),

@@ -178,7 +178,8 @@ object FileTrimmer {
 
     /**
      * Cuts [start]..[end] seconds of [prepared] by stream copy, writes the [edited] details
-     * that differ from the file's own, and saves the result. [onProgress] gets 0..1.
+     * that differ from the file's own, and saves the result in [tool]'s folder once [finish]
+     * has done its own work on it. [onProgress] gets 0..1.
      */
     suspend fun export(
         context: Context,
@@ -188,6 +189,8 @@ object FileTrimmer {
         edited: Details,
         cover: CoverChoice = CoverChoice.Keep,
         artwork: File? = null,
+        tool: ToolDir = ToolDir.trimmer(prepared.hasVideo),
+        finish: suspend (File) -> Boolean = { true },
         onProgress: (Float) -> Unit
     ): Result = withContext(Dispatchers.IO) {
         stopped = false
@@ -253,9 +256,11 @@ object FileTrimmer {
                 failure != null -> return@withContext Result.Failed(failure)
                 output.length() <= 0L -> return@withContext Result.Failed("ffmpeg wrote nothing")
             }
+            if (!finish(output)) return@withContext Result.Failed("finish")
+            if (stopped) return@withContext Result.Stopped
             onProgress(1f)
             val size = output.length()
-            publish(context, out, ToolDir.trimmer(prepared.hasVideo))?.let { (path, saved) ->
+            publish(context, out, tool)?.let { (path, saved) ->
                 Result.Saved(savedName(context, saved) ?: output.name, path, saved, prepared.hasVideo, size, end - from)
             } ?: Result.Failed("save")
         } finally {

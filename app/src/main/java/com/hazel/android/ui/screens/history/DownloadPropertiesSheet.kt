@@ -84,6 +84,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.lyrics.LyricsLevel
+import com.hazel.android.lyrics.LyricsProvider
+import com.hazel.android.lyrics.LyricsStage
+import com.hazel.android.ui.screens.lyrics.LyricsFiles
+import com.hazel.android.ui.screens.lyrics.LyricsReadSheet
+import com.hazel.android.ui.screens.lyrics.levelOf
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
@@ -133,6 +139,12 @@ fun DownloadPropertiesSheet(
     var fullText by remember { mutableStateOf<Pair<Int, String>?>(null) }
     LaunchedEffect(entry.id, present) {
         if (present && !entry.isImage) tags = com.hazel.android.util.FileTagReader.read(context, entry.fileUri)
+    }
+    // A song's lyrics, in the file or the .lrc beside it, read as the player reads them.
+    var lyrics by remember(entry.id) { mutableStateOf<LyricsFiles.Found?>(null) }
+    var lyricsOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(entry.id, present) {
+        if (present && !entry.isImage && !entry.isVideo && entry.fileUri.isNotBlank()) lyrics = LyricsFiles.found(context, entry.fileUri)
     }
     LaunchedEffect(entry.id, present) {
         if (present && entry.isImage) caption = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -186,6 +198,7 @@ fun DownloadPropertiesSheet(
                 StatTiles(entry, facts)
                 FileActions(entry, present, onLink = { linkOpen = true })
                 Details(entry, facts, caption, tags, onOpenText = { heading, text -> fullText = heading to text }, onCopy = copy)
+                lyrics?.let { found -> LyricsGroup(entry, found, onOpen = { lyricsOpen = true }) }
                 if (entry.url.isNotBlank() && (onDownloadAgain != null || onFetchAgain != null)) {
                     AgainGroup(onDownloadAgain, onFetchAgain)
                 }
@@ -205,6 +218,9 @@ fun DownloadPropertiesSheet(
         }
     }
     fullText?.let { (heading, text) -> CaptionSheet(text, entry.title, onDismiss = { fullText = null }, heading = heading) }
+    lyrics?.takeIf { lyricsOpen }?.let { found ->
+        LyricsReadSheet(entry.title, found.lyrics, lyricsSourceLabel(entry.lyricsSource).orEmpty(), onDismiss = { lyricsOpen = false })
+    }
     if (linkOpen) {
         LinkOptionsDialog(
             links = listOf(entry.url),
@@ -481,27 +497,70 @@ private fun Details(
 /** A long text cut to two lines; a tap opens it in full in the caption sheet. */
 @Composable
 private fun TextPreviewRow(@StringRes heading: Int, text: String, onOpen: (Int, String) -> Unit) {
+    PreviewRow(stringResource(heading), text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()) { onOpen(heading, text) }
+}
+
+/** A label over the first line of a longer text; a tap opens the whole of it. */
+@Composable
+private fun PreviewRow(label: String, firstLine: String, onOpen: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { onOpen(heading, text) },
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Drawn like the caption field of the gallery-dl item sheet: label, first line, expand.
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(heading), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty(),
+                firstLine,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
-        androidx.compose.material3.IconButton(onClick = { onOpen(heading, text) }) {
+        androidx.compose.material3.IconButton(onClick = onOpen) {
             Icon(
                 androidx.compose.ui.res.painterResource(R.drawable.ic_expand_all),
                 contentDescription = stringResource(R.string.caption_view_full)
             )
         }
     }
+}
+
+/** A song's lyrics: how they are timed, where they came from and where they are kept, and the lyrics to read. */
+@Composable
+private fun LyricsGroup(entry: HistoryEntry, found: LyricsFiles.Found, onOpen: () -> Unit) {
+    val level = levelOf(found.lyrics)
+    val first = found.lyrics.lines.firstOrNull { it.text.isNotBlank() }?.text
+        ?: found.lyrics.text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+    val source = lyricsSourceLabel(entry.lyricsSource)
+    val place = stringResource(
+        when {
+            found.inFile && found.lrc -> R.string.properties_lyrics_in_both
+            found.inFile -> R.string.properties_lyrics_in_file
+            else -> R.string.properties_lyrics_in_lrc
+        }
+    )
+    val rows = buildList<@Composable () -> Unit> {
+        add { PreviewRow(stringResource(lyricsLevelName(level)), first, onOpen) }
+        source?.let { add { FactRow(stringResource(R.string.properties_source), it) } }
+        add { FactRow(stringResource(R.string.properties_lyrics_saved_in), place) }
+    }
+    Group(R.string.lyrics_screen_title, rows)
+}
+
+/** The Timing setting's own names for a level. */
+@StringRes
+private fun lyricsLevelName(level: LyricsLevel): Int = when (level) {
+    LyricsLevel.WORD -> R.string.lyrics_settings_level_word
+    LyricsLevel.LINE -> R.string.lyrics_settings_level_line
+    LyricsLevel.PLAIN -> R.string.lyrics_settings_level_plain
+}
+
+/** A recorded lyrics source by its name; null when none was recorded or it is no longer known. */
+@Composable
+private fun lyricsSourceLabel(source: String): String? = when {
+    source == LyricsStage.SOURCE_OWN -> stringResource(R.string.lyrics_screen_own)
+    else -> LyricsProvider.of(source)?.label
 }
 
 /** A web address on one line, with copy and open beside it. */

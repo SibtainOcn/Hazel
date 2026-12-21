@@ -17,4 +17,12 @@
         <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_converter" />
         <TextView style="@style/Widget.Hazel.PillLabel" android:text="@string/shortcut_converter" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_lyrics"
+        style="@style/Widget.Hazel.Pill"
+        android:layout_marginStart="6dp">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_lyrics" />
+        <TextView style="@style/Widget.Hazel.PillLabel" android:text="@string/lyrics_tool_title" />
+    </LinearLayout>
 </LinearLayout>

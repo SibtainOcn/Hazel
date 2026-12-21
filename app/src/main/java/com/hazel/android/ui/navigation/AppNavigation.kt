@@ -154,7 +154,7 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "share_menu",
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "share_menu", "lyrics_settings",
     "tags_settings"
 )
 
@@ -478,6 +478,10 @@ fun AppNavigation(
                     com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("converter")
                 },
+                onLyrics = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.lyrics = android.net.Uri.parse(entry.fileUri) to entry.url
+                    navController.navigate("lyrics_tool")
+                },
                 onOpenRunning = {
                     queueTab = "running"
                     openTab(Screen.DownloadActivity.route)
@@ -633,8 +637,12 @@ fun AppNavigation(
                     onNavigateToFetchSettings = { navController.navigate("fetch_settings") },
                     onNavigateToSearchPlayback = { navController.navigate("search_playback") },
                     onNavigateToAdvanced = { navController.navigate("advanced") },
-                    onNavigateToProcessing = { navController.navigate("processing") }
+                    onNavigateToProcessing = { navController.navigate("processing") },
+                    onNavigateToLyrics = { navController.navigate("lyrics_settings") }
                 )
+            }
+            screen("lyrics_settings") {
+                com.hazel.android.ui.screens.preferences.LyricsSettingsScreen(onBack = { navController.popBackStack() })
             }
             screen("settings_search") {
                 com.hazel.android.ui.screens.preferences.SettingsSearchScreen(
@@ -729,8 +737,12 @@ fun AppNavigation(
                 ToolsScreen(
                     onBack = { navController.popBackStack() },
                     onNavigateToConverter = { navController.navigate("converter") },
-                    onNavigateToTrimmer = { navController.navigate("trimmer") }
+                    onNavigateToTrimmer = { navController.navigate("trimmer") },
+                    onNavigateToLyricsTool = { navController.navigate("lyrics_tool") }
                 )
+            }
+            screen("lyrics_tool") {
+                com.hazel.android.ui.screens.preferences.LyricsToolScreen(onBack = { navController.popBackStack() })
             }
             screen("trimmer") {
                 com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() })

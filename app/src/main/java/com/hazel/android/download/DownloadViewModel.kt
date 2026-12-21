@@ -22,6 +22,7 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.data.QueuedDownload
 import com.hazel.android.data.toPlan
+import com.hazel.android.lyrics.LyricsStage
 import com.hazel.android.data.toQueued
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.data.HomeResultsRepository
@@ -100,7 +101,9 @@ data class DownloadPlan(
      * The soundtrack to take, for a source that published more than one. Null means the
      * one the source leads with, which is every ordinary link.
      */
-    val audioLanguage: String? = null
+    val audioLanguage: String? = null,
+    /** Lyrics picked for this link alone; null follows the download's options. */
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
 )
 
 data class DownloadState(
@@ -343,6 +346,8 @@ class DownloadViewModel : ViewModel() {
 
     /** Whether this download's subtitles went into the picture, for its history entry. */
     @Volatile private var burnedNow = false
+    /** Where this download's saved lyrics came from; blank when none were saved. */
+    @Volatile private var lyricsFromNow = ""
 
     /** A cut not yet reported on by ffmpeg, followed by its size on disk. */
     @Volatile private var liveRun = false
@@ -1846,7 +1851,9 @@ class DownloadViewModel : ViewModel() {
                 LocalTrim.arm()
                 BurnSubs.arm()
                 burnedNow = false
+                lyricsFromNow = ""
                 val burnKeys = if (plan.format.hasVideo && options.burnsSubtitles) burnKeysFor(plan.info, options) else BurnTracks.NONE
+                val lyricsWant = lyricsWantFor(app, plan, options)
                 // ffmpeg never continues a cut, so a part file left by a pause is not progress.
                 if (cutRun) purgeFragments()
                 expectedTotalBytes = expectedTotalFor(plan, options)
@@ -1905,7 +1912,8 @@ class DownloadViewModel : ViewModel() {
                             access, limits,
                             plan.info.mergeAudioFor(plan.audioLanguage)?.selector,
                             plan.audioLanguage,
-                            burnKeys
+                            burnKeys,
+                            lyricsRun = lyricsWant != null
                         )
                     )
                     try {
@@ -1986,6 +1994,7 @@ class DownloadViewModel : ViewModel() {
 
                     if (options.trimsAfterDownload) trimLocally(app, plan, options)
                     if (burnKeys.isNotEmpty()) burnLocally(app, plan, options, burnKeys)
+                    lyricsWant?.let { lyricsLocally(app, plan, options, it, next.id) }
                     finishDownload(app, plan, options)
                     markBatch(next.id, BatchState.DONE)
                     downloadScope.launch {
@@ -2912,7 +2921,9 @@ class DownloadViewModel : ViewModel() {
          */
         audioLanguage: String?,
         /** The subtitle tracks to fetch for a burn, best first; empty when nothing is burned. */
-        burnKeys: BurnTracks
+        burnKeys: BurnTracks,
+        /** Lyrics follow this download, so the run writes down what matching needs. */
+        lyricsRun: Boolean = false
     ): YtDlpRequest = buildDownloadRequest(url).apply {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
@@ -3090,6 +3101,10 @@ class DownloadViewModel : ViewModel() {
         // cover. A source's own album is kept, so an album's tracks still group together;
         // anything else is its own album, named after the track.
         if (!isVideo) addOption("--parse-metadata", "%(album,title)s:%(meta_album)s")
+        if (lyricsRun) {
+            addCommands(listOf("--print-to-file", LyricsStage.RUN_TEMPLATE,
+                File(downloadDir, LyricsStage.RUN_INFO).absolutePath))
+        }
 
         // The stages this request sets in motion, in the order yt-dlp runs them.
         plannedSteps = buildList {
@@ -3107,6 +3122,7 @@ class DownloadViewModel : ViewModel() {
             if (options.splitByChapters) add(ProcessingStep.SPLIT)
             if (options.trimsAfterDownload) add(ProcessingStep.TRIM)
             if (burnKeys.isNotEmpty()) add(ProcessingStep.BURN)
+            if (lyricsRun) add(ProcessingStep.LYRICS)
             add(ProcessingStep.SAVE)
         }
 
@@ -3476,6 +3492,65 @@ class DownloadViewModel : ViewModel() {
         return BurnTracks(BurnLanguage.selector(options.burnPick, options.burnLanguagePref, language))
     }
 
+    /**
+     * The download's lyrics choice, or null when it gets none: video, a split into chapter files
+     * and a stream taken from its start have no one song to time lyrics against.
+     */
+    private suspend fun lyricsWantFor(app: Context, plan: DownloadPlan, options: DownloadOptions): LyricsStage.Want? {
+        if (plan.format.hasVideo) return null
+        val settings = com.hazel.android.lyrics.LyricsSettingsStore.current(app)
+        val want = LyricsStage.want(plan.lyrics ?: options.lyrics, settings, isAudio = true) ?: return null
+        if (options.splitByChapters || options.liveFromStart) {
+            Log.i("Hazel", "Lyrics skipped: the file is split into chapters or taken from a live start")
+            return null
+        }
+        return want
+    }
+
+    /** Never fails the download; throws [CancellationException] when stopped, as the other local steps do. */
+    private suspend fun lyricsLocally(
+        app: Context,
+        plan: DownloadPlan,
+        options: DownloadOptions,
+        want: LyricsStage.Want,
+        id: String
+    ) {
+        enterStage(app, ProcessingStep.LYRICS, app.getString(R.string.processing_step_lyrics_status), plan.title)
+        val file = LocalTrim.mainMedia(downloadDir) ?: return
+        val shape = LyricsStage.Shape(
+            sectionStartSeconds = if (options.hasSection) options.sectionStart else -1.0,
+            sectionEndSeconds = if (options.hasSection) options.sectionEnd else -1.0,
+            removedCategories = if (options.useSponsorBlock) options.sponsorBlockFilters.filter { it.isNotBlank() }.toSet() else emptySet()
+        )
+        fun stopped() = isCancelled || isBatchCancelled || isPaused || restartId == id
+        val outcome = kotlinx.coroutines.coroutineScope {
+            val work = async {
+                kotlinx.coroutines.withTimeoutOrNull(LYRICS_TIMEOUT_MS) {
+                    try {
+                        LyricsStage.run(app, file, want, shape, plan.title, plan.author, plan.info.url, plan.info.durationSeconds, downloadDir)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("Hazel", "Lyrics failed: ${e.javaClass.simpleName}")
+                        LyricsStage.Outcome.NotFound
+                    }
+                } ?: LyricsStage.Outcome.NotFound
+            }
+            while (work.isActive) {
+                if (stopped()) {
+                    work.cancel()
+                    com.hazel.android.lyrics.LyricsTags.stop()
+                    throw CancellationException("Lyrics stopped")
+                }
+                kotlinx.coroutines.delay(250)
+            }
+            work.await()
+        }
+        if (stopped()) throw CancellationException("Lyrics stopped")
+        if (outcome is LyricsStage.Outcome.Written) lyricsFromNow = outcome.source
+        else _state.update { it.copy(status = app.getString(R.string.processing_step_lyrics_none)) }
+    }
+
     /** Throws [CancellationException] when stopped, so the loop's pause/cancel handling applies. */
     private fun burnLocally(app: Context, plan: DownloadPlan, options: DownloadOptions, burnKeys: BurnTracks) {
         val status = app.getString(R.string.processing_step_burn_status)
@@ -3685,7 +3760,8 @@ class DownloadViewModel : ViewModel() {
                     bitrateKbps = plan.format.bitrateKbps,
                     embedded = embeddedExtras(options, plan.format.hasVideo),
                     mediaKey = info.mediaKey,
-                    clip = options.hasSection || options.splitByChapters
+                    clip = options.hasSection || options.splitByChapters,
+                    lyricsSource = lyricsFromNow
                 ),
                 DownloadHistoryRepository.SheetPicks(options.tags, options.hideFromGallery),
                 download = true
@@ -4052,6 +4128,9 @@ class DownloadViewModel : ViewModel() {
         /** The longest a choice waits for its card's formats before going ahead anyway. */
         const val FORMAT_WAIT_MS = 60_000L
 
+        /** The longest the lyrics step may take before the file is saved without them. */
+        const val LYRICS_TIMEOUT_MS = 90_000L
+
         /** The most a title may take of a file name, in UTF-8 bytes; 255 is the limit. */
         const val MAX_NAME_BYTES = 120
 
@@ -4308,7 +4387,8 @@ internal data class RunCounts(val total: Int, val done: Int, val failed: Int, va
  */
 internal fun isWorkLeftover(name: String): Boolean =
     name.endsWith(".part") || ".part-Frag" in name || name.endsWith(".ytdl") ||
-        name.endsWith(".temp") || name == LocalTrim.DONE_MARKER || name == BurnSubs.DONE_MARKER
+        name.endsWith(".temp") || name == LocalTrim.DONE_MARKER || name == BurnSubs.DONE_MARKER ||
+        name == LyricsStage.RUN_INFO
 
 /**
  * The bytes a download's work folder holds, its engine bookkeeping aside. Zero for a folder

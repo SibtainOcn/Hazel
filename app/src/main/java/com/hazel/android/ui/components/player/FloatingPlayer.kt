@@ -52,7 +52,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
@@ -78,7 +77,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -357,13 +355,7 @@ private fun MiniCard(
                 )
                 Box(modifier = Modifier.align(Alignment.Center)) {
                     if (loading) {
-                        CircularProgressIndicator(
-                            color = accent,
-                            trackColor = accent.copy(alpha = 0.25f),
-                            strokeWidth = 3.dp,
-                            strokeCap = StrokeCap.Round,
-                            modifier = Modifier.size(32.dp)
-                        )
+                        com.hazel.android.ui.components.HazelWavyIndicator(size = 36.dp, color = accent)
                     } else {
                         val buttonAlpha by animateFloatAsState(if (controller.wantsToPlay) PLAYING_BUTTON_ALPHA else 1f, label = "miniButtonAlpha")
                         MorphingPlayButton(
