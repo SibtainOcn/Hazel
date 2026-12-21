@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun rememberFileDeleter(
     presence: Map<Long, Boolean>,
+    noAccess: () -> Set<Long> = { emptySet() },
     toast: (String, Boolean) -> Unit
 ): (List<HistoryEntry>) -> Unit {
     val context = LocalContext.current
@@ -60,14 +61,15 @@ internal fun rememberFileDeleter(
 
     return { entries ->
         scope.launch {
-            val gone = entries.filter { presence[it.id] == false }.mapTo(HashSet()) { it.id }
-            val outcome = DownloadHistoryRepository.deleteFiles(context, entries, gone)
+            val (locked, open) = noAccess().let { ids -> entries.partition { it.id in ids } }
+            val gone = open.filter { presence[it.id] == false }.mapTo(HashSet()) { it.id }
+            val outcome = DownloadHistoryRepository.deleteFiles(context, open, gone)
             val request = MediaDeleter.consentRequest(context, outcome.consentUris)
             val asked = request != null && runCatching {
                 consentIds = outcome.consentIds
                 consentLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
             }.onFailure { consentIds = emptySet() }.isSuccess
-            val failed = outcome.failed + if (asked) 0 else outcome.consentIds.size
+            val failed = locked.size + outcome.failed + if (asked) 0 else outcome.consentIds.size
             when {
                 failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_files_delete_failed, failed, failed), false)
                 outcome.deleted > 0 -> toast(
@@ -86,10 +88,11 @@ internal fun rememberFileDeleter(
 internal fun DeleteFilesDialog(
     entries: List<HistoryEntry>,
     presence: Map<Long, Boolean>,
+    noAccess: Set<Long> = emptySet(),
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val goneCount = entries.count { presence[it.id] == false }
+    val goneCount = entries.count { presence[it.id] == false && it.id !in noAccess }
     val fileCount = entries.size - goneCount
     com.hazel.android.ui.components.AlertDialog(
         onDismissRequest = onDismiss,

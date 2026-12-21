@@ -129,6 +129,21 @@ class FolderAccessTest {
     }
 
     @Test
+    fun `a repeated name Android numbered is told apart by size`() {
+        val names = mapOf(
+            "song.mp3" to HiddenFiles.Child("a", false, 100),
+            "song (1).mp3" to HiddenFiles.Child("b", false, 200)
+        )
+        fun match(size: Long) = FolderAccess.storedMatches(
+            "primary:Download/Hazel", listOf(song(1, at = 1).copy(fileName = "song.mp3", sizeBytes = size))
+        ) { names }.values.singleOrNull()
+        assertEquals("a", match(100))
+        assertEquals("b", match(200))
+        assertEquals("a", match(300))
+        assertEquals("a", match(0))
+    }
+
+    @Test
     fun `a record's folder becomes a document id only inside Download Hazel`() {
         assertEquals("primary:Download/Hazel/Audio", FolderAccess.storeFolder("/storage/emulated/0/Download/Hazel/Audio/"))
         assertEquals("primary:Download/Hazel", FolderAccess.storeFolder("Download/Hazel"))

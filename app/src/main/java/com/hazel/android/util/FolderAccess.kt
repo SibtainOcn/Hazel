@@ -22,6 +22,7 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Folders whose files Hazel can no longer open because a reinstall or Clear data took its
@@ -45,8 +46,7 @@ object FolderAccess {
                 context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
             }.getOrDefault(emptyList())
             val granted = grants.mapNotNull { treeKey(it) }.toSet()
-            val storeRoots = grants.filter { it.authority == HiddenFiles.STORAGE_AUTHORITY }
-                .mapNotNull { runCatching { DocumentsContract.getTreeDocumentId(it) }.getOrNull() }
+            val storeRoots = grants.mapNotNull { storeRoot(it) }
             val since by lazy { installedAt(context) }
             val groups = LinkedHashMap<String, MutableSet<Long>>()
             val trees = HashMap<String, Uri>()
@@ -57,8 +57,7 @@ object FolderAccess {
                     entry.hidden && HiddenFiles.needsAccessAfterReinstall && uri.authority == MediaStore.AUTHORITY -> HIDDEN
                     MediaStoreHelper.isDocumentInTree(uri.pathSegments) ->
                         treeKey(uri)?.takeIf { it !in granted }?.also { key -> trees.getOrPut(key) { uri } }
-                    !entry.hidden && HiddenFiles.needsAccessAfterReinstall && uri.authority == MediaStore.AUTHORITY &&
-                        entry.completedAt < since ->
+                    isStored(entry, uri) && entry.completedAt < since ->
                         storeFolder(entry.savedPath)?.takeIf { folder -> storeRoots.none { holds(it, folder) } }?.let { STORE }
                     else -> null
                 } ?: continue
@@ -118,25 +117,59 @@ object FolderAccess {
                 DownloadHistoryRepository.relocate(context, moves)
                 count
             }
-            if (found == 0 && !held) runCatching { resolver.releasePersistableUriPermission(picked, flags) }
+            // Kept even when nothing is found, so files that are really gone read as deleted.
+            val answered = need.key == STORE && storeRoot(picked)?.let { root ->
+                mine.any { entry -> storeFolder(entry.savedPath)?.let { holds(root, it) } == true }
+            } == true
+            if (found == 0 && !held && !answered) runCatching { resolver.releasePersistableUriPermission(picked, flags) }
             MediaPresence.forget()
             found
         }
 
+    private val tried: MutableSet<Pair<Uri, Long>> = ConcurrentHashMap.newKeySet()
+
+    /** Reconnects default-folder [entries] an earlier grant already covers, each looked up once per run. */
+    suspend fun reopen(context: Context, entries: List<HistoryEntry>, missing: Set<Long>) = withContext(Dispatchers.IO) {
+        if (missing.isEmpty() || !HiddenFiles.needsAccessAfterReinstall) return@withContext
+        val trees = runCatching {
+            context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
+        }.getOrDefault(emptyList()).filter { storeRoot(it) != null }
+        if (trees.isEmpty()) return@withContext
+        val since = installedAt(context)
+        val stored = entries.filter { entry ->
+            entry.id in missing && entry.completedAt < since &&
+                runCatching { isStored(entry, Uri.parse(entry.fileUri)) }.getOrDefault(false)
+        }
+        for (tree in trees) {
+            val fresh = stored.filter { (tree to it.id) !in tried }
+            if (fresh.isEmpty()) continue
+            reattachStored(context, tree, fresh)
+            fresh.forEach { tried += tree to it.id }
+        }
+    }
+
+    private fun isStored(entry: HistoryEntry, uri: Uri): Boolean =
+        !entry.hidden && HiddenFiles.needsAccessAfterReinstall && uri.authority == MediaStore.AUTHORITY
+
+    private fun storeRoot(tree: Uri): String? =
+        if (tree.authority != HiddenFiles.STORAGE_AUTHORITY) null
+        else runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull()
+
     /** Points [entries] at their files in the default folder under the picked [tree]; returns how many open. */
     private suspend fun reattachStored(context: Context, tree: Uri, entries: List<HistoryEntry>): Int {
-        if (tree.authority != HiddenFiles.STORAGE_AUTHORITY) return 0
-        val root = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull() ?: return 0
+        val root = storeRoot(tree) ?: return 0
         val resolver = context.contentResolver
         val moves = HashMap<String, DownloadHistoryRepository.Relocation>()
+        var count = 0
         storedMatches(root, entries) { HiddenFiles.children(resolver, tree, it) }.forEach { (entry, id) ->
             val next = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()
             if (MediaPresence.refresh(context, next)) {
+                count++
                 moves[entry.fileUri] = DownloadHistoryRepository.Relocation(next, entry.savedPath, entry.fileName)
             }
         }
         DownloadHistoryRepository.relocate(context, moves)
-        return moves.size
+        return count
     }
 
     /**
@@ -153,10 +186,21 @@ object FolderAccess {
             if (folder == null || !holds(root, folder)) return@forEach
             val names = children(folder)
             for (entry in group) {
-                names[entry.fileName.lowercase()]?.takeIf { !it.isDir }?.let { found[entry] = it.id }
+                fileOf(names, entry)?.let { found[entry] = it.id }
             }
         }
         return found
+    }
+
+    /** Android saves a repeated name as "name (1)" while the record keeps the plain one; the size tells them apart. */
+    private fun fileOf(names: Map<String, HiddenFiles.Child>, entry: HistoryEntry): HiddenFiles.Child? {
+        val name = entry.fileName.lowercase()
+        val exact = names[name]?.takeIf { !it.isDir }
+        if (entry.sizeBytes <= 0 || exact != null && (exact.size < 0 || exact.size == entry.sizeBytes)) return exact
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        return (1..32).firstNotNullOfOrNull { n ->
+            names["${name.substring(0, dot)} ($n)${name.substring(dot)}"]?.takeIf { !it.isDir && it.size == entry.sizeBytes }
+        } ?: exact
     }
 
     /** The document id of a default-folder download's folder, from its record; null outside Download/Hazel. */

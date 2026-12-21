@@ -373,7 +373,7 @@ object HiddenFiles {
 
     // ── Files in a picked folder ──
 
-    internal class Child(val id: String, val isDir: Boolean)
+    internal class Child(val id: String, val isDir: Boolean, val size: Long = -1)
 
     /** Children of [folderId] by lowercased name. */
     internal fun children(resolver: ContentResolver, treeUri: Uri, folderId: String): Map<String, Child> {
@@ -384,14 +384,19 @@ object HiddenFiles {
                 arrayOf(
                     DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                     DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                    DocumentsContract.Document.COLUMN_MIME_TYPE
+                    DocumentsContract.Document.COLUMN_MIME_TYPE,
+                    DocumentsContract.Document.COLUMN_SIZE
                 ),
                 null, null, null
             )?.use { c ->
                 while (c.moveToNext()) {
                     val id = c.getString(0) ?: continue
                     val name = c.getString(1) ?: continue
-                    result[name.lowercase()] = Child(id, c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR)
+                    result[name.lowercase()] = Child(
+                        id,
+                        c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR,
+                        if (c.isNull(3)) -1 else c.getLong(3)
+                    )
                 }
             }
         }.onFailure { Log.w(TAG, "Could not list a picked folder: ${it.javaClass.simpleName}") }

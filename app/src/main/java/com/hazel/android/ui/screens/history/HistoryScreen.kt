@@ -242,7 +242,10 @@ fun HistoryScreen(
         androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
     }
     val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
-        value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
+        value = runCatching {
+            FolderAccess.reopen(context, history, missing)
+            FolderAccess.needs(context, history, missing)
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else emptyList() }
     }
     val unreachable by remember { androidx.compose.runtime.derivedStateOf { accessNeeds.flatMapTo(HashSet()) { it.ids } } }
 
@@ -299,7 +302,7 @@ fun HistoryScreen(
     val statusToast = rememberStatusToastState()
     fun toast(text: String, ok: Boolean = true) = statusToast.show(text, ok)
 
-    val deleteFiles = rememberFileDeleter(presence) { text, ok -> toast(text, ok) }
+    val deleteFiles = rememberFileDeleter(presence, { unreachable }) { text, ok -> toast(text, ok) }
 
     val archiveLabel = if (archived) R.string.history_card_unarchive else R.string.history_card_archive
     val archiveIcon = if (archived) Icons.Filled.Unarchive else Icons.Filled.Archive
@@ -373,7 +376,10 @@ fun HistoryScreen(
                     com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry, visible)
                 } else {
                     presence[entry.id] = false
-                    toast(resources.getString(R.string.history_toast_file_gone), ok = false)
+                    if (entry.id in unreachable) {
+                        accessDismissed = false
+                        toast(resources.getString(R.string.history_tag_no_access), ok = false)
+                    } else toast(resources.getString(R.string.history_toast_file_gone), ok = false)
                 }
             }
         }
@@ -1018,6 +1024,7 @@ fun HistoryScreen(
         DeleteFilesDialog(
             entries = entries,
             presence = presence,
+            noAccess = unreachable,
             onDismiss = { confirmDelete = null },
             onConfirm = {
                 confirmDelete = null
