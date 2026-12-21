@@ -109,7 +109,10 @@ import com.hazel.android.ui.screens.download.SearchScreen
 import com.hazel.android.ui.screens.download.UrlSearchBar
 import com.hazel.android.ui.screens.download.rememberClipStamp
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.screens.activity.FailureLogSheet
+import com.hazel.android.ui.screens.cookies.SiteKeySheet
+import com.hazel.android.ui.screens.cookies.keyActionLabel
 import com.hazel.android.util.copyToClipboard
 import com.hazel.android.util.siteRootOf
 import kotlinx.coroutines.CancellationException
@@ -166,6 +169,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
 
     private var job: Job? = null
     private var lastRun: (() -> Unit)? = null
+    /** The first of several links that failed, so the way out offered is for its own site. */
+    private var failedLink: String? = null
 
     /** Until the saved results are looked up, so the empty state doesn't flash before them. */
     var restoring by mutableStateOf(true)
@@ -295,7 +300,10 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                 }.onFailure { failure ->
                     val section = sections[url]
                     if (section != null && (failure as? GalleryDlException)?.kind in SIGN_IN_KINDS) signInSections = signInSections + section
-                    else failures += failure
+                    else {
+                        if (failures.isEmpty() && section == null) failedLink = url
+                        failures += failure
+                    }
                 }
                 if (counted) GalleryReading.set(GalleryReading.Progress(++handed, links.size))
             }
@@ -370,13 +378,14 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         busy = true
         notice = null
         failure = null
+        failedLink = null
         job = viewModelScope.launch {
             try {
                 block()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                fail(url, e)
+                fail(failedLink ?: url, e)
             } finally {
                 busy = false
             }
@@ -739,7 +748,27 @@ fun GalleryScreen(
         }
     }
 
-    viewModel.failure?.takeIf { viewModel.failureDialog }?.let { item ->
+    // A site that needs its own key asks for it at once; saving it reads the link again.
+    val keySite = viewModel.failure?.let { KeySite.of(it.url) }
+    var keySheet by remember { mutableStateOf(false) }
+    val keyWanted = keySite != null && viewModel.failureDialog && viewModel.failureKind in KEY_KINDS
+    if (keySite != null && (keySheet || keyWanted)) {
+        SiteKeySheet(
+            site = keySite,
+            onSaved = {
+                keySheet = false
+                viewModel.dismissFailureDialog()
+                viewModel.retry()
+            },
+            onDismiss = {
+                keySheet = false
+                viewModel.dismissFailureDialog()
+            },
+            rejectOnShow = keyWanted
+        )
+    }
+
+    viewModel.failure?.takeIf { viewModel.failureDialog && !keyWanted }?.let { item ->
         val nothing = nothingFoundText(viewModel.failureKind, item.url)
         NoResultsDialog(
             message = item.errorLog,
@@ -750,13 +779,15 @@ fun GalleryScreen(
             knownKind = nothing?.kind ?: viewModel.failureKind?.let(::dialogKind),
             title = nothing?.title,
             body = nothing?.body,
+            signInLabel = keySite?.let { keyActionLabel(it) },
             onCopyLog = {
                 copyToClipboard(context, item.errorLog)
                 viewModel.dismissFailureDialog()
             },
             onGetCookies = {
                 viewModel.dismissFailureDialog()
-                signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
+                if (keySite != null) keySheet = true
+                else signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
             },
             onContinueAnyway = {},
             onDismiss = viewModel::dismissFailureDialog,
@@ -779,6 +810,11 @@ fun GalleryScreen(
                 logOpen = false
                 viewModel.retry()
             },
+            onSignIn = if (keySite == null || viewModel.failureKind !in KEY_KINDS) null else { {
+                logOpen = false
+                keySheet = true
+            } },
+            keySite = keySite,
             onDismiss = { logOpen = false }
         )
     }
@@ -874,6 +910,8 @@ fun GalleryScreen(
 internal fun dialogKind(kind: GalleryDlException.Kind): FailureKind = when (kind) {
     GalleryDlException.Kind.LOGIN_REQUIRED -> FailureKind.SIGN_IN
     GalleryDlException.Kind.SIGN_IN_REFUSED -> FailureKind.SIGN_IN_AGAIN
+    GalleryDlException.Kind.KEY_REQUIRED -> FailureKind.SIGN_IN
+    GalleryDlException.Kind.KEY_REFUSED -> FailureKind.SIGN_IN_AGAIN
     GalleryDlException.Kind.UNSUPPORTED -> FailureKind.UNSUPPORTED
     GalleryDlException.Kind.NOT_FOUND -> FailureKind.GONE
     GalleryDlException.Kind.NOTHING -> FailureKind.SIGN_IN
@@ -900,6 +938,9 @@ internal fun nothingFoundText(kind: GalleryDlException.Kind?, url: String): Noth
         body = line + "\n\n" + stringResource(R.string.gallery_nothing_causes)
     )
 }
+
+/** Read failures the site's own key would fix. */
+internal val KEY_KINDS = setOf(GalleryDlException.Kind.KEY_REQUIRED, GalleryDlException.Kind.KEY_REFUSED)
 
 /** Read failures a sign-in would fix. */
 private val SIGN_IN_KINDS = setOf(GalleryDlException.Kind.LOGIN_REQUIRED, GalleryDlException.Kind.SIGN_IN_REFUSED)

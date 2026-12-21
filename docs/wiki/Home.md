@@ -15,6 +15,7 @@ Hazel has two places for links. Use the one that fits what you want to save.
 - Videos found in a gallery post open the video download options, so you can save them as video or audio.
 - **Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**, or press and hold a result card. The link waits in the **Saved** tab of Download Activity with the choices you made, ready to download whenever you like. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
 - Stories, highlights and private posts need you signed in to that site, in Preferences under Cookies.
+- Some gallery sites, such as Gelbooru, read only with an API key. Hazel asks for it when a link needs one, and lists saved keys under Cookies.
 - If a link fails in one place, try the other before [opening an issue](https://github.com/SibtainOcn/Hazel/issues/new/choose).
 
 ## 🗂️ Your downloads

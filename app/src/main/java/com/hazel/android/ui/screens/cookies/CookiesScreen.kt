@@ -122,6 +122,9 @@ import com.hazel.android.data.AccountState
 import com.hazel.android.data.CookieEntry
 import com.hazel.android.data.CookieImport
 import com.hazel.android.data.CookieRepository
+import com.hazel.android.data.SiteKey
+import com.hazel.android.data.SiteKeyRepository
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.data.SignInCheck
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -141,6 +144,7 @@ import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.CookieExtractor
 import com.hazel.android.util.MediaStoreHelper
+import com.hazel.android.util.readClipboard
 import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -164,7 +168,10 @@ fun CookiesScreen(onBack: () -> Unit) {
     val entries by remember(context) { CookieRepository.getEntries(context) }
         .collectAsState(initial = null)
 
+    val siteKeys by remember(context) { SiteKeyRepository.all(context) }.collectAsState(initial = emptyList())
+
     var openId by remember { mutableStateOf<Long?>(null) }
+    var openKey by remember { mutableStateOf<KeySite?>(null) }
     var adding by remember { mutableStateOf(false) }
     var pendingSignOut by remember { mutableStateOf<CookieEntry?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
@@ -213,6 +220,7 @@ fun CookiesScreen(onBack: () -> Unit) {
     CookiesBody(
         useCookies = useCookies,
         entries = entries,
+        siteKeys = siteKeys,
         importing = importing,
         onBack = onBack,
         onUseCookies = { on -> scope.launch { CookieRepository.setUseCookies(context, on) } },
@@ -230,6 +238,7 @@ fun CookiesScreen(onBack: () -> Unit) {
         onDelete = { deleting = true },
         onDeleteAll = { confirmDeleteAll = true },
         onOpen = { openId = it.id },
+        onOpenKey = { openKey = it },
         onSignInAgain = { entry -> signIn(entry.url, entry.title) },
         onQuickSite = { name, home -> signIn(home, name) }
     )
@@ -238,10 +247,17 @@ fun CookiesScreen(onBack: () -> Unit) {
         AddSignInSheet(
             onContinue = { url, title ->
                 adding = false
-                signIn(url, title)
+                val keySite = KeySite.of(url)
+                if (keySite != null) openKey = keySite else signIn(url, title)
             },
             onDismiss = { adding = false }
         )
+    }
+
+    openKey?.let { site ->
+        // Settled as it opens, so saving a first key does not turn the sheet into the other one.
+        val manage = remember(site) { siteKeys.any { it.site == site } }
+        SiteKeySheet(site = site, manage = manage, onSaved = { openKey = null }, onDismiss = { openKey = null })
     }
 
     entries?.firstOrNull { it.id == openId }?.let { entry ->
@@ -356,6 +372,7 @@ fun CookiesScreen(onBack: () -> Unit) {
 internal fun CookiesBody(
     useCookies: Boolean,
     entries: List<CookieEntry>?,
+    siteKeys: List<SiteKey>,
     importing: Boolean,
     onBack: () -> Unit,
     onUseCookies: (Boolean) -> Unit,
@@ -366,6 +383,7 @@ internal fun CookiesBody(
     onDelete: () -> Unit,
     onDeleteAll: () -> Unit,
     onOpen: (CookieEntry) -> Unit,
+    onOpenKey: (KeySite) -> Unit,
     onSignInAgain: (CookieEntry) -> Unit,
     onQuickSite: (name: String, home: String) -> Unit
 ) {
@@ -412,7 +430,7 @@ internal fun CookiesBody(
                         text = { Text(stringResource(R.string.cookies_menu_delete_all), color = MaterialTheme.colorScheme.error) },
                         icon = Icons.Filled.DeleteForever,
                         tone = MenuTone.Danger,
-                        enabled = !entries.isNullOrEmpty(),
+                        enabled = !entries.isNullOrEmpty() || siteKeys.isNotEmpty(),
                         onClick = { menuOpen = false; onDeleteAll() }
                     )
                 }
@@ -464,8 +482,8 @@ internal fun CookiesBody(
                     HazelLoadingIndicator(size = 40.dp)
                 }
             } else {
-                if (saved.isNotEmpty()) {
-                    if (!useCookies) {
+                if (saved.isNotEmpty() || siteKeys.isNotEmpty()) {
+                    if (!useCookies && saved.isNotEmpty()) {
                         Text(
                             stringResource(R.string.cookies_off_hint),
                             style = MaterialTheme.typography.bodySmall,
@@ -475,9 +493,9 @@ internal fun CookiesBody(
                     }
                     SettingsSection(
                         title = stringResource(R.string.cookies_section_accounts),
-                        rows = saved.map { entry ->
+                        rows = saved.map<CookieEntry, @Composable () -> Unit> { entry ->
                             { AccountCard(entry, dimmed = !useCookies || !entry.enabled, onClick = { onOpen(entry) }, onSignInAgain = { onSignInAgain(entry) }) }
-                        }
+                        } + siteKeys.map<SiteKey, @Composable () -> Unit> { key -> { SiteKeyCard(key, onClick = { onOpenKey(key.site) }) } }
                     )
                 }
             }
@@ -580,20 +598,59 @@ private fun AccountCard(entry: CookieEntry, dimmed: Boolean, onClick: () -> Unit
         }
         if (status.state == AccountState.EXPIRED) {
             Spacer(modifier = Modifier.width(10.dp))
-            val (fill, ink) = stateColors(AccountState.EXPIRED)
-            val label = stringResource(R.string.cookies_sign_in_again)
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(MaterialShapes.Cookie6Sided.toShape())
-                    .background(fill)
-                    .clickable(role = Role.Button, onClick = onSignInAgain)
-                    .semantics { contentDescription = label },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
-            }
+            RefreshMark(label = stringResource(R.string.cookies_sign_in_again), onClick = onSignInAgain)
         }
+    }
+}
+
+/** One saved key or password, as an account: its site, whether it still works, and what it is. */
+@Composable
+private fun SiteKeyCard(key: SiteKey, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SiteMark(site = key.site.host, name = key.site.label, dimmed = !key.enabled)
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            AccountTitle(
+                name = key.site.label,
+                state = if (key.refused) AccountState.EXPIRED else AccountState.ACTIVE,
+                style = MaterialTheme.typography.bodyLarge,
+                stateLabel = if (key.refused) stringResource(R.string.site_key_refused) else null
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                keyKindLabel(key.site),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+        }
+        if (key.refused) {
+            Spacer(modifier = Modifier.width(10.dp))
+            RefreshMark(label = keyActionLabel(key.site), onClick = onClick)
+        }
+    }
+}
+
+/** The tinted refresh button beside an account that stopped working. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RefreshMark(label: String, onClick: () -> Unit) {
+    val (fill, ink) = stateColors(AccountState.EXPIRED)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(MaterialShapes.Cookie6Sided.toShape())
+            .background(fill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Filled.Refresh, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -922,11 +979,6 @@ private fun withScheme(url: String): String =
 
 private fun hasHost(url: String): Boolean =
     isWebAddress(url) && url.trim().removePrefix("https://").removePrefix("http://").isNotBlank()
-
-private fun readClipboard(context: Context): String {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-    return clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString().orEmpty()
-}
 
 private fun writeClipboard(context: Context, text: String, sensitive: Boolean = false) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager

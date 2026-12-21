@@ -13,7 +13,9 @@ package com.hazel.android.ui.screens.activity
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
+import com.hazel.android.ui.screens.cookies.keyActionLabel
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
@@ -527,7 +529,9 @@ fun FailureLogSheet(
     onRetry: (() -> Unit)?,
     onDismiss: () -> Unit,
     onSignIn: (() -> Unit)? = null,
-    onCookies: () -> Unit = {}
+    onCookies: () -> Unit = {},
+    /** The site whose own key answers the failure: offered in place of signing in and cookies. */
+    keySite: KeySite? = null
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val errorColor = MaterialTheme.colorScheme.error
@@ -633,10 +637,10 @@ fun FailureLogSheet(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Button(onClick = signIn, shape = groupShape(0, 2), modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.no_results_sign_in), maxLines = 1)
+                    Button(onClick = signIn, shape = groupShape(0, if (keySite != null) 1 else 2), modifier = Modifier.weight(1f)) {
+                        Text(keySite?.let { keyActionLabel(it) } ?: stringResource(R.string.no_results_sign_in), maxLines = 1)
                     }
-                    FilledTonalButton(onClick = onCookies, shape = groupShape(1, 2), colors = tonal, modifier = Modifier.weight(1f)) {
+                    if (keySite == null) FilledTonalButton(onClick = onCookies, shape = groupShape(1, 2), colors = tonal, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.cookies_title), maxLines = 1)
                     }
                 }

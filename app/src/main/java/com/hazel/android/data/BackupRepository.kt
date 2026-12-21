@@ -54,7 +54,7 @@ enum class BackupCategory(val id: String, @param:StringRes val label: Int, val k
     // Shown as Download Activity; the "queue" id and keys are written in existing backup files.
     QUEUE("queue", R.string.backup_category_queue, setOf("download_queue", "download_queue_held", "gallery_queue", SavedRepository.KEY_NAME)),
     FAILED("failed", R.string.backup_category_failed, setOf("failed_downloads")),
-    COOKIES("cookies", R.string.backup_category_cookies, setOf("cookie_entries", "use_cookies", "cookie_user_agent", "adv_po_tokens", "adv_visitor_data")),
+    COOKIES("cookies", R.string.backup_category_cookies, setOf("cookie_entries", "use_cookies", "cookie_user_agent", "adv_po_tokens", "adv_visitor_data", SiteKeyRepository.KEY_NAME)),
     SEARCH("search", R.string.backup_category_search, SearchHistoryKind.entries.map { it.key }.toSet());
 
     companion object {
@@ -173,6 +173,7 @@ object BackupRepository {
         "failed_downloads" to "entryId|url",
         SavedRepository.KEY_NAME to "url",
         "cookie_entries" to "url",
+        SiteKeyRepository.KEY_NAME to "site",
         "search_history" to null,
         "gallery_search_history" to null
     )

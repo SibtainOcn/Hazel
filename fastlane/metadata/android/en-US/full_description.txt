@@ -15,6 +15,7 @@ Images
 
 * The Gallery tab saves the photos and videos of a post, a profile or an image search, with their captions
 * Works with Instagram, X, Reddit, Pinterest, Tumblr and many more sites through gallery-dl
+* Add your own API key for sites that ask for one
 * Share a post to Hazel Gallery to choose what to save, or to Instant Gallery to save it at once
 
 Your downloads

@@ -29,6 +29,10 @@ class GalleryDlException(
         LOGIN_REQUIRED(R.string.gallery_error_login),
         /** The site turned the request away although a sign-in for it is saved. */
         SIGN_IN_REFUSED(R.string.gallery_error_sign_in_refused),
+        /** The site reads only with its own key or password, and none is saved; see [KeySite]. */
+        KEY_REQUIRED(R.string.gallery_error_key),
+        /** The site turned the saved key or password away. */
+        KEY_REFUSED(R.string.gallery_error_key_refused),
         /** No part of gallery-dl reads this kind of link. */
         UNSUPPORTED(R.string.gallery_error_unsupported),
         /** The post is gone, private, or holds nothing to save. */
@@ -74,13 +78,24 @@ class GalleryDlException(
             else -> kind
         }
 
+        /**
+         * [kind] for a [KeySite], where cookies are no answer. With a key [sent], only a login
+         * failure puts it in doubt: an account that may not see the post still has a good key.
+         */
+        fun withKey(kind: Kind, text: String, sent: Boolean): Kind = when {
+            kind != Kind.LOGIN_REQUIRED -> kind
+            !sent -> Kind.KEY_REQUIRED
+            "authorizationerror" in text.lowercase() -> Kind.NOT_FOUND
+            else -> Kind.KEY_REFUSED
+        }
+
         // Instagram sends a session it turns away (flagged, or too many requests) to its home or challenge page.
         private val REFUSED_SIGNS = listOf(
             "400 bad request", "403 forbidden", "redirect to home page", "redirect to challenge page"
         )
         // Private content asks for an account that can see it; a bare mention of cookies does not.
         private val LOGIN_SIGNS = listOf(
-            "login required", "authorizationerror", "authentication", "401 unauthorized",
+            "login required", "authrequired", "authorizationerror", "authentication", "401 unauthorized",
             "redirect to login", "not logged in", "log in to", "login", "private"
         )
         private val NOT_FOUND_SIGNS = listOf("404", "not found", "notfounderror", "does not exist")
