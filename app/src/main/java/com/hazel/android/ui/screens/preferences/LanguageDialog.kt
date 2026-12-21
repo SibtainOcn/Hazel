@@ -172,15 +172,15 @@ fun LanguageScreen(
 
 // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.
 
-/** The language in force, or the one picked, large on an accent card with the translate mark. */
+/** The language in force, or the one picked, large on a banner with the translate mark. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LanguageBanner(changed: Boolean, name: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(32.dp),
-        color = scheme.primaryContainer,
-        contentColor = scheme.onPrimaryContainer,
+        color = scheme.surfaceContainerHigh,
+        contentColor = scheme.onSurface,
         modifier = modifier.fillMaxWidth()
     ) {
         Box(modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 20.dp)) {

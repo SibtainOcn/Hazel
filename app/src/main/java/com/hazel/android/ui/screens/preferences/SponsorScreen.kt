@@ -209,8 +209,8 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
 // Original source: github.com/SibtainOcn/Hazel. Forks keep this credit, see NOTICE.
 
 /**
- * The person behind the app, set apart from the rows below: a flat card in the accent's
- * container colour, the avatar on the same 9-sided cookie as the heart, and the way to the profile above the name.
+ * The person behind the app, set apart from the rows below: a flat card in the same
+ * fill as those rows, the avatar on the same 9-sided cookie as the heart, and the way to the profile above the name.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -220,8 +220,8 @@ internal fun DeveloperCard(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer
+        color = colors.surfaceContainerHigh,
+        contentColor = colors.onSurface
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,7 +280,7 @@ internal fun DeveloperCard(onClick: () -> Unit) {
             Text(
                 stringResource(R.string.sponsor_developer_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onPrimaryContainer.copy(alpha = 0.8f)
+                color = colors.onSurfaceVariant
             )
         }
     }
@@ -295,7 +295,7 @@ private fun HeroCard() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(com.hazel.android.ui.theme.glassPanelFill())
+            .background(colors.surfaceContainerHigh)
             .padding(24.dp)
     ) {
         ShapedIcon(Icons.Filled.Favorite, MaterialShapes.Cookie9Sided.toShape(), size = 52.dp)
