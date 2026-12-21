@@ -33,6 +33,19 @@ Everything you save is listed in **All Downloads**. [Read more](https://sibtaino
 - **In the player:** pick a caption language from the player's menu. Whether they start on, their language and their look are set in Preferences → Media settings → Search and playback → Player captions.
 - **Burned into the video:** one subtitle track drawn into the picture, so it shows in any player, in the language and style you choose. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#options)
 
+## 🎵 Lyrics
+Audio downloads can carry lyrics, synced to the song where the source has the timing. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#lyrics)
+
+| Feature | What it does |
+|---|---|
+| Automatic lyrics | Adds the best match to every audio download. Off by default, in Preferences → Media settings → Lyrics. |
+| Where they go | Embedded in the file, saved as a **.lrc** file beside the song, or both. |
+| Lyrics screen | Opens from the audio download options: keep the match, search another source, adjust the timing or turn lyrics off for that song. |
+| Your own | Paste them, import a .lrc, .txt or .ttml file, or type them and stamp each line while the song plays. |
+| Songs you already have | Open **Lyrics** from an audio download in All Downloads, or the Lyrics tool in Preferences → Tools for any song on your phone. |
+
+Sources: lrc.red, LRCLIB, KuGou and Genius are on by default; NetEase, lyrics.ovh and YouTube Music can be turned on in the same settings.
+
 ## ⬆️ Updating Hazel
 - **Stable** or **Nightly**, in Preferences → Software update → Hazel. Nightly also moves on to a newer stable release by itself.
 - **Install method:** the Android installer, Silent update, Shizuku or Sui, root, or another installer app. Methods that need no tap can install updates automatically, once nothing is downloading or playing. [Read more](https://sibtainocn.github.io/Hazel/hazel/guide.html#updates)
@@ -61,6 +74,7 @@ Everything you save is listed in **All Downloads**. [Read more](https://sibtaino
 | Search and play, player captions | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#search) |
 | Stories, highlights and posts (Gallery) | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#images) |
 | Quality, cut, subtitles, burned subtitles, live streams | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#options) |
+| Lyrics | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#lyrics) |
 | Where your files go (incl. SD card) | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#storage) |
 | Your downloads: grid, tags, Archive, Hide from gallery | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#library) |
 | Background downloads, Saved tab, Already downloaded | [Read](https://sibtainocn.github.io/Hazel/hazel/guide.html#background) |

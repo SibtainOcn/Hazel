@@ -36,6 +36,7 @@ Processing
 * SponsorBlock: cut out sponsors, intros and other segments
 * Chapters: embed them in the file, or split it into one file per chapter
 * Subtitles: embed them, save them alongside, or burn one track into the picture in the style you choose
+* Lyrics for audio downloads: synced where available, embedded in the file or saved as .lrc, or add your own
 * Captions in the player, in the language and look you pick
 * An offline video to audio converter
 
