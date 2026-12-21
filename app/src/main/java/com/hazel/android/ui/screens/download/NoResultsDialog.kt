@@ -92,6 +92,8 @@ internal fun NoResultsDialog(
     /** Title and line in place of the kind's own, for a case the caller can name better. */
     title: String? = null,
     body: String? = null,
+    /** The sign-in button's own words, for a site that takes a key instead. */
+    signInLabel: String? = null,
     /** Whether the dialog ends a read the user waited on, felt once as a reject. */
     rejectOnShow: Boolean = false
 ) {
@@ -232,7 +234,7 @@ internal fun NoResultsDialog(
                 }
                 when {
                     signIn -> TextButton(onClick = onGetCookies) {
-                        Text(stringResource(R.string.no_results_sign_in), fontWeight = FontWeight.SemiBold)
+                        Text(signInLabel ?: stringResource(R.string.no_results_sign_in), fontWeight = FontWeight.SemiBold)
                     }
                     addCookies -> TextButton(onClick = onGetCookies) {
                         Text(stringResource(R.string.no_results_add_cookies), fontWeight = FontWeight.SemiBold)

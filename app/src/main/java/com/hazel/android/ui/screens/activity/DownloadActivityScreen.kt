@@ -103,7 +103,9 @@ import com.hazel.android.download.BatchState
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.PausedShares
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.gallery.queue.GalleryDownloadRequest
+import com.hazel.android.ui.screens.cookies.SiteKeySheet
 import com.hazel.android.gallery.queue.GalleryQueue
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.DropdownMenu
@@ -250,6 +252,8 @@ fun DownloadActivityScreen(
 
     // Back from signing in from a failure's log, the failure is tried again with the new cookies.
     var signingIn by remember { mutableStateOf<FailedDownload?>(null) }
+    // The key a failure's site asks for, and the failure tried again once it is saved.
+    var keyFor by remember { mutableStateOf<Pair<KeySite, FailedDownload>?>(null) }
     val signInLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -831,8 +835,27 @@ fun DownloadActivityScreen(
         )
     }
 
+    keyFor?.let { (site, item) ->
+        SiteKeySheet(
+            site = site,
+            onSaved = {
+                keyFor = null
+                tapRetry(item)
+            },
+            onDismiss = { keyFor = null }
+        )
+    }
+
     viewLog?.let { item ->
-        val signIn = if (com.hazel.android.ui.screens.download.isCookieRelated(item.errorLog)) {
+        val keySite = remember(item) {
+            if (GalleryDownloadRequest.isGallery(item.queuedPayload)) KeySite.askedBy(item.url, item.errorLog) else null
+        }
+        val signIn = if (keySite != null) {
+            {
+                viewLog = null
+                keyFor = keySite to item
+            }
+        } else if (com.hazel.android.ui.screens.download.isCookieRelated(item.errorLog)) {
             {
                 viewLog = null
                 signingIn = item
@@ -844,6 +867,7 @@ fun DownloadActivityScreen(
         FailureLogSheet(
             item = item,
             onSignIn = signIn,
+            keySite = keySite,
             onCookies = {
                 viewLog = null
                 onOpenCookies()

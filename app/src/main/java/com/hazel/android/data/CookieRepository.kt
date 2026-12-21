@@ -222,8 +222,10 @@ object CookieRepository {
         InfoCache.clear()
     }
 
+    /** Removes every saved sign-in, site keys included. */
     suspend fun deleteAll(context: Context) {
         context.dataStore.edit { prefs ->
+            prefs.remove(stringPreferencesKey(SiteKeyRepository.KEY_NAME))
             prefs[COOKIES_KEY] = encode(emptyList())
             prefs[USE_COOKIES_KEY] = false
         }
@@ -231,11 +233,15 @@ object CookieRepository {
             context.cacheDir.listFiles { _, name -> name.startsWith("cookies") }?.forEach {
                 runCatching { it.delete() }
             }
-            // gallery-dl keeps its own sessions and tokens here.
-            listOf("", "-journal", "-wal", "-shm").forEach { runCatching { File(context.cacheDir, "gallery-dl.sqlite3$it").delete() } }
         }
+        forgetEngineSessions(context)
         writeCookieFile(context, explicitEntries = emptyList(), explicitUseCookies = false)
         InfoCache.clear()
+    }
+
+    /** Drops the sessions and tokens gallery-dl keeps, so it signs in again with what is saved now. */
+    suspend fun forgetEngineSessions(context: Context) = withContext(Dispatchers.IO) {
+        listOf("", "-journal", "-wal", "-shm").forEach { runCatching { File(context.cacheDir, "gallery-dl.sqlite3$it").delete() } }
     }
 
     // ── The file yt-dlp reads ──

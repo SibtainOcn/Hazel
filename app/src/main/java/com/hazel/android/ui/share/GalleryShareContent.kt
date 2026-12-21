@@ -63,6 +63,11 @@ import com.hazel.android.ui.screens.gallery.MergedPosts
 import com.hazel.android.gallery.ProfileSection
 import com.hazel.android.gallery.GalleryProfiles
 import com.hazel.android.gallery.GalleryProfile
+import com.hazel.android.gallery.KeySite
+import com.hazel.android.ui.screens.cookies.SiteKeySheet
+import com.hazel.android.ui.screens.cookies.keyActionLabel
+import com.hazel.android.ui.screens.cookies.keyKindLabel
+import com.hazel.android.ui.screens.gallery.KEY_KINDS
 
 private sealed interface GalleryRead {
     data object Reading : GalleryRead
@@ -111,6 +116,7 @@ internal fun GalleryShareContent(
             onClose()
         }
     }
+    var keySheet by remember(url) { mutableStateOf(false) }
     LaunchedEffect(reread) {
         if (reread > 0) {
             read = GalleryRead.Reading
@@ -147,6 +153,7 @@ internal fun GalleryShareContent(
     }
 
     val state = read
+    val keySite = remember(url) { KeySite.of(url) }
     val ready = state as? GalleryRead.Ready
     val merged = remember(ready) { ready?.let { MergedPosts(it.posts) } }
     val only = merged?.items?.singleOrNull()?.let(merged::originOf)
@@ -155,17 +162,36 @@ internal fun GalleryShareContent(
     when {
         state is GalleryRead.Failed && onNothing != null && AdaptiveShare.galleryMissed(state.error.kind) ->
             LaunchedEffect(state) { onNothing() }
+        state is GalleryRead.Failed && keySheet && keySite != null -> SiteKeySheet(
+            site = keySite,
+            onSaved = {
+                keySheet = false
+                read = GalleryRead.Reading
+                attempt++
+            },
+            onDismiss = onClose
+        )
         state is GalleryRead.Failed -> {
             val log = state.error.log.ifBlank { stringResource(state.error.kind.message) }
             // A profile the site turns away with a saved sign-in is most often too many requests.
             val turnedAway = state.profile && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED
+            val needsKey = keySite != null && state.error.kind in KEY_KINDS
             val nothing = com.hazel.android.ui.screens.gallery.nothingFoundText(state.error.kind, url)
             NoResultsDialog(
                 message = log,
                 link = url,
                 knownKind = nothing?.kind ?: dialogKind(state.error.kind),
-                title = nothing?.title ?: if (turnedAway) stringResource(R.string.profile_turned_away_title) else null,
-                body = nothing?.body ?: if (turnedAway) stringResource(R.string.profile_turned_away_body) else null,
+                title = nothing?.title ?: when {
+                    needsKey -> keyKindLabel(keySite)
+                    turnedAway -> stringResource(R.string.profile_turned_away_title)
+                    else -> null
+                },
+                body = nothing?.body ?: when {
+                    needsKey -> stringResource(state.error.kind.message)
+                    turnedAway -> stringResource(R.string.profile_turned_away_body)
+                    else -> null
+                },
+                signInLabel = keySite?.let { keyActionLabel(it) },
                 canFetchCookies = true,
                 canAddCookies = true,
                 canContinue = false,
@@ -174,7 +200,8 @@ internal fun GalleryShareContent(
                     Toast.makeText(context, context.getString(R.string.history_failed_log_copied), Toast.LENGTH_SHORT).show()
                 },
                 onGetCookies = {
-                    signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(url)))
+                    if (keySite != null) keySheet = true
+                    else signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(url)))
                 },
                 onContinueAnyway = {},
                 onDismiss = onClose,

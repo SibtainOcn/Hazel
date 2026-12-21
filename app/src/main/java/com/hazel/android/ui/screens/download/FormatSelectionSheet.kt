@@ -759,18 +759,19 @@ private const val STOP_FADE_MS = 160
 /** A shaped tonal button in the sheet's header. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private fun HeaderIconButton(
+internal fun HeaderIconButton(
     icon: ImageVector,
     description: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
-    shape: Shape = MaterialShapes.Cookie9Sided.toShape()
+    shape: Shape = MaterialShapes.Cookie9Sided.toShape(),
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     Box(
         modifier = Modifier
             .size(44.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.18f else 0.08f))
+            .background(tint.copy(alpha = if (enabled) 0.18f else 0.08f))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -778,7 +779,7 @@ private fun HeaderIconButton(
             icon,
             contentDescription = description,
             modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
+            tint = tint.copy(alpha = if (enabled) 1f else 0.4f)
         )
     }
 }

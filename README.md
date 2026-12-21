@@ -90,7 +90,7 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
   <tr><td><b>Batch:</b> one link, many at once, or a whole playlist / channel.</td><td><b>Play first:</b> stream any result on its card with seek, double tap skip, full screen and captions in your language.</td></tr>
   <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Lyrics:</b> add synced lyrics to audio downloads from several sources, embedded in the file or saved as .lrc.<br><b>Cut:</b> save only the part you want, chosen on a live preview. <a href="#video-audio-downloads">Quick cut or trim after download</a>.</td></tr>
   <tr><td><b>Your format:</b> pick quality, container, audio track and bitrate. Edit title, metadata and filename.</td><td><b>Live streams:</b> record from the start, or wait for a premiere.</td></tr>
-  <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status.</td></tr>
+  <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status, and a place for the API key some gallery sites ask for.</td></tr>
 </table>
 
 <table>
