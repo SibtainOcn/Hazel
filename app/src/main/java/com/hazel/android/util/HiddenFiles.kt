@@ -47,7 +47,7 @@ object HiddenFiles {
     const val RELATIVE_PATH = StoragePaths.DOWNLOAD_RELATIVE_PATH + "/" + DIR
     private const val NO_MEDIA = ".nomedia"
     private const val TAG = "HiddenFiles"
-    private const val STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+    internal const val STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 
     /** Where the folder picker opens when access to the Hidden folder is asked for again. */
     val pickerStart: Uri get() = DocumentsContract.buildDocumentUri(STORAGE_AUTHORITY, "primary:$RELATIVE_PATH")
@@ -373,10 +373,10 @@ object HiddenFiles {
 
     // ── Files in a picked folder ──
 
-    private class Child(val id: String, val isDir: Boolean)
+    internal class Child(val id: String, val isDir: Boolean)
 
     /** Children of [folderId] by lowercased name. */
-    private fun children(resolver: ContentResolver, treeUri: Uri, folderId: String): Map<String, Child> {
+    internal fun children(resolver: ContentResolver, treeUri: Uri, folderId: String): Map<String, Child> {
         val result = HashMap<String, Child>()
         runCatching {
             resolver.query(

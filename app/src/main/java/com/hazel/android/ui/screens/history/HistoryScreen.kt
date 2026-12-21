@@ -238,6 +238,13 @@ fun HistoryScreen(
     val dragTipListSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = false) }.collectAsState(initial = true)
 
     val presence = rememberPresence(history)
+    val missing by remember(history) {
+        androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
+    }
+    val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
+        value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
+    }
+    val unreachable by remember { androidx.compose.runtime.derivedStateOf { accessNeeds.flatMapTo(HashSet()) { it.ids } } }
 
     val dismissSearch = {
         query = ""
@@ -260,7 +267,7 @@ fun HistoryScreen(
                 when (status) {
                     HistoryStatus.ALL -> true
                     HistoryStatus.PRESENT -> presence[entry.id] != false
-                    HistoryStatus.DELETED -> presence[entry.id] == false
+                    HistoryStatus.DELETED -> presence[entry.id] == false && entry.id !in unreachable
                 }
             }
             .filter { entry -> tagFilter == null || entry.tags.any { it.equals(tagFilter, ignoreCase = true) } }
@@ -343,13 +350,6 @@ fun HistoryScreen(
         }
     }
 
-    val missing by remember(history) {
-        androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
-    }
-    val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
-        value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
-    }
-    val unreachable = remember(accessNeeds) { accessNeeds.flatMapTo(HashSet()) { it.ids } }
     var asking by remember { mutableStateOf<FolderAccess.Need?>(null) }
     val accessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         val need = asking
@@ -402,6 +402,7 @@ fun HistoryScreen(
             inArchive = archived,
             onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
             hidden = entry.hidden,
+            noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
@@ -1208,6 +1209,8 @@ internal class EntryActions(
     /** Hides or shows the file; null when it cannot be moved (kept inside Hazel, or gone). */
     val onHide: (() -> Unit)? = null,
     val hidden: Boolean = false,
+    /** Gone only because Hazel lost access to its folder; the folder card asks for it again. */
+    val noAccess: Boolean = false,
     val onTags: () -> Unit = {},
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
@@ -1390,7 +1393,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
-                if (!present) DeletedTag()
+                if (!present) DeletedTag(actions.noAccess)
                 Text(
                     formatDateTime(entry.completedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -1462,7 +1465,7 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
                     }
                     CardTag(formatDateTime(entry.completedAt), background = chipColor, foreground = chipText)
                     if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden), background = chipColor, foreground = chipText)
-                    if (!present) DeletedTag()
+                    if (!present) DeletedTag(actions.noAccess)
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -1550,9 +1553,9 @@ internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) 
 }
 
 @Composable
-private fun DeletedTag() {
+private fun DeletedTag(noAccess: Boolean) {
     CardTag(
-        stringResource(R.string.history_tag_deleted),
+        stringResource(if (noAccess) R.string.history_tag_no_access else R.string.history_tag_deleted),
         background = MaterialTheme.colorScheme.error,
         foreground = MaterialTheme.colorScheme.onError
     )

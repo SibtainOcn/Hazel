@@ -786,6 +786,7 @@
         <item quantity="other">%d Downloads</item>
     </plurals>
     <string name="history_tag_deleted">Gelöscht</string>
+    <string name="history_tag_no_access">Kein Zugriff</string>
     <string name="history_tag_hidden">Ausgeblendet</string>
     <string name="history_toast_file_gone">Diese Datei ist nicht mehr auf deinem Gerät</string>
     <string name="history_tab_failed">Fehlgeschlagen</string>

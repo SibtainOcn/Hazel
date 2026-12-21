@@ -758,6 +758,7 @@
         <item quantity="other">다운로드 %d개</item>
     </plurals>
     <string name="history_tag_deleted">삭제됨</string>
+    <string name="history_tag_no_access">접근 불가</string>
     <string name="history_tag_hidden">숨김</string>
     <string name="history_toast_file_gone">이 파일은 더 이상 기기에 없어요</string>
     <string name="history_tab_failed">실패</string>

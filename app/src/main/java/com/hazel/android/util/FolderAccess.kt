@@ -13,7 +13,9 @@ package com.hazel.android.util
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import com.hazel.android.data.DownloadHistoryRepository
@@ -29,19 +31,23 @@ object FolderAccess {
 
     const val HIDDEN = "hidden"
 
-    /** One folder to ask for: [key] is [HIDDEN] or the picked folder's tree address. */
+    /** Downloads saved into the default Hazel folder, whose entries a reinstall leaves unreadable. */
+    const val STORE = "store"
+
+    /** One folder to ask for: [key] is [HIDDEN], [STORE] or the picked folder's tree address. */
     data class Need(val key: String, val label: String, val start: Uri, val ids: Set<Long>)
 
     /** The folders [entries] whose files are not found need again, most files first. */
     suspend fun needs(context: Context, entries: List<HistoryEntry>, missing: Set<Long>): List<Need> =
         withContext(Dispatchers.IO) {
             if (missing.isEmpty()) return@withContext emptyList()
-            val granted = runCatching {
-                context.contentResolver.persistedUriPermissions
-                    .filter { it.isReadPermission }
-                    .mapNotNull { treeKey(it.uri) }
-                    .toSet()
-            }.getOrDefault(emptySet())
+            val grants = runCatching {
+                context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
+            }.getOrDefault(emptyList())
+            val granted = grants.mapNotNull { treeKey(it) }.toSet()
+            val storeRoots = grants.filter { it.authority == HiddenFiles.STORAGE_AUTHORITY }
+                .mapNotNull { runCatching { DocumentsContract.getTreeDocumentId(it) }.getOrNull() }
+            val since by lazy { installedAt(context) }
             val groups = LinkedHashMap<String, MutableSet<Long>>()
             val trees = HashMap<String, Uri>()
             for (entry in entries) {
@@ -51,12 +57,16 @@ object FolderAccess {
                     entry.hidden && HiddenFiles.needsAccessAfterReinstall && uri.authority == MediaStore.AUTHORITY -> HIDDEN
                     MediaStoreHelper.isDocumentInTree(uri.pathSegments) ->
                         treeKey(uri)?.takeIf { it !in granted }?.also { key -> trees.getOrPut(key) { uri } }
+                    !entry.hidden && HiddenFiles.needsAccessAfterReinstall && uri.authority == MediaStore.AUTHORITY &&
+                        entry.completedAt < since ->
+                        storeFolder(entry.savedPath)?.takeIf { folder -> storeRoots.none { holds(it, folder) } }?.let { STORE }
                     else -> null
                 } ?: continue
                 groups.getOrPut(key) { mutableSetOf() } += entry.id
             }
             groups.mapNotNull { (key, ids) ->
                 if (key == HIDDEN) Need(key, HiddenFiles.RELATIVE_PATH, HiddenFiles.pickerStart, ids)
+                else if (key == STORE) Need(key, StoragePaths.DOWNLOAD_RELATIVE_PATH, storeStart, ids)
                 else runCatching {
                     val uri = trees.getValue(key)
                     val root = DocumentsContract.getTreeDocumentId(uri)
@@ -87,6 +97,8 @@ object FolderAccess {
                 val moves = runCatching { HiddenFiles.reattach(context, picked, mine) }.getOrDefault(emptyMap())
                 DownloadHistoryRepository.setHidden(context, moves)
                 moves.size
+            } else if (need.key == STORE) {
+                reattachStored(context, picked, mine)
             } else {
                 val root = runCatching { DocumentsContract.getTreeDocumentId(picked) }.getOrNull()
                 val moves = HashMap<String, DownloadHistoryRepository.Relocation>()
@@ -110,6 +122,64 @@ object FolderAccess {
             MediaPresence.forget()
             found
         }
+
+    /** Points [entries] at their files in the default folder under the picked [tree]; returns how many open. */
+    private suspend fun reattachStored(context: Context, tree: Uri, entries: List<HistoryEntry>): Int {
+        if (tree.authority != HiddenFiles.STORAGE_AUTHORITY) return 0
+        val root = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull() ?: return 0
+        val resolver = context.contentResolver
+        val moves = HashMap<String, DownloadHistoryRepository.Relocation>()
+        storedMatches(root, entries) { HiddenFiles.children(resolver, tree, it) }.forEach { (entry, id) ->
+            val next = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()
+            if (MediaPresence.refresh(context, next)) {
+                moves[entry.fileUri] = DownloadHistoryRepository.Relocation(next, entry.savedPath, entry.fileName)
+            }
+        }
+        DownloadHistoryRepository.relocate(context, moves)
+        return moves.size
+    }
+
+    /**
+     * The document each of [entries] has under the picked folder [root], matched by file name in the
+     * folder its record names; [children] lists a folder once, by lowercased name.
+     */
+    internal fun storedMatches(
+        root: String,
+        entries: List<HistoryEntry>,
+        children: (String) -> Map<String, HiddenFiles.Child>
+    ): Map<HistoryEntry, String> {
+        val found = LinkedHashMap<HistoryEntry, String>()
+        entries.groupBy { storeFolder(it.savedPath) }.forEach { (folder, group) ->
+            if (folder == null || !holds(root, folder)) return@forEach
+            val names = children(folder)
+            for (entry in group) {
+                names[entry.fileName.lowercase()]?.takeIf { !it.isDir }?.let { found[entry] = it.id }
+            }
+        }
+        return found
+    }
+
+    /** The document id of a default-folder download's folder, from its record; null outside Download/Hazel. */
+    internal fun storeFolder(savedPath: String): String? {
+        val folder = StoragePaths.displayOf(savedPath).trim('/')
+        val base = StoragePaths.DOWNLOAD_RELATIVE_PATH
+        if (!folder.equals(base, ignoreCase = true) && !folder.startsWith("$base/", ignoreCase = true)) return null
+        return "primary:$folder"
+    }
+
+    private val storeStart: Uri
+        get() = DocumentsContract.buildDocumentUri(HiddenFiles.STORAGE_AUTHORITY, "primary:${StoragePaths.DOWNLOAD_RELATIVE_PATH}")
+
+    private fun installedAt(context: Context): Long = runCatching {
+        val pm = context.packageManager
+        val info = if (Build.VERSION.SDK_INT >= 33) {
+            pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageInfo(context.packageName, 0)
+        }
+        info.firstInstallTime
+    }.getOrDefault(0L)
 
     /** Whether the folder [root] is document [id] or holds it. */
     internal fun holds(root: String, id: String): Boolean =
