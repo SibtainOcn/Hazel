@@ -143,7 +143,7 @@ mark { background: var(--accent-soft); color: var(--fg); border-radius: 4px; pad
     background: var(--surface); color: var(--fg); font: 500 15px/1 var(--body);
   }
   .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .article section, .faq-group { scroll-margin-top: 180px; }
+  .article section, .article h3[id], .faq-group { scroll-margin-top: 180px; }
   .promise { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (max-width: 640px) {

@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Lyrics tool in Preferences › Tools edits any song's lyrics and details and saves it to its own folder.
 - Word by word lyrics fill as the song plays, on the Lyrics screen and in the player.
 - Getting started has a Tools step listing Converter, Trimmer and Lyrics.
+- Guide, FAQ, wiki and store text cover lyrics.
+- Release and nightly pages on GitHub start with a banner and share one layout.
 
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.

@@ -2,6 +2,7 @@
 - [Where each link goes](Home#-where-each-link-goes)
 - [Your downloads](Home#%EF%B8%8F-your-downloads)
 - [Captions and subtitles](Home#-captions-and-subtitles)
+- [Lyrics](Home#-lyrics)
 - [Updating Hazel](Home#%EF%B8%8F-updating-hazel)
 
 **🚀 Getting started**
@@ -15,6 +16,7 @@
 - [Search and play](https://sibtainocn.github.io/Hazel/hazel/guide.html#search)
 - [Stories, highlights and posts](https://sibtainocn.github.io/Hazel/hazel/guide.html#images)
 - [Quality and extras](https://sibtainocn.github.io/Hazel/hazel/guide.html#options)
+- [Lyrics](https://sibtainocn.github.io/Hazel/hazel/guide.html#lyrics)
 - [Where your files go](https://sibtainocn.github.io/Hazel/hazel/guide.html#storage)
 - [Your downloads](https://sibtainocn.github.io/Hazel/hazel/guide.html#library)
 - [Background downloads](https://sibtainocn.github.io/Hazel/hazel/guide.html#background)

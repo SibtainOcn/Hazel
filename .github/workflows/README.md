@@ -24,6 +24,7 @@ feat/xyz  --(PR, merge commit)-->  nightly-core  --(PR, merge commit)-->  main  
 | [ci.yml](ci.yml) | Pull requests into `main`, `nightly-core`, `feat/**`; pushes to `main` and `nightly-core`; manual | String checks, Kotlin unit tests, APK build |
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
 | [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly-core`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
+| [release-banner.yml](release-banner.yml) | Called by the two above; manual with a version | Draws the release banner as an artifact, in a job without secrets |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 | [labels.yml](labels.yml) | Pull requests opened, updated or merged | Adds `translation`, `documentation`, `github_actions`, `dependencies` and `Testing Required` from a pull request's files; `Awaiting Release` on a merge into `nightly-core` (and the issues it fixes); |
 | [labels-release.yml](labels-release.yml) | A finished Release run | Removes `Awaiting Release` after a stable release |
@@ -63,6 +64,10 @@ first, and the release notes go in `docs/release-notes/v<version>.md`.
 
 `release.yml` stops if the tag disagrees with `versionName`, a store changelog is missing, or no
 keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) is refused.
+
+The release body comes from [tools/release/release_body.md](../../tools/release/release_body.md),
+shared by stable and nightly releases: a stable links its release notes, a nightly lists its commits
+there. The banner is attached to the release; if it cannot be drawn, the release goes out without it.
 
 To undo a bad release, revert on `main` and ship a new version. Never move or reuse a tag that
 was published.

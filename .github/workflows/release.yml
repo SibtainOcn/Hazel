@@ -30,6 +30,18 @@ env:
   GRADLE_OPTS: -Dorg.gradle.parallel=true -Dorg.gradle.caching=true
 
 jobs:
+  tag:
+    name: Read the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - id: read
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
   # A release is the one build nobody can take back, so the tests run before anything is
   # packaged rather than alongside it.
   test:
@@ -60,9 +72,18 @@ jobs:
         if: always()
         run: python3 .github/scripts/test_summary.py
 
+  banner:
+    name: Banner
+    needs: tag
+    uses: ./.github/workflows/release-banner.yml
+    with:
+      version: ${{ needs.tag.outputs.version }}
+
   release:
     name: Build and publish
-    needs: test
+    needs: [test, banner]
+    # A missing banner never holds a release back.
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -237,45 +258,27 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Fetch the banner
+        if: needs.banner.outputs.made == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: release-banner
+          path: artifacts
+
+      # From this workflow's own commit, so an older tag can be built again.
       - name: Write the release notes
-        # The body only says which APK to take. The notes live in docs/release-notes/<tag>.md
-        # and are linked on the website's What's new page under #<tag>.
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          cat > release-notes.md <<'NOTES'
-          Most devices are arm64 - Not sure?
-          Download the universal build, it works on everything
-
-          Wondering what's different? Here's [Hazel ${{ steps.version.outputs.version }} release notes.](https://sibtainocn.github.io/Hazel/hazel/whats-new.html#${{ steps.version.outputs.tag }})
-
-          > 💡 - **Note**: GitHub 64-bit builds (arm64-v8a, x86_64) come with a more powerful runtime that reads YouTube links faster; F-Droid and 32-bit builds use a lighter runtime.
-          > ✨ - GitHub APKs have the in-app updater, so new releases are auto-detected and downloadable without visiting this page. F-Droid APKs don't, since F-Droid handles updates on its own.
-
-          ---
-
-          <div align="center">
-
-          <table>
-            <tr>
-              <td align="center" width="25%"><a href="https://github.com/SibtainOcn/Hazel/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="GitHub" width="100%"></a></td>
-              <td align="center" width="25%"><a href="https://f-droid.org/packages/com.hazel.android/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="F-Droid" width="100%"></a></td>
-              <td align="center" width="25%"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SibtainOcn/Hazel"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Obtainium" width="100%"></a></td>
-              <td align="center" width="25%"><a href="https://www.openapk.net/hazel/com.hazel.android/"><img src="https://www.openapk.net/images/openapk-badge.png" alt="OpenAPK" width="100%"></a></td>
-            </tr>
-          </table>
-
-          </div>
-
-          ---
-
-          If **Hazel** made your downloads easier and you want to support open-source development:
-
-          [<img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50">](https://www.buymeacoffee.com/sibtainocean)
-
-          * **GitHub Sponsors:** [github.com/sponsors/SibtainOcn](https://github.com/sponsors/SibtainOcn)
-          * **More ways to help:** [Support page](https://sibtainocn.github.io/Hazel/hazel/support.html)
-
-          ⭐ Enjoying Hazel? A star on the repo helps others find it.
-          NOTES
+          mkdir -p "$RUNNER_TEMP/release"
+          git archive "$GITHUB_SHA" tools/release/release_notes.py tools/release/release_body.md | tar -x -C "$RUNNER_TEMP/release"
+          BANNER="hazel-banner-$VERSION.png"
+          URL=
+          if [ -f "artifacts/$BANNER" ]; then URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$BANNER"; fi
+          python3 "$RUNNER_TEMP/release/tools/release/release_notes.py" \
+            --version "$VERSION" --banner-url "$URL" --out release-notes.md
 
       - name: Publish the release
         # Pinned to a commit, since this job holds the signing secrets. A tag can be moved to
@@ -289,7 +292,7 @@ jobs:
           body_path: release-notes.md
           prerelease: ${{ steps.version.outputs.prerelease }}
           make_latest: ${{ steps.version.outputs.prerelease != 'true' }}
-          files: artifacts/*.apk
+          files: artifacts/*
           fail_on_unmatched_files: true
 
       - name: Delete the keystore

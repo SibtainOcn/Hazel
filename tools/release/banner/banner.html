@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+{{FONT_FACES}}
+:root{--orb-a:{{ORB_A}};--orb-b:{{ORB_B}};--dot:{{DOT}}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:2440px;height:1200px;background:transparent;font-family:'Inter',sans-serif;overflow:hidden}
+.card{position:absolute;left:80px;top:200px;width:2000px;height:800px;border-radius:110px;overflow:hidden;
+ background:linear-gradient(135deg,#26262b 0%,#141417 48%,#0b0b0d 100%);
+ border:2px solid rgba(255,255,255,.14);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.16)}
+.orb{position:absolute;border-radius:50%;filter:blur(110px)}
+.a{width:900px;height:900px;left:-300px;top:-420px;background:var(--orb-a)}
+.b{width:820px;height:820px;right:-160px;top:-60px;background:var(--orb-b)}
+.c{width:600px;height:600px;left:560px;bottom:-380px;background:rgba(190,140,255,.12)}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.07);transform:translate(-50%,-50%);left:1800px;top:400px}
+.sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.045) 50%,transparent 60%)}
+.txt{position:absolute;left:170px;top:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.pill{align-self:flex-start;display:flex;align-items:center;gap:16px;height:76px;padding:0 36px 0 28px;border-radius:40px;font-size:34px;font-weight:600;color:#fff;letter-spacing:.3px;
+ background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:2px solid rgba(255,255,255,.22);box-shadow:inset 0 2px 0 rgba(255,255,255,.22)}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 6px color-mix(in srgb,var(--dot) 18%,transparent),0 0 20px var(--dot)}
+h1{align-self:flex-start;font-size:200px;font-weight:800;letter-spacing:-8px;line-height:1;white-space:nowrap;
+ background:linear-gradient(180deg,#fff 35%,#a4a4b0);-webkit-background-clip:text;color:transparent}
+h1 span{font-weight:300;letter-spacing:-6px;margin-left:28px;background:linear-gradient(180deg,#e4e4ec 20%,#7c7c88);-webkit-background-clip:text;color:transparent}
+.icon{position:absolute;left:1430px;top:150px;width:900px;height:900px;transform:rotate(7deg)}
+.halo{position:absolute;inset:-120px;border-radius:50%;background:radial-gradient(circle,rgba(150,175,255,.38),transparent 62%);filter:blur(30px)}
+.tile{position:absolute;inset:0;border-radius:230px;
+ background:radial-gradient(120% 90% at 25% 12%,#4a4a54 0%,#1c1c21 42%,#060607 100%);
+ border:3px solid rgba(255,255,255,.30);
+ box-shadow:inset 0 5px 0 rgba(255,255,255,.38),inset 0 0 90px rgba(255,255,255,.07),inset 0 -40px 80px rgba(0,0,0,.6)}
+.gloss{position:absolute;left:5%;right:5%;top:2.5%;height:46%;border-radius:200px 200px 320px 320px/200px 200px 140px 140px;
+ background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0))}
+.tile img{position:absolute;left:50%;top:50%;width:660px;height:660px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 40px rgba(255,255,255,.45))}
+</style></head><body>
+<div class="card">
+ <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+ <div class="ring" style="width:700px;height:700px"></div>
+ <div class="ring" style="width:1000px;height:1000px;border-color:rgba(255,255,255,.05)"></div>
+ <div class="ring" style="width:1400px;height:1400px;border-color:rgba(255,255,255,.035)"></div>
+ <div class="sheen"></div>
+ <div class="txt">
+  <div class="pill"><div class="dot"></div>{{LABEL}}</div>
+  <h1>Hazel<span>{{VERSION}}</span></h1>
+ </div>
+</div>
+<div class="icon"><div class="tile"><div class="gloss"></div><img src="{{LOGO}}"></div></div>
+<script>
+// Keeps long version strings clear of the icon.
+const h=document.querySelector('h1');let fs=200;
+while(h.offsetWidth>1120&&fs>80){fs-=4;h.style.fontSize=fs+'px';}
+</script>
+</body></html>
