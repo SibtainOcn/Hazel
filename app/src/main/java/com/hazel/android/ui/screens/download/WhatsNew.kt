@@ -37,18 +37,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.ClosedCaption
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Swipe
-import androidx.compose.material.icons.outlined.InstallMobile
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Lyrics
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Subtitles
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -93,7 +87,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.4.20"
+    const val RELEASE_ID = "2.4.21-nightly.2"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -240,17 +234,11 @@ private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val 
 @Composable
 private fun HighlightsStep(version: String) {
     val items = listOf(
-        Highlight(Icons.Outlined.BookmarkAdd, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_saved_title, R.string.whats_new_saved_desc),
-        Highlight(Icons.Outlined.Subtitles, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_subtitles_title, R.string.whats_new_subtitles_desc),
-        Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tags_title, R.string.whats_new_tags_desc),
-        Highlight(Icons.Outlined.Archive, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_archive_title, R.string.whats_new_archive_desc),
-        Highlight(Icons.Outlined.VisibilityOff, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_hide_title, R.string.whats_new_hide_desc),
-        Highlight(Icons.Outlined.GridView, MaterialShapes.Square.toShape(), R.string.whats_new_grid_title, R.string.whats_new_grid_desc),
-        Highlight(Icons.Outlined.Swipe, MaterialShapes.SoftBurst.toShape(), R.string.whats_new_drag_title, R.string.whats_new_drag_desc),
-        Highlight(Icons.Outlined.InstallMobile, MaterialShapes.Pill.toShape(), R.string.whats_new_install_title, R.string.whats_new_install_desc),
-        Highlight(Icons.Outlined.ContentCut, MaterialShapes.Clover4Leaf.toShape(), R.string.whats_new_cut_title, R.string.whats_new_cut_desc),
-        Highlight(Icons.Outlined.ClosedCaption, MaterialShapes.Sunny.toShape(), R.string.whats_new_burn_title, R.string.whats_new_burn_desc),
-        Highlight(Icons.Outlined.ColorLens, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_colourful_title, R.string.whats_new_colourful_desc)
+        Highlight(Icons.Outlined.Lyrics, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_lyrics_title, R.string.whats_new_lyrics_desc),
+        Highlight(Icons.Outlined.Handyman, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_tools_title, R.string.whats_new_tools_desc),
+        Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tag_screen_title, R.string.whats_new_tag_screen_desc),
+        Highlight(Icons.Outlined.Speed, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_glass_smooth_title, R.string.whats_new_glass_smooth_desc),
+        Highlight(Icons.Outlined.LightMode, MaterialShapes.Sunny.toShape(), R.string.whats_new_light_glass_title, R.string.whats_new_light_glass_desc)
     )
     Column(modifier = Modifier.fillMaxWidth()) {
         // layout-safe: the version keeps its width and the title wraps in the rest of the row

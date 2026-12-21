@@ -247,6 +247,17 @@ private fun overlayBase(dark: Boolean, solid: Boolean): Color = when {
     else -> GlassLightBase.copy(alpha = 0.95f)
 }
 
+/**
+ * A large standalone card's fill. On light glass the see-through tint shows a strong glow as a
+ * grey stain over a big area, so such a card takes a frosted cream that reads like the rows.
+ */
+@Composable
+fun glassPanelFill(): Color =
+    if (LocalGlass.current && !LocalDarkTheme.current) LightSurfaceContainerHigh.copy(alpha = PanelFrost)
+    else MaterialTheme.colorScheme.surfaceContainerHigh
+
+private const val PanelFrost = 0.62f
+
 @Composable
 fun tonalFill(alpha: Float): Color {
     if (!LocalGlass.current) return MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)
