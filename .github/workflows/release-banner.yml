@@ -1,0 +1,63 @@
+name: Release banner
+
+# Its own job, so the browser and packages it installs stay away from the signing secrets.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "2.4.20 or 2.4.21-nightly.3"
+        required: true
+        type: string
+    outputs:
+      made:
+        description: "true when the release-banner artifact was uploaded"
+        value: ${{ jobs.banner.outputs.made }}
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "2.4.20 or 2.4.21-nightly.3"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  banner:
+    name: Draw the banner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      made: ${{ steps.upload.outcome == 'success' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Draw it
+        id: draw
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r tools/release/banner/requirements.txt
+          "$RUNNER_TEMP/venv/bin/playwright" install --with-deps --only-shell chromium
+          "$RUNNER_TEMP/venv/bin/python" tools/release/banner/make_banner.py \
+            --version "$VERSION" --out "banner/hazel-banner-$VERSION.png"
+
+      - name: Keep it for the release
+        id: upload
+        if: steps.draw.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-banner
+          path: banner/*.png
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Say when there is no banner
+        if: steps.upload.outcome != 'success'
+        run: echo "::warning::No banner was made; the release body goes out without it."

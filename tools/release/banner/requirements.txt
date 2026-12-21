@@ -1,0 +1,2 @@
+playwright==1.66.1
+pillow==13.0.0

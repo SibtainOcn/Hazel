@@ -78,5 +78,17 @@ app already uses whatever is translated. When the translations check prints
 
 ## Also in this folder
 
+`release_body.md` is the text of every GitHub release and `release_notes.py` fills it in: the release
+notes link for a stable, the commits for a nightly. Edit the body there, not in the workflows.
+
+`banner/make_banner.py` draws the banner on top of it. To see one before a release, run the
+**Release banner** workflow with a version, or locally:
+
+```
+pip install -r tools/release/banner/requirements.txt
+python -m playwright install chromium
+python tools/release/banner/make_banner.py --version 2.4.20 --out banner.png
+```
+
 `fastlane_yaml_checker/` checks the store text and the F-Droid recipe. It has its own
 README.
