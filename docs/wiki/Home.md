@@ -1,6 +1,6 @@
 # Welcome to the official Hazel documentation!
 
-- **The art of saving media** 🍂✨ Hazel is a simple way to save videos, music, playlists, images, stories and highlights from 1500+ sites with zero ads, tracking, or account setups. Built on yt-dlp and gallery-dl.
+- Hazel 🍂✨ A modern interface, feature-rich Android app to save videos, audio, stories, images, and playlists from YouTube, Instagram, and 1,500+ other sites in their original quality and formats.
 - **[Explore everything Hazel can do](https://sibtainocn.github.io/Hazel/hazel/index.html#features)**
 
 ## 🧭 Where each link goes
