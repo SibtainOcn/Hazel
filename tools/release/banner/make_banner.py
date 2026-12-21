@@ -15,9 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOGO = HERE.parents[2] / "assets" / "Hazel.png"
-TAGLINE = "Save anything. From anywhere."
 
-FONTS = {300: "Light", 400: "Regular", 600: "SemiBold", 800: "ExtraBold"}
+FONTS = {300: "Light", 600: "SemiBold", 800: "ExtraBold"}
 
 STABLE = {"DOT": "#7dffb2", "ORB_A": "rgba(60,145,255,.22)", "ORB_B": "rgba(70,160,255,.22)"}
 NIGHTLY = {"DOT": "#ffc46b", "ORB_A": "rgba(255,170,90,.17)", "ORB_B": "rgba(150,120,255,.22)"}
@@ -43,7 +42,7 @@ def build_html(version: str) -> str:
         % (weight, data_uri(HERE / "fonts" / f"Inter-{name}.woff2", "font/woff2"))
         for weight, name in FONTS.items()
     )
-    values = {**look(version), "FONT_FACES": faces, "TAGLINE": TAGLINE, "LOGO": data_uri(LOGO, "image/png")}
+    values = {**look(version), "FONT_FACES": faces, "LOGO": data_uri(LOGO, "image/png")}
     html = (HERE / "banner.html").read_text(encoding="utf-8")
     for key, value in values.items():
         html = html.replace("{{" + key + "}}", value)
