@@ -205,6 +205,20 @@ internal class TimelineState {
     var pinched by mutableStateOf(false)
     var fling: Job? = null
 
+    /** Held at [us] by a finger, which the picture follows. */
+    fun hold(us: Long) {
+        fling?.cancel()
+        held = true
+        lineUs = us
+    }
+
+    /** The line is the player's again, at rest on a frame. */
+    fun letGo(state: StudioState, preview: StudioPreview) {
+        lineUs = state.rest(lineUs)
+        held = false
+        preview.seek(lineUs)
+    }
+
     /** At [kept] when there is one, else the first clip on a good part of the screen. */
     fun fit(row: StudioRow, max: Float, kept: Float) {
         val first = row.clips.firstOrNull() ?: return
@@ -742,12 +756,7 @@ private class TimelineGesture(
         }
     }
 
-    /** The line is the player's again, at rest on a frame. */
-    private fun settle() {
-        timeline.lineUs = state.rest(timeline.lineUs)
-        timeline.held = false
-        preview.seek(timeline.lineUs)
-    }
+    private fun settle() = timeline.letGo(state, preview)
 
     private fun fling(scope: CoroutineScope, decay: DecayAnimationSpec<Float>) {
         val speed = velocity.calculateVelocity().x

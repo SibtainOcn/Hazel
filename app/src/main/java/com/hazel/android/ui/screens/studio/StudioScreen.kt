@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.ui.components.player.GlassIcon
+import androidx.compose.material.icons.filled.Fullscreen
 import com.hazel.android.studio.stepLayer
 import com.hazel.android.studio.kindOf
 import com.hazel.android.studio.RowKind
@@ -175,6 +177,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     var exporting by rememberSaveable { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf(false) }
+    /** The preview has the whole screen. */
+    var full by rememberSaveable { mutableStateOf(false) }
     var hint by remember { mutableStateOf<Int?>(null) }
     var hints by remember { mutableIntStateOf(0) }
     val filled = state.row.clips.isNotEmpty()
@@ -410,17 +414,33 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         else if (!filled) Empty(state.reading, onAdd = ::pick)
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val open = state.panel != null
+            // The one player draws either here or over the whole screen.
+            val stage: @Composable (Modifier) -> Unit = { place ->
+                Box(place) {
+                    if (full) return@Box
+                    StudioStage(vm, state, timeline, played, room, Modifier.fillMaxSize())
+                    if (state.panel !in FINGERS) GlassIcon(
+                        Icons.Filled.Fullscreen, stringResource(R.string.player_fullscreen),
+                        onClick = {
+                            timeline.fling?.cancel()
+                            timeline.held = false
+                            full = true
+                        },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                    )
+                }
+            }
             val tall = constraints.maxHeight
             // The words take the keyboard's height too; the others only what is under the preview.
             val place = if (state.panel == StudioPanel.TEXT) Modifier.fillMaxSize() else Modifier.inRoom(room).blocking()
             if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
-                    if (state.visual) StudioStage(vm, state, timeline, played, room, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
+                    if (state.visual) stage(Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
                     else Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp), cover = 280.dp)
-                    Under(open) { Column { song() } }
+                    Under(open || full) { Column { song() } }
                 }
                 Box(modifier = Modifier.weight(0.55f).fillMaxHeight()) {
-                    Under(open, Modifier.fillMaxSize()) {
+                    Under(open || full, Modifier.fillMaxSize()) {
                         Column(verticalArrangement = Arrangement.Center, modifier = Modifier.verticalScroll(rememberScrollState())) {
                             strip()
                             tools()
@@ -430,8 +450,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 }
             } else Box(modifier = Modifier.fillMaxSize()) {
                 if (state.visual) Column(modifier = Modifier.fillMaxSize()) {
-                    StudioStage(vm, state, timeline, played, room, room.preview(tall, Modifier.fillMaxWidth().weight(1f)).padding(horizontal = 16.dp))
-                    Under(open) {
+                    stage(room.preview(tall, Modifier.fillMaxWidth().weight(1f)).padding(horizontal = 16.dp))
+                    Under(open || full) {
                         Column {
                             song()
                             strip()
@@ -441,19 +461,21 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
                     Column(modifier = Modifier.weight(1f, fill = false)) {
                         Preview(state, timeline, room.preview(tall, Modifier.fillMaxWidth().weight(1f, fill = false)).height(268.dp).padding(horizontal = 16.dp))
-                        Under(open) {
+                        Under(open || full) {
                             Column {
                                 song()
                                 strip()
                             }
                         }
                     }
-                    Under(open) { Column { tools() } }
+                    Under(open || full) { Column { tools() } }
                 }
                 if (open) panel(Modifier.align(Alignment.BottomCenter).then(place))
             }
         }
     }
+
+    if (full && filled && state.visual) StudioFull(vm, state, timeline, played, onExit = { full = false })
 
     asking?.takeIf { !state.opening }?.let { ask ->
         val kinds = remember(ask, replacing) {
@@ -637,6 +659,9 @@ private fun Step(icon: ImageVector, label: String, enabled: Boolean, onClick: ()
         Icon(icon, contentDescription = label)
     }
 }
+
+/** Panels in which a finger works on the picture itself, up to its corners. */
+private val FINGERS = setOf(StudioPanel.CROP, StudioPanel.DRAW, StudioPanel.TEXT)
 
 /** On its own, so only this text is laid out again as the seconds pass. */
 @Composable

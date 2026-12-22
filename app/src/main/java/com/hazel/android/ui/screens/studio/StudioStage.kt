@@ -157,7 +157,11 @@ private data class Sheet(val left: Float, val top: Float, val width: Float, val 
  * and turned on it, and while the crop panel is open its whole picture is shown with the crop on top.
  */
 @Composable
-internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: TimelineState, played: PreviewState, room: StudioRoom, modifier: Modifier) {
+internal fun StudioStage(
+    vm: StudioViewModel, state: StudioState, timeline: TimelineState, played: PreviewState,
+    /** Null over the whole screen, where it is only looked at. */
+    room: StudioRoom?, modifier: Modifier
+) {
     val haptics = rememberHaptics()
     val touch = remember { Touch() }
     val texture = remember { VideoTexture(vm.preview::show, vm.preview::hide) }
@@ -202,11 +206,11 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
 
     BoxWithConstraints(
         modifier = modifier
-            .graphicsLayer {
+            .then(if (room == null) Modifier else Modifier.graphicsLayer {
                 this.shape = room.window
                 this.clip = true
-            }
-            .background(around())
+            })
+            .background(if (room == null) Color.Black else around())
             .semantics { contentDescription = label }
     ) {
         val onSide = seen.place.quarters % 2 != 0
@@ -232,7 +236,7 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
         val margin = with(density) { MARGIN.toPx() }
         /** How far up it goes to show what is being edited above a panel that takes some of the preview. */
         val slide by rememberUpdatedState {
-            val covered = room.covered.toFloat()
+            val covered = (room?.covered ?: 0).toFloat()
             val chosen = now.chosen
             if (covered <= 0f || chosen == null) 0f
             else {
@@ -310,6 +314,7 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
                 }
             }
 
+            if (room == null) return@Box
             val held = heldScale(touch.grip >= 0, 1.18f)
             val reach = with(density) { REACH.toPx() }
             Canvas(

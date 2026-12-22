@@ -33,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -75,8 +74,6 @@ internal fun StudioFull(vm: StudioViewModel, state: StudioState, timeline: Timel
         delay(CONTROLS_TIMEOUT_MS)
         shown = false
     }
-    // A finger still on the seek line as this closes would leave the line held.
-    DisposableEffect(timeline) { onDispose { if (timeline.held) timeline.letGo(now, vm.preview) } }
 
     FullscreenWindow(state.aspect(), onExit) {
         LeftToRight {
@@ -109,9 +106,9 @@ internal fun StudioFull(vm: StudioViewModel, state: StudioState, timeline: Timel
                                     timeline.letGo(now, vm.preview)
                                 },
                                 track = Color.White.copy(alpha = 0.25f), loadedColor = Color.Transparent,
-                                onScrub = {
-                                    timeline.hold((it * length).toLong())
-                                }
+                                // Also as this closes with a finger still on it.
+                                onScrubChange = { if (!it && timeline.held) timeline.letGo(now, vm.preview) },
+                                onScrub = { timeline.hold((it * length).toLong()) }
                             )
                         }
                     }

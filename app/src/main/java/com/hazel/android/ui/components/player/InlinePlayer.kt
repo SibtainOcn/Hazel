@@ -230,9 +230,31 @@ fun FullscreenPlayer(
     barActions: (@Composable () -> Unit)? = null,
     /** A back button pinned top left, for a player that is its own screen. */
     onBack: (() -> Unit)? = null
-) {
+) = FullscreenWindow(controller.aspectRatio, onExit) {
+    val menus = rememberPlayerMenus()
+    PlayerArea(
+        controller = controller,
+        thumbnail = thumbnail,
+        attached = true,
+        fullscreen = true,
+        onToggleFullscreen = onExit,
+        menus = menus,
+        onClose = onBack,
+        closeIcon = Icons.AutoMirrored.Filled.ArrowBackIos,
+        closeLabel = if (onBack != null) stringResource(R.string.settings_back) else null,
+        onDownload = onDownload,
+        barActions = barActions,
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+    )
+    PlayerMenuWindows(controller, menus)
+}
+
+/** Black over the whole screen, turned as a picture of [ratio] wants it; 0 while that is not known. */
+@Composable
+internal fun FullscreenWindow(ratio: Float, onExit: () -> Unit, content: @Composable () -> Unit) {
     val activity = LocalContext.current.findActivity()
-    val ratio = controller.aspectRatio
     val tall = ratio > 0f && ratio < 1f
     val before = remember(activity) { activity?.requestedOrientation }
     DisposableEffect(activity) {
@@ -250,7 +272,6 @@ fun FullscreenPlayer(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         val view = LocalView.current
-        val menus = rememberPlayerMenus()
         LaunchedEffect(view) {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
             WindowCompat.getInsetsController(window, view).apply {
@@ -263,25 +284,7 @@ fun FullscreenPlayer(
                 .fillMaxSize()
                 .background(Color.Black),
             contentAlignment = Alignment.Center
-        ) {
-            PlayerArea(
-                controller = controller,
-                thumbnail = thumbnail,
-                attached = true,
-                fullscreen = true,
-                onToggleFullscreen = onExit,
-                menus = menus,
-                onClose = onBack,
-                closeIcon = Icons.AutoMirrored.Filled.ArrowBackIos,
-                closeLabel = if (onBack != null) stringResource(R.string.settings_back) else null,
-                onDownload = onDownload,
-                barActions = barActions,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .systemBarsPadding()
-            )
-        }
-        PlayerMenuWindows(controller, menus)
+        ) { content() }
     }
 }
 
@@ -571,22 +574,43 @@ internal fun WaveSeekLine(
     modifier: Modifier = Modifier,
     onScrubChange: (Boolean) -> Unit = {}
 ) {
+    val duration = controller.durationMs
+    SeekLine(
+        scrub, played = { scrub.played(controller) }, loaded = { if (duration > 0) (controller.bufferedMs.toFloat() / duration).coerceIn(0f, 1f) else 0f },
+        flowing = controller.isPlaying, enabled = duration > 0, onSeek = { controller.seekTo((it * controller.durationMs).toLong()) },
+        track, loaded, modifier, onScrubChange
+    )
+}
+
+/** [WaveSeekLine] for any player: [played] and [loaded] are read as it draws, and [onSeek] gets the share of the length to go to. */
+@Composable
+internal fun SeekLine(
+    scrub: SeekScrub,
+    played: () -> Float,
+    loaded: () -> Float,
+    flowing: Boolean,
+    enabled: Boolean,
+    onSeek: (Float) -> Unit,
+    track: Color,
+    loadedColor: Color,
+    modifier: Modifier = Modifier,
+    onScrubChange: (Boolean) -> Unit = {},
+    /** Told while the finger is still on it. */
+    onScrub: (Float) -> Unit = {}
+) {
     val setScrubbing = { value: Boolean ->
         scrub.active = value
         onScrubChange(value)
     }
     val latestScrubChange by rememberUpdatedState(onScrubChange)
     DisposableEffect(Unit) { onDispose { latestScrubChange(false) } }
-    val duration = controller.durationMs
-    val enabled = duration > 0
-    val length by rememberUpdatedState(duration)
-    val played = scrub.played(controller)
-    val buffered = if (enabled) (controller.bufferedMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val seek by rememberUpdatedState(onSeek)
+    val follow by rememberUpdatedState(onScrub)
     val scrubbing = scrub.active
     val thumb by animateDpAsState(if (scrubbing) 22.dp else 16.dp, label = "seekThumb")
     val accent = MaterialTheme.colorScheme.primary
     // Flows while it plays; a finger on the bar or a pause lays it flat.
-    val (wave, wavePhase) = rememberSeekWave(flowing = controller.isPlaying && !scrubbing)
+    val (wave, wavePhase) = rememberSeekWave(flowing = flowing && !scrubbing)
         Canvas(
             modifier = modifier
                 .fillMaxWidth()
@@ -594,7 +618,7 @@ internal fun WaveSeekLine(
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
                     detectTapGestures { offset ->
-                        controller.seekTo((offset.x / size.width * length).toLong())
+                        seek((offset.x / size.width).coerceIn(0f, 1f))
                     }
                 }
                 .pointerInput(enabled) {
@@ -603,25 +627,28 @@ internal fun WaveSeekLine(
                         onDragStart = { offset ->
                             scrub.fraction = (offset.x / size.width).coerceIn(0f, 1f)
                             setScrubbing(true)
+                            follow(scrub.fraction)
                         },
                         onDragEnd = {
-                            controller.seekTo((scrub.fraction * length).toLong())
+                            seek(scrub.fraction)
                             setScrubbing(false)
                         },
                         onDragCancel = { setScrubbing(false) }
                     ) { change, _ ->
                         change.consume()
                         scrub.fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                        follow(scrub.fraction)
                     }
                 }
         ) {
             val y = size.height / 2f
             val stroke = if (scrubbing) 4.dp.toPx() else 3.dp.toPx()
             // The track and the loaded part start at the thumb, so nothing runs under the wave.
-            drawSeekLine(y, stroke, 1f, track, from = played)
-            drawSeekLine(y, stroke, buffered, loaded, from = played)
-            drawWavyLine(y, stroke, played, accent, wave.value, wavePhase.value)
-            drawPillThumb(size.width * played, y, accent, height = thumb.toPx(), width = 5.dp.toPx())
+            val at = played()
+            drawSeekLine(y, stroke, 1f, track, from = at)
+            drawSeekLine(y, stroke, loaded(), loadedColor, from = at)
+            drawWavyLine(y, stroke, at, accent, wave.value, wavePhase.value)
+            drawPillThumb(size.width * at, y, accent, height = thumb.toPx(), width = 5.dp.toPx())
         }
 }
 
@@ -980,7 +1007,7 @@ internal fun formatClock(ms: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }
 
-private const val CONTROLS_TIMEOUT_MS = 3_000L
+internal const val CONTROLS_TIMEOUT_MS = 3_000L
 /** The tallest quality the player offers; downloads are where anything taller belongs. */
 private const val MAX_PLAY_HEIGHT = 1080
 private const val SKIP_SECONDS = 5
