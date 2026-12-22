@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Vibration
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.ui.screens.download.WhatsNewDialog
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.util.AppLocale
 import com.hazel.android.util.DefaultPlayers
@@ -72,6 +74,7 @@ fun AppSettingsScreen(
         }
         chosen to label
     }
+    var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf<DefaultPlayers.Kind?>(null) }
     val hapticsOn by remember(context) { SettingsRepository.isHapticFeedbackOn(context) }.collectAsState(initial = HapticSwitch.on)
     val canVibrate = remember(context) { HapticSwitch.deviceCanVibrate(context) }
@@ -84,6 +87,7 @@ fun AppSettingsScreen(
             { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }, trailing = { PreferencesChevron() }) },
             { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) },
+            { ActionSettingRow(Icons.Filled.NewReleases, stringResource(R.string.docs_whats_new), { whatsNewOpen = true }, trailing = { PreferencesChevron() }) },
             {
                 SwitchSettingRow(
                     icon = Icons.Filled.Vibration,
@@ -114,6 +118,7 @@ fun AppSettingsScreen(
             onDismiss = { languageOpen = false }
         )
     }
+    if (whatsNewOpen) WhatsNewDialog(onDismiss = { whatsNewOpen = false })
     if (languageChanged) {
         LanguageChangedDialog(
             onDismiss = {

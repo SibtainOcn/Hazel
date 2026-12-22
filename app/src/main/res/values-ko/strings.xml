@@ -1374,23 +1374,16 @@
     <string name="glass_style_sand">샌드</string>
     <string name="guide_step_appearance_title">나만의 스타일로 꾸미기</string>
     <string name="whats_new_tag">새로운 기능</string>
-    <string name="whats_new_version">버전 %1$s</string>
     <string name="whats_new_done">확인</string>
-    <string name="whats_new_glass_title">새로운 글래스 디자인</string>
-    <string name="whats_new_glass_desc">글래스 효과, 새로운 스타일 및 강조 색상.</string>
-    <string name="whats_new_highlights_title">이번 업데이트 내용</string>
-    <string name="whats_new_lyrics_title">노래 가사</string>
-    <string name="whats_new_lyrics_desc">오디오 다운로드에 가사를 넣거나 .lrc로 저장하고, 재생에 맞춰 단어가 채워집니다.</string>
-    <string name="whats_new_tools_title">도구의 가사</string>
-    <string name="whats_new_tools_desc">설정 &gt; 도구에서 모든 노래의 가사와 정보를 추가하거나 바꿀 수 있습니다.</string>
-    <string name="whats_new_widgets_title">새로워진 위젯</string>
-    <string name="whats_new_widgets_desc">미디어와 갤러리 버튼, 새로운 2×2 크기, 반투명 배경. One UI 7 이상 Samsung에서는 배경이 흐리게 표시됩니다.</string>
-    <string name="whats_new_tag_screen_title">작성자와 사이트로 태그</string>
-    <string name="whats_new_tag_screen_desc">전체 화면으로 열려 입력란이 키보드 위에 있고 긴 이름도 다 보입니다.</string>
-    <string name="whats_new_glass_smooth_title">더 부드러운 글래스</string>
-    <string name="whats_new_glass_smooth_desc">글래스를 켜면 시트, 대화상자, 화면이 더 부드럽게 열립니다.</string>
-    <string name="whats_new_light_glass_title">라이트 테마에서 더 선명한 글래스</string>
-    <string name="whats_new_light_glass_desc">라이트 테마에서 글래스를 켜면 카드, 행, 글자가 더 잘 보입니다.</string>
+    <string name="whats_new_thanks_title">별 300개 이상, 감사합니다</string>
+    <string name="whats_new_thanks_body">Hazel은 저 혼자 만들고 있고, 이렇게 많은 사랑을 받을 줄은 몰랐습니다. 위의 작은 별 하나하나가 여러분이 준 별입니다.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, Hazel 개발자</string>
+    <string name="whats_new_studio_title">Hazel Studio를 소개합니다</string>
+    <string name="whats_new_studio_desc">동영상, 노래, 사진을 위한 가벼운 편집기가 Hazel 안에 있습니다.</string>
+    <string name="whats_new_join_videos">동영상 합치기</string>
+    <string name="whats_new_join_songs">노래 합치기</string>
+    <string name="whats_new_logo_title">한 번의 탭으로 도구 열기</string>
+    <string name="whats_new_logo_desc">홈에서 Hazel을 탭하세요.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>

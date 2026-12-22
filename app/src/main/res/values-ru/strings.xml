@@ -1474,23 +1474,16 @@
     <string name="glass_style_sand">Песок</string>
     <string name="guide_step_appearance_title">Настройте под себя</string>
     <string name="whats_new_tag">Что нового</string>
-    <string name="whats_new_version">Версия %1$s</string>
     <string name="whats_new_done">Понятно</string>
-    <string name="whats_new_glass_title">Новый стеклянный вид</string>
-    <string name="whats_new_glass_desc">Эффект стекла, новые стили и акцентные цвета.</string>
-    <string name="whats_new_highlights_title">В этом обновлении</string>
-    <string name="whats_new_lyrics_title">Тексты песен</string>
-    <string name="whats_new_lyrics_desc">Тексты для аудио: встроенные в файл или в .lrc, слова заполняются во время воспроизведения.</string>
-    <string name="whats_new_tools_title">Тексты в Инструментах</string>
-    <string name="whats_new_tools_desc">Добавляйте или меняйте текст и сведения любой песни в разделе Настройки &gt; Инструменты.</string>
-    <string name="whats_new_widgets_title">Обновлённые виджеты</string>
-    <string name="whats_new_widgets_desc">Кнопки «Медиа» и «Галерея», новый размер 2×2 и полупрозрачный фон, размытый на Samsung с One UI 7 и новее.</string>
-    <string name="whats_new_tag_screen_title">Теги по автору и сайту</string>
-    <string name="whats_new_tag_screen_desc">Открываются на весь экран: поле остаётся над клавиатурой, а длинные имена видны полностью.</string>
-    <string name="whats_new_glass_smooth_title">Более плавное стекло</string>
-    <string name="whats_new_glass_smooth_desc">Панели, диалоги и экраны открываются плавнее, когда включено Стекло.</string>
-    <string name="whats_new_light_glass_title">Чёткое стекло в светлой теме</string>
-    <string name="whats_new_light_glass_desc">Карточки, строки и текст лучше видны со Стеклом в светлой теме.</string>
+    <string name="whats_new_thanks_title">Спасибо за 300+ звёзд</string>
+    <string name="whats_new_thanks_body">Я делаю Hazel один и никогда не думал, что он получит столько любви. Каждая звёздочка наверху — одна из ваших.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, разработчик Hazel</string>
+    <string name="whats_new_studio_title">Знакомьтесь: Hazel Studio</string>
+    <string name="whats_new_studio_desc">Лёгкий редактор видео, песен и картинок прямо в Hazel.</string>
+    <string name="whats_new_join_videos">Склейка видео</string>
+    <string name="whats_new_join_songs">Склейка песен</string>
+    <string name="whats_new_logo_title">Инструменты в одно касание</string>
+    <string name="whats_new_logo_desc">Нажмите Hazel на главной.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

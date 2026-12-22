@@ -1351,23 +1351,16 @@
     <string name="glass_style_sand">Pasir</string>
     <string name="guide_step_appearance_title">Buat sesuai seleramu</string>
     <string name="whats_new_tag">Yang baru</string>
-    <string name="whats_new_version">Versi %1$s</string>
     <string name="whats_new_done">Mengerti</string>
-    <string name="whats_new_glass_title">Tampilan kaca baru</string>
-    <string name="whats_new_glass_desc">Efek kaca, gaya dan warna aksen baru.</string>
-    <string name="whats_new_highlights_title">Di pembaruan ini</string>
-    <string name="whats_new_lyrics_title">Lirik untuk lagu</string>
-    <string name="whats_new_lyrics_desc">Lirik untuk unduhan audio, disematkan atau disimpan sebagai .lrc, dengan kata yang terisi saat lagu diputar.</string>
-    <string name="whats_new_tools_title">Lirik di Alat</string>
-    <string name="whats_new_tools_desc">Tambah atau ubah lirik dan detail lagu apa pun dari Preferensi &gt; Alat.</string>
-    <string name="whats_new_widgets_title">Widget dengan desain baru</string>
-    <string name="whats_new_widgets_desc">Tombol Media dan Galeri, ukuran 2×2 baru, dan latar tembus pandang, dengan blur di Samsung dengan One UI 7 atau lebih baru.</string>
-    <string name="whats_new_tag_screen_title">Tag menurut penulis dan situs</string>
-    <string name="whats_new_tag_screen_desc">Terbuka layar penuh, jadi kolom tetap di atas keyboard dan nama panjang terlihat utuh.</string>
-    <string name="whats_new_glass_smooth_title">Kaca lebih mulus</string>
-    <string name="whats_new_glass_smooth_desc">Lembar, dialog, dan layar terbuka lebih mulus saat Kaca aktif.</string>
-    <string name="whats_new_light_glass_title">Kaca lebih jelas di tema terang</string>
-    <string name="whats_new_light_glass_desc">Kartu, baris, dan teks lebih mudah dilihat saat Kaca aktif di tema terang.</string>
+    <string name="whats_new_thanks_title">Terima kasih atas 300+ bintang</string>
+    <string name="whats_new_thanks_body">Saya membuat Hazel sendirian dan tidak pernah menyangka akan disayangi sebanyak ini. Setiap bintang kecil di atas adalah salah satu dari kalian.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, pengembang Hazel</string>
+    <string name="whats_new_studio_title">Kenalkan, Hazel Studio</string>
+    <string name="whats_new_studio_desc">Editor ringan untuk video, lagu, dan gambar, langsung di dalam Hazel.</string>
+    <string name="whats_new_join_videos">Gabung video</string>
+    <string name="whats_new_join_songs">Gabung lagu</string>
+    <string name="whats_new_logo_title">Alat, cukup satu ketukan</string>
+    <string name="whats_new_logo_desc">Ketuk Hazel di Beranda.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>
