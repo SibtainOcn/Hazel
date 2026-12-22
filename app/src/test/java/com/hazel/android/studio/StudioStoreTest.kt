@@ -69,10 +69,10 @@ class StudioStoreTest {
 
     @Test
     fun `work files go when nothing uses them, the kept edit stays`() {
+        StudioFiles.openEditor()
         val left = File(StudioFiles.folder("export"), "part-0.mp3").apply { writeText("x") }
         val other = File(StoragePaths.tempStudio.parentFile, "other.txt").apply { writeText("x") }
         StudioStore.save(context, edit)
-        StudioFiles.openEditor()
         StudioFiles.tidy(context)
         assertTrue("an open editor's files", left.exists())
         StudioFiles.closeEditor(context)
