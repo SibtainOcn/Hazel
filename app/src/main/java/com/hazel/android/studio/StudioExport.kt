@@ -72,6 +72,8 @@ object StudioExport {
     private const val TAG = "StudioExport"
     private const val SHOW_AFTER_MS = 1_200L
     private const val TELL_EVERY_NS = 250_000_000L
+    /** The most a picture zoomed far in is read at. */
+    private const val STILL_SIDE = 4096
     private const val AWAKE_LIMIT_MS = 6 * 60 * 60 * 1000L
     private const val TELL_AFTER_MS = 2_000L
 
@@ -97,11 +99,13 @@ object StudioExport {
         target: AudioConvert.Target,
         details: FileTrimmer.Details,
         cover: CoverChoice,
-        artwork: File?
+        artwork: File?,
+        /** The video it becomes; null for a song file. */
+        canvas: StudioCanvas?
     ) {
         if (running || project.main.clips.isEmpty()) return
         val app = context.applicationContext
-        val parts = project.main.parts()
+        val parts = project.parts()
         val title = details.title.trim().ifBlank { sources.getValue(parts.first().source).title }
         stopped = false
         outOfTime = false
@@ -117,7 +121,7 @@ object StudioExport {
             val lock = app.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hazel:studio")
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
-                export(app, sources, parts, work, title, target, details, cover, artwork)
+                export(app, sources, parts, work, title, target, details, cover, artwork, canvas)
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
@@ -168,15 +172,17 @@ object StudioExport {
         e.message.orEmpty().let { "No space left" in it || "ENOSPC" in it }
 
     private fun coverOf(sources: Map<Int, StudioSource>, clip: StudioClip): String? =
-        sources[clip.source]?.cover?.toURI()?.toString()
+        sources[clip.source]?.let { if (it.still) it.uri.toString() else it.cover?.toURI()?.toString() }
 
     private suspend fun export(
         app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, work: File, title: String,
-        target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?
+        target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
     ): State {
         fun source(clip: StudioClip) = sources.getValue(clip.source)
-        val plan = StudioPlan.of(parts, target) { source(it).audio }
-        val needed = plan.spaceNeeded(parts) { source(it).sizeBytes }
+        val plan = if (canvas != null) StudioPlan.ofVideo() else StudioPlan.of(parts, target) { source(it).audio }
+        val extension = if (canvas != null) "mp4" else plan.extension
+        // The clips' own videos stand beside the joined one for a moment.
+        val needed = canvas?.let { it.estimateBytes(parts.sumOf { p -> p.lengthUs }) * 3 } ?: plan.spaceNeeded(parts) { source(it).sizeBytes }
         val free = StorageSpace.of(work)?.freeBytes
         if (free != null && free < needed) return State.Failed(Reason.SPACE, title)
 
@@ -188,7 +194,7 @@ object StudioExport {
         this.engine = engine
         if (stopped) return State.Idle
 
-        val kind = CoverArt.kind(plan.extension)
+        val kind = if (canvas != null) CoverArt.Kind.NONE else CoverArt.kind(extension)
         val picture = File(work, "cover.jpg").takeIf {
             when {
                 kind == CoverArt.Kind.NONE -> false
@@ -198,18 +204,15 @@ object StudioExport {
             }
         }
         val block = picture?.takeIf { kind == CoverArt.Kind.BLOCK }?.let(CoverArt::pictureBlock)
-        val metadata = AudioConvert.metadataArgs(details.copy(title = title), plan.extension) + block?.let(CoverArt::blockArgs).orEmpty()
+        val metadata = AudioConvert.metadataArgs(details.copy(title = title), extension) + block?.let(CoverArt::blockArgs).orEmpty()
         val out = File(work, "out").apply { mkdirs() }
-        val output = File(out, FileTrimmer.outputName(title, plan.extension))
+        val output = File(out, FileTrimmer.outputName(title, extension))
 
         val clock = Clock()
         var told = 0L
-        val done = engine.run(
-            parts, plan, { source(it).audio }, output, metadata,
-            picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath
-        ) { fraction, index ->
+        val tell = tell@{ fraction: Float, index: Int ->
             val now = System.nanoTime()
-            if (now - told < TELL_EVERY_NS) return@run
+            if (now - told < TELL_EVERY_NS) return@tell
             told = now
             val left = clock.secondsLeft(fraction)
             _state.update {
@@ -218,19 +221,50 @@ object StudioExport {
             }
             StudioNotifications.progress(app)
         }
+        val done = if (canvas == null) engine.run(
+            parts, plan, { source(it).audio }, output, metadata, picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath, tell
+        ) else {
+            val stills = stills(app, sources, parts, canvas, work)
+            if (stopped) return State.Idle
+            engine.runVideo(
+                parts, canvas, { source(it).audio },
+                { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
+                output, metadata, tell
+            )
+        }
         if (!done) return State.Idle
 
         val size = output.length()
-        val (path, uri) = FileTrimmer.publish(app, out, ToolDir.STUDIO_AUDIO) ?: return State.Failed(Reason.SAVE, title)
-        val entry = entry(app, title, details, output.name, path, uri, size, parts.sumOf { it.lengthUs })
+        val (path, uri) = FileTrimmer.publish(app, out, if (canvas != null) ToolDir.STUDIO_VIDEO else ToolDir.STUDIO_AUDIO) ?: return State.Failed(Reason.SAVE, title)
+        val entry = entry(app, title, details, output.name, path, uri, size, parts.sumOf { it.lengthUs }, canvas != null)
         if (SettingsRepository.getIncognito(app).first()) return State.Saved(entry)
         DownloadHistoryRepository.record(app, entry)
         // Read back: the user's tag rules may have moved the file as it was recorded.
         return State.Saved(DownloadHistoryRepository.getHistory(app).first().firstOrNull { it.id == entry.id } ?: entry)
     }
 
+    /** The pictures and the covers of songs as upright files, no larger than the video can show. */
+    private fun stills(
+        app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, canvas: StudioCanvas, work: File
+    ): Map<Int, Pair<File, StudioPicture>> = buildMap {
+        val long = maxOf(canvas.width, canvas.height)
+        for ((id, clips) in parts.groupBy { it.source }) {
+            val source = sources.getValue(id)
+            if (source.picture != null && !source.still) continue
+            if (stopped) return@buildMap
+            val closest = clips.maxOf { it.place.zoom / minOf(it.place.crop.width, it.place.crop.height) }
+            val bitmap = if (source.still) StudioPictures.load(app, source.uri, (long * closest.coerceAtLeast(1f)).toInt().coerceAtMost(STILL_SIDE))
+            else StudioPictures.art(app, source, minOf(canvas.width, canvas.height))
+            if (bitmap == null) throw StudioEngine.Failure(parts.indexOf(clips.first()), "picture not readable")
+            val file = File(work, "still-$id")
+            StudioPictures.write(bitmap, file)
+            put(id, file to StudioPicture(0, bitmap.width, bitmap.height))
+            bitmap.recycle()
+        }
+    }
+
     private fun entry(
-        app: Context, title: String, details: FileTrimmer.Details, name: String, path: String, uri: Uri?, size: Long, lengthUs: Long
+        app: Context, title: String, details: FileTrimmer.Details, name: String, path: String, uri: Uri?, size: Long, lengthUs: Long, video: Boolean
     ) = System.currentTimeMillis().let { now ->
         HistoryEntry(
             id = now,
@@ -242,7 +276,7 @@ object StudioExport {
             fileName = FileTrimmer.savedName(app, uri) ?: name,
             fileUri = uri?.toString().orEmpty(),
             savedPath = path,
-            isVideo = false,
+            isVideo = video,
             sizeBytes = size,
             completedAt = now,
             clip = true

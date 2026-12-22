@@ -158,7 +158,7 @@ internal object StudioVideoCommands {
 
     /** Sized and in the colours of the file, brighter pictures toned down once they are small. */
     private fun scale(picture: StudioPicture, w: Int, h: Int, how: String, alpha: Boolean = false): String {
-        if (picture.hdr) return "scale=$w:$h:flags=$how,zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0," +
+        if (picture.hdr) return "scale=$w:$h:flags=$how,zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0," +
             "zscale=t=bt709:m=bt709:r=tv,format=${if (alpha) "yuva420p" else "yuv420p"}"
         // What says nothing about its colours is read the way players do, by its size.
         val from = if (picture.coloured || picture.rate <= 0f || picture.height < 720 && picture.width < 1280) "" else ":in_color_matrix=bt709"
@@ -186,12 +186,10 @@ internal object StudioVideoCommands {
     }
 
     /** The parts, one after another, with [sound] beside them. */
-    fun join(ffmpeg: String, list: String, sound: String, output: String, metadata: List<String>, picture: String?): List<String> = buildList {
+    fun join(ffmpeg: String, list: String, sound: String, output: String, metadata: List<String>): List<String> = buildList {
         addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error"))
         addAll(listOf("-f", "concat", "-safe", "0", "-i", list, "-i", sound))
-        if (picture != null) addAll(listOf("-i", picture))
         addAll(listOf("-map", "0:v:0", "-map", "1:a:0"))
-        if (picture != null) addAll(listOf("-map", "2:0", "-disposition:v:1", "attached_pic"))
         addAll(listOf("-map_metadata", "-1", "-map_chapters", "-1", "-c", "copy", "-movflags", "+faststart"))
         addAll(metadata)
         add(output)

@@ -14,7 +14,20 @@ package com.hazel.android.ui.screens.studio
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import com.hazel.android.ui.components.ShapeIconButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -65,13 +78,29 @@ import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import kotlinx.coroutines.delay
 
-internal enum class StudioTool { ADD, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE }
+internal enum class StudioTool {
+    ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP;
+
+    companion object {
+        private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
+        val SONGS = listOf(ADD) + CUT + MUTE
+        val WHOLE = listOf(ADD, RATIO, MUTE_ALL)
+
+        /** The tools of one clip in a video, by what it is. */
+        fun of(song: Boolean, still: Boolean): List<StudioTool> =
+            CUT + listOfNotNull(MUTE.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song })
+    }
+}
 
 /** The tools as one floating pill. The one last tapped widens to show its name for a moment. */
 @Composable
 internal fun StudioBar(
+    tools: List<StudioTool>,
+    /** Leaves the clip's tools for the whole video's; null where there is nothing to leave. */
+    onBack: (() -> Unit)?,
     enabled: (StudioTool) -> Boolean,
     muted: Boolean,
+    allMuted: Boolean,
     /** Says a tool's name elsewhere, where the bar has no room to widen for it. */
     onName: (Int) -> Unit,
     onTool: (StudioTool) -> Unit,
@@ -86,57 +115,96 @@ internal fun StudioBar(
     val scheme = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-    BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        val room = min(maxWidth, WIDEST) - INSET * 2
-        Row(
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .width(room + INSET * 2)
-                .height(64.dp)
-                .clip(CircleShape)
-                .background(scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer))
-                .padding(horizontal = INSET)
-        ) {
-            StudioTool.entries.forEach { tool ->
-                val name = nameOf(tool, muted)
-                val label = stringResource(name)
-                val wide = with(LocalDensity.current) { measurer.measure(label, style, maxLines = 1).size.width.toDp() } + LABEL_EXTRA
-                val fits = wide + TOUCH * (StudioTool.entries.size - 1) <= room
-                BarTool(
-                    icon = when (tool) {
-                        StudioTool.ADD -> Icons.Filled.Add
-                        StudioTool.SPLIT -> StudioIcons.Split
-                        StudioTool.SPLIT_LEFT -> StudioIcons.SplitLeft
-                        StudioTool.SPLIT_RIGHT -> StudioIcons.SplitRight
-                        StudioTool.DELETE -> Icons.Filled.Delete
-                        StudioTool.MUTE -> if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp
-                    },
-                    label = label,
-                    style = style,
-                    open = open == tool,
-                    named = open == tool && fits,
-                    lit = tool == StudioTool.MUTE && muted,
-                    enabled = enabled(tool),
-                    onClick = {
-                        open = tool
-                        taps++
-                        if (!fits) onName(name)
-                        onTool(tool)
+    val moving = rememberAnimationsOn()
+    val push = with(LocalDensity.current) { SLIDE.roundToPx() }
+    AnimatedContent(
+        targetState = tools to onBack,
+        contentKey = { it.first },
+        transitionSpec = {
+            if (!moving) EnterTransition.None togetherWith ExitTransition.None
+            else {
+                val way = if (targetState.second != null) push else -push
+                slideInHorizontally(tween(SLIDE_MS)) { way } + fadeIn(tween(SLIDE_MS)) togetherWith
+                    slideOutHorizontally(tween(SLIDE_MS)) { -way } + fadeOut(tween(SLIDE_MS / 2))
+            }
+        },
+        label = "bar",
+        modifier = modifier
+    ) { (shown, back) ->
+        BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+            val beside = if (back != null) BACK + 8.dp else 0.dp
+            val room = min(maxWidth, WIDEST) - INSET * 2 - beside
+            // More tools than fit are scrolled, and then there is always room for a name.
+            val scrolls = TOUCH * shown.size > room
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (back != null) {
+                    ShapeIconButton(onClick = back, size = BACK, shape = CircleShape) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.studio_tool_back), modifier = Modifier.size(22.dp))
                     }
-                )
+                    Spacer(Modifier.width(8.dp))
+                }
+                Row(
+                    horizontalArrangement = if (scrolls) Arrangement.Start else Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .width(room + INSET * 2)
+                        .height(64.dp)
+                        .clip(CircleShape)
+                        .background(scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer))
+                        .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                        .padding(horizontal = INSET)
+                ) {
+                    shown.forEach { tool ->
+                        val name = nameOf(tool, muted, allMuted)
+                        val label = stringResource(name)
+                        val wide = with(LocalDensity.current) { measurer.measure(label, style, maxLines = 1).size.width.toDp() } + LABEL_EXTRA
+                        val fits = scrolls || wide + TOUCH * (shown.size - 1) <= room
+                        BarTool(
+                            icon = when (tool) {
+                                StudioTool.ADD -> Icons.Filled.Add
+                                StudioTool.SPLIT -> StudioIcons.Split
+                                StudioTool.SPLIT_LEFT -> StudioIcons.SplitLeft
+                                StudioTool.SPLIT_RIGHT -> StudioIcons.SplitRight
+                                StudioTool.DELETE -> Icons.Filled.Delete
+                                StudioTool.MUTE -> if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp
+                                StudioTool.MUTE_ALL -> if (allMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp
+                                StudioTool.RATIO -> StudioIcons.Ratio
+                                StudioTool.DUPLICATE -> StudioIcons.Duplicate
+                                StudioTool.REPLACE -> StudioIcons.Replace
+                                StudioTool.CROP -> StudioIcons.Crop
+                            },
+                            label = label,
+                            style = style,
+                            open = open == tool,
+                            named = open == tool && fits,
+                            lit = tool == StudioTool.MUTE && muted || tool == StudioTool.MUTE_ALL && allMuted,
+                            enabled = enabled(tool),
+                            onClick = {
+                                open = tool
+                                taps++
+                                if (!fits) onName(name)
+                                onTool(tool)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-private fun nameOf(tool: StudioTool, muted: Boolean): Int = when (tool) {
+private fun nameOf(tool: StudioTool, muted: Boolean, allMuted: Boolean): Int = when (tool) {
     StudioTool.ADD -> R.string.studio_tool_add
     StudioTool.SPLIT -> R.string.studio_tool_split
     StudioTool.SPLIT_LEFT -> R.string.studio_tool_split_left
     StudioTool.SPLIT_RIGHT -> R.string.studio_tool_split_right
     StudioTool.DELETE -> R.string.studio_tool_delete
     StudioTool.MUTE -> if (muted) R.string.studio_tool_muted else R.string.studio_tool_mute
+    StudioTool.MUTE_ALL -> if (allMuted) R.string.studio_tool_all_muted else R.string.studio_tool_mute_all
+    StudioTool.RATIO -> R.string.studio_tool_ratio
+    StudioTool.DUPLICATE -> R.string.studio_tool_duplicate
+    StudioTool.REPLACE -> R.string.studio_tool_replace
+    StudioTool.CROP -> R.string.studio_tool_crop
 }
 
 @Composable
@@ -183,7 +251,10 @@ private fun BarTool(
 }
 
 private const val LABEL_MS = 1500L
+private const val SLIDE_MS = 260
+private val SLIDE = 40.dp
 private val INSET = 4.dp
+private val BACK = 48.dp
 private val TOUCH = 48.dp
 private val WIDEST = 560.dp
 /** A tool's icon, its padding and the gap before its name. */

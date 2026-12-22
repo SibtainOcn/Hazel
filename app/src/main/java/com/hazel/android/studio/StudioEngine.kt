@@ -89,7 +89,6 @@ class StudioEngine(
         stills: (StudioClip) -> File?,
         output: File,
         metadata: List<String>,
-        cover: String?,
         onProgress: (Float, Int) -> Unit
     ): Boolean {
         val sound = File(work, "sound.m4a")
@@ -129,7 +128,7 @@ class StudioEngine(
                 }
                 if (stopped) return@whole
                 list.writeText(StudioCommands.joinList(cuts.map { it.name }))
-                finish(start(StudioVideoCommands.join(ffmpeg, list.absolutePath, sound.absolutePath, output.absolutePath, metadata, cover)), -1)
+                finish(start(StudioVideoCommands.join(ffmpeg, list.absolutePath, sound.absolutePath, output.absolutePath, metadata)), -1)
                 onProgress(1f, parts.lastIndex)
             }
         } finally {

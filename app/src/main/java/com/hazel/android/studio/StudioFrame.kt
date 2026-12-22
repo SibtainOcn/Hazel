@@ -23,6 +23,32 @@ data class StudioCrop(val left: Float = 0f, val top: Float = 0f, val right: Floa
     val width: Float get() = 1f - left - right
     val height: Float get() = 1f - top - bottom
 
+    /**
+     * Moved by [dx] and [dy] shares of the picture, or only its [corner] (0 top left, 1 top right,
+     * 2 bottom left, 3 bottom right; -1 for none). [shape] is the width for each height it is held to, in shares; 0 for any.
+     */
+    fun dragged(corner: Int, dx: Float, dy: Float, shape: Float): StudioCrop {
+        if (corner < 0) {
+            val x = dx.coerceIn(-left, right)
+            val y = dy.coerceIn(-top, bottom)
+            return StudioCrop(left + x, top + y, right - x, bottom - y)
+        }
+        val fromLeft = corner % 2 == 0
+        val fromTop = corner < 2
+        val mostW = if (fromLeft) 1 - right else 1 - left
+        val mostH = if (fromTop) 1 - bottom else 1 - top
+        var w = (width + if (fromLeft) -dx else dx).coerceIn(min(LEAST, mostW), mostW)
+        var h = (height + if (fromTop) -dy else dy).coerceIn(min(LEAST, mostH), mostH)
+        if (shape > 0f) {
+            w = w.coerceAtLeast(LEAST * shape).coerceAtMost(min(mostW, mostH * shape))
+            h = w / shape
+        }
+        return StudioCrop(
+            if (fromLeft) 1 - right - w else left, if (fromTop) 1 - bottom - h else top,
+            if (fromLeft) right else 1 - left - w, if (fromTop) bottom else 1 - top - h
+        )
+    }
+
     companion object {
         /** The smallest share of a side that is kept. */
         const val LEAST = 0.12f
@@ -78,6 +104,11 @@ data class StudioSpot(
         val y = ((v - crop.top) / crop.height - 0.5f) * height
         return out(x, y)
     }
+
+    /** Where the point at shares [u] and [v] of the shown box lands, and [shares] back. */
+    fun on(u: Float, v: Float): Pair<Float, Float> = out((u - 0.5f) * width, (v - 0.5f) * height)
+
+    fun shares(x: Float, y: Float): Pair<Float, Float> = into(x, y).let { (inX, inY) -> inX / width + 0.5f to inY / height + 0.5f }
 
     fun holds(x: Float, y: Float): Boolean {
         val (inX, inY) = into(x, y)

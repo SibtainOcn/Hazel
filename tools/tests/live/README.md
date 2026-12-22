@@ -23,11 +23,13 @@ Setup (Python 3):
 
 Hazel Studio's check is Kotlin and runs the app's own export code, so nothing is copied into a script:
 
-    ./gradlew :app:testGithubDebugUnitTest -PliveTests --tests "*StudioJoinLive" -i | grep -E "LIVE|PASSED|FAILED"
+    ./gradlew :app:testGithubDebugUnitTest -PliveTests --tests "*Studio*Live" -i | grep -E "LIVE|PASSED|FAILED"
 
 `studio/StudioJoinLive.kt` cuts and joins generated songs in every format, checks the length, the silence of a
-muted clip and that no work file is left, and prints the time and memory an hour-long song takes. It needs ffmpeg
-on the PATH, no network.
+muted clip and that no work file is left, and prints the time and memory an hour-long song takes. `studio/StudioVideoLive.kt`
+exports marked videos and pictures (moved, turned, cropped, mirrored, upright phone video, clear PNG, HDR, uneven
+frames, no sound) and compares where they land with the maths the preview uses, and that sound and picture stay
+together. Both need ffmpeg on the PATH, no network.
 
 Each script also has a `--static` mode, which needs no network: it checks that the flags
 it tests are the ones the Kotlin passes, so the scripts and the app cannot drift apart.

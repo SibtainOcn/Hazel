@@ -18,7 +18,22 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.rememberSplineBasedDecay
+import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import java.util.Locale
+import java.util.WeakHashMap
+import kotlin.math.ceil
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -97,6 +112,8 @@ import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.PreviewState
 import com.hazel.android.studio.StudioPeaks
 import com.hazel.android.studio.StudioPreview
+import com.hazel.android.studio.StudioThumb
+import com.hazel.android.studio.StudioThumbs
 import com.hazel.android.studio.StudioRow
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
@@ -118,9 +135,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
-private val CLIP_COLORS = listOf(Color(0xFF2F6F8F), Color(0xFF7A4B8F), Color(0xFF8A5A34), Color(0xFF4F7A4A))
-
-internal fun clipColor(source: StudioSource): Color = CLIP_COLORS[source.id % CLIP_COLORS.size]
+internal fun clipColor(source: StudioSource): Color = Color(source.tone)
 
 /** What the timeline shows. Plain state read while drawing, so moving it recomposes nothing. */
 @Stable
@@ -171,6 +186,8 @@ private class Metrics(density: Density) {
     val plus = with(density) { 44.dp.toPx() }
     val plusGap = with(density) { 22.dp.toPx() }
     val tile = with(density) { 58.dp.toPx() }
+    /** One small picture on a video or picture clip. */
+    val slot = with(density) { 62.dp.toPx() }
     val pitch = with(density) { 66.dp.toPx() }
     val edge = with(density) { 48.dp.toPx() }
     /** One waveform bar for each step read from the song; closer in there is nothing more to see. */
@@ -187,6 +204,7 @@ internal fun StudioTimeline(
     timeline: TimelineState,
     state: StudioState,
     peaks: StateFlow<Map<Int, StudioPeaks>>,
+    thumbs: StudioThumbs,
     preview: StudioPreview,
     /** Dp for one second as last kept, 0 for none. */
     zoom: Float,
@@ -214,6 +232,10 @@ internal fun StudioTimeline(
     LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale, zoom * density.density) }
     LaunchedEffect(timeline, density) {
         snapshotFlow { timeline.scale }.collect { if (it > 0f) onZoom(it / density.density) }
+    }
+
+    LaunchedEffect(timeline, preview) {
+        snapshotFlow { timeline.lineUs }.collect { if (timeline.held) preview.scrub(it) }
     }
 
     val label = stringResource(R.string.studio_timeline)
@@ -272,8 +294,8 @@ internal fun StudioTimeline(
                 }
             }
     ) {
-        if (timeline.carried >= 0) Tiles(timeline, metrics, state)
-        else Clips(timeline, metrics, state, peaks, Modifier.fillMaxSize())
+        if (timeline.carried >= 0) Tiles(timeline, metrics, state, thumbs)
+        else Clips(timeline, metrics, state, peaks, thumbs, Modifier.fillMaxSize())
     }
 }
 
@@ -422,8 +444,8 @@ private class TimelineGesture(
         }
         val clip = row.clips[selected]
         exact += by.toDouble() / timeline.scale * 1e6
-        val from = if (timeline.trimsStart) 0L else min(clip.fromUs + StudioRow.MIN_US, clip.sourceUs)
-        val to = if (timeline.trimsStart) max(clip.toUs - StudioRow.MIN_US, 0) else clip.sourceUs
+        val from = if (timeline.trimsStart) clip.floorUs else min(clip.fromUs + StudioRow.MIN_US, clip.sourceUs)
+        val to = if (timeline.trimsStart) max(clip.toUs - StudioRow.MIN_US, clip.floorUs) else clip.sourceUs
         var edge = exact.roundToLong().coerceIn(from, to)
         var stop = edge.toDouble() != exact && (edge == from || edge == to)
         // The edge takes to the line when it comes near, wherever the clip can be cut there.
@@ -505,9 +527,13 @@ private fun Clips(
     metrics: Metrics,
     state: StudioState,
     peaks: StateFlow<Map<Int, StudioPeaks>>,
+    thumbs: StudioThumbs,
     modifier: Modifier
 ) {
     val waves by peaks.collectAsState()
+    val made by thumbs.made.collectAsState()
+    val wanted = remember(thumbs) { arrayOf(emptyList<StudioThumb>()) }
+    val images = remember(thumbs) { WeakHashMap<Bitmap, ImageBitmap>() }
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = ink.copy(alpha = 0.55f)
@@ -519,6 +545,8 @@ private fun Clips(
         state.sources.mapValues { measurer.measure(it.value.title, nameStyle, maxLines = 1, softWrap = false) }
     }
     val ticks = remember(density, faint) { TickLabels { measurer.measure(it, TextStyle(fontSize = 10.5.sp, color = faint)) } }
+    val lengths = remember(density) { TickLabels { measurer.measure(it, nameStyle.copy(fontFeatureSettings = "tnum")) } }
+    val visual = state.visual
     val muted = rememberVectorPainter(Icons.AutoMirrored.Filled.VolumeOff)
     val plus = rememberVectorPainter(Icons.Filled.Add)
     val white = remember { ColorFilter.tint(Color.White) }
@@ -547,6 +575,9 @@ private fun Clips(
             tick += step
         }
 
+        // Read so that a new picture is drawn.
+        made
+        val missing = ArrayList<StudioThumb>()
         var at = 0L
         var pushed = 0L
         var chosenLeft = 0f
@@ -584,12 +615,31 @@ private fun Clips(
                 clipColor(source), Offset(l, metrics.laneTop), Size(r - l, metrics.laneHeight),
                 if (i == selected) CornerRadius.Zero else CornerRadius(8.dp.toPx())
             )
-            clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
+            if (source.picture != null) {
+                val shape = Path().apply {
+                    addRoundRect(RoundRect(Rect(l, metrics.laneTop, r, bottom), if (i == selected) CornerRadius.Zero else CornerRadius(8.dp.toPx())))
+                }
+                clipPath(shape) {
+                    val wide = metrics.slot
+                    val every = (wide / scale * 1e6).toLong().coerceAtLeast(1)
+                    // A video's pictures stand at fixed times of it, so they move with it; a still one repeats from its start.
+                    val start = if (source.still) from else 0L
+                    var n = floor((from - start + max(0f, -left) / scale * 1e6) / every).toLong()
+                    while (true) {
+                        val x = left + ((n * every + start - from) / 1e6 * scale).toFloat()
+                        if (x >= min(r, size.width)) break
+                        val thumb = StudioThumb(source.id, if (source.still) 0 else thumbTime(n * every, every))
+                        missing += thumb
+                        near(thumbs, thumb)?.let { drawThumb(images.getOrPut(it) { it.asImageBitmap() }, x, metrics.laneTop, wide, metrics.laneHeight) }
+                        n++
+                    }
+                }
+            } else clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val bar = 2.dp.toPx()
                 val pace = 3.dp.toPx() / scale * 1e6
                 val tall = 44.dp.toPx()
                 val centre = bottom - 4.dp.toPx() - tall / 2f
-                val wave = Color.White.copy(alpha = if (clip.muted) 0.25f else 0.75f)
+                val wave = Color.White.copy(alpha = if (clip.muted || state.project.muted) 0.25f else 0.75f)
                 val wait = Color.White.copy(alpha = 0.2f)
                 val peak = waves[clip.source]
                 // Bars stand at fixed times of the song, so they move with it instead of flickering.
@@ -602,12 +652,37 @@ private fun Clips(
                     drawRect(if (loud < 0) wait else wave, Offset(left + ((time - from) / 1e6 * scale).toFloat(), centre - h / 2f), Size(bar, h))
                     n++
                 }
+            }
+            clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val inner = max(l, 0f) + 8.dp.toPx()
-                names[clip.source]?.let { if (r - inner > 24.dp.toPx()) drawText(it, topLeft = Offset(inner, metrics.laneTop + 5.dp.toPx())) }
-                if (clip.muted) translate(inner - 2.dp.toPx(), bottom - 23.dp.toPx()) {
+                val pictured = source.picture != null
+                val silent = clip.muted || state.project.muted
+                val pad = 4.dp.toPx()
+                val length = if (visual && i == selected) lengths.tenths(to - from) else null
+                val lengthAt = min(r, size.width) - (length?.size?.width ?: 0) - 8.dp.toPx()
+                names[clip.source]?.let {
+                    if (r - inner > 24.dp.toPx()) {
+                        val top = metrics.laneTop + 5.dp.toPx()
+                        clipRect(right = if (length != null) max(inner, lengthAt - 2 * pad) else size.width) {
+                            if (pictured) drawRoundRect(SHADE, Offset(inner - pad, top - 1.dp.toPx()), Size(it.size.width + 2 * pad, it.size.height + 2.dp.toPx()), CornerRadius(pad))
+                            drawText(it, topLeft = Offset(inner, top))
+                        }
+                    }
+                }
+                if (length != null && lengthAt >= inner) {
+                    val top = metrics.laneTop + 5.dp.toPx()
+                    drawRoundRect(SHADE, Offset(lengthAt - pad, top - 1.dp.toPx()), Size(length.size.width + 2 * pad, length.size.height + 2.dp.toPx()), CornerRadius(pad))
+                    drawText(length, topLeft = Offset(lengthAt, top))
+                }
+                if (silent && !clip.still) translate(inner - 2.dp.toPx(), bottom - 23.dp.toPx()) {
                     with(muted) { draw(Size(18.dp.toPx(), 18.dp.toPx()), colorFilter = white) }
                 }
             }
+        }
+
+        if (missing != wanted[0]) {
+            wanted[0] = missing
+            thumbs.want(missing)
         }
 
         val end = xOf(row.lengthUs + pushed) + metrics.plusGap
@@ -654,8 +729,40 @@ private fun Clips(
     }
 }
 
+/** The time a picture is taken at: steps that double, so zooming goes on using most of what is there. */
+private fun thumbTime(us: Long, every: Long): Long {
+    var step = THUMB_STEP_US
+    while (step * 2 <= every) step *= 2
+    return us / step * step
+}
+
+/** The picture itself, or while it is made one from a little before. */
+private fun near(thumbs: StudioThumbs, thumb: StudioThumb): Bitmap? {
+    thumbs.small(thumb)?.let { return it }
+    var step = THUMB_STEP_US * 2
+    var at = thumb.us
+    repeat(8) {
+        val us = thumb.us / step * step
+        if (us != at) thumbs.small(thumb.copy(us = us))?.let { return it }
+        at = us
+        step *= 2
+    }
+    return null
+}
+
+private fun DrawScope.drawThumb(image: ImageBitmap, x: Float, y: Float, w: Float, h: Float) {
+    val scale = max(w / image.width, h / image.height)
+    val from = IntSize((w / scale).roundToInt().coerceIn(1, image.width), (h / scale).roundToInt().coerceIn(1, image.height))
+    drawImage(
+        image, IntOffset((image.width - from.width) / 2, (image.height - from.height) / 2), from,
+        IntOffset(x.roundToInt(), y.roundToInt()), IntSize(ceil(w).toInt() + 1, ceil(h).toInt())
+    )
+}
+
 @Composable
-private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState) {
+private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState, thumbs: StudioThumbs) {
+    val made by thumbs.made.collectAsState()
+    LaunchedEffect(state.sources) { thumbs.want(state.row.clips.map { StudioThumb(it.source, 0) }.distinct().filter { state.sources[it.source]?.picture != null }) }
     val haptics = rememberHaptics()
     val moving = rememberAnimationsOn()
     val clips = state.row.clips
@@ -721,13 +828,20 @@ private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState)
                         .clip(round)
                         .background(clipColor(source))
                 ) {
-                    if (source.cover != null) AsyncImage(source.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    val picture = remember(source.id, made) { if (source.picture == null) null else thumbs.small(StudioThumb(source.id, 0))?.asImageBitmap() }
+                    if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else if (source.picture != null) Icon(Icons.Filled.Movie, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    else if (source.cover != null) AsyncImage(source.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     else Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         }
     }
 }
+
+/** Behind words that stand on a picture. */
+private val SHADE = Color.Black.copy(alpha = 0.5f)
+private const val THUMB_STEP_US = 250_000L
 
 private val TICKS = longArrayOf(
     100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, 15_000_000, 30_000_000,
@@ -742,6 +856,12 @@ private class TickLabels(private val lay: (String) -> TextLayoutResult) {
     fun every(us: Long) {
         if (us != step || made.size > 200) made.clear()
         step = us
+    }
+
+    /** A length to a tenth of a second. */
+    fun tenths(us: Long): TextLayoutResult {
+        if (made.size > 200) made.clear()
+        return made.getOrPut(us / 100_000) { lay(String.format(Locale.getDefault(), "%.1fs", us / 100_000 / 10.0)) }
     }
 
     fun at(us: Long): TextLayoutResult = made.getOrPut(us) {

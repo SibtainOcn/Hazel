@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -91,12 +92,14 @@ internal fun StudioExportSheet(
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    val parts = remember(state.row) { state.row.parts() }
+    val canvas = remember(state.project, state.sources) { state.canvas() }
+    val folder = if (canvas != null) ToolDir.STUDIO_VIDEO else ToolDir.STUDIO_AUDIO
+    val parts = remember(state.project) { state.project.parts() }
     val kept = remember(parts, state.sources) { StudioPlan.keeping(parts) { state.sourceOf(it).audio } }
     val plan = kept ?: state.plan()
-    val bytes = plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }
+    val bytes = canvas?.estimateBytes(state.row.lengthUs) ?: plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }
     val artwork = state.first?.cover?.absolutePath
-    val pictured = CoverArt.kind(plan.extension) != CoverArt.Kind.NONE
+    val pictured = canvas == null && CoverArt.kind(plan.extension) != CoverArt.Kind.NONE
     val clips = state.row.clips.size
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
@@ -131,7 +134,7 @@ internal fun StudioExportSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Cover(coverShown(state.cover, artwork).takeIf { pictured }, state.first)
+                        Cover(coverShown(state.cover, artwork).takeIf { pictured }, state.first, video = canvas != null)
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Heading(state.details.title.ifBlank { state.first?.title.orEmpty() })
@@ -145,20 +148,22 @@ internal fun StudioExportSheet(
                         Hint(
                             stringResource(
                                 when {
+                                    canvas != null -> R.string.studio_format_video
                                     kept is StudioPlan.Copy -> R.string.studio_format_joined
                                     kept != null -> R.string.studio_format_lossless
                                     parts.any { it.muted } -> R.string.studio_format_muted
                                     else -> R.string.studio_format_mixed
-                                }
+                                },
+                                *(canvas?.let { arrayOf<Any>(it.width, it.height, it.rate) } ?: emptyArray())
                             )
                         )
-                        if (kept == null) FlowRow(
+                        if (kept == null && canvas == null) FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.padding(top = 8.dp)
                         ) {
                             StudioPlan.OFFERED.forEach { target ->
-                                Chip(nameOf(target), chosen = target == state.target) {
+                                StudioChip(nameOf(target), chosen = target == state.target) {
                                     if (target != state.target) haptics.pick()
                                     onTarget(target)
                                 }
@@ -166,12 +171,12 @@ internal fun StudioExportSheet(
                         }
                     }
                 },
-                { ToolFolderValueRow(ToolDir.STUDIO_AUDIO, stringResource(R.string.converter_label_saved_to)) { picking = true } }
+                { ToolFolderValueRow(folder, stringResource(R.string.converter_label_saved_to)) { picking = true } }
             ))
         }
     }
 
-    ToolFolderPicker(ToolDir.STUDIO_AUDIO, picking) { picking = false }
+    ToolFolderPicker(folder, picking) { picking = false }
 }
 
 private fun nameOf(target: AudioConvert.Target): String = when (target) {
@@ -181,7 +186,7 @@ private fun nameOf(target: AudioConvert.Target): String = when (target) {
 }
 
 @Composable
-private fun Cover(picture: String?, source: StudioSource?) {
+private fun Cover(picture: String?, source: StudioSource?, video: Boolean) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -190,7 +195,7 @@ private fun Cover(picture: String?, source: StudioSource?) {
             .background(source?.let(::clipColor) ?: MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
         if (picture != null) AsyncImage(picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        else Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        else Icon(if (video) Icons.Filled.Movie else Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -205,7 +210,7 @@ private fun Hint(text: String) {
 }
 
 @Composable
-private fun Chip(label: String, chosen: Boolean, onClick: () -> Unit) {
+internal fun StudioChip(label: String, chosen: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,

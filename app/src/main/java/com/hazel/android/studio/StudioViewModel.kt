@@ -42,8 +42,11 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** A message, and the song it names when it is about one. */
+/** A message, and the file it names when it is about one. */
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
+
+/** What takes the timeline's place while it is open. */
+enum class StudioPanel { RATIO, CROP }
 
 data class StudioState(
     val project: StudioProject = StudioProject(),
@@ -58,6 +61,13 @@ data class StudioState(
     val opening: Boolean = true,
     /** Something to tell once. */
     val notice: StudioNotice? = null,
+    /** A tip to show for a moment. */
+    val tip: Int? = null,
+    val panel: StudioPanel? = null,
+    /** The project as the open panel has it, which becomes the edit or is dropped. */
+    val draft: StudioProject? = null,
+    /** The shape the crop is held to; 0 for any. */
+    val lock: Float = 0f,
     /** The file's details once edited; until then the first song's. */
     val edited: FileTrimmer.Details? = null,
     val cover: CoverChoice = CoverChoice.Keep,
@@ -65,14 +75,37 @@ data class StudioState(
 ) {
     /** The main row, the one on screen. */
     val row: StudioRow get() = project.main
+    /** The project as it is seen right now. */
+    val shown: StudioProject get() = draft ?: project
+    /** Has a video or a picture, so it is one itself. */
+    val visual: Boolean get() = row.clips.any { sources[it.source]?.picture != null }
     val first: StudioSource? get() = row.clips.firstOrNull()?.let { sources[it.source] }
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
+
+    /** What a clip shows; a song shows its cover, as a square. */
+    fun pictureOf(clip: StudioClip): StudioPicture = sourceOf(clip).picture ?: COVER
+
+    /** The shape of the video: the chosen one, or that of its first video or picture. */
+    fun aspect(ratio: Float = shown.ratio): Float =
+        if (ratio > 0f) ratio else row.clips.firstNotNullOfOrNull { sources[it.source]?.picture }?.aspect ?: 1f
+
+    /** The video this becomes, as large as its largest clip. Null for songs alone. */
+    fun canvas(): StudioCanvas? {
+        val pictures = row.clips.mapNotNull { sources[it.source]?.picture }
+        if (pictures.isEmpty()) return null
+        val (w, h) = StudioFrame.size(aspect(), pictures.maxOf { minOf(it.width, it.height) })
+        return StudioCanvas(w, h, StudioCanvas.rateOf(pictures), shown.blurred)
+    }
 
     fun plan(): StudioPlan = StudioPlan.of(project.parts(), target) { sourceOf(it).audio }
 
     val details: FileTrimmer.Details
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
+
+    private companion object {
+        val COVER = StudioPicture(0, 720, 720)
+    }
 }
 
 /** One editing session: the project, its files and their waveforms, and the player. */
@@ -93,6 +126,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private val onePeak = Mutex()
 
     val preview = StudioPreview(app, viewModelScope) { _state.value.sources.getValue(it).uri }
+
+    val thumbs = StudioThumbs(app, viewModelScope) { _state.value.sources[it] }
 
     /** Dp for one second; 0 until the timeline has been sized. */
     var zoom = 0f
@@ -186,18 +221,35 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             nextSource += uris.size
             val read = readAll(uris.mapIndexed { i, uri -> first + i to uri })
             val found = read.filterIsInstance<StudioRead.Found>().map { it.source }
-            val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs) }
+            val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
             _state.update {
                 it.copy(
-                    reading = false, sources = it.sources + found.associateBy { s -> s.id },
-                    notice = when {
-                        StudioRead.Full in read -> StudioNotice(R.string.studio_error_space)
-                        StudioRead.Unreadable in read -> StudioNotice(R.string.studio_unreadable)
-                        else -> null
-                    }
+                    reading = false, sources = it.sources + found.associateBy { s -> s.id }, notice = noticeOf(read),
+                    tip = R.string.studio_picture_hint.takeIf { found.any { s -> s.still } }
                 )
             }
             if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
+        }
+    }
+
+    private fun noticeOf(read: List<StudioRead>) = when {
+        StudioRead.Full in read -> StudioNotice(R.string.studio_error_space)
+        StudioRead.Unreadable in read -> StudioNotice(R.string.studio_unreadable)
+        else -> null
+    }
+
+    /** Puts the file at [uri] in the place of the clip called [id]. */
+    fun replace(id: Long, uri: Uri) {
+        if (_state.value.reading) return
+        _state.update { it.copy(reading = true, notice = null) }
+        viewModelScope.launch {
+            opened.join()
+            val read = readAll(listOf(nextSource++ to uri))
+            val source = (read.first() as? StudioRead.Found)?.source
+            _state.update {
+                it.copy(reading = false, notice = noticeOf(read), sources = if (source == null) it.sources else it.sources + (source.id to source))
+            }
+            if (source != null) history.now.replace(id, source.id, source.durationUs)?.let { push(it, select = id) }
         }
     }
 
@@ -227,7 +279,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         peakJobs.entries.removeAll { (id, job) -> (id !in wanted).also { if (it) job.cancel() } }
         for (id in wanted) {
             if (id in peakJobs) continue
-            val source = _state.value.sources[id]?.takeIf { it.audio != null } ?: continue
+            val source = _state.value.sources[id]?.takeIf { it.picture == null } ?: continue
             peakJobs[id] = viewModelScope.launch {
                 onePeak.withLock {
                     withContext(Dispatchers.IO) {
@@ -249,7 +301,55 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun select(id: Long?) {
         _state.update { it.copy(selected = id) }
+        if (_state.value.visual) reach(id)
         changed()
+    }
+
+    /** Brings the line into the clip, so that it is the one on the preview. */
+    private fun reach(id: Long?) {
+        val row = main
+        val i = row.indexOf(id)
+        if (i < 0) return
+        val at = preview.state.value.positionUs
+        val start = row.startOf(i)
+        val end = start + row.clips[i].lengthUs
+        if (at < start) preview.seek(start) else if (at >= end) preview.seek(end - minOf(StudioRow.MIN_US, row.clips[i].lengthUs))
+    }
+
+    fun open(panel: StudioPanel) {
+        preview.pause()
+        if (panel == StudioPanel.CROP) reach(_state.value.selected)
+        _state.update { it.copy(panel = panel, draft = it.project, lock = 0f) }
+    }
+
+    fun draft(change: (StudioProject) -> StudioProject?) =
+        _state.update { s -> s.copy(draft = s.draft?.let { change(it) ?: it }) }
+
+    fun lock(shape: Float) = _state.update { it.copy(lock = shape) }
+
+    /** Everything done in the panel is one step back. */
+    fun closePanel(keep: Boolean) {
+        val s = _state.value
+        _state.update { it.copy(panel = null, draft = null) }
+        if (keep && s.draft != null) push(s.draft, select = s.selected)
+    }
+
+    fun place(id: Long, place: StudioPlace) {
+        if (_state.value.draft != null) return draft { it.place(id, place) }
+        history.now.place(id, place)?.let { push(it, select = id) }
+    }
+
+    fun duplicate() {
+        val i = main.indexOf(_state.value.selected)
+        val next = main.duplicate(i, nextClip) ?: return
+        push(next, select = nextClip++, atUs = next.startOf(i + 1))
+    }
+
+    /** Whether every clip is silent now. */
+    fun toggleMuteAll(): Boolean {
+        val next = history.now.copy(muted = !history.now.muted)
+        push(next, select = null)
+        return next.muted
     }
 
     /** False when the line is too close to an edge of its clip. */
@@ -321,7 +421,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun show(select: Long?, atUs: Long?) {
         _state.update { it.copy(project = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
-        preview.setRow(main, atUs)
+        preview.setRow(history.now.parts(), _state.value.visual, atUs)
         readPeaks(history.now)
         changed()
     }
@@ -345,11 +445,13 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun noticeShown() = _state.update { it.copy(notice = null) }
 
+    fun tipShown() = _state.update { it.copy(tip = null) }
+
     fun export() {
         val s = _state.value
         if (s.row.clips.isEmpty()) return
         preview.rest()
-        StudioExport.start(app, s.project, s.sources, s.target, s.details, s.cover, s.first?.cover)
+        StudioExport.start(app, s.project, s.sources, s.target, s.details, s.cover, s.first?.cover, s.canvas())
     }
 
     override fun onCleared() {

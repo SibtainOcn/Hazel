@@ -85,7 +85,7 @@ class StudioVideoLive {
         var last = 0f
         val done = StudioEngine("ffmpeg", null, work, inputs) { 4 }.runVideo(
             items.map { it.clip }, canvas, { of(it).audio }, { of(it).picture }, { c -> of(c).file.takeIf { of(c).still } },
-            out, listOf("-metadata", "title=Live"), null
+            out, listOf("-metadata", "title=Live")
         ) { f, _ ->
             assertTrue("progress goes on", f >= last)
             last = f
@@ -186,6 +186,22 @@ class StudioVideoLive {
     }
 
     @Test
+    fun `a bright phone video is toned down to normal colours`() {
+        val hdr = File(folder, "hdr.mp4").also {
+            ffmpeg(
+                "-f", "lavfi", "-i", "color=c=gray:s=1280x720:r=30:d=1", "-vf",
+                "zscale=tin=bt709:min=bt709:pin=bt709:t=arib-std-b67:p=bt2020:m=bt2020nc:npl=203,format=yuv420p10le",
+                "-c:v", "libx265", "-x265-params", "log-level=none:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc", it.path
+            )
+        }
+        val item = item(hdr, 0.8, StudioPlace(turn = 10f))
+        assertTrue(item.picture.hdr)
+        val shown = Color(frame(export(listOf(item), StudioCanvas(1280, 720, 30, true)), 0.4).getRGB(640, 360))
+        println("    LIVE hdr grey: $shown")
+        assertTrue("$shown", shown.red in 105..150 && abs(shown.red - shown.blue) < 12)
+    }
+
+    @Test
     fun `a mixed project keeps sound and picture together`() {
         val wide = video("wide.mp4", sheet("wide.png", 1280, 720), 6, "-r", "25")
         val silent = File(folder, "silent.mp4").also { ffmpeg("-i", wide.path, "-an", "-c", "copy", it.path) }
@@ -204,7 +220,7 @@ class StudioVideoLive {
                 block(StudioInput(listOf("-i", items.first { it.clip.id == clip.id }.file.path)) { it.start() })
         }) { 4 }.runVideo(
             items.map { it.clip }, canvas, { c -> items.first { it.clip.id == c.id }.audio }, { c -> items.first { it.clip.id == c.id }.picture },
-            { c -> items.first { it.clip.id == c.id }.let { if (it.file == song) art else it.file.takeIf { _ -> it.still } } }, out, emptyList(), null
+            { c -> items.first { it.clip.id == c.id }.let { if (it.file == song) art else it.file.takeIf { _ -> it.still } } }, out, emptyList()
         ) { _, _ -> }
         assertTrue(done)
         val total = items.sumOf { it.clip.lengthUs } / 1e6

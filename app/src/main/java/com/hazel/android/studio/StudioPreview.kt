@@ -13,6 +13,7 @@ package com.hazel.android.studio
 
 import android.content.Context
 import android.net.Uri
+import android.view.Surface
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -21,7 +22,10 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.mp3.Mp3Extractor
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +43,9 @@ data class PreviewState(
     val positionUs: Long = 0,
     val atNanos: Long = 0,
     /** A clip this phone cannot play; it can still be exported. */
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    /** The file whose picture the player last drew. */
+    val rendered: Int? = null
 ) {
     /** The line at [nowNanos]: moving while playing, so the screen need not wait for the next report. */
     fun positionAt(nowNanos: Long, lengthUs: Long): Long =
@@ -55,6 +61,12 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     private var player: ExoPlayer? = null
     private var ticker: Job? = null
     private var row = StudioRow()
+    private var visual = false
+    private var surface: Surface? = null
+    /** The latest place asked for while dragging, and whether the player is still on its way to one. */
+    private var asked: Long? = null
+    private var seeking = false
+    private var scrubbing = false
     /** The player holds the row's items. */
     private var armed = false
 
@@ -69,7 +81,11 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState != Player.STATE_ENDED) return
+            if (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) {
+                seeking = false
+                if (scrubbing) next()
+            }
+            if (playbackState != Player.STATE_ENDED || scrubbing) return
             player?.pause()
             report(false, row.lengthUs)
         }
@@ -82,11 +98,19 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         }
     }
 
+    private val drawn = object : AnalyticsListener {
+        // Knows which item the picture is of, which the player itself may already have left.
+        override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) {
+            val clip = row.clips.getOrNull(eventTime.windowIndex) ?: return
+            _state.value = _state.value.copy(rendered = clip.source)
+        }
+    }
+
     private fun player(): ExoPlayer = player ?: ExoPlayer.Builder(
         context,
         DefaultRenderersFactory(context).setEnableDecoderFallback(true),
         // Files without a seek table are seeked by their real frames, not guessed from the bitrate.
-        DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING))
+        Sources(DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)))
     )
         .setAudioAttributes(AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).setUsage(C.USAGE_MEDIA).build(), true)
         .setHandleAudioBecomingNoisy(true)
@@ -94,32 +118,65 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         .build()
         .also {
             it.addListener(listener)
+            it.addAnalyticsListener(drawn)
+            surface?.let(it::setVideoSurface)
             player = it
         }
 
-    /** Shows [next], joined into parts; the line keeps its place, or goes to [atUs]. */
-    fun setRow(next: StudioRow, atUs: Long? = null) {
-        val parts = StudioRow(next.parts())
+    /** Shows the [parts] of a project; the line keeps its place, or goes to [atUs]. With [visual] there is a picture to show while paused. */
+    fun setRow(next: List<StudioClip>, visual: Boolean, atUs: Long? = null) {
+        val parts = StudioRow(next)
+        this.visual = visual
         val at = (atUs ?: now()).coerceIn(0, parts.lengthUs)
         val old = row
         row = parts
         val p = player
-        if (armed && p != null && parts != old) {
+        if (armed && p != null && !parts.soundsLike(old)) {
             val i = parts.clipAt(at)
             if (parts.clips.isEmpty()) disarm()
             else if (atUs == null && i == old.clipAt(at) && i == p.currentMediaItemIndex &&
-                parts.clips[i] == old.clips[i] && parts.startOf(i) == old.startOf(i)
+                parts.clips[i].plays(old.clips[i]) && parts.startOf(i) == old.startOf(i)
             ) {
                 // Only what is around the part playing changed, so its sound goes on untouched.
                 val items = items()
-                p.replaceMediaItems(i + 1, p.mediaItemCount, items.drop(i + 1))
-                p.replaceMediaItems(0, i, items.take(i))
+                // Not replaced: a picture's stand-in would keep its old length.
+                if (i + 1 < p.mediaItemCount) p.removeMediaItems(i + 1, p.mediaItemCount)
+                p.addMediaItems(items.drop(i + 1))
+                if (i > 0) p.removeMediaItems(0, i)
+                p.addMediaItems(0, items.take(i))
             } else {
                 p.setMediaItems(items(), i, (at - parts.startOf(i)) / 1000)
                 mute()
             }
         } else if (armed && atUs != null) seek(at)
         report(_state.value.playing, at)
+        if (visual && surface != null) arm(at)
+    }
+
+    /** Draws videos on [on], until it is taken back with [hide]. */
+    fun show(on: Surface) {
+        surface = on
+        player?.setVideoSurface(on)
+        if (visual) arm(_state.value.positionUs)
+    }
+
+    fun hide(from: Surface) {
+        // A turned screen may have brought its own already.
+        if (surface !== from) return
+        surface = null
+        player?.clearVideoSurface()
+        _state.value = _state.value.copy(rendered = null)
+    }
+
+    private fun arm(at: Long) {
+        if (armed || row.clips.isEmpty()) return
+        val p = player()
+        val i = row.clipAt(at)
+        p.setMediaItems(items(), i, (at - row.startOf(i)) / 1000)
+        p.prepare()
+        armed = true
+        _state.value = _state.value.copy(failed = false)
+        mute()
     }
 
     fun toggle() {
@@ -127,14 +184,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         if (p.isPlaying) return p.pause()
         if (row.clips.isEmpty()) return
         val at = _state.value.positionUs.let { if (it >= row.lengthUs - 1000) 0 else it }
-        if (armed) seek(at) else {
-            val i = row.clipAt(at)
-            p.setMediaItems(items(), i, (at - row.startOf(i)) / 1000)
-            p.prepare()
-            armed = true
-            _state.value = _state.value.copy(failed = false)
-            mute()
-        }
+        if (armed) seek(at) else arm(at)
         p.play()
     }
 
@@ -142,8 +192,39 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         player?.pause()
     }
 
+    /** Follows a finger: the newest place wins, and the next is asked for once the last one shows. */
+    fun scrub(us: Long) {
+        if (!visual || surface == null) return
+        if (!armed) arm(us)
+        val p = player ?: return
+        if (!scrubbing) {
+            scrubbing = true
+            p.setScrubbingModeEnabled(true)
+        }
+        asked = us
+        if (!seeking) next()
+    }
+
+    private fun next() {
+        val at = asked?.coerceIn(0, (row.lengthUs - 1000).coerceAtLeast(0)) ?: return
+        asked = null
+        seeking = true
+        val i = row.clipAt(at)
+        player?.seekTo(i, (at - row.startOf(i)) / 1000)
+    }
+
+    private fun settle() {
+        asked = null
+        seeking = false
+        if (!scrubbing) return
+        scrubbing = false
+        player?.setScrubbingModeEnabled(false)
+    }
+
     fun seek(us: Long) {
+        settle()
         val at = us.coerceIn(0, row.lengthUs)
+        if (visual && surface != null && !armed) arm(at)
         val p = player
         if (armed && p != null && row.clips.isNotEmpty()) {
             val i = row.clipAt(at)
@@ -160,6 +241,8 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
 
     fun release() {
         ticker?.cancel()
+        settle()
+        _state.value = _state.value.copy(rendered = null)
         player?.removeListener(listener)
         player?.release()
         player = null
@@ -182,7 +265,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     }
 
     private fun items(): List<MediaItem> = row.clips.map { c ->
-        MediaItem.Builder()
+        if (c.still) MediaItem.Builder().setUri(Uri.EMPTY).setTag(c.lengthUs).build() else MediaItem.Builder()
             .setUri(uriOf(c.source))
             .setClippingConfiguration(
                 MediaItem.ClippingConfiguration.Builder()
@@ -214,6 +297,20 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
                 if (player?.isPlaying != true) break
                 report(true, now())
             }
+        }
+    }
+
+    /** The same files, cuts and silences, wherever their pictures are placed. */
+    private fun StudioRow.soundsLike(other: StudioRow) =
+        clips.size == other.clips.size && clips.indices.all { clips[it].plays(other.clips[it]) }
+
+    private fun StudioClip.plays(other: StudioClip) = copy(place = other.place) == other
+
+    /** Pictures have no sound or time of their own, so silence as long as they are shown stands in for them. */
+    private class Sources(private val files: DefaultMediaSourceFactory) : MediaSource.Factory by files {
+        override fun createMediaSource(mediaItem: MediaItem): MediaSource {
+            val lengthUs = mediaItem.localConfiguration?.tag as? Long ?: return files.createMediaSource(mediaItem)
+            return SilenceMediaSource.Factory().setDurationUs(lengthUs).createMediaSource()
         }
     }
 

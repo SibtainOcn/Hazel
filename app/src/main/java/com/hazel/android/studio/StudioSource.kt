@@ -36,8 +36,12 @@ data class StudioSource(
     val picture: StudioPicture? = null
 ) {
     val still: Boolean get() = durationUs == StudioClip.ENDLESS
+    /** The colour of its clips. */
+    val tone: Int get() = TONES[id % TONES.size]
     val title: String get() = details.title.ifBlank { name.substringBeforeLast('.').ifBlank { name } }
 }
+
+private val TONES = intArrayOf(0xFF2F6F8F.toInt(), 0xFF7A4B8F.toInt(), 0xFF8A5A34.toInt(), 0xFF4F7A4A.toInt())
 
 /** What came of reading a picked file. */
 internal sealed interface StudioRead {
@@ -58,25 +62,39 @@ internal class StudioSourceReader(private val context: Context, private val work
     fun stop() = engine.stop()
 
     fun read(id: Int, uri: Uri): StudioRead = try {
-        reader.use(uri) { input -> read(id, uri, input) }?.let(StudioRead::Found) ?: StudioRead.Unreadable
+        val still = context.contentResolver.getType(uri)?.startsWith("image/") == true
+        val source = if (still) picture(id, uri) else reader.use(uri) { input -> read(id, uri, input) }
+        source?.let(StudioRead::Found) ?: StudioRead.Unreadable
     } catch (_: StudioFull) {
         StudioRead.Full
     } catch (_: IOException) {
         StudioRead.Unreadable
     }
 
-    private fun read(id: Int, uri: Uri, input: StudioInput): StudioSource? {
-        val listing = listing(input)
-        val streams = LocalTrim.parseStreams(listing)
-        val audio = StudioAudio.parse(FileTrimmer.audioLine(listing)) ?: return null
-        val seconds = FileTrimmer.parseDuration(listing)
-        if (seconds <= 0.0 || engine.stopped) return null
-        val setup = if (audio.codec == "vorbis") StudioCommands.parseSetup(engine.capture(StudioCommands.setup(ffmpeg, input.args, audio), input.start)) else null
+    private fun picture(id: Int, uri: Uri): StudioSource? {
+        val (w, h) = StudioPictures.measure(context, uri) ?: return null
         val (name, size) = named(uri)
         return StudioSource(
-            id, uri, name, size, (seconds * 1_000_000).toLong(), audio.copy(setup = setup),
-            FileTrimmer.Details.of(FileTrimmer.parseTags(listing), vorbis = audio.codec in VORBIS_TAGGED),
-            cover(id, uri, input, streams.firstOrNull { it.cover }?.index)
+            id, uri, name, size, StudioClip.ENDLESS, null, FileTrimmer.Details(), null, StudioPicture(0, w, h)
+        )
+    }
+
+    private fun read(id: Int, uri: Uri, input: StudioInput): StudioSource? {
+        val listing = listing(input)
+        val picture = StudioPicture.parse(listing)
+        val streams = LocalTrim.parseStreams(listing)
+        val audio = StudioAudio.parse(FileTrimmer.audioLine(listing))
+        if (audio == null && picture == null) return null
+        val seconds = FileTrimmer.parseDuration(listing)
+        if (seconds <= 0.0 || engine.stopped) return null
+        val setup = if (audio?.codec != "vorbis" || picture != null) null
+        else StudioCommands.parseSetup(engine.capture(StudioCommands.setup(ffmpeg, input.args, audio), input.start))
+        val (name, size) = named(uri)
+        return StudioSource(
+            id, uri, name, size, (seconds * 1_000_000).toLong(), audio?.copy(setup = setup),
+            FileTrimmer.Details.of(FileTrimmer.parseTags(listing), vorbis = audio?.codec in VORBIS_TAGGED),
+            if (picture != null) null else cover(id, uri, input, streams.firstOrNull { it.cover }?.index),
+            picture
         )
     }
 

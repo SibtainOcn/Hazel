@@ -94,6 +94,7 @@ import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioExport
 import com.hazel.android.studio.StudioNotifications
+import com.hazel.android.studio.StudioPanel
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.StudioViewModel
@@ -113,9 +114,7 @@ import com.hazel.android.util.PermissionHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val PICK_TYPES = arrayOf("audio/*", "application/ogg")
-
-/** Hazel Studio: songs cut and joined into one. [saved] is the export a tapped notice is about. */
+/** Hazel Studio: videos, pictures and songs cut and joined into one. [saved] is the export a tapped notice is about. */
 @Composable
 fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -170,12 +169,30 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     var hints by remember { mutableIntStateOf(0) }
     val filled = state.row.clips.isNotEmpty()
 
+    var adding by rememberSaveable { mutableStateOf(false) }
+    /** The clip a file is being picked for; kept, since Android may end the app behind the picker. */
+    var replacing by rememberSaveable { mutableStateOf<Long?>(null) }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::add)
+    val changer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val id = replacing
+        replacing = null
+        if (uri != null && id != null) vm.replace(id, uri)
+    }
+    fun launch(pick: () -> Unit) {
+        runCatching(pick).onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+    }
     fun pick() {
         if (state.reading) return
         vm.preview.pause()
-        runCatching { picker.launch(PICK_TYPES) }
-            .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+        adding = true
+    }
+    fun replace() {
+        val clip = state.project.clip(state.selected) ?: return
+        vm.preview.pause()
+        replacing = clip.id
+        val song = state.sourceOf(clip).picture == null
+        launch { changer.launch(if (song) StudioKind.AUDIO.types else StudioKind.VIDEO.types + StudioKind.PICTURE.types) }
     }
     fun unlessCut(done: Boolean) {
         if (done) return
@@ -203,11 +220,17 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         vm.noticeShown()
     }
 
-    val back = { if (filled && !busy) leaving = true else onBack() }
+    LaunchedEffect(state.tip) {
+        hint = state.tip ?: return@LaunchedEffect
+        hints++
+        vm.tipShown()
+    }
+
+    val back = { if (state.panel != null) vm.closePanel(keep = false) else if (filled && !busy) leaving = true else onBack() }
     BackHandler(enabled = filled && !busy, onBack = back)
 
     val song: @Composable () -> Unit = {
-        NowPlaying(state, timeline)
+        if (!state.visual) NowPlaying(state, timeline)
         Transport(
             state, timeline, played.playing,
             onPlay = {
@@ -220,7 +243,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     val strip: @Composable () -> Unit = {
         LeftToRight {
             StudioTimeline(
-                timeline, state, vm.peaks, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
+                timeline, state, vm.peaks, vm.thumbs, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move, onAdd = ::pick
             )
         }
@@ -250,15 +273,22 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         val chosen = state.project.clip(state.selected)
         LeftToRight {
             StudioBar(
+                tools = when {
+                    !state.visual -> StudioTool.SONGS
+                    chosen == null -> StudioTool.WHOLE
+                    else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still)
+                },
+                onBack = { vm.select(null) }.takeIf { state.visual && chosen != null },
                 enabled = {
                     timeline.carried < 0 && !busy && when (it) {
-                        StudioTool.ADD -> !state.reading
+                        StudioTool.ADD, StudioTool.REPLACE -> !state.reading
                         StudioTool.DELETE -> state.project.canDelete(state.selected)
                         StudioTool.MUTE -> chosen != null
                         else -> true
                     }
                 },
                 muted = chosen?.muted == true,
+                allMuted = state.project.muted,
                 onName = {
                     hint = it
                     hints++
@@ -271,6 +301,11 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
                         StudioTool.SPLIT_RIGHT -> unlessCut(vm.splitRight())
                         StudioTool.DELETE -> vm.delete()
                         StudioTool.MUTE -> vm.toggleMute()?.let { haptics.toggle(it) }
+                        StudioTool.MUTE_ALL -> haptics.toggle(vm.toggleMuteAll())
+                        StudioTool.RATIO -> vm.open(StudioPanel.RATIO)
+                        StudioTool.CROP -> vm.open(StudioPanel.CROP)
+                        StudioTool.DUPLICATE -> vm.duplicate()
+                        StudioTool.REPLACE -> replace()
                     }
                 }
             )
@@ -278,11 +313,19 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         Spacer(Modifier.height(14.dp))
     }
 
+    val panel: @Composable (Modifier) -> Unit = { modifier ->
+        when (state.panel) {
+            StudioPanel.RATIO -> StudioRatioPanel(vm, state, modifier)
+            StudioPanel.CROP -> StudioCropPanel(vm, state, modifier)
+            null -> Unit
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         StudioHeader(
             title = stringResource(R.string.studio_title), onBack = back,
             label = stringResource(R.string.trimmer_export), icon = Icons.Filled.Check,
-            enabled = filled && !busy && !state.reading && timeline.carried < 0,
+            enabled = filled && !busy && !state.reading && timeline.carried < 0 && state.panel == null,
             onClick = {
                 vm.preview.pause()
                 exporting = true
@@ -297,13 +340,23 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
             if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
-                    Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp), cover = 280.dp)
-                    song()
+                    if (state.visual) StudioStage(vm, state, timeline, played, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
+                    else Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp), cover = 280.dp)
+                    if (state.panel == null) song() else Spacer(Modifier.height(12.dp))
                 }
-                Column(
+                if (state.panel != null) panel(Modifier.weight(0.55f).fillMaxHeight())
+                else Column(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier.weight(0.55f).fillMaxHeight().verticalScroll(rememberScrollState())
                 ) {
+                    strip()
+                    tools()
+                }
+            } else if (state.visual) Column(modifier = Modifier.fillMaxSize()) {
+                StudioStage(vm, state, timeline, played, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
+                if (state.panel != null) panel(Modifier.heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f))
+                else {
+                    song()
                     strip()
                     tools()
                 }
@@ -318,6 +371,14 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         }
     }
 
+    if (adding) StudioAddSheet(
+        onPick = { kind ->
+            adding = false
+            launch { picker.launch(kind.types) }
+        },
+        onDismiss = { adding = false }
+    )
+
     if (exporting && filled) StudioExportSheet(
         state = state,
         onTarget = vm::setTarget,
@@ -326,13 +387,13 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     )
 
     if (naming && filled) {
-        val extension = remember(state.row, state.sources, state.target) { state.plan().extension }
+        val extension = remember(state.row, state.sources, state.target) { if (state.visual) "mp4" else state.plan().extension }
         MediaDetailsScreen(
             initial = state.details,
             fields = FileTrimmer.fieldsFor(extension),
             artwork = state.first?.cover?.absolutePath,
             cover = state.cover,
-            coverEditable = CoverArt.kind(extension) != CoverArt.Kind.NONE,
+            coverEditable = !state.visual && CoverArt.kind(extension) != CoverArt.Kind.NONE,
             keepLabel = stringResource(R.string.studio_cover_first),
             onDone = { details, cover ->
                 vm.setDetails(details, cover)
@@ -494,7 +555,7 @@ private fun Empty(reading: Boolean, onAdd: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(20.dp))
-            SheetDownloadPill(stringResource(R.string.studio_add_songs), Icons.Filled.Add, enabled = true, onClick = onAdd)
+            SheetDownloadPill(stringResource(R.string.studio_tool_add), Icons.Filled.Add, enabled = true, onClick = onAdd)
         }
     }
 }

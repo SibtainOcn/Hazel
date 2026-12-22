@@ -89,6 +89,23 @@ class StudioRowTest {
         assertTrue(one.canDelete(9))
         assertNull(project.toggleMute(null))
     }
+
+    @Test
+    fun `a picture is as long as it is dragged, a replaced clip as long as its file goes`() {
+        val picture = StudioClip(1, 1, StudioClip.ENDLESS, 0, StudioClip.STILL_US)
+        val longer = StudioRow(listOf(picture)).trimStart(0, -40 * s).trimEnd(0, 60 * s)
+        assertEquals(100 * s, longer.lengthUs)
+        val halves = longer.split(30 * s, 2)!!
+        assertEquals("two whole parts play as one", 1, halves.parts().size)
+        val placed = StudioProject(listOf(halves)).place(2, StudioPlace(zoom = 2f, crop = StudioCrop(left = 0.5f)))!!
+        assertEquals("but not when they look different", 2, placed.parts().size)
+
+        val short = placed.replace(2, 9, 10 * s)!!
+        assertEquals(10 * s, short.clip(2)!!.lengthUs)
+        assertEquals("it stays where it was, whole", StudioPlace(zoom = 2f), short.clip(2)!!.place)
+        assertEquals(70 * s, placed.replace(2, 9, 200 * s)!!.clip(2)!!.lengthUs)
+        assertTrue(placed.copy(muted = true).parts().all { it.muted })
+    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.
