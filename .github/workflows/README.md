@@ -28,6 +28,7 @@ feat/xyz  --(PR, merge commit)-->  nightly-core  --(PR, merge commit)-->  main  
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 | [labels.yml](labels.yml) | Pull requests opened, updated or merged | Adds `translation`, `documentation`, `github_actions`, `dependencies` and `Testing Required` from a pull request's files; `Awaiting Release` on a merge into `nightly-core` (and the issues it fixes); |
 | [labels-release.yml](labels-release.yml) | A finished Release run | Removes `Awaiting Release` after a stable release |
+| [labels-testing.yml](labels-testing.yml) | Pushes to `main` | Removes `Testing Required` from merged pull requests whose changes are in `main` |
 
 Pushes to `main` and `nightly-core` run CI too: those runs write the Gradle cache that pull
 requests read. They queue instead of cancelling each other, because a run cancelled mid-restore
