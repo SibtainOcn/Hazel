@@ -77,7 +77,7 @@ class StudioVideoLive {
         return Item(file, clip, still, ffmpeg("-i", file.path))
     }
 
-    private fun export(items: List<Item>, canvas: StudioCanvas): File {
+    private fun export(items: List<Item>, canvas: StudioCanvas, look: StudioLook = StudioLook(), behind: File? = null): File {
         val out = File(folder, "out.mp4")
         fun of(clip: StudioClip) = items.first { it.clip.id == clip.id }
         val inputs = object : StudioInputs {
@@ -86,7 +86,7 @@ class StudioVideoLive {
         var last = 0f
         val done = StudioEngine("ffmpeg", null, work, inputs) { 4 }.runVideo(
             items.map { it.clip }, canvas, { of(it).audio }, { of(it).picture }, { c -> of(c).file.takeIf { of(c).still } },
-            out, listOf("-metadata", "title=Live")
+            out, listOf("-metadata", "title=Live"), look = look, behind = behind
         ) { f, _ ->
             assertTrue("progress goes on", f >= last)
             last = f
@@ -278,6 +278,95 @@ class StudioVideoLive {
         assertEquals(7.5, ends[0], 0.08)
         assertEquals(9.5, starts[1], 0.06)
         assertEquals(10.51, ends[1], 0.06)
+    }
+
+    @Test
+    fun `empty space has the colour or picture chosen, as the preview shows it`() {
+        val wide = video("wide.mp4", sheet("wide.png", 1280, 720), 1)
+        for (look in listOf(StudioLook(), StudioLook(saturation = -40, hue = 30))) for (color in listOf(StudioBack.BLACK, 0xFFFFD54A.toInt(), 0xFFEF5350.toInt(), 0xFF4FC3F7.toInt())) {
+            val back = StudioBack(color = color)
+            val shown = frame(export(listOf(item(wide, 1.0)), StudioCanvas(720, 1280, 30, back), look), 0.5)
+            val want = Color(back.ground(StudioLook.of(look)))
+            for ((x, y) in listOf(20 to 20, 700 to 100, 360 to 1260)) {
+                val a = Color(shown.getRGB(x, y))
+                assertTrue("$a for $want", abs(a.red - want.red) + abs(a.green - want.green) + abs(a.blue - want.blue) < 12)
+            }
+        }
+        val canvas = StudioCanvas(720, 1280, 30, StudioBack(BackKind.IMAGE, image = 9))
+        val shown = frame(export(listOf(item(wide, 1.0)), canvas, behind = sheet("behind.png", 720, 1280)), 0.5)
+        for ((i, at) in listOf(20 to 20, 700 to 20, 20 to 1260, 700 to 1260).withIndex()) assertTrue("corner $i", near(Color(shown.getRGB(at.first, at.second)), corners[i]))
+        check("over a picture", shown, item(wide, 1.0), canvas)
+        // The stronger, the less is left of the edges in it.
+        val edges = listOf(0, 50, 100).map { blur ->
+            val soft = frame(export(listOf(item(wide, 1.0)), StudioCanvas(720, 1280, 30, StudioBack(BackKind.BLUR, blur = blur))), 0.5)
+            abs(Color(soft.getRGB(330, 100)).red - Color(soft.getRGB(390, 100)).red)
+        }
+        assertTrue("$edges", edges[0] > edges[1] && edges[1] > edges[2])
+    }
+
+    /** Where the light and the tone of [flash] come in [file], in seconds, and how high the tones are. */
+    private fun marks(file: File): Triple<List<Double>, List<Double>, List<Int>> {
+        fun raw(vararg args: String) = ProcessBuilder(listOf("ffmpeg", "-nostdin", "-loglevel", "error", "-i", file.path) + args + "pipe:1").start().inputStream.readBytes()
+        val light = raw("-vf", "scale=1:1,format=gray", "-f", "rawvideo")
+        val lit = light.indices.filter { (light[it].toInt() and 255) > 128 && (it == 0 || (light[it - 1].toInt() and 255) <= 128) }.map { it / 30.0 }
+        val sound = java.nio.ByteBuffer.wrap(raw("-ac", "1", "-ar", "48000", "-f", "s16le")).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        val samples = ShortArray(sound.remaining()).also(sound::get)
+        val starts = mutableListOf<Double>()
+        val heights = mutableListOf<Int>()
+        var quiet = 48000
+        for (i in samples.indices) if (abs(samples[i].toInt()) > 1500) {
+            if (quiet > 4000) {
+                starts += i / 48000.0
+                val from = i + 400
+                heights += (from until (from + 1200).coerceAtMost(samples.lastIndex)).count { samples[it] < 0 && samples[it + 1] >= 0 } * 40
+            }
+            quiet = 0
+        } else quiet++
+        return Triple(lit, starts, heights)
+    }
+
+    @Test
+    fun `another pace keeps sound and picture together, clip after clip`() {
+        // Light and a tone from 1.0 to 1.2 of two seconds. A little noise, as some ffmpeg builds never finish encoding perfectly pure tones.
+        val flash = File(folder, "flash.mp4").also {
+            val said = ffmpeg(
+                "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=2,drawbox=c=white:t=fill:enable='between(t,0.99,1.19)'",
+                "-f", "lavfi", "-i", "aevalsrc='0.5*sin(2*PI*1000*t)*between(t,1,1.2)+0.002*(random(0)-0.5)':s=44100:d=2",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", it.path
+            )
+            assertTrue(said, it.length() > 0)
+        }
+        for (pitched in listOf(false, true)) {
+            val speeds = List(3) { listOf(25, 50, 100, 200, 400, 135) }.flatten()
+            val items = speeds.map { speed -> item(flash, 2.0).let { Item(it.file, it.clip.at(speed, pitched), false, it.listing) } }
+            val out = export(items, StudioCanvas(320, 180, 30))
+            val (lit, heard, heights) = marks(out)
+            var at = 0.0
+            val want = items.map { (at + it.clip.played(1_000_000) / 1e6).also { _ -> at += it.clip.lengthUs / 1e6 } }
+            assertEquals("lights $lit", want.size, lit.size)
+            assertEquals("tones $heard", want.size, heard.size)
+            println("pitched $pitched: light off by at most ${want.indices.maxOf { abs(lit[it] - want[it]) }}, sound ${want.indices.maxOf { abs(heard[it] - want[it]) }}, tones $heights")
+            for (i in want.indices) {
+                assertEquals("light $i at ${speeds[i]}", want[i], lit[i], 0.05)
+                // Sound put closer or farther apart begins a little early, the more so the slower it is.
+                assertEquals("tone $i at ${speeds[i]}", want[i], heard[i], 0.03 + 0.025 * 100 / speeds[i])
+                val high = if (pitched) 10 * speeds[i] else 1000
+                assertEquals("height $i at ${speeds[i]}", high.toDouble(), heights[i].toDouble(), high * 0.08 + 45)
+            }
+            val said = ffmpeg("-i", out.path)
+            assertEquals("whole length", at, FileTrimmer.parseDuration(said), 0.05)
+        }
+    }
+
+    @Test
+    fun `a slower clip sounds up to where the next one starts`() {
+        val tone = video("tone.mp4", sheet("tone.png", 320, 180), 6)
+        val items = listOf(25 to 1.0, 100 to 1.0, 400 to 4.0, 60 to 1.0, 100 to 1.0).map { (speed, seconds) ->
+            item(tone, seconds, from = 0.5).let { Item(it.file, it.clip.at(speed, false), false, it.listing) }
+        }
+        val out = export(items, StudioCanvas(320, 180, 30))
+        val said = ffmpeg("-i", out.path, "-af", "silencedetect=noise=-35dB:d=0.02", "-f", "null", "-")
+        assertTrue(said, "silence_start" !in said)
     }
 
     @Test

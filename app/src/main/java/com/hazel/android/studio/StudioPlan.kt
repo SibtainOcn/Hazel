@@ -144,6 +144,7 @@ internal object StudioCommands {
 
     const val SAMPLE_BYTES = 4
     private const val SEEK_LEAD_US = 10_000_000L
+    private const val PACE_SPARE_US = 300_000L
 
     private fun head(ffmpeg: String) = listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error")
 
@@ -175,8 +176,8 @@ internal object StudioCommands {
         addAll(head(ffmpeg))
         addAll(listOf("-threads", "$threads"))
         if (clip.fromUs > 0) addAll(listOf("-ss", seconds(clip.fromUs)))
-        // Of the file, not of what the change of pace makes of it.
-        if (!clip.toFileEnd && clip.speed != 100) addAll(listOf("-t", seconds(clip.toUs - clip.fromUs)))
+        // Of the file, and a little past its end: a change of pace comes out short, which would be heard as a gap.
+        if (!clip.toFileEnd && clip.speed != 100) addAll(listOf("-t", seconds(clip.toUs - clip.fromUs + clip.filed(PACE_SPARE_US))))
         addAll(input)
         if (!clip.toFileEnd && clip.speed == 100) addAll(listOf("-t", seconds(clip.lengthUs)))
         // Beside a picture, sound that starts late or has holes keeps its time.

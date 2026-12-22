@@ -36,6 +36,7 @@ class StudioPlanTest {
         assertNull(plan(mp3, mp3.copy(channels = 1)))
         assertNull(plan(mp3, vorbis))
         assertNull("silence has to be encoded", plan(mp3, mp3, muted = true))
+        assertNull("so has another pace", StudioPlan.keeping(listOf(StudioClip(1, 0, 10_000_000), StudioClip(2, 0, 10_000_000, speed = 50))) { mp3 })
     }
 
     @Test
