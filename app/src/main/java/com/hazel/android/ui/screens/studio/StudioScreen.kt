@@ -11,11 +11,11 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material3.Button
 import com.hazel.android.ui.screens.preferences.ToolLaunch
 import kotlinx.coroutines.flow.first
 import com.hazel.android.ui.components.player.GlassIcon
-import androidx.compose.material.icons.filled.Fullscreen
 import com.hazel.android.studio.stepLayer
 import com.hazel.android.studio.kindOf
 import com.hazel.android.studio.RowKind
@@ -447,7 +447,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                     if (full) return@Box
                     StudioStage(vm, state, timeline, played, room, Modifier.fillMaxSize())
                     if (state.panel !in FINGERS) GlassIcon(
-                        Icons.Filled.Fullscreen, stringResource(R.string.player_fullscreen),
+                        ImageVector.vectorResource(R.drawable.ic_fullscreen_item), stringResource(R.string.player_fullscreen),
                         onClick = {
                             timeline.fling?.cancel()
                             timeline.held = false
