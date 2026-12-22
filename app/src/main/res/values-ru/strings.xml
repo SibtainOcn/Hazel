@@ -476,7 +476,7 @@
     <string name="settings_search_hint">Найдите настройку по названию или по тому, что она делает</string>
     <string name="settings_search_none">Нет настроек по запросу %1$s</string>
     <string name="preferences_battery_title">Фоновые загрузки</string>
-    <string name="preferences_battery_body">Некоторые телефоны останавливают фоновые загрузки ради батареи. Режим без ограничений это исключает.</string>
+    <string name="preferences_battery_body">Они могут остановиться при выключенном экране. Разрешите один раз, чтобы они продолжались.</string>
     <string name="preferences_downloads">Загрузки</string>
     <string name="preferences_appearance">Внешний вид</string>
     <string name="preferences_language">Язык</string>

@@ -449,7 +449,7 @@
     <string name="settings_search_hint">설정 이름이나 기능으로 찾아보세요</string>
     <string name="settings_search_none">%1$s에 대한 설정을 찾을 수 없어요</string>
     <string name="preferences_battery_title">백그라운드 다운로드</string>
-    <string name="preferences_battery_body">일부 휴대전화는 배터리를 절약하기 위해 백그라운드 다운로드를 중단해요. 제한 없음으로 설정하면 이를 방지할 수 있어요.</string>
+    <string name="preferences_battery_body">화면이 꺼지면 중단될 수 있어요. 한 번 허용하면 계속 진행돼요.</string>
     <string name="preferences_downloads">다운로드</string>
     <string name="preferences_appearance">화면 테마</string>
     <string name="preferences_language">언어</string>

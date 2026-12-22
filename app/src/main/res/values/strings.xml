@@ -470,7 +470,7 @@
     <string name="settings_search_hint">Find a setting by its name or by what it does</string>
     <string name="settings_search_none">No settings found for %1$s</string>
     <string name="preferences_battery_title">Background downloads</string>
-    <string name="preferences_battery_body">Some phones stop background downloads to save battery. Unrestricted use prevents it.</string>
+    <string name="preferences_battery_body">They can stop when the screen is off. Allow once to keep them going.</string>
     <string name="preferences_downloads">Downloads</string>
     <string name="preferences_appearance">Appearance</string>
     <string name="preferences_language">Language</string>
