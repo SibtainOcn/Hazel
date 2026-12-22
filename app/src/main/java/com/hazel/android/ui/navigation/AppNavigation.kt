@@ -207,8 +207,11 @@ fun AppNavigation(
             } else {
                 // The route comes from an intent extra any app can send: an unknown one is ignored.
                 try {
-                    // Studio is reached from its notices while it may already be open.
-                    navController.navigate(route) { launchSingleTop = route.substringBefore('?') == StudioNotifications.ROUTE }
+                    // Studio is reached from its notices and widget while it may already be open, under another
+                    // tool even. Its edit has one editor, so that one is gone back to.
+                    val studio = route.substringBefore('?') == StudioNotifications.ROUTE
+                    if (studio) navController.popBackStack(STUDIO_ROUTE, inclusive = false)
+                    navController.navigate(route) { launchSingleTop = studio || route == "clean_metadata" }
                 } catch (_: IllegalArgumentException) {
                 }
             }

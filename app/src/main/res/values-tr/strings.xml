@@ -1265,6 +1265,8 @@
     <string name="notification_action_dismiss">Kapat</string>
     <string name="widget_quick_actions_label">Hazel hızlı işlemler</string>
     <string name="widget_quick_actions_description">Kopyalanan bir bağlantıyı yapıştırın veya indirmelerinizi açın</string>
+    <string name="widget_studio_label">Hazel Studio ve Temizle</string>
+    <string name="widget_studio_description">Studio’yu aç veya bir dosyanın meta verilerini temizle</string>
     <string name="widget_tools_label">Hazel araçları</string>
     <string name="widget_tools_description">Bir dosyayı kırpın ya da dönüştürün veya bir şarkıya söz ekleyin</string>
     <string name="notification_time_limit_title">Arka plan sınırına ulaşıldı</string>

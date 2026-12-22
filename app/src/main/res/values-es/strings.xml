@@ -1282,6 +1282,8 @@
     <string name="notification_action_dismiss">Descartar</string>
     <string name="widget_quick_actions_label">Acciones rápidas de Hazel</string>
     <string name="widget_quick_actions_description">Pega un enlace copiado o abre tus descargas</string>
+    <string name="widget_studio_label">Hazel Studio y Limpiar</string>
+    <string name="widget_studio_description">Abre Studio o limpia los metadatos de un archivo</string>
     <string name="widget_tools_label">Herramientas de Hazel</string>
     <string name="widget_tools_description">Recorta o convierte un archivo, o añade letra a una canción</string>
     <string name="notification_time_limit_title">Límite en segundo plano alcanzado</string>

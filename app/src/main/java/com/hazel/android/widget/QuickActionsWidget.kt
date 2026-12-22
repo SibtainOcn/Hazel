@@ -23,10 +23,12 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.hazel.android.HazelActivity
 import com.hazel.android.R
+import com.hazel.android.studio.StudioNotifications
 
 /** Home-screen widget: open the copied link in the media or the gallery sheet, or open Downloads. */
 class QuickActionsWidget : AppWidgetProvider() {
@@ -126,6 +128,28 @@ class ToolsWidget : AppWidgetProvider() {
     }
 }
 
+/** Home-screen widget: open Studio or Clean metadata. */
+class StudioWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+        WidgetActions.update(context, manager, ids, FACE) { views ->
+            views.setOnClickPendingIntent(R.id.action_studio, WidgetActions.openApp(context, StudioNotifications.ROUTE, 5008))
+            views.setOnClickPendingIntent(R.id.action_clean, WidgetActions.openApp(context, "clean_metadata", 5009))
+        }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        onUpdate(context, manager, intArrayOf(id))
+
+    private companion object {
+        val FACE = WidgetFace(
+            R.layout.widget_studio, R.layout.widget_studio_row,
+            mapOf(R.id.label_studio to R.string.studio_title, R.id.label_clean to R.string.nav_clean),
+            blurredPills = listOf(R.id.action_studio, R.id.action_clean).associateWith { R.drawable.widget_pill_blur },
+            pillWidth = { (it - 22) / 2 },
+            iconsAlone = true
+        )
+    }
+}
+
 /**
  * A widget's two layouts with the same views in both, its labels, its pills' see-through backgrounds, and the dp
  * each pill gets in a widget of a given dp width.
@@ -135,7 +159,9 @@ internal class WidgetFace(
     val row: Int,
     val labels: Map<Int, Int>,
     val blurredPills: Map<Int, Int>,
-    val pillWidth: (Int) -> Int
+    val pillWidth: (Int) -> Int,
+    /** Where a label would be cut, only the icons are shown. Each pill needs its own description then. */
+    val iconsAlone: Boolean = false
 )
 
 internal object WidgetActions {
@@ -190,7 +216,11 @@ internal object WidgetActions {
         if (blurred) setBackgrounds(views, face.blurredPills + (android.R.id.background to R.drawable.widget_surface_blur))
         if (width > 0) {
             val room = face.pillWidth(width) - if (stacked) STACKED_EXTRAS else ROW_EXTRAS
-            fitLabels(context, views, face.labels, room, if (stacked) LARGEST_STACKED else LARGEST_ROW)
+            val fits = fitLabels(context, views, face.labels, room, if (stacked) LARGEST_STACKED else LARGEST_ROW)
+            if (face.iconsAlone && !fits) {
+                face.labels.keys.forEach { views.setViewVisibility(it, View.GONE) }
+                face.blurredPills.keys.forEach { views.setInt(it, "setGravity", Gravity.CENTER) }
+            }
         }
         return views
     }
@@ -204,10 +234,11 @@ internal object WidgetActions {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density * LINE_HEIGHT
     }
 
-    /** Sets [labels] (view to text) to one size, at most [largest] sp, that fits each of them in [roomDp]. */
-    fun fitLabels(context: Context, views: RemoteViews, labels: Map<Int, Int>, roomDp: Int, largest: Float) {
-        val size = labelSize(context, labels.values.map(context::getString), roomDp, largest)
+    /** Sets [labels] (view to text) to one size, at most [largest] sp, that fits each of them in [roomDp]; false when none does. */
+    fun fitLabels(context: Context, views: RemoteViews, labels: Map<Int, Int>, roomDp: Int, largest: Float): Boolean {
+        val (size, fits) = labelSize(context, labels.values.map(context::getString), roomDp, largest)
         labels.keys.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, size) }
+        return fits
     }
 
     /**
@@ -215,17 +246,17 @@ internal object WidgetActions {
      * In dp with the phone's text size counted in: a later change of that size would otherwise outgrow the pills,
      * as widgets are not told of it.
      */
-    private fun labelSize(context: Context, texts: List<String>, roomDp: Int, largest: Float): Float {
+    private fun labelSize(context: Context, texts: List<String>, roomDp: Int, largest: Float): Pair<Float, Boolean> {
         val metrics = context.resources.displayMetrics
         val room = roomDp * metrics.density
         val paint = Paint().apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         var size = largest
-        while (size > SMALLEST_LABEL) {
+        fun fits(): Boolean {
             paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
-            if (texts.all { paint.measureText(it) <= room }) break
-            size -= 0.5f
+            return texts.all { paint.measureText(it) <= room }
         }
-        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density
+        while (size > SMALLEST_LABEL && !fits()) size -= 0.5f
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density to fits()
     }
 
     fun openApp(context: Context, route: String, requestCode: Int): PendingIntent =

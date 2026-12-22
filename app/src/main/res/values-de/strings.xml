@@ -1241,6 +1241,8 @@
     <string name="notification_action_dismiss">Schließen</string>
     <string name="widget_quick_actions_label">Hazel-Schnellaktionen</string>
     <string name="widget_quick_actions_description">Kopierten Link einfügen oder Downloads öffnen</string>
+    <string name="widget_studio_label">Hazel Studio und Bereinigen</string>
+    <string name="widget_studio_description">Studio öffnen oder Metadaten einer Datei entfernen</string>
     <string name="widget_tools_label">Hazel-Werkzeuge</string>
     <string name="widget_tools_description">Eine Datei kürzen oder umwandeln oder einem Song Liedtexte hinzufügen</string>
     <string name="notification_time_limit_title">Hintergrundlimit erreicht</string>

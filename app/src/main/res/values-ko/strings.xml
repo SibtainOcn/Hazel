@@ -1223,6 +1223,8 @@
     <string name="notification_action_dismiss">닫기</string>
     <string name="widget_quick_actions_label">Hazel 빠른 작업</string>
     <string name="widget_quick_actions_description">복사한 링크 붙여넣기 또는 다운로드 열기</string>
+    <string name="widget_studio_label">Hazel Studio 및 정리</string>
+    <string name="widget_studio_description">Studio를 열거나 파일의 메타데이터를 지웁니다</string>
     <string name="widget_tools_label">Hazel 도구</string>
     <string name="widget_tools_description">파일을 자르거나 변환하고, 노래에 가사를 추가</string>
     <string name="notification_time_limit_title">백그라운드 한도 도달</string>

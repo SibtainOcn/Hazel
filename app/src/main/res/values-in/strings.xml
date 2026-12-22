@@ -1200,6 +1200,8 @@
     <string name="notification_action_dismiss">Tutup</string>
     <string name="widget_quick_actions_label">Aksi cepat Hazel</string>
     <string name="widget_quick_actions_description">Tempel tautan yang disalin atau buka unduhan Anda</string>
+    <string name="widget_studio_label">Hazel Studio dan Bersihkan</string>
+    <string name="widget_studio_description">Buka Studio atau bersihkan metadata file</string>
     <string name="widget_tools_label">Alat Hazel</string>
     <string name="widget_tools_description">Pangkas atau konversi file, atau tambahkan lirik ke lagu</string>
     <string name="notification_time_limit_title">Batas latar belakang tercapai</string>

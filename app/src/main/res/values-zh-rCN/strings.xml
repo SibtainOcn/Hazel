@@ -1200,6 +1200,8 @@
     <string name="notification_action_dismiss">关闭</string>
     <string name="widget_quick_actions_label">Hazel 快捷操作</string>
     <string name="widget_quick_actions_description">粘贴复制的链接或打开下载</string>
+    <string name="widget_studio_label">Hazel Studio 与清理</string>
+    <string name="widget_studio_description">打开 Studio，或清除文件的元数据</string>
     <string name="widget_tools_label">Hazel 工具</string>
     <string name="widget_tools_description">剪辑或转换文件，或为歌曲添加歌词</string>
     <string name="notification_time_limit_title">已达到后台运行上限</string>

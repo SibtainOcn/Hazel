@@ -1323,6 +1323,8 @@
     <string name="notification_action_dismiss">Закрыть</string>
     <string name="widget_quick_actions_label">Быстрые действия Hazel</string>
     <string name="widget_quick_actions_description">Вставьте скопированную ссылку или откройте загрузки</string>
+    <string name="widget_studio_label">Hazel Studio и очистка</string>
+    <string name="widget_studio_description">Открыть Studio или очистить метаданные файла</string>
     <string name="widget_tools_label">Инструменты Hazel</string>
     <string name="widget_tools_description">Обрежьте или конвертируйте файл либо добавьте текст к песне</string>
     <string name="notification_time_limit_title">Достигнут фоновый лимит</string>

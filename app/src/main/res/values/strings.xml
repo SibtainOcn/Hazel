@@ -1312,6 +1312,8 @@
     <string name="notification_action_dismiss">Dismiss</string>
     <string name="widget_quick_actions_label">Hazel quick actions</string>
     <string name="widget_quick_actions_description">Paste a copied link or open your downloads</string>
+    <string name="widget_studio_label">Hazel Studio and Clean</string>
+    <string name="widget_studio_description">Open Studio, or clean a file’s metadata</string>
     <string name="widget_tools_label">Hazel tools</string>
     <string name="widget_tools_description">Trim or convert a file, or add lyrics to a song</string>
     <string name="notification_time_limit_title">Background limit reached</string>

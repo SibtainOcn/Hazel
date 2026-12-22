@@ -1241,6 +1241,8 @@
     <string name="notification_action_dismiss">हटाएँ</string>
     <string name="widget_quick_actions_label">Hazel त्वरित क्रियाएँ</string>
     <string name="widget_quick_actions_description">कॉपी किया लिंक पेस्ट करें या अपने डाउनलोड खोलें</string>
+    <string name="widget_studio_label">Hazel Studio और साफ़ करें</string>
+    <string name="widget_studio_description">Studio खोलें या फ़ाइल का मेटाडेटा हटाएँ</string>
     <string name="widget_tools_label">Hazel टूल</string>
     <string name="widget_tools_description">फ़ाइल ट्रिम या कन्वर्ट करें, या गाने में लिरिक्स जोड़ें</string>
     <string name="notification_time_limit_title">बैकग्राउंड की सीमा पूरी हुई</string>

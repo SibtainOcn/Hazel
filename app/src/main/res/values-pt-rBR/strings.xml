@@ -1282,6 +1282,8 @@
     <string name="notification_action_dismiss">Dispensar</string>
     <string name="widget_quick_actions_label">Ações rápidas do Hazel</string>
     <string name="widget_quick_actions_description">Cole um link copiado ou abra seus downloads</string>
+    <string name="widget_studio_label">Hazel Studio e Limpar</string>
+    <string name="widget_studio_description">Abra o Studio ou limpe os metadados de um arquivo</string>
     <string name="widget_tools_label">Ferramentas do Hazel</string>
     <string name="widget_tools_description">Corte ou converta um arquivo, ou adicione letra a uma música</string>
     <string name="notification_time_limit_title">Limite em segundo plano atingido</string>
