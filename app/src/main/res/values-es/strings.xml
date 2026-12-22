@@ -1422,7 +1422,7 @@
     <string name="whats_new_tools_title">Letras en Herramientas</string>
     <string name="whats_new_tools_desc">Añade o cambia la letra y los datos de cualquier canción en Preferencias &gt; Herramientas.</string>
     <string name="whats_new_widgets_title">Widgets rediseñados</string>
-    <string name="whats_new_widgets_desc">Botones de Multimedia y Galería, un nuevo tamaño 2×2 y desenfoque automático del fondo en Samsung con One UI 7 o posterior.</string>
+    <string name="whats_new_widgets_desc">Botones de Multimedia y Galería, un nuevo tamaño 2×2 y un fondo translúcido, con desenfoque en Samsung con One UI 7 o posterior.</string>
     <string name="whats_new_tag_screen_title">Etiquetar por autor y sitio</string>
     <string name="whats_new_tag_screen_desc">Se abre a pantalla completa, así el campo queda sobre el teclado y los nombres largos se ven completos.</string>
     <string name="whats_new_glass_smooth_title">Cristal más fluido</string>

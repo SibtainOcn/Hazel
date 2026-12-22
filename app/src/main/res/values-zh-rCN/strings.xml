@@ -1340,7 +1340,7 @@
     <string name="whats_new_tools_title">工具中的歌词</string>
     <string name="whats_new_tools_desc">在 偏好设置 &gt; 工具 中为任意歌曲添加或修改歌词和信息。</string>
     <string name="whats_new_widgets_title">全新设计的小组件</string>
-    <string name="whats_new_widgets_desc">新增媒体和图库按钮、2×2 尺寸，并在 One UI 7 及更高版本的三星手机上自动模糊壁纸。</string>
+    <string name="whats_new_widgets_desc">新增媒体和图库按钮、2×2 尺寸和半透明背景，在 One UI 7 及更高版本的三星手机上带有模糊效果。</string>
     <string name="whats_new_tag_screen_title">按作者和网站加标签</string>
     <string name="whats_new_tag_screen_desc">以全屏打开，输入框留在键盘上方，长名称也能完整显示。</string>
     <string name="whats_new_glass_smooth_title">更流畅的玻璃效果</string>
