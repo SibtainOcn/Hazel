@@ -14,40 +14,47 @@ package com.hazel.android.ui.screens.preferences
 import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.LruCache
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Copyright
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Event
@@ -69,29 +76,33 @@ import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -100,14 +111,17 @@ import com.hazel.android.data.SaveKind
 import com.hazel.android.data.ToolDir
 import com.hazel.android.metadata.CleanMetadataViewModel
 import com.hazel.android.metadata.CleanResult
+import com.hazel.android.metadata.CleanState
 import com.hazel.android.metadata.Detail
-import com.hazel.android.metadata.Found
+import com.hazel.android.metadata.DetailKey
 import com.hazel.android.metadata.MetadataCleaner
+import com.hazel.android.metadata.PickedFile
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.ExportProgress
 import com.hazel.android.ui.screens.download.SheetConfirmPill
+import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
 import com.hazel.android.util.HistoryThumbnails
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFiles
@@ -119,7 +133,7 @@ import kotlinx.coroutines.withContext
 // Songs in the list also keep Android from swapping its files screen for the photo picker, which hides file names and locations.
 private val CLEAN_TYPES = arrayOf("image/*", "video/*", "audio/*", "application/ogg")
 
-/** Lists what photos, videos and songs say about the user, and saves copies that say nothing. */
+/** Lists what photos, videos and songs say about the user, and saves copies without what the user marks. */
 @Composable
 fun CleanMetadataScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -133,14 +147,14 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
 
     // Up to Android 10 the save is a file write that needs this; a refusal still cleans and the save says so.
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.clean() }
-    fun clean() {
+    fun save() {
         haptics.confirm()
         if (PermissionHelper.needsLegacyStorageWrite() && !PermissionHelper.canWriteSharedStorage(context)) {
             storage.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         } else vm.clean()
     }
 
-    val listing = state.items.isNotEmpty() || state.reading != null
+    val listing = state.files.isNotEmpty()
     BackHandler(enabled = listing, onBack = vm::close)
     if (!listing) {
         SettingsScreen(title = stringResource(R.string.clean_title), description = stringResource(R.string.clean_description), onBack = onBack) {
@@ -161,18 +175,21 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
         }
     } else {
         Column(modifier = Modifier.fillMaxSize()) {
-            val count = state.cleanable.size
-            SettingsHeader(title = stringResource(R.string.clean_title), onBack = vm::close) {
+            val pill: @Composable () -> Unit = {
                 if (state.progress == null) SheetConfirmPill(
-                    enabled = state.reading == null && count > 0,
-                    onClick = ::clean,
-                    text = stringResource(R.string.clean_action, count),
+                    enabled = state.reading == null && state.toSave > 0,
+                    onClick = ::save,
+                    text = if (state.toSave > 0) stringResource(R.string.clean_save_count, state.toSave) else stringResource(R.string.clean_save),
                     icon = null
                 )
             }
+            // Beside large text on a small screen the button would leave the title a few letters wide.
+            val tight = with(LocalConfiguration.current) { screenWidthDp / fontScale } < 260
+            SettingsHeader(title = stringResource(R.string.clean_title), onBack = vm::close) { if (!tight) pill() }
             state.reading?.let { ExportProgress(it, vm::stop, label = R.string.trimmer_reading, horizontalPadding = 24.dp) }
             state.progress?.let { ExportProgress(it, vm::stop, label = R.string.clean_progress, horizontalPadding = 24.dp) }
-            FileList(state.items, Modifier.weight(1f))
+            Summary(state, pill.takeIf { tight }) { haptics.toggle(vm.toggleAll()) }
+            Files(state, vm::open) { file, key -> haptics.toggle(vm.toggle(file, key)) }
         }
     }
 
@@ -180,90 +197,132 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun FileList(items: List<MetadataCleaner.Item>, modifier: Modifier) {
-    val pictures = remember { mutableStateMapOf<Uri, Bitmap?>() }
-    val turns = remember { Semaphore(2) }
-    var opened by remember { mutableStateOf<Uri?>(null) }
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+private fun Summary(state: CleanState, pill: (@Composable () -> Unit)?, onToggleAll: () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        itemsIndexed(items, key = { _, item -> item.uri.toString() }) { index, item ->
-            val context = LocalContext.current
-            LaunchedEffect(item.uri) {
-                if (item.uri !in pictures) pictures[item.uri] = turns.withPermit {
-                    withContext(Dispatchers.IO) { HistoryThumbnails.picture(context, item.uri, item.kind == SaveKind.VIDEO) }
+        Text(
+            if (state.files.size == 1) pluralStringResource(R.plurals.clean_summary_one_file, state.details, state.details)
+            else pluralStringResource(R.plurals.clean_summary_files, state.details, state.details, state.files.size),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp)
+        )
+        FilledTonalButton(onClick = onToggleAll, enabled = state.details > 0 && state.reading == null && state.progress == null) {
+            Text(stringResource(if (state.allMarked) R.string.clean_restore_all else R.string.clean_clear_all))
+        }
+        pill?.invoke()
+    }
+}
+
+@Composable
+private fun Files(state: CleanState, onOpen: (Uri?) -> Unit, onToggle: (Uri, DetailKey) -> Unit) {
+    val pictures = remember { LruCache<Uri, Bitmap>(KEPT_PICTURES) }
+    val turns = remember { Semaphore(2) }
+    val files = state.files
+    val busy = state.progress != null
+    val padding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp)
+    val list = rememberLazyListState()
+    if (LocalConfiguration.current.screenWidthDp >= TWO_PANE_MIN_WIDTH_DP) {
+        val shown = files.find { it.uri == state.opened } ?: files.first()
+        Row(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.weight(0.45f).fillMaxHeight(), state = list, contentPadding = padding) {
+                itemsIndexed(files, key = { _, file -> file.uri.toString() }) { index, file ->
+                    Block(index, files.size, selected = file === shown) {
+                        FileRow(file, pictures, turns, open = null) { onOpen(file.uri) }
+                    }
                 }
             }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(groupShape(index, items.size))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            ) {
-                FileRow(item, pictures[item.uri], open = opened == item.uri) { opened = if (opened == item.uri) null else item.uri }
+            LazyColumn(modifier = Modifier.weight(0.55f).fillMaxHeight(), contentPadding = PaddingValues(end = 20.dp, bottom = 32.dp)) {
+                val rows = detailRows(shown)
+                itemsIndexed(rows, key = { _, row -> "${shown.uri} ${row.key}" }) { index, row ->
+                    Block(index, rows.size) { DetailRow(row, busy) { onToggle(shown.uri, row.key) } }
+                }
+            }
+        }
+    } else {
+        LazyColumn(modifier = Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+            files.forEachIndexed { index, file ->
+                val rows = if (file.uri == state.opened) detailRows(file) else emptyList()
+                item(key = file.uri.toString(), contentType = "file") {
+                    Block(index, files.size, end = rows.isEmpty()) {
+                        FileRow(file, pictures, turns, open = rows.isNotEmpty()) { onOpen(if (rows.isEmpty()) file.uri else null) }
+                    }
+                }
+                itemsIndexed(rows, key = { _, row -> "${file.uri} ${row.key}" }, contentType = { _, _ -> "detail" }) { i, row ->
+                    Block(index, files.size, start = false, end = i == rows.lastIndex) {
+                        DetailRow(row, busy) { onToggle(file.uri, row.key) }
+                    }
+                }
             }
         }
     }
 }
 
+/** One part of a card in a connected group; only its [start] and [end] are rounded. */
 @Composable
-private fun FileRow(item: MetadataCleaner.Item, picture: Bitmap?, open: Boolean, onToggle: () -> Unit) {
-    val hidden = item.locationHidden && !item.hasLocation
-    val opens = item.found.isNotEmpty() || hidden
-    // Each kind once, with everything the file says about it under it.
-    val details = remember(item) { item.found.groupBy { it.kind to it.name }.values.toList() }
+private fun Block(index: Int, count: Int, start: Boolean = true, end: Boolean = true, selected: Boolean = false, content: @Composable () -> Unit) {
+    val whole = groupShape(index, count)
+    val shape = whole.copy(
+        topStart = if (start) whole.topStart else ZeroCornerSize,
+        topEnd = if (start) whole.topEnd else ZeroCornerSize,
+        bottomStart = if (end) whole.bottomStart else ZeroCornerSize,
+        bottomEnd = if (end) whole.bottomEnd else ZeroCornerSize
+    )
+    Box(
+        modifier = Modifier
+            .padding(top = if (start && index > 0) 2.dp else 0.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+    ) { content() }
+}
+
+/** [open] is null where the details have a place of their own beside the list. */
+@Composable
+private fun FileRow(file: PickedFile, pictures: LruCache<Uri, Bitmap>, turns: Semaphore, open: Boolean?, onClick: () -> Unit) {
+    val item = file.item
+    val opens = item != null && detailRows(file).isNotEmpty()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (opens) Modifier.clickable(onClick = onToggle) else Modifier)
+            .then(if (opens) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (picture != null) Image(picture.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Icon(
-                when (item.kind) {
-                    SaveKind.GALLERY -> Icons.Filled.Image
-                    SaveKind.VIDEO -> Icons.Filled.Movie
-                    SaveKind.AUDIO -> Icons.Filled.GraphicEq
-                },
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-        }
+        Thumbnail(item, pictures, turns)
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    item.name,
+                    item?.name ?: stringResource(R.string.clean_reading),
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.MiddleEllipsis,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                if (item.hasLocation) CardTag(
+                if (item?.hasLocation == true && PLACES.any { it in item.details.keys && it !in file.removed }) CardTag(
                     stringResource(R.string.clean_detail_location),
                     modifier = Modifier.padding(start = 8.dp),
                     background = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
                     foreground = MaterialTheme.colorScheme.error
                 )
             }
-            Text(
+            if (item != null) Text(
                 when {
                     item.problem != null -> stringResource(problemText(item.problem))
-                    item.found.isEmpty() -> stringResource(R.string.clean_nothing_found)
-                    else -> pluralStringResource(R.plurals.clean_details_found, details.size, details.size)
+                    file.count == 0 -> stringResource(R.string.clean_nothing_found)
+                    file.removed.isNotEmpty() -> stringResource(R.string.clean_removed_count, file.removed.size, file.count)
+                    else -> pluralStringResource(R.plurals.clean_details_found, file.count, file.count)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (item.problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }
-        if (opens) {
+        if (opens && open != null) {
             val turn by animateFloatAsState(if (open) 180f else 0f, label = "expand")
             Icon(
                 Icons.Filled.ExpandMore,
@@ -273,51 +332,113 @@ private fun FileRow(item: MetadataCleaner.Item, picture: Bitmap?, open: Boolean,
             )
         }
     }
-    AnimatedVisibility(visible = open && opens) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 2.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            if (hidden) DetailRow(iconOf(Detail.LOCATION), stringResource(R.string.clean_detail_location), stringResource(R.string.clean_location_maybe), location = true)
-            details.forEach { same ->
-                val kind = same.first().kind
-                val hiddenText = stringResource(R.string.clean_location_hidden)
-                DetailRow(
-                    iconOf(kind),
-                    if (kind == Detail.OTHER) same.first().name else stringResource(labelOf(kind)),
-                    same.map { if (kind == Detail.LOCATION && it.value.isBlank()) hiddenText else it.value }.filter { it.isNotBlank() }.joinToString("\n"),
-                    location = kind == Detail.LOCATION || kind == Detail.SENSOR
-                )
-            }
-        }
-    }
 }
 
 @Composable
-private fun DetailRow(icon: ImageVector, label: String, value: String, location: Boolean) {
-    Row {
+private fun Thumbnail(item: MetadataCleaner.Item?, pictures: LruCache<Uri, Bitmap>, turns: Semaphore) {
+    val context = LocalContext.current
+    val picture by produceState(item?.let { pictures.get(it.uri) }, item?.uri) {
+        if (value == null && item != null) value = turns.withPermit {
+            withContext(Dispatchers.IO) { HistoryThumbnails.picture(context, item.uri, item.kind == SaveKind.VIDEO) }
+        }?.also { pictures.put(item.uri, it) }
+    }
+    Box(
+        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        contentAlignment = Alignment.Center
+    ) {
+        picture?.let { Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            ?: Icon(
+                when (item?.kind) {
+                    SaveKind.VIDEO -> Icons.Filled.Movie
+                    SaveKind.AUDIO -> Icons.Filled.GraphicEq
+                    else -> Icons.Filled.Image
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+    }
+}
+
+private enum class Mark { KEPT, REMOVED, REMOVED_WITH_OTHERS, REMOVED_WITH_ALL, ONLY_A_HINT }
+
+private data class DetailRowData(val key: DetailKey, val values: List<String>, val mark: Mark)
+
+private fun detailRows(file: PickedFile): List<DetailRowData> {
+    val item = file.item ?: return emptyList()
+    val left = item.details.left(file.removed)
+    val rows = item.details.keys.map { key ->
+        val gone = key in file.removed
+        val values = (if (gone) item.details.found else left).filter { it.key == key }.map { it.value }.filter { it.isNotBlank() }.distinct()
+        DetailRowData(
+            key,
+            // An older copy of a tag holds only the start of a long text.
+            values.filter { short -> values.none { it.length > short.length && it.startsWith(short) } },
+            when {
+                !gone -> Mark.KEPT
+                key in file.marked -> Mark.REMOVED
+                item.details.whole -> Mark.REMOVED_WITH_ALL
+                else -> Mark.REMOVED_WITH_OTHERS
+            }
+        )
+    }
+    val place = DetailKey(Detail.LOCATION)
+    return if (item.locationHidden && !item.hasLocation) listOf(DetailRowData(place, emptyList(), Mark.ONLY_A_HINT)) + rows else rows
+}
+
+@Composable
+private fun DetailRow(row: DetailRowData, busy: Boolean, onToggle: () -> Unit) {
+    val kind = row.key.kind
+    val gone = row.mark != Mark.KEPT && row.mark != Mark.ONLY_A_HINT
+    val label = if (kind == Detail.OTHER) row.key.name else stringResource(labelOf(kind))
+    val ink = MaterialTheme.colorScheme.onSurface
+    val line = if (gone) TextDecoration.LineThrough else null
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         // As wide as the thumbnail above, so the text lines up with the file's name.
         Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
             Icon(
-                icon,
+                iconOf(kind),
                 contentDescription = null,
-                tint = if (location) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                tint = if (row.key in PLACES && !gone) MaterialTheme.colorScheme.error else ink.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp)
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            if (value.isNotBlank()) Text(
-                value,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis
+            Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = ink.copy(alpha = if (gone) 0.6f else 1f), textDecoration = line)
+            val hint = when (row.mark) {
+                Mark.REMOVED_WITH_OTHERS -> R.string.clean_removed_too
+                Mark.REMOVED_WITH_ALL -> R.string.clean_removed_whole
+                Mark.ONLY_A_HINT -> R.string.clean_location_maybe
+                else -> if (kind == Detail.LOCATION && row.values.isEmpty()) R.string.clean_location_hidden else null
+            }
+            row.values.forEach { value ->
+                Text(
+                    value,
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                    color = ink.copy(alpha = 0.6f),
+                    textDecoration = line,
+                    maxLines = 6,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (hint != null) Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.6f))
+        }
+        if (row.mark == Mark.KEPT || row.mark == Mark.REMOVED) IconButton(onClick = onToggle, enabled = !busy) {
+            Icon(
+                if (gone) Icons.AutoMirrored.Filled.Undo else Icons.Filled.Delete,
+                contentDescription = stringResource(if (gone) R.string.clean_restore_one else R.string.clean_remove_one, label),
+                tint = if (gone) MaterialTheme.colorScheme.primary else ink.copy(alpha = 0.7f),
+                modifier = Modifier.size(22.dp)
             )
         }
     }
 }
+
+private val PLACES = setOf(DetailKey(Detail.LOCATION), DetailKey(Detail.SENSOR))
+private const val KEPT_PICTURES = 48
 
 @Composable
 private fun ResultDialog(result: CleanResult, onDismiss: () -> Unit) {
@@ -354,6 +475,7 @@ private fun ResultDialog(result: CleanResult, onDismiss: () -> Unit) {
 private fun problemText(problem: MetadataCleaner.Problem): Int = when (problem) {
     MetadataCleaner.Problem.UNSUPPORTED -> R.string.clean_problem_unsupported
     MetadataCleaner.Problem.UNREADABLE -> R.string.clean_problem_unreadable
+    MetadataCleaner.Problem.NO_ACCESS -> R.string.clean_problem_access
     MetadataCleaner.Problem.DAMAGED -> R.string.clean_problem_damaged
     MetadataCleaner.Problem.NO_SPACE -> R.string.clean_problem_space
     MetadataCleaner.Problem.NOT_CLEANED -> R.string.clean_problem_not_cleaned
@@ -379,7 +501,7 @@ private fun iconOf(kind: Detail): ImageVector = when (kind) {
     Detail.CHAPTERS -> Icons.Filled.Bookmarks
     Detail.SOFTWARE -> Icons.Filled.Build
     Detail.EXTRA -> Icons.Filled.Collections
-    Detail.DATA_TRACK -> Icons.Filled.Memory
+    Detail.DATA_TRACK, Detail.HIDDEN -> Icons.Filled.Memory
     Detail.CAMERA_VALUES -> Icons.Filled.Tune
     Detail.OTHER -> Icons.Filled.Info
 }
@@ -411,6 +533,7 @@ private fun labelOf(kind: Detail): Int = when (kind) {
     Detail.EXTRA -> R.string.clean_detail_extra
     Detail.DATA_TRACK -> R.string.clean_detail_data_track
     Detail.CAMERA_VALUES -> R.string.clean_detail_camera_values
+    Detail.HIDDEN -> R.string.clean_detail_hidden
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

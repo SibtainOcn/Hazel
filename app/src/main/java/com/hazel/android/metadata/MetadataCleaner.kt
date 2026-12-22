@@ -32,7 +32,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileDescriptor
+import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.IOException
+import java.nio.channels.FileChannel
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -41,14 +44,14 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class MetadataCleaner(context: Context) {
 
-    enum class Problem { UNSUPPORTED, UNREADABLE, DAMAGED, NO_SPACE, NOT_CLEANED, NOT_SAVED }
+    enum class Problem { UNSUPPORTED, UNREADABLE, NO_ACCESS, DAMAGED, NO_SPACE, NOT_CLEANED, NOT_SAVED }
 
     class Item internal constructor(
         val uri: Uri,
         val name: String,
         val sizeBytes: Long,
         val kind: SaveKind,
-        val found: List<Found>,
+        val details: Details,
         /** Nothing said where it was made, but Android may have taken that out before Hazel read it. */
         val locationHidden: Boolean,
         val problem: Problem?,
@@ -56,7 +59,7 @@ class MetadataCleaner(context: Context) {
         internal val listing: MediaMetadata.Listing? = null,
         val durationSeconds: Double = 0.0
     ) {
-        val hasLocation: Boolean get() = found.any { it.kind == Detail.LOCATION || it.kind == Detail.SENSOR }
+        val hasLocation: Boolean = details.keys.any { it.kind in PLACES }
     }
 
     sealed interface Result {
@@ -71,11 +74,11 @@ class MetadataCleaner(context: Context) {
     private val ffmpeg = File(libraries, "libffmpeg.so")
 
     @Volatile private var stopped = false
-    @Volatile private var process: Process? = null
+    private val running = java.util.Collections.synchronizedSet(HashSet<Process>())
 
     fun stop() {
         stopped = true
-        process?.let(Processes::kill)
+        synchronized(running) { running.toList() }.forEach(Processes::kill)
     }
 
     /** Allows work again after a [stop]. */
@@ -86,44 +89,52 @@ class MetadataCleaner(context: Context) {
     /** Null when [stop] came first. */
     suspend fun read(uri: Uri): Item? = working {
         val (name, size) = nameAndSize(uri)
-        val type = runCatching { resolver.getType(uri) }.getOrNull().orEmpty().lowercase()
-        fun item(kind: SaveKind, problem: Problem?) = Item(uri, name, size, kind, emptyList(), false, problem)
-
-        val head = try {
-            open(uri).use { input ->
-                val bytes = ByteArray(16)
-                var n = 0
-                while (n < bytes.size) n += input.read(bytes, n, bytes.size - n).takeIf { it > 0 } ?: break
-                bytes.copyOf(n)
-            }
+        fun failed(problem: Problem) = Item(uri, name, size, SaveKind.GALLERY, NOTHING, false, problem)
+        try {
+            read(uri, name, size)
+        } catch (_: FileNotFoundException) {
+            failed(Problem.NO_ACCESS)
         } catch (_: IOException) {
-            return@working item(kindOf(type), Problem.UNREADABLE)
+            failed(Problem.UNREADABLE)
+        } catch (_: RuntimeException) {
+            // Whatever another app's file provider throws.
+            failed(Problem.UNREADABLE)
+        }
+    }
+
+    private fun read(uri: Uri, name: String, size: Long): Item? {
+        val type = runCatching { resolver.getType(uri) }.getOrNull().orEmpty().lowercase()
+        fun item(kind: SaveKind, problem: Problem?) = Item(uri, name, size, kind, NOTHING, false, problem)
+
+        val head = open(uri).use { input ->
+            val bytes = ByteArray(16)
+            var n = 0
+            while (n < bytes.size) n += input.read(bytes, n, bytes.size - n).takeIf { it > 0 } ?: break
+            bytes.copyOf(n)
         }
         if (PictureCleaner.kindOf(head) != null) {
-            return@working try {
+            return try {
                 val scan = PictureCleaner.scan { open(uri) }
-                Item(uri, name, size, SaveKind.GALLERY, scan.found, mayHideLocation(uri), null, picture = scan.kind)
+                Item(uri, name, size, SaveKind.GALLERY, Details(scan.found), mayHideLocation(uri), null, picture = scan.kind)
             } catch (_: DamagedPictureException) {
                 item(SaveKind.GALLERY, Problem.DAMAGED)
-            } catch (_: IOException) {
-                item(SaveKind.GALLERY, Problem.UNREADABLE)
             }
         }
-        if (type.startsWith("image/") || otherPicture(head)) return@working item(SaveKind.GALLERY, Problem.UNSUPPORTED)
-        if (name.substringAfterLast('.', "").lowercase() !in MediaMetadata.EXTENSIONS) return@working item(kindOf(type), Problem.UNSUPPORTED)
+        if (type.startsWith("image/") || otherPicture(head)) return item(SaveKind.GALLERY, Problem.UNSUPPORTED)
+        if (name.substringAfterLast('.', "").lowercase() !in MediaMetadata.EXTENSIONS) return item(kindOf(type), Problem.UNSUPPORTED)
 
-        val text = withInput(uri, size) { input, descriptor -> list(input, descriptor) }
-        if (stopped) return@working null
-        val listing = text?.let(MediaMetadata::parse)?.takeIf { it.hasMedia } ?: return@working item(kindOf(type), Problem.UNREADABLE)
+        val (text, tags) = withInput(uri, size) { input -> list(input) to if (stopped) null else tags(input, name)?.found } ?: (null to null)
+        if (stopped) return null
+        val listing = text?.let(MediaMetadata::parse)?.takeIf { it.hasMedia } ?: return item(kindOf(type), Problem.UNREADABLE)
         val kind = SaveKind.of(listing.hasVideo)
-        Item(
-            uri, name, size, kind, MediaMetadata.found(listing), listing.hasVideo && mayHideLocation(uri), null,
+        return Item(
+            uri, name, size, kind, MediaMetadata.details(listing, tags), listing.hasVideo && mayHideLocation(uri), null,
             listing = listing, durationSeconds = FileTrimmer.parseDuration(text)
         )
     }
 
-    /** Saves a clean copy of [item]; the copy is read back and must hold nothing before it is saved. */
-    suspend fun clean(item: Item, onProgress: (Float) -> Unit): Result = working {
+    /** Saves a copy of [item] without [removed]; the copy is read back and must have lost them, and nothing else, before it is saved. */
+    suspend fun clean(item: Item, removed: Set<DetailKey>, onProgress: (Float) -> Unit): Result = working {
         val work = File(StoragePaths.tempCleaned, "run-${System.nanoTime()}")
         val out = File(work, "out").apply { mkdirs() }
         try {
@@ -131,7 +142,22 @@ class MetadataCleaner(context: Context) {
             // From Android 11 the saved file is written before the work copy is gone.
             val copies = if (Build.VERSION.SDK_INT >= 30) 2 else 1
             if (!room(item.sizeBytes * copies)) return@working Result.Failed(Problem.NO_SPACE)
-            val problem = if (item.picture != null) cleanPicture(item, output) else cleanMedia(item, output, onProgress)
+            val some = removed.takeIf { it.size < item.details.keys.size }
+            val problem = try {
+                when {
+                    item.picture != null -> cleanPicture(item, some, output)
+                    some != null -> editMedia(item, some, output, onProgress)
+                    else -> cleanMedia(item, output, onProgress)
+                }
+            } catch (_: FileNotFoundException) {
+                Problem.NO_ACCESS
+            } catch (_: DamagedPictureException) {
+                Problem.DAMAGED
+            } catch (_: IOException) {
+                if (room(0)) Problem.UNREADABLE else Problem.NO_SPACE
+            } catch (_: RuntimeException) {
+                Problem.UNREADABLE
+            }
             when {
                 stopped -> return@working Result.Stopped
                 problem != null -> return@working Result.Failed(problem)
@@ -162,13 +188,10 @@ class MetadataCleaner(context: Context) {
 
     // ── Pictures ──
 
-    private fun cleanPicture(item: Item, output: File): Problem? = try {
-        output.outputStream().buffered().use { PictureCleaner.clean({ open(item.uri) }, it) }
-        if (PictureCleaner.scan { output.inputStream() }.found.isEmpty()) null else Problem.NOT_CLEANED
-    } catch (_: DamagedPictureException) {
-        Problem.DAMAGED
-    } catch (_: IOException) {
-        Problem.UNREADABLE
+    private fun cleanPicture(item: Item, removed: Set<DetailKey>?, output: File): Problem? {
+        output.outputStream().buffered().use { PictureCleaner.clean({ open(item.uri) }, it, removed) }
+        val left = if (removed == null) emptyList() else FoundText.tidy(item.details.left(removed))
+        return if (PictureCleaner.scan { output.inputStream() }.found == left) null else Problem.NOT_CLEANED
     }
 
     /** HEIC, AVIF and GIF: pictures ffmpeg would open as a video. */
@@ -194,8 +217,8 @@ class MetadataCleaner(context: Context) {
     private fun cleanMedia(item: Item, output: File, onProgress: (Float) -> Unit): Problem? {
         val listing = item.listing ?: return Problem.UNREADABLE
         val total = item.durationSeconds
-        val done = withInput(item.uri, item.sizeBytes) { input, descriptor ->
-            run(MediaMetadata.command(ffmpeg.absolutePath, input, output.absolutePath, listing), descriptor) { line ->
+        val done = withInput(item.uri, item.sizeBytes) { input ->
+            run(MediaMetadata.command(ffmpeg.absolutePath, input.arguments, output.absolutePath, listing), input.descriptor) { line ->
                 val seconds = FileTrimmer.progressSeconds(line)
                 if (seconds != null && total > 0) onProgress((seconds / total).coerceIn(0.0, 1.0).toFloat())
             } == 0
@@ -203,19 +226,55 @@ class MetadataCleaner(context: Context) {
         if (stopped) return null
         if (done == null) return Problem.UNREADABLE
         if (!done || output.length() <= 0) return if (room(0)) Problem.NOT_CLEANED else Problem.NO_SPACE
-        val copy = list(listOf("-i", output.absolutePath), null)?.let(MediaMetadata::parse) ?: return Problem.NOT_CLEANED
-        return if (stopped || MediaMetadata.verified(listing, copy)) null else Problem.NOT_CLEANED
+        val copy = list(Input(output)) ?: return Problem.NOT_CLEANED
+        return if (stopped || MediaMetadata.verified(listing, MediaMetadata.parse(copy))) null else Problem.NOT_CLEANED
     }
 
-    private fun list(input: List<String>, descriptor: FileDescriptor?): String? {
-        val started = start(listOf(ffmpeg.absolutePath, "-hide_banner", "-nostdin") + input, descriptor) ?: return null
+    /** Blanks the removed tags where they are and copies every other byte as it is. */
+    private fun editMedia(item: Item, removed: Set<DetailKey>, output: File, onProgress: (Float) -> Unit): Problem? {
+        val listing = item.listing ?: return Problem.UNREADABLE
+        val edited = withInput(item.uri, item.sizeBytes) { input ->
+            tags(input, item.name)?.let { file ->
+                input.channel().use { source ->
+                    output.outputStream().use { out ->
+                        TagFile.write(TagSource(source), file.edit(removed), out) { if (stopped) throw StoppedException() else onProgress(it) }
+                    }
+                }
+                true
+            } ?: false
+        }
+        if (edited == null) return Problem.UNREADABLE
+        if (!edited) return Problem.NOT_CLEANED
+        val written = Input(output)
+        val copy = list(written)?.let(MediaMetadata::parse) ?: return Problem.NOT_CLEANED
+        val left = MediaMetadata.details(copy, tags(written, item.name)?.found)
+        val right = !left.whole && MediaMetadata.sameMedia(listing, copy) && left.found.toSet() == item.details.left(removed).toSet()
+        return if (stopped || right) null else Problem.NOT_CLEANED
+    }
+
+    private class StoppedException : IOException()
+
+    /** A picked file as ffmpeg and the tag editor open it: a path, or the open file itself. */
+    private class Input(private val file: File?, val descriptor: FileDescriptor? = null) {
+        val arguments: List<String> = listOf("-i", file?.absolutePath ?: "fd:")
+        fun channel(): FileChannel = if (file != null) FileInputStream(file).channel else FileInputStream(descriptor).channel
+    }
+
+    private fun tags(input: Input, name: String): TagFile? = try {
+        TagFile.read(TagSource(input.channel()), name.substringAfterLast('.', "").lowercase())
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun list(input: Input): String? {
+        val started = start(listOf(ffmpeg.absolutePath, "-hide_banner", "-nostdin") + input.arguments, input.descriptor) ?: return null
         return try {
             started.inputStream.bufferedReader().use { LocalTrim.readListing(it) }.takeUnless { stopped }
         } catch (_: IOException) {
             null
         } finally {
             Processes.kill(started)
-            process = null
+            running -= started
         }
     }
 
@@ -228,7 +287,7 @@ class MetadataCleaner(context: Context) {
             -1
         } finally {
             Processes.kill(started)
-            process = null
+            running -= started
         }
     }
 
@@ -242,7 +301,7 @@ class MetadataCleaner(context: Context) {
         } catch (_: ErrnoException) {
             return null
         }
-        process = started
+        running += started
         if (stopped) Processes.kill(started)
         return started
     }
@@ -252,21 +311,19 @@ class MetadataCleaner(context: Context) {
      * not copied first. Where that cannot work (Android 7, or a link that is only a stream) the file is
      * copied into the work folder. Null when it could not be read.
      */
-    private fun <T> withInput(uri: Uri, size: Long, use: (input: List<String>, descriptor: FileDescriptor?) -> T): T? {
+    private fun <T> withInput(uri: Uri, size: Long, use: (Input) -> T): T? {
         if (!ffmpeg.exists()) return null
         if (uri.scheme == ContentResolver.SCHEME_FILE) {
             val file = uri.path?.let(::File)?.takeIf { it.canRead() } ?: return null
-            return use(listOf("-i", file.absolutePath), null)
+            return use(Input(file))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 resolver.openFileDescriptor(uri, "r")?.use { file ->
-                    if (seekable(file)) return use(listOf("-i", "fd:"), file.fileDescriptor)
+                    if (seekable(file)) return use(Input(null, file.fileDescriptor))
                 }
-            } catch (_: IOException) {
-                return null
-            } catch (_: SecurityException) {
-                return null
+            } catch (e: SecurityException) {
+                throw noAccess(e)
             }
         }
         val work = File(StoragePaths.tempCleaned, "read-${System.nanoTime()}").apply { mkdirs() }
@@ -283,9 +340,7 @@ class MetadataCleaner(context: Context) {
                     }
                 }
             }
-            if (stopped) null else use(listOf("-i", copy.absolutePath), null)
-        } catch (_: IOException) {
-            null
+            if (stopped) null else use(Input(copy))
         } finally {
             runCatching { work.deleteRecursively() }
         }
@@ -302,8 +357,10 @@ class MetadataCleaner(context: Context) {
     private fun open(uri: Uri) = try {
         resolver.openInputStream(uri) ?: throw IOException("no stream")
     } catch (e: SecurityException) {
-        throw IOException(e)
+        throw noAccess(e)
     }
+
+    private fun noAccess(e: SecurityException) = FileNotFoundException().apply { initCause(e) }
 
     private fun nameAndSize(uri: Uri): Pair<String, Long> {
         var name = ""
@@ -341,6 +398,8 @@ class MetadataCleaner(context: Context) {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && uri.scheme == ContentResolver.SCHEME_CONTENT
 
     companion object {
+        private val NOTHING = Details(emptyList())
+        private val PLACES = setOf(Detail.LOCATION, Detail.SENSOR)
         private const val SPARE_BYTES = 50L * 1024 * 1024
         private val PICTURE_BRANDS = setOf("heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1", "avif", "avis")
         private val users = AtomicInteger()
@@ -349,8 +408,8 @@ class MetadataCleaner(context: Context) {
         val busy: Boolean get() = users.get() > 0
 
         /** Work left by a session that was killed. */
-        suspend fun clearLeftovers() = withContext(Dispatchers.IO) {
-            if (!busy) StoragePaths.tempCleaned.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
+        suspend fun clearLeftovers(work: () -> File = { StoragePaths.tempCleaned }) = withContext(Dispatchers.IO) {
+            if (!busy) work().listFiles()?.forEach { runCatching { it.deleteRecursively() } }
         }
 
         private val stdin = Any()

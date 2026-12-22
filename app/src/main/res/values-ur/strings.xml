@@ -482,19 +482,36 @@
     <string name="lyrics_tool_unreadable_body">یہ فائل ایسا گانا نہیں جسے Hazel پڑھ سکے۔ کوئی اور منتخب کریں۔</string>
     <string name="clean_title">میٹا ڈیٹا صاف کریں</string>
     <string name="clean_row_summary">تصاویر، ویڈیوز اور گانے</string>
-    <string name="clean_description">مقام، کیمرے کی تفصیلات اور ٹیگز کے بغیر کاپیاں محفوظ کرتا ہے۔ آپ کی چنی ہوئی فائلیں کبھی نہیں بدلتیں۔</string>
+    <string name="clean_description">چنیں کہ تصاویر، ویڈیوز اور گانوں سے کیا ہٹانا ہے، پھر صاف کاپیاں محفوظ کریں۔ منتخب فائلیں کبھی تبدیل نہیں ہوتیں۔</string>
     <string name="clean_pick">فائلیں چنیں</string>
     <string name="clean_pick_summary">JPEG، PNG اور WebP تصاویر، ویڈیوز اور گانے۔ HEIC اور RAW تصاویر معاون نہیں۔</string>
     <string name="clean_saved_photos">تصاویر یہاں محفوظ ہوئیں</string>
-    <string name="clean_action">%1$d صاف کریں</string>
+    <string name="clean_save">محفوظ کریں</string>
+    <string name="clean_save_count">%1$d محفوظ کریں</string>
+    <string name="clean_reading">پڑھا جا رہا ہے</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">1 فائل میں %d تفصیل</item>
+        <item quantity="other">1 فائل میں %d تفصیلات</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%2$d فائلوں میں %1$d تفصیل</item>
+        <item quantity="other">%2$d فائلوں میں %1$d تفصیلات</item>
+    </plurals>
+    <string name="clean_clear_all">سب ہٹائیں</string>
+    <string name="clean_restore_all">سب بحال کریں</string>
+    <string name="clean_removed_count">%2$d میں سے %1$d ہٹائی گئیں</string>
+    <string name="clean_remove_one">%1$s ہٹائیں</string>
+    <string name="clean_restore_one">%1$s بحال کریں</string>
+    <string name="clean_removed_too">یہ بھی ہٹایا گیا، کیونکہ اس میں ہٹائی گئی معلومات دوبارہ ہو سکتی ہیں</string>
+    <string name="clean_removed_whole">یہ فارمیٹ صرف پورا صاف کیا جا سکتا ہے</string>
     <string name="clean_progress">صاف ہو رہا ہے %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d تفصیل ملی</item>
         <item quantity="other">%d تفصیلات ملیں</item>
     </plurals>
     <string name="clean_nothing_found">کوئی تفصیل نہیں ملی</string>
-    <string name="clean_location_hidden">Android اسے Hazel سے چھپاتا ہے۔ صاف کاپی میں یہ نہیں ہے۔</string>
-    <string name="clean_location_maybe">ممکن ہے Android اسے Hazel سے چھپا رہا ہو۔ صاف کاپی میں یہ نہیں ہوتا۔</string>
+    <string name="clean_location_hidden">Android اسے Hazel سے چھپاتا ہے۔</string>
+    <string name="clean_location_maybe">ممکن ہے Android اسے Hazel سے چھپا رہا ہو۔ محفوظ کاپی میں یہ نہیں ہوتا۔</string>
     <string name="clean_detail_location">مقام</string>
     <string name="clean_detail_sensor">حرکت اور مقام کا ٹریک</string>
     <string name="clean_detail_taken">کب لی گئی</string>
@@ -510,8 +527,10 @@
     <string name="clean_detail_extra">اندر ایک اور تصویر یا ویڈیو</string>
     <string name="clean_detail_data_track">اضافی ڈیٹا ٹریک</string>
     <string name="clean_detail_camera_values">کیمرے کی دیگر تفصیلات</string>
+    <string name="clean_detail_hidden">کیمرے یا ایپ کا پوشیدہ ڈیٹا</string>
     <string name="clean_problem_unsupported">یہ فارمیٹ معاون نہیں</string>
     <string name="clean_problem_unreadable">پڑھی نہیں جا سکی</string>
+    <string name="clean_problem_access">فائل منتقل یا حذف ہو گئی یا Hazel اسے اب نہیں کھول سکتا۔ دوبارہ چنیں۔</string>
     <string name="clean_problem_damaged">فائل خراب ہے</string>
     <string name="clean_problem_space">خالی جگہ کافی نہیں</string>
     <string name="clean_problem_not_cleaned">صاف نہیں ہو سکی، اس لیے کاپی محفوظ نہیں کی گئی</string>

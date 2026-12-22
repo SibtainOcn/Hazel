@@ -86,7 +86,7 @@ internal object MediaMetadata {
     private val STRUCTURE = setOf(
         "major_brand", "minor_version", "compatible_brands", "duration", "vendor_id", "language", "bps",
         "number_of_frames", "number_of_bytes", "alpha_mode", "metadatacreationdate", "filename", "mimetype",
-        "service_name", "service_provider", "variant_bitrate"
+        "service_name", "service_provider", "variant_bitrate", "itunsmpb", "itunnorm"
     )
     /** What a container that never got a date reads as. */
     private val NO_DATE = listOf("1970-01-01T00:00:00", "1904-01-01T00:00:00")
@@ -96,30 +96,56 @@ internal object MediaMetadata {
         it.endsWith("handler") || it.endsWith("handle") || it.startsWith("core media") || it.startsWith("iso media file")
     }
 
+    private val LINKS = setOf("purl", "url", "website", "webpage_url")
+    private val TEXTS = setOf("comment", "description", "synopsis")
+    private val CHAPTER = Regex("chapter\\d+(name|url)?")
+
+    /** What a tag called [name] tells; null for what says nothing or only describes the file itself. */
+    fun detail(name: String, value: String, evenBlank: Boolean = false): Found? {
+        val key = name.lowercase(Locale.ROOT)
+        val short = key.removePrefix("com.apple.quicktime.").removePrefix("com.android.").substringBefore("-eng").substringBefore("-xxx")
+        if (value.isBlank() && !evenBlank || short in STRUCTURE || short.startsWith("_statistics")) return null
+        // "sort_album", "album-sort" and "ALBUMSORT" repeat the album's name.
+        val plain = short.removePrefix("sort_").removeSuffix("sort").trimEnd('-', '_').replace("albumartist", "album_artist")
+        return when {
+            short.startsWith("id3v2_priv") -> Found(Detail.HIDDEN, opaque = true)
+            short.startsWith("location") -> Found(Detail.LOCATION, FoundText.placeOfIso6709(value) ?: value)
+            short == "handler_name" -> if (plainHandler(value)) null else Found(Detail.OTHER, value, "handler_name")
+            short in setOf("creation_time", "creationdate", "date_recorded") -> if (NO_DATE.any { value.startsWith(it) }) null else Found(Detail.TAKEN, FoundText.isoDate(value))
+            short in setOf("make", "model", "manufacturer") -> Found(Detail.CAMERA, value)
+            short in setOf("encoder", "encoded_by", "software", "version", "encoding_tool", "writing_library") ->
+                if (value.lowercase(Locale.ROOT) in PLAIN_WRITER) null else Found(Detail.SOFTWARE, value)
+            plain in setOf("title", "name") -> Found(Detail.TITLE, value)
+            plain in setOf("artist", "album_artist", "author", "composer", "performer") -> Found(Detail.ARTIST, value)
+            plain == "album" -> Found(Detail.ALBUM, value)
+            short in setOf("date", "year", "originaldate", "originalyear", "release_date", "releasedate") -> Found(Detail.DATE, value)
+            short == "genre" -> Found(Detail.GENRE, value)
+            short == "copyright" -> Found(Detail.COPYRIGHT, value)
+            "lyrics" in short -> Found(Detail.LYRICS, value)
+            CHAPTER.matches(short) -> Found(Detail.CHAPTERS)
+            short in LINKS || short in TEXTS && value.startsWith("http") && ' ' !in value -> Found(Detail.LINK, value)
+            short in TEXTS -> Found(Detail.DESCRIPTION, value)
+            else -> Found(Detail.OTHER, value, key)
+        }
+    }
+
+    /** What ffmpeg sees, joined with what only [tags] reads. Without [tags] the details can only go all at once. */
+    fun details(listing: Listing, tags: List<Found>?): Details {
+        val seen = found(listing)
+        val own = tags.orEmpty()
+        val keys = own.mapTo(HashSet()) { it.key }
+        val opaque = own.filter { it.opaque }.mapTo(HashSet()) { it.key }
+        val shown = seen.map { if (it.key in opaque) it.copy(opaque = true) else it }
+        val more = own.filter { mine -> seen.none { it.key == mine.key } }
+        return Details(FoundText.tidy(shown + more), whole = tags == null || seen.any { it.key !in keys })
+    }
+
     fun found(listing: Listing): List<Found> = FoundText.tidy(buildList {
         val maker = StringBuilder()
         fun tag(key: String, value: String) {
-            if (value.isBlank() || key in STRUCTURE || key.startsWith("_statistics")) return
-            val short = key.removePrefix("com.apple.quicktime.").removePrefix("com.android.").substringBefore("-eng").substringBefore("-xxx")
-            when {
-                short.startsWith("location") -> add(Found(Detail.LOCATION, FoundText.placeOfIso6709(value) ?: value))
-                short == "handler_name" -> if (!plainHandler(value)) add(Found(Detail.OTHER, value, "handler_name"))
-                short in setOf("creation_time", "creationdate") -> if (NO_DATE.none { value.startsWith(it) }) add(Found(Detail.TAKEN, FoundText.isoDate(value)))
-                short in setOf("make", "model", "manufacturer") -> { if (value !in maker) maker.append(if (maker.isEmpty()) value else " $value") }
-                short in setOf("encoder", "encoded_by", "software", "version", "encoding_tool", "writing_library") ->
-                    if (value.lowercase(Locale.ROOT) !in PLAIN_WRITER) add(Found(Detail.SOFTWARE, value))
-                short == "title" || short == "name" -> add(Found(Detail.TITLE, value))
-                short in setOf("artist", "album_artist", "author", "composer", "performer") -> add(Found(Detail.ARTIST, value))
-                short == "album" -> add(Found(Detail.ALBUM, value))
-                short in setOf("date", "year") -> add(Found(Detail.DATE, value))
-                short == "genre" -> add(Found(Detail.GENRE, value))
-                short == "copyright" -> add(Found(Detail.COPYRIGHT, value))
-                "lyrics" in short -> add(Found(Detail.LYRICS, value))
-                short == "purl" || short in setOf("comment", "description", "synopsis") && value.startsWith("http") && ' ' !in value ->
-                    add(Found(Detail.LINK, value))
-                short in setOf("comment", "description", "synopsis") -> add(Found(Detail.DESCRIPTION, value))
-                else -> add(Found(Detail.OTHER, value, key))
-            }
+            val found = detail(key, value) ?: return
+            if (found.kind != Detail.CAMERA) add(found)
+            else if (value !in maker) maker.append(if (maker.isEmpty()) value else " $value")
         }
         listing.tags.forEach { (k, v) -> tag(k, v) }
         listing.streams.forEach { s ->
@@ -173,6 +199,10 @@ internal object MediaMetadata {
         if (extension == "m4v") addAll(listOf("-f", "mp4"))
         add(output)
     }
+
+    /** True when [copy], which lost only some details, still holds the same picture, sound and subtitles. */
+    fun sameMedia(original: Listing, copy: Listing): Boolean =
+        copy.hasMedia && kept(original).map { it.type to it.format } == kept(copy).map { it.type to it.format }
 
     /** True when [copy] holds the same streams as [original] and none of its metadata. */
     fun verified(original: Listing, copy: Listing): Boolean =

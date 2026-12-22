@@ -491,11 +491,30 @@
     <string name="lyrics_tool_unreadable_body">Ese archivo no es una canción que Hazel pueda leer. Elige otro.</string>
     <string name="clean_title">Limpiar metadatos</string>
     <string name="clean_row_summary">Fotos, vídeos y canciones</string>
-    <string name="clean_description">Guarda copias sin la ubicación, los datos de la cámara ni las etiquetas. Los archivos que elijas nunca se modifican.</string>
+    <string name="clean_description">Elige qué quitar de tus fotos, vídeos y canciones y guarda copias limpias. Los archivos que eliges nunca se modifican.</string>
     <string name="clean_pick">Elegir archivos</string>
     <string name="clean_pick_summary">Fotos JPEG, PNG y WebP, vídeos y canciones. Las fotos HEIC y RAW no son compatibles.</string>
     <string name="clean_saved_photos">Fotos guardadas en</string>
-    <string name="clean_action">Limpiar %1$d</string>
+    <string name="clean_save">Guardar</string>
+    <string name="clean_save_count">Guardar %1$d</string>
+    <string name="clean_reading">Leyendo</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d dato en 1 archivo</item>
+        <item quantity="many">%d de datos en 1 archivo</item>
+        <item quantity="other">%d datos en 1 archivo</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d dato en %2$d archivos</item>
+        <item quantity="many">%1$d de datos en %2$d archivos</item>
+        <item quantity="other">%1$d datos en %2$d archivos</item>
+    </plurals>
+    <string name="clean_clear_all">Quitar todo</string>
+    <string name="clean_restore_all">Restaurar todo</string>
+    <string name="clean_removed_count">%1$d de %2$d quitados</string>
+    <string name="clean_remove_one">Quitar %1$s</string>
+    <string name="clean_restore_one">Restaurar %1$s</string>
+    <string name="clean_removed_too">También se quita, porque puede repetir lo que quitaste</string>
+    <string name="clean_removed_whole">Este formato solo se puede limpiar por completo</string>
     <string name="clean_progress">Limpiando %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d dato encontrado</item>
@@ -503,8 +522,8 @@
         <item quantity="other">%d datos encontrados</item>
     </plurals>
     <string name="clean_nothing_found">No se encontraron datos</string>
-    <string name="clean_location_hidden">Android se la oculta a Hazel. La copia limpia no la tiene.</string>
-    <string name="clean_location_maybe">Puede que Android se la oculte a Hazel. La copia limpia no la tiene.</string>
+    <string name="clean_location_hidden">Android la oculta a Hazel.</string>
+    <string name="clean_location_maybe">Es posible que Android la oculte a Hazel. La copia guardada no la incluye.</string>
     <string name="clean_detail_location">Ubicación</string>
     <string name="clean_detail_sensor">Pista de movimiento y ubicación</string>
     <string name="clean_detail_taken">Tomada</string>
@@ -520,8 +539,10 @@
     <string name="clean_detail_extra">Otra imagen o vídeo dentro</string>
     <string name="clean_detail_data_track">Pista de datos adicional</string>
     <string name="clean_detail_camera_values">Otros valores de la cámara</string>
+    <string name="clean_detail_hidden">Datos ocultos de la cámara o de apps</string>
     <string name="clean_problem_unsupported">Este formato no es compatible</string>
     <string name="clean_problem_unreadable">No se pudo leer</string>
+    <string name="clean_problem_access">Se movió, se eliminó o Hazel ya no puede abrirlo. Elígelo de nuevo.</string>
     <string name="clean_problem_damaged">El archivo está dañado</string>
     <string name="clean_problem_space">No hay suficiente espacio libre</string>
     <string name="clean_problem_not_cleaned">No se pudo limpiar, así que no se guardó ninguna copia</string>

@@ -23,7 +23,7 @@ import java.util.zip.Inflater
 class DamagedPictureException(message: String) : IOException(message)
 
 /**
- * Writes a JPEG, PNG or WebP again without its metadata. The compressed picture is copied byte
+ * Writes a JPEG, PNG or WebP again without all or some of its metadata. The compressed picture is copied byte
  * for byte, never decoded; what the picture needs to look right (colour profile, transparency,
  * the turn of a rotated photo) stays.
  */
@@ -35,8 +35,9 @@ object PictureCleaner {
         val kind: Kind,
         val orientation: Int,
         val found: List<Found>,
-        /** WebP only: the bytes of all kept chunks, which its header states up front. */
-        internal val keptBytes: Long = 0
+        /** WebP only: the bytes of all kept chunks and their flags, which its header states up front. */
+        internal val keptBytes: Long = 0,
+        internal val flags: Int = 0
     )
 
     private const val COPY_BUFFER = 64 * 1024
@@ -57,21 +58,25 @@ object PictureCleaner {
     /** Reads the whole picture and lists its metadata; throws [DamagedPictureException] when it is broken. */
     fun scan(open: () -> InputStream): Scan = open().use { walk(it, null, null) }
 
-    /** Writes the clean copy to [out] after a full check, so a broken picture writes nothing. */
-    fun clean(open: () -> InputStream, out: OutputStream): Scan {
+    /**
+     * Writes the clean copy to [out] after a full check, so a broken picture writes nothing. [removed] is what
+     * to leave out, as [Details.removed] gives it; null leaves out everything.
+     */
+    fun clean(open: () -> InputStream, out: OutputStream, removed: Set<DetailKey>? = null): Scan {
         val first = scan(open)
-        open().use { walk(it, out, first) }
+        val plan = if (removed != null && first.kind == Kind.WEBP) open().use { walk(it, null, first, removed) } else first
+        open().use { walk(it, out, plan, removed) }
         out.flush()
         return first
     }
 
-    private fun walk(input: InputStream, out: OutputStream?, first: Scan?): Scan {
+    private fun walk(input: InputStream, out: OutputStream?, first: Scan?, removed: Set<DetailKey>? = null): Scan {
         val source = Source(input)
         return try {
             when (source.peekKind()) {
-                Kind.JPEG -> Jpeg(source, out).walk()
-                Kind.PNG -> Png(source, out).walk(first)
-                Kind.WEBP -> Webp(source, out).walk(first)
+                Kind.JPEG -> Jpeg(source, out, removed).walk()
+                Kind.PNG -> Png(source, out, removed).walk(first)
+                Kind.WEBP -> Webp(source, out, removed).walk(first)
                 null -> throw DamagedPictureException("not a JPEG, PNG or WebP")
             }
         } catch (_: EOFException) {
@@ -81,7 +86,7 @@ object PictureCleaner {
 
     // ── JPEG ──
 
-    private class Jpeg(private val source: Source, private val out: OutputStream?) {
+    private class Jpeg(private val source: Source, private val out: OutputStream?, private val removed: Set<DetailKey>?) {
         private val found = ArrayList<Found>()
         private var orientation = 1
         private var exifSeen = false
@@ -111,7 +116,7 @@ object PictureCleaner {
             }
             if (scans == 0) damaged("no picture data")
             out?.write(byteArrayOf(0xFF.toByte(), EOI.toByte()))
-            source.rest().takeIf { it > 0 }?.let { found += Found(Detail.EXTRA, FoundText.size(it)) }
+            found += extra(source, out, removed)
             return Scan(Kind.JPEG, orientation, FoundText.tidy(found))
         }
 
@@ -146,38 +151,49 @@ object PictureCleaner {
             fun after(id: String) = body.copyOfRange(id.length, body.size)
             when {
                 marker == 0xE0 && starts("JFIF\u0000") && body.size >= 14 -> {
-                    if (body[12].toInt() != 0 && body[13].toInt() != 0) found += Found(Detail.PREVIEW)
-                    body[12] = 0
-                    body[13] = 0
-                    write(marker, body.copyOf(14))
+                    val preview = body[12].toInt() != 0 && body[13].toInt() != 0
+                    if (preview) found += Found(Detail.PREVIEW)
+                    if (preview && keeps(removed, Detail.PREVIEW)) write(marker, body)
+                    else {
+                        body[12] = 0
+                        body[13] = 0
+                        write(marker, body.copyOf(14))
+                    }
                 }
-                marker == 0xE0 -> found += if (starts("JFXX\u0000")) Found(Detail.PREVIEW) else other(marker, body)
+                marker == 0xE0 -> block(marker, body, if (starts("JFXX\u0000")) Found(Detail.PREVIEW) else other(marker, body))
                 marker == 0xE1 && starts("Exif\u0000") && body.size > 6 -> {
                     val exif = PictureTags.exif(body.copyOfRange(6, body.size))
                     found += exif.found
-                    if (!exifSeen) {
-                        exifSeen = true
-                        orientation = exif.orientation
-                        if (orientation != 1) write(marker, "Exif\u0000\u0000".toByteArray(Charsets.ISO_8859_1) + PictureTags.orientationOnly(orientation))
-                    }
+                    val first = !exifSeen
+                    exifSeen = true
+                    if (first) orientation = exif.orientation
+                    val left = if (removed != null) exifLeft(body.copyOfRange(6, body.size), exif, removed)
+                    else PictureTags.orientationOnly(orientation).takeIf { first && orientation != 1 }
+                    if (left != null) write(marker, "Exif\u0000\u0000".toByteArray(Charsets.ISO_8859_1) + left)
                 }
-                marker == 0xE1 && starts(XMP) -> found += PictureTags.xmp(after(XMP))
-                marker == 0xE1 && starts(XMP_MORE) -> found += Found(Detail.OTHER, name = "Extended XMP")
+                marker == 0xE1 && starts(XMP) -> block(marker, body, *PictureTags.xmp(after(XMP)).toTypedArray())
+                marker == 0xE1 && starts(XMP_MORE) -> block(marker, body, Found(Detail.OTHER, name = "Extended XMP", opaque = true))
                 marker == 0xE2 && starts("ICC_PROFILE\u0000") -> write(marker, body)
-                // The pictures it points to sit after the end marker and are listed there.
-                marker == 0xE2 && starts("MPF\u0000") -> Unit
+                // The pictures these describe sit after the end marker and are listed there.
+                marker == 0xE2 && (starts("MPF\u0000") || starts("urn:iso:std:iso:ts:21496")) -> if (keeps(removed, Detail.EXTRA)) write(marker, body)
                 marker == 0xEB && body.size > 8 && "jumb" in String(body, 0, minOf(body.size, 32), Charsets.ISO_8859_1) ->
-                    found += Found(Detail.OTHER, name = "Content Credentials")
-                marker == 0xED && starts("Photoshop 3.0\u0000") -> found += PictureTags.iptc(after("Photoshop 3.0\u0000"))
+                    block(marker, body, Found(Detail.OTHER, name = "Content Credentials", opaque = true))
+                marker == 0xED && starts("Photoshop 3.0\u0000") -> block(marker, body, *PictureTags.iptc(after("Photoshop 3.0\u0000")).toTypedArray())
                 marker == 0xEE && starts("Adobe") && body.size >= 12 -> write(marker, body.copyOf(12))
-                marker == 0xFE -> found += Found(Detail.DESCRIPTION, String(body, Charsets.UTF_8))
-                else -> found += other(marker, body)
+                marker == 0xFE -> block(marker, body, Found(Detail.DESCRIPTION, String(body, Charsets.UTF_8)))
+                else -> block(marker, body, other(marker, body))
             }
+        }
+
+        /** A segment that stays or goes as one; the last of its details stands for it. */
+        private fun block(marker: Int, body: ByteArray, vararg details: Found) {
+            found += details
+            if (removed != null && details.last().key !in removed) write(marker, body)
         }
 
         private fun other(marker: Int, body: ByteArray): Found {
             val id = String(body, 0, minOf(body.size, 24), Charsets.ISO_8859_1).takeWhile { it in ' '..'~' }
-            return Found(Detail.OTHER, FoundText.size(body.size.toLong()), id.takeIf { it.length >= 3 } ?: "APP${marker - 0xE0}")
+            return Found(Detail.OTHER, FoundText.size(body.size.toLong()), id.takeIf { it.length >= 3 } ?: "APP${marker - 0xE0}", opaque = true)
         }
 
         /** Copies compressed data up to the next marker that ends it, and returns that marker. */
@@ -201,7 +217,7 @@ object PictureCleaner {
 
     // ── PNG ──
 
-    private class Png(private val source: Source, private val out: OutputStream?) {
+    private class Png(private val source: Source, private val out: OutputStream?, private val removed: Set<DetailKey>?) {
         private val found = ArrayList<Found>()
         private var orientation = 1
 
@@ -222,18 +238,18 @@ object PictureCleaner {
                     if (name[0] in 'A'..'Z' && name !in CRITICAL) damaged("unknown critical chunk")
                     pictured = pictured || name == "IDAT"
                     // The turn goes before the picture data, where every reader looks for it.
-                    if (name == "IDAT" && first != null && first.orientation != 1 && orientation != first.orientation) {
+                    if (name == "IDAT" && removed == null && first != null && first.orientation != 1 && orientation != first.orientation) {
                         orientation = first.orientation
                         chunk("eXIf", PictureTags.orientationOnly(orientation))
                     }
                     copyChunk(name, length, type)
                     if (name == "IEND") break
                 } else {
-                    drop(name, length)
+                    metadata(name, length, type)
                 }
             }
             if (!pictured) damaged("no picture data")
-            source.rest().takeIf { it > 0 }?.let { found += Found(Detail.EXTRA, FoundText.size(it)) }
+            found += extra(source, out, removed)
             return Scan(Kind.PNG, orientation, FoundText.tidy(found))
         }
 
@@ -253,26 +269,35 @@ object PictureCleaner {
             out?.run { write(int(body.size.toLong())); write(type); write(body); write(int(crc.value)) }
         }
 
-        private fun drop(name: String, length: Long) {
+        private fun metadata(name: String, length: Long, type: ByteArray) {
             if (length > READ_LIMIT) {
-                source.copy(length + 4, null)
-                found += Found(Detail.OTHER, FoundText.size(length), name)
+                val large = Found(Detail.OTHER, FoundText.size(length), name, opaque = true)
+                found += large
+                if (removed != null && large.key !in removed) copyChunk(name, length, type) else source.copy(length + 4, null)
                 return
             }
             val body = source.bytes(length.toInt())
             source.copy(4, null)
-            found += when (name) {
+            val details = when (name) {
                 "tEXt", "zTXt", "iTXt" -> text(name, body)
-                "eXIf" -> PictureTags.exif(body).also { if (out == null) orientation = it.orientation }.found
+                "eXIf" -> {
+                    val exif = PictureTags.exif(body)
+                    if (out == null) orientation = exif.orientation
+                    found += exif.found
+                    if (removed != null) exifLeft(body, exif, removed)?.let { chunk(name, it) }
+                    return
+                }
                 "tIME" -> if (body.size != 7) emptyList() else listOf(Found(Detail.EDITED, FoundText.exifDate("%04d:%02d:%02d %02d:%02d:%02d".format(
                     java.util.Locale.ROOT, (body[0].toInt() and 0xFF shl 8) or (body[1].toInt() and 0xFF), body[2], body[3], body[4], body[5], body[6]))))
-                "caBX" -> listOf(Found(Detail.OTHER, name = "Content Credentials"))
-                else -> listOf(Found(Detail.OTHER, FoundText.size(length), name))
+                "caBX" -> listOf(Found(Detail.OTHER, name = "Content Credentials", opaque = true))
+                else -> listOf(Found(Detail.OTHER, FoundText.size(length), name, opaque = true))
             }
+            found += details
+            if (removed != null && details.isNotEmpty() && details.last().key !in removed) chunk(name, body)
         }
 
         private fun text(name: String, body: ByteArray): List<Found> {
-            val end = body.indexOf(0).takeIf { it > 0 } ?: return listOf(Found(Detail.OTHER, name = name))
+            val end = body.indexOf(0).takeIf { it > 0 } ?: return listOf(Found(Detail.OTHER, name = name, opaque = true))
             val key = String(body, 0, end, Charsets.ISO_8859_1)
             val value: ByteArray = when (name) {
                 "tEXt" -> body.copyOfRange(end + 1, body.size)
@@ -286,7 +311,7 @@ object PictureCleaner {
                 }
             }
             if (key == "XML:com.adobe.xmp") return PictureTags.xmp(value)
-            if (key.startsWith("Raw profile type")) return listOf(Found(Detail.OTHER, FoundText.size(value.size.toLong()), key.removePrefix("Raw profile type ").uppercase(java.util.Locale.ROOT)))
+            if (key.startsWith("Raw profile type")) return listOf(Found(Detail.OTHER, FoundText.size(value.size.toLong()), key.removePrefix("Raw profile type ").uppercase(java.util.Locale.ROOT), opaque = true))
             return listOf(PictureTags.text(key, String(value, if (name == "iTXt") Charsets.UTF_8 else Charsets.ISO_8859_1)))
         }
 
@@ -324,17 +349,18 @@ object PictureCleaner {
 
     // ── WebP ──
 
-    private class Webp(private val source: Source, private val out: OutputStream?) {
+    private class Webp(private val source: Source, private val out: OutputStream?, private val removed: Set<DetailKey>?) {
         private val found = ArrayList<Found>()
         private var orientation = 1
         private var kept = 0L
+        private var flags = 0
 
         fun walk(first: Scan?): Scan {
             source.bytes(4)
             var left = source.u32le() - 4
             source.bytes(4)
             if (left < 8) damaged("bad file length")
-            val turn = first?.orientation?.takeIf { it != 1 }?.let(PictureTags::orientationOnly)
+            val turn = first?.orientation?.takeIf { it != 1 && removed == null }?.let(PictureTags::orientationOnly)
             out?.write("RIFF".toByteArray() + little((first?.keptBytes ?: 0) + 4) + "WEBP".toByteArray())
             var pictured = false
             var extended = false
@@ -354,6 +380,7 @@ object PictureCleaner {
                         val body = source.bytes(10)
                         body[0] = (body[0].toInt() and (EXIF_FLAG or XMP_FLAG).inv()).toByte()
                         if (turn != null) body[0] = (body[0].toInt() or EXIF_FLAG).toByte()
+                        if (removed != null) body[0] = (body[0].toInt() or (first?.flags ?: 0)).toByte()
                         chunk(name, body)
                     }
                     "VP8 ", "VP8L", "ALPH", "ANIM", "ANMF", "ICCP" -> {
@@ -375,22 +402,37 @@ object PictureCleaner {
                                 val exif = PictureTags.exif(tiff)
                                 found += exif.found
                                 if (extended) orientation = exif.orientation
+                                if (removed != null) exifLeft(tiff, exif, removed)?.let { keep(name, it, EXIF_FLAG) }
                             }
-                            name == "XMP " && body != null -> found += PictureTags.xmp(body)
-                            else -> found += Found(Detail.OTHER, FoundText.size(length), name.trim())
+                            name == "XMP " && body != null -> {
+                                val xmp = PictureTags.xmp(body)
+                                found += xmp
+                                if (removed != null && xmp.last().key !in removed) keep(name, body, XMP_FLAG)
+                            }
+                            else -> {
+                                val other = Found(Detail.OTHER, FoundText.size(length), name.trim(), opaque = true)
+                                found += other
+                                if (removed != null && other.key !in removed) keep(name, body ?: damaged("too large to keep"), 0)
+                            }
                         }
                     }
                 }
             }
             if (!pictured) damaged("no picture data")
             if (turn != null) chunk("EXIF", turn) else if (first == null && orientation != 1) kept += 8 + PictureTags.orientationOnly(orientation).size
-            source.rest().takeIf { it > 0 }?.let { found += Found(Detail.EXTRA, FoundText.size(it)) }
-            return Scan(Kind.WEBP, orientation, FoundText.tidy(found), kept)
+            found += extra(source, out, removed)
+            return Scan(Kind.WEBP, orientation, FoundText.tidy(found), kept, flags)
         }
 
         private fun chunk(name: String, body: ByteArray) {
             out?.write(name.toByteArray() + little(body.size.toLong()) + body)
-            kept += 8 + body.size
+            if (body.size % 2 == 1) out?.write(0)
+            kept += 8 + body.size + body.size % 2
+        }
+
+        private fun keep(name: String, body: ByteArray, flag: Int) {
+            chunk(name, body)
+            flags = flags or flag
         }
 
         private fun little(v: Long) = byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte())
@@ -399,6 +441,18 @@ object PictureCleaner {
             const val EXIF_FLAG = 0x08
             const val XMP_FLAG = 0x04
         }
+    }
+
+    private fun keeps(removed: Set<DetailKey>?, kind: Detail) = removed != null && DetailKey(kind) !in removed
+
+    /** What stays of an EXIF block; one that could not be read stays or goes as it is. */
+    private fun exifLeft(tiff: ByteArray, exif: PictureTags.Exif, removed: Set<DetailKey>): ByteArray? =
+        if (exif.readable) PictureTags.edit(tiff, removed.mapTo(HashSet()) { it.kind }) else tiff.takeIf { exif.found.single().key !in removed }
+
+    /** What follows the picture's own end. */
+    private fun extra(source: Source, out: OutputStream?, removed: Set<DetailKey>?): List<Found> {
+        val size = source.rest(out.takeIf { keeps(removed, Detail.EXTRA) })
+        return if (size > 0) listOf(Found(Detail.EXTRA, FoundText.size(size), opaque = true)) else emptyList()
     }
 
     private fun damaged(why: String): Nothing = throw DamagedPictureException(why)
@@ -472,11 +526,12 @@ object PictureCleaner {
         }
 
         /** The bytes left after the picture's end, 0 when they are only padding. */
-        fun rest(): Long {
+        fun rest(out: OutputStream?): Long {
             var count = 0L
             var any = false
             while (fill()) {
                 if (!any) for (i in at until end) if (buffer[i].toInt() != 0) { any = true; break }
+                out?.write(buffer, at, end - at)
                 count += end - at
                 at = end
             }

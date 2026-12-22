@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+/** Permanent: guards that a removed location is really gone and that picture data is never changed. */
 class PictureCleanerTest {
 
     private fun b(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
@@ -84,6 +85,28 @@ class PictureCleanerTest {
         assertContentEquals(webp(vp8x(0x38) + image + riff("EXIF", turned)), clean(webpFile).first)
         assertContentEquals(webp(vp8x(0x30) + image), clean(webp(vp8x(0x34) + image + riff("XMP ", s("<x/>")))).first)
         assertDamaged(webpFile, 0 until webpFile.size)
+    }
+
+    @Test
+    fun `only the location goes, camera and picture stay`() {
+        val exif = s("MM") + b(0, 42) + be(8) +
+            b(0, 2) + b(1, 0x0F, 0, 2) + be(6) + be(38) + b(0x88, 0x25, 0, 4) + be(1) + be(44) + be(0) + s("Canon\u0000") +
+            b(0, 4) + b(0, 1, 0, 2) + be(2) + s("N\u0000\u0000\u0000") + b(0, 2, 0, 5) + be(3) + be(98) +
+            b(0, 3, 0, 2) + be(2) + s("E\u0000\u0000\u0000") + b(0, 4, 0, 5) + be(3) + be(122) + be(0) +
+            be(28) + be(1) + be(30) + be(1) + be(0) + be(1) + be(77) + be(1) + be(15) + be(1) + be(0) + be(1)
+        val picture = seg(0xDB, ByteArray(65)) + seg(0xC0, b(8, 0, 1, 0, 1, 1, 1, 0x11, 0)) + seg(0xDA, b(1, 1, 0, 0, 63, 0)) + b(1, 2, 3) + b(0xFF, 0xD9)
+        val xmp = seg(0xE1, s("http://ns.adobe.com/xap/1.0/\u0000<x exif:GPSLatitude=\"28,30N\" exif:GPSLongitude=\"77,15E\"/>"))
+        val jpeg = b(0xFF, 0xD8) + seg(0xE1, s("Exif\u0000\u0000") + exif) + xmp + picture
+
+        val details = Details(PictureCleaner.scan { jpeg.inputStream() }.found)
+        val removed = details.removed(setOf(DetailKey(Detail.LOCATION)))
+        val out = ByteArrayOutputStream()
+        PictureCleaner.clean({ jpeg.inputStream() }, out, removed)
+        val copy = out.toByteArray()
+        assertEquals(listOf(Found(Detail.CAMERA, "Canon")), PictureCleaner.scan { copy.inputStream() }.found)
+        assertContentEquals(picture, copy.takeLast(picture.size).toByteArray())
+        assertTrue("GPSLatitude" !in String(copy, Charsets.ISO_8859_1))
+        assertEquals(-1, copy.toList().windowed(8).indexOf((be(28) + be(1)).toList()), "the coordinates are still in the file")
     }
 }
 

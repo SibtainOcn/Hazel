@@ -21,11 +21,45 @@ import kotlin.math.abs
 enum class Detail {
     LOCATION, SENSOR, TAKEN, EDITED, CAMERA, LENS, SERIAL, AUTHOR,
     TITLE, ARTIST, ALBUM, DATE, GENRE, DESCRIPTION, LINK, COPYRIGHT, LYRICS, COVER, CHAPTERS,
-    SOFTWARE, PREVIEW, EXTRA, DATA_TRACK, CAMERA_VALUES, OTHER
+    SOFTWARE, PREVIEW, EXTRA, DATA_TRACK, CAMERA_VALUES, HIDDEN, OTHER
 }
 
-/** One detail in a file. [name] is the file's own word for an [Detail.OTHER]; a blank [value] means it is there but not readable. */
-data class Found(val kind: Detail, val value: String = "", val name: String = "")
+/**
+ * One detail in a file. [name] is the file's own word for an [Detail.OTHER]; a blank [value] means it is there but not readable.
+ * An [opaque] one is a block that cannot be split and may repeat any other detail. [holder] names the block this was read out of.
+ */
+data class Found(val kind: Detail, val value: String = "", val name: String = "", val opaque: Boolean = false, val holder: String = "") {
+    val key: DetailKey get() = DetailKey(kind, if (kind == Detail.OTHER) name else "")
+}
+
+/** What the user removes in one go: every copy of one kind of detail. */
+data class DetailKey(val kind: Detail, val name: String = "")
+
+/** A file's details and which of them have to go together. [whole] files can only lose all of them. */
+class Details(val found: List<Found>, val whole: Boolean = false) {
+
+    val keys: List<DetailKey> = found.map { it.key }.distinct()
+    private val opaque = found.filter { it.opaque }.mapTo(HashSet()) { it.key }
+
+    /**
+     * Everything a save removes when the user marks [marked]. A block that cannot be split may hold another
+     * copy of a marked detail, so it goes too, and with it the details that were only written there.
+     */
+    fun removed(marked: Set<DetailKey>): Set<DetailKey> {
+        val out = keys.filterTo(LinkedHashSet()) { it in marked }
+        if (out.isEmpty()) return out
+        if (whole) return keys.toSet()
+        if (out.any { it !in opaque && it.kind != Detail.PREVIEW }) out += opaque
+        // Extra pictures are found through offsets that hold only while no other block leaves the file.
+        if (out.any { it.kind != Detail.PREVIEW && it.kind != Detail.HIDDEN }) keys.filterTo(out) { it.kind == Detail.EXTRA }
+        val left = left(out).mapTo(HashSet()) { it.key }
+        keys.filterTo(out) { it !in left }
+        return out
+    }
+
+    fun left(removed: Set<DetailKey>): List<Found> =
+        found.filter { it.key !in removed && (it.holder.isEmpty() || DetailKey(Detail.OTHER, it.holder) !in removed) }
+}
 
 internal object FoundText {
 

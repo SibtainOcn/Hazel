@@ -500,11 +500,32 @@
     <string name="lyrics_tool_unreadable_body">Этот файл не песня, которую может прочитать Hazel. Выберите другой.</string>
     <string name="clean_title">Очистить метаданные</string>
     <string name="clean_row_summary">Фото, видео и песни</string>
-    <string name="clean_description">Сохраняет копии без местоположения, данных камеры и тегов. Выбранные файлы не меняются.</string>
+    <string name="clean_description">Выберите, что удалить из фото, видео и песен, и сохраните чистые копии. Выбранные файлы не изменяются.</string>
     <string name="clean_pick">Выбрать файлы</string>
     <string name="clean_pick_summary">Фото JPEG, PNG и WebP, видео и песни. Фото HEIC и RAW не поддерживаются.</string>
     <string name="clean_saved_photos">Папка для фото</string>
-    <string name="clean_action">Очистить %1$d</string>
+    <string name="clean_save">Сохранить</string>
+    <string name="clean_save_count">Сохранить %1$d</string>
+    <string name="clean_reading">Чтение</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d сведение в 1 файле</item>
+        <item quantity="few">%d сведения в 1 файле</item>
+        <item quantity="many">%d сведений в 1 файле</item>
+        <item quantity="other">%d сведения в 1 файле</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d сведение, файлов: %2$d</item>
+        <item quantity="few">%1$d сведения, файлов: %2$d</item>
+        <item quantity="many">%1$d сведений, файлов: %2$d</item>
+        <item quantity="other">%1$d сведения, файлов: %2$d</item>
+    </plurals>
+    <string name="clean_clear_all">Удалить всё</string>
+    <string name="clean_restore_all">Вернуть всё</string>
+    <string name="clean_removed_count">Удалено %1$d из %2$d</string>
+    <string name="clean_remove_one">Удалить: %1$s</string>
+    <string name="clean_restore_one">Вернуть: %1$s</string>
+    <string name="clean_removed_too">Тоже удалено: здесь может повторяться то, что вы удалили</string>
+    <string name="clean_removed_whole">Этот формат можно очистить только целиком</string>
     <string name="clean_progress">Очистка %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">Найдена %d запись</item>
@@ -513,8 +534,8 @@
         <item quantity="other">Найдено %d записи</item>
     </plurals>
     <string name="clean_nothing_found">Данные не найдены</string>
-    <string name="clean_location_hidden">Android скрывает его от Hazel. В чистой копии его нет.</string>
-    <string name="clean_location_maybe">Возможно, Android скрывает его от Hazel. В чистой копии его нет.</string>
+    <string name="clean_location_hidden">Android скрывает его от Hazel.</string>
+    <string name="clean_location_maybe">Возможно, Android скрывает его от Hazel. В сохранённой копии его нет.</string>
     <string name="clean_detail_location">Местоположение</string>
     <string name="clean_detail_sensor">Дорожка движения и местоположения</string>
     <string name="clean_detail_taken">Снято</string>
@@ -530,8 +551,10 @@
     <string name="clean_detail_extra">Ещё одно фото или видео внутри</string>
     <string name="clean_detail_data_track">Дополнительная дорожка данных</string>
     <string name="clean_detail_camera_values">Другие данные камеры</string>
+    <string name="clean_detail_hidden">Скрытые данные камеры или приложения</string>
     <string name="clean_problem_unsupported">Этот формат не поддерживается</string>
     <string name="clean_problem_unreadable">Не удалось прочитать</string>
+    <string name="clean_problem_access">Файл перемещён, удалён или больше не доступен Hazel. Выберите его снова.</string>
     <string name="clean_problem_damaged">Файл повреждён</string>
     <string name="clean_problem_space">Недостаточно свободного места</string>
     <string name="clean_problem_not_cleaned">Не удалось очистить, поэтому копия не сохранена</string>
