@@ -15,6 +15,7 @@ import android.Manifest
 import android.net.Uri
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VideoFile
@@ -76,13 +78,19 @@ import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
 import com.hazel.android.data.ToolDir
 import com.hazel.android.download.formatTimestamp
+import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.components.player.FullscreenPlayer
+import com.hazel.android.ui.components.player.InlinePlayer
 import com.hazel.android.ui.components.player.OfflinePlayback
+import com.hazel.android.ui.components.player.PlayerMenuWindows
+import com.hazel.android.ui.components.player.rememberPlaybackController
+import com.hazel.android.ui.components.player.rememberPlayerMenus
 import com.hazel.android.ui.screens.download.DetailsStrip
 import com.hazel.android.ui.screens.download.ExportProgress
 import com.hazel.android.ui.screens.preferences.ActionSettingRow
@@ -96,9 +104,10 @@ import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFile
-import com.hazel.android.util.StoragePaths
+import java.io.File
 
-private val PICK_TYPES = arrayOf("video/*")
+// A request for video/* alone goes to Android's photo picker, which hands over an id in place of the file's name.
+private val PICK_TYPES = arrayOf("video/*", "application/vnd.rn-realmedia")
 
 /** Takes the audio out of a video file on the phone; the picker opens when a file is to be chosen. */
 @Composable
@@ -129,33 +138,30 @@ fun ConverterScreen(onBack: () -> Unit) {
 
     val prepared = state.prepared
     val busy = state.progress != null
-    SettingsScreen(title = stringResource(R.string.converter_title), onBack = onBack) {
+    BackHandler(enabled = prepared != null, onBack = vm::close)
+    SettingsScreen(title = stringResource(R.string.converter_title), onBack = if (prepared != null) vm::close else onBack) {
         val reading = state.reading
         if (prepared == null) {
-            ConnectedRows(listOf {
-                ActionSettingRow(
-                    Icons.Filled.VideoFile,
-                    stringResource(R.string.converter_choose_video),
-                    onClick = { if (reading == null) pick() else vm.stop() },
-                    summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
-                    else stringResource(R.string.converter_choose_video_hint),
-                    trailing = { PreferencesChevron() }
-                )
-            })
+            ConnectedRows(listOf(
+                {
+                    ActionSettingRow(
+                        Icons.Filled.VideoFile,
+                        stringResource(R.string.converter_choose_video),
+                        onClick = { if (reading == null) pick() else vm.stop() },
+                        summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
+                        else stringResource(R.string.converter_choose_video_hint),
+                        trailing = { PreferencesChevron() }
+                    )
+                },
+                { ToolFolderRow(ToolDir.CONVERTER, stringResource(R.string.converter_label_saved_to), Icons.Filled.MusicNote) }
+            ))
             return@SettingsScreen
         }
-        val shown = coverShown(state.cover, state.artwork?.toURI()?.toString())
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black),
-            contentAlignment = Alignment.Center
-        ) {
-            if (shown != null) AsyncImage(model = shown, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
-        }
+        VideoPreview(
+            file = prepared.input,
+            cover = coverShown(state.cover, state.artwork?.toURI()?.toString()),
+            paused = busy || editing
+        )
         Spacer(modifier = Modifier.height(4.dp))
         DetailsStrip(
             title = state.details.title.ifBlank { prepared.name },
@@ -186,8 +192,7 @@ fun ConverterScreen(onBack: () -> Unit) {
                     enabled = !busy,
                     trailing = { PreferencesChevron() }
                 )
-            },
-            { ToolFolderRow(ToolDir.CONVERTER, stringResource(R.string.converter_label_saved_to), enabled = !busy) }
+            }
         ))
         Spacer(modifier = Modifier.height(16.dp))
         val progress = state.progress
@@ -275,6 +280,35 @@ fun ConverterScreen(onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.save_location_close)) } }
         )
     }
+}
+
+/** The picked video, waiting to be played; its cover when this phone cannot play it. */
+@Composable
+private fun VideoPreview(file: File, cover: String?, paused: Boolean) {
+    val controller = rememberPlaybackController(Uri.fromFile(file).toString(), playWhenReady = false)
+    val menus = rememberPlayerMenus()
+    var fullscreen by remember(controller) { mutableStateOf(false) }
+    LaunchedEffect(controller, paused) { if (paused) controller.pause() }
+
+    val shape = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+    if (controller.phase == PlaybackController.Phase.FAILED) {
+        Box(modifier = shape.background(Color.Black), contentAlignment = Alignment.Center) {
+            if (cover != null) AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
+        }
+        return
+    }
+    InlinePlayer(
+        controller = controller,
+        thumbnail = cover,
+        fullscreen = fullscreen,
+        onFullscreen = { fullscreen = true },
+        menus = menus,
+        onClose = null,
+        modifier = shape
+    )
+    PlayerMenuWindows(controller, menus)
+    if (fullscreen) FullscreenPlayer(controller = controller, thumbnail = cover, onExit = { fullscreen = false })
 }
 
 @Composable
