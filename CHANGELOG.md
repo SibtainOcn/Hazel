@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
 - Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
-- A home-screen widget with Studio and Clean.
+- A home-screen widget with Studio and Clean, which are in the app icon's shortcuts too in place of Preferences.
 - Hazel Studio picks videos, pictures and music from your Hazel downloads too, hidden and archived ones included.
 - Hazel Studio in Preferences › Tools cuts, orders and joins music on a timeline and saves them as one file, without encoding when they share a format.
 - Hazel Studio takes videos and pictures too, moved, cropped and turned on the preview, and saves everything as one MP4. Music can play under them in audio rows, each clip with its own volume.
