@@ -27,7 +27,7 @@ Hazel Studio's check is Kotlin and runs the app's own export code, so nothing is
 
 `studio/StudioJoinLive.kt` cuts and joins generated songs in every format, checks the length, the silence of a
 muted clip and that no work file is left, and prints the time and memory an hour-long song takes. `studio/StudioVideoLive.kt`
-exports marked videos and pictures (moved, turned, cropped, mirrored, upright phone video, clear PNG, HDR, uneven
+exports marked videos and pictures (on a color, a picture or a blur, at 0.25x to 4x, moved, turned, cropped, mirrored, upright phone video, clear PNG, HDR, uneven
 frames, no sound) and compares where they land with the maths the preview uses, and that sound and picture stay
 together. Both need ffmpeg on the PATH, no network.
 

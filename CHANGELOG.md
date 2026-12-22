@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The app name on the opening screen reads the right way round in right-to-left languages.
 - The GitHub star count in Preferences shimmers while it loads.
+- File sizes in Preferences read the right way round in Urdu, and after changing the language.
 - Downloads running in the background for six hours on Android 15 pause and can be resumed instead of closing the app.
 - Buttons and other controls that showed a stock purple now use the accent colour.
 - The Converter keeps the video's own file name, plays the video with a seek bar and full screen, and shows its save folder before a file is picked.
