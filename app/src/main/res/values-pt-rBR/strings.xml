@@ -465,7 +465,7 @@
     <string name="settings_search_hint">Encontre uma configuração pelo nome ou pelo que ela faz</string>
     <string name="settings_search_none">Nenhuma configuração encontrada para %1$s</string>
     <string name="preferences_battery_title">Downloads em segundo plano</string>
-    <string name="preferences_battery_body">Alguns celulares param downloads em segundo plano para poupar bateria. Uso irrestrito evita isso.</string>
+    <string name="preferences_battery_body">Eles podem parar com a tela desligada. Permita uma vez para que continuem.</string>
     <string name="preferences_downloads">Downloads</string>
     <string name="preferences_appearance">Aparência</string>
     <string name="preferences_language">Idioma</string>

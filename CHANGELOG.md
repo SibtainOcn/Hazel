@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sites that read only with an API key or app password, such as Danbooru, Gelbooru and Bluesky accounts, ask for it in a sheet when a link needs it; saved keys are listed under Cookies (#506).
 - Home-screen widgets are see-through, with the wallpaper blurred behind them on Samsung with One UI 7 and later (#510).
 - A 2×2 quick actions widget with Media, Gallery and Downloads.
+- Brown, Caramel and Chestnut accent colors.
+- The Background downloads card in Preferences is redesigned, with an Allow button.
 
 ### Fixed
 - Buttons and other controls that showed a stock purple now use the accent colour.

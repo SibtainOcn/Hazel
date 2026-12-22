@@ -447,7 +447,7 @@
     <string name="settings_search_hint">按名称或用途查找设置</string>
     <string name="settings_search_none">没有找到与 %1$s 相关的设置</string>
     <string name="preferences_battery_title">后台下载</string>
-    <string name="preferences_battery_body">部分手机为省电会中断后台下载。设为不受限制即可避免。</string>
+    <string name="preferences_battery_body">屏幕关闭后可能会中断。允许一次即可继续下载。</string>
     <string name="preferences_downloads">下载</string>
     <string name="preferences_appearance">外观</string>
     <string name="preferences_language">语言</string>
