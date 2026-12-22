@@ -7,8 +7,8 @@
         android:id="@+id/action_media"
         style="@style/Widget.Hazel.Pill"
         android:background="@drawable/widget_pill_start">
-        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_media_settings" />
-        <TextView android:id="@+id/label_media" style="@style/Widget.Hazel.PillLabel" android:text="@string/search_mode_media" />
+        <ImageView style="@style/Widget.Hazel.PillIcon.Stacked" android:src="@drawable/ic_media_settings" />
+        <TextView android:id="@+id/label_media" style="@style/Widget.Hazel.PillLabel.Stacked" android:text="@string/search_mode_media" />
     </LinearLayout>
 
     <LinearLayout
@@ -16,8 +16,8 @@
         style="@style/Widget.Hazel.Pill"
         android:layout_marginStart="3dp"
         android:background="@drawable/widget_pill_end">
-        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_gallery_settings" />
-        <TextView android:id="@+id/label_gallery" style="@style/Widget.Hazel.PillLabel" android:text="@string/nav_gallery" />
+        <ImageView style="@style/Widget.Hazel.PillIcon.Stacked" android:src="@drawable/ic_gallery_settings" />
+        <TextView android:id="@+id/label_gallery" style="@style/Widget.Hazel.PillLabel.Stacked" android:text="@string/nav_gallery" />
     </LinearLayout>
 
     <ImageView

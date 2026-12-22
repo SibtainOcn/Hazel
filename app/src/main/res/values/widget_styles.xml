@@ -43,6 +43,13 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
+    <!-- Smaller above a label in the one-row widgets, which are barely taller than the two. -->
+    <style name="Widget.Hazel.PillIcon.Stacked">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:padding">6dp</item>
+    </style>
+
     <style name="Widget.Hazel.PillLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -54,6 +61,10 @@
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">#FFFFFFFF</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Widget.Hazel.PillLabel.Stacked">
+        <item name="android:layout_marginTop">3dp</item>
     </style>
 
     <style name="Widget.Hazel.PillLabel.Row">
