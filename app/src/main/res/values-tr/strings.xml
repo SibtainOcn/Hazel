@@ -482,7 +482,7 @@
     <string name="lyrics_tool_failed_body">Şarkı sözleriyle birlikte kaydedilemedi. Tekrar deneyin veya başka bir dosya seçin.</string>
     <string name="lyrics_tool_unreadable_title">Dosya okunamadı</string>
     <string name="lyrics_tool_unreadable_body">Bu dosya Hazel\'in okuyabildiği bir şarkı değil. Başka birini seçin.</string>
-    <string name="studio_row_hint">Video, resim ve şarkıları kes ve birleştir</string>
+    <string name="studio_row_hint">Video, resim ve müzikleri kes ve birleştir</string>
     <string name="studio_empty">Başlamak için bir video veya ses seçin.</string>
     <string name="studio_reading">Dosyalar okunuyor</string>
     <string name="studio_unreadable">Hazel bazı dosyaları okuyamadı.</string>
@@ -503,7 +503,7 @@
     <string name="studio_tool_replace">Değiştir</string>
     <string name="studio_tool_crop">Kırp</string>
     <string name="studio_tool_back">Tüm videoya dön</string>
-    <string name="studio_add_where">Ana sıraya</string>
+    <string name="studio_import">Medya içe aktar</string>
     <string name="studio_add_video">Video</string>
     <string name="studio_add_picture">Resim</string>
     <string name="studio_add_audio">Ses</string>
@@ -541,6 +541,15 @@
     <string name="studio_move_above">Üstteki satıra taşı</string>
     <string name="studio_move_below">Alttaki satıra taşı</string>
     <string name="studio_next_clip">Sonraki klibi seç</string>
+    <string name="studio_downloads">Hazel’den</string>
+    <string name="studio_downloads_hint">İndirmelerinden seç</string>
+    <string name="studio_pick_order">İstediğin sırayla dokun</string>
+    <string name="studio_pick_one">Bir dosya seç</string>
+    <string name="studio_pick_state">Seçildi, numara %1$d</string>
+    <string name="studio_add_count">%1$d ekle</string>
+    <string name="studio_file_missing">Dosya bulunamadı</string>
+    <string name="studio_music">Müzik</string>
+    <string name="studio_pictures">Resimler</string>
     <string name="studio_format_video">MP4 video, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Klibin kenarına çok yakın</string>
     <string name="studio_drop_hint">Çalması gereken yere bırakın</string>
@@ -555,10 +564,10 @@
     <string name="studio_summary">%1$s, %2$s, yaklaşık %3$s</string>
     <string name="studio_details_hint">Dosya için tek başlık, sanatçı ve kapak</string>
     <string name="studio_details_hint_plain">Dosya için tek başlık ve sanatçı</string>
-    <string name="studio_cover_first">İlk şarkıdan</string>
+    <string name="studio_cover_first">İlk parçadan</string>
     <string name="studio_format_joined">Aynı biçim, kodlanmadan birleştirilir</string>
     <string name="studio_format_lossless">Aynı biçim, kayıpsız yeniden kodlanır</string>
-    <string name="studio_format_mixed">Şarkılar farklı, bu yüzden bir kez kodlanır</string>
+    <string name="studio_format_mixed">Müzik dosyaları farklı, bu yüzden bir kez kodlanır</string>
     <string name="studio_format_muted">Bir klip sessizde, bu yüzden dosya bir kez kodlanır</string>
     <string name="studio_exporting">Dışa aktarılıyor</string>
     <string name="studio_percent">%%%1$d</string>
@@ -579,7 +588,7 @@
     <string name="studio_error_save">Dosya seçilen klasöre kaydedilemedi. Başka bir klasör seçip yeniden deneyin.</string>
     <string name="studio_error_other">Dışa aktarırken bir sorun oluştu. Yeniden deneyin veya başka bir biçim seçin.</string>
     <string name="studio_error_time">Android’in arka plan süre sınırına ulaşıldı. Düzenlemen duruyor: Hazel’i aç ve yeniden dışa aktar.</string>
-    <string name="studio_cleanup_description">Düzenlenen videolar, resimler ve şarkılar. Studio kapanınca boşaltılır.</string>
+    <string name="studio_cleanup_description">Düzenlenen videolar, resimler ve müzikler. Studio kapanınca boşaltılır.</string>
     <string name="clean_title">Meta verileri temizle</string>
     <string name="clean_row_summary">Fotoğraflar, videolar ve şarkılar</string>
     <string name="clean_description">Fotoğraf, video ve şarkılardan neyin kaldırılacağını seçin, sonra temiz kopyaları kaydedin. Seçtiğiniz dosyalar asla değişmez.</string>

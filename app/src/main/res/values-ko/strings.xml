@@ -473,7 +473,7 @@
     <string name="lyrics_tool_failed_body">노래를 가사와 함께 저장하지 못했어요. 다시 시도하거나 다른 파일을 고르세요.</string>
     <string name="lyrics_tool_unreadable_title">파일을 읽을 수 없음</string>
     <string name="lyrics_tool_unreadable_body">Hazel이 읽을 수 있는 노래 파일이 아니에요. 다른 파일을 고르세요.</string>
-    <string name="studio_row_hint">동영상, 사진, 노래를 자르고 이어 붙이기</string>
+    <string name="studio_row_hint">동영상, 사진, 음악을 자르고 이어 붙이기</string>
     <string name="studio_empty">동영상이나 오디오를 선택해 시작하세요.</string>
     <string name="studio_reading">파일을 읽는 중</string>
     <string name="studio_unreadable">Hazel이 일부 파일을 읽지 못했습니다.</string>
@@ -494,7 +494,7 @@
     <string name="studio_tool_replace">바꾸기</string>
     <string name="studio_tool_crop">자르기</string>
     <string name="studio_tool_back">전체 동영상으로 돌아가기</string>
-    <string name="studio_add_where">기본 줄에 추가</string>
+    <string name="studio_import">미디어 가져오기</string>
     <string name="studio_add_video">동영상</string>
     <string name="studio_add_picture">사진</string>
     <string name="studio_add_audio">오디오</string>
@@ -532,6 +532,15 @@
     <string name="studio_move_above">위 줄로 이동</string>
     <string name="studio_move_below">아래 줄로 이동</string>
     <string name="studio_next_clip">다음 클립 선택</string>
+    <string name="studio_downloads">Hazel에서</string>
+    <string name="studio_downloads_hint">다운로드에서 선택</string>
+    <string name="studio_pick_order">원하는 순서대로 탭하세요</string>
+    <string name="studio_pick_one">파일 하나 선택</string>
+    <string name="studio_pick_state">선택됨, %1$d번</string>
+    <string name="studio_add_count">%1$d개 추가</string>
+    <string name="studio_file_missing">파일을 찾을 수 없음</string>
+    <string name="studio_music">음악</string>
+    <string name="studio_pictures">사진</string>
     <string name="studio_format_video">MP4 동영상, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">클립 가장자리에 너무 가깝습니다</string>
     <string name="studio_drop_hint">재생할 위치에 놓으세요</string>
@@ -545,10 +554,10 @@
     <string name="studio_summary">%1$s, %2$s, 약 %3$s</string>
     <string name="studio_details_hint">파일 전체에 제목, 아티스트, 커버 하나</string>
     <string name="studio_details_hint_plain">파일 전체에 제목과 아티스트 하나</string>
-    <string name="studio_cover_first">첫 번째 노래에서</string>
+    <string name="studio_cover_first">첫 번째 트랙에서</string>
     <string name="studio_format_joined">같은 형식이라 인코딩 없이 이어 붙입니다</string>
     <string name="studio_format_lossless">같은 형식이며 손실 없이 다시 인코딩합니다</string>
-    <string name="studio_format_mixed">노래 형식이 달라 한 번 인코딩합니다</string>
+    <string name="studio_format_mixed">음악 파일 형식이 달라 한 번 인코딩합니다</string>
     <string name="studio_format_muted">음소거된 클립이 있어 한 번 인코딩합니다</string>
     <string name="studio_exporting">내보내는 중</string>
     <string name="studio_percent">%1$d%%</string>
@@ -569,7 +578,7 @@
     <string name="studio_error_save">선택한 폴더에 저장할 수 없습니다. 다른 폴더를 선택한 뒤 다시 시도하세요.</string>
     <string name="studio_error_other">내보내는 중 문제가 발생했습니다. 다시 시도하거나 다른 형식을 선택하세요.</string>
     <string name="studio_error_time">Android의 백그라운드 시간 제한에 도달했습니다. 편집 내용은 그대로 있으니 Hazel을 열어 다시 내보내세요.</string>
-    <string name="studio_cleanup_description">편집 중인 동영상, 사진, 노래입니다. Studio를 닫으면 비워집니다.</string>
+    <string name="studio_cleanup_description">편집 중인 동영상, 사진, 음악입니다. Studio를 닫으면 비워집니다.</string>
     <string name="clean_title">메타데이터 지우기</string>
     <string name="clean_row_summary">사진, 동영상, 노래</string>
     <string name="clean_description">사진, 동영상, 노래에서 제거할 항목을 고르고 깨끗한 사본을 저장하세요. 선택한 파일은 바뀌지 않습니다.</string>

@@ -63,7 +63,7 @@ class StudioStoreTest {
     @Test
     fun `videos and pictures come back with their places`() {
         val video = song(5).copy(audio = null, picture = StudioPicture(1, 1080, 1920, 29.97f, hdr = true, coloured = true))
-        val picture = StudioSource(6, Uri.parse("content://pictures/6"), "6.png", 9, StudioClip.ENDLESS, null, FileTrimmer.Details(), null, StudioPicture(0, 40, 30))
+        val picture = StudioSource(6, Uri.parse("content://pictures/6"), "6.png", 9, StudioClip.ENDLESS, null, FileTrimmer.Details(), null, StudioPicture(0, 40, 30), entry = 77)
         val clips = listOf(
             StudioClip(7, 5, 60_000_000, place = StudioPlace(0.1f, -0.2f, 1.5f, 12f, 3, true, StudioCrop(0.1f, 0.2f, 0.3f, 0.05f)), volume = 150),
             StudioClip(8, 6, StudioClip.ENDLESS, -2_000_000, StudioClip.STILL_US)
@@ -101,7 +101,7 @@ class StudioStoreTest {
         for (kept in listOf(null, edit)) {
             if (kept != null) StudioStore.save(context, kept)
             val editor = StudioViewModel(context as Application)
-            editor.add(listOf(Uri.parse("content://songs/none")))
+            editor.add(listOf(StudioPick(Uri.parse("content://songs/none"))))
             val end = System.currentTimeMillis() + 10_000
             while (editor.state.value.reading && System.currentTimeMillis() < end) {
                 Thread.sleep(20)

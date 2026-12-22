@@ -1251,7 +1251,7 @@ enum class HistoryView(
 
 /** The screen's title, which opens the other views. */
 @Composable
-private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+internal fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
     val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
     Box {

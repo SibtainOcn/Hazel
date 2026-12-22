@@ -491,7 +491,7 @@
     <string name="lyrics_tool_failed_body">La chanson n\'a pas pu être enregistrée avec ses paroles. Réessayez ou choisissez un autre fichier.</string>
     <string name="lyrics_tool_unreadable_title">Lecture du fichier impossible</string>
     <string name="lyrics_tool_unreadable_body">Ce fichier n\'est pas une chanson que Hazel peut lire. Choisissez-en un autre.</string>
-    <string name="studio_row_hint">Couper et assembler vidéos, images et titres</string>
+    <string name="studio_row_hint">Couper et assembler vidéos, images et musique</string>
     <string name="studio_empty">Choisissez une vidéo ou un audio pour commencer.</string>
     <string name="studio_reading">Lecture des fichiers</string>
     <string name="studio_unreadable">Hazel n\'a pas pu lire certains fichiers.</string>
@@ -512,7 +512,7 @@
     <string name="studio_tool_replace">Remplacer</string>
     <string name="studio_tool_crop">Recadrer</string>
     <string name="studio_tool_back">Revenir à la vidéo entière</string>
-    <string name="studio_add_where">Dans la rangée principale</string>
+    <string name="studio_import">Importer des médias</string>
     <string name="studio_add_video">Vidéo</string>
     <string name="studio_add_picture">Image</string>
     <string name="studio_add_audio">Audio</string>
@@ -550,6 +550,15 @@
     <string name="studio_move_above">Déplacer vers la piste du dessus</string>
     <string name="studio_move_below">Déplacer vers la piste du dessous</string>
     <string name="studio_next_clip">Sélectionner le clip suivant</string>
+    <string name="studio_downloads">Depuis Hazel</string>
+    <string name="studio_downloads_hint">Choisir parmi vos téléchargements</string>
+    <string name="studio_pick_order">Touchez dans l’ordre voulu</string>
+    <string name="studio_pick_one">Choisissez un fichier</string>
+    <string name="studio_pick_state">Sélectionné, numéro %1$d</string>
+    <string name="studio_add_count">Ajouter %1$d</string>
+    <string name="studio_file_missing">Fichier introuvable</string>
+    <string name="studio_music">Musique</string>
+    <string name="studio_pictures">Images</string>
     <string name="studio_format_video">Vidéo MP4, %1$d × %2$d, %3$d ips</string>
     <string name="studio_too_close">Trop près du bord du clip</string>
     <string name="studio_drop_hint">Déposez-le là où il doit être lu</string>
@@ -565,10 +574,10 @@
     <string name="studio_summary">%1$s, %2$s, environ %3$s</string>
     <string name="studio_details_hint">Un titre, un artiste et une pochette pour le fichier</string>
     <string name="studio_details_hint_plain">Un titre et un artiste pour le fichier</string>
-    <string name="studio_cover_first">Du premier titre</string>
+    <string name="studio_cover_first">De la première piste</string>
     <string name="studio_format_joined">Même format, assemblés sans encodage</string>
     <string name="studio_format_lossless">Même format, réencodé sans perte</string>
-    <string name="studio_format_mixed">Les titres diffèrent, ils sont donc encodés une fois</string>
+    <string name="studio_format_mixed">Les fichiers de musique diffèrent, ils sont donc encodés une fois</string>
     <string name="studio_format_muted">Un clip est muet, le fichier est donc encodé une fois</string>
     <string name="studio_exporting">Exportation</string>
     <string name="studio_percent">%1$d %%</string>
@@ -589,7 +598,7 @@
     <string name="studio_error_save">Le fichier n\'a pas pu être enregistré dans le dossier choisi. Choisissez un autre dossier et réessayez.</string>
     <string name="studio_error_other">Un problème est survenu pendant l\'exportation. Réessayez ou choisissez un autre format.</string>
     <string name="studio_error_time">La limite de temps en arrière-plan d’Android est atteinte. Votre montage est conservé : ouvrez Hazel et exportez-le à nouveau.</string>
-    <string name="studio_cleanup_description">Vidéos, images et titres en cours de montage. Vidé à la fermeture de Studio.</string>
+    <string name="studio_cleanup_description">Vidéos, images et musique en cours de montage. Vidé à la fermeture de Studio.</string>
     <string name="clean_title">Nettoyer les métadonnées</string>
     <string name="clean_row_summary">Photos, vidéos et chansons</string>
     <string name="clean_description">Choisissez ce qu\'il faut retirer de vos photos, vidéos et chansons, puis enregistrez des copies propres. Les fichiers choisis ne sont jamais modifiés.</string>

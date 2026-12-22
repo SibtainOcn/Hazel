@@ -17,6 +17,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hazel.android.R
+import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
@@ -32,6 +33,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -154,16 +160,38 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private val opened = viewModelScope.launch {
-        val kept = withContext(Dispatchers.IO) { StudioStore.load(app) }
+        val kept = withContext(Dispatchers.IO) {
+            StudioStore.load(app)?.let { it.copy(sources = it.sources.mapValues { (_, s) -> s.copy(uri = s.uriNow(app)) }) }
+        }
         if (kept != null) reopen(kept)
         _state.update { it.copy(opening = false) }
         // Not children of this job, which add waits for.
         if (kept != null) viewModelScope.launch { refresh(kept.sources.values) }
+        viewModelScope.launch { follow() }
         viewModelScope.launch {
             changes.collectLatest {
                 delay(SAVE_AFTER_MS)
                 write()
             }
+        }
+    }
+
+    /** Keeps up with downloads that move while they are in the edit, as when one is hidden. */
+    private suspend fun follow() {
+        val used = _state.map { it.sources }.distinctUntilChanged()
+        used.first { all -> all.values.any { it.entry != null } }
+        combine(used, DownloadHistoryRepository.getHistory(app)) { sources, history ->
+            val places = history.associate { it.id to it.fileUri }
+            sources.values.mapNotNull { source ->
+                val now = places[source.entry]?.takeIf { it.isNotBlank() && it != source.uri.toString() }
+                now?.let { source.id to Uri.parse(it) }
+            }.toMap()
+        }.flowOn(Dispatchers.Default).collect { moved ->
+            if (moved.isEmpty()) return@collect
+            _state.update { s -> s.copy(sources = s.sources.mapValues { (id, source) -> moved[id]?.let { source.copy(uri = it) } ?: source }) }
+            thumbs.renew(moved.keys)
+            preview.renew()
+            changed()
         }
     }
 
@@ -178,7 +206,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Covers are read again, and a song gone since is said once; its clips stay. */
     private suspend fun refresh(sources: Collection<StudioSource>) {
-        val read = readAll(sources.map { it.id to it.uri })
+        val read = readAll(sources.map { it.id to StudioPick(it.uri, it.entry) })
         val found = read.filterIsInstance<StudioRead.Found>().associate { it.source.id to it.source }
         val missing = sources.firstOrNull { it.id !in found }
         _state.update {
@@ -225,7 +253,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** Songs under the main row, from its start and one after another. */
-    fun addAudio(uris: List<Uri>) = bring(uris) { found ->
+    fun addAudio(files: List<StudioPick>) = bring(files) { found ->
         val songs = found.filter { it.audio != null }
         if (songs.size < found.size) _state.update { it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
         if (songs.isEmpty()) return@bring
@@ -241,21 +269,21 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         push(next, select = first)
     }
 
-    fun add(uris: List<Uri>) = bring(uris) { found ->
+    fun add(files: List<StudioPick>) = bring(files) { found ->
         val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
         if (found.any { it.still }) _state.update { it.copy(tip = R.string.studio_picture_hint) }
         if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
     }
 
-    private fun bring(uris: List<Uri>, use: (List<StudioSource>) -> Unit) {
-        if (uris.isEmpty() || _state.value.reading) return
+    private fun bring(files: List<StudioPick>, use: (List<StudioSource>) -> Unit) {
+        if (files.isEmpty() || _state.value.reading) return
         _state.update { it.copy(reading = true, notice = null) }
         viewModelScope.launch {
             // Android may have ended the app behind the file picker, whose answer then comes first.
             opened.join()
             val first = nextSource
-            nextSource += uris.size
-            val read = readAll(uris.mapIndexed { i, uri -> first + i to uri })
+            nextSource += files.size
+            val read = readAll(files.mapIndexed { i, file -> first + i to file })
             val found = read.filterIsInstance<StudioRead.Found>().map { it.source }
             _state.update { it.copy(reading = false, sources = it.sources + found.associateBy { s -> s.id }, notice = noticeOf(read)) }
             use(found)
@@ -268,13 +296,13 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         else -> null
     }
 
-    /** Puts the file at [uri] in the place of the clip called [id]. */
-    fun replace(id: Long, uri: Uri) {
+    /** Puts [file] in the place of the clip called [id]. */
+    fun replace(id: Long, file: StudioPick) {
         if (_state.value.reading) return
         _state.update { it.copy(reading = true, notice = null) }
         viewModelScope.launch {
             opened.join()
-            val read = readAll(listOf(nextSource++ to uri))
+            val read = readAll(listOf(nextSource++ to file))
             val source = (read.first() as? StudioRead.Found)?.source
             _state.update {
                 it.copy(reading = false, notice = noticeOf(read), sources = if (source == null) it.sources else it.sources + (source.id to source))
@@ -283,17 +311,18 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun readAll(songs: List<Pair<Int, Uri>>): List<StudioRead> {
+    private suspend fun readAll(files: List<Pair<Int, StudioPick>>): List<StudioRead> {
         val reader = withContext(Dispatchers.IO) { StudioSourceReader(app, work) }
         readers += reader
         return try {
             coroutineScope {
                 val room = Semaphore(READ_AT_ONCE)
-                songs.map { (id, uri) ->
+                files.map { (id, file) ->
                     async(Dispatchers.IO) {
                         room.withPermit {
-                            StudioFiles.hold(app, uri)
-                            reader.read(id, uri)
+                            if (file.entry == null) StudioFiles.hold(app, file.uri)
+                            val read = reader.read(id, file.uri)
+                            if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry)) else read
                         }
                     }
                 }.awaitAll()

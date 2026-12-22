@@ -271,6 +271,13 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         lanes.clear()
     }
 
+    /** Opens the files again, as when one was moved. */
+    fun renew() {
+        val shown = armed
+        disarm()
+        if (shown && visual && surface != null) arm(_state.value.positionUs)
+    }
+
     private fun disarm() {
         armed = false
         ticker?.cancel()

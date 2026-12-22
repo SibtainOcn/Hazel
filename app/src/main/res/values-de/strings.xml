@@ -482,7 +482,7 @@
     <string name="lyrics_tool_failed_body">Der Song konnte nicht mit seinen Liedtexten gespeichert werden. Versuche es erneut oder wähle eine andere Datei.</string>
     <string name="lyrics_tool_unreadable_title">Datei nicht lesbar</string>
     <string name="lyrics_tool_unreadable_body">Diese Datei ist kein Song, den Hazel lesen kann. Wähle eine andere.</string>
-    <string name="studio_row_hint">Videos, Bilder und Songs schneiden und verbinden</string>
+    <string name="studio_row_hint">Videos, Bilder und Musik schneiden und verbinden</string>
     <string name="studio_empty">Wähle zum Start ein Video oder Audio aus.</string>
     <string name="studio_reading">Dateien werden gelesen</string>
     <string name="studio_unreadable">Einige Dateien konnte Hazel nicht lesen.</string>
@@ -503,7 +503,7 @@
     <string name="studio_tool_replace">Ersetzen</string>
     <string name="studio_tool_crop">Zuschneiden</string>
     <string name="studio_tool_back">Zurück zum ganzen Video</string>
-    <string name="studio_add_where">In die Hauptreihe</string>
+    <string name="studio_import">Medien importieren</string>
     <string name="studio_add_video">Video</string>
     <string name="studio_add_picture">Bild</string>
     <string name="studio_add_audio">Audio</string>
@@ -541,6 +541,15 @@
     <string name="studio_move_above">In die Spur darüber verschieben</string>
     <string name="studio_move_below">In die Spur darunter verschieben</string>
     <string name="studio_next_clip">Nächsten Clip auswählen</string>
+    <string name="studio_downloads">Aus Hazel</string>
+    <string name="studio_downloads_hint">Aus deinen Downloads wählen</string>
+    <string name="studio_pick_order">In gewünschter Reihenfolge antippen</string>
+    <string name="studio_pick_one">Eine Datei wählen</string>
+    <string name="studio_pick_state">Ausgewählt, Nummer %1$d</string>
+    <string name="studio_add_count">%1$d hinzufügen</string>
+    <string name="studio_file_missing">Datei nicht gefunden</string>
+    <string name="studio_music">Musik</string>
+    <string name="studio_pictures">Bilder</string>
     <string name="studio_format_video">MP4-Video, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Zu nah am Rand des Clips</string>
     <string name="studio_drop_hint">Dort ablegen, wo er spielen soll</string>
@@ -555,10 +564,10 @@
     <string name="studio_summary">%1$s, %2$s, etwa %3$s</string>
     <string name="studio_details_hint">Ein Titel, Künstler und Cover für die Datei</string>
     <string name="studio_details_hint_plain">Ein Titel und Künstler für die Datei</string>
-    <string name="studio_cover_first">Vom ersten Song</string>
+    <string name="studio_cover_first">Vom ersten Titel</string>
     <string name="studio_format_joined">Gleiches Format, ohne Kodieren verbunden</string>
     <string name="studio_format_lossless">Gleiches Format, verlustfrei neu kodiert</string>
-    <string name="studio_format_mixed">Die Songs unterscheiden sich, daher werden sie einmal kodiert</string>
+    <string name="studio_format_mixed">Die Musikdateien unterscheiden sich, daher werden sie einmal kodiert</string>
     <string name="studio_format_muted">Ein Clip ist stumm, daher wird die Datei einmal kodiert</string>
     <string name="studio_exporting">Export läuft</string>
     <string name="studio_percent">%1$d %%</string>
@@ -579,7 +588,7 @@
     <string name="studio_error_save">Die Datei konnte nicht im gewählten Ordner gespeichert werden. Wähle einen anderen Ordner und versuche es erneut.</string>
     <string name="studio_error_other">Beim Export ist etwas schiefgegangen. Versuche es erneut oder wähle ein anderes Format.</string>
     <string name="studio_error_time">Das Hintergrund-Zeitlimit von Android wurde erreicht. Deine Bearbeitung bleibt erhalten: Öffne Hazel und exportiere sie erneut.</string>
-    <string name="studio_cleanup_description">Videos, Bilder und Songs in Bearbeitung. Wird geleert, wenn Studio schließt.</string>
+    <string name="studio_cleanup_description">Videos, Bilder und Musik in Bearbeitung. Wird geleert, wenn Studio schließt.</string>
     <string name="clean_title">Metadaten entfernen</string>
     <string name="clean_row_summary">Fotos, Videos und Songs</string>
     <string name="clean_description">Wähle, was aus Fotos, Videos und Songs entfernt wird, und speichere saubere Kopien. Die gewählten Dateien werden nie verändert.</string>

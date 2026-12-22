@@ -496,7 +496,7 @@
     <string name="lyrics_tool_unreadable_body">That file is not a song Hazel can read. Pick another one.</string>
     <string name="studio_row_title" translatable="false">Hazel Studio</string>
     <string name="studio_title" translatable="false">Studio</string>
-    <string name="studio_row_hint">Cut and join videos, pictures and songs</string>
+    <string name="studio_row_hint">Cut and join videos, pictures and music</string>
     <string name="studio_empty">Pick a video or audio to get started.</string>
     <string name="studio_reading">Reading the files</string>
     <string name="studio_unreadable">Hazel could not read some of the files.</string>
@@ -517,7 +517,7 @@
     <string name="studio_tool_replace">Replace</string>
     <string name="studio_tool_crop">Crop</string>
     <string name="studio_tool_back">Back to the whole video</string>
-    <string name="studio_add_where">To the main row</string>
+    <string name="studio_import">Import media</string>
     <string name="studio_add_video">Video</string>
     <string name="studio_add_picture">Picture</string>
     <string name="studio_add_audio">Audio</string>
@@ -555,6 +555,15 @@
     <string name="studio_move_above">Move to the row above</string>
     <string name="studio_move_below">Move to the row below</string>
     <string name="studio_next_clip">Select the next clip</string>
+    <string name="studio_downloads">From Hazel</string>
+    <string name="studio_downloads_hint">Pick from your downloads</string>
+    <string name="studio_pick_order">Tap in the order you want</string>
+    <string name="studio_pick_one">Pick one file</string>
+    <string name="studio_pick_state">Selected, number %1$d</string>
+    <string name="studio_add_count">Add %1$d</string>
+    <string name="studio_file_missing">File not found</string>
+    <string name="studio_music">Music</string>
+    <string name="studio_pictures">Pictures</string>
     <string name="studio_format_video">MP4 video, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Too close to the edge of the clip</string>
     <string name="studio_drop_hint">Drop it where it should play</string>
@@ -569,10 +578,10 @@
     <string name="studio_summary">%1$s, %2$s, about %3$s</string>
     <string name="studio_details_hint">One title, artist and cover for the file</string>
     <string name="studio_details_hint_plain">One title and artist for the file</string>
-    <string name="studio_cover_first">From the first song</string>
+    <string name="studio_cover_first">From the first track</string>
     <string name="studio_format_joined">Same format, joined without encoding</string>
     <string name="studio_format_lossless">Same format, encoded again without loss</string>
-    <string name="studio_format_mixed">The songs differ, so they are encoded once</string>
+    <string name="studio_format_mixed">The music files differ, so they are encoded once</string>
     <string name="studio_format_muted">A clip is muted, so the file is encoded once</string>
     <string name="studio_exporting">Exporting</string>
     <string name="studio_percent">%1$d%%</string>
@@ -593,7 +602,7 @@
     <string name="studio_error_save">The file could not be saved to the chosen folder. Pick another folder and try again.</string>
     <string name="studio_error_other">Something went wrong while exporting. Try again or pick another format.</string>
     <string name="studio_error_time">Android’s background time limit was reached. Your edit is kept: open Hazel and export it again.</string>
-    <string name="studio_cleanup_description">Videos, pictures and songs being edited. Emptied when Studio closes.</string>
+    <string name="studio_cleanup_description">Videos, pictures and music being edited. Emptied when Studio closes.</string>
     <string name="clean_title">Clean metadata</string>
     <string name="clean_row_summary">Photos, videos and songs</string>
     <string name="clean_description">Choose what to remove from your photos, videos and songs, then save clean copies. The files you pick are never changed.</string>

@@ -195,7 +195,7 @@ object StudioExport {
         val libraries = app.applicationInfo.nativeLibraryDir
         val ffmpeg = File(libraries, "libffmpeg.so")
         if (!ffmpeg.exists()) return State.Failed(Reason.OTHER, title)
-        val reader = StudioReader(app, work) { sources.getValue(it).uri }
+        val reader = StudioReader(app, work) { sources.getValue(it).uriNow(app) }
         val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader) { StudioLoad.now(app).threads() }
         this.engine = engine
         if (stopped) return State.Idle
@@ -259,7 +259,7 @@ object StudioExport {
             if (source.picture != null && !source.still) continue
             if (stopped) return@buildMap
             val closest = clips.maxOf { it.place.zoom / minOf(it.place.crop.width, it.place.crop.height) }
-            val bitmap = if (source.still) StudioPictures.load(app, source.uri, (long * closest.coerceAtLeast(1f)).toInt().coerceAtMost(STILL_SIDE))
+            val bitmap = if (source.still) StudioPictures.load(app, source.uriNow(app), (long * closest.coerceAtLeast(1f)).toInt().coerceAtMost(STILL_SIDE))
             else StudioPictures.art(app, source, minOf(canvas.width, canvas.height))
             if (bitmap == null) throw StudioEngine.Failure(clips.first(), "picture not readable")
             val file = File(work, "still-$id")

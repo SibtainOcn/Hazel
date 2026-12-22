@@ -473,7 +473,7 @@
     <string name="lyrics_tool_failed_body">无法连同歌词保存这首歌曲。请重试或选择其他文件。</string>
     <string name="lyrics_tool_unreadable_title">无法读取文件</string>
     <string name="lyrics_tool_unreadable_body">该文件不是 Hazel 能读取的歌曲。请选择其他文件。</string>
-    <string name="studio_row_hint">剪切和拼接视频、图片和歌曲</string>
+    <string name="studio_row_hint">剪切和拼接视频、图片和音乐</string>
     <string name="studio_empty">选择视频或音频即可开始。</string>
     <string name="studio_reading">正在读取文件</string>
     <string name="studio_unreadable">Hazel 无法读取部分文件。</string>
@@ -494,7 +494,7 @@
     <string name="studio_tool_replace">替换</string>
     <string name="studio_tool_crop">裁剪</string>
     <string name="studio_tool_back">返回整个视频</string>
-    <string name="studio_add_where">添加到主轨道</string>
+    <string name="studio_import">导入媒体</string>
     <string name="studio_add_video">视频</string>
     <string name="studio_add_picture">图片</string>
     <string name="studio_add_audio">音频</string>
@@ -532,6 +532,15 @@
     <string name="studio_move_above">移到上一行</string>
     <string name="studio_move_below">移到下一行</string>
     <string name="studio_next_clip">选择下一个片段</string>
+    <string name="studio_downloads">来自 Hazel</string>
+    <string name="studio_downloads_hint">从你的下载中选择</string>
+    <string name="studio_pick_order">按想要的顺序点按</string>
+    <string name="studio_pick_one">选择一个文件</string>
+    <string name="studio_pick_state">已选择，第 %1$d 个</string>
+    <string name="studio_add_count">添加 %1$d 个</string>
+    <string name="studio_file_missing">找不到文件</string>
+    <string name="studio_music">音乐</string>
+    <string name="studio_pictures">图片</string>
     <string name="studio_format_video">MP4 视频，%1$d × %2$d，%3$d fps</string>
     <string name="studio_too_close">离片段边缘太近</string>
     <string name="studio_drop_hint">拖到想要播放的位置后松手</string>
@@ -545,10 +554,10 @@
     <string name="studio_summary">%1$s，%2$s，约 %3$s</string>
     <string name="studio_details_hint">整个文件共用一个标题、艺术家和封面</string>
     <string name="studio_details_hint_plain">整个文件共用一个标题和艺术家</string>
-    <string name="studio_cover_first">来自第一首歌</string>
+    <string name="studio_cover_first">来自第一首音乐</string>
     <string name="studio_format_joined">格式相同，无需编码直接拼接</string>
     <string name="studio_format_lossless">格式相同，无损重新编码</string>
-    <string name="studio_format_mixed">歌曲格式不同，因此会编码一次</string>
+    <string name="studio_format_mixed">音乐文件格式不同，因此会编码一次</string>
     <string name="studio_format_muted">有片段已静音，因此文件会编码一次</string>
     <string name="studio_exporting">正在导出</string>
     <string name="studio_percent">%1$d%%</string>
@@ -569,7 +578,7 @@
     <string name="studio_error_save">无法将文件保存到所选文件夹。请选择其他文件夹后重试。</string>
     <string name="studio_error_other">导出时出了点问题。请重试或选择其他格式。</string>
     <string name="studio_error_time">已达到 Android 的后台时间上限。你的编辑已保留：打开 Hazel 重新导出即可。</string>
-    <string name="studio_cleanup_description">正在编辑的视频、图片和歌曲。关闭 Studio 时会清空。</string>
+    <string name="studio_cleanup_description">正在编辑的视频、图片和音乐。关闭 Studio 时会清空。</string>
     <string name="clean_title">清除元数据</string>
     <string name="clean_row_summary">照片、视频和歌曲</string>
     <string name="clean_description">选择要从照片、视频和歌曲中移除的信息，然后保存干净的副本。所选文件不会被更改。</string>

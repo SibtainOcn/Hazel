@@ -171,6 +171,7 @@ object StudioStore {
         .put("id", s.id).put("uri", s.uri.toString()).put("name", s.name).put("size", s.sizeBytes).put("length", s.durationUs)
         .put("details", JSONArray(s.details.toList()))
         .apply {
+            s.entry?.let { put("entry", it) }
             s.audio?.let { a ->
                 put("stream", a.index).put("codec", a.codec).put("profile", a.profile)
                 put("rate", a.rate).put("channels", a.channels).put("deep", a.deep)
@@ -194,7 +195,8 @@ object StudioStore {
                 it.getInt("index"), it.getInt("width"), it.getInt("height"), it.getDouble("rate").toFloat(),
                 it.getBoolean("hdr"), it.getBoolean("coloured")
             )
-        }
+        },
+        entry = if (json.has("entry")) json.getLong("entry") else null
     )
 
     private fun JSONArray.objects() = List(length()) { getJSONObject(it) }

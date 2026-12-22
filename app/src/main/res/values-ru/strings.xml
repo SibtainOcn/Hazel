@@ -500,7 +500,7 @@
     <string name="lyrics_tool_failed_body">Не удалось сохранить песню с текстом. Попробуйте ещё раз или выберите другой файл.</string>
     <string name="lyrics_tool_unreadable_title">Не удалось прочитать файл</string>
     <string name="lyrics_tool_unreadable_body">Этот файл не песня, которую может прочитать Hazel. Выберите другой.</string>
-    <string name="studio_row_hint">Обрезка и склейка видео, картинок и песен</string>
+    <string name="studio_row_hint">Обрезка и склейка видео, картинок и музыки</string>
     <string name="studio_empty">Выберите видео или аудио, чтобы начать.</string>
     <string name="studio_reading">Чтение файлов</string>
     <string name="studio_unreadable">Hazel не смог прочитать некоторые файлы.</string>
@@ -521,7 +521,7 @@
     <string name="studio_tool_replace">Заменить</string>
     <string name="studio_tool_crop">Кадрировать</string>
     <string name="studio_tool_back">Назад ко всему видео</string>
-    <string name="studio_add_where">В основной ряд</string>
+    <string name="studio_import">Импорт медиа</string>
     <string name="studio_add_video">Видео</string>
     <string name="studio_add_picture">Картинка</string>
     <string name="studio_add_audio">Аудио</string>
@@ -559,6 +559,15 @@
     <string name="studio_move_above">Переместить на дорожку выше</string>
     <string name="studio_move_below">Переместить на дорожку ниже</string>
     <string name="studio_next_clip">Выбрать следующий клип</string>
+    <string name="studio_downloads">Из Hazel</string>
+    <string name="studio_downloads_hint">Выберите из загрузок</string>
+    <string name="studio_pick_order">Нажимайте в нужном порядке</string>
+    <string name="studio_pick_one">Выберите один файл</string>
+    <string name="studio_pick_state">Выбрано, номер %1$d</string>
+    <string name="studio_add_count">Добавить %1$d</string>
+    <string name="studio_file_missing">Файл не найден</string>
+    <string name="studio_music">Музыка</string>
+    <string name="studio_pictures">Изображения</string>
     <string name="studio_format_video">Видео MP4, %1$d × %2$d, %3$d к/с</string>
     <string name="studio_too_close">Слишком близко к краю клипа</string>
     <string name="studio_drop_hint">Отпустите там, где он должен звучать</string>
@@ -575,10 +584,10 @@
     <string name="studio_summary">%1$s, %2$s, около %3$s</string>
     <string name="studio_details_hint">Одно название, исполнитель и обложка для файла</string>
     <string name="studio_details_hint_plain">Одно название и исполнитель для файла</string>
-    <string name="studio_cover_first">Из первой песни</string>
+    <string name="studio_cover_first">Из первого трека</string>
     <string name="studio_format_joined">Один формат, склейка без кодирования</string>
     <string name="studio_format_lossless">Один формат, повторное кодирование без потерь</string>
-    <string name="studio_format_mixed">Песни разные, поэтому кодируются один раз</string>
+    <string name="studio_format_mixed">Музыкальные файлы различаются, поэтому кодируются один раз</string>
     <string name="studio_format_muted">Есть клип без звука, поэтому файл кодируется один раз</string>
     <string name="studio_exporting">Экспорт</string>
     <string name="studio_percent">%1$d %%</string>
@@ -599,7 +608,7 @@
     <string name="studio_error_save">Не удалось сохранить файл в выбранную папку. Выберите другую папку и попробуйте снова.</string>
     <string name="studio_error_other">При экспорте что-то пошло не так. Попробуйте снова или выберите другой формат.</string>
     <string name="studio_error_time">Достигнут лимит фоновой работы Android. Монтаж сохранён: откройте Hazel и экспортируйте его снова.</string>
-    <string name="studio_cleanup_description">Видео, картинки и песни в работе. Очищается при закрытии Studio.</string>
+    <string name="studio_cleanup_description">Видео, картинки и музыка в работе. Очищается при закрытии Studio.</string>
     <string name="clean_title">Очистить метаданные</string>
     <string name="clean_row_summary">Фото, видео и песни</string>
     <string name="clean_description">Выберите, что удалить из фото, видео и песен, и сохраните чистые копии. Выбранные файлы не изменяются.</string>

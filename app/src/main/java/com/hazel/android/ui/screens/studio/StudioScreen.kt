@@ -12,11 +12,13 @@
 package com.hazel.android.ui.screens.studio
 
 import android.Manifest
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -93,6 +96,7 @@ import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioExport
 import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.studio.StudioPanel
+import com.hazel.android.studio.StudioPick
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.StudioViewModel
@@ -142,7 +146,7 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
             BackHandler(onBack = done)
             StudioSaved(now.entry, onDone = done)
         }
-        else -> Editor(vm, state, busy = now is StudioExport.State.Running, onBack = onBack)
+        else -> Editor(vm, state, busy = now is StudioExport.State.Running, quiet = saved != null, onBack = onBack)
     }
 
     val failed = export as? StudioExport.State.Failed ?: return
@@ -157,7 +161,7 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBack: () -> Unit) {
+private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
     val haptics = rememberHaptics()
     val timeline = remember { TimelineState() }
@@ -169,16 +173,24 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     var hints by remember { mutableIntStateOf(0) }
     val filled = state.row.clips.isNotEmpty()
 
-    var adding by rememberSaveable { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf<StudioAsk?>(null) }
+    var browsing by rememberSaveable { mutableStateOf(false) }
+    /** An empty editor asks for files by itself, once. */
+    var greeted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.opening) {
+        if (state.opening || greeted) return@LaunchedEffect
+        greeted = true
+        if (!filled && !busy && !quiet && !state.reading) asking = StudioAsk.ADD
+    }
     /** The clip a file is being picked for; kept, since Android may end the app behind the picker. */
     var replacing by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::add)
-    val singer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::addAudio)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.add(files.map { StudioPick(it) }) }
+    val singer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.addAudio(files.map { StudioPick(it) }) }
     val changer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val id = replacing
         replacing = null
-        if (uri != null && id != null) vm.replace(id, uri)
+        if (uri != null && id != null) vm.replace(id, StudioPick(uri))
     }
     fun launch(pick: () -> Unit) {
         runCatching(pick).onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
@@ -186,18 +198,17 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     fun pick() {
         if (state.reading) return
         vm.preview.pause()
-        adding = true
+        asking = StudioAsk.ADD
     }
     fun sing() {
         vm.preview.pause()
-        launch { singer.launch(StudioKind.AUDIO.types) }
+        asking = StudioAsk.AUDIO
     }
     fun replace() {
         val clip = state.project.clip(state.selected) ?: return
         vm.preview.pause()
         replacing = clip.id
-        val song = state.sourceOf(clip).picture == null
-        launch { changer.launch(if (song) StudioKind.AUDIO.types else StudioKind.VIDEO.types + StudioKind.PICTURE.types) }
+        asking = StudioAsk.REPLACE
     }
     fun unlessCut(done: Boolean) {
         if (done) return
@@ -272,11 +283,12 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                // Beside the clips, so a tap lets go of the chosen one here too.
+                .pointerInput(vm) { detectTapGestures { if (vm.state.value.rich) vm.select(null) } }
+                .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                 .heightIn(min = 22.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
-        Spacer(Modifier.height(8.dp))
         val chosen = state.project.clip(state.selected)
         LeftToRight {
             StudioBar(
@@ -392,13 +404,46 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         }
     }
 
-    if (adding) StudioAddSheet(
-        onPick = { kind ->
-            adding = false
-            launch { picker.launch(kind.types) }
-        },
-        onDismiss = { adding = false }
-    )
+    asking?.takeIf { !state.opening }?.let { ask ->
+        val kinds = remember(ask, replacing) {
+            val song = ask == StudioAsk.AUDIO ||
+                ask == StudioAsk.REPLACE && state.project.clip(replacing)?.let { state.sourceOf(it).picture == null } == true
+            StudioKind.entries.filter { ask == StudioAsk.ADD || (it == StudioKind.AUDIO) == song }
+        }
+        if (browsing) StudioDownloads(
+            kinds, single = ask == StudioAsk.REPLACE,
+            onAdd = { picked ->
+                val files = picked.map { StudioPick(Uri.parse(it.fileUri), it.id) }
+                val id = replacing
+                browsing = false
+                asking = null
+                replacing = null
+                when (ask) {
+                    StudioAsk.ADD -> vm.add(files)
+                    StudioAsk.AUDIO -> vm.addAudio(files)
+                    StudioAsk.REPLACE -> if (id != null) vm.replace(id, files.first())
+                }
+            },
+            onBack = { browsing = false }
+        ) else StudioAddSheet(
+            ask, kinds,
+            onPick = { kind ->
+                asking = null
+                launch {
+                    when (ask) {
+                        StudioAsk.ADD -> picker.launch(kind.types)
+                        StudioAsk.AUDIO -> singer.launch(kind.types)
+                        StudioAsk.REPLACE -> changer.launch(kind.types)
+                    }
+                }
+            },
+            onDownloads = { browsing = true },
+            onDismiss = {
+                asking = null
+                replacing = null
+            }
+        )
+    }
 
     if (exporting && filled) StudioExportSheet(
         state = state,

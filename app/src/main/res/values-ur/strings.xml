@@ -482,7 +482,7 @@
     <string name="lyrics_tool_failed_body">گانا اس کے بولوں کے ساتھ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں یا کوئی اور فائل منتخب کریں۔</string>
     <string name="lyrics_tool_unreadable_title">فائل پڑھی نہیں جا سکی</string>
     <string name="lyrics_tool_unreadable_body">یہ فائل ایسا گانا نہیں جسے Hazel پڑھ سکے۔ کوئی اور منتخب کریں۔</string>
-    <string name="studio_row_hint">ویڈیوز، تصویریں اور گانے کاٹیں اور جوڑیں</string>
+    <string name="studio_row_hint">ویڈیوز، تصویریں اور موسیقی کاٹیں اور جوڑیں</string>
     <string name="studio_empty">شروع کرنے کے لیے ویڈیو یا آڈیو منتخب کریں۔</string>
     <string name="studio_reading">فائلیں پڑھی جا رہی ہیں</string>
     <string name="studio_unreadable">Hazel کچھ فائلیں نہیں پڑھ سکا۔</string>
@@ -503,7 +503,7 @@
     <string name="studio_tool_replace">بدلیں</string>
     <string name="studio_tool_crop">کراپ</string>
     <string name="studio_tool_back">پوری ویڈیو پر واپس</string>
-    <string name="studio_add_where">مرکزی قطار میں</string>
+    <string name="studio_import">میڈیا درآمد کریں</string>
     <string name="studio_add_video">ویڈیو</string>
     <string name="studio_add_picture">تصویر</string>
     <string name="studio_add_audio">آڈیو</string>
@@ -541,6 +541,15 @@
     <string name="studio_move_above">اوپر والی قطار میں لے جائیں</string>
     <string name="studio_move_below">نیچے والی قطار میں لے جائیں</string>
     <string name="studio_next_clip">اگلا کلپ منتخب کریں</string>
+    <string name="studio_downloads">Hazel سے</string>
+    <string name="studio_downloads_hint">اپنے ڈاؤن لوڈز سے چنیں</string>
+    <string name="studio_pick_order">اپنی پسند کی ترتیب میں ٹیپ کریں</string>
+    <string name="studio_pick_one">ایک فائل چنیں</string>
+    <string name="studio_pick_state">منتخب، نمبر %1$d</string>
+    <string name="studio_add_count">%1$d شامل کریں</string>
+    <string name="studio_file_missing">فائل نہیں ملی</string>
+    <string name="studio_music">موسیقی</string>
+    <string name="studio_pictures">تصاویر</string>
     <string name="studio_format_video">MP4 ویڈیو، %1$d × %2$d، %3$d fps</string>
     <string name="studio_too_close">کلپ کے کنارے کے بہت قریب ہے</string>
     <string name="studio_drop_hint">جہاں چلنا چاہیے وہاں چھوڑیں</string>
@@ -555,10 +564,10 @@
     <string name="studio_summary">%1$s، %2$s، تقریباً %3$s</string>
     <string name="studio_details_hint">فائل کے لیے ایک عنوان، فنکار اور کور</string>
     <string name="studio_details_hint_plain">فائل کے لیے ایک عنوان اور فنکار</string>
-    <string name="studio_cover_first">پہلے گانے سے</string>
+    <string name="studio_cover_first">پہلے ٹریک سے</string>
     <string name="studio_format_joined">ایک ہی فارمیٹ، انکوڈ کیے بغیر جوڑے گئے</string>
     <string name="studio_format_lossless">ایک ہی فارمیٹ، بغیر نقصان دوبارہ انکوڈ</string>
-    <string name="studio_format_mixed">گانے مختلف ہیں، اس لیے ایک بار انکوڈ ہوں گے</string>
+    <string name="studio_format_mixed">موسیقی کی فائلیں مختلف ہیں، اس لیے ایک بار انکوڈ ہوں گی</string>
     <string name="studio_format_muted">ایک کلپ خاموش ہے، اس لیے فائل ایک بار انکوڈ ہوگی</string>
     <string name="studio_exporting">ایکسپورٹ ہو رہا ہے</string>
     <string name="studio_percent">%1$d%%</string>
@@ -579,7 +588,7 @@
     <string name="studio_error_save">فائل منتخب فولڈر میں محفوظ نہیں ہو سکی۔ دوسرا فولڈر منتخب کریں اور دوبارہ کوشش کریں۔</string>
     <string name="studio_error_other">ایکسپورٹ کے دوران کچھ غلط ہو گیا۔ دوبارہ کوشش کریں یا دوسرا فارمیٹ منتخب کریں۔</string>
     <string name="studio_error_time">اینڈرائیڈ کی پس منظر وقت کی حد پوری ہو گئی۔ آپ کی ترمیم محفوظ ہے: Hazel کھولیں اور دوبارہ ایکسپورٹ کریں۔</string>
-    <string name="studio_cleanup_description">ایڈٹ ہونے والی ویڈیوز، تصویریں اور گانے۔ Studio بند ہونے پر خالی ہو جاتا ہے۔</string>
+    <string name="studio_cleanup_description">ایڈٹ ہونے والی ویڈیوز، تصویریں اور موسیقی۔ Studio بند ہونے پر خالی ہو جاتا ہے۔</string>
     <string name="clean_title">میٹا ڈیٹا صاف کریں</string>
     <string name="clean_row_summary">تصاویر، ویڈیوز اور گانے</string>
     <string name="clean_description">چنیں کہ تصاویر، ویڈیوز اور گانوں سے کیا ہٹانا ہے، پھر صاف کاپیاں محفوظ کریں۔ منتخب فائلیں کبھی تبدیل نہیں ہوتیں۔</string>

@@ -491,7 +491,7 @@
     <string name="lyrics_tool_failed_body">A música não pôde ser salva com a letra. Tente de novo ou escolha outro arquivo.</string>
     <string name="lyrics_tool_unreadable_title">Não foi possível ler o arquivo</string>
     <string name="lyrics_tool_unreadable_body">Esse arquivo não é uma música que o Hazel consegue ler. Escolha outro.</string>
-    <string name="studio_row_hint">Corte e junte vídeos, imagens e músicas</string>
+    <string name="studio_row_hint">Corte e junte vídeos, imagens e música</string>
     <string name="studio_empty">Escolha um vídeo ou áudio para começar.</string>
     <string name="studio_reading">Lendo os arquivos</string>
     <string name="studio_unreadable">O Hazel não conseguiu ler alguns arquivos.</string>
@@ -512,7 +512,7 @@
     <string name="studio_tool_replace">Substituir</string>
     <string name="studio_tool_crop">Cortar</string>
     <string name="studio_tool_back">Voltar ao vídeo inteiro</string>
-    <string name="studio_add_where">Na linha principal</string>
+    <string name="studio_import">Importar mídia</string>
     <string name="studio_add_video">Vídeo</string>
     <string name="studio_add_picture">Imagem</string>
     <string name="studio_add_audio">Áudio</string>
@@ -550,6 +550,15 @@
     <string name="studio_move_above">Mover para a faixa de cima</string>
     <string name="studio_move_below">Mover para a faixa de baixo</string>
     <string name="studio_next_clip">Selecionar o próximo clipe</string>
+    <string name="studio_downloads">Do Hazel</string>
+    <string name="studio_downloads_hint">Escolha entre seus downloads</string>
+    <string name="studio_pick_order">Toque na ordem desejada</string>
+    <string name="studio_pick_one">Escolha um arquivo</string>
+    <string name="studio_pick_state">Selecionado, número %1$d</string>
+    <string name="studio_add_count">Adicionar %1$d</string>
+    <string name="studio_file_missing">Arquivo não encontrado</string>
+    <string name="studio_music">Música</string>
+    <string name="studio_pictures">Imagens</string>
     <string name="studio_format_video">Vídeo MP4, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Perto demais da borda do clipe</string>
     <string name="studio_drop_hint">Solte onde ele deve tocar</string>
@@ -565,10 +574,10 @@
     <string name="studio_summary">%1$s, %2$s, cerca de %3$s</string>
     <string name="studio_details_hint">Um título, artista e capa para o arquivo</string>
     <string name="studio_details_hint_plain">Um título e artista para o arquivo</string>
-    <string name="studio_cover_first">Da primeira música</string>
+    <string name="studio_cover_first">Da primeira faixa</string>
     <string name="studio_format_joined">Mesmo formato, unidas sem codificar</string>
     <string name="studio_format_lossless">Mesmo formato, codificado de novo sem perda</string>
-    <string name="studio_format_mixed">As músicas são diferentes, então são codificadas uma vez</string>
+    <string name="studio_format_mixed">Os arquivos de música são diferentes, então são codificados uma vez</string>
     <string name="studio_format_muted">Há um clipe silenciado, então o arquivo é codificado uma vez</string>
     <string name="studio_exporting">Exportando</string>
     <string name="studio_percent">%1$d%%</string>
@@ -589,7 +598,7 @@
     <string name="studio_error_save">Não foi possível salvar o arquivo na pasta escolhida. Escolha outra pasta e tente de novo.</string>
     <string name="studio_error_other">Algo deu errado ao exportar. Tente de novo ou escolha outro formato.</string>
     <string name="studio_error_time">O limite de tempo em segundo plano do Android foi atingido. Sua edição foi mantida: abra o Hazel e exporte de novo.</string>
-    <string name="studio_cleanup_description">Vídeos, imagens e músicas em edição. Esvaziado quando o Studio fecha.</string>
+    <string name="studio_cleanup_description">Vídeos, imagens e música em edição. Esvaziado quando o Studio fecha.</string>
     <string name="clean_title">Limpar metadados</string>
     <string name="clean_row_summary">Fotos, vídeos e músicas</string>
     <string name="clean_description">Escolha o que remover das suas fotos, vídeos e músicas e salve cópias limpas. Os arquivos escolhidos nunca são alterados.</string>

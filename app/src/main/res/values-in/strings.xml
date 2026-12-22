@@ -473,7 +473,7 @@
     <string name="lyrics_tool_failed_body">Lagu tidak bisa disimpan dengan liriknya. Coba lagi atau pilih file lain.</string>
     <string name="lyrics_tool_unreadable_title">Tidak bisa membaca file</string>
     <string name="lyrics_tool_unreadable_body">File itu bukan lagu yang bisa dibaca Hazel. Pilih yang lain.</string>
-    <string name="studio_row_hint">Potong dan gabungkan video, gambar, dan lagu</string>
+    <string name="studio_row_hint">Potong dan gabungkan video, gambar, dan musik</string>
     <string name="studio_empty">Pilih video atau audio untuk memulai.</string>
     <string name="studio_reading">Membaca file</string>
     <string name="studio_unreadable">Hazel tidak bisa membaca beberapa file.</string>
@@ -494,7 +494,7 @@
     <string name="studio_tool_replace">Ganti</string>
     <string name="studio_tool_crop">Pangkas</string>
     <string name="studio_tool_back">Kembali ke seluruh video</string>
-    <string name="studio_add_where">Ke baris utama</string>
+    <string name="studio_import">Impor media</string>
     <string name="studio_add_video">Video</string>
     <string name="studio_add_picture">Gambar</string>
     <string name="studio_add_audio">Audio</string>
@@ -532,6 +532,15 @@
     <string name="studio_move_above">Pindahkan ke baris di atas</string>
     <string name="studio_move_below">Pindahkan ke baris di bawah</string>
     <string name="studio_next_clip">Pilih klip berikutnya</string>
+    <string name="studio_downloads">Dari Hazel</string>
+    <string name="studio_downloads_hint">Pilih dari unduhan Anda</string>
+    <string name="studio_pick_order">Ketuk sesuai urutan yang diinginkan</string>
+    <string name="studio_pick_one">Pilih satu file</string>
+    <string name="studio_pick_state">Dipilih, nomor %1$d</string>
+    <string name="studio_add_count">Tambah %1$d</string>
+    <string name="studio_file_missing">File tidak ditemukan</string>
+    <string name="studio_music">Musik</string>
+    <string name="studio_pictures">Gambar</string>
     <string name="studio_format_video">Video MP4, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Terlalu dekat dengan tepi klip</string>
     <string name="studio_drop_hint">Lepaskan di tempat klip harus diputar</string>
@@ -545,10 +554,10 @@
     <string name="studio_summary">%1$s, %2$s, sekitar %3$s</string>
     <string name="studio_details_hint">Satu judul, artis, dan sampul untuk file</string>
     <string name="studio_details_hint_plain">Satu judul dan artis untuk file</string>
-    <string name="studio_cover_first">Dari lagu pertama</string>
+    <string name="studio_cover_first">Dari trek pertama</string>
     <string name="studio_format_joined">Format sama, digabung tanpa enkode</string>
     <string name="studio_format_lossless">Format sama, dienkode ulang tanpa penurunan mutu</string>
-    <string name="studio_format_mixed">Lagu berbeda format, jadi dienkode sekali</string>
+    <string name="studio_format_mixed">File musik berbeda format, jadi dienkode sekali</string>
     <string name="studio_format_muted">Ada klip yang dibisukan, jadi file dienkode sekali</string>
     <string name="studio_exporting">Mengekspor</string>
     <string name="studio_percent">%1$d%%</string>
@@ -569,7 +578,7 @@
     <string name="studio_error_save">File tidak bisa disimpan ke folder yang dipilih. Pilih folder lain lalu coba lagi.</string>
     <string name="studio_error_other">Terjadi masalah saat mengekspor. Coba lagi atau pilih format lain.</string>
     <string name="studio_error_time">Batas waktu latar belakang Android tercapai. Hasil editmu tetap tersimpan: buka Hazel dan ekspor lagi.</string>
-    <string name="studio_cleanup_description">Video, gambar, dan lagu yang sedang diedit. Dikosongkan saat Studio ditutup.</string>
+    <string name="studio_cleanup_description">Video, gambar, dan musik yang sedang diedit. Dikosongkan saat Studio ditutup.</string>
     <string name="clean_title">Bersihkan metadata</string>
     <string name="clean_row_summary">Foto, video, dan lagu</string>
     <string name="clean_description">Pilih apa yang dihapus dari foto, video, dan lagu, lalu simpan salinan bersih. File yang Anda pilih tidak pernah diubah.</string>

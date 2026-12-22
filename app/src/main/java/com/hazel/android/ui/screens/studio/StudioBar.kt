@@ -26,10 +26,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +38,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -69,8 +69,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -143,22 +145,19 @@ internal fun StudioBar(
         modifier = modifier
     ) { (shown, back) ->
         BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-            val beside = if (back != null) BACK + 8.dp else 0.dp
-            val room = min(maxWidth, WIDEST) - INSET * 2 - beside
+            val room = min(maxWidth, WIDEST) - INSET * 2
             // More tools than fit are scrolled, and then there is always room for a name.
             val scrolls = TOUCH * shown.size > room
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (back != null) {
-                    StudioRoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.studio_tool_back), onClick = back)
-                    Spacer(Modifier.width(8.dp))
-                }
+            // By touch that is a tap beside the clips.
+            val leave = stringResource(R.string.studio_tool_back)
+            Box(modifier = Modifier.semantics { if (back != null) customActions = listOf(CustomAccessibilityAction(leave) { back(); true }) }) {
                 Row(
                     horizontalArrangement = if (scrolls) Arrangement.Start else Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .width(room + INSET * 2)
                         .height(64.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(20.dp))
                         .background(scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer))
                         .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
                         .padding(horizontal = INSET)
@@ -246,7 +245,7 @@ private fun BarTool(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .height(50.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(14.dp))
             .background(ground)
             .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label }
@@ -271,8 +270,7 @@ private fun BarTool(
 private const val LABEL_MS = 1500L
 private const val SLIDE_MS = 260
 private val SLIDE = 40.dp
-private val INSET = 4.dp
-private val BACK = 48.dp
+private val INSET = 7.dp
 private val TOUCH = 48.dp
 private val WIDEST = 560.dp
 /** A tool's icon, its padding and the gap before its name. */

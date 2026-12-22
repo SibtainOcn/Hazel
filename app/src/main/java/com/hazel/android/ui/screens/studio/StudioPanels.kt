@@ -37,6 +37,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -92,10 +94,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What can be added, and what Android's file picker is asked for. */
-internal enum class StudioKind(val label: Int, val types: Array<String>) {
-    VIDEO(R.string.studio_add_video, arrayOf("video/*")),
-    PICTURE(R.string.studio_add_picture, arrayOf("image/*")),
-    AUDIO(R.string.studio_add_audio, arrayOf("audio/*", "application/ogg"));
+internal enum class StudioKind(val label: Int, val one: Int, val plural: Int, val types: Array<String>) {
+    VIDEO(R.string.studio_add_video, R.string.studio_add_video, R.string.search_options_tab_videos, arrayOf("video/*")),
+    PICTURE(R.string.studio_add_picture, R.string.studio_add_picture, R.string.studio_pictures, arrayOf("image/*")),
+    AUDIO(R.string.studio_add_audio, R.string.studio_music, R.string.studio_music, arrayOf("audio/*", "application/ogg"));
 
     val icon: ImageVector get() = when (this) {
         VIDEO -> Icons.Filled.Movie
@@ -104,9 +106,18 @@ internal enum class StudioKind(val label: Int, val types: Array<String>) {
     }
 }
 
+/** What files are being asked for. */
+internal enum class StudioAsk(val title: Int) {
+    ADD(R.string.studio_import),
+    AUDIO(R.string.studio_tool_audio),
+    REPLACE(R.string.studio_tool_replace)
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun StudioAddSheet(onPick: (StudioKind) -> Unit, onDismiss: () -> Unit) {
+internal fun StudioAddSheet(
+    ask: StudioAsk, kinds: List<StudioKind>, onPick: (StudioKind) -> Unit, onDownloads: () -> Unit, onDismiss: () -> Unit
+) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -118,12 +129,11 @@ internal fun StudioAddSheet(onPick: (StudioKind) -> Unit, onDismiss: () -> Unit)
                 .padding(bottom = 20.dp)
         ) {
             Text(
-                stringResource(R.string.studio_tool_add), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                stringResource(ask.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp)
             )
-            Faint(stringResource(R.string.studio_add_where), Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                StudioKind.entries.forEach { kind ->
+                kinds.forEach { kind ->
                     val interaction = remember { MutableInteractionSource() }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -145,6 +155,34 @@ internal fun StudioAddSheet(onPick: (StudioKind) -> Unit, onDismiss: () -> Unit)
                         Text(stringResource(kind.label), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
                     }
                 }
+            }
+            val press = remember { MutableInteractionSource() }
+            val scheme = MaterialTheme.colorScheme
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth()
+                    .springy(press, pressCorner(press, resting = 24.dp, pressed = 16.dp), scale = 0.98f)
+                    .background(scheme.onSurface.copy(alpha = 0.08f))
+                    .clickable(press, ripple(), role = Role.Button, onClick = onDownloads)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).clip(RoundedCornerShape(16.dp)).background(scheme.primary)) {
+                    Icon(painterResource(R.drawable.update), contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.studio_downloads), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.studio_downloads_hint), style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    tint = scheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)
+                )
             }
         }
     }

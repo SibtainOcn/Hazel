@@ -15,10 +15,17 @@ import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.download.LocalTrim
 import com.hazel.android.trimmer.FileTrimmer
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.IOException
+
+/** A file asked for; [entry] is its download when it is one of Hazel's. */
+data class StudioPick(val uri: Uri, val entry: Long? = null)
 
 /** A picked file: where it is, what its sound and picture are, and what it says about itself. */
 data class StudioSource(
@@ -33,8 +40,17 @@ data class StudioSource(
     /** Its own cover, in the editor's work folder; null when it has none. */
     val cover: File?,
     /** Null for a song. */
-    val picture: StudioPicture? = null
+    val picture: StudioPicture? = null,
+    /** The download it is, which knows where the file went when it is hidden or shown again. */
+    val entry: Long? = null
 ) {
+    /** Where the file is at this moment. Reads storage; call off the main thread. */
+    fun uriNow(context: Context): Uri {
+        if (entry == null) return uri
+        val now = runBlocking { DownloadHistoryRepository.getHistory(context).first() }.firstOrNull { it.id == entry }
+        return now?.fileUri?.takeIf { it.isNotBlank() }?.let(Uri::parse) ?: uri
+    }
+
     val still: Boolean get() = durationUs == StudioClip.ENDLESS
     /** The colour of its clips. */
     val tone: Int get() = TONES[id % TONES.size]
@@ -62,7 +78,7 @@ internal class StudioSourceReader(private val context: Context, private val work
     fun stop() = engine.stop()
 
     fun read(id: Int, uri: Uri): StudioRead = try {
-        val still = context.contentResolver.getType(uri)?.startsWith("image/") == true
+        val still = typeOf(uri)?.startsWith("image/") == true
         val source = if (still) picture(id, uri) else reader.use(uri) { input -> read(id, uri, input) }
         source?.let(StudioRead::Found) ?: StudioRead.Unreadable
     } catch (_: StudioFull) {
@@ -70,6 +86,10 @@ internal class StudioSourceReader(private val context: Context, private val work
     } catch (_: IOException) {
         StudioRead.Unreadable
     }
+
+    /** A plain file has no type of its own, only a name. */
+    private fun typeOf(uri: Uri): String? = context.contentResolver.getType(uri)
+        ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(uri.lastPathSegment.orEmpty().substringAfterLast('.').lowercase())
 
     private fun picture(id: Int, uri: Uri): StudioSource? {
         val (w, h) = StudioPictures.measure(context, uri) ?: return null
