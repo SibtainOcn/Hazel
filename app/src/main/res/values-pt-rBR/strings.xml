@@ -490,7 +490,7 @@
     <string name="lyrics_tool_unreadable_title">Não foi possível ler o arquivo</string>
     <string name="lyrics_tool_unreadable_body">Esse arquivo não é uma música que o Hazel consegue ler. Escolha outro.</string>
     <string name="studio_row_hint">Corte e junte vídeos, imagens e músicas</string>
-    <string name="studio_empty">Adicione vídeos, imagens e músicas, corte, ordene e salve tudo em um só arquivo.</string>
+    <string name="studio_empty">Escolha um vídeo ou áudio para começar.</string>
     <string name="studio_reading">Lendo os arquivos</string>
     <string name="studio_unreadable">O Hazel não conseguiu ler alguns arquivos.</string>
     <string name="studio_timeline">Linha do tempo</string>

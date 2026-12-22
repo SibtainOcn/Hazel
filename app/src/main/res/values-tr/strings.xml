@@ -481,7 +481,7 @@
     <string name="lyrics_tool_unreadable_title">Dosya okunamadı</string>
     <string name="lyrics_tool_unreadable_body">Bu dosya Hazel\'in okuyabildiği bir şarkı değil. Başka birini seçin.</string>
     <string name="studio_row_hint">Video, resim ve şarkıları kes ve birleştir</string>
-    <string name="studio_empty">Video, resim ve şarkı ekleyin, kesin, sıralayın ve tek dosya olarak kaydedin.</string>
+    <string name="studio_empty">Başlamak için bir video veya ses seçin.</string>
     <string name="studio_reading">Dosyalar okunuyor</string>
     <string name="studio_unreadable">Hazel bazı dosyaları okuyamadı.</string>
     <string name="studio_timeline">Zaman çizelgesi</string>

@@ -490,7 +490,7 @@
     <string name="lyrics_tool_unreadable_title">Lecture du fichier impossible</string>
     <string name="lyrics_tool_unreadable_body">Ce fichier n\'est pas une chanson que Hazel peut lire. Choisissez-en un autre.</string>
     <string name="studio_row_hint">Couper et assembler vidéos, images et titres</string>
-    <string name="studio_empty">Ajoutez des vidéos, des images et des titres, coupez-les, ordonnez-les et enregistrez le tout en un seul fichier.</string>
+    <string name="studio_empty">Choisissez une vidéo ou un audio pour commencer.</string>
     <string name="studio_reading">Lecture des fichiers</string>
     <string name="studio_unreadable">Hazel n\'a pas pu lire certains fichiers.</string>
     <string name="studio_timeline">Montage</string>

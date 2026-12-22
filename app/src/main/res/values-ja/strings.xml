@@ -472,7 +472,7 @@
     <string name="lyrics_tool_unreadable_title">ファイルを読み込めませんでした</string>
     <string name="lyrics_tool_unreadable_body">Hazel が読み込める曲ではありません。別のファイルを選んでください。</string>
     <string name="studio_row_hint">動画、画像、曲を切ってつなげる</string>
-    <string name="studio_empty">動画、画像、曲を追加して、切り、並べ替え、1 つのファイルに保存できます。</string>
+    <string name="studio_empty">動画または音声を選んで始めましょう。</string>
     <string name="studio_reading">ファイルを読み込んでいます</string>
     <string name="studio_unreadable">Hazel で読み込めないファイルがありました。</string>
     <string name="studio_timeline">タイムライン</string>

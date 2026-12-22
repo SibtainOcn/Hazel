@@ -481,7 +481,7 @@
     <string name="lyrics_tool_unreadable_title">Datei nicht lesbar</string>
     <string name="lyrics_tool_unreadable_body">Diese Datei ist kein Song, den Hazel lesen kann. Wähle eine andere.</string>
     <string name="studio_row_hint">Videos, Bilder und Songs schneiden und verbinden</string>
-    <string name="studio_empty">Füge Videos, Bilder und Songs hinzu, schneide und ordne sie und speichere alles als eine Datei.</string>
+    <string name="studio_empty">Wähle zum Start ein Video oder Audio aus.</string>
     <string name="studio_reading">Dateien werden gelesen</string>
     <string name="studio_unreadable">Einige Dateien konnte Hazel nicht lesen.</string>
     <string name="studio_timeline">Zeitachse</string>

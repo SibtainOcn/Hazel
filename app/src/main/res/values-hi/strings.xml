@@ -481,7 +481,7 @@
     <string name="lyrics_tool_unreadable_title">फ़ाइल पढ़ी नहीं जा सकी</string>
     <string name="lyrics_tool_unreadable_body">यह फ़ाइल ऐसा गाना नहीं है जिसे Hazel पढ़ सके। कोई दूसरी चुनें।</string>
     <string name="studio_row_hint">वीडियो, तस्वीरें और गाने काटें और जोड़ें</string>
-    <string name="studio_empty">वीडियो, तस्वीरें और गाने जोड़ें, उन्हें काटें, क्रम में लगाएं और एक फ़ाइल के रूप में सहेजें।</string>
+    <string name="studio_empty">शुरू करने के लिए वीडियो या ऑडियो चुनें।</string>
     <string name="studio_reading">फ़ाइलें पढ़ी जा रही हैं</string>
     <string name="studio_unreadable">Hazel कुछ फ़ाइलें नहीं पढ़ सका।</string>
     <string name="studio_timeline">टाइमलाइन</string>
