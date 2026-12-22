@@ -218,6 +218,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private var written: StudioSnapshot? = null
     @Volatile private var closed = false
     private var discarded = false
+    private var settled = false
     /** Which edit this is since the editor opened: nothing begun for an earlier one may be written any more. */
     @Volatile private var era = 0
     private var clearing: Job? = null
@@ -426,6 +427,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.IO) { StudioStore.delete(app) }
             emptied = false
         }
+    }
+
+    /** The user leaves and keeps the edit: its steps go once the editor closes. When Android ends the app they stay. */
+    fun settle() {
+        settled = true
     }
 
     /** Forgets the edit once the editor closes. */
@@ -904,7 +910,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         closed = true
         app.unregisterComponentCallbacks(watcher)
         readers.forEach { it.stop() }
-        val edit = snapshot()
+        val edit = if (settled) snapshot()?.settled() else snapshot()
         val forget = discarded || emptied && edit == null
         preview.release()
         // Off this thread: files are written and cleared.

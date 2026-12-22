@@ -607,9 +607,9 @@
     <string name="studio_new_title">Começar uma nova edição?</string>
     <string name="studio_new_body">Esta será removida. Seus arquivos ficam como estão.</string>
     <string name="studio_new_start">Começar nova</string>
-    <string name="studio_leave_title">Sair desta edição?</string>
-    <string name="studio_leave_body">Mantenha e continue daqui na próxima vez, ou descarte. Seus arquivos ficam como estão.</string>
-    <string name="studio_keep">Manter edição</string>
+    <string name="studio_leave_title">Salvar esta edição?</string>
+    <string name="studio_leave_body">Abra o Studio depois e continue daqui.</string>
+    <string name="studio_leave_save">Salvar e sair</string>
     <string name="studio_error_open">Não foi possível abrir sua última edição. Por enquanto ela fica guardada à parte.</string>
     <string name="studio_discard">Descartar</string>
     <plurals name="studio_clips">

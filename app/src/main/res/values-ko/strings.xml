@@ -589,9 +589,9 @@
     <string name="studio_new_title">새 편집을 시작할까요?</string>
     <string name="studio_new_body">현재 편집은 삭제됩니다. 파일은 그대로 유지됩니다.</string>
     <string name="studio_new_start">새로 시작</string>
-    <string name="studio_leave_title">편집을 나갈까요?</string>
-    <string name="studio_leave_body">보관하면 다음에 여기서 이어서 할 수 있고, 버릴 수도 있습니다. 원본 파일은 그대로 유지됩니다.</string>
-    <string name="studio_keep">편집 보관</string>
+    <string name="studio_leave_title">이 편집을 저장할까요?</string>
+    <string name="studio_leave_body">나중에 Studio를 열어 여기서부터 계속할 수 있습니다.</string>
+    <string name="studio_leave_save">저장하고 나가기</string>
     <string name="studio_error_open">마지막 편집을 열 수 없습니다. 일단 따로 보관해 두었습니다.</string>
     <string name="studio_discard">버리기</string>
     <plurals name="studio_clips">

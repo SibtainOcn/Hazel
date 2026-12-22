@@ -589,9 +589,9 @@
     <string name="studio_new_title">新しい編集を始めますか？</string>
     <string name="studio_new_body">今の編集は削除されます。ファイルはそのまま残ります。</string>
     <string name="studio_new_start">新しく始める</string>
-    <string name="studio_leave_title">編集を終了しますか？</string>
-    <string name="studio_leave_body">残しておけば次回ここから続けられます。破棄することもできます。元のファイルはそのままです。</string>
-    <string name="studio_keep">編集を残す</string>
+    <string name="studio_leave_title">この編集を保存しますか？</string>
+    <string name="studio_leave_body">あとで Studio を開くと、ここから続けられます。</string>
+    <string name="studio_leave_save">保存して終了</string>
     <string name="studio_error_open">前回の編集を開けませんでした。ひとまず別に保管してあります。</string>
     <string name="studio_discard">破棄</string>
     <plurals name="studio_clips">

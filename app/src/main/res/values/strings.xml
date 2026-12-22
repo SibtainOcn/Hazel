@@ -612,9 +612,9 @@
     <string name="studio_new_title">Start a new edit?</string>
     <string name="studio_new_body">This one will be removed. Your files stay as they are.</string>
     <string name="studio_new_start">Start new</string>
-    <string name="studio_leave_title">Leave this edit?</string>
-    <string name="studio_leave_body">Keep it and go on from here next time, or discard it. Your files stay as they are.</string>
-    <string name="studio_keep">Keep edit</string>
+    <string name="studio_leave_title">Save this edit?</string>
+    <string name="studio_leave_body">Open Studio later and go on from here.</string>
+    <string name="studio_leave_save">Save and leave</string>
     <string name="studio_error_open">Your last edit could not be opened. It is kept aside for now.</string>
     <string name="studio_discard">Discard</string>
     <plurals name="studio_clips">

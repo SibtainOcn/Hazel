@@ -45,7 +45,10 @@ data class StudioSnapshot(
     val previewSide: Int = StudioState.AUTO,
     /** The panel that is open, null for none. */
     val open: StudioDraft? = null
-)
+) {
+    /** Only what it is now, without the steps and what only they used. */
+    fun settled() = copy(past = emptyList(), future = emptyList(), sources = sources.filterKeys { it in now.sources }, open = null)
+}
 
 /** What an open panel has done so far. [previewSide] is what it was before the panel. */
 data class StudioDraft(val panel: StudioPanel, val project: StudioProject, val quality: StudioQuality, val previewSide: Int)

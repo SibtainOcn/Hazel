@@ -607,9 +607,9 @@
     <string name="studio_new_title">Commencer un nouveau montage ?</string>
     <string name="studio_new_body">Celui-ci sera supprimé. Vos fichiers restent tels quels.</string>
     <string name="studio_new_start">Commencer</string>
-    <string name="studio_leave_title">Quitter ce montage ?</string>
-    <string name="studio_leave_body">Gardez-le pour reprendre ici la prochaine fois, ou abandonnez-le. Vos fichiers restent tels quels.</string>
-    <string name="studio_keep">Garder</string>
+    <string name="studio_leave_title">Enregistrer ce montage ?</string>
+    <string name="studio_leave_body">Ouvrez Studio plus tard et reprenez ici.</string>
+    <string name="studio_leave_save">Enregistrer et quitter</string>
     <string name="studio_error_open">Votre dernier montage n’a pas pu être ouvert. Il est mis de côté pour l’instant.</string>
     <string name="studio_discard">Abandonner</string>
     <plurals name="studio_clips">

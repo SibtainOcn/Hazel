@@ -598,9 +598,9 @@
     <string name="studio_new_title">नया एडिट शुरू करें?</string>
     <string name="studio_new_body">यह एडिट हटा दिया जाएगा। आपकी फ़ाइलें वैसी ही रहेंगी।</string>
     <string name="studio_new_start">नया शुरू करें</string>
-    <string name="studio_leave_title">इस एडिट से बाहर जाएं?</string>
-    <string name="studio_leave_body">इसे रखें और अगली बार यहीं से आगे बढ़ें, या हटा दें। आपकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
-    <string name="studio_keep">एडिट रखें</string>
+    <string name="studio_leave_title">यह एडिट सेव करें?</string>
+    <string name="studio_leave_body">बाद में Studio खोलें और यहीं से आगे बढ़ें।</string>
+    <string name="studio_leave_save">सेव करके बाहर जाएँ</string>
     <string name="studio_error_open">आपका पिछला एडिट खुल नहीं सका। उसे फ़िलहाल अलग रखा गया है।</string>
     <string name="studio_discard">हटाएं</string>
     <plurals name="studio_clips">

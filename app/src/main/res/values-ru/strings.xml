@@ -616,9 +616,9 @@
     <string name="studio_new_title">Начать новый монтаж?</string>
     <string name="studio_new_body">Текущий будет удалён. Ваши файлы останутся без изменений.</string>
     <string name="studio_new_start">Начать новый</string>
-    <string name="studio_leave_title">Выйти из монтажа?</string>
-    <string name="studio_leave_body">Сохраните его, чтобы продолжить отсюда в следующий раз, или удалите. Ваши файлы останутся как есть.</string>
-    <string name="studio_keep">Сохранить</string>
+    <string name="studio_leave_title">Сохранить этот монтаж?</string>
+    <string name="studio_leave_body">Откройте Studio позже и продолжите отсюда.</string>
+    <string name="studio_leave_save">Сохранить и выйти</string>
     <string name="studio_error_open">Не удалось открыть последний монтаж. Пока он отложен и не удалён.</string>
     <string name="studio_discard">Не сохранять</string>
     <plurals name="studio_clips">

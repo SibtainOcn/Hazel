@@ -598,9 +598,9 @@
     <string name="studio_new_title">Yeni bir düzenleme başlatılsın mı?</string>
     <string name="studio_new_body">Bu düzenleme kaldırılacak. Dosyalarınız olduğu gibi kalır.</string>
     <string name="studio_new_start">Yeni başlat</string>
-    <string name="studio_leave_title">Düzenlemeden çıkılsın mı?</string>
-    <string name="studio_leave_body">Saklayın ve bir dahaki sefere buradan devam edin ya da silin. Dosyalarınız olduğu gibi kalır.</string>
-    <string name="studio_keep">Düzenlemeyi sakla</string>
+    <string name="studio_leave_title">Bu düzenleme kaydedilsin mi?</string>
+    <string name="studio_leave_body">Studio’yu sonra açıp buradan devam edin.</string>
+    <string name="studio_leave_save">Kaydet ve çık</string>
     <string name="studio_error_open">Son düzenlemeniz açılamadı. Şimdilik ayrı tutuluyor.</string>
     <string name="studio_discard">Sil</string>
     <plurals name="studio_clips">

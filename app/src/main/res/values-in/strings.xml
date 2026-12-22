@@ -589,9 +589,9 @@
     <string name="studio_new_title">Mulai editan baru?</string>
     <string name="studio_new_body">Yang ini akan dihapus. File Anda tetap seperti semula.</string>
     <string name="studio_new_start">Mulai baru</string>
-    <string name="studio_leave_title">Tinggalkan editan ini?</string>
-    <string name="studio_leave_body">Simpan dan lanjutkan dari sini lain kali, atau buang. File Anda tetap seperti semula.</string>
-    <string name="studio_keep">Simpan editan</string>
+    <string name="studio_leave_title">Simpan editan ini?</string>
+    <string name="studio_leave_body">Buka Studio nanti dan lanjutkan dari sini.</string>
+    <string name="studio_leave_save">Simpan dan keluar</string>
     <string name="studio_error_open">Editan terakhir Anda tidak dapat dibuka. Untuk sementara disimpan terpisah.</string>
     <string name="studio_discard">Buang</string>
     <plurals name="studio_clips">

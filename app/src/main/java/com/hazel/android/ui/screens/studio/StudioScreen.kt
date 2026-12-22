@@ -582,6 +582,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         dismissButton = {
             TextButton(onClick = {
                 vm.heavySeen()
+                vm.settle()
                 onBack()
             }) { Text(stringResource(R.string.studio_heavy_close)) }
         },
@@ -609,8 +610,9 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         confirmButton = {
             Button(onClick = {
                 leaving = false
+                vm.settle()
                 onBack()
-            }) { Text(stringResource(R.string.studio_keep)) }
+            }) { Text(stringResource(R.string.studio_leave_save)) }
         },
         dismissButton = {
             TextButton(onClick = {

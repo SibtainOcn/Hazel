@@ -124,6 +124,13 @@ class StudioStoreTest {
     }
 
     @Test
+    fun `an edit saved on leaving is the same without its steps`() {
+        val left = StudioStore.decode(StudioStore.encode(edit.copy(open = StudioDraft(StudioPanel.ADJUST, muted, StudioQuality(720), 480)).settled()))!!
+        assertEquals(edit.copy(past = emptyList(), future = emptyList(), sources = left.sources), left)
+        assertEquals(edit.now.sources, left.sources.keys)
+    }
+
+    @Test
     fun `an edit saved with whole clips in every step still opens`() {
         val now = JSONObject(StudioStore.encode(edit))
         val clips = now.getJSONArray("clips")

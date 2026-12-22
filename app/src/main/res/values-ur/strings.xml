@@ -598,9 +598,9 @@
     <string name="studio_new_title">نئی ایڈٹ شروع کریں؟</string>
     <string name="studio_new_body">یہ ایڈٹ ہٹا دی جائے گی۔ آپ کی فائلیں ویسی ہی رہیں گی۔</string>
     <string name="studio_new_start">نئی شروع کریں</string>
-    <string name="studio_leave_title">اس ایڈٹ سے باہر جائیں؟</string>
-    <string name="studio_leave_body">اسے رکھیں اور اگلی بار یہیں سے آگے بڑھیں، یا ختم کریں۔ آپ کی فائلیں جوں کی توں رہیں گی۔</string>
-    <string name="studio_keep">ایڈٹ رکھیں</string>
+    <string name="studio_leave_title">یہ ایڈٹ محفوظ کریں؟</string>
+    <string name="studio_leave_body">بعد میں Studio کھولیں اور یہیں سے آگے بڑھیں۔</string>
+    <string name="studio_leave_save">محفوظ کر کے نکلیں</string>
     <string name="studio_error_open">آپ کا پچھلا ایڈٹ نہیں کھل سکا۔ اسے فی الحال الگ رکھا گیا ہے۔</string>
     <string name="studio_discard">ختم کریں</string>
     <plurals name="studio_clips">

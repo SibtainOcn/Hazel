@@ -598,9 +598,9 @@
     <string name="studio_new_title">Neue Bearbeitung beginnen?</string>
     <string name="studio_new_body">Diese wird entfernt. Deine Dateien bleiben unverändert.</string>
     <string name="studio_new_start">Neu beginnen</string>
-    <string name="studio_leave_title">Bearbeitung verlassen?</string>
-    <string name="studio_leave_body">Behalte sie und mach nächstes Mal hier weiter, oder verwirf sie. Deine Dateien bleiben, wie sie sind.</string>
-    <string name="studio_keep">Behalten</string>
+    <string name="studio_leave_title">Diese Bearbeitung speichern?</string>
+    <string name="studio_leave_body">Öffne Studio später und mach hier weiter.</string>
+    <string name="studio_leave_save">Speichern und verlassen</string>
     <string name="studio_error_open">Deine letzte Bearbeitung konnte nicht geöffnet werden. Sie bleibt vorerst aufgehoben.</string>
     <string name="studio_discard">Verwerfen</string>
     <plurals name="studio_clips">
