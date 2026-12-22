@@ -22,6 +22,7 @@ import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.util.StoragePaths
 import kotlinx.coroutines.cancel
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,8 +47,9 @@ class StudioStoreTest {
         FileTrimmer.Details(title = "Tïtle \"$id\"", artist = "Artist"), cover = null
     )
 
-    private val start = StudioRow(listOf(StudioClip(1, 1, 60_000_000), StudioClip(2, 2, 60_000_000)))
-    private val cut = start.split(20_000_000, 3)!!
+    private val sound = StudioRow(listOf(StudioClip(4, 2, 60_000_000, startUs = 7_000_000)), RowKind.AUDIO)
+    private val start = StudioProject(listOf(StudioRow(listOf(StudioClip(1, 1, 60_000_000), StudioClip(2, 2, 60_000_000))), sound))
+    private val cut = start.withMain(start.main.split(20_000_000, 3)!!)
     private val muted = cut.toggleMute(2)!!
     private val edit = StudioSnapshot(
         past = listOf(start), now = cut, future = listOf(muted),
@@ -68,6 +70,12 @@ class StudioStoreTest {
         history.undo()
         assertEquals(start, history.now)
 
+        val bare = JSONObject(StudioStore.encode(edit)).apply { listOf("selected", "position", "zoom", "cover", "target", "details").forEach(::remove) }
+        assertEquals(
+            "missing settings take their defaults",
+            StudioSnapshot(edit.past, edit.now, edit.future, edit.sources, null, 0, 0f, null, CoverChoice.Keep, StudioPlan.OFFERED.first()),
+            StudioStore.decode(bare.toString())
+        )
         assertNull("a cut-off file is no edit", StudioStore.decode(StudioStore.encode(edit).dropLast(9)))
         assertEquals("a song no row uses is left out", setOf(1, 2), StudioStore.decode(StudioStore.encode(edit.copy(sources = edit.sources + (3 to song(3)))))!!.sources.keys)
     }
@@ -84,7 +92,7 @@ class StudioStoreTest {
                 shadowOf(Looper.getMainLooper()).idle()
             }
             assertFalse(editor.state.value.reading)
-            assertEquals(kept?.now ?: StudioRow(), editor.state.value.row)
+            assertEquals(kept?.now ?: StudioProject(), editor.state.value.project)
             editor.viewModelScope.cancel()
             StudioFiles.closeEditor(context)
         }

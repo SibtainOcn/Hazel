@@ -46,9 +46,9 @@ import java.io.File
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 data class StudioState(
-    val row: StudioRow = StudioRow(),
+    val project: StudioProject = StudioProject(),
     val sources: Map<Int, StudioSource> = emptyMap(),
-    /** [StudioClip.id] of the clip with the handles. */
+    /** [StudioClip.id] of the clip with the handles, in any row. */
     val selected: Long? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
@@ -63,6 +63,8 @@ data class StudioState(
     val cover: CoverChoice = CoverChoice.Keep,
     val target: AudioConvert.Target = StudioPlan.OFFERED.first()
 ) {
+    /** The main row, the one on screen. */
+    val row: StudioRow get() = project.main
     val first: StudioSource? get() = row.clips.firstOrNull()?.let { sources[it.source] }
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
@@ -73,7 +75,7 @@ data class StudioState(
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
 }
 
-/** One editing session: the row, its files and their waveforms, and the player. */
+/** One editing session: the project, its files and their waveforms, and the player. */
 class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private val work: File by lazy { StudioFiles.folder("edit") }
@@ -120,7 +122,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun reopen(kept: StudioSnapshot) {
         history = StudioHistory(kept.now, kept.past, kept.future)
-        nextClip = (kept.past + kept.now + kept.future).maxOf { row -> row.clips.maxOfOrNull { it.id } ?: 0 } + 1
+        nextClip = (kept.past + kept.now + kept.future).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
         nextSource = kept.sources.keys.max() + 1
         zoom = kept.zoom
         _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target) }
@@ -195,7 +197,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
                     }
                 )
             }
-            if (clips.isNotEmpty()) push(history.now.add(clips), select = clips.first().id, atUs = history.now.lengthUs)
+            if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
         }
     }
 
@@ -219,9 +221,9 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Reads the waveforms the row is missing, one at a time, and stops those of songs no longer in it. */
-    private fun readPeaks(row: StudioRow) {
-        val wanted = row.clips.mapTo(linkedSetOf()) { it.source }
+    /** Reads the waveforms the project is missing, one at a time, and stops those of songs no longer in it. */
+    private fun readPeaks(project: StudioProject) {
+        val wanted = project.clips.mapTo(linkedSetOf()) { it.source }
         peakJobs.entries.removeAll { (id, job) -> (id !in wanted).also { if (it) job.cancel() } }
         for (id in wanted) {
             if (id in peakJobs) continue
@@ -254,7 +256,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun split(): Boolean {
         val at = preview.state.value.positionUs
         val id = nextClip
-        val next = history.now.split(at, id) ?: return false
+        val next = main.split(at, id) ?: return false
         nextClip++
         push(next, select = id)
         return true
@@ -263,39 +265,39 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The line goes to the clip's new start, which is the sound it was on. */
     fun splitLeft(): Boolean {
         val at = preview.state.value.positionUs
-        val next = history.now.splitLeft(at) ?: return false
-        val i = history.now.clipAt(at)
+        val next = main.splitLeft(at) ?: return false
+        val i = main.clipAt(at)
         push(next, select = next.clips[i].id, atUs = next.startOf(i))
         return true
     }
 
     fun splitRight(): Boolean {
         val at = preview.state.value.positionUs
-        val next = history.now.splitRight(at) ?: return false
-        push(next, select = next.clips[history.now.clipAt(at)].id)
+        val next = main.splitRight(at) ?: return false
+        push(next, select = next.clips[main.clipAt(at)].id)
         return true
     }
 
     fun delete() {
-        history.now.delete(selectedIndex())?.let { push(it, select = null) }
+        history.now.delete(_state.value.selected)?.let { push(it, select = null) }
     }
 
     /** Whether the clip is muted now; null when none is selected. */
     fun toggleMute(): Boolean? {
-        val i = selectedIndex()
-        val next = history.now.toggleMute(i) ?: return null
-        push(next, select = _state.value.selected)
-        return next.clips[i].muted
+        val id = _state.value.selected
+        val next = history.now.toggleMute(id) ?: return null
+        push(next, select = id)
+        return next.clip(id)?.muted
     }
 
     fun trim(index: Int, start: Boolean, sourceUs: Long) {
-        val now = history.now
+        val now = main
         if (index !in now.clips.indices) return
         push(if (start) now.trimStart(index, sourceUs) else now.trimEnd(index, sourceUs), select = now.clips[index].id)
     }
 
     fun move(from: Int, to: Int) {
-        val now = history.now
+        val now = main
         val id = now.clips.getOrNull(from)?.id ?: return
         val next = now.move(from, to)
         push(next, select = id, atUs = next.startOf(next.indexOf(id)))
@@ -309,15 +311,17 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (history.redo()) show(null, null)
     }
 
-    private fun selectedIndex() = history.now.indexOf(_state.value.selected)
+    private val main get() = history.now.main
 
-    private fun push(next: StudioRow, select: Long?, atUs: Long? = null) {
+    private fun push(next: StudioRow, select: Long?, atUs: Long? = null) = push(history.now.withMain(next), select, atUs)
+
+    private fun push(next: StudioProject, select: Long?, atUs: Long? = null) {
         if (history.push(next)) show(select, atUs)
     }
 
     private fun show(select: Long?, atUs: Long?) {
-        _state.update { it.copy(row = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
-        preview.setRow(history.now, atUs)
+        _state.update { it.copy(project = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
+        preview.setRow(main, atUs)
         readPeaks(history.now)
         changed()
     }
@@ -345,7 +349,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val s = _state.value
         if (s.row.clips.isEmpty()) return
         preview.rest()
-        StudioExport.start(app, StudioProject(s.row, s.sources), s.target, s.details, s.cover, s.first?.cover)
+        StudioExport.start(app, s.project, s.sources, s.target, s.details, s.cover, s.first?.cover)
     }
 
     override fun onCleared() {

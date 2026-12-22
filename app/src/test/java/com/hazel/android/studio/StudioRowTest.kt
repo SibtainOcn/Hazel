@@ -55,19 +55,39 @@ class StudioRowTest {
 
     @Test
     fun `undo and redo walk the edits and a new edit drops what was undone`() {
+        val sound = StudioRow(listOf(StudioClip(9, 2, 20 * s, startUs = 4 * s)), RowKind.AUDIO)
+        val first = StudioProject(listOf(row, sound))
         val history = StudioHistory()
-        history.push(row)
+        history.push(first)
         assertFalse("the first songs are the start", history.canUndo)
-        history.push(row.toggleMute(0)!!)
-        history.push(row.delete(1)!!)
+        history.push(first.toggleMute(1)!!)
+        history.push(first.delete(2)!!)
         assertTrue(history.undo())
-        assertTrue(history.now.clips[0].muted)
-        history.push(row.move(0, 1))
+        assertTrue(history.now.main.clips[0].muted)
+        history.push(first.withMain(row.move(0, 1)))
         assertFalse(history.canRedo)
         history.undo()
         history.undo()
-        assertEquals(row, history.now)
-        assertFalse("the same row is no edit", history.push(row))
+        assertEquals(first, history.now)
+        assertFalse("the same project is no edit", history.push(first.withMain(row)))
+    }
+
+    @Test
+    fun `a clip is found and changed in its own row, the others stay`() {
+        val sound = StudioRow(listOf(StudioClip(9, 2, 20 * s, startUs = 4 * s)), RowKind.AUDIO)
+        val project = StudioProject(listOf(row, sound))
+        assertEquals(4 * s, project.clip(9)!!.startUs)
+        val muted = project.toggleMute(9)!!
+        assertTrue(muted.clip(9)!!.muted)
+        assertEquals(row, muted.main)
+        assertEquals(sound, project.withMain(row.move(0, 1)).rows[1])
+        assertEquals("an emptied row goes", listOf(row), project.delete(9)!!.rows)
+
+        val one = project.delete(1)!!
+        assertNull("the main row keeps its last clip", one.delete(2))
+        assertFalse(one.canDelete(2))
+        assertTrue(one.canDelete(9))
+        assertNull(project.toggleMute(null))
     }
 }
 

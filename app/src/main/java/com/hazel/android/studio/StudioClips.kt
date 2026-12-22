@@ -20,14 +20,19 @@ data class StudioClip(
     val sourceUs: Long,
     val fromUs: Long = 0,
     val toUs: Long = sourceUs,
-    val muted: Boolean = false
+    val muted: Boolean = false,
+    /** When it plays, in a row whose clips are placed; 0 in the main row, where the clips before it decide. */
+    val startUs: Long = 0
 ) {
     val lengthUs: Long get() = toUs - fromUs
     val toFileEnd: Boolean get() = toUs >= sourceUs
 }
 
-/** The one timeline row: clips back to back. Every change returns a new row, which is what undo keeps. */
-data class StudioRow(val clips: List<StudioClip> = emptyList()) {
+/** The main row plays back to back; clips of an audio row are placed at any time and sound along with it. */
+enum class RowKind { MAIN, AUDIO }
+
+/** One row of the timeline. Every change returns a new row. Finding, cutting and moving follow the main row's rules. */
+data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKind = RowKind.MAIN) {
 
     val lengthUs: Long = clips.sumOf { it.lengthUs }
 
@@ -71,9 +76,9 @@ data class StudioRow(val clips: List<StudioClip> = emptyList()) {
         return if (at - c.fromUs < MIN_US || c.toUs - at < MIN_US) null else i to at
     }
 
-    /** Null for the only clip, so the row never ends up empty. */
+    /** Null for the only clip of the main row, so that one never ends up empty. */
     fun delete(index: Int): StudioRow? =
-        if (clips.size <= 1 || index !in clips.indices) null else edit { removeAt(index) }
+        if ((kind == RowKind.MAIN && clips.size <= 1) || index !in clips.indices) null else edit { removeAt(index) }
 
     fun toggleMute(index: Int): StudioRow? =
         clips.getOrNull(index)?.let { c -> edit { set(index, c.copy(muted = !c.muted)) } }
@@ -89,7 +94,7 @@ data class StudioRow(val clips: List<StudioClip> = emptyList()) {
         edit { set(index, c.copy(toUs = toUs.coerceIn((c.fromUs + MIN_US).coerceAtMost(c.sourceUs), c.sourceUs))) }
     }
 
-    fun add(more: List<StudioClip>): StudioRow = StudioRow(clips + more)
+    fun add(more: List<StudioClip>): StudioRow = copy(clips = clips + more)
 
     /** What is played and saved: a split with nothing taken out is one part again, so it costs no join. */
     fun parts(): List<StudioClip> = buildList {
@@ -101,7 +106,7 @@ data class StudioRow(val clips: List<StudioClip> = emptyList()) {
         }
     }
 
-    private inline fun edit(change: MutableList<StudioClip>.() -> Unit) = StudioRow(clips.toMutableList().apply(change))
+    private inline fun edit(change: MutableList<StudioClip>.() -> Unit) = copy(clips = clips.toMutableList().apply(change))
 
     companion object {
         /** The shortest clip: a tenth of a second. */
@@ -109,25 +114,54 @@ data class StudioRow(val clips: List<StudioClip> = emptyList()) {
     }
 }
 
-/** Undo and redo over rows. */
-class StudioHistory(first: StudioRow = StudioRow(), past: List<StudioRow> = emptyList(), future: List<StudioRow> = emptyList()) {
-    var now: StudioRow = first
+/** All rows, one of them the main row. This is what undo keeps, what is saved and what is exported. */
+data class StudioProject(val rows: List<StudioRow> = listOf(StudioRow())) {
+
+    val main: StudioRow = rows.first { it.kind == RowKind.MAIN }
+    val clips: List<StudioClip> get() = rows.flatMap { it.clips }
+
+    fun withMain(row: StudioRow) = StudioProject(rows.map { if (it.kind == RowKind.MAIN) row else it })
+
+    /** The clip called [id], in whichever row it is. */
+    fun clip(id: Long?): StudioClip? = if (id == null) null else rows.firstNotNullOfOrNull { row -> row.clips.find { it.id == id } }
+
+    fun canDelete(id: Long?): Boolean = clip(id) != null && (main.clips.size > 1 || main.indexOf(id) < 0)
+
+    /** Another row goes with its last clip; the main row keeps its last one. */
+    fun delete(id: Long?): StudioProject? = change(id) { delete(it) }
+
+    fun toggleMute(id: Long?): StudioProject? = change(id) { toggleMute(it) }
+
+    private inline fun change(id: Long?, change: StudioRow.(index: Int) -> StudioRow?): StudioProject? {
+        val at = rows.indexOfFirst { it.indexOf(id) >= 0 }
+        val next = rows.getOrNull(at)?.let { it.change(it.indexOf(id)) } ?: return null
+        return StudioProject(rows.toMutableList().apply { if (next.clips.isEmpty()) removeAt(at) else set(at, next) })
+    }
+}
+
+/** Undo and redo over whole projects. */
+class StudioHistory(
+    first: StudioProject = StudioProject(),
+    past: List<StudioProject> = emptyList(),
+    future: List<StudioProject> = emptyList()
+) {
+    var now: StudioProject = first
         private set
     private val past = ArrayDeque(past)
     private val future = ArrayDeque(future.asReversed())
 
     /** Oldest first. */
-    val undoable: List<StudioRow> get() = past.toList()
+    val undoable: List<StudioProject> get() = past.toList()
     /** The next one to redo first. */
-    val redoable: List<StudioRow> get() = future.asReversed().toList()
+    val redoable: List<StudioProject> get() = future.asReversed().toList()
 
     val canUndo get() = past.isNotEmpty()
     val canRedo get() = future.isNotEmpty()
 
-    fun push(next: StudioRow): Boolean {
+    fun push(next: StudioProject): Boolean {
         if (next == now) return false
         // The first files picked are where the edit starts, not a step to take back.
-        if (now.clips.isNotEmpty()) past.addLast(now)
+        if (now.main.clips.isNotEmpty()) past.addLast(now)
         if (past.size > LIMIT) past.removeFirst()
         future.clear()
         now = next

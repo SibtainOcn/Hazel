@@ -23,9 +23,9 @@ import java.io.IOException
 
 /** All an edit needs to be built again. Waveforms and covers are read from the songs anew. */
 data class StudioSnapshot(
-    val past: List<StudioRow>,
-    val now: StudioRow,
-    val future: List<StudioRow>,
+    val past: List<StudioProject>,
+    val now: StudioProject,
+    val future: List<StudioProject>,
     val sources: Map<Int, StudioSource>,
     val selected: Long?,
     val positionUs: Long,
@@ -39,7 +39,7 @@ data class StudioSnapshot(
 /** The unfinished edit on disk, kept until it is discarded or exported, whatever ends the app. */
 object StudioStore {
 
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val NAME = "edit.json"
 
     private fun folder(context: Context) = File(context.noBackupFilesDir, "studio")
@@ -84,12 +84,12 @@ object StudioStore {
     }
 
     internal fun encode(edit: StudioSnapshot): String {
-        val rows = edit.past + edit.now + edit.future
-        val used = rows.flatMapTo(mutableSetOf()) { row -> row.clips.map { it.source } }
+        val steps = edit.past + edit.now + edit.future
+        val used = steps.flatMapTo(mutableSetOf()) { step -> step.clips.map { it.source } }
         return JSONObject()
             .put("version", VERSION)
             .put("sources", JSONArray(edit.sources.values.filter { it.id in used }.map(::source)))
-            .put("rows", JSONArray(rows.map(::row)))
+            .put("steps", JSONArray(steps.map(::project)))
             .put("now", edit.past.size)
             .put("selected", edit.selected ?: 0L)
             .put("position", edit.positionUs)
@@ -100,33 +100,48 @@ object StudioStore {
             .toString()
     }
 
-    /** Null for anything that would not open as a working edit. */
+    /** Null for anything that would not open as a working edit. A setting that is missing, as in an older edit, takes its default. */
     internal fun decode(text: String): StudioSnapshot? = runCatching {
         val json = JSONObject(text)
         if (json.getInt("version") != VERSION) return null
         val sources = json.getJSONArray("sources").objects().map(::source).associateBy { it.id }
-        val rows = json.getJSONArray("rows").let { all -> List(all.length()) { row(all.getJSONArray(it), sources) } }
+        val steps = json.getJSONArray("steps").objects().map { project(it, sources) }
         val now = json.getInt("now")
         StudioSnapshot(
-            past = rows.take(now), now = rows[now], future = rows.drop(now + 1), sources = sources,
-            selected = json.getLong("selected").takeIf { it != 0L },
-            positionUs = json.getLong("position"),
-            zoom = json.getDouble("zoom").toFloat(),
+            past = steps.take(now), now = steps[now], future = steps.drop(now + 1), sources = sources,
+            selected = json.optLong("selected").takeIf { it != 0L },
+            positionUs = json.optLong("position"),
+            zoom = json.optDouble("zoom", 0.0).toFloat(),
             edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
-            cover = CoverChoice.ofText(json.getString("cover")),
-            target = AudioConvert.Target.valueOf(json.getString("target"))
+            cover = CoverChoice.ofText(json.optString("cover", CoverChoice.Keep.toText())),
+            target = if (json.has("target")) AudioConvert.Target.valueOf(json.getString("target")) else StudioPlan.OFFERED.first()
         )
-    }.getOrNull()?.takeIf { it.now.clips.isNotEmpty() }
+    }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
 
-    private fun row(row: StudioRow) = JSONArray(row.clips.map { JSONArray(listOf(it.id, it.source, it.fromUs, it.toUs, it.muted)) })
+    private fun project(project: StudioProject) = JSONObject().put("rows", JSONArray(project.rows.map(::row)))
 
-    private fun row(json: JSONArray, sources: Map<Int, StudioSource>) = StudioRow(
-        List(json.length()) { i ->
-            val clip = json.getJSONArray(i)
-            val source = sources.getValue(clip.getInt(1))
-            StudioClip(clip.getLong(0), source.id, source.durationUs, clip.getLong(2), clip.getLong(3), clip.getBoolean(4))
+    private fun project(json: JSONObject, sources: Map<Int, StudioSource>) =
+        StudioProject(json.getJSONArray("rows").objects().map { row(it, sources) })
+
+    private fun row(row: StudioRow) = JSONObject().put("kind", row.kind.name).put("clips", JSONArray(row.clips.map(::clip)))
+
+    private fun row(json: JSONObject, sources: Map<Int, StudioSource>) =
+        StudioRow(json.getJSONArray("clips").objects().map { clip(it, sources) }, RowKind.valueOf(json.getString("kind")))
+
+    private fun clip(clip: StudioClip) = JSONObject()
+        .put("id", clip.id).put("source", clip.source).put("from", clip.fromUs).put("to", clip.toUs)
+        .apply {
+            if (clip.muted) put("muted", true)
+            if (clip.startUs != 0L) put("start", clip.startUs)
         }
-    )
+
+    private fun clip(json: JSONObject, sources: Map<Int, StudioSource>): StudioClip {
+        val source = sources.getValue(json.getInt("source"))
+        return StudioClip(
+            json.getLong("id"), source.id, source.durationUs, json.getLong("from"), json.getLong("to"),
+            muted = json.optBoolean("muted"), startUs = json.optLong("start")
+        )
+    }
 
     private fun source(s: StudioSource) = JSONObject()
         .put("id", s.id).put("uri", s.uri.toString()).put("name", s.name).put("size", s.sizeBytes).put("length", s.durationUs)

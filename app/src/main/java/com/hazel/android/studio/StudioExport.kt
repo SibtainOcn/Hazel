@@ -37,9 +37,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt
 
-/** An edit as it is exported. */
-class StudioProject(val row: StudioRow, val sources: Map<Int, StudioSource>)
-
 /**
  * The one export, apart from any screen: it goes on when the editor or the app is left, held up by
  * [StudioService], and its end waits here for the screen that shows it.
@@ -96,18 +93,19 @@ object StudioExport {
     fun start(
         context: Context,
         project: StudioProject,
+        sources: Map<Int, StudioSource>,
         target: AudioConvert.Target,
         details: FileTrimmer.Details,
         cover: CoverChoice,
         artwork: File?
     ) {
-        if (running || project.row.clips.isEmpty()) return
+        if (running || project.main.clips.isEmpty()) return
         val app = context.applicationContext
-        val parts = project.row.parts()
-        val title = details.title.trim().ifBlank { project.sources.getValue(parts.first().source).title }
+        val parts = project.main.parts()
+        val title = details.title.trim().ifBlank { sources.getValue(parts.first().source).title }
         stopped = false
         outOfTime = false
-        _state.value = State.Running(title, coverOf(project, parts.first()), 0f, 1, parts.size, null, false)
+        _state.value = State.Running(title, coverOf(sources, parts.first()), 0f, 1, parts.size, null, false)
         StudioFiles.openExport()
         StudioService.start(app)
         scope.launch(Dispatchers.IO) {
@@ -119,11 +117,11 @@ object StudioExport {
             val lock = app.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hazel:studio")
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
-                export(app, project, parts, work, title, target, details, cover, artwork)
+                export(app, sources, parts, work, title, target, details, cover, artwork)
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
-                val name = parts.getOrNull(e.clip)?.let { project.sources[it.source]?.name }
+                val name = parts.getOrNull(e.clip)?.let { sources[it.source]?.name }
                 State.Failed(if (outOfSpace(e)) Reason.SPACE else if (name != null) Reason.READ else Reason.OTHER, title, name)
             } catch (e: Exception) {
                 Log.w(TAG, "Export failed: ${e.javaClass.simpleName}")
@@ -169,14 +167,14 @@ object StudioExport {
     private fun outOfSpace(e: Exception): Boolean =
         e.message.orEmpty().let { "No space left" in it || "ENOSPC" in it }
 
-    private fun coverOf(project: StudioProject, clip: StudioClip): String? =
-        project.sources[clip.source]?.cover?.toURI()?.toString()
+    private fun coverOf(sources: Map<Int, StudioSource>, clip: StudioClip): String? =
+        sources[clip.source]?.cover?.toURI()?.toString()
 
     private suspend fun export(
-        app: Context, project: StudioProject, parts: List<StudioClip>, work: File, title: String,
+        app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, work: File, title: String,
         target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?
     ): State {
-        fun source(clip: StudioClip) = project.sources.getValue(clip.source)
+        fun source(clip: StudioClip) = sources.getValue(clip.source)
         val plan = StudioPlan.of(parts, target) { source(it).audio }
         val needed = plan.spaceNeeded(parts) { source(it).sizeBytes }
         val free = StorageSpace.of(work)?.freeBytes
@@ -185,7 +183,7 @@ object StudioExport {
         val libraries = app.applicationInfo.nativeLibraryDir
         val ffmpeg = File(libraries, "libffmpeg.so")
         if (!ffmpeg.exists()) return State.Failed(Reason.OTHER, title)
-        val reader = StudioReader(app, work) { project.sources.getValue(it).uri }
+        val reader = StudioReader(app, work) { sources.getValue(it).uri }
         val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader) { StudioLoad.now(app).threads() }
         this.engine = engine
         if (stopped) return State.Idle
@@ -216,7 +214,7 @@ object StudioExport {
             val left = clock.secondsLeft(fraction)
             _state.update {
                 if (it !is State.Running) it
-                else it.copy(fraction = fraction, clip = index + 1, cover = coverOf(project, parts[index]), secondsLeft = left)
+                else it.copy(fraction = fraction, clip = index + 1, cover = coverOf(sources, parts[index]), secondsLeft = left)
             }
             StudioNotifications.progress(app)
         }

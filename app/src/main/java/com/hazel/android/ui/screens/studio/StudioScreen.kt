@@ -247,13 +247,13 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
         Spacer(Modifier.height(8.dp))
-        val chosen = state.row.clips.getOrNull(state.row.indexOf(state.selected))
+        val chosen = state.project.clip(state.selected)
         LeftToRight {
             StudioBar(
                 enabled = {
                     timeline.carried < 0 && !busy && when (it) {
                         StudioTool.ADD -> !state.reading
-                        StudioTool.DELETE -> chosen != null && state.row.clips.size > 1
+                        StudioTool.DELETE -> state.project.canDelete(state.selected)
                         StudioTool.MUTE -> chosen != null
                         else -> true
                     }
