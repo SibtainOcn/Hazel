@@ -23,30 +23,21 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.media.ExifInterface
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
-import android.os.Process
-import android.util.LruCache
 import com.hazel.android.util.MediaSize
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExecutorCoroutineDispatcher
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ConcurrentSkipListSet
-import java.util.concurrent.Executors
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+/** What [make] makes, null when the phone has no memory left for it. */
+internal inline fun <T> ifRoom(make: () -> T): T? = try {
+    make()
+} catch (_: OutOfMemoryError) {
+    null
+}
 
 /** Still pictures for the editor and the export, upright and never decoded larger than asked. Blocking. */
 internal object StudioPictures {
@@ -201,144 +192,6 @@ internal object StudioPictures {
     }
 
     private val BARS = intArrayOf(4, 8, 13, 8, 4)
-}
-
-/** One small picture of a file: [us] is its time in a video, 0 for anything else. One that is not [exact] may be from close by. */
-data class StudioThumb(val source: Int, val us: Long, val exact: Boolean = false)
-
-/**
- * Small pictures for the timeline and larger still ones for the preview, made one at a time on a
- * quiet thread, newest wish first, and kept while there is room.
- */
-class StudioThumbs(private val context: Context, scope: CoroutineScope, private val sourceOf: (Int) -> StudioSource?) {
-
-    private val thread: ExecutorCoroutineDispatcher = Executors.newSingleThreadExecutor {
-        Thread({
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-            it.run()
-        }, "studio-thumbs")
-    }.asCoroutineDispatcher()
-
-    /** What is in [small] of each source, by time. */
-    private val times = ConcurrentHashMap<Int, ConcurrentSkipListSet<StudioThumb>>()
-    private val small = object : LruCache<StudioThumb, Bitmap>(SMALL_BYTES) {
-        override fun sizeOf(key: StudioThumb, value: Bitmap) = value.allocationByteCount
-        override fun entryRemoved(evicted: Boolean, key: StudioThumb, old: Bitmap, new: Bitmap?) {
-            if (new == null) times[key.source]?.remove(key)
-        }
-    }
-    private val large = LruCache<Int, Bitmap>(LARGE_COUNT)
-    private val unreadable: MutableSet<StudioThumb> = ConcurrentHashMap.newKeySet()
-    @Volatile private var wanted: List<StudioThumb> = emptyList()
-    @Volatile private var shown: List<Int> = emptyList()
-    private val wake = Channel<Unit>(Channel.CONFLATED)
-
-    /** Changes with every new picture. */
-    private val _made = MutableStateFlow(0)
-    val made: StateFlow<Int> = _made.asStateFlow()
-
-    private var retriever: MediaMetadataRetriever? = null
-    private var opened = -1
-
-    init {
-        scope.launch(thread) {
-            try {
-                for (signal in wake) while (isActive && step()) { }
-            } finally {
-                close()
-            }
-        }.invokeOnCompletion { thread.close() }
-    }
-
-    fun small(thumb: StudioThumb): Bitmap? = small.get(thumb)
-
-    /** The picture itself, or while it is made the nearest there is, one from before if possible. */
-    fun near(thumb: StudioThumb): Bitmap? {
-        small.get(thumb)?.let { return it }
-        val there = times[thumb.source] ?: return null
-        val last = thumb.copy(exact = true)
-        return (there.floor(last) ?: there.ceiling(last))?.let { small.get(it) }
-    }
-
-    /** The still picture or song cover shown for a source on the preview. */
-    fun large(source: Int): Bitmap? = large.get(source)
-
-    fun want(thumbs: List<StudioThumb>) {
-        wanted = thumbs
-        wake.trySend(Unit)
-    }
-
-    /** Makes them again for files that were read anew: a cover may only be there now. */
-    fun renew(sources: Collection<Int>) {
-        sources.forEach(large::remove)
-        unreadable.removeAll { it.source in sources }
-        wake.trySend(Unit)
-    }
-
-    /** The still pictures the preview shows now or next. */
-    fun show(sources: List<Int>) {
-        shown = sources
-        wake.trySend(Unit)
-    }
-
-    /** Makes the most pressing missing picture; false when none is. */
-    private fun step(): Boolean {
-        val still = shown.firstOrNull { large.get(it) == null && StudioThumb(it, LARGE) !in unreadable }
-        if (still != null) {
-            val source = sourceOf(still) ?: return false
-            val picture = if (source.still) StudioPictures.load(context, source.uri, LARGE_SIDE) else StudioPictures.art(context, source, ART_SIDE)
-            if (picture != null) large.put(still, picture) else unreadable += StudioThumb(still, LARGE)
-        } else {
-            val next = wanted.firstOrNull { small.get(it) == null && it !in unreadable }
-            if (next == null) {
-                close()
-                return false
-            }
-            val picture = runCatching { make(next) }.getOrNull()
-            if (picture != null) {
-                small.put(next, picture)
-                times.getOrPut(next.source) { ConcurrentSkipListSet(compareBy({ it.us }, { it.exact })) }.add(next)
-            } else unreadable += next
-        }
-        _made.update { it + 1 }
-        return true
-    }
-
-    private fun make(thumb: StudioThumb): Bitmap? {
-        val source = sourceOf(thumb.source) ?: return null
-        if (source.still) return StudioPictures.load(context, source.uri, SMALL_SIDE)
-        val picture = source.picture ?: return null
-        if (opened != thumb.source) {
-            close()
-            retriever = MediaMetadataRetriever().also { it.setDataSource(context, source.uri) }
-            opened = thumb.source
-        }
-        val scale = SMALL_SIDE.toFloat() / max(picture.width, picture.height)
-        val w = (picture.width * scale).roundToInt().coerceAtLeast(2)
-        val h = (picture.height * scale).roundToInt().coerceAtLeast(2)
-        val from = retriever ?: return null
-        val how = if (thumb.exact) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            return from.getScaledFrameAtTime(thumb.us, how, w, h)
-        }
-        val whole = from.getFrameAtTime(thumb.us, how) ?: return null
-        return Bitmap.createScaledBitmap(whole, w, h, true).also { if (it !== whole) whole.recycle() }
-    }
-
-    private fun close() {
-        runCatching { retriever?.release() }
-        retriever = null
-        opened = -1
-    }
-
-    private companion object {
-        const val SMALL_SIDE = 200
-        const val LARGE_SIDE = 1600
-        const val ART_SIDE = 720
-        const val SMALL_BYTES = 10 * 1024 * 1024
-        const val LARGE_COUNT = 3
-        const val LARGE = -1L
-    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

@@ -600,8 +600,10 @@
     <string name="studio_too_close">Too close to the edge of the clip</string>
     <string name="studio_drop_hint">Drop it where it should play</string>
     <string name="studio_cannot_play">This phone cannot play this clip, but it can still be exported.</string>
-    <string name="studio_discard_title">Discard this edit?</string>
-    <string name="studio_discard_body">Your files stay as they are. Only the edit is lost.</string>
+    <string name="studio_leave_title">Leave this edit?</string>
+    <string name="studio_leave_body">Keep it and go on from here next time, or discard it. Your files stay as they are.</string>
+    <string name="studio_keep">Keep edit</string>
+    <string name="studio_error_open">Your last edit could not be opened. It is kept aside for now.</string>
     <string name="studio_discard">Discard</string>
     <plurals name="studio_clips">
         <item quantity="one">%d clip</item>

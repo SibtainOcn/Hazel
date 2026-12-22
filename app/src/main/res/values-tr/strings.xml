@@ -586,8 +586,10 @@
     <string name="studio_too_close">Klibin kenarına çok yakın</string>
     <string name="studio_drop_hint">Çalması gereken yere bırakın</string>
     <string name="studio_cannot_play">Bu telefon klibi oynatamıyor ama dışa aktarılabilir.</string>
-    <string name="studio_discard_title">Düzenleme silinsin mi?</string>
-    <string name="studio_discard_body">Dosyalarınız olduğu gibi kalır. Yalnızca düzenleme kaybolur.</string>
+    <string name="studio_leave_title">Düzenlemeden çıkılsın mı?</string>
+    <string name="studio_leave_body">Saklayın ve bir dahaki sefere buradan devam edin ya da silin. Dosyalarınız olduğu gibi kalır.</string>
+    <string name="studio_keep">Düzenlemeyi sakla</string>
+    <string name="studio_error_open">Son düzenlemeniz açılamadı. Şimdilik ayrı tutuluyor.</string>
     <string name="studio_discard">Sil</string>
     <plurals name="studio_clips">
         <item quantity="one">%d klip</item>

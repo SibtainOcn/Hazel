@@ -577,8 +577,10 @@
     <string name="studio_too_close">Terlalu dekat dengan tepi klip</string>
     <string name="studio_drop_hint">Lepaskan di tempat klip harus diputar</string>
     <string name="studio_cannot_play">Ponsel ini tidak bisa memutar klip ini, tetapi tetap bisa diekspor.</string>
-    <string name="studio_discard_title">Buang editan ini?</string>
-    <string name="studio_discard_body">File Anda tetap seperti semula. Hanya editannya yang hilang.</string>
+    <string name="studio_leave_title">Tinggalkan editan ini?</string>
+    <string name="studio_leave_body">Simpan dan lanjutkan dari sini lain kali, atau buang. File Anda tetap seperti semula.</string>
+    <string name="studio_keep">Simpan editan</string>
+    <string name="studio_error_open">Editan terakhir Anda tidak dapat dibuka. Untuk sementara disimpan terpisah.</string>
     <string name="studio_discard">Buang</string>
     <plurals name="studio_clips">
         <item quantity="other">%d klip</item>

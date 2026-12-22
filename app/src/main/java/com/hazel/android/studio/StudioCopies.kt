@@ -116,6 +116,8 @@ object StudioCopies {
             throw e
         } catch (_: Exception) {
             return null
+        } catch (_: OutOfMemoryError) {
+            return null
         } finally {
             if (!done) to.delete()
         }

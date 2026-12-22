@@ -860,7 +860,7 @@ private fun Clips(
 
         // Read so that a new picture is drawn.
         made
-        val missing = ArrayList<StudioThumb>()
+        val seen = ArrayList<Wish>()
         val margin = ArrayList<StudioThumb>()
         val listen = ArrayList<StudioStretch>()
         var before = 0L
@@ -902,7 +902,7 @@ private fun Clips(
                 clipColor(source), Offset(l, metrics.laneTop), Size(r - l, metrics.laneHeight),
                 if (i == selected) CornerRadius.Zero else CornerRadius(8.dp.toPx())
             )
-            if (source.picture != null) {
+            if (source.picture != null && r - l >= PICTURED.toPx()) {
                 val shape = Path().apply {
                     addRoundRect(RoundRect(Rect(l, metrics.laneTop, r, bottom), if (i == selected) CornerRadius.Zero else CornerRadius(8.dp.toPx())))
                 }
@@ -923,7 +923,7 @@ private fun Clips(
                             if (fine && still && (n * every) < to) margin += thumb
                             break
                         }
-                        missing += thumb
+                        seen += Wish(thumb, abs(x + wide / 2 - middle))
                         thumbs.near(thumb)?.let { drawThumb(images.getOrPut(it) { it.asImageBitmap() }, x, metrics.laneTop, wide, metrics.laneHeight) }
                         n++
                     }
@@ -959,11 +959,17 @@ private fun Clips(
             }
         }
 
-        missing += margin
         // One small picture of each at its start tells them apart.
         for (over in state.project.overs) for (clip in over.clips) {
-            if (!clip.made && xOf(clip.endUs) > 0f && xOf(clip.startUs) < size.width) missing += StudioThumb(clip.source, 0)
+            val left = xOf(clip.startUs)
+            val right = xOf(clip.endUs)
+            if (!clip.made && right > 0f && left < size.width && right - left >= PICTURED.toPx()) {
+                seen += Wish(StudioThumb(clip.source, 0), max(0f, max(left - middle, middle - right)))
+            }
         }
+        // The nearest to the line first, in case there is no room for all.
+        seen.sortBy { it.away }
+        val missing = seen.map { it.thumb } + margin
         if (!timeline.pinched && missing != wanted[0]) {
             wanted[0] = missing
             thumbs.want(missing)
@@ -1166,10 +1172,17 @@ private fun DrawScope.drawThumb(image: ImageBitmap, x: Float, y: Float, w: Float
 @Composable
 private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState, thumbs: StudioThumbs) {
     val made by thumbs.made.collectAsState()
-    LaunchedEffect(state.sources) { thumbs.want(state.row.clips.map { StudioThumb(it.source, 0) }.distinct().filter { state.sources[it.source]?.picture != null }) }
     val haptics = rememberHaptics()
     val moving = rememberAnimationsOn()
     val clips = state.row.clips
+    LaunchedEffect(state.sources, clips) {
+        snapshotFlow {
+            val first = (timeline.strip / metrics.pitch).toInt() - 1
+            first..first + (timeline.width / metrics.pitch).toInt() + 2
+        }.collect { near ->
+            thumbs.want(clips.filterIndexed { i, clip -> i in near && state.sources[clip.source]?.picture != null }.map { StudioThumb(it.source, 0) })
+        }
+    }
 
     LaunchedEffect(Unit) {
         while (true) withFrameNanos {
@@ -1257,6 +1270,10 @@ private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState,
     }
 }
 
+private class Wish(val thumb: StudioThumb, val away: Float)
+
+/** A narrower clip shows no picture. */
+private val PICTURED = 6.dp
 /** Behind words that stand on a picture. */
 private val SHADE = Color.Black.copy(alpha = 0.5f)
 private const val THUMB_STEP_US = 250_000L

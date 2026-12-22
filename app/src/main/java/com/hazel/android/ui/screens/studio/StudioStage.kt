@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.studio.ifRoom
+import com.hazel.android.studio.StudioRow
 import androidx.compose.ui.platform.LocalContext
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioBack
@@ -189,12 +191,17 @@ internal fun StudioStage(
     }
     val hint = stringResource(R.string.studio_text_type)
 
-    val stills = (listOf(seen, clip) + fronts + row.clips.getOrNull(index + 1)).filterNotNull().filterNot { it.made || isVideo(it) }.map { it.source }.distinct()
+    /** The number of the player that has the videos of [row]. A panel may show a row more than the player knows of yet. */
+    fun playerOf(row: StudioRow): Int = row.clips.firstOrNull { !it.made && isVideo(it) }?.let { film -> state.project.overs.indexOfFirst { it.indexOf(film.id) >= 0 } } ?: -1
+    /** The videos in front that the phone cannot play now. */
+    val stuck = if (played.stills.isEmpty()) emptyList() else fronts.filterIndexed { i, front -> front != null && isVideo(front) && overs.getOrNull(i)?.let(::playerOf) in played.stills }
+    fun stillOf(c: StudioClip) = StudioThumb(c.source, if (isVideo(c)) c.fromUs else 0)
+    val stills = (listOf(seen, clip) + fronts + row.clips.getOrNull(index + 1)).filterNotNull().filterNot { it.made || isVideo(it) && it !in stuck }.map(::stillOf).distinct()
     LaunchedEffect(stills) { vm.thumbs.show(stills) }
     LaunchedEffect(state.shown, state.draft == null) { touch.clear() }
 
     val picture = state.pictureOf(seen)
-    val still = remember(seen.source, made) { if (isVideo(seen)) null else vm.thumbs.large(seen.source) ?: vm.thumbs.small(StudioThumb(seen.source, 0)) }
+    val still = remember(stillOf(seen), stuck, made) { if (isVideo(seen) && seen !in stuck) null else vm.thumbs.still(stillOf(seen)) }
     val label = stringResource(R.string.studio_preview)
     val handle = rememberVectorPainter(Icons.Filled.OpenInFull)
     val cross = rememberVectorPainter(Icons.Filled.Close)
@@ -291,17 +298,16 @@ internal fun StudioStage(
                 }
                 if (!cropping) for (i in overs.indices.reversed()) {
                     val front = fronts.getOrNull(i)
-                    // A panel may show a row more than the player knows of yet.
                     val films = overs[i].clips.filter { !it.made && isVideo(it) }
-                    val player = if (films.isEmpty()) -1 else state.project.overs.indexOfFirst { it.indexOf(films[0].id) >= 0 }
-                    val film = front?.takeIf { player >= 0 && it in films }
+                    val player = playerOf(overs[i])
+                    val film = front?.takeIf { player >= 0 && it in films && it !in stuck }
                     if (player >= 0) key(player) {
                         val of = film ?: films[0]
                         val resting = StudioFrame.over(of.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f), state.pictureOf(of).aspect, w, h)
                         Placed(resting, of.place, w, h, at = { touch.placeOf(of) }) { Film(vm, player, StudioLook.of(of.look, state.shown.look), film != null) }
                     }
                     if (front != null && film == null) {
-                        val bitmap = if (front.made) null else remember(front.source, made) { vm.thumbs.large(front.source) }
+                        val bitmap = if (front.made) null else remember(stillOf(front), made) { vm.thumbs.still(stillOf(front)) }
                         val colours = StudioLook.of(front.look, state.shown.look)
                         // Until something is typed there is something to see and to drag.
                         val drawn = if (front.words?.text?.isBlank() == true) front.copy(words = front.words.copy(text = hint)) else front
@@ -738,7 +744,7 @@ private fun Blurred(texture: VideoTexture, still: Bitmap?, aspect: Float, side: 
     var ground by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(texture, still, aspect, side) {
         if (still != null) {
-            ground = withContext(Dispatchers.Default) { StudioPictures.blurred(still, aspect, side).asImageBitmap() }
+            ground = withContext(Dispatchers.Default) { ifRoom { StudioPictures.blurred(still, aspect, side) } }?.asImageBitmap() ?: ground
             return@LaunchedEffect
         }
         texture.drawn.trySend(Unit)

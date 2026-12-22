@@ -604,8 +604,10 @@
     <string name="studio_too_close">Слишком близко к краю клипа</string>
     <string name="studio_drop_hint">Отпустите там, где он должен звучать</string>
     <string name="studio_cannot_play">Телефон не может воспроизвести этот клип, но его можно экспортировать.</string>
-    <string name="studio_discard_title">Отменить монтаж?</string>
-    <string name="studio_discard_body">Ваши файлы останутся как есть. Пропадёт только монтаж.</string>
+    <string name="studio_leave_title">Выйти из монтажа?</string>
+    <string name="studio_leave_body">Сохраните его, чтобы продолжить отсюда в следующий раз, или удалите. Ваши файлы останутся как есть.</string>
+    <string name="studio_keep">Сохранить</string>
+    <string name="studio_error_open">Не удалось открыть последний монтаж. Пока он отложен и не удалён.</string>
     <string name="studio_discard">Не сохранять</string>
     <plurals name="studio_clips">
         <item quantity="one">%d клип</item>

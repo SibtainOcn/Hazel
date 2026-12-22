@@ -595,8 +595,10 @@
     <string name="studio_too_close">Perto demais da borda do clipe</string>
     <string name="studio_drop_hint">Solte onde ele deve tocar</string>
     <string name="studio_cannot_play">Este celular não consegue reproduzir este clipe, mas ele ainda pode ser exportado.</string>
-    <string name="studio_discard_title">Descartar esta edição?</string>
-    <string name="studio_discard_body">Seus arquivos ficam como estão. Só a edição é perdida.</string>
+    <string name="studio_leave_title">Sair desta edição?</string>
+    <string name="studio_leave_body">Mantenha e continue daqui na próxima vez, ou descarte. Seus arquivos ficam como estão.</string>
+    <string name="studio_keep">Manter edição</string>
+    <string name="studio_error_open">Não foi possível abrir sua última edição. Por enquanto ela fica guardada à parte.</string>
     <string name="studio_discard">Descartar</string>
     <plurals name="studio_clips">
         <item quantity="one">%d clipe</item>

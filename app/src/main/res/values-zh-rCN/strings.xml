@@ -577,8 +577,10 @@
     <string name="studio_too_close">离片段边缘太近</string>
     <string name="studio_drop_hint">拖到想要播放的位置后松手</string>
     <string name="studio_cannot_play">这部手机无法播放此片段，但仍可导出。</string>
-    <string name="studio_discard_title">放弃这次编辑？</string>
-    <string name="studio_discard_body">原文件保持不变，只会丢失编辑内容。</string>
+    <string name="studio_leave_title">离开这次编辑？</string>
+    <string name="studio_leave_body">保留它，下次从这里继续，或者放弃。原文件保持不变。</string>
+    <string name="studio_keep">保留编辑</string>
+    <string name="studio_error_open">无法打开上次的编辑，已暂时另行保留。</string>
     <string name="studio_discard">放弃</string>
     <plurals name="studio_clips">
         <item quantity="other">%d 个片段</item>

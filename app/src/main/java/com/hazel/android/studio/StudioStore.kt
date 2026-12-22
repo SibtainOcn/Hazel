@@ -13,13 +13,19 @@ package com.hazel.android.studio
 
 import android.content.Context
 import android.net.Uri
+import android.util.JsonReader
+import android.util.JsonToken
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.IOException
+import java.io.Reader
+import java.io.StringReader
+import java.io.StringWriter
+import java.io.Writer
+import java.util.IdentityHashMap
 import kotlin.math.roundToInt
 
 /** All an edit needs to be built again. Waveforms and covers are read from the songs anew. */
@@ -36,39 +42,81 @@ data class StudioSnapshot(
     val cover: CoverChoice,
     val target: AudioConvert.Target,
     val quality: StudioQuality = StudioQuality(),
-    val previewSide: Int = StudioState.AUTO
+    val previewSide: Int = StudioState.AUTO,
+    /** The panel that is open, null for none. */
+    val open: StudioDraft? = null
 )
+
+/** What an open panel has done so far. [previewSide] is what it was before the panel. */
+data class StudioDraft(val panel: StudioPanel, val project: StudioProject, val quality: StudioQuality, val previewSide: Int)
+
+/** The kept edit; [lost] when there is one that cannot be read. */
+class StudioKept(val edit: StudioSnapshot?, val lost: Boolean = false)
 
 /** The unfinished edit on disk, kept until it is discarded or exported, whatever ends the app. */
 object StudioStore {
 
-    private const val VERSION = 2
+    private const val VERSION = 3
+    /** Every step has all of its clips in it, instead of numbers of clips that are there once. */
+    private const val WHOLE_STEPS = 2
     private const val NAME = "edit.json"
+    /** An edit that could not be read, tried again while there is no other. */
+    private const val ASIDE = "edit-aside.json"
+    /** Letters the steps back may take together. The edit as it is now is kept whatever it takes. */
+    private const val MOST = 3_000_000L
     private const val COPY = "media-"
     /** Points are kept as whole numbers, this many to the video's short side. */
     private const val POINT = 10_000f
 
     private fun folder(context: Context) = File(context.noBackupFilesDir, "studio")
 
-    fun exists(context: Context) = File(folder(context), NAME).exists()
+    fun exists(context: Context) = File(folder(context), NAME).exists() || File(folder(context), ASIDE).exists()
 
-    /** Skipped when [unless] says so once it is this save's turn. */
+    /** Skipped when [unless] says so once it is this save's turn. Whatever fails, the last good save stays. */
     @Synchronized
-    fun save(context: Context, edit: StudioSnapshot, unless: () -> Boolean = { false }) {
-        if (unless()) return
+    fun save(context: Context, edit: StudioSnapshot, unless: () -> Boolean = { false }): Boolean {
+        if (unless()) return false
         val folder = folder(context).apply { mkdirs() }
-        try {
-            val draft = File(folder, "$NAME.new")
-            draft.writeText(encode(edit))
-            if (!draft.renameTo(File(folder, NAME))) draft.delete()
-        } catch (_: IOException) {
-            // A full phone: the last good save stays.
+        val draft = File(folder, "$NAME.new")
+        val done = try {
+            draft.outputStream().use { file ->
+                val out = file.bufferedWriter()
+                write(edit, out)
+                out.flush()
+                file.fd.sync()
+            }
+            draft.renameTo(File(folder, NAME))
+        } catch (_: Exception) {
+            false
+        } catch (_: OutOfMemoryError) {
+            false
         }
+        if (!done) draft.delete()
+        return done
     }
 
     @Synchronized
-    fun load(context: Context): StudioSnapshot? =
-        runCatching { File(folder(context), NAME).readText() }.getOrNull()?.let(::decode)
+    fun load(context: Context): StudioKept {
+        val file = File(folder(context), NAME)
+        val aside = File(folder(context), ASIDE)
+        if (file.exists()) {
+            read(file)?.let { return StudioKept(it) }
+            file.renameTo(aside)
+            return StudioKept(null, lost = true)
+        }
+        if (!aside.exists()) return StudioKept(null)
+        return StudioKept(read(aside)?.also { aside.renameTo(file) })
+    }
+
+    /** Without its steps back when there is no memory for them. */
+    private fun read(file: File): StudioSnapshot? {
+        for (whole in listOf(true, false)) try {
+            return decode(whole) { file.bufferedReader() }
+        } catch (_: OutOfMemoryError) {
+            // The next try takes less.
+        }
+        return null
+    }
 
     @Synchronized
     fun delete(context: Context) {
@@ -81,6 +129,8 @@ object StudioStore {
     /** Clears the copies no file of the edit is read from. */
     @Synchronized
     fun sweep(context: Context, sources: Collection<StudioSource>) {
+        // The edit aside may be read from any of them.
+        if (File(folder(context), ASIDE).exists()) return
         val used = sources.mapTo(mutableSetOf()) { it.uri.path }
         folder(context).listFiles { f -> f.name.startsWith(COPY) && f.path !in used }?.forEach { it.delete() }
     }
@@ -99,47 +149,171 @@ object StudioStore {
         return Uri.fromFile(copy)
     }
 
-    internal fun encode(edit: StudioSnapshot): String {
-        val steps = edit.past + edit.now + edit.future
-        val used = steps.flatMapTo(mutableSetOf()) { step -> step.sources }
-        return JSONObject()
-            .put("version", VERSION)
-            .put("sources", JSONArray(edit.sources.values.filter { it.id in used }.map(::source)))
-            .put("steps", JSONArray(steps.map(::project)))
-            .put("now", edit.past.size)
-            .put("selected", edit.selected ?: 0L)
-            .put("position", edit.positionUs)
-            .put("zoom", edit.zoom.toDouble())
-            .put("target", edit.target.name)
-            .put("cover", edit.cover.toText())
-            .put("quality", JSONArray(listOf(edit.quality.side, edit.quality.rate, edit.quality.mbps)))
-            .put("preview", edit.previewSide)
-            .apply { edit.edited?.let { put("details", JSONArray(it.toList())) } }
-            .toString()
+    internal fun encode(edit: StudioSnapshot): String = StringWriter().also { write(edit, it) }.toString()
+
+    /** Every clip and drawing that some steps share, once. */
+    private class Shared {
+        val drawings = mutableListOf<StudioDrawing>()
+        val clips = mutableListOf<Pair<StudioClip, Int?>>()
+        private val drawingAt = IdentityHashMap<StudioDrawing, Int>()
+        private val seen = IdentityHashMap<StudioClip, Int>()
+        private val clipAt = HashMap<Pair<StudioClip, Int?>, Int>()
+
+        fun of(clip: StudioClip): Int = seen.getOrPut(clip) {
+            val drawing = clip.drawing?.let { d -> drawingAt.getOrPut(d) { drawings.size.also { drawings += d } } }
+            val bare = clip.copy(drawing = null) to drawing
+            clipAt.getOrPut(bare) { clips.size.also { clips += bare } }
+        }
+
+        /** About how many letters [step] adds. */
+        fun weight(step: StudioProject): Long = 60 + step.clips.sumOf { clip ->
+            if (clip in seen) 5L else 250L + (clip.words?.text?.length ?: 0) +
+                (clip.drawing?.takeIf { it !in drawingAt }?.strokes?.sumOf { 60L + it.points.size * 6L } ?: 0)
+        }
+
+        fun add(step: StudioProject) = step.clips.forEach(::of)
     }
 
-    /** Null for anything that would not open as a working edit. A setting that is missing, as in an older edit, takes its default. */
-    internal fun decode(text: String): StudioSnapshot? = runCatching {
-        val json = JSONObject(text)
-        if (json.getInt("version") != VERSION) return null
-        val sources = json.getJSONArray("sources").objects().map(::source).associateBy { it.id }
-        val steps = json.getJSONArray("steps").objects().map { project(it, sources) }
+    private fun write(edit: StudioSnapshot, out: Writer) {
+        val shared = Shared()
+        shared.add(edit.now)
+        edit.open?.let { shared.add(it.project) }
+        // Those nearest to now, until there is no more room.
+        var room = MOST
+        fun fitting(steps: List<StudioProject>) = steps.takeWhile { step ->
+            room -= shared.weight(step)
+            (room >= 0).also { if (it) shared.add(step) }
+        }
+        val future = fitting(edit.future)
+        val past = fitting(edit.past.asReversed()).asReversed()
+        val steps = past + edit.now + future
+        val used = (steps + listOfNotNull(edit.open?.project)).flatMapTo(mutableSetOf()) { it.sources }
+        val settings = JSONObject()
+            .put("version", VERSION)
+            .put("now", past.size)
+            .put("selected", edit.selected ?: 0L)
+            .put("position", edit.positionUs)
+            .put("zoom", edit.zoom.sound())
+            .put("target", edit.target.name)
+            .put("cover", edit.cover.toText())
+            .put("quality", quality(edit.quality))
+            .put("preview", edit.previewSide)
+        edit.edited?.let { settings.put("details", JSONArray(it.toList())) }
+        edit.open?.let {
+            settings.put("panel", it.panel.name).put("panelQuality", quality(it.quality)).put("panelPreview", it.previewSide).put("draft", project(it.project, shared))
+        }
+        // Written piece by piece, so that never all of it is in memory at once.
+        fun <T> list(name: String, items: Collection<T>, json: (T) -> JSONObject) {
+            out.append(",\"").append(name).append("\":[")
+            items.forEachIndexed { i, item ->
+                if (i > 0) out.append(',')
+                out.append(json(item).toString())
+            }
+            out.append(']')
+        }
+        out.append(settings.toString().dropLast(1))
+        list("sources", edit.sources.values.filter { it.id in used }, ::source)
+        list("drawings", shared.drawings) { JSONObject().put("strokes", JSONArray(it.strokes.map(::stroke))) }
+        list("clips", shared.clips) { (clip, drawing) -> clip(clip, drawing) }
+        list("steps", steps) { project(it, shared) }
+        out.append('}')
+    }
+
+    private fun quality(q: StudioQuality) = JSONArray(listOf(q.side, q.rate, q.mbps))
+
+    private fun quality(json: JSONArray?) = json?.let { StudioQuality(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: StudioQuality()
+
+    /** Never what JSON has no word for. */
+    private fun Float.sound(otherwise: Double = 0.0) = if (isFinite()) toDouble() else otherwise
+
+    internal fun decode(text: String): StudioSnapshot? = decode(true) { StringReader(text) }
+
+    /**
+     * Null for anything that would not open as a working edit. A setting that is missing, as in an older edit,
+     * takes its default. Without [whole] the steps back are left out.
+     */
+    private fun decode(whole: Boolean, open: () -> Reader): StudioSnapshot? = try {
+        val json = JSONObject()
+        // Twice, as what the steps need to be understood may stand after them.
+        each(open) { name, from -> if (name in LISTS) from.skipValue() else json.put(name, from.json()) }
+        val version = json.getInt("version")
+        if (version == VERSION || version == WHOLE_STEPS) decode(json, whole, open) else null
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun decode(json: JSONObject, whole: Boolean, open: () -> Reader): StudioSnapshot? {
+        val sources = mutableMapOf<Int, StudioSource>()
+        val drawings = mutableListOf<StudioDrawing>()
+        val clips = mutableListOf<StudioClip>()
+        val steps = mutableListOf<StudioProject>()
+        // Older edits have the same clips in every step.
+        val same = HashMap<StudioClip, StudioClip>()
+        val clipOf = { it: Any -> if (it is Number) clips[it.toInt()] else clip(it as JSONObject, sources, drawings).let { c -> same.getOrPut(c) { c } } }
         val now = json.getInt("now")
-        StudioSnapshot(
-            past = steps.take(now), now = steps[now], future = steps.drop(now + 1), sources = sources,
+        var at = 0
+        each(open) { name, from ->
+            when (name) {
+                "sources" -> from.list { source(it).let { s -> sources[s.id] = s } }
+                "drawings" -> from.list { drawings += drawing(it) }
+                "clips" -> from.list { clips += clip(it, sources, drawings) }
+                "steps" -> {
+                    from.beginArray()
+                    while (from.hasNext()) if (whole || at++ == now) steps += project(from.json() as JSONObject, sources, clipOf) else from.skipValue()
+                    from.endArray()
+                }
+                else -> from.skipValue()
+            }
+        }
+        val i = if (whole) now else 0
+        return StudioSnapshot(
+            past = steps.take(i), now = steps[i], future = steps.drop(i + 1), sources = sources,
             selected = json.optLong("selected").takeIf { it != 0L },
             positionUs = json.optLong("position"),
             zoom = json.optDouble("zoom", 0.0).toFloat(),
             edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
             cover = CoverChoice.ofText(json.optString("cover", CoverChoice.Keep.toText())),
             target = if (json.has("target")) AudioConvert.Target.valueOf(json.getString("target")) else StudioPlan.OFFERED.first(),
-            quality = json.optJSONArray("quality")?.let { StudioQuality(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: StudioQuality(),
-            previewSide = json.optInt("preview", StudioState.AUTO)
-        )
-    }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
+            quality = quality(json.optJSONArray("quality")),
+            previewSide = json.optInt("preview", StudioState.AUTO),
+            open = json.optJSONObject("draft")?.let { draft ->
+                StudioDraft(StudioPanel.valueOf(json.getString("panel")), project(draft, sources, clipOf), quality(json.optJSONArray("panelQuality")), json.optInt("panelPreview", StudioState.AUTO))
+            }
+        ).takeIf { it.now.main.clips.isNotEmpty() }
+    }
 
-    private fun project(project: StudioProject) = JSONObject().put("rows", JSONArray(project.rows.map(::row)))
-        .put("ratio", project.ratio.toDouble()).put("muted", project.muted)
+    private fun each(open: () -> Reader, use: (String, JsonReader) -> Unit) = JsonReader(open()).use {
+        it.beginObject()
+        while (it.hasNext()) use(it.nextName(), it)
+        it.endObject()
+    }
+
+    private fun JsonReader.list(use: (JSONObject) -> Unit) {
+        beginArray()
+        while (hasNext()) use(json() as JSONObject)
+        endArray()
+    }
+
+    private fun JsonReader.json(): Any = when (peek()) {
+        JsonToken.BEGIN_OBJECT -> JSONObject().also {
+            beginObject()
+            while (hasNext()) it.put(nextName(), json())
+            endObject()
+        }
+        JsonToken.BEGIN_ARRAY -> JSONArray().also {
+            beginArray()
+            while (hasNext()) it.put(json())
+            endArray()
+        }
+        JsonToken.NUMBER -> nextString().let { it.toLongOrNull() ?: it.toDouble() }
+        JsonToken.BOOLEAN -> nextBoolean()
+        JsonToken.NULL -> JSONObject.NULL.also { nextNull() }
+        else -> nextString()
+    }
+
+    private fun project(project: StudioProject, shared: Shared) = JSONObject()
+        .put("rows", JSONArray(project.rows.map { row -> JSONObject().put("kind", row.kind.name).put("clips", JSONArray(row.clips.map(shared::of))) }))
+        .put("ratio", project.ratio.sound()).put("muted", project.muted)
         .apply {
             if (!project.look.plain) put("look", look(project.look))
             if (project.back != StudioBack()) project.back.let {
@@ -152,22 +326,19 @@ object StudioStore {
         json.optInt("image", StudioClip.NO_FILE).takeIf { it in sources }, json.getInt("blur")
     )
 
-    private fun project(json: JSONObject, sources: Map<Int, StudioSource>) =
+    private fun project(json: JSONObject, sources: Map<Int, StudioSource>, clipOf: (Any) -> StudioClip) =
         StudioProject(
-            json.getJSONArray("rows").objects().map { row(it, sources) },
-            json.optDouble("ratio", 0.0).toFloat(), 
+            json.getJSONArray("rows").objects().map { row ->
+                StudioRow(row.getJSONArray("clips").let { of -> List(of.length()) { clipOf(of.get(it)) } }, RowKind.valueOf(row.getString("kind")))
+            },
+            json.optDouble("ratio", 0.0).toFloat(),
             // Edits from before the background had its own tool only say whether it is blurred.
             json.optJSONObject("back")?.let { back(it, sources) } ?: StudioBack(if (json.optBoolean("blurred")) BackKind.BLUR else BackKind.COLOR),
             json.optBoolean("muted"),
             json.optJSONArray("look")?.let(::look) ?: StudioLook()
         )
 
-    private fun row(row: StudioRow) = JSONObject().put("kind", row.kind.name).put("clips", JSONArray(row.clips.map(::clip)))
-
-    private fun row(json: JSONObject, sources: Map<Int, StudioSource>) =
-        StudioRow(json.getJSONArray("clips").objects().map { clip(it, sources) }, RowKind.valueOf(json.getString("kind")))
-
-    private fun clip(clip: StudioClip) = JSONObject()
+    private fun clip(clip: StudioClip, drawing: Int?) = JSONObject()
         .put("id", clip.id).put("source", clip.source).put("from", clip.fromUs).put("to", clip.toUs)
         .apply {
             if (clip.muted) put("muted", true)
@@ -180,28 +351,30 @@ object StudioStore {
             clip.words?.let {
                 put("words", JSONObject().put("text", it.text).put("font", it.font.name).put("ink", it.ink).put("ground", it.ground ?: JSONObject.NULL).put("cover", it.cover))
             }
-            clip.drawing?.let { put("strokes", JSONArray(it.strokes.map(::stroke))) }
+            drawing?.let { put("drawing", it) }
         }
 
     private fun look(l: StudioLook) = JSONArray(listOf(l.brightness, l.contrast, l.saturation, l.warmth, l.hue, l.fade))
 
     private fun look(json: JSONArray) = StudioLook(json.getInt(0), json.getInt(1), json.getInt(2), json.getInt(3), json.getInt(4), json.getInt(5))
 
-    private fun stroke(s: StudioStroke) = JSONObject().put("ink", s.color).put("width", s.width.toDouble()).put("erases", s.erases)
-        .put("points", JSONArray(s.points.map { (it * POINT).roundToInt() }))
+    private fun stroke(s: StudioStroke) = JSONObject().put("ink", s.color).put("width", s.width.sound()).put("erases", s.erases)
+        .put("points", JSONArray(s.points.map { (it.sound() * POINT).roundToInt() }))
 
     private fun stroke(json: JSONObject) = json.getJSONArray("points").let { p ->
         StudioStroke(List(p.length()) { p.getInt(it) / POINT }, json.getInt("ink"), json.getDouble("width").toFloat(), json.optBoolean("erases"))
     }
+
+    private fun drawing(json: JSONObject) = StudioDrawing(json.getJSONArray("strokes").objects().map(::stroke))
 
     private fun words(json: JSONObject) = StudioWords(
         json.getString("text"), StudioFont.valueOf(json.getString("font")), json.getInt("ink"),
         if (json.isNull("ground")) null else json.getInt("ground"), json.getInt("cover")
     )
 
-    private fun clip(json: JSONObject, sources: Map<Int, StudioSource>): StudioClip {
+    private fun clip(json: JSONObject, sources: Map<Int, StudioSource>, drawings: List<StudioDrawing>): StudioClip {
         val words = json.optJSONObject("words")?.let(::words)
-        val drawing = json.optJSONArray("strokes")?.let { StudioDrawing(it.objects().map(::stroke)) }
+        val drawing = if (json.has("drawing")) drawings[json.getInt("drawing")] else if (json.has("strokes")) drawing(json) else null
         val source = if (words != null || drawing != null) null else sources.getValue(json.getInt("source"))
         return StudioClip(
             json.getLong("id"), source?.id ?: StudioClip.NO_FILE, source?.durationUs ?: StudioClip.ENDLESS, json.getLong("from"), json.getLong("to"),
@@ -213,9 +386,9 @@ object StudioStore {
     }
 
     private fun place(p: StudioPlace) = JSONObject()
-        .put("x", p.x.toDouble()).put("y", p.y.toDouble()).put("zoom", p.zoom.toDouble()).put("turn", p.turn.toDouble())
+        .put("x", p.x.sound()).put("y", p.y.sound()).put("zoom", p.zoom.sound(1.0)).put("turn", p.turn.sound())
         .put("quarters", p.quarters).put("mirrored", p.mirrored)
-        .put("crop", JSONArray(listOf(p.crop.left, p.crop.top, p.crop.right, p.crop.bottom).map { it.toDouble() }))
+        .put("crop", JSONArray(listOf(p.crop.left, p.crop.top, p.crop.right, p.crop.bottom).map { it.sound() }))
 
     private fun place(json: JSONObject): StudioPlace {
         fun of(name: String, otherwise: Double = 0.0) = json.optDouble(name, otherwise).toFloat()
@@ -238,7 +411,7 @@ object StudioStore {
             }
             s.picture?.let { p ->
                 put("picture", JSONObject().put("index", p.index).put("width", p.width).put("height", p.height)
-                    .put("rate", p.rate.toDouble()).put("hdr", p.hdr).put("coloured", p.coloured))
+                    .put("rate", p.rate.sound()).put("hdr", p.hdr).put("coloured", p.coloured))
             }
         }
 
@@ -257,6 +430,8 @@ object StudioStore {
         },
         entry = if (json.has("entry")) json.getLong("entry") else null
     )
+
+    private val LISTS = setOf("sources", "drawings", "clips", "steps")
 
     private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
     private fun JSONArray.strings() = List(length()) { getString(it) }

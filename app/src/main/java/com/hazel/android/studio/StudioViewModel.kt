@@ -193,7 +193,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private val peakJobs = mutableMapOf<Int, Job>()
     private val onePeak = Mutex()
 
-    val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
+    val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.picture }, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
 
     val art = StudioArt(app)
 
@@ -209,6 +209,9 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
 
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    /** Something was done that is not in the kept edit yet, more than looking around. */
+    @Volatile private var undone = false
+    private var written: StudioSnapshot? = null
     @Volatile private var closed = false
     private var discarded = false
 
@@ -217,10 +220,12 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private val opened = viewModelScope.launch {
+        var lost = false
         val kept = withContext(Dispatchers.IO) {
-            StudioStore.load(app)?.let { it.copy(sources = it.sources.mapValues { (_, s) -> s.copy(uri = s.uriNow(app)) }) }
+            StudioStore.load(app).also { lost = it.lost }.edit?.let { it.copy(sources = it.sources.mapValues { (_, s) -> s.copy(uri = s.uriNow(app)) }) }
         }
         if (kept != null) reopen(kept)
+        if (lost) _state.update { it.copy(notice = StudioNotice(R.string.studio_error_open)) }
         if (!StudioCopies.busy) withContext(Dispatchers.IO) { StudioStore.sweep(app, kept?.sources?.values.orEmpty()) }
         _state.update { it.copy(opening = false) }
         // Not children of this job, which add waits for.
@@ -228,7 +233,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { follow() }
         viewModelScope.launch {
             changes.collectLatest {
-                delay(SAVE_AFTER_MS)
+                delay(if (undone) SAVE_AFTER_MS else LOOKED_AFTER_MS)
                 write()
             }
         }
@@ -255,11 +260,15 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun reopen(kept: StudioSnapshot) {
         history = StudioHistory(kept.now, kept.past, kept.future)
-        nextClip = (kept.past + kept.now + kept.future).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
+        nextClip = (kept.past + kept.now + kept.future + listOfNotNull(kept.open?.project)).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
         nextSource = kept.sources.keys.max() + 1
         zoom = kept.zoom
         _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target, quality = kept.quality, previewSide = kept.previewSide) }
         show(kept.selected, kept.positionUs)
+        val open = kept.open ?: return
+        sideBefore = open.previewSide
+        _state.update { it.copy(panel = open.panel, draft = open.project, qualityDraft = open.quality) }
+        if (open.panel == StudioPanel.VOLUME || open.panel == StudioPanel.SPEED) hear()
     }
 
     /** Covers are read again, and a song gone since is said once; its clips stay. */
@@ -288,8 +297,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun write() {
-        val edit = snapshot() ?: return
-        withContext(Dispatchers.IO) { StudioStore.save(app, edit, unless = { closed }) }
+        val edit = snapshot()?.takeIf { it != written } ?: return
+        undone = false
+        val done = withContext(Dispatchers.IO) { StudioStore.save(app, edit, unless = { closed }) }
+        if (done) written = edit else undone = true
     }
 
     private fun snapshot(): StudioSnapshot? {
@@ -297,17 +308,24 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (s.opening || s.row.clips.isEmpty()) return null
         return StudioSnapshot(
             history.undoable, history.now, history.redoable, s.sources, s.selected,
-            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality, s.previewSide
+            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality, s.previewSide,
+            s.panel?.let { panel -> StudioDraft(panel, s.shown, s.shownQuality, sideBefore) }
         )
     }
 
     private fun changed() {
+        undone = true
+        changes.tryEmit(Unit)
+    }
+
+    /** Nothing in the edit itself is another. */
+    private fun looked() {
         changes.tryEmit(Unit)
     }
 
     fun zoomed(to: Float) {
         zoom = to
-        changed()
+        looked()
     }
 
     /** Forgets the edit once the editor closes. */
@@ -338,7 +356,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (!still.still) return@bring _state.update { it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
         fun behind(project: StudioProject) = project.copy(back = project.back.copy(kind = BackKind.IMAGE, image = still.id))
         // The panel is gone when Android ended the app behind the file picker.
-        if (_state.value.panel == StudioPanel.BACKGROUND) draft(::behind) else push(behind(history.now), select = _state.value.selected)
+        if (_state.value.panel == StudioPanel.BACKGROUND) {
+            draft(::behind)
+            copyLent()
+        } else push(behind(history.now), select = _state.value.selected)
     }
 
     fun back(change: (StudioBack) -> StudioBack) = draft { it.copy(back = change(it.back)) }
@@ -418,7 +439,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Copies the files in use that go away with the activity, and stops for those no longer in use. */
     private fun copyLent() {
         val all = _state.value.sources
-        val used = history.now.sources
+        val used = history.now.sources + _state.value.draft?.sources.orEmpty()
         copying.entries.removeAll { (id, job) ->
             val gone = id !in used
             if (gone) {
@@ -470,7 +491,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun select(id: Long?) {
         _state.update { it.copy(selected = id) }
         if (_state.value.rich) reach(id)
-        changed()
+        looked()
     }
 
     /** Brings the line into the clip, so that it is the one on the preview. */
@@ -504,6 +525,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val id = nextClip++
         val clip = if (panel == StudioPanel.TEXT) StudioClip.ofWords(id, StudioWords()) else StudioClip.ofDrawing(id)
         _state.update { it.copy(panel = panel, draft = it.project.addLayer(clip, lineUs, RowKind.OVER), selected = id) }
+        changed()
     }
 
     /** The words or the drawing chosen now, again. */
@@ -536,6 +558,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         // From the edit itself: what was cut for lack of room comes back once there is room.
         val next = s.project.speed(id, percent ?: now.speed, pitched ?: now.pitched) ?: return
         _state.update { it.copy(draft = next) }
+        changed()
         paced(s, next)
     }
 
@@ -565,12 +588,18 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         sideBefore = _state.value.previewSide
         if (panel == StudioPanel.CROP || panel == StudioPanel.TEXT || panel == StudioPanel.DRAW || panel == StudioPanel.ADJUST) reach(_state.value.selected)
         _state.update { it.copy(panel = panel, draft = it.project, qualityDraft = it.quality, lock = 0f) }
+        looked()
     }
 
-    fun draft(change: (StudioProject) -> StudioProject?) =
+    fun draft(change: (StudioProject) -> StudioProject?) {
         _state.update { s -> s.copy(draft = s.draft?.let { change(it) ?: it }) }
+        changed()
+    }
 
-    fun draftQuality(change: (StudioQuality) -> StudioQuality) = _state.update { s -> s.copy(qualityDraft = s.qualityDraft?.let(change)) }
+    fun draftQuality(change: (StudioQuality) -> StudioQuality) {
+        _state.update { s -> s.copy(qualityDraft = s.qualityDraft?.let(change)) }
+        changed()
+    }
 
     fun lock(shape: Float) = _state.update { it.copy(lock = shape) }
 
@@ -583,10 +612,12 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Everything done in the panel is one step back. */
     fun closePanel(keep: Boolean) {
         val s = _state.value
+        changed()
         if (s.panel == StudioPanel.PREVIEW && !keep) previewAt(sideBefore)
         if (s.panel == StudioPanel.TEXT || s.panel == StudioPanel.DRAW) return closeMade(s, keep)
         _state.update { it.copy(panel = null, draft = null, qualityDraft = null, quality = s.qualityDraft?.takeIf { keep } ?: it.quality) }
-        if (keep) changed() else if (s.panel == StudioPanel.VOLUME) hear() else if (s.panel == StudioPanel.SPEED && s.shown != s.project) paced(s, s.project)
+        if (!keep) copyLent()
+        if (keep) Unit else if (s.panel == StudioPanel.VOLUME) hear() else if (s.panel == StudioPanel.SPEED && s.shown != s.project) paced(s, s.project)
         if (keep && s.draft != null) push(s.draft, select = s.selected)
     }
 
@@ -792,6 +823,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         const val COPY_SHARE = 0.95f
         const val READ_AT_ONCE = 3
         const val SAVE_AFTER_MS = 500L
+        const val LOOKED_AFTER_MS = 5_000L
     }
 }
 

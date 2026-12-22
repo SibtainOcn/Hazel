@@ -39,7 +39,9 @@ data class PreviewState(
     /** The file whose picture the player last drew. */
     val rendered: Int? = null,
     /** How often this phone fell behind; each time the picture is made a little smaller. */
-    val strained: Int = 0
+    val strained: Int = 0,
+    /** The rows of videos in front that this phone cannot play along with the others now; a still picture stands in. */
+    val stills: Set<Int> = emptySet()
 ) {
     /** The line at [nowNanos]: moving while playing, so the screen need not wait for the next report. */
     fun positionAt(nowNanos: Long, lengthUs: Long): Long =
@@ -50,8 +52,12 @@ data class PreviewState(
  * Plays the row as the export will sound: one ExoPlayer with a clipped item for each part, so it
  * goes from one to the next without a gap. Main thread only.
  */
-class StudioPreview(private val context: Context, private val scope: CoroutineScope, private val isVideo: (Int) -> Boolean, private val uriOf: (Int) -> Uri) {
+class StudioPreview(
+    private val context: Context, private val scope: CoroutineScope, private val pictureOf: (Int) -> StudioPicture?,
+    private val isVideo: (Int) -> Boolean, private val uriOf: (Int) -> Uri
+) {
 
+    private val ration = StudioRation(context)
     private var player: ExoPlayer? = null
     private var ticker: Job? = null
     private var row = StudioRow()
@@ -101,8 +107,18 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            val at = now()
+            val going = player?.playWhenReady == true
             armed = false
-            _state.value = _state.value.copy(playing = false, failed = true)
+            val fronts = lanes.takeLast(films).filter { it.isOpen }
+            if (fronts.isEmpty()) {
+                _state.value = _state.value.copy(playing = false, failed = true)
+                return
+            }
+            // It may play once it has the phone to itself.
+            fronts.forEach { it.giveUp() }
+            arm(at)
+            if (going) player?.play()
         }
     }
 
@@ -137,7 +153,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
 
     private fun gainOf(clip: Long) = gains[clip] ?: 1f
 
-    private fun player(): ExoPlayer = player ?: studioPlayer(context, ::gainOf)
+    private fun player(): ExoPlayer = player ?: studioPlayer(context, ::gainOf, ration.main, BUFFER_MS)
         .setAudioAttributes(MUSIC, true)
         .setHandleAudioBecomingNoisy(true)
         .build()
@@ -222,11 +238,37 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     private fun arrange(at: Long) {
         while (lanes.size < beside.size) {
             val front = lanes.size - (beside.size - films)
-            lanes += StudioLane(context, uriOf, ::gainOf, films = front >= 0) { _state.value = _state.value.copy(failed = true) }
-                .also { lane -> screens[front]?.let(lane::show) }
+            lanes += StudioLane(context, uriOf, ::gainOf, films = front >= 0, if (front >= 0) ration.film else ration.song) {
+                if (front >= 0) reach(now()) else _state.value = _state.value.copy(failed = true)
+            }.also { lane -> screens[front]?.let(lane::show) }
         }
         lanes.forEachIndexed { i, lane -> lane.set(beside[i], at) }
+        reach(at)
         if (player?.isPlaying == true) lanes.forEach { it.play(at) }
+    }
+
+    /** Has players for what is at [at] or soon after only, and for no more videos in front than there is room for. */
+    private fun reach(at: Long) {
+        val first = lanes.size - films
+        lanes.take(first).forEach { if (it.near(at).isEmpty()) it.close() else it.open(at) }
+        var room = ration.films
+        var pixels = ration.pixels
+        val stills = mutableSetOf<Int>()
+        // Those that play go on.
+        for (i in (first until lanes.size).sortedByDescending { lanes[it].isOpen }) {
+            val lane = lanes[i]
+            val near = lane.near(at)
+            val size = near.maxOfOrNull { clip -> pictureOf(clip.source)?.let { it.width * it.height } ?: 0 } ?: 0
+            if (near.isNotEmpty() && !lane.broken && room > 0 && size <= pixels) {
+                room--
+                pixels -= size
+                lane.open(at)
+            } else {
+                lane.close()
+                if (near.isNotEmpty()) stills += i - first
+            }
+        }
+        if (_state.value.stills != stills) _state.value = _state.value.copy(stills = stills)
     }
 
     fun toggle() {
@@ -261,7 +303,9 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         seeking = true
         val i = row.clipAt(at)
         player?.seekTo(i, into(i, at))
-        if (films > 0) lanes.takeLast(films).forEach { it.scrub(at) }
+        if (films == 0) return
+        reach(at)
+        lanes.takeLast(films).forEach { it.scrub(at) }
     }
 
     private fun settle() {
@@ -281,6 +325,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
             val i = row.clipAt(at)
             p.seekTo(i, into(i, at))
             lanes.forEach { it.seek(at) }
+            reach(at)
         }
         report(_state.value.playing, at)
     }
@@ -303,8 +348,9 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     }
 
     private fun silence() {
-        lanes.forEach { it.release() }
+        lanes.forEach { it.close() }
         lanes.clear()
+        if (_state.value.stills.isNotEmpty()) _state.value = _state.value.copy(stills = emptySet())
     }
 
     /** Opens the files again, as when one was moved. */
@@ -351,6 +397,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
                 val at = now()
                 report(true, at)
                 lanes.forEach { it.follow(at) }
+                reach(at)
             }
         }
     }
@@ -362,6 +409,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         /** How often the real position corrects the drawn one. */
         const val TICK_MS = 250L
         const val MANY_DROPPED = 25
+        const val BUFFER_MS = 10_000
         const val NUDGE_MS = 2L
     }
 }

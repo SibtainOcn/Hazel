@@ -577,8 +577,10 @@
     <string name="studio_too_close">クリップの端に近すぎます</string>
     <string name="studio_drop_hint">再生したい位置で離してください</string>
     <string name="studio_cannot_play">この端末では再生できませんが、書き出しはできます。</string>
-    <string name="studio_discard_title">編集を破棄しますか？</string>
-    <string name="studio_discard_body">元のファイルはそのままです。編集内容だけが失われます。</string>
+    <string name="studio_leave_title">編集を終了しますか？</string>
+    <string name="studio_leave_body">残しておけば次回ここから続けられます。破棄することもできます。元のファイルはそのままです。</string>
+    <string name="studio_keep">編集を残す</string>
+    <string name="studio_error_open">前回の編集を開けませんでした。ひとまず別に保管してあります。</string>
     <string name="studio_discard">破棄</string>
     <plurals name="studio_clips">
         <item quantity="other">%d クリップ</item>

@@ -138,6 +138,9 @@ object StudioExport {
             } catch (e: Exception) {
                 Log.w(TAG, "Export failed: ${e.javaClass.simpleName}")
                 State.Failed(if (outOfSpace(e)) Reason.SPACE else Reason.OTHER, title)
+            } catch (_: OutOfMemoryError) {
+                Log.w(TAG, "Export failed: out of memory")
+                State.Failed(if (canvas != null) Reason.HEAVY else Reason.OTHER, title)
             } finally {
                 show.cancel()
                 runCatching { if (lock?.isHeld == true) lock.release() }

@@ -15,12 +15,10 @@ import androidx.media3.common.PlaybackParameters
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
-import android.view.Surface
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
@@ -43,7 +41,6 @@ import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.mp3.Mp3Extractor
 import java.nio.ByteBuffer
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What an item of a player stands for: a clip, silence as long as [silenceUs], or both for a picture. It plays at [pace]. */
@@ -63,14 +60,19 @@ internal fun ExoPlayer.pacing(): ExoPlayer = apply {
     })
 }
 
-/** A player whose clips are each as loud as [gainOf] says for their id, from their first sample to their last. */
+/**
+ * A player whose clips are each as loud as [gainOf] says for their id, from their first sample to their last.
+ * It reads no more than [bytes] or [ahead] milliseconds ahead, which is plenty for a file on the phone.
+ */
 @UnstableApi
-internal fun studioPlayer(context: Context, gainOf: (Long) -> Float): ExoPlayer.Builder = ExoPlayer.Builder(
+internal fun studioPlayer(context: Context, gainOf: (Long) -> Float, bytes: Int, ahead: Int): ExoPlayer.Builder = ExoPlayer.Builder(
     context,
     Renderers(context, gainOf).setEnableDecoderFallback(true),
     // Files without a seek table are seeked by their real frames, not guessed from the bitrate.
     Sources(DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)))
-).setSeekParameters(SeekParameters.EXACT)
+).setSeekParameters(SeekParameters.EXACT).setLoadControl(
+    DefaultLoadControl.Builder().setBufferDurationsMs(ahead, ahead, 250, 500).setTargetBufferBytes(bytes).setPrioritizeTimeOverSizeThresholds(false).build()
+)
 
 internal val MUSIC: AudioAttributes =
     AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).setUsage(C.USAGE_MEDIA).build()
@@ -88,7 +90,7 @@ internal fun StudioClip.item(uriOf: (Int) -> Uri): MediaItem =
         )
         .build()
 
-private fun silence(lengthUs: Long, clip: Long = 0): MediaItem = MediaItem.Builder().setUri(Uri.EMPTY).setTag(Played(clip, lengthUs)).build()
+internal fun silence(lengthUs: Long, clip: Long = 0): MediaItem = MediaItem.Builder().setUri(Uri.EMPTY).setTag(Played(clip, lengthUs)).build()
 
 /** Pictures have no sound or time of their own, so silence as long as they are shown stands in for them. */
 @UnstableApi
@@ -184,90 +186,6 @@ private class Gain(private val gain: () -> Float) : BaseAudioProcessor() {
             out.putShort((inputBuffer.short * by).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort())
         }
         out.flip()
-    }
-}
-
-/** Plays one row beside the main one, whose player leads: silence, clip, silence, clip. With [films] it shows its videos too. */
-@UnstableApi
-internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gainOf: (Long) -> Float, films: Boolean = false, onFailed: () -> Unit) {
-
-    private val player = studioPlayer(context, gainOf)
-        .setAudioAttributes(MUSIC, false)
-        // A few seconds are plenty for a file on the phone.
-        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(BUFFER_MS, BUFFER_MS, 250, 500).build())
-        .build()
-        .pacing()
-        .apply {
-            trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !films).build()
-            addListener(object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) = onFailed()
-            })
-        }
-    private var clips = emptyList<StudioClip>()
-    /** Where each item starts, and its clip where it is not silence. */
-    private var starts = longArrayOf()
-    private var items = emptyList<StudioClip?>()
-
-    /** [next] from [atUs] on; the same clips go on untouched. */
-    fun set(next: List<StudioClip>, atUs: Long) {
-        val same = next.size == clips.size && next.indices.all { next[it].plays(clips[it]) }
-        clips = next
-        if (same) return
-        val items = mutableListOf<MediaItem>()
-        val begins = mutableListOf<Long>()
-        val whose = mutableListOf<StudioClip?>()
-        var end = 0L
-        for (clip in next) {
-            if (clip.startUs > end) {
-                items += silence(clip.startUs - end)
-                begins += end
-                whose += null
-            }
-            items += clip.item(uriOf)
-            begins += clip.startUs
-            whose += clip
-            end = clip.endUs
-        }
-        starts = begins.toLongArray()
-        this.items = whose
-        player.setMediaItems(items, false)
-        seek(atUs)
-    }
-
-    fun seek(us: Long) {
-        if (starts.isEmpty()) return
-        val i = starts.indexOfLast { it <= us }.coerceAtLeast(0)
-        player.seekTo(i, (us - starts[i]).let { items[i]?.filed(it) ?: it } / 1000)
-        if (player.playbackState == Player.STATE_IDLE) player.prepare()
-    }
-
-    fun show(on: Surface?) = if (on == null) player.clearVideoSurface() else player.setVideoSurface(on)
-
-    /** Goes along with a finger, as far as the file can keep up. */
-    fun scrub(us: Long) {
-        if (player.playbackState == Player.STATE_READY) seek(us)
-    }
-
-    fun play(us: Long) {
-        follow(us)
-        player.play()
-    }
-
-    fun pause() = player.pause()
-
-    /** Back to the main row's time where the two have come apart. */
-    fun follow(us: Long) {
-        if (player.playbackState != Player.STATE_READY) return
-        val i = player.currentMediaItemIndex
-        val at = starts.getOrElse(i) { return } + (player.currentPosition * 1000).let { items[i]?.played(it) ?: it }
-        if (abs(at - us) > APART_US) seek(us)
-    }
-
-    fun release() = player.release()
-
-    private companion object {
-        const val BUFFER_MS = 5000
-        const val APART_US = 80_000L
     }
 }
 

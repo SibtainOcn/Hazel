@@ -595,8 +595,10 @@
     <string name="studio_too_close">Trop près du bord du clip</string>
     <string name="studio_drop_hint">Déposez-le là où il doit être lu</string>
     <string name="studio_cannot_play">Ce téléphone ne peut pas lire ce clip, mais il peut être exporté.</string>
-    <string name="studio_discard_title">Abandonner ce montage ?</string>
-    <string name="studio_discard_body">Vos fichiers restent tels quels. Seul le montage est perdu.</string>
+    <string name="studio_leave_title">Quitter ce montage ?</string>
+    <string name="studio_leave_body">Gardez-le pour reprendre ici la prochaine fois, ou abandonnez-le. Vos fichiers restent tels quels.</string>
+    <string name="studio_keep">Garder</string>
+    <string name="studio_error_open">Votre dernier montage n’a pas pu être ouvert. Il est mis de côté pour l’instant.</string>
     <string name="studio_discard">Abandonner</string>
     <plurals name="studio_clips">
         <item quantity="one">%d clip</item>

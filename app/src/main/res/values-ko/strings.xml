@@ -577,8 +577,10 @@
     <string name="studio_too_close">클립 가장자리에 너무 가깝습니다</string>
     <string name="studio_drop_hint">재생할 위치에 놓으세요</string>
     <string name="studio_cannot_play">이 휴대전화에서는 재생할 수 없지만 내보낼 수는 있습니다.</string>
-    <string name="studio_discard_title">편집을 버릴까요?</string>
-    <string name="studio_discard_body">원본 파일은 그대로 유지됩니다. 편집 내용만 사라집니다.</string>
+    <string name="studio_leave_title">편집을 나갈까요?</string>
+    <string name="studio_leave_body">보관하면 다음에 여기서 이어서 할 수 있고, 버릴 수도 있습니다. 원본 파일은 그대로 유지됩니다.</string>
+    <string name="studio_keep">편집 보관</string>
+    <string name="studio_error_open">마지막 편집을 열 수 없습니다. 일단 따로 보관해 두었습니다.</string>
     <string name="studio_discard">버리기</string>
     <plurals name="studio_clips">
         <item quantity="other">클립 %d개</item>

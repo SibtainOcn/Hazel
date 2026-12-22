@@ -118,6 +118,56 @@ class StudioStoreTest {
     }
 
     @Test
+    fun `an open panel comes back with what was done in it`() {
+        val open = edit.copy(open = StudioDraft(StudioPanel.ADJUST, muted.look(null, StudioLook(fade = 30))!!, StudioQuality(720), 480))
+        assertEquals(open, StudioStore.decode(StudioStore.encode(open)))
+    }
+
+    @Test
+    fun `an edit saved with whole clips in every step still opens`() {
+        val now = JSONObject(StudioStore.encode(edit))
+        val clips = now.getJSONArray("clips")
+        val steps = now.getJSONArray("steps")
+        for (i in 0 until steps.length()) steps.getJSONObject(i).getJSONArray("rows").let { rows ->
+            for (r in 0 until rows.length()) rows.getJSONObject(r).getJSONArray("clips").let { of -> for (c in 0 until of.length()) of.put(c, clips.get(of.getInt(c))) }
+        }
+        now.remove("clips")
+        now.remove("drawings")
+        assertEquals(edit, StudioStore.decode(now.put("version", 2).toString()))
+    }
+
+    @Test
+    fun `a heavy edit is kept small, whole as it is now`() {
+        fun scribble(id: Long) = StudioClip.ofDrawing(id).copy(drawing = StudioDrawing(List(20) { s -> StudioStroke(List(4000) { (it + s + id) % 997 / 1000f }, -1, 0.03f) }))
+        val drawn = scribble(50)
+        // The same drawing in every step takes no more room than once.
+        val steps = List(100) { i -> start.copy(rows = start.rows + StudioRow(listOf(drawn.copy(startUs = i * 1000L)), RowKind.OVER)) }
+        val shared = StudioStore.encode(edit.copy(past = steps, future = emptyList()))
+        assertTrue("${shared.length}", shared.length < 1_500_000)
+        assertEquals(steps, StudioStore.decode(shared)!!.past)
+
+        val many = List(60) { i -> start.copy(rows = start.rows + StudioRow(listOf(scribble(100L + i)), RowKind.OVER)) }
+        val back = StudioStore.decode(StudioStore.encode(edit.copy(past = many, now = many.last())))!!
+        assertEquals(many.last(), back.now)
+        assertEquals("the oldest steps go first", many.takeLast(back.past.size), back.past)
+        assertTrue(back.past.size in 1 until many.size)
+    }
+
+    @Test
+    fun `an edit that cannot be read is put aside with its files`() {
+        val copy = StudioStore.newCopy(context, "mp3").apply { writeText("x") }
+        File(copy.parentFile, "edit.json").writeText("{\"version\":3,\"now\":0")
+        assertTrue(StudioStore.load(context).lost)
+        StudioStore.sweep(context, emptyList())
+        assertTrue(copy.exists())
+        // What JSON has no word for costs neither the app nor the edit.
+        val odd = edit.copy(zoom = Float.NaN, past = emptyList(), future = emptyList())
+        assertTrue(StudioStore.save(context, odd))
+        assertEquals(edit.now, StudioStore.load(context).edit!!.now)
+        StudioStore.delete(context)
+    }
+
+    @Test
     fun `picked songs are read whether or not an edit was kept`() {
         for (kept in listOf(null, edit)) {
             if (kept != null) StudioStore.save(context, kept)
@@ -147,9 +197,9 @@ class StudioStoreTest {
         StudioFiles.closeEditor(context)
         assertFalse(left.exists())
         assertTrue(other.exists())
-        assertEquals(edit, StudioStore.load(context))
+        assertEquals(edit, StudioStore.load(context).edit)
         StudioStore.delete(context)
-        assertNull(StudioStore.load(context))
+        assertNull(StudioStore.load(context).edit)
     }
 }
 

@@ -586,8 +586,10 @@
     <string name="studio_too_close">क्लिप के किनारे के बहुत पास है</string>
     <string name="studio_drop_hint">जहां बजना चाहिए वहां छोड़ें</string>
     <string name="studio_cannot_play">यह फ़ोन इस क्लिप को नहीं चला सकता, पर इसे एक्सपोर्ट किया जा सकता है।</string>
-    <string name="studio_discard_title">यह बदलाव हटाएं?</string>
-    <string name="studio_discard_body">आपकी फ़ाइलें जैसी हैं वैसी ही रहेंगी। सिर्फ़ एडिट हटेगा।</string>
+    <string name="studio_leave_title">इस एडिट से बाहर जाएं?</string>
+    <string name="studio_leave_body">इसे रखें और अगली बार यहीं से आगे बढ़ें, या हटा दें। आपकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
+    <string name="studio_keep">एडिट रखें</string>
+    <string name="studio_error_open">आपका पिछला एडिट खुल नहीं सका। उसे फ़िलहाल अलग रखा गया है।</string>
     <string name="studio_discard">हटाएं</string>
     <plurals name="studio_clips">
         <item quantity="one">%d क्लिप</item>

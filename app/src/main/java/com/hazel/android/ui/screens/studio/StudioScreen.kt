@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.material3.Button
 import com.hazel.android.ui.screens.preferences.ToolLaunch
 import kotlinx.coroutines.flow.first
 import com.hazel.android.ui.components.player.GlassIcon
@@ -550,10 +551,15 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
 
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
-        title = { Text(stringResource(R.string.studio_discard_title), fontWeight = FontWeight.Bold) },
-        text = { Text(stringResource(R.string.studio_discard_body)) },
-        dismissButton = { TextButton(onClick = { leaving = false }) { Text(stringResource(R.string.download_cancel)) } },
+        title = { Text(stringResource(R.string.studio_leave_title), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.studio_leave_body)) },
         confirmButton = {
+            Button(onClick = {
+                leaving = false
+                onBack()
+            }) { Text(stringResource(R.string.studio_keep)) }
+        },
+        dismissButton = {
             TextButton(onClick = {
                 leaving = false
                 vm.discard()
