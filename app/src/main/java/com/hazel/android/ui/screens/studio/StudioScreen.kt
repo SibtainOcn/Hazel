@@ -365,6 +365,7 @@ private fun rememberCurrent(state: StudioState, timeline: TimelineState): Studio
     return state.row.clips.getOrNull(index)?.let(state::sourceOf)
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modifier, cover: Dp = 168.dp) {
     val source = rememberCurrent(state, timeline)
@@ -378,7 +379,7 @@ private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modif
                 .padding(12.dp)
                 .sizeIn(maxWidth = cover, maxHeight = cover)
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(MaterialShapes.Cookie7Sided.toShape())
                 .background(clipColor(source))
         ) {
             if (source.cover != null) AsyncImage(source.cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
