@@ -1246,6 +1246,8 @@
     <string name="whats_new_lyrics_desc">Lyrics for audio downloads, embedded or saved as .lrc, with words that fill as the song plays.</string>
     <string name="whats_new_tools_title">Lyrics in Tools</string>
     <string name="whats_new_tools_desc">Add or change any song\'s lyrics and details from Preferences &gt; Tools.</string>
+    <string name="whats_new_widgets_title">Redesigned widgets</string>
+    <string name="whats_new_widgets_desc">Media and Gallery buttons, a new 2×2 size, and automatic wallpaper blur on Samsung with One UI 7 or later.</string>
     <string name="whats_new_tag_screen_title">Tag by author and site</string>
     <string name="whats_new_tag_screen_desc">Open as a full screen, so the field stays above the keyboard and long names show in full.</string>
     <string name="whats_new_glass_smooth_title">Smoother Glass</string>

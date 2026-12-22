@@ -16,8 +16,10 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
@@ -38,6 +40,7 @@ class QuickActionsWidget : AppWidgetProvider() {
         val FACE = WidgetFace(
             R.layout.widget_quick_actions, R.layout.widget_quick_actions_row,
             mapOf(R.id.label_media to R.string.search_mode_media, R.id.label_gallery to R.string.nav_gallery),
+            blurredPills = mapOf(R.id.action_media to R.drawable.widget_pill_start_blur, R.id.action_gallery to R.drawable.widget_pill_end_blur),
             pillWidth = { (it - 97) / 2 }
         )
     }
@@ -45,10 +48,12 @@ class QuickActionsWidget : AppWidgetProvider() {
 
 /** The quick actions as a 2x2 square: Media and Gallery side by side, Downloads across the bottom. */
 class QuickActionsSquareWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val blurred = WidgetActions.launcherBlurs(context)
         WidgetActions.update(manager, ids) { width, height ->
             RemoteViews(context.packageName, R.layout.widget_quick_actions_square).also { views ->
                 bindQuickActions(context, views)
+                if (blurred) WidgetActions.setBackgrounds(views, BLURRED)
                 if (width > 0) {
                     WidgetActions.fitLabels(context, views, TILE_LABELS, (width - TILE_EXTRAS) / 2, LARGEST_LABEL)
                     WidgetActions.fitLabels(context, views, BAR_LABEL, width - BAR_EXTRAS, LARGEST_LABEL)
@@ -59,6 +64,7 @@ class QuickActionsSquareWidget : AppWidgetProvider() {
                 }
             }
         }
+    }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         onUpdate(context, manager, intArrayOf(id))
@@ -66,6 +72,11 @@ class QuickActionsSquareWidget : AppWidgetProvider() {
     private companion object {
         val TILE_LABELS = mapOf(R.id.label_media to R.string.search_mode_media, R.id.label_gallery to R.string.nav_gallery)
         val BAR_LABEL = mapOf(R.id.label_downloads to R.string.nav_history)
+        val BLURRED = mapOf(
+            android.R.id.background to R.drawable.widget_surface_square_blur,
+            R.id.action_media to R.drawable.widget_tile_start_blur,
+            R.id.action_gallery to R.drawable.widget_tile_end_blur
+        )
 
         // The dp of the widget's width that labels can't use: its padding, plus the gap and both buttons' padding, or the icon, its gap and the bar's padding.
         const val TILE_EXTRAS = 35
@@ -109,13 +120,23 @@ class ToolsWidget : AppWidgetProvider() {
                 R.id.label_converter to R.string.shortcut_converter,
                 R.id.label_lyrics to R.string.lyrics_tool_title
             ),
+            blurredPills = listOf(R.id.action_trimmer, R.id.action_converter, R.id.action_lyrics).associateWith { R.drawable.widget_pill_blur },
             pillWidth = { (it - 28) / 3 }
         )
     }
 }
 
-/** A widget's two layouts with the same views in both, its labels, and the dp each pill gets in a widget of a given dp width. */
-internal class WidgetFace(val stacked: Int, val row: Int, val labels: Map<Int, Int>, val pillWidth: (Int) -> Int)
+/**
+ * A widget's two layouts with the same views in both, its labels, its pills' see-through backgrounds, and the dp
+ * each pill gets in a widget of a given dp width.
+ */
+internal class WidgetFace(
+    val stacked: Int,
+    val row: Int,
+    val labels: Map<Int, Int>,
+    val blurredPills: Map<Int, Int>,
+    val pillWidth: (Int) -> Int
+)
 
 internal object WidgetActions {
     // What a pill's width loses before its label: the rounded ends below the icon, or the icon, gap and padding beside it.
@@ -126,12 +147,16 @@ internal object WidgetActions {
     private const val STACKED_HEIGHT = 55f
     private const val LINE_HEIGHT = 1.2f
 
+    private const val ONE_UI_HOME = "com.sec.android.app.launcher"
+
     private const val LARGEST_STACKED = 14f
     private const val LARGEST_ROW = 15f
     private const val SMALLEST_LABEL = 10f
 
-    fun update(context: Context, manager: AppWidgetManager, ids: IntArray, face: WidgetFace, bind: (RemoteViews) -> Unit) =
-        update(manager, ids) { width, height -> build(context, face, width, height, bind) }
+    fun update(context: Context, manager: AppWidgetManager, ids: IntArray, face: WidgetFace, bind: (RemoteViews) -> Unit) {
+        val blurred = launcherBlurs(context)
+        update(manager, ids) { width, height -> build(context, face, width, height, blurred, bind) }
+    }
 
     /** Gives each widget what [build] makes for its upright and its sideways size, in dp; 0 when the launcher reports none. */
     fun update(manager: AppWidgetManager, ids: IntArray, build: (width: Int, height: Int) -> RemoteViews) {
@@ -146,16 +171,32 @@ internal object WidgetActions {
         }
     }
 
+    /**
+     * Whether the home screen blurs the wallpaper behind a see-through widget: Samsung's launcher does from
+     * One UI 7 (Android 15), for a view with the id `background`. Anywhere else the widget stays solid.
+     */
+    fun launcherBlurs(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 35 || !Build.MANUFACTURER.equals("samsung", ignoreCase = true)) return false
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return runCatching {
+            context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+        }.getOrNull() == ONE_UI_HOME
+    }
+
     /** The widget at [width] by [height] dp; a launcher that reports no size gets the layout that fits any row. */
-    private fun build(context: Context, face: WidgetFace, width: Int, height: Int, bind: (RemoteViews) -> Unit): RemoteViews {
+    private fun build(context: Context, face: WidgetFace, width: Int, height: Int, blurred: Boolean, bind: (RemoteViews) -> Unit): RemoteViews {
         val stacked = height >= STACKED_HEIGHT + lineHeight(context, LARGEST_STACKED)
         val views = RemoteViews(context.packageName, if (stacked) face.stacked else face.row).also(bind)
+        if (blurred) setBackgrounds(views, face.blurredPills + (android.R.id.background to R.drawable.widget_surface_blur))
         if (width > 0) {
             val room = face.pillWidth(width) - if (stacked) STACKED_EXTRAS else ROW_EXTRAS
             fitLabels(context, views, face.labels, room, if (stacked) LARGEST_STACKED else LARGEST_ROW)
         }
         return views
     }
+
+    fun setBackgrounds(views: RemoteViews, backgrounds: Map<Int, Int>) =
+        backgrounds.forEach { (view, background) -> views.setInt(view, "setBackgroundResource", background) }
 
     /** The dp a line of [size] sp text takes at the phone's text size. */
     fun lineHeight(context: Context, size: Float): Float {

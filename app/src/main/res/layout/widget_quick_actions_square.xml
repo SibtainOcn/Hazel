@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
+    android:id="@android:id/background"
     style="@style/Widget.Hazel.Root"
     android:background="@drawable/widget_surface_square"
     android:orientation="vertical">
