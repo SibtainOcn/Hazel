@@ -11,6 +11,11 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
@@ -45,15 +50,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,9 +88,11 @@ import com.hazel.android.studio.StudioExport
 import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.OfflinePlayback
+import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.update.UpdateWavyProgress
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import com.hazel.android.util.MediaOpener
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The screen while the export runs: the clip being worked on, how far it is and what is left. */
@@ -147,9 +163,7 @@ internal fun StudioSaved(entry: HistoryEntry, onDone: () -> Unit) {
         onBack = onDone,
         label = stringResource(R.string.batch_menu_done), icon = Icons.Filled.Check, onAction = onDone
     ) {
-        Picture(MaterialTheme.colorScheme.primary) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(92.dp))
-        }
+        Tick()
         Spacer(Modifier.height(26.dp))
         Name(entry.title)
         Spacer(Modifier.height(3.dp))
@@ -199,12 +213,51 @@ private fun Page(
     }
 }
 
+/** Springs in and draws its tick, once. */
+@Composable
+private fun Tick() {
+    val moves = rememberAnimationsOn()
+    var seen by rememberSaveable { mutableStateOf(!moves) }
+    val pop = remember { Animatable(if (seen) 1f else 0f) }
+    val drawn = remember { Animatable(if (seen) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (seen) return@LaunchedEffect
+        launch { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 220f)) }
+        delay(220)
+        drawn.animateTo(1f, tween(380, easing = FastOutSlowInEasing))
+        seen = true
+    }
+    val ink = MaterialTheme.colorScheme.onPrimary
+    Picture(MaterialTheme.colorScheme.primary, Modifier.graphicsLayer {
+        scaleX = pop.value
+        scaleY = pop.value
+        rotationZ = (pop.value - 1) * 80f
+        alpha = (pop.value * 3).coerceIn(0f, 1f)
+    }) {
+        Canvas(Modifier.size(92.dp)) {
+            if (drawn.value <= 0f) return@Canvas
+            val from = Offset(size.width * 0.18f, size.height * 0.52f)
+            val low = Offset(size.width * 0.40f, size.height * 0.73f)
+            val to = Offset(size.width * 0.83f, size.height * 0.29f)
+            val short = (low - from).getDistance()
+            val far = drawn.value * (short + (to - low).getDistance())
+            val line = Path().apply {
+                moveTo(from.x, from.y)
+                val bend = lerp(from, low, (far / short).coerceAtMost(1f))
+                lineTo(bend.x, bend.y)
+                if (far > short) lerp(low, to, (far - short) / (to - low).getDistance()).let { lineTo(it.x, it.y) }
+            }
+            drawPath(line, ink, style = Stroke(size.width * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Picture(color: Color, content: @Composable () -> Unit) {
+private fun Picture(color: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.size(236.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(color)
+        modifier = modifier.size(236.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(color)
     ) { content() }
 }
 
