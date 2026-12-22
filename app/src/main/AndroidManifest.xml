@@ -57,6 +57,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="content" android:mimeType="image/*" />
         </intent>
+        <!-- The home screen app, so the widgets know when Samsung's launcher blurs behind them. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <!-- File managers, so a folder can be offered to every one installed. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
