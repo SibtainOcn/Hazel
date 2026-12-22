@@ -84,6 +84,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -296,7 +297,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
             if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
-                    Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
+                    Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp), cover = 280.dp)
                     song()
                 }
                 Column(
@@ -365,7 +366,7 @@ private fun rememberCurrent(state: StudioState, timeline: TimelineState): Studio
 }
 
 @Composable
-private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modifier) {
+private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modifier, cover: Dp = 168.dp) {
     val source = rememberCurrent(state, timeline)
     Box(
         contentAlignment = Alignment.Center,
@@ -375,7 +376,7 @@ private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modif
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .padding(12.dp)
-                .sizeIn(maxWidth = 168.dp, maxHeight = 168.dp)
+                .sizeIn(maxWidth = cover, maxHeight = cover)
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(clipColor(source))

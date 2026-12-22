@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Permanent: guards how Studio splits, trims, orders and undoes clips. */
 class StudioRowTest {
 
     private val s = 1_000_000L

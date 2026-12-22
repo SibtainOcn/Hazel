@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Permanent: guards how Studio joins clips, and the room it asks for. */
 class StudioPlanTest {
 
     private fun line(text: String) = StudioAudio.parse("  Stream #0:0: Audio: $text")!!
@@ -61,6 +62,21 @@ class StudioPlanTest {
         assertEquals("m4a", plan.extension)
         assertEquals(48000, plan.rate)
         assertEquals(StudioPlan.Copy("mp3"), StudioPlan.of(parts.take(1), AudioConvert.Target.AAC) { mp3 })
+    }
+
+    @Test
+    fun `an mp3 part carries no header frame into the join`() {
+        val clip = StudioClip(1, 0, 60_000_000, fromUs = 20_000_000, toUs = 30_000_000)
+        val cut = StudioCommands.cut("ffmpeg", listOf("-i", "in"), clip, mp3, "part-0.mp3").joinToString(" ")
+        assertTrue(cut, "-ss 10.000000 -i in -ss 10.000000 -t 10.000000" in cut)
+        assertTrue(cut, "-c copy -write_xing 0" in cut)
+        assertEquals("file 'it'\\''s'\n", StudioCommands.joinList(listOf("it's")))
+    }
+
+    @Test
+    fun `room is asked for the parts and the file made of them`() {
+        val clip = StudioClip(1, 0, 60_000_000, fromUs = 0, toUs = 30_000_000)
+        assertEquals(10_000_000 + SPARE_BYTES, StudioPlan.Copy("mp3").spaceNeeded(listOf(clip)) { 10_000_000 })
     }
 }
 
