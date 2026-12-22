@@ -43,6 +43,10 @@ class StudioEngine(
     private val libraries: String?,
     private val work: File,
     private val inputs: StudioInputs,
+    /** Whether a video is encoded with less memory; the same from its start to its end, as its pieces are joined as they are. */
+    @Volatile private var light: Boolean = false,
+    /** Seconds of a long clip made in one step. */
+    private val piece: Int = StudioPieces.SECONDS,
     /** Asked as each ffmpeg step starts. */
     private val threads: () -> Int = { 1 }
 ) {
@@ -52,9 +56,10 @@ class StudioEngine(
     @Volatile var stopped = false
         private set
     private val running = mutableSetOf<Process>()
-    @Volatile private var spare = false
+    /** Steps still to be made on one thread, since one ran out of memory. */
+    @Volatile private var spare = 0
 
-    private fun threads(): Int = if (spare) 1 else threads.invoke().coerceAtLeast(1)
+    private fun threads(): Int = if (spare > 0) 1 else threads.invoke().coerceAtLeast(1)
 
     fun stop() {
         stopped = true
@@ -86,7 +91,8 @@ class StudioEngine(
     /**
      * Writes [parts] into [output] as one video of [canvas]. [stills] gives a picture or a cover as a
      * file; anything it gives no file for is a video, read like any other clip. The sound is made in
-     * one go and the pictures clip by clip, so one decoder runs at a time and neither can drift.
+     * one go and the pictures clip by clip, so one decoder runs at a time and neither can drift. A long clip is made in pieces, each with
+     * only the layers it needs.
      */
     fun runVideo(
         parts: List<StudioClip>,
@@ -156,8 +162,6 @@ class StudioEngine(
                     startUs += clip.lengthUs
                     val frames = canvas.frames(startUs) - before
                     if (frames <= 0) return@forEachIndexed
-                    val cut = File(work, "part-$i.mp4")
-                    cuts += cut
                     val picture = pictures(clip)
                     val spot = StudioFrame.spot(clip.place, picture.aspect, canvas.width.toFloat(), canvas.height.toFloat())
                     val still = stills(clip)
@@ -169,29 +173,43 @@ class StudioEngine(
                         else table(listOfNotNull(StudioLook.of(clip.look), StudioLook.DIMMED, bare).reduce(StudioLook::then)),
                         empty, behind
                     )
-                    val laid = overs.mapNotNull { over ->
-                        val from = canvas.frames(over.clip.startUs)
-                        val until = canvas.frames(over.clip.endUs)
-                        val film = films[over.clip.id]
-                        when {
-                            until <= before || from >= before + frames || until <= from -> null
-                            over.picture != null -> StudioVideoCommands.laid(over.picture.absolutePath, over.x, over.y, from, until, before)
-                            film != null -> StudioVideoCommands.laid(film.absolutePath, spotOf(over.clip)!!, from, until, before, canvas.rate)
-                            else -> null
+                    val end = before + frames
+                    val pieces = StudioPieces.of(before, end, canvas.rate, overs.map { canvas.frames(it.clip.startUs) to canvas.frames(it.clip.endUs) }, piece)
+                    pieces.forEachIndexed { n, first ->
+                        if (stopped) return@whole
+                        val until = pieces.getOrElse(n + 1) { end }
+                        val cut = File(work, "part-$i-$n.mp4")
+                        cuts += cut
+                        val laid = overs.mapNotNull { over ->
+                            val from = canvas.frames(over.clip.startUs)
+                            val to = canvas.frames(over.clip.endUs)
+                            val film = films[over.clip.id]
+                            when {
+                                to <= first || from >= until || to <= from -> null
+                                over.picture != null -> StudioVideoCommands.laid(over.picture.absolutePath, over.x, over.y, from, to, first)
+                                film != null -> StudioVideoCommands.laid(film.absolutePath, spotOf(over.clip)!!, from, to, first, canvas.rate)
+                                else -> null
+                            }
                         }
-                    }
-                    sturdy({ cut.delete() }) {
-                        val make = { input: StudioInput ->
-                            val run = start(
-                                StudioVideoCommands.part(ffmpeg, input.args, still != null, clip, picture, spot, canvas, frames, threads(), cut.absolutePath, colours, laid),
-                                input.start
-                            )
-                            watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (made + before + done) / total, i) }
-                            finish(run, clip)
+                        val lead = if (still != null) 0 else minOf(LEAD, first - before)
+                        val shown = if (still != null || pieces.size == 1) clip else {
+                            fun at(frame: Int) = clip.fromUs + clip.filed((frame - before) * 1_000_000L / canvas.rate)
+                            clip.copy(fromUs = at(first - lead), toUs = at(until))
                         }
-                        if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, make)
+                        sturdy({ cut.delete() }) {
+                            val make = { input: StudioInput ->
+                                val run = start(
+                                    StudioVideoCommands.part(
+                                        ffmpeg, input.args, still != null, shown, picture, spot, canvas, until - first, threads(), cut.absolutePath, colours, laid, lead, light
+                                    ), input.start
+                                )
+                                watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (made + first + done) / total, i) }
+                                finish(run, clip)
+                            }
+                            if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, make)
+                        }
+                        if (!stopped && cut.length() <= 0L) throw Failure(clip, "no picture was made")
                     }
-                    if (!stopped && cut.length() <= 0L) throw Failure(clip, "no picture was made")
                 }
                 if (stopped) return@whole
                 list.writeText(StudioCommands.joinList(cuts.map { it.name }))
@@ -221,9 +239,10 @@ class StudioEngine(
     private inline fun sturdy(again: () -> Unit, make: () -> Unit) {
         try {
             make()
+            if (spare > 0) spare--
         } catch (e: Failure) {
-            if (!e.starved || stopped || spare) throw e
-            spare = true
+            if (!e.starved || stopped || spare > 0) throw e
+            spare = SPARE_STEPS
             again()
             make()
         }
@@ -231,7 +250,15 @@ class StudioEngine(
 
     private fun whole(output: File, make: () -> Unit): Boolean {
         try {
-            sturdy({ output.delete() }) { make() }
+            try {
+                sturdy({ output.delete() }) { make() }
+            } catch (e: Failure) {
+                if (!e.starved || stopped || light) throw e
+                light = true
+                spare = SPARE_STEPS
+                output.delete()
+                make()
+            }
         } catch (e: IOException) {
             if (stopped) return false
             throw e
@@ -458,6 +485,9 @@ class StudioEngine(
         private const val CUT_SHARE = 0.7f
         private const val SOUND_SHARE = 0.06f
         private const val TAIL_LINES = 12
+        private const val SPARE_STEPS = 4
+        /** Pictures a piece is read from before its first, so that it begins with the one that is on screen there. */
+        private const val LEAD = 10
         /** Ended by SIGKILL or by its own abort. */
         private val KILLED = setOf(137, 134)
         private val PATHS = Regex("""(?:/[^/\s:]+)+/""")

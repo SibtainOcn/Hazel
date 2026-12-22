@@ -604,6 +604,13 @@
     <string name="studio_too_close">Слишком близко к краю клипа</string>
     <string name="studio_drop_hint">Отпустите там, где он должен звучать</string>
     <string name="studio_cannot_play">Телефон не может воспроизвести этот клип, но его можно экспортировать.</string>
+    <string name="studio_heavy_title">Тяжёлый монтаж</string>
+    <string name="studio_heavy_downloads">Сейчас этот монтаж тяжёл для телефона. Изменения сохранены. Дождитесь окончания загрузок и откройте Studio снова.</string>
+    <string name="studio_heavy_alone">Сейчас этот монтаж тяжёл для телефона. Изменения сохранены. Более низкое качество просмотра и экспорта сделает его легче.</string>
+    <string name="studio_heavy_close">Закрыть Studio</string>
+    <string name="studio_heavy_stay">Продолжить</string>
+    <string name="studio_error_stopped">Экспорт был прерван. Монтаж сохранён.</string>
+    <string name="studio_export_again">Экспортировать снова</string>
     <string name="studio_leave_title">Выйти из монтажа?</string>
     <string name="studio_leave_body">Сохраните его, чтобы продолжить отсюда в следующий раз, или удалите. Ваши файлы останутся как есть.</string>
     <string name="studio_keep">Сохранить</string>

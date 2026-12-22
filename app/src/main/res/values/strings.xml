@@ -600,6 +600,13 @@
     <string name="studio_too_close">Too close to the edge of the clip</string>
     <string name="studio_drop_hint">Drop it where it should play</string>
     <string name="studio_cannot_play">This phone cannot play this clip, but it can still be exported.</string>
+    <string name="studio_heavy_title">Heavy edit</string>
+    <string name="studio_heavy_downloads">This edit is heavy for your phone right now. Your changes are saved. Let the downloads finish, then open Studio again.</string>
+    <string name="studio_heavy_alone">This edit is heavy for your phone right now. Your changes are saved. A lower preview and export quality make it lighter.</string>
+    <string name="studio_heavy_close">Close Studio</string>
+    <string name="studio_heavy_stay">Keep editing</string>
+    <string name="studio_error_stopped">The export was stopped. Your edit is kept.</string>
+    <string name="studio_export_again">Export again</string>
     <string name="studio_leave_title">Leave this edit?</string>
     <string name="studio_leave_body">Keep it and go on from here next time, or discard it. Your files stay as they are.</string>
     <string name="studio_keep">Keep edit</string>

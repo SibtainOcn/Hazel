@@ -432,6 +432,35 @@ class StudioVideoLive {
             if (!blurred) same("empty", Color(marked.getRGB(90, 40)), seen(Color.BLACK))
         }
     }
+
+    /** A clip made in pieces shows the same picture at the same moment as one made in one go. */
+    @Test
+    fun piecesJoinWithoutASeam() {
+        val moving = File(folder, "moving.mp4")
+        ffmpeg("-f", "lavfi", "-i", "testsrc2=s=640x360:r=24:d=9", "-c:v", "libx264", "-crf", "12", "-g", "50", moving.path)
+        val picture = StudioPicture.parse(ffmpeg("-i", moving.path))!!
+        val inputs = object : StudioInputs {
+            override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = block(StudioInput(listOf("-i", moving.path)) { it.start() })
+        }
+        for (speed in listOf(100, 60, 175)) for (light in listOf(false, true)) {
+            // Never halfway between two pictures, where either is right.
+            val clip = StudioClip(1, 1, 9_000_000, 704_321, 7_304_321, speed = speed)
+            val film = StudioClip(2, 1, 9_000_000, 0, 1_500_000, startUs = 500_000, place = StudioPlace(0.2f, 0.2f, 0.5f))
+            val (whole, cut) = listOf(1000, 1).map { seconds ->
+                File(folder, "pieces-$seconds.mp4").also { out ->
+                    assertTrue(StudioEngine("ffmpeg", null, work, inputs, light, seconds) { 4 }.runVideo(
+                        listOf(clip), StudioCanvas(640, 360, 30), { null }, { picture }, { null }, out, emptyList(), overs = listOf(StudioOver(film))
+                    ) { _, _ -> })
+                }
+            }
+            val told = File(folder, "psnr.txt")
+            ffmpeg("-i", whole.path, "-i", cut.path, "-filter_complex", "[0:v][1:v]psnr=stats_file='${told.path.replace('\\', '/').replace(":", "\\:")}'", "-f", "null", "-")
+            val each = Regex("""psnr_avg:([\d.]+|inf)""").findAll(told.readText()).map { it.groupValues[1].toDoubleOrNull() ?: 99.0 }.toList()
+            assertEquals("pictures at $speed", StudioCommands.frames(clip.lengthUs, 30).toInt(), each.size)
+            println("pieces at $speed %, light $light: worst ${each.min()} dB of ${each.size}")
+            assertTrue("a picture out of place at $speed: ${each.min()} at ${each.indexOf(each.min())}", each.min() > 28)
+        }
+    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

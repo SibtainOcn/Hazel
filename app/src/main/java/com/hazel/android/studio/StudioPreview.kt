@@ -41,7 +41,9 @@ data class PreviewState(
     /** How often this phone fell behind; each time the picture is made a little smaller. */
     val strained: Int = 0,
     /** The rows of videos in front that this phone cannot play along with the others now; a still picture stands in. */
-    val stills: Set<Int> = emptySet()
+    val stills: Set<Int> = emptySet(),
+    /** Nothing is played or drawn by a player before Play is tapped. */
+    val waits: Boolean = false
 ) {
     /** The line at [nowNanos]: moving while playing, so the screen need not wait for the next report. */
     fun positionAt(nowNanos: Long, lengthUs: Long): Long =
@@ -54,12 +56,15 @@ data class PreviewState(
  */
 class StudioPreview(
     private val context: Context, private val scope: CoroutineScope, private val pictureOf: (Int) -> StudioPicture?,
-    private val isVideo: (Int) -> Boolean, private val uriOf: (Int) -> Uri
+    private val isVideo: (Int) -> Boolean, private val uriOf: (Int) -> Uri,
+    /** The player ran out of memory. */
+    private val onShort: () -> Unit
 ) {
 
     private val ration = StudioRation(context)
     private var player: ExoPlayer? = null
     private var ticker: Job? = null
+    private var pausing: Job? = null
     private var row = StudioRow()
     private var visual = false
     private var surface: Surface? = null
@@ -86,6 +91,7 @@ class StudioPreview(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             // At the end the player's own position is a little short of the row's.
             if (player?.playbackState != Player.STATE_ENDED) report(isPlaying, now())
+            idle(!isPlaying)
             if (isPlaying) {
                 val at = now()
                 lanes.forEach { it.play(at) }
@@ -107,6 +113,7 @@ class StudioPreview(
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            if (generateSequence<Throwable>(error) { it.cause }.take(8).any { it is OutOfMemoryError }) onShort()
             val at = now()
             val going = player?.playWhenReady == true
             armed = false
@@ -225,7 +232,8 @@ class StudioPreview(
     }
 
     private fun arm(at: Long) {
-        if (armed || row.clips.isEmpty()) return
+        if (armed || row.clips.isEmpty() || _state.value.waits) return
+        idle(true)
         val p = player()
         val i = row.clipAt(at)
         p.setMediaItems(items(), i, into(i, at))
@@ -271,7 +279,29 @@ class StudioPreview(
         if (_state.value.stills != stills) _state.value = _state.value.copy(stills = stills)
     }
 
+    /** Starts light after a session that was too much for the phone: nothing is opened before Play. */
+    fun careful() {
+        _state.value = _state.value.copy(waits = true, strained = 2)
+    }
+
+    /** Takes less memory from now on: a smaller picture, and still ones in front. */
+    fun ease() {
+        lanes.takeLast(films).forEach { it.giveUp() }
+        if (armed) reach(now())
+        _state.value = _state.value.copy(strained = _state.value.strained + 1)
+    }
+
+    /** Paused for a while it lets the decoders go; what was drawn last stays on screen. */
+    private fun idle(on: Boolean) {
+        pausing?.cancel()
+        pausing = if (!on) null else scope.launch {
+            delay(IDLE_MS)
+            if (player?.playWhenReady == false) rest()
+        }
+    }
+
     fun toggle() {
+        _state.value = _state.value.copy(waits = false)
         val p = player()
         if (p.isPlaying) return p.pause()
         if (row.clips.isEmpty()) return
@@ -301,6 +331,7 @@ class StudioPreview(
         val at = asked?.coerceIn(0, (row.lengthUs - 1000).coerceAtLeast(0)) ?: return
         asked = null
         seeking = true
+        idle(true)
         val i = row.clipAt(at)
         player?.seekTo(i, into(i, at))
         if (films == 0) return
@@ -322,6 +353,7 @@ class StudioPreview(
         if (visual && surface != null && !armed) arm(at)
         val p = player
         if (armed && p != null && row.clips.isNotEmpty()) {
+            if (!p.playWhenReady) idle(true)
             val i = row.clipAt(at)
             p.seekTo(i, into(i, at))
             lanes.forEach { it.seek(at) }
@@ -338,6 +370,7 @@ class StudioPreview(
 
     fun release() {
         ticker?.cancel()
+        pausing?.cancel()
         settle()
         _state.value = _state.value.copy(rendered = null)
         player?.removeListener(listener)
@@ -347,10 +380,10 @@ class StudioPreview(
         silence()
     }
 
+    /** The still pictures in front stay as they are until there are players again. */
     private fun silence() {
         lanes.forEach { it.close() }
         lanes.clear()
-        if (_state.value.stills.isNotEmpty()) _state.value = _state.value.copy(stills = emptySet())
     }
 
     /** Opens the files again, as when one was moved. */
@@ -411,6 +444,7 @@ class StudioPreview(
         const val MANY_DROPPED = 25
         const val BUFFER_MS = 10_000
         const val NUDGE_MS = 2L
+        const val IDLE_MS = 30_000L
     }
 }
 

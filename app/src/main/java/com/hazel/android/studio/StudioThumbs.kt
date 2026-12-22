@@ -100,11 +100,9 @@ internal class StudioShelf<K : Any, V : Any>(
         if (again) kept.keys.filter(which).forEach(::drop)
     }
 
+    /** Lets go of what is not wanted now, or of [all]. */
     @Synchronized
-    fun clear() {
-        kept.keys.toList().forEach(::drop)
-        want(emptyList())
-    }
+    fun trim(all: Boolean) = kept.keys.filter { all || it !in ranks }.forEach(::drop)
 
     private fun drop(key: K) {
         bytes -= sizeOf(kept.remove(key) ?: return)
@@ -186,6 +184,17 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
     fun renew(sources: Collection<Int>) {
         large.renew({ it.of.source in sources }, again = true)
         small.renew({ it.source in sources }, again = false)
+        wake.trySend(Unit)
+    }
+
+    /** For a phone short of memory. With [all] nothing is left until [wake]. */
+    fun trim(all: Boolean) {
+        small.trim(all)
+        large.trim(all)
+    }
+
+    /** Makes again what is wanted and gone. */
+    fun wake() {
         wake.trySend(Unit)
     }
 

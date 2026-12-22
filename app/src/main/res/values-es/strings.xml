@@ -595,6 +595,13 @@
     <string name="studio_too_close">Demasiado cerca del borde del clip</string>
     <string name="studio_drop_hint">Suéltalo donde deba sonar</string>
     <string name="studio_cannot_play">Este teléfono no puede reproducir este clip, pero se puede exportar.</string>
+    <string name="studio_heavy_title">Edición pesada</string>
+    <string name="studio_heavy_downloads">Esta edición es pesada para tu teléfono ahora mismo. Tus cambios están guardados. Deja que terminen las descargas y vuelve a abrir Studio.</string>
+    <string name="studio_heavy_alone">Esta edición es pesada para tu teléfono ahora mismo. Tus cambios están guardados. Una calidad menor de vista previa y exportación la aligera.</string>
+    <string name="studio_heavy_close">Cerrar Studio</string>
+    <string name="studio_heavy_stay">Seguir editando</string>
+    <string name="studio_error_stopped">La exportación se detuvo. Tu edición se conserva.</string>
+    <string name="studio_export_again">Exportar de nuevo</string>
     <string name="studio_leave_title">¿Salir de esta edición?</string>
     <string name="studio_leave_body">Guárdala y sigue desde aquí la próxima vez, o descártala. Tus archivos quedan como están.</string>
     <string name="studio_keep">Conservar</string>

@@ -11,6 +11,8 @@
 
 package com.hazel.android.studio
 
+import android.content.res.Configuration
+import android.content.ComponentCallbacks2
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
@@ -90,7 +92,9 @@ data class StudioState(
     /** The file's details once edited; until then the first song's. */
     val edited: FileTrimmer.Details? = null,
     val cover: CoverChoice = CoverChoice.Keep,
-    val target: AudioConvert.Target = StudioPlan.OFFERED.first()
+    val target: AudioConvert.Target = StudioPlan.OFFERED.first(),
+    /** The phone has too little memory for this edit now, to be said once. */
+    val heavy: Boolean = false
 ) {
     /** The main row, the one on screen. */
     val row: StudioRow get() = project.main
@@ -193,7 +197,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private val peakJobs = mutableMapOf<Int, Job>()
     private val onePeak = Mutex()
 
-    val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.picture }, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
+    val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.picture }, { _state.value.sources[it]?.run { picture != null && !still } == true }, { _state.value.sources.getValue(it).uri }) { short() }
 
     val art = StudioArt(app)
 
@@ -215,8 +219,67 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     @Volatile private var closed = false
     private var discarded = false
 
+    /** How the last session ended, read before this one is noted. */
+    private val lastEnd = StudioSession.lastEnd(app)
+    /** What could be let go quietly was, and the user was told. */
+    private var eased = false
+    private var told = false
+
+    private val watcher = object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            @Suppress("DEPRECATION")
+            when {
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> thumbs.trim(all = true)
+                level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> short()
+            }
+        }
+
+        override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = Unit
+    }
+
     init {
         StudioFiles.openEditor()
+        app.registerComponentCallbacks(watcher)
+    }
+
+    /** The editor is on screen, or no more. */
+    fun front(on: Boolean) {
+        StudioSession.front(app, on)
+        if (on) return thumbs.wake()
+        preview.rest()
+        keep()
+    }
+
+    /** Memory is short: first what can go quietly, then a word about it, once and never over an open panel. */
+    private fun short() {
+        if (told) return
+        if (!eased) {
+            eased = true
+            thumbs.trim(all = false)
+            return preview.ease()
+        }
+        told = true
+        viewModelScope.launch {
+            write()
+            _state.first { it.panel == null && !it.opening }
+            _state.update { it.copy(heavy = true) }
+        }
+    }
+
+    fun heavySeen() = _state.update { it.copy(heavy = false) }
+
+    /** Looks after each change and while playing, and not at all once there is enough. */
+    private suspend fun watch() = combine(
+        _state.map { it.project }.distinctUntilChanged(), preview.state.map { it.playing }.distinctUntilChanged()
+    ) { project, playing -> project to playing }.collectLatest { (project, playing) ->
+        while (!told && project.main.clips.isNotEmpty()) {
+            val short = withContext(Dispatchers.Default) { StudioSession.short(app) }
+            if (short) short() else if (!playing) return@collectLatest
+            delay(LOOK_EVERY_MS)
+        }
     }
 
     private val opened = viewModelScope.launch {
@@ -224,13 +287,21 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val kept = withContext(Dispatchers.IO) {
             StudioStore.load(app).also { lost = it.lost }.edit?.let { it.copy(sources = it.sources.mapValues { (_, s) -> s.copy(uri = s.uriNow(app)) }) }
         }
+        // So that an edit can never end the app each time it opens.
+        if (kept != null && lastEnd != null) preview.careful()
         if (kept != null) reopen(kept)
+        StudioExport.recall(app)
         if (lost) _state.update { it.copy(notice = StudioNotice(R.string.studio_error_open)) }
         if (!StudioCopies.busy) withContext(Dispatchers.IO) { StudioStore.sweep(app, kept?.sources?.values.orEmpty()) }
         _state.update { it.copy(opening = false) }
         // Not children of this job, which add waits for.
         if (kept != null) viewModelScope.launch { refresh(kept.sources.values) }
         viewModelScope.launch { follow() }
+        if (kept != null && lastEnd == StudioSession.End.MEMORY) {
+            eased = true
+            short()
+        }
+        viewModelScope.launch { watch() }
         viewModelScope.launch {
             changes.collectLatest {
                 delay(if (undone) SAVE_AFTER_MS else LOOKED_AFTER_MS)
@@ -801,6 +872,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         closed = true
+        app.unregisterComponentCallbacks(watcher)
         readers.forEach { it.stop() }
         val edit = snapshot()
         val forget = discarded
@@ -824,6 +896,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         const val READ_AT_ONCE = 3
         const val SAVE_AFTER_MS = 500L
         const val LOOKED_AFTER_MS = 5_000L
+        const val LOOK_EVERY_MS = 5_000L
     }
 }
 

@@ -26,8 +26,13 @@ data class StudioLoad(val cores: Int, val lowRam: Boolean, val freeBytes: Long, 
         else -> (cores / 2).coerceIn(1, 4)
     }
 
+    /** Whether an encoder of pictures with this many [pixels] should make do with less. */
+    fun light(pixels: Long): Boolean = lowRam || freeBytes < TIGHT_BYTES + pixels * PIXEL_BYTES
+
     companion object {
         private const val TIGHT_BYTES = 300L * 1024 * 1024
+        /** What a step on two threads takes for each pixel, as measured. */
+        private const val PIXEL_BYTES = 120
 
         fun now(context: Context): StudioLoad {
             val activity = context.getSystemService(ActivityManager::class.java)

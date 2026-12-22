@@ -150,10 +150,10 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     }
     LifecycleStartEffect(vm) {
         StudioExport.watched = true
+        vm.front(true)
         onStopOrDispose {
             StudioExport.watched = false
-            vm.preview.rest()
-            vm.keep()
+            vm.front(false)
         }
     }
 
@@ -177,7 +177,16 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
         icon = { Icon(Icons.Filled.ErrorOutline, null) },
         title = { Text(stringResource(R.string.studio_failed_title), fontWeight = FontWeight.Bold) },
         text = { Text(StudioNotifications.reason(context, failed)) },
-        confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.save_location_close)) } }
+        dismissButton = if (failed.reason != StudioExport.Reason.STOPPED) null else {
+            { TextButton(onClick = close) { Text(stringResource(R.string.save_location_close)) } }
+        },
+        confirmButton = {
+            if (failed.reason != StudioExport.Reason.STOPPED) TextButton(onClick = close) { Text(stringResource(R.string.save_location_close)) }
+            else Button(onClick = {
+                close()
+                vm.export()
+            }) { Text(stringResource(R.string.studio_export_again)) }
+        }
     )
 }
 
@@ -548,6 +557,19 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             onDismiss = { naming = false }
         )
     }
+
+    if (state.heavy && !leaving) AlertDialog(
+        onDismissRequest = vm::heavySeen,
+        title = { Text(stringResource(R.string.studio_heavy_title), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(if (remember { DownloadToasts.anythingInHand() }) R.string.studio_heavy_downloads else R.string.studio_heavy_alone)) },
+        dismissButton = {
+            TextButton(onClick = {
+                vm.heavySeen()
+                onBack()
+            }) { Text(stringResource(R.string.studio_heavy_close)) }
+        },
+        confirmButton = { Button(onClick = vm::heavySeen) { Text(stringResource(R.string.studio_heavy_stay)) } }
+    )
 
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },

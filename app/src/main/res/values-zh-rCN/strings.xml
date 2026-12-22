@@ -577,6 +577,13 @@
     <string name="studio_too_close">离片段边缘太近</string>
     <string name="studio_drop_hint">拖到想要播放的位置后松手</string>
     <string name="studio_cannot_play">这部手机无法播放此片段，但仍可导出。</string>
+    <string name="studio_heavy_title">编辑较重</string>
+    <string name="studio_heavy_downloads">这次编辑对手机来说目前过重。更改已保存。请等下载完成后再打开 Studio。</string>
+    <string name="studio_heavy_alone">这次编辑对手机来说目前过重。更改已保存。降低预览和导出质量可以减轻负担。</string>
+    <string name="studio_heavy_close">关闭 Studio</string>
+    <string name="studio_heavy_stay">继续编辑</string>
+    <string name="studio_error_stopped">导出已中断，编辑内容已保留。</string>
+    <string name="studio_export_again">重新导出</string>
     <string name="studio_leave_title">离开这次编辑？</string>
     <string name="studio_leave_body">保留它，下次从这里继续，或者放弃。原文件保持不变。</string>
     <string name="studio_keep">保留编辑</string>

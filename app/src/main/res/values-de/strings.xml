@@ -586,6 +586,13 @@
     <string name="studio_too_close">Zu nah am Rand des Clips</string>
     <string name="studio_drop_hint">Dort ablegen, wo er spielen soll</string>
     <string name="studio_cannot_play">Dieses Telefon kann den Clip nicht abspielen, er lässt sich aber exportieren.</string>
+    <string name="studio_heavy_title">Aufwendige Bearbeitung</string>
+    <string name="studio_heavy_downloads">Diese Bearbeitung ist gerade zu viel für dein Telefon. Deine Änderungen sind gespeichert. Warte, bis die Downloads fertig sind, und öffne Studio dann wieder.</string>
+    <string name="studio_heavy_alone">Diese Bearbeitung ist gerade zu viel für dein Telefon. Deine Änderungen sind gespeichert. Eine niedrigere Vorschau- und Exportqualität macht sie leichter.</string>
+    <string name="studio_heavy_close">Studio schließen</string>
+    <string name="studio_heavy_stay">Weiter bearbeiten</string>
+    <string name="studio_error_stopped">Der Export wurde gestoppt. Deine Bearbeitung bleibt erhalten.</string>
+    <string name="studio_export_again">Erneut exportieren</string>
     <string name="studio_leave_title">Bearbeitung verlassen?</string>
     <string name="studio_leave_body">Behalte sie und mach nächstes Mal hier weiter, oder verwirf sie. Deine Dateien bleiben, wie sie sind.</string>
     <string name="studio_keep">Behalten</string>

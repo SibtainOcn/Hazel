@@ -119,6 +119,31 @@ class StudioLaid(val input: List<String>, val chain: String, val position: Strin
 /** A layer for the export: a finished [picture] with its corner at [x] and [y], or a video, which has none. */
 class StudioOver(val clip: StudioClip, val picture: File? = null, val x: Int = 0, val y: Int = 0)
 
+/** Where a long clip is cut into steps of its own, so that each is light, follows how busy the phone is and alone is made again. */
+internal object StudioPieces {
+    const val SECONDS = 30
+    /** More layers than this are kept apart where one begins or ends. */
+    private const val MANY = 6
+
+    /** Where the pieces of [from] until [until] begin, counted in pictures of [rate] a second. [layers] begin and end at these. */
+    fun of(from: Int, until: Int, rate: Int, layers: List<Pair<Int, Int>>, seconds: Int = SECONDS): List<Int> = buildList {
+        val long = seconds * rate
+        val least = (long / 6).coerceAtLeast(1)
+        val edges = layers.flatMap { listOf(it.first, it.second) }.distinct().sorted()
+        fun across(a: Int, b: Int) = layers.count { it.first < b && it.second > a }
+        var at = from
+        while (at < until) {
+            add(at)
+            var end = at + long
+            if (across(at, minOf(end, until)) > MANY) {
+                val cuts = edges.filter { it >= at + least && it < end }
+                end = cuts.lastOrNull { across(at, it) <= MANY } ?: cuts.firstOrNull() ?: end
+            }
+            at = if (until - end < least) until else end
+        }
+    }
+}
+
 /** The ffmpeg commands that make the picture of a video export. */
 internal object StudioVideoCommands {
 
@@ -126,11 +151,13 @@ internal object StudioVideoCommands {
 
     /**
      * One clip as a video of [frames] pictures, placed on the canvas by [spot]; null shows nothing of it.
-     * [input] is a file seeked to the clip's start, or a still picture.
+     * [input] is a file seeked to the clip's start, or a still picture. The first [lead] pictures are left out: a piece
+     * of a clip begins with what is shown from before it. With [light] the encoder looks at fewer pictures at a time.
      */
     fun part(
         ffmpeg: String, input: List<String>, still: Boolean, clip: StudioClip, picture: StudioPicture, spot: StudioSpot?,
-        canvas: StudioCanvas, frames: Int, threads: Int, output: String, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList()
+        canvas: StudioCanvas, frames: Int, threads: Int, output: String, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList(),
+        lead: Int = 0, light: Boolean = false
     ): List<String> = buildList {
         addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-stats_period", "0.5"))
         addAll(listOf("-threads", "$threads"))
@@ -140,9 +167,10 @@ internal object StudioVideoCommands {
         addAll(input)
         over.forEach { addAll(it.input) }
         colours.behind?.let { addAll(listOf("-i", it.absolutePath)) }
-        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over, clip.speed)))
+        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over, clip.speed, lead)))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
         addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-pix_fmt", "yuv420p"))
+        if (light) addAll(listOf("-x264-params", "rc-lookahead=0:sync-lookahead=0:bframes=1"))
         val aim = canvas.mbps * 1000
         addAll(if (aim > 0) listOf("-b:v", "${aim}k", "-maxrate", "${aim * 3 / 2}k", "-bufsize", "${aim * 2}k") else listOf("-crf", "21"))
         addAll(listOf("-g", "${canvas.rate * 2}", "-threads", "$threads", "-video_track_timescale", "90000"))
@@ -193,9 +221,10 @@ internal object StudioVideoCommands {
             "scale=out_color_matrix=bt709:out_range=tv,format=$format"
 
     fun graph(
-        picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList(), speed: Int = 100
+        picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList(), speed: Int = 100, lead: Int = 0
     ): String {
-        val base = graph(picture, spot, canvas, if (still) "" else "${paced(speed)}fps=${canvas.rate}:start_time=0,", colours, over.size + 1, if (over.isEmpty()) "[out]" else "[l0]")
+        val late = if (lead > 0) "trim=start_frame=$lead,setpts=PTS-STARTPTS," else ""
+        val base = graph(picture, spot, canvas, if (still) "" else "${paced(speed)}fps=${canvas.rate}:start_time=0,$late", colours, over.size + 1, if (over.isEmpty()) "[out]" else "[l0]")
         return over.foldIndexed(base) { i, before, layer ->
             "$before;[${i + 1}:v]${layer.chain}[o$i];" +
                 "[l$i][o$i]overlay=${layer.position}:eof_action=repeat:enable='between(n,${layer.from},${layer.until - 1})'${if (i == over.lastIndex) "[out]" else "[l${i + 1}]"}"

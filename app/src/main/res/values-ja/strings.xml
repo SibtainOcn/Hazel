@@ -577,6 +577,13 @@
     <string name="studio_too_close">クリップの端に近すぎます</string>
     <string name="studio_drop_hint">再生したい位置で離してください</string>
     <string name="studio_cannot_play">この端末では再生できませんが、書き出しはできます。</string>
+    <string name="studio_heavy_title">重い編集</string>
+    <string name="studio_heavy_downloads">この編集は今のスマートフォンには重すぎます。変更は保存済みです。ダウンロードが終わってから、もう一度 Studio を開いてください。</string>
+    <string name="studio_heavy_alone">この編集は今のスマートフォンには重すぎます。変更は保存済みです。プレビューと書き出しの画質を下げると軽くなります。</string>
+    <string name="studio_heavy_close">Studio を閉じる</string>
+    <string name="studio_heavy_stay">編集を続ける</string>
+    <string name="studio_error_stopped">書き出しが中断されました。編集内容は残っています。</string>
+    <string name="studio_export_again">もう一度書き出す</string>
     <string name="studio_leave_title">編集を終了しますか？</string>
     <string name="studio_leave_body">残しておけば次回ここから続けられます。破棄することもできます。元のファイルはそのままです。</string>
     <string name="studio_keep">編集を残す</string>

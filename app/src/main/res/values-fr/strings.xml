@@ -595,6 +595,13 @@
     <string name="studio_too_close">Trop près du bord du clip</string>
     <string name="studio_drop_hint">Déposez-le là où il doit être lu</string>
     <string name="studio_cannot_play">Ce téléphone ne peut pas lire ce clip, mais il peut être exporté.</string>
+    <string name="studio_heavy_title">Montage lourd</string>
+    <string name="studio_heavy_downloads">Ce montage est lourd pour votre téléphone en ce moment. Vos modifications sont enregistrées. Laissez les téléchargements se terminer, puis rouvrez Studio.</string>
+    <string name="studio_heavy_alone">Ce montage est lourd pour votre téléphone en ce moment. Vos modifications sont enregistrées. Une qualité d’aperçu et d’export plus basse l’allège.</string>
+    <string name="studio_heavy_close">Fermer Studio</string>
+    <string name="studio_heavy_stay">Continuer</string>
+    <string name="studio_error_stopped">L’export a été arrêté. Votre montage est conservé.</string>
+    <string name="studio_export_again">Exporter à nouveau</string>
     <string name="studio_leave_title">Quitter ce montage ?</string>
     <string name="studio_leave_body">Gardez-le pour reprendre ici la prochaine fois, ou abandonnez-le. Vos fichiers restent tels quels.</string>
     <string name="studio_keep">Garder</string>

@@ -176,7 +176,7 @@ internal fun StudioStage(
 
     // Until a video's own picture is there, what was shown before stays as it was.
     val last = remember { arrayOf<Long?>(null) }
-    val ready = !isVideo(clip) || played.rendered == clip.source
+    val ready = !isVideo(clip) || played.waits || played.rendered == clip.source
     val under = if (ready) clip else state.shown.main.clips.firstOrNull { it.id == last[0] } ?: clip
     if (ready) last[0] = clip.id
     val cropping = state.panel == StudioPanel.CROP
@@ -195,13 +195,14 @@ internal fun StudioStage(
     fun playerOf(row: StudioRow): Int = row.clips.firstOrNull { !it.made && isVideo(it) }?.let { film -> state.project.overs.indexOfFirst { it.indexOf(film.id) >= 0 } } ?: -1
     /** The videos in front that the phone cannot play now. */
     val stuck = if (played.stills.isEmpty()) emptyList() else fronts.filterIndexed { i, front -> front != null && isVideo(front) && overs.getOrNull(i)?.let(::playerOf) in played.stills }
+    fun stands(c: StudioClip) = isVideo(c) && (played.waits || c in stuck)
     fun stillOf(c: StudioClip) = StudioThumb(c.source, if (isVideo(c)) c.fromUs else 0)
-    val stills = (listOf(seen, clip) + fronts + row.clips.getOrNull(index + 1)).filterNotNull().filterNot { it.made || isVideo(it) && it !in stuck }.map(::stillOf).distinct()
+    val stills = (listOf(seen, clip) + fronts + row.clips.getOrNull(index + 1)).filterNotNull().filterNot { it.made || isVideo(it) && !stands(it) }.map(::stillOf).distinct()
     LaunchedEffect(stills) { vm.thumbs.show(stills) }
     LaunchedEffect(state.shown, state.draft == null) { touch.clear() }
 
     val picture = state.pictureOf(seen)
-    val still = remember(stillOf(seen), stuck, made) { if (isVideo(seen) && seen !in stuck) null else vm.thumbs.still(stillOf(seen)) }
+    val still = remember(stillOf(seen), stands(seen), made) { if (isVideo(seen) && !stands(seen)) null else vm.thumbs.still(stillOf(seen)) }
     val label = stringResource(R.string.studio_preview)
     val handle = rememberVectorPainter(Icons.Filled.OpenInFull)
     val cross = rememberVectorPainter(Icons.Filled.Close)
@@ -300,7 +301,7 @@ internal fun StudioStage(
                     val front = fronts.getOrNull(i)
                     val films = overs[i].clips.filter { !it.made && isVideo(it) }
                     val player = playerOf(overs[i])
-                    val film = front?.takeIf { player >= 0 && it in films && it !in stuck }
+                    val film = front?.takeIf { player >= 0 && it in films && !stands(it) }
                     if (player >= 0) key(player) {
                         val of = film ?: films[0]
                         val resting = StudioFrame.over(of.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f), state.pictureOf(of).aspect, w, h)

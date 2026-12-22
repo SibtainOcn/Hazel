@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
  */
 object StudioExport {
 
-    enum class Reason { SPACE, READ, SAVE, TIME, HEAVY, OTHER }
+    enum class Reason { SPACE, READ, SAVE, TIME, HEAVY, STOPPED, OTHER }
 
     sealed interface State {
         data object Idle : State
@@ -71,6 +71,8 @@ object StudioExport {
     }
 
     private const val TAG = "StudioExport"
+    /** Holds the title of an export that has not ended. */
+    private const val MARK = "running"
     private const val SHOW_AFTER_MS = 1_200L
     private const val TELL_EVERY_NS = 250_000_000L
     /** The most a picture zoomed far in is read at. */
@@ -113,6 +115,7 @@ object StudioExport {
         outOfTime = false
         _state.value = State.Running(title, coverOf(sources, parts.first()), 0f, 1, parts.size, null, false)
         StudioFiles.openExport()
+        marks(app).edit().putString(MARK, title).apply()
         StudioService.start(app)
         scope.launch(Dispatchers.IO) {
             val work = StudioFiles.folder("export")
@@ -146,12 +149,24 @@ object StudioExport {
                 runCatching { if (lock?.isHeld == true) lock.release() }
                 engine = null
                 StudioFiles.closeExport(app, work)
+                marks(app).edit().remove(MARK).apply()
             }
             val shown = if (outOfTime && end == State.Idle) State.Failed(Reason.TIME, title) else end
             _state.value = shown
             StudioService.stop(app)
             if (!watched) StudioNotifications.showEnd(app, shown)
         }
+    }
+
+    private fun marks(context: Context) = context.getSharedPreferences("studio_export", Context.MODE_PRIVATE)
+
+    /** Says so when the app was ended in the middle of an export. What that left behind went as the app started. */
+    @Synchronized
+    fun recall(context: Context) {
+        val title = marks(context).getString(MARK, null) ?: return
+        if (running) return
+        marks(context).edit().remove(MARK).apply()
+        if (StudioStore.exists(context)) _state.compareAndSet(State.Idle, State.Failed(Reason.STOPPED, title))
     }
 
     fun stop() {
@@ -203,7 +218,7 @@ object StudioExport {
         val ffmpeg = File(libraries, "libffmpeg.so")
         if (!ffmpeg.exists()) return State.Failed(Reason.OTHER, title)
         val reader = StudioReader(app, work) { sources.getValue(it).uriNow(app) }
-        val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader) { StudioLoad.now(app).threads() }
+        val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader, light = canvas != null && StudioLoad.now(app).light(canvas.width.toLong() * canvas.height)) { StudioLoad.now(app).threads() }
         this.engine = engine
         if (stopped) return State.Idle
 

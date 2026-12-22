@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,6 +28,21 @@ class StudioLoadTest {
         assertEquals(1, free.copy(lowRam = true).threads())
         assertEquals(1, free.copy(freeBytes = 100L shl 20).threads())
         assertEquals("severe heat", 1, free.copy(heat = 3).threads())
+    }
+
+    @Test
+    fun `a long clip is cut into pieces that leave nothing out`() {
+        assertEquals(listOf(100), StudioPieces.of(100, 1000, 30, emptyList()))
+        assertEquals("no crumb is left at the end", listOf(0, 900), StudioPieces.of(0, 1810, 30, emptyList()))
+        // Forty layers, each ten seconds long and one second after the one before.
+        val layers = List(40) { it * 30 to it * 30 + 300 }
+        val pieces = StudioPieces.of(0, 1500, 30, layers)
+        assertEquals(0, pieces.first())
+        assertEquals("in order", pieces.distinct().sorted(), pieces)
+        for ((a, b) in pieces.zipWithNext()) {
+            assertTrue("$a to $b", b - a in 150..900)
+            assertTrue("$a to $b has too many layers", layers.count { it.first < b && it.second > a } <= 16)
+        }
     }
 }
 

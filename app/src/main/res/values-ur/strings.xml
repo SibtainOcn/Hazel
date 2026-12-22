@@ -586,6 +586,13 @@
     <string name="studio_too_close">کلپ کے کنارے کے بہت قریب ہے</string>
     <string name="studio_drop_hint">جہاں چلنا چاہیے وہاں چھوڑیں</string>
     <string name="studio_cannot_play">یہ فون اس کلپ کو نہیں چلا سکتا، لیکن اسے ایکسپورٹ کیا جا سکتا ہے۔</string>
+    <string name="studio_heavy_title">بھاری ایڈٹ</string>
+    <string name="studio_heavy_downloads">یہ ایڈٹ ابھی آپ کے فون کے لیے بھاری ہے۔ آپ کی تبدیلیاں محفوظ ہیں۔ ڈاؤن لوڈز مکمل ہونے دیں، پھر Studio دوبارہ کھولیں۔</string>
+    <string name="studio_heavy_alone">یہ ایڈٹ ابھی آپ کے فون کے لیے بھاری ہے۔ آپ کی تبدیلیاں محفوظ ہیں۔ پیش منظر اور ایکسپورٹ کی کوالٹی کم کرنے سے یہ ہلکا ہو جائے گا۔</string>
+    <string name="studio_heavy_close">Studio بند کریں</string>
+    <string name="studio_heavy_stay">ایڈٹ جاری رکھیں</string>
+    <string name="studio_error_stopped">ایکسپورٹ رک گیا۔ آپ کا ایڈٹ محفوظ ہے۔</string>
+    <string name="studio_export_again">دوبارہ ایکسپورٹ کریں</string>
     <string name="studio_leave_title">اس ایڈٹ سے باہر جائیں؟</string>
     <string name="studio_leave_body">اسے رکھیں اور اگلی بار یہیں سے آگے بڑھیں، یا ختم کریں۔ آپ کی فائلیں جوں کی توں رہیں گی۔</string>
     <string name="studio_keep">ایڈٹ رکھیں</string>
