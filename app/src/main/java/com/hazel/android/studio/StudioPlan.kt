@@ -204,8 +204,9 @@ internal object StudioCommands {
     }
 
     /** One 8 kHz channel of 16-bit samples, for the waveform. */
-    fun peaks(ffmpeg: String, input: List<String>, audio: StudioAudio): List<String> =
-        head(ffmpeg) + input + listOf("-map", "0:${audio.index}", "-ac", "1", "-ar", "$PEAK_RATE", "-f", "s16le", "pipe:1")
+    fun peaks(ffmpeg: String, input: List<String>, audio: StudioAudio, stretch: StudioStretch? = null): List<String> =
+        head(ffmpeg) + (if (stretch != null) listOf("-ss", seconds(stretch.fromUs), "-t", seconds(stretch.toUs - stretch.fromUs)) else emptyList()) +
+            input + listOf("-map", "0:${audio.index}", "-ac", "1", "-ar", "$PEAK_RATE", "-f", "s16le", "pipe:1")
 
     /** Prints the stream's decoder setup as a checksum, without reading its sound. */
     fun setup(ffmpeg: String, input: List<String>, audio: StudioAudio): List<String> =

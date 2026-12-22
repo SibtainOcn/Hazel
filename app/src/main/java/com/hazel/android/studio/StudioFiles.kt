@@ -101,9 +101,10 @@ object StudioFiles {
  */
 class StudioReader(private val context: Context, private val work: File, private val uriOf: (Int) -> Uri) : StudioInputs {
 
-    override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = use(uriOf(clip.source), block)
+    override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = use(uriOf(clip.source), block = block)
 
-    fun <T> use(uri: Uri, block: (StudioInput) -> T): T {
+    /** Without [copies], a file that cannot be read in place is refused. */
+    fun <T> use(uri: Uri, copies: Boolean = true, block: (StudioInput) -> T): T {
         val file = try {
             context.contentResolver.openFileDescriptor(uri, "r")
         } catch (e: Exception) {
@@ -114,6 +115,7 @@ class StudioReader(private val context: Context, private val work: File, private
                 return block(StudioInput(listOf("-i", "fd:")) { builder -> startReading(builder, it.fileDescriptor) })
             }
         }
+        if (!copies) throw StudioUnreadable("not in place")
         work.mkdirs()
         val size = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: 0
         val free = StorageSpace.of(work)?.freeBytes

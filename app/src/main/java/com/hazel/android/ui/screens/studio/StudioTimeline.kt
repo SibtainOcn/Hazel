@@ -90,6 +90,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -122,9 +123,14 @@ import com.hazel.android.R
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.PreviewState
 import com.hazel.android.studio.StudioClip
+import com.hazel.android.studio.StudioDetail
+import com.hazel.android.studio.StudioDetails
+import com.hazel.android.studio.StudioFrames
 import com.hazel.android.studio.StudioPeaks
 import com.hazel.android.studio.StudioPreview
 import com.hazel.android.studio.StudioProject
+import com.hazel.android.studio.StudioRuler
+import com.hazel.android.studio.StudioStretch
 import com.hazel.android.studio.StudioThumb
 import com.hazel.android.studio.StudioThumbs
 import com.hazel.android.studio.lanes
@@ -187,14 +193,21 @@ internal class TimelineState {
     var strip by mutableFloatStateOf(0f)
 
     /** The line is the finger's for now, not the player's. */
-    var held = false
+    var held by mutableStateOf(false)
+    var playing by mutableStateOf(false)
+    /** Two fingers are on it. What is there is stretched meanwhile, and nothing is loaded. */
+    var pinched by mutableStateOf(false)
     var fling: Job? = null
 
     /** At [kept] when there is one, else the first clip on a good part of the screen. */
     fun fit(row: StudioRow, max: Float, kept: Float) {
         val first = row.clips.firstOrNull() ?: return
-        if (scale > 0f || width <= 0f) return
+        if (width <= 0f) return
         val least = least(row.lengthUs)
+        if (scale > 0f) {
+            scale = scale.coerceAtMost(max(least, max))
+            return
+        }
         scale = (if (kept > 0f) kept else width * 0.6f / seconds(first.lengthUs)).coerceIn(least, max(least, max))
     }
 
@@ -236,8 +249,12 @@ private class Metrics(density: Density) {
         else rowAt(max(lift.fingerY, rowTop), rowTop, rowPitch, min(timeline.rows, overflow(rows)))
         return lift.aim(timeline.usAt(lift.fingerX - lift.grabX), row, timeline.lineUs, (snap / timeline.scale * 1e6).toLong())
     }
-    /** One waveform bar for each step read from the song; closer in there is nothing more to see. */
-    val maxScale = with(density) { 300.dp.toPx() }
+    /** Two fingers closer than this say little about how far they were moved. */
+    val near = with(density) { 24.dp.toPx() }
+    private val widest = with(density) { 480.dp.toPx() }
+
+    /** As close as it goes, a phone's width is four tenths of a second: some twelve frames. */
+    fun maxScale(width: Float) = min(width, widest) / 0.4f
 }
 
 /**
@@ -252,6 +269,7 @@ internal fun StudioTimeline(
     state: StudioState,
     peaks: StateFlow<Map<Int, StudioPeaks>>,
     thumbs: StudioThumbs,
+    details: StudioDetails,
     preview: StudioPreview,
     /** Dp for one second as last kept, 0 for none. */
     zoom: Float,
@@ -284,8 +302,8 @@ internal fun StudioTimeline(
     val move by rememberUpdatedState(onMove)
     val add by rememberUpdatedState(onAdd)
 
-    FollowPlayer(timeline, preview, state.row.lengthUs)
-    LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale, zoom * density.density) }
+    FollowPlayer(timeline, preview, state)
+    LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale(timeline.width), zoom * density.density) }
     LaunchedEffect(timeline, density) {
         snapshotFlow { timeline.scale }.collect { if (it > 0f) onZoom(it / density.density) }
     }
@@ -364,7 +382,7 @@ internal fun StudioTimeline(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // After the finger is down: before it, this would hold the row and selection of the touch before.
-                    val gesture = TimelineGesture(timeline, metrics, now.project, now.selected, preview, haptics, viewConfiguration.touchSlop) {
+                    val gesture = TimelineGesture(timeline, metrics, now, preview, haptics, viewConfiguration.touchSlop) {
                         now.rich && now.row.clips.size > 1 && now.sourceOf(it).picture == null
                     }
                     gesture.down(down)
@@ -403,7 +421,7 @@ internal fun StudioTimeline(
             }
     ) {
         if (timeline.carried >= 0) Tiles(timeline, metrics, state, thumbs)
-        else Clips(timeline, metrics, state, peaks, thumbs, Modifier.fillMaxSize())
+        else Clips(timeline, metrics, state, peaks, thumbs, details, Modifier.fillMaxSize())
     }
 }
 
@@ -422,15 +440,17 @@ private fun push(x: Float, width: Float, edge: Float): Float = when {
 
 /** Keeps the line on the player's time, by the frame only while it plays. */
 @Composable
-internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, lengthUs: Long) {
-    val length by rememberUpdatedState(lengthUs)
+internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
+    val shown by rememberUpdatedState(state)
+    val length by rememberUpdatedState(state.row.lengthUs)
     val latest = remember { arrayOf(PreviewState()) }
     var playing by remember { mutableStateOf(false) }
     LaunchedEffect(preview) {
         preview.state.collect {
             latest[0] = it
             playing = it.playing
-            if (!it.playing && !timeline.held) timeline.lineUs = it.positionUs.coerceIn(0, length)
+            timeline.playing = it.playing
+            if (!it.playing && !timeline.held) timeline.lineUs = shown.rest(it.positionUs.coerceIn(0, length))
         }
     }
     LaunchedEffect(playing) {
@@ -438,12 +458,11 @@ internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, lengt
     }
 }
 
-/** One touch from down to up, on [project] as it was when the finger came down. */
+/** One touch from down to up, on the [state] as it was when the finger came down. */
 private class TimelineGesture(
     private val timeline: TimelineState,
     private val metrics: Metrics,
-    private val project: StudioProject,
-    private val selected: Long?,
+    private val state: StudioState,
     private val preview: StudioPreview,
     private val haptics: Haptics,
     private val slop: Float,
@@ -452,6 +471,8 @@ private class TimelineGesture(
 ) {
     private enum class Mode { PENDING, PAN, TRIM, ZOOM, CARRY, LIFT, ROWS }
 
+    private val project = state.project
+    private val selected = state.selected
     private val row = project.main
     private val lanes = project.lanes
 
@@ -461,6 +482,8 @@ private class TimelineGesture(
     /** Up or down since the touch began. */
     private var sunk = 0f
     private var span = 0f
+    /** The two fingers of the pinch; another one is left out. */
+    private var fingers: Pair<PointerId, PointerId>? = null
     private var stoppedFling = false
     private val velocity = VelocityTracker()
     /** Kept in full, since a slow drag moves by less than a microsecond's rounding, and unclamped at the limits. */
@@ -501,8 +524,7 @@ private class TimelineGesture(
         timeline.fling?.let {
             timeline.fling = null
             it.cancel()
-            timeline.held = false
-            preview.seek(timeline.lineUs)
+            settle()
             stoppedFling = true
         }
         val clip = project.clip(selected) ?: return
@@ -554,10 +576,11 @@ private class TimelineGesture(
     }
 
     fun moved(pressed: List<PointerInputChange>, down: PointerInputChange) {
-        if (pressed.size >= 2 && (mode == Mode.PENDING || mode == Mode.PAN || mode == Mode.ZOOM)) return zoom(pressed)
+        if (pressed.size >= 2 && (mode == Mode.PENDING || mode == Mode.PAN || mode == Mode.ZOOM || mode == Mode.TRIM && !trimming)) return zoom(pressed)
         if (mode == Mode.ZOOM) {
             // One finger of the pinch was lifted: the other goes on moving the row.
             mode = Mode.PAN
+            timeline.pinched = false
             exact = timeline.lineUs.toDouble()
             velocity.resetTracking()
         }
@@ -595,15 +618,24 @@ private class TimelineGesture(
 
     private fun zoom(pressed: List<PointerInputChange>) {
         if (row.clips.isEmpty()) return
-        val now = abs(pressed[0].position.x - pressed[1].position.x)
+        val pair = fingers?.takeIf { (a, b) -> pressed.any { it.id == a } && pressed.any { it.id == b } } ?: (pressed[0].id to pressed[1].id)
+        val now = (pressed.first { it.id == pair.first }.position - pressed.first { it.id == pair.second }.position).getDistance().coerceAtLeast(metrics.near)
         if (mode != Mode.ZOOM) {
             mode = Mode.ZOOM
+            timeline.trimmed = 0L
             timeline.held = true
+            timeline.pinched = true
             preview.pause()
-        } else if (span > 0f && now > 0f) {
+        } else if (pair == fingers) {
             val least = timeline.least(row.lengthUs)
-            timeline.scale = (timeline.scale * now / span).coerceIn(least, max(least, metrics.maxScale))
+            val asked = timeline.scale * now / span
+            timeline.scale = asked.coerceIn(least, max(least, metrics.maxScale(timeline.width)))
+            val stop = asked != timeline.scale
+            if (stop && !atStop) haptics.threshold()
+            // Fingers are never quite still, so it takes a little to be off the limit again.
+            if (stop) atStop = true else if (now != span) atStop = atStop && abs(now / span - 1f) < 0.004f
         }
+        fingers = pair
         span = now
     }
 
@@ -625,6 +657,7 @@ private class TimelineGesture(
         // The edge takes to the line or another clip's end when it comes near, wherever the clip can be cut there.
         val catches = near(edge).takeIf { it != NONE && it - shift in reach } ?: NONE
         if (catches != NONE) edge = catches - shift
+        else if (state.sourceOf(clip).picture != null) edge = (StudioFrames.snap(edge + shift, state.rate) - shift).coerceIn(reach)
         if (stop && !atStop) haptics.threshold() else if (catches != NONE && catches != caught) haptics.pick()
         atStop = stop
         caught = catches
@@ -651,18 +684,15 @@ private class TimelineGesture(
                 if (onPlus && start.y in metrics.laneTop..(metrics.laneTop + metrics.laneHeight)) add()
                 else select(clipAt(start)?.id)
             }
-            Mode.PAN -> if (cut) {
-                timeline.held = false
-                preview.seek(timeline.lineUs)
-            } else fling(scope, decay)
+            Mode.PAN -> if (cut) settle() else fling(scope, decay)
             Mode.TRIM -> {
                 timeline.held = false
                 if (trimming && !cut) trim(timeline.trimmed, timeline.trimsStart, timeline.edgeUs)
                 timeline.trimmed = 0L
             }
             Mode.ZOOM -> {
-                timeline.held = false
-                preview.seek(timeline.lineUs)
+                timeline.pinched = false
+                settle()
             }
             Mode.CARRY -> {
                 timeline.held = false
@@ -676,12 +706,19 @@ private class TimelineGesture(
                 val lift = timeline.lift
                 timeline.lift = null
                 // The timeline may have run on under the finger.
-                preview.seek(timeline.lineUs)
+                settle()
                 if (cut || lift == null) return
                 if (lift.slot >= 0) toMain(lift.clip.id, lift.slot) else toLayer(lift.clip.id, lift.lane, lift.startUs)
             }
             Mode.ROWS -> Unit
         }
+    }
+
+    /** The line is the player's again, at rest on a frame. */
+    private fun settle() {
+        timeline.lineUs = state.rest(timeline.lineUs)
+        timeline.held = false
+        preview.seek(timeline.lineUs)
     }
 
     private fun fling(scope: CoroutineScope, decay: DecayAnimationSpec<Float>) {
@@ -700,8 +737,7 @@ private class TimelineGesture(
                 // A new touch has already taken over from a fling it stopped.
                 if (timeline.fling === own) {
                     timeline.fling = null
-                    timeline.held = false
-                    preview.seek(timeline.lineUs)
+                    settle()
                 }
             }
         }
@@ -715,11 +751,14 @@ private fun Clips(
     state: StudioState,
     peaks: StateFlow<Map<Int, StudioPeaks>>,
     thumbs: StudioThumbs,
+    details: StudioDetails,
     modifier: Modifier
 ) {
     val waves by peaks.collectAsState()
     val made by thumbs.made.collectAsState()
     val wanted = remember(thumbs) { arrayOf(emptyList<StudioThumb>()) }
+    val close by details.read.collectAsState()
+    val unheard = remember(details) { arrayOf(emptyList<StudioStretch>()) }
     val images = remember(thumbs) { WeakHashMap<Bitmap, ImageBitmap>() }
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val ink = MaterialTheme.colorScheme.onSurface
@@ -750,31 +789,42 @@ private fun Clips(
         val selected = row.indexOf(state.selected)
         val middle = size.width / 2f
         val line = timeline.lineUs
-        fun xOf(us: Long) = middle + (us - line) / 1e6f * scale
+        // In full, as a clip an hour long begins too far away for a Float to say where its next frame is.
+        fun at(us: Long) = middle + (us - line) / 1e6 * scale
+        fun xOf(us: Long) = at(us).toFloat()
+        val still = !timeline.held && !timeline.playing
+        // Nothing far outside is drawn.
+        val out = 24.dp.toPx()
         val bottom = metrics.laneTop + metrics.laneHeight
 
-        val step = TICKS.firstOrNull { it / 1e6f * scale >= tickRoom } ?: TICKS.last()
-        ticks.every(step)
-        var tick = max(0L, (line - (middle / scale * 1e6f).toLong()) / step * step)
-        while (tick <= row.lengthUs) {
-            val x = xOf(tick)
-            if (x > size.width + 40.dp.toPx()) break
+        val rate = state.rate
+        val step = StudioRuler.step(scale, rate, tickRoom)
+        ticks.every(step, rate)
+        var tick = max(0L, StudioFrames.at(line - (middle / scale * 1e6).toLong(), rate) / step * step - step)
+        while (true) {
+            val us = StudioFrames.timeOf(tick, rate)
+            val x = xOf(us)
+            if (us > row.lengthUs || x > size.width + 40.dp.toPx()) break
             val text = ticks.at(tick)
             drawText(text, topLeft = Offset(x - text.size.width / 2f, 8.dp.toPx()))
+            val between = StudioFrames.timeOf(2 * tick + step, 2 * rate)
+            if (between <= row.lengthUs) drawCircle(faint, 1.25.dp.toPx(), Offset(xOf(between), 8.dp.toPx() + text.size.height / 2f))
             tick += step
         }
 
         // Read so that a new picture is drawn.
         made
         val missing = ArrayList<StudioThumb>()
-        var at = 0L
+        val margin = ArrayList<StudioThumb>()
+        val listen = ArrayList<StudioStretch>()
+        var before = 0L
         var pushed = 0L
         var chosenLeft = 0f
         var chosenRight = 0f
         for ((i, clip) in row.clips.withIndex()) {
             var from = clip.fromUs
             var to = clip.toUs
-            var begin = at + pushed
+            var begin = before + pushed
             if (clip.id == timeline.trimmed) {
                 // The rest of the row stays put while the start is dragged and closes up on letting go.
                 if (timeline.trimsStart) {
@@ -785,7 +835,7 @@ private fun Clips(
                     to = timeline.edgeUs
                 }
             }
-            at += clip.lengthUs
+            before += clip.lengthUs
             var left = xOf(begin)
             var right = xOf(begin + (to - from))
             if (i == selected) {
@@ -797,8 +847,8 @@ private fun Clips(
             }
             if (right < 0f || left > size.width) continue
             val gap = if (i == selected) 0f else 1.dp.toPx()
-            val l = left + gap
-            val r = max(right - gap, l + 1f)
+            val l = max(left + gap, -out)
+            val r = max(min(right - gap, size.width + out), l + 1f)
             val source = state.sourceOf(clip)
             drawRoundRect(
                 clipColor(source), Offset(l, metrics.laneTop), Size(r - l, metrics.laneHeight),
@@ -814,18 +864,25 @@ private fun Clips(
                     // A video's pictures stand at fixed times of it, so they move with it; a still one repeats from its start.
                     val start = if (source.still) from else 0L
                     var n = floor((from - start + max(0f, -left) / scale * 1e6) / every).toLong()
+                    // Closer than this a picture from nearby will not do; making the right one takes longer, so that waits for rest.
+                    val fine = every < THUMB_STEP_US && !source.still
+                    fun thumb(n: Long) = StudioThumb(source.id, if (source.still) 0 else thumbTime(n * every, if (fine && !still) THUMB_STEP_US else every), fine && still)
+                    if (fine && still && n > 0) margin += thumb(n - 1)
                     while (true) {
-                        val x = left + ((n * every + start - from) / 1e6 * scale).toFloat()
-                        if (x >= min(r, size.width)) break
-                        val thumb = StudioThumb(source.id, if (source.still) 0 else thumbTime(n * every, every))
+                        val x = at(begin + n * every + start - from).toFloat()
+                        val thumb = thumb(n)
+                        if (x >= min(r, size.width)) {
+                            if (fine && still && (n * every) < to) margin += thumb
+                            break
+                        }
                         missing += thumb
-                        near(thumbs, thumb)?.let { drawThumb(images.getOrPut(it) { it.asImageBitmap() }, x, metrics.laneTop, wide, metrics.laneHeight) }
+                        thumbs.near(thumb)?.let { drawThumb(images.getOrPut(it) { it.asImageBitmap() }, x, metrics.laneTop, wide, metrics.laneHeight) }
                         n++
                     }
                 }
             } else clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val tall = 44.dp.toPx()
-                drawWave(waves[clip.source], clip, state.project.muted, from, left, l, r, scale, bottom - 4.dp.toPx() - tall / 2f, tall)
+                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, at(begin), l, r, scale, bottom - 4.dp.toPx() - tall / 2f, tall)
             }
             clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val inner = max(l, 0f) + 8.dp.toPx()
@@ -854,7 +911,8 @@ private fun Clips(
             }
         }
 
-        if (missing != wanted[0]) {
+        missing += margin
+        if (!timeline.pinched && missing != wanted[0]) {
             wanted[0] = missing
             thumbs.want(missing)
         }
@@ -870,14 +928,15 @@ private fun Clips(
         val rim = ink.copy(alpha = 0.45f).takeIf { light }
         if (selected >= 0) drawFrame(metrics, chosenLeft, chosenRight, metrics.laneTop, metrics.laneHeight, rim)
 
-        fun song(clip: StudioClip, from: Long, left: Float, right: Float, top: Float, chosen: Boolean) {
+        fun song(clip: StudioClip, from: Long, exact: Double, right: Float, top: Float, chosen: Boolean) {
+            val left = if (chosen) exact.roundToInt().toFloat() else exact.toFloat()
             if (right < 0f || left > size.width) return
             val gap = if (chosen) 0f else 1.dp.toPx()
-            val l = left + gap
-            val r = max(right - gap, l + 1f)
+            val l = max(left + gap, -out)
+            val r = max(min(right - gap, size.width + out), l + 1f)
             drawRoundRect(AUDIO, Offset(l, top), Size(r - l, metrics.rowHeight), if (chosen) CornerRadius.Zero else CornerRadius(7.dp.toPx()))
             clipRect(max(l, 0f), top, min(r, size.width), top + metrics.rowHeight) {
-                drawWave(waves[clip.source], clip, state.project.muted, from, left, l, r, scale, top + metrics.rowHeight / 2, metrics.rowHeight - 6.dp.toPx(), 0.4f)
+                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, exact, l, r, scale, top + metrics.rowHeight / 2, metrics.rowHeight - 6.dp.toPx(), 0.4f)
                 val inner = max(l, 0f) + 7.dp.toPx()
                 val icon = 16.dp.toPx()
                 val silent = clip.muted || clip.volume == 0 || state.project.muted
@@ -909,7 +968,7 @@ private fun Clips(
                         right = right.roundToInt().toFloat()
                         framed = left to right
                     }
-                    song(clip, from, left, right, top, chosen)
+                    song(clip, from, at(begin), right, top, chosen)
                 }
                 framed?.let { (left, right) -> drawFrame(metrics, left, right, top, metrics.rowHeight, rim) }
             }
@@ -931,7 +990,12 @@ private fun Clips(
                 )
             }
             val x = lift.fingerX - lift.grabX
-            song(lift.clip, lift.clip.fromUs, x, x + wide, lift.fingerY - lift.grabY - 4.dp.toPx(), chosen = false)
+            song(lift.clip, lift.clip.fromUs, x.toDouble(), x + wide, lift.fingerY - lift.grabY - 4.dp.toPx(), chosen = false)
+        }
+
+        if (still && listen != unheard[0]) {
+            unheard[0] = listen
+            details.want(listen)
         }
 
         val pin = 2.dp.toPx()
@@ -941,9 +1005,12 @@ private fun Clips(
     }
 }
 
-/** The sound of [clip] from [from] on, whose left end is at [left], between [l] and [r]. */
+/**
+ * The sound of [clip] from [from] on, whose left end is at [left], between [l] and [r]. What [close] has of it
+ * is used where [peak] is too coarse, and what it has not goes into [listen].
+ */
 private fun DrawScope.drawWave(
-    peak: StudioPeaks?, clip: StudioClip, allMuted: Boolean, from: Long, left: Float, l: Float, r: Float, scale: Float, centre: Float, tall: Float, strength: Float = 0.75f
+    peak: StudioPeaks?, close: List<StudioDetail>, listen: MutableList<StudioStretch>, clip: StudioClip, allMuted: Boolean, from: Long, left: Double, l: Float, r: Float, scale: Float, centre: Float, tall: Float, strength: Float = 0.75f
 ) {
     val bar = 2.dp.toPx()
     val pace = 3.dp.toPx() / scale * 1e6
@@ -952,11 +1019,25 @@ private fun DrawScope.drawWave(
     // Bars stand at fixed times of the song, so they move with it instead of flickering.
     var n = floor((from + max(0f, -l) / scale * 1e6) / pace).toLong()
     val last = from + (min(r, size.width) - left) / scale * 1e6
+    val first = max(0L, (n * pace).toLong())
+    val end = min(last.toLong(), clip.sourceUs)
+    var fine: StudioDetail? = null
+    if (peak != null && peak.complete && pace < peak.bucketUs && first < end) {
+        fine = close.firstOrNull { it.covers(clip.source, first, end, pace) }
+        // Some more on both sides, and finer than now, so that a small move needs nothing new.
+        val more = ((end - first) / 2).coerceAtLeast(200_000)
+        if (fine == null) listen += StudioStretch(
+            clip.source, max(0L, first - more), min(clip.sourceUs, end + more), (pace / 2000).toLong().coerceAtLeast(1) * 1000
+        )
+    }
+    // While it is read or the view moves, the last closer look still serves for the bars it has.
+    val rough = if (fine == null && peak != null && pace < peak.bucketUs) close.firstOrNull { it.stretch.source == clip.source && it.stretch.toUs > first && it.stretch.fromUs < end } else null
     while (n * pace < last) {
         val time = (n * pace).toLong()
-        val loud = peak?.peak(time, time + pace.toLong().coerceAtLeast(1)) ?: -1
+        val until = time + pace.toLong().coerceAtLeast(1)
+        val loud = (fine ?: rough?.takeIf { time >= it.stretch.fromUs && until <= it.stretch.toUs })?.peak(max(0L, time), until) ?: peak?.peak(time, until) ?: -1
         val h = if (loud < 0) tall * 0.12f else max(bar, tall * sqrt((loud / 255f * clip.volume / 100f).coerceAtMost(1f)))
-        drawRect(if (loud < 0) wait else wave, Offset(left + ((time - from) / 1e6 * scale).toFloat(), centre - h / 2f), Size(bar, h))
+        drawRect(if (loud < 0) wait else wave, Offset((left + (time - from) / 1e6 * scale).toFloat(), centre - h / 2f), Size(bar, h))
         n++
     }
 }
@@ -988,23 +1069,9 @@ private fun DrawScope.drawFrame(metrics: Metrics, left: Float, right: Float, top
 
 /** The time a picture is taken at: steps that double, so zooming goes on using most of what is there. */
 private fun thumbTime(us: Long, every: Long): Long {
-    var step = THUMB_STEP_US
+    var step = FINEST_THUMB_US
     while (step * 2 <= every) step *= 2
     return us / step * step
-}
-
-/** The picture itself, or while it is made one from a little before. */
-private fun near(thumbs: StudioThumbs, thumb: StudioThumb): Bitmap? {
-    thumbs.small(thumb)?.let { return it }
-    var step = THUMB_STEP_US * 2
-    var at = thumb.us
-    repeat(8) {
-        val us = thumb.us / step * step
-        if (us != at) thumbs.small(thumb.copy(us = us))?.let { return it }
-        at = us
-        step *= 2
-    }
-    return null
 }
 
 private fun DrawScope.drawThumb(image: ImageBitmap, x: Float, y: Float, w: Float, h: Float) {
@@ -1113,6 +1180,7 @@ private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState,
 /** Behind words that stand on a picture. */
 private val SHADE = Color.Black.copy(alpha = 0.5f)
 private const val THUMB_STEP_US = 250_000L
+private const val FINEST_THUMB_US = THUMB_STEP_US / 8
 
 private val AUDIO = Color(0xFF14564D)
 private val ROWS_TOP = 118.dp
@@ -1122,19 +1190,16 @@ private const val ROWS_SHOWN = 3
 /** How far a clip goes with one step of a screen reader's action. */
 private const val NUDGE_US = 1_000_000L
 
-private val TICKS = longArrayOf(
-    100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, 15_000_000, 30_000_000,
-    60_000_000, 120_000_000, 300_000_000, 600_000_000, 1_800_000_000, 3_600_000_000, 7_200_000_000
-)
-
 /** The ruler's texts, laid out once for as long as the ticks stay as far apart. */
 private class TickLabels(private val lay: (String) -> TextLayoutResult) {
     private var step = 0L
+    private var rate = 0
     private val made = HashMap<Long, TextLayoutResult>()
 
-    fun every(us: Long) {
-        if (us != step || made.size > 200) made.clear()
-        step = us
+    fun every(frames: Long, rate: Int) {
+        if (frames != step || rate != this.rate || made.size > 200) made.clear()
+        step = frames
+        this.rate = rate
     }
 
     /** A length to a tenth of a second. */
@@ -1143,9 +1208,9 @@ private class TickLabels(private val lay: (String) -> TextLayoutResult) {
         return made.getOrPut(us / 100_000) { lay(String.format(Locale.getDefault(), "%.1fs", us / 100_000 / 10.0)) }
     }
 
-    fun at(us: Long): TextLayoutResult = made.getOrPut(us) {
-        val tenths = us % 1_000_000 / 100_000
-        lay(if (tenths == 0L) formatTimestamp((us / 1_000_000).toDouble()) else ".$tenths")
+    /** Whole seconds as a time, a frame inside one by its number. */
+    fun at(frame: Long): TextLayoutResult = made.getOrPut(frame) {
+        lay(if (frame % rate == 0L) formatTimestamp((frame / rate).toDouble()) else "${frame % rate}f")
     }
 }
 

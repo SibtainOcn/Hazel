@@ -94,6 +94,18 @@ data class StudioState(
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
 
+    /** Frames of a second on the timeline. */
+    val rate: Int get() = quality.rate.takeIf { it > 0 && visual } ?: StudioFrames.RATE
+
+    /** Where the line comes to rest near [us]: on a frame over a video or picture, anywhere over music. */
+    fun rest(us: Long): Long {
+        val i = row.clipAt(us)
+        val clip = row.clips.getOrNull(i) ?: return us
+        if (us >= row.lengthUs || sources[clip.source]?.picture == null) return us
+        val start = row.startOf(i)
+        return StudioFrames.snap(us, rate).coerceIn(start, start + clip.lengthUs)
+    }
+
     /** What a clip shows; a song shows its cover, as a square. */
     fun pictureOf(clip: StudioClip): StudioPicture = sourceOf(clip).picture ?: COVER
 
@@ -146,6 +158,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
 
     val thumbs = StudioThumbs(app, viewModelScope) { _state.value.sources[it] }
+
+    val details = StudioDetails(app, work, viewModelScope) { _state.value.sources[it] }
+
+    /** The time under the line. */
+    private val lineUs get() = _state.value.rest(preview.state.value.positionUs)
 
     /** Dp for one second; 0 until the timeline has been sized. */
     var zoom = 0f
@@ -426,7 +443,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** False when the line is too close to an edge of its clip. */
     fun split(): Boolean {
-        val at = preview.state.value.positionUs
+        val at = lineUs
         val id = nextClip
         val chosen = layer
         val next = (if (chosen != null) history.now.splitLayer(chosen, at, id) else main.split(at, id)?.let(history.now::withMain)) ?: return false
@@ -437,7 +454,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** The line goes to the clip's new start, which is the sound it was on. */
     fun splitLeft(): Boolean {
-        val at = preview.state.value.positionUs
+        val at = lineUs
         layer?.let { id ->
             push(history.now.splitLayerLeft(id, at) ?: return false, select = id)
             return true
@@ -449,7 +466,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun splitRight(): Boolean {
-        val at = preview.state.value.positionUs
+        val at = lineUs
         layer?.let { id ->
             push(history.now.splitLayerRight(id, at) ?: return false, select = id)
             return true

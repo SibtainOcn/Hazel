@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentSkipListSet
 import java.util.concurrent.Executors
 import kotlin.math.exp
 import kotlin.math.max
@@ -185,8 +186,8 @@ internal object StudioPictures {
     private val BARS = intArrayOf(4, 8, 13, 8, 4)
 }
 
-/** One small picture of a file: [us] is its time in a video, 0 for anything else. */
-data class StudioThumb(val source: Int, val us: Long)
+/** One small picture of a file: [us] is its time in a video, 0 for anything else. One that is not [exact] may be from close by. */
+data class StudioThumb(val source: Int, val us: Long, val exact: Boolean = false)
 
 /**
  * Small pictures for the timeline and larger still ones for the preview, made one at a time on a
@@ -201,8 +202,13 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
         }, "studio-thumbs")
     }.asCoroutineDispatcher()
 
+    /** What is in [small] of each source, by time. */
+    private val times = ConcurrentHashMap<Int, ConcurrentSkipListSet<StudioThumb>>()
     private val small = object : LruCache<StudioThumb, Bitmap>(SMALL_BYTES) {
         override fun sizeOf(key: StudioThumb, value: Bitmap) = value.allocationByteCount
+        override fun entryRemoved(evicted: Boolean, key: StudioThumb, old: Bitmap, new: Bitmap?) {
+            if (new == null) times[key.source]?.remove(key)
+        }
     }
     private val large = LruCache<Int, Bitmap>(LARGE_COUNT)
     private val unreadable: MutableSet<StudioThumb> = ConcurrentHashMap.newKeySet()
@@ -228,6 +234,14 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
     }
 
     fun small(thumb: StudioThumb): Bitmap? = small.get(thumb)
+
+    /** The picture itself, or while it is made the nearest there is, one from before if possible. */
+    fun near(thumb: StudioThumb): Bitmap? {
+        small.get(thumb)?.let { return it }
+        val there = times[thumb.source] ?: return null
+        val last = thumb.copy(exact = true)
+        return (there.floor(last) ?: there.ceiling(last))?.let { small.get(it) }
+    }
 
     /** The still picture or song cover shown for a source on the preview. */
     fun large(source: Int): Bitmap? = large.get(source)
@@ -264,7 +278,10 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
                 return false
             }
             val picture = runCatching { make(next) }.getOrNull()
-            if (picture != null) small.put(next, picture) else unreadable += next
+            if (picture != null) {
+                small.put(next, picture)
+                times.getOrPut(next.source) { ConcurrentSkipListSet(compareBy({ it.us }, { it.exact })) }.add(next)
+            } else unreadable += next
         }
         _made.update { it + 1 }
         return true
@@ -283,10 +300,11 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
         val w = (picture.width * scale).roundToInt().coerceAtLeast(2)
         val h = (picture.height * scale).roundToInt().coerceAtLeast(2)
         val from = retriever ?: return null
+        val how = if (thumb.exact) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            return from.getScaledFrameAtTime(thumb.us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, w, h)
+            return from.getScaledFrameAtTime(thumb.us, how, w, h)
         }
-        val whole = from.getFrameAtTime(thumb.us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
+        val whole = from.getFrameAtTime(thumb.us, how) ?: return null
         return Bitmap.createScaledBitmap(whole, w, h, true).also { if (it !== whole) whole.recycle() }
     }
 

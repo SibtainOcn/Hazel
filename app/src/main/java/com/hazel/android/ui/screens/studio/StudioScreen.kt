@@ -259,7 +259,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     val strip: @Composable () -> Unit = {
         LeftToRight {
             StudioTimeline(
-                timeline, state, vm.peaks, vm.thumbs, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
+                timeline, state, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move,
                 onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick
             )
@@ -344,7 +344,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioPanel.QUALITY -> StudioQualityPanel(vm, state, modifier)
             StudioPanel.VOLUME -> {
                 // The timeline, which follows the player, is away meanwhile.
-                FollowPlayer(timeline, vm.preview, state.row.lengthUs)
+                FollowPlayer(timeline, vm.preview, state)
                 StudioVolumePanel(vm, state, played.playing, modifier)
             }
             null -> Unit

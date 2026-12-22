@@ -57,8 +57,9 @@ class StudioPeaks private constructor(val bucketUs: Long, private val levels: Li
          * Growing pictures of [sound] (16-bit samples at [StudioCommands.PEAK_RATE]), the last one
          * complete, for as long as [wanted].
          */
-        fun read(sound: InputStream, durationUs: Long, wanted: () -> Boolean = { true }, onPeaks: (StudioPeaks) -> Unit) {
-            val bucketUs = bucketFor(durationUs)
+        fun read(
+            sound: InputStream, durationUs: Long, wanted: () -> Boolean = { true }, bucketUs: Long = bucketFor(durationUs), onPeaks: (StudioPeaks) -> Unit
+        ) {
             val perBucket = (bucketUs * StudioCommands.PEAK_RATE / 1_000_000).toInt()
             var buckets = ByteArray((durationUs / bucketUs + 64).toInt())
             var count = 0
@@ -97,17 +98,20 @@ class StudioPeaks private constructor(val bucketUs: Long, private val levels: Li
             onPeaks(of(buckets, count, bucketUs, complete = true))
         }
 
-        /** Reads [source]'s waveform from [input]. */
+        /** Reads [source]'s waveform from [input], or only that of a [stretch] of it. */
         internal fun of(
-            source: StudioSource, ffmpeg: String, libraries: String, input: StudioInput,
+            source: StudioSource, ffmpeg: String, libraries: String, input: StudioInput, stretch: StudioStretch? = null,
             wanted: () -> Boolean, onPeaks: (StudioPeaks) -> Unit
         ) {
             val audio = source.audio ?: return
             val process = Processes.startWithErrorTo(
-                StudioEngine.builder(StudioCommands.peaks(ffmpeg, input.args, audio), libraries), File("/dev/null"), input.start
+                StudioEngine.builder(StudioCommands.peaks(ffmpeg, input.args, audio, stretch), libraries), File("/dev/null"), input.start
             )
             try {
-                process.inputStream.use { sound -> read(sound, source.durationUs, wanted, onPeaks) }
+                process.inputStream.use { sound ->
+                    if (stretch == null) read(sound, source.durationUs, wanted, onPeaks = onPeaks)
+                    else read(sound, stretch.toUs - stretch.fromUs, wanted, stretch.bucketUs, onPeaks)
+                }
             } finally {
                 Processes.kill(process)
             }
