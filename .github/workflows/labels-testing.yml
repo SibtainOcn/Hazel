@@ -1,0 +1,39 @@
+name: Testing labels
+
+# Takes Testing Required off merged pull requests once their changes reach main.
+# Those only in nightly-core keep it, as do open ones. Kept apart from labels.yml so this job
+# never shows as skipped on a pull request.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  tested:
+    name: In main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Remove Testing Required
+        run: |
+          merged=$(gh pr list --state merged --label "Testing Required" --limit 1000 \
+            --json number,mergeCommit --jq '.[] | "\(.number) \(.mergeCommit.oid)"')
+          while read -r n sha; do
+            [ -n "$n" ] || continue
+            # main is ahead of, or at, every commit it contains.
+            status=$(gh api "repos/$GH_REPO/compare/$sha...$GITHUB_SHA?per_page=1" --jq .status || true)
+            if [ "$status" = ahead ] || [ "$status" = identical ]; then
+              gh api -X DELETE "repos/$GH_REPO/issues/$n/labels/Testing%20Required" > /dev/null ||
+                echo "::warning::Could not take the label off pull request $n"
+            fi
+          done <<<"$merged"
