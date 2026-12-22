@@ -279,6 +279,7 @@ internal fun StudioTimeline(
                     val finish = { cut: Boolean ->
                         gesture.up(scope, decay, cut, select = { select(it) }, trim = { i, s, us -> trim(i, s, us) }, move = { f, t -> move(f, t) }, add = { add() })
                     }
+                    var cut = false
                     try {
                         while (true) {
                             val left = viewConfiguration.longPressTimeoutMillis - (ups - down.uptimeMillis)
@@ -288,17 +289,20 @@ internal fun StudioTimeline(
                                 continue
                             }
                             val pressed = event.changes.filter { it.pressed }
-                            if (pressed.isEmpty()) break
+                            if (pressed.isEmpty()) {
+                                // Taken away by the system, a touch ends as one that is used up already.
+                                cut = event.changes.all { it.isConsumed }
+                                break
+                            }
                             ups = pressed.first().uptimeMillis
                             gesture.moved(pressed, down)
                             if (gesture.active) event.changes.forEach { it.consume() }
                         }
                     } catch (e: CancellationException) {
-                        // The screen changed under the finger: what it was moving stays where it is.
-                        if (gesture.active) finish(true)
+                        finish(true)
                         throw e
                     }
-                    finish(false)
+                    finish(cut)
                 }
             }
     ) {
@@ -470,6 +474,7 @@ private class TimelineGesture(
         timeline.edgeUs = edge
     }
 
+    /** The touch is over. One that was [cut] short changes nothing. */
     fun up(
         scope: CoroutineScope,
         decay: DecayAnimationSpec<Float>,
@@ -480,7 +485,7 @@ private class TimelineGesture(
         add: () -> Unit
     ) {
         when (mode) {
-            Mode.PENDING -> if (!stoppedFling) {
+            Mode.PENDING -> if (!cut && !stoppedFling) {
                 val x = start.x - xOf(row.lengthUs)
                 val onPlus = x in metrics.plusGap..(metrics.plusGap + metrics.plus)
                 if (onPlus && start.y in metrics.laneTop..(metrics.laneTop + metrics.laneHeight)) add()
@@ -492,7 +497,7 @@ private class TimelineGesture(
             } else fling(scope, decay)
             Mode.TRIM -> {
                 timeline.held = false
-                if (trimming) trim(selected, timeline.trimsStart, timeline.edgeUs)
+                if (trimming && !cut) trim(selected, timeline.trimsStart, timeline.edgeUs)
                 timeline.trimmed = -1
             }
             Mode.ZOOM -> {
@@ -503,7 +508,6 @@ private class TimelineGesture(
                 timeline.held = false
                 val from = timeline.carried
                 timeline.carried = -1
-                // A touch the system takes away puts the clip back.
                 if (!cut && from != timeline.slot) move(from, timeline.slot)
             }
         }

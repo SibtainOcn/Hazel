@@ -289,11 +289,16 @@ private abstract class StageTouch(protected val now: Now, protected val touch: T
         var fingers = 1
         var far = false
         rest(listOf(start))
+        var cut = false
         try {
             while (true) {
                 val changes = awaitPointerEvent().changes
                 val at = changes.filter { it.pressed }.map { it.position }
-                if (at.isEmpty()) break
+                if (at.isEmpty()) {
+                    // Taken away by the system, a touch ends as one that is used up already.
+                    cut = changes.all { it.isConsumed }
+                    break
+                }
                 if (at.size != fingers) {
                     fingers = at.size
                     rest(at)
@@ -311,11 +316,10 @@ private abstract class StageTouch(protected val now: Now, protected val touch: T
                 changes.forEach { it.consume() }
             }
         } catch (e: CancellationException) {
-            // The screen changed under the finger: what it was moving stays where it is.
-            if (moved) done()
+            touch.clear()
             throw e
         }
-        if (moved) done() else if (!far) tap()
+        if (cut) touch.clear() else if (moved) done() else if (!far) tap()
     }
 }
 

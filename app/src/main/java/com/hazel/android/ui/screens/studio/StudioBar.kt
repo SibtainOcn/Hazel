@@ -85,7 +85,8 @@ internal enum class StudioTool {
 
     companion object {
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
-        val SONGS = listOf(ADD) + CUT + MUTE
+        /** With everything muted while there was a video, the way back is still there without it. */
+        fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
         val WHOLE = listOf(ADD, RATIO, MUTE_ALL)
 
         /** The tools of one clip in a video, by what it is. */

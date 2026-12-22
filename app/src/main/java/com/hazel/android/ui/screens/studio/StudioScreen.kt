@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -271,7 +273,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         LeftToRight {
             StudioBar(
                 tools = when {
-                    !state.visual -> StudioTool.SONGS
+                    !state.visual -> StudioTool.songs(state.project.muted)
                     chosen == null -> StudioTool.WHOLE
                     else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still)
                 },
@@ -483,7 +485,7 @@ private fun Transport(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 6.dp, bottom = 2.dp)
     ) {
-        Box(modifier = Modifier.weight(1f)) { Clock(timeline, state.row.lengthUs) }
+        Box(modifier = Modifier.weight(1f).padding(end = 8.dp)) { Clock(timeline, state.row.lengthUs) }
         val press = remember { MutableInteractionSource() }
         val corner by pressCorner(press, resting = if (playing) 26.dp else 18.dp, pressed = 14.dp)
         Surface(
@@ -522,6 +524,7 @@ private fun Step(icon: ImageVector, label: String, enabled: Boolean, onClick: ()
 private fun Clock(timeline: TimelineState, lengthUs: Long) {
     val second by remember(timeline) { derivedStateOf { timeline.lineUs / 1_000_000 } }
     val ink = MaterialTheme.colorScheme.onSurface
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     LeftToRight {
         Text(
             buildAnnotatedString {
@@ -530,6 +533,7 @@ private fun Clock(timeline: TimelineState, lengthUs: Long) {
             },
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = ink.copy(alpha = 0.6f),
+            textAlign = if (mirrored) TextAlign.Right else TextAlign.Left,
             maxLines = 2
         )
     }

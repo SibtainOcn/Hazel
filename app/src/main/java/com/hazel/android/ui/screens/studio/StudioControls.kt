@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,6 +61,7 @@ import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.theme.sheetButtonColor
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
@@ -118,27 +120,31 @@ internal fun StudioChip(label: String, chosen: Boolean, modifier: Modifier = Mod
 }
 
 /**
- * Choices on one line that scrolls sideways when they do not fit, out to the panel's edges. It opens
- * with the chosen one in sight. Each choice puts the modifier it is given on itself.
+ * Choices on one line that scrolls sideways when they do not fit, out to the panel's edges. The chosen
+ * one is kept in sight. Each choice puts the modifier it is given on itself.
  */
 @Composable
 internal fun <T> StudioChoices(choices: List<T>, chosen: (T) -> Boolean, choice: @Composable RowScope.(T, Modifier) -> Unit) {
     val scroll = rememberScrollState()
     val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
-    var place by remember { mutableStateOf<Rect?>(null) }
-    LaunchedEffect(Unit) {
-        val at = snapshotFlow { place?.takeIf { scroll.viewportSize > 0 } }.first { it != null } ?: return@LaunchedEffect
+    val places = remember { mutableStateMapOf<Int, Rect>() }
+    val current = choices.indexOfFirst(chosen)
+    val moving = rememberAnimationsOn()
+    var opened by remember { mutableStateOf(false) }
+    LaunchedEffect(current) {
+        if (current < 0) return@LaunchedEffect
+        val at = snapshotFlow { places[current]?.takeIf { scroll.viewportSize > 0 } }.filterNotNull().first()
         val whole = scroll.viewportSize + scroll.maxValue
         val middle = if (mirrored) whole - at.center.x else at.center.x
-        scroll.scrollTo((middle - scroll.viewportSize / 2f).roundToInt())
+        val to = (middle - scroll.viewportSize / 2f).roundToInt()
+        if (opened && moving) scroll.animateScrollTo(to) else scroll.scrollTo(to)
+        opened = true
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 16.dp)
     ) {
-        choices.forEach {
-            choice(it, if (chosen(it)) Modifier.onPlaced { c -> if (place == null) place = c.boundsInParent() } else Modifier)
-        }
+        choices.forEachIndexed { i, it -> choice(it, Modifier.onPlaced { c -> places[i] = c.boundsInParent() }) }
     }
 }
 

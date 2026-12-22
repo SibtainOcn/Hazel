@@ -66,6 +66,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.hazel.android.R
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.pressCorner
@@ -124,18 +125,21 @@ internal fun StudioEditorHeader(
     var words by remember { mutableStateOf(quality.orEmpty()) }
     if (quality != null) words = quality
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val labels = wide(export, style) + if (quality != null) wide(quality, style) else 0.dp
-        fun rest(tight: Boolean, arrow: Boolean): Dp {
+        fun labels(style: TextStyle) = wide(export, style) + if (quality != null) wide(quality, style) else 0.dp
+        fun rest(tight: Boolean, arrow: Boolean, style: TextStyle): Dp {
             val sides = if (tight) TIGHT_SIDE * 2 + TIGHT_PAD * 2 else SIDE * 2 + PAD * 2 + 8.dp
             val part = if (quality == null) 0.dp else 2.dp + (if (tight) TIGHT_PAD else PAD) + (if (arrow) ARROW + 4.dp else if (tight) TIGHT_PAD else PAD)
-            return maxWidth - 48.dp - 48.dp - sides - part - labels
+            return maxWidth - 48.dp - 48.dp - sides - part - labels(style)
         }
         val titleWide = wide(title, titleStyle)
-        val tight = rest(tight = false, arrow = true) < titleWide
-        val arrow = !tight || rest(tight = true, arrow = true) >= titleWide
-        val left = rest(tight, arrow)
-        val shrink = if (left >= 0.dp) 1f else ((labels + left) / labels).coerceIn(0.5f, 1f)
-        val small = style.copy(fontSize = style.fontSize * shrink)
+        val tight = rest(tight = false, arrow = true, style) < titleWide
+        val arrow = !tight || rest(tight = true, arrow = true, style) >= titleWide
+        // Measured again at each size: large fonts do not grow evenly.
+        val small = remember(maxWidth, quality, export, style, density) {
+            generateSequence(style) { it.copy(fontSize = it.fontSize * 0.94f) }.take(12).let { sizes ->
+                sizes.firstOrNull { rest(tight, arrow, it) >= min(titleWide, TITLE_LEAST) } ?: sizes.last()
+            }
+        }
         val pad = if (tight) TIGHT_PAD else PAD
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -216,6 +220,8 @@ private val SIDE = 20.dp
 private val TIGHT_SIDE = 12.dp
 private val PAD = 14.dp
 private val TIGHT_PAD = 10.dp
+/** Room for the start of the title. */
+private val TITLE_LEAST = 40.dp
 
 /** The header's margins, its back button and the button without its words. */
 private val AROUND = 176.dp
