@@ -465,7 +465,7 @@
     <string name="settings_search_hint">Trouvez un réglage par son nom ou par ce qu\'il fait</string>
     <string name="settings_search_none">Aucun réglage trouvé pour %1$s</string>
     <string name="preferences_battery_title">Téléchargements en arrière-plan</string>
-    <string name="preferences_battery_body">Certains téléphones coupent les téléchargements en arrière-plan. L’usage illimité l’évite.</string>
+    <string name="preferences_battery_body">Ils peuvent s’arrêter quand l’écran est éteint. Autorisez une fois pour qu’ils continuent.</string>
     <string name="preferences_downloads">Téléchargements</string>
     <string name="preferences_appearance">Apparence</string>
     <string name="preferences_language">Langue</string>

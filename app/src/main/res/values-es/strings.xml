@@ -465,7 +465,7 @@
     <string name="settings_search_hint">Encuentra un ajuste por su nombre o por lo que hace</string>
     <string name="settings_search_none">No hay ajustes para %1$s</string>
     <string name="preferences_battery_title">Descargas en segundo plano</string>
-    <string name="preferences_battery_body">Algunos teléfonos detienen las descargas en segundo plano para ahorrar batería. Sin restricciones se evita.</string>
+    <string name="preferences_battery_body">Pueden detenerse con la pantalla apagada. Permítelo una vez para que sigan.</string>
     <string name="preferences_downloads">Descargas</string>
     <string name="preferences_appearance">Apariencia</string>
     <string name="preferences_language">Idioma</string>

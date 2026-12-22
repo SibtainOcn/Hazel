@@ -456,7 +456,7 @@
     <string name="settings_search_hint">Finde eine Einstellung über ihren Namen oder das, was sie tut</string>
     <string name="settings_search_none">Keine Einstellungen für %1$s gefunden</string>
     <string name="preferences_battery_title">Downloads im Hintergrund</string>
-    <string name="preferences_battery_body">Manche Telefone stoppen Hintergrund-Downloads zum Akkusparen. Uneingeschränkt verhindert das.</string>
+    <string name="preferences_battery_body">Sie können bei ausgeschaltetem Bildschirm stoppen. Einmal zulassen, damit sie weiterlaufen.</string>
     <string name="preferences_downloads">Downloads</string>
     <string name="preferences_appearance">Erscheinungsbild</string>
     <string name="preferences_language">Sprache</string>

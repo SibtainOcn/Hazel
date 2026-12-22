@@ -447,7 +447,7 @@
     <string name="settings_search_hint">Temukan pengaturan dari namanya atau dari fungsinya</string>
     <string name="settings_search_none">Tidak ada pengaturan untuk %1$s</string>
     <string name="preferences_battery_title">Unduhan latar belakang</string>
-    <string name="preferences_battery_body">Beberapa ponsel menghentikan unduhan latar untuk hemat baterai. Tanpa batasan mencegahnya.</string>
+    <string name="preferences_battery_body">Unduhan bisa berhenti saat layar mati. Izinkan sekali agar tetap berjalan.</string>
     <string name="preferences_downloads">Unduhan</string>
     <string name="preferences_appearance">Tampilan</string>
     <string name="preferences_language">Bahasa</string>
