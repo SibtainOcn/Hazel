@@ -403,7 +403,6 @@
     <string name="converter_convert">Dönüştür</string>
     <string name="converter_error_title">Dönüştürülemedi</string>
     <string name="converter_format_sheet_title">Şuna dönüştür</string>
-    <string name="converter_progress">Dönüştürülüyor %%%1$d</string>
     <string name="converter_failed_body">Dosya dönüştürülemedi. Başka bir biçim deneyin.</string>
     <string name="converter_not_video_title">Video değil</string>
     <string name="converter_not_video_body">Bir video dosyası seçin. Bu araç videolardan sesi çıkarır.</string>
@@ -637,6 +636,15 @@
     <string name="studio_format_speed">Bir klibin hızı değişti, bu yüzden dosya bir kez kodlanır</string>
     <string name="studio_format_muted">Bir klip sessizde, bu yüzden dosya bir kez kodlanır</string>
     <string name="studio_exporting">Dışa aktarılıyor</string>
+    <string name="studio_step_sound">Ses hazırlanıyor</string>
+    <string name="studio_step_video">Hazel videonu hazırlıyor</string>
+    <string name="studio_step_song">Hazel şarkını hazırlıyor</string>
+    <string name="studio_step_joining">Her şey birleştiriliyor</string>
+    <string name="studio_step_saving">Kaydediliyor</string>
+    <string name="export_doing_trim_video">Hazel videonu kesiyor</string>
+    <string name="export_doing_trim_song">Hazel şarkını kesiyor</string>
+    <string name="export_doing_convert">Hazel sesi çıkarıyor</string>
+    <string name="export_doing_clean">Hazel dosyalarını temizliyor</string>
     <string name="studio_percent">%%%1$d</string>
     <string name="studio_clip">Klip</string>
     <string name="studio_clip_of">%1$d / %2$d</string>
@@ -682,7 +690,6 @@
     <string name="clean_restore_one">Geri al: %1$s</string>
     <string name="clean_removed_too">Kaldırdığınız bilgiyi yineleyebileceği için bu da kaldırılır</string>
     <string name="clean_removed_whole">Bu biçim yalnızca tümüyle temizlenebilir</string>
-    <string name="clean_progress">Temizleniyor %%%1$d</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d bilgi bulundu</item>
         <item quantity="other">%d bilgi bulundu</item>
@@ -730,10 +737,8 @@
     <string name="trimmer_saved_audio">Seslerin kayıt yeri</string>
     <string name="trimmer_reading">Dosya okunuyor %%%1$d</string>
     <string name="trimmer_export">Dışa aktar</string>
-    <string name="trimmer_exporting">Dışa aktarılıyor %%%1$d</string>
     <string name="trimmer_stop">Durdur</string>
     <string name="trimmer_saved_title">Kaydedildi</string>
-    <string name="trimmer_saved_body">%1$s, %2$s konumuna kaydedildi ve Tüm indirilenler\'de listelendi.</string>
     <string name="trimmer_failed_title">Kırpılamadı</string>
     <string name="trimmer_failed_body">Dosya kırpılamadı. Başka bir aralık veya başka bir dosya deneyin.</string>
     <string name="trimmer_unreadable_title">Dosya okunamadı</string>

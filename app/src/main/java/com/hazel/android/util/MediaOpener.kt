@@ -111,6 +111,18 @@ object MediaOpener {
         start(context, Intent.createChooser(send, null))
     }
 
+    /** Sends several files together. */
+    fun shareAll(context: Context, fileUris: List<String>, mimeTypes: List<String>) {
+        val uris = fileUris.filter { it.isNotBlank() }.map(Uri::parse)
+        if (uris.isEmpty()) return toast(context, R.string.media_open_unknown_location)
+        val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = mimeTypes.distinct().singleOrNull() ?: mimeTypes.map { it.substringBefore('/') }.distinct().singleOrNull()?.let { "$it/*" } ?: "*/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        start(context, Intent.createChooser(send, null))
+    }
+
     /**
      * Opens the folder holding the file: the folder inside a picked tree it was saved to, or
      * the app's own folder for its kind.

@@ -421,7 +421,6 @@
     <string name="converter_convert">Конвертировать</string>
     <string name="converter_error_title">Конвертация не удалась</string>
     <string name="converter_format_sheet_title">Конвертировать в</string>
-    <string name="converter_progress">Конвертация %1$d%%</string>
     <string name="converter_failed_body">Не удалось конвертировать файл. Попробуйте другой формат.</string>
     <string name="converter_not_video_title">Это не видео</string>
     <string name="converter_not_video_body">Выберите видеофайл. Этот инструмент извлекает звук из видео.</string>
@@ -657,6 +656,15 @@
     <string name="studio_format_speed">Скорость клипа изменена, поэтому файл кодируется один раз</string>
     <string name="studio_format_muted">Есть клип без звука, поэтому файл кодируется один раз</string>
     <string name="studio_exporting">Экспорт</string>
+    <string name="studio_step_sound">Подготовка звука</string>
+    <string name="studio_step_video">Hazel создаёт ваше видео</string>
+    <string name="studio_step_song">Hazel создаёт вашу песню</string>
+    <string name="studio_step_joining">Собираем всё вместе</string>
+    <string name="studio_step_saving">Сохранение</string>
+    <string name="export_doing_trim_video">Hazel обрезает ваше видео</string>
+    <string name="export_doing_trim_song">Hazel обрезает вашу песню</string>
+    <string name="export_doing_convert">Hazel извлекает звук</string>
+    <string name="export_doing_clean">Hazel очищает ваши файлы</string>
     <string name="studio_percent">%1$d %%</string>
     <string name="studio_clip">Клип</string>
     <string name="studio_clip_of">%1$d из %2$d</string>
@@ -706,7 +714,6 @@
     <string name="clean_restore_one">Вернуть: %1$s</string>
     <string name="clean_removed_too">Тоже удалено: здесь может повторяться то, что вы удалили</string>
     <string name="clean_removed_whole">Этот формат можно очистить только целиком</string>
-    <string name="clean_progress">Очистка %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">Найдена %d запись</item>
         <item quantity="few">Найдено %d записи</item>
@@ -758,10 +765,8 @@
     <string name="trimmer_saved_audio">Аудио сохраняется в</string>
     <string name="trimmer_reading">Чтение файла %1$d%%</string>
     <string name="trimmer_export">Экспорт</string>
-    <string name="trimmer_exporting">Экспорт %1$d%%</string>
     <string name="trimmer_stop">Стоп</string>
     <string name="trimmer_saved_title">Сохранено</string>
-    <string name="trimmer_saved_body">%1$s сохранён в %2$s и добавлен во все загрузки.</string>
     <string name="trimmer_failed_title">Не удалось обрезать</string>
     <string name="trimmer_failed_body">Не удалось обрезать файл. Попробуйте другой фрагмент или файл.</string>
     <string name="trimmer_unreadable_title">Не удалось прочитать файл</string>
