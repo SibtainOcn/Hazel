@@ -212,6 +212,12 @@ internal object StudioVideoCommands {
     fun laid(picture: String, x: Int, y: Int, from: Int, until: Int, start: Int) =
         StudioLaid(listOf("-i", picture), "scale=out_color_matrix=bt709:out_range=tv,format=yuva420p", "x=$x:y=$y:eval=init", from - start, until - start)
 
+    /** What comes through the pipe at [path] beside a part, one picture for each of its [frames]. */
+    fun laid(moving: StudioMoving, path: String, frames: Int, rate: Int) = StudioLaid(
+        listOf("-f", "rawvideo", "-pixel_format", "bgra", "-video_size", "${moving.width}x${moving.height}", "-framerate", "$rate", "-i", path),
+        "scale=out_color_matrix=bt709:out_range=tv,format=yuva420p", "x=${moving.x}:y=${moving.y}:eval=init", 0, frames
+    )
+
     /** Each picture at its time of the pace, finely enough that none share one. */
     private fun paced(speed: Int) = if (speed == 100) "" else "settb=AVTB,setpts=PTS*100/$speed,"
 

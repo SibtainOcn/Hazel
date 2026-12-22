@@ -20,6 +20,7 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.RandomAccessFile
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 
@@ -36,6 +37,16 @@ class StudioFull : IOException("No space left")
 interface StudioInputs {
     /** Throws [StudioUnreadable] when the file cannot be opened. */
     fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T
+}
+
+/** Something in front of everything that is drawn picture by picture, as straight BGRA, and handed to ffmpeg without a file. */
+interface StudioMoving {
+    val x: Int
+    val y: Int
+    val width: Int
+    val height: Int
+    fun shows(from: Int, until: Int): Boolean
+    fun write(from: Int, until: Int, to: OutputStream)
 }
 
 /** Turns clips into one file with ffmpeg. Holds no Android types, so the PC check runs this same code. */
@@ -109,6 +120,9 @@ class StudioEngine(
         look: StudioLook = StudioLook(),
         /** The finished picture behind the clips, as large as [canvas]. */
         behind: File? = null,
+        moving: StudioMoving? = null,
+        /** Makes a named pipe, which only Android can. The work folder may be on shared storage, which holds none. */
+        pipe: () -> File = { throw UnsupportedOperationException() },
         /** Makes the file's cover, if any, out of the finished frame it asks for by number. */
         cover: ((grab: (Int) -> StudioRaw) -> File?)? = null,
         onProgress: (Float, Int) -> Unit
@@ -125,6 +139,7 @@ class StudioEngine(
         }
         val filmed = overs.filter { it.picture == null }.sumOf { canvas.frames(it.clip.endUs) - canvas.frames(it.clip.startUs) }
         val list = File(work, "parts.txt")
+        val lane = lazy(pipe)
         val cuts = mutableListOf<File>()
         /** The first frame of each. */
         val firsts = mutableListOf<Int>()
@@ -197,7 +212,7 @@ class StudioEngine(
                                 film != null -> StudioVideoCommands.laid(film.absolutePath, spotOf(over.clip)!!, from, to, first, canvas.rate)
                                 else -> null
                             }
-                        }
+                        } + listOfNotNull(moving?.takeIf { it.shows(first, until) }?.let { StudioVideoCommands.laid(it, lane.value.absolutePath, until - first, canvas.rate) })
                         val lead = if (still != null) 0 else minOf(LEAD, first - before)
                         val shown = if (still != null || pieces.size == 1) clip else {
                             fun at(frame: Int) = clip.fromUs + clip.filed((frame - before) * 1_000_000L / canvas.rate)
@@ -213,7 +228,13 @@ class StudioEngine(
                                 watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (made + first + done) / total, i) }
                                 finish(run, clip)
                             }
-                            if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, make)
+                            val feed = moving?.takeIf { it.shows(first, until) }?.let { Feed(it, lane.value, first, until) }
+                            try {
+                                if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, make)
+                            } finally {
+                                feed?.end()
+                            }
+                            feed?.failure?.let { if (!stopped) throw Failure(null, "nothing was drawn: $it", starved = it is OutOfMemoryError) }
                         }
                         if (!stopped && cut.length() <= 0L) throw Failure(clip, "no picture was made")
                     }
@@ -227,6 +248,7 @@ class StudioEngine(
             }
         } finally {
             cuts.forEach { it.delete() }
+            if (lane.isInitialized()) lane.value.delete()
             sound.delete()
             films.values.forEach { it.delete() }
             tables.values.forEach { it.delete() }
@@ -452,6 +474,35 @@ class StudioEngine(
     }
 
     private class Run(val process: Process, val errors: File)
+
+    /** Draws into [lane] from a thread of its own, since neither side can open it without the other. */
+    private class Feed(moving: StudioMoving, private val lane: File, from: Int, until: Int) {
+        @Volatile var failure: Throwable? = null
+            private set
+        private val thread = Thread({
+            try {
+                lane.outputStream().use { to ->
+                    try {
+                        moving.write(from, until, to)
+                    } catch (e: IOException) {
+                        // ffmpeg has all it wants or has ended, which finish tells apart.
+                    } catch (e: Throwable) {
+                        failure = e
+                    }
+                }
+            } catch (e: IOException) {
+                Log.w("StudioEngine", "Pipe: ${e.message}")
+            }
+        }, "studio-feed").apply { start() }
+
+        /** Where ffmpeg never came to open it, the thread still waits for a reader. */
+        fun end() {
+            while (thread.isAlive) {
+                runCatching { RandomAccessFile(lane, "rw").close() }
+                thread.join(50)
+            }
+        }
+    }
 
     private fun grab(cuts: List<File>, firsts: List<Int>, frame: Int, canvas: StudioCanvas): StudioRaw {
         val i = firsts.indexOfLast { it <= frame }.coerceAtLeast(0)

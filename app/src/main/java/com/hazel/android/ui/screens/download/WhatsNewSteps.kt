@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.download
 
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -132,6 +133,7 @@ private val CAN = listOf(
     Icons.Filled.ContentCut to R.string.studio_tool_split,
     Icons.Filled.Crop to R.string.studio_tool_crop,
     Icons.Filled.TextFields to R.string.studio_tool_text,
+    Icons.Filled.Lyrics to R.string.lyrics_tool_title,
     Icons.Filled.Layers to R.string.studio_tool_overlay,
     Icons.Filled.Draw to R.string.studio_tool_draw
 )

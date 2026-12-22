@@ -17,6 +17,8 @@ import android.net.Uri
 import android.util.JsonReader
 import android.util.JsonToken
 import com.hazel.android.trimmer.AudioConvert
+import com.hazel.android.lyrics.LyricLine
+import com.hazel.android.lyrics.LyricWord
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import org.json.JSONArray
@@ -178,22 +180,30 @@ object StudioStore {
     internal fun encode(edit: StudioSnapshot): String = StringWriter().also { write(edit, it) }.toString()
 
     /** Every clip and drawing that some steps share, once. */
+    /** A clip, and the numbers of its drawing and lyrics, which many steps share. */
+    private data class Written(val clip: StudioClip, val drawing: Int?, val sheet: Int?)
+
+    private val NO_SHEET = LyricSheet(emptyList())
+
     private class Shared {
         val drawings = mutableListOf<StudioDrawing>()
-        val clips = mutableListOf<Pair<StudioClip, Int?>>()
+        val clips = mutableListOf<Written>()
         private val drawingAt = IdentityHashMap<StudioDrawing, Int>()
         private val seen = IdentityHashMap<StudioClip, Int>()
-        private val clipAt = HashMap<Pair<StudioClip, Int?>, Int>()
+        private val clipAt = HashMap<Written, Int>()
+        val sheets = mutableListOf<LyricSheet>()
+        private val sheetAt = IdentityHashMap<LyricSheet, Int>()
 
         fun of(clip: StudioClip): Int = seen.getOrPut(clip) {
             val drawing = clip.drawing?.let { d -> drawingAt.getOrPut(d) { drawings.size.also { drawings += d } } }
-            val bare = clip.copy(drawing = null) to drawing
+            val sheet = clip.lyrics?.sheet?.let { s -> sheetAt.getOrPut(s) { sheets.size.also { sheets += s } } }
+            val bare = Written(clip.copy(drawing = null, lyrics = clip.lyrics?.copy(sheet = NO_SHEET)), drawing, sheet)
             clipAt.getOrPut(bare) { clips.size.also { clips += bare } }
         }
 
         /** About how many letters [step] adds. */
         fun weight(step: StudioProject): Long = 60 + step.clips.sumOf { clip ->
-            if (clip in seen) 5L else 250L + (clip.words?.text?.length ?: 0) +
+            if (clip in seen) 5L else 250L + (clip.words?.text?.length ?: 0) + (clip.lyrics?.sheet?.takeIf { it !in sheetAt }?.lines?.sumOf { 20L + it.text.length + it.words.size * 16L } ?: 0) +
                 (clip.drawing?.takeIf { it !in drawingAt }?.strokes?.sumOf { 60L + it.points.size * 6L } ?: 0)
         }
 
@@ -241,7 +251,8 @@ object StudioStore {
         out.append(settings.toString().dropLast(1))
         list("sources", edit.sources.values.filter { it.id in used }, ::source)
         list("drawings", shared.drawings) { JSONObject().put("strokes", JSONArray(it.strokes.map(::stroke))) }
-        list("clips", shared.clips) { (clip, drawing) -> clip(clip, drawing) }
+        list("sheets", shared.sheets, ::sheet)
+        list("clips", shared.clips) { (clip, drawing, sheet) -> clip(clip, drawing, sheet) }
         list("steps", steps) { project(it, shared) }
         out.append('}')
     }
@@ -272,18 +283,20 @@ object StudioStore {
     private fun decode(json: JSONObject, whole: Boolean, open: () -> Reader): StudioSnapshot? {
         val sources = mutableMapOf<Int, StudioSource>()
         val drawings = mutableListOf<StudioDrawing>()
+        val sheets = mutableListOf<LyricSheet>()
         val clips = mutableListOf<StudioClip>()
         val steps = mutableListOf<StudioProject>()
         // Older edits have the same clips in every step.
         val same = HashMap<StudioClip, StudioClip>()
-        val clipOf = { it: Any -> if (it is Number) clips[it.toInt()] else clip(it as JSONObject, sources, drawings).let { c -> same.getOrPut(c) { c } } }
+        val clipOf = { it: Any -> if (it is Number) clips[it.toInt()] else clip(it as JSONObject, sources, drawings, sheets).let { c -> same.getOrPut(c) { c } } }
         val now = json.getInt("now")
         var at = 0
         each(open) { name, from ->
             when (name) {
                 "sources" -> from.list { source(it).let { s -> sources[s.id] = s } }
                 "drawings" -> from.list { drawings += drawing(it) }
-                "clips" -> from.list { clips += clip(it, sources, drawings) }
+                "sheets" -> from.list { sheets += sheet(it) }
+                "clips" -> from.list { clips += clip(it, sources, drawings, sheets) }
                 "steps" -> {
                     from.beginArray()
                     while (from.hasNext()) if (whole || at++ == now) steps += project(from.json() as JSONObject, sources, clipOf) else from.skipValue()
@@ -366,7 +379,7 @@ object StudioStore {
             json.optJSONArray("look")?.let(::look) ?: StudioLook()
         )
 
-    private fun clip(clip: StudioClip, drawing: Int?) = JSONObject()
+    private fun clip(clip: StudioClip, drawing: Int?, sheet: Int?) = JSONObject()
         .put("id", clip.id).put("source", clip.source).put("from", clip.fromUs).put("to", clip.toUs)
         .apply {
             if (clip.muted) put("muted", true)
@@ -380,7 +393,29 @@ object StudioStore {
                 put("words", JSONObject().put("text", it.text).put("font", it.font.name).put("ink", it.ink).put("ground", it.ground ?: JSONObject.NULL).put("cover", it.cover))
             }
             drawing?.let { put("drawing", it) }
+            clip.lyrics?.let { put("lyrics", lyrics(it).put("sheet", sheet)) }
         }
+
+    private fun lyrics(l: StudioLyrics) = JSONObject()
+        .put("song", l.song).put("offset", l.offsetMs).put("layout", l.layout.name).put("reveal", l.reveal.name).put("font", l.font.name)
+        .put("ink", l.ink).put("sung", l.sung).put("ground", l.ground ?: JSONObject.NULL).put("cover", l.cover).put("follow", l.follow)
+        .put("pieces", JSONArray(l.pieces.map { JSONArray(listOf(it.atUs, it.untilUs, it.fileUs, it.speed)) }))
+
+    private fun lyrics(json: JSONObject, sheets: List<LyricSheet>) = StudioLyrics(
+        json.getInt("song"), sheets[json.getInt("sheet")], json.getLong("offset"), LyricLayout.valueOf(json.getString("layout")), LyricReveal.valueOf(json.getString("reveal")),
+        StudioFont.valueOf(json.getString("font")), json.getInt("ink"), json.getInt("sung"), if (json.isNull("ground")) null else json.getInt("ground"), json.getInt("cover"),
+        json.getBoolean("follow"), json.getJSONArray("pieces").let { of -> List(of.length()) { i -> of.getJSONArray(i).let { LyricPiece(it.getLong(0), it.getLong(1), it.getLong(2), it.getInt(3)) } } }
+    )
+
+    private fun sheet(s: LyricSheet) = JSONObject().put("choice", s.choice).put("provider", s.provider).put("id", s.id)
+        .put("lines", JSONArray(s.lines.map { l -> JSONArray(listOf(l.timeMs, l.text) + l.words.flatMap { listOf(it.timeMs, it.text) }) }))
+
+    private fun sheet(json: JSONObject) = json.getJSONArray("lines").let { of ->
+        LyricSheet(List(of.length()) { i ->
+            val l = of.getJSONArray(i)
+            LyricLine(l.getLong(0), l.getString(1), (2 until l.length() step 2).map { LyricWord(l.getLong(it), l.getString(it + 1)) })
+        }, json.getString("choice"), json.getString("provider"), json.getString("id"))
+    }
 
     private fun look(l: StudioLook) = JSONArray(listOf(l.brightness, l.contrast, l.saturation, l.warmth, l.hue, l.fade))
 
@@ -400,16 +435,17 @@ object StudioStore {
         if (json.isNull("ground")) null else json.getInt("ground"), json.getInt("cover")
     )
 
-    private fun clip(json: JSONObject, sources: Map<Int, StudioSource>, drawings: List<StudioDrawing>): StudioClip {
+    private fun clip(json: JSONObject, sources: Map<Int, StudioSource>, drawings: List<StudioDrawing>, sheets: List<LyricSheet>): StudioClip {
+        val lyrics = json.optJSONObject("lyrics")?.let { lyrics(it, sheets) }
         val words = json.optJSONObject("words")?.let(::words)
         val drawing = if (json.has("drawing")) drawings[json.getInt("drawing")] else if (json.has("strokes")) drawing(json) else null
-        val source = if (words != null || drawing != null) null else sources.getValue(json.getInt("source"))
+        val source = if (words != null || drawing != null || lyrics != null) null else sources.getValue(json.getInt("source"))
         return StudioClip(
-            json.getLong("id"), source?.id ?: StudioClip.NO_FILE, source?.durationUs ?: StudioClip.ENDLESS, json.getLong("from"), json.getLong("to"),
+            json.getLong("id"), source?.id ?: StudioClip.NO_FILE, source?.durationUs ?: lyrics?.pieces?.lastOrNull()?.untilUs ?: StudioClip.ENDLESS, json.getLong("from"), json.getLong("to"),
             muted = json.optBoolean("muted"), startUs = json.optLong("start"),
             place = json.optJSONObject("place")?.let(::place) ?: StudioPlace(), volume = json.optInt("volume", 100),
             look = json.optJSONArray("look")?.let(::look) ?: StudioLook(), words = words, drawing = drawing,
-            speed = json.optInt("speed", 100), pitched = json.optBoolean("pitched")
+            speed = json.optInt("speed", 100), pitched = json.optBoolean("pitched"), lyrics = lyrics
         )
     }
 
@@ -459,7 +495,7 @@ object StudioStore {
         entry = if (json.has("entry")) json.getLong("entry") else null
     )
 
-    private val LISTS = setOf("sources", "drawings", "clips", "steps")
+    private val LISTS = setOf("sources", "drawings", "sheets", "clips", "steps")
 
     private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
     private fun JSONArray.strings() = List(length()) { getString(it) }

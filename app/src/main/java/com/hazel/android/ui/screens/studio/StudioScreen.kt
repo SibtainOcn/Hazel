@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.runtime.rememberCoroutineScope
+import com.hazel.android.ui.screens.lyrics.LyricsSession
+import com.hazel.android.studio.lyricsOf
+import com.hazel.android.studio.lyrics
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material3.Button
 import com.hazel.android.ui.screens.preferences.ToolLaunch
@@ -251,6 +255,24 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         vm.preview.pause()
         asking = StudioAsk.AUDIO
     }
+    val lyricScope = rememberCoroutineScope()
+    val sessions = remember { mutableMapOf<Int, LyricsSession>() }
+    /** The file whose lyrics are being chosen. */
+    var singing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var whose by rememberSaveable { mutableStateOf(false) }
+    val songs = remember(state.project, state.sources) {
+        state.project.clips.filter { !it.made }.map { it.source }.distinct().mapNotNull { state.sources[it] }.filter { it.audio != null }
+    }
+    fun lyrics(song: Int?) {
+        vm.preview.pause()
+        if (!state.visual) {
+            hint = R.string.studio_lyrics_first
+            hints++
+            asking = StudioAsk.ADD
+        } else if (song != null) singing = song
+        else if (songs.size == 1) singing = songs.first().id
+        else whose = true
+    }
     fun replace() {
         val clip = state.project.clip(state.selected) ?: return
         vm.preview.pause()
@@ -370,18 +392,19 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioBar(
                 tools = when {
                     !state.rich -> StudioTool.songs(state.project.muted)
-                    chosen == null -> if (open != null) StudioTool.inside(open) else StudioTool.whole(state.visual)
+                    chosen == null -> if (open != null) StudioTool.inside(open) else StudioTool.whole(state.visual, songs.isNotEmpty(), state.project.lyrics.isNotEmpty())
+                    chosen.lyrics != null -> StudioTool.sung(state.sources[chosen.lyrics.song]?.audio != null)
                     chosen.made -> StudioTool.MADE
-                    state.project.kindOf(chosen.id) == RowKind.OVER -> StudioTool.over(chosen.still)
+                    state.project.kindOf(chosen.id) == RowKind.OVER -> StudioTool.over(chosen.still, heard = state.sourceOf(chosen).audio != null)
                     state.project.layer(chosen.id) != null -> StudioTool.LAYER
-                    else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still, alone = state.row.clips.size < 2)
+                    else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still, alone = state.row.clips.size < 2, heard = state.sourceOf(chosen).audio != null)
                 },
                 onBack = shut.takeIf { state.rich && (chosen != null || open != null) },
                 inside = open != null && state.rich,
                 title = if (chosen != null || !state.rich) null else open?.let { stringResource(it.label) },
                 enabled = {
                     !timeline.busy && !busy && when (it) {
-                        StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE, StudioTool.OVERLAY -> !state.reading
+                        StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE, StudioTool.OVERLAY, StudioTool.LYRICS, StudioTool.LYRICS_CHANGE -> !state.reading
                         StudioTool.FORWARD -> chosen != null && state.project.stepLayer(chosen.id, behind = false) != null
                         StudioTool.BACKWARD -> chosen != null && state.project.stepLayer(chosen.id, behind = true) != null
                         StudioTool.DELETE -> state.project.canDelete(state.selected)
@@ -425,6 +448,15 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                         StudioTool.TEXT -> if (!opens(LayerKind.TEXT, tool)) vm.make(StudioPanel.TEXT)
                         StudioTool.DRAW -> if (!opens(LayerKind.TEXT, tool)) vm.make(StudioPanel.DRAW)
                         StudioTool.EDIT -> vm.remake()
+                        StudioTool.LYRICS -> if (chosen != null) lyrics(chosen.source.takeIf { id -> songs.any { it.id == id } }) else if (!opens(LayerKind.LYRICS, tool)) lyrics(null)
+                        StudioTool.LYRICS_CHANGE -> lyrics(chosen?.lyrics?.song)
+                        StudioTool.LYRICS_STYLE -> {
+                            val all = state.project.lyrics
+                            val of = chosen?.takeIf { it.lyrics != null } ?: all.lastOrNull { timeline.lineUs in it.startUs until it.endUs } ?: all.first()
+                            timeline.show(LayerKind.LYRICS)
+                            vm.select(of.id)
+                            vm.open(StudioPanel.LYRICS)
+                        }
                         StudioTool.ADJUST -> vm.open(StudioPanel.ADJUST)
                         StudioTool.FORWARD -> vm.stepped(behind = false)
                         StudioTool.BACKWARD -> vm.stepped(behind = true)
@@ -448,6 +480,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioPanel.TEXT -> StudioTextPanel(vm, state, room, modifier)
             StudioPanel.DRAW -> StudioDrawPanel(vm, state, modifier)
             StudioPanel.ADJUST -> StudioAdjustPanel(vm, state, modifier)
+            StudioPanel.LYRICS -> StudioLyricsPanel(vm, state, timeline, modifier)
             StudioPanel.PREVIEW -> StudioPreviewPanel(vm, state, modifier)
             StudioPanel.SPEED -> StudioSpeedPanel(vm, state, played.playing, modifier)
             StudioPanel.BACKGROUND -> StudioBackPanel(vm, state, onPick = { if (!state.reading) asking = StudioAsk.BACKGROUND }, modifier)
@@ -545,6 +578,14 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     }
 
     if (full && filled && state.visual) StudioFull(vm, state, timeline, played, onExit = { full = false })
+
+    if (whose) StudioSongSheet(songs, onPick = {
+        whose = false
+        singing = it
+    }, onDismiss = { whose = false })
+    singing?.let { state.sources[it] }?.let { source ->
+        StudioLyricsScreen(vm, source, state.project.lyricsOf(source.id)?.lyrics, sessions.getOrPut(source.id) { LyricsSession(lyricScope) }, onClose = { singing = null })
+    }
 
     asking?.takeIf { !state.opening }?.let { ask ->
         val kinds = remember(ask, replacing) {

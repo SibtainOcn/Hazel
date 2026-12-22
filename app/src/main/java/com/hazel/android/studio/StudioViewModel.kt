@@ -59,7 +59,7 @@ import kotlin.math.sin
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW, BACKGROUND, SPEED }
+enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW, BACKGROUND, SPEED, LYRICS }
 
 /** What the finger draws with. [width] is of 160 parts of the video's short side. */
 data class StudioPen(val color: Int = 0xFFFFD54A.toInt(), val width: Int = 6, val erases: Boolean = false)
@@ -341,7 +341,9 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun reopen(kept: StudioSnapshot) {
         history = StudioHistory(kept.now, kept.past, kept.future)
         nextClip = (kept.past + kept.now + kept.future + listOfNotNull(kept.open?.project)).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
-        nextSource = kept.sources.keys.max() + 1
+        // Lyrics may stand without their song, whose number is not given to another file.
+        val sung = (kept.past + kept.now + kept.future).flatMap { step -> step.lyrics.mapNotNull { it.lyrics?.song } }
+        nextSource = maxOf(kept.sources.keys.max(), sung.maxOrNull() ?: 0) + 1
         zoom = kept.zoom
         _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, film = kept.film, target = kept.target, quality = kept.quality, previewSide = kept.previewSide) }
         show(kept.selected, kept.positionUs)
@@ -654,6 +656,22 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         d.changeClip(_state.value.selected) { c -> c.copy(words = c.words?.let(change)) }
     }
 
+    fun lyrics(change: (StudioLyrics) -> StudioLyrics) = draft { d ->
+        d.changeClip(_state.value.selected) { c -> c.copy(lyrics = c.lyrics?.let(change)) }
+    }
+
+    /** Lyrics for the file called [song]; those it has keep their look. Null takes them away. */
+    fun sing(song: Int, sheet: LyricSheet?, offsetMs: Long = 0) {
+        val old = history.now.lyricsOf(song)
+        if (sheet == null) {
+            if (old != null) history.now.delete(old.id)?.let { push(it, select = null) }
+            return
+        }
+        val id = old?.id ?: nextClip++
+        push(history.now.putLyrics(song, sheet, offsetMs, id), select = id)
+        reach(id)
+    }
+
     fun drawing(change: (StudioDrawing) -> StudioDrawing) = draft { d ->
         d.changeClip(_state.value.selected) { c -> c.copy(drawing = c.drawing?.let(change)) }
     }
@@ -672,7 +690,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val id = s.selected ?: return
         val now = s.shown.clip(id) ?: return
         // From the edit itself: what was cut for lack of room comes back once there is room.
-        val next = s.project.speed(id, percent ?: now.speed, pitched ?: now.pitched) ?: return
+        val next = s.project.speed(id, percent ?: now.speed, pitched ?: now.pitched)?.synced() ?: return
         _state.update { it.copy(draft = next) }
         changed()
         paced(s, next)
@@ -702,13 +720,13 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun open(panel: StudioPanel) {
         preview.pause()
         sideBefore = _state.value.previewSide
-        if (panel == StudioPanel.CROP || panel == StudioPanel.TEXT || panel == StudioPanel.DRAW || panel == StudioPanel.ADJUST) reach(_state.value.selected)
+        if (panel == StudioPanel.CROP || panel == StudioPanel.TEXT || panel == StudioPanel.DRAW || panel == StudioPanel.ADJUST || panel == StudioPanel.LYRICS) reach(_state.value.selected)
         _state.update { it.copy(panel = panel, draft = it.project, qualityDraft = it.quality, lock = 0f) }
         looked()
     }
 
     fun draft(change: (StudioProject) -> StudioProject?) {
-        _state.update { s -> s.copy(draft = s.draft?.let { change(it) ?: it }) }
+        _state.update { s -> s.copy(draft = s.draft?.let { change(it)?.synced() ?: it }) }
         changed()
     }
 
@@ -876,7 +894,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun push(next: StudioRow, select: Long?, atUs: Long? = null) = push(history.now.withMain(next), select, atUs)
 
     private fun push(next: StudioProject, select: Long?, atUs: Long? = null) {
-        if (history.push(next)) show(select, atUs)
+        if (history.push(next.synced())) show(select, atUs)
     }
 
     private fun show(select: Long?, atUs: Long?) {

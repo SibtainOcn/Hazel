@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.IconButton
@@ -100,32 +101,40 @@ import kotlinx.coroutines.delay
 
 internal enum class StudioTool {
     ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN,
-    TEXT, DRAW, OVERLAY, ADJUST, EDIT, FORWARD, BACKWARD, TO_OVER, BACKGROUND, SPEED;
+    TEXT, DRAW, OVERLAY, ADJUST, EDIT, FORWARD, BACKWARD, TO_OVER, BACKGROUND, SPEED, LYRICS, LYRICS_STYLE, LYRICS_CHANGE;
 
     /** Opens a sheet or panel, which covers the bar and has a title of its own. */
     val opens: Boolean get() = this in OPENING
 
     companion object {
-        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME, TEXT, DRAW, OVERLAY, ADJUST, EDIT, BACKGROUND, SPEED)
+        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME, TEXT, DRAW, OVERLAY, ADJUST, EDIT, BACKGROUND, SPEED, LYRICS, LYRICS_STYLE, LYRICS_CHANGE)
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
-        fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
+        fun songs(allMuted: Boolean) = listOf(ADD) + CUT + (if (allMuted) MUTE_ALL else MUTE) + LYRICS
         /** Of a kind whose rows are open: more of it. */
-        fun inside(kind: LayerKind) = if (kind == LayerKind.TEXT) listOf(TEXT, DRAW) else listOf(ADD)
-        fun whole(visual: Boolean) = if (visual) listOf(ADD, AUDIO, TEXT, DRAW, OVERLAY, RATIO, BACKGROUND, ADJUST, MUTE_ALL) else listOf(ADD, AUDIO, MUTE_ALL)
+        fun inside(kind: LayerKind) = when (kind) {
+            LayerKind.TEXT -> listOf(TEXT, DRAW)
+            LayerKind.LYRICS -> listOf(LYRICS, LYRICS_STYLE)
+            else -> listOf(ADD)
+        }
+        fun whole(visual: Boolean, heard: Boolean, sung: Boolean) =
+            if (visual) listOfNotNull(ADD, AUDIO, LYRICS.takeIf { heard || sung }, LYRICS_STYLE.takeIf { sung }, TEXT, DRAW, OVERLAY, RATIO, BACKGROUND, ADJUST, MUTE_ALL)
+            else listOfNotNull(ADD, AUDIO, LYRICS.takeIf { heard }, MUTE_ALL)
         /** The tools of a clip in an audio row. */
-        val LAYER = CUT + listOf(MUTE, VOLUME, SPEED, DUPLICATE, REPLACE, TO_MAIN)
+        val LAYER = CUT + listOf(MUTE, VOLUME, SPEED, LYRICS, DUPLICATE, REPLACE, TO_MAIN)
         /** Those of words and drawings. */
         val MADE = listOf(EDIT, DELETE, DUPLICATE, FORWARD, BACKWARD)
+        /** [there] is their song. */
+        fun sung(there: Boolean) = listOfNotNull(LYRICS_CHANGE.takeIf { there }, LYRICS_STYLE, DELETE)
 
         /** Those of a picture or video in front of the main row. */
-        fun over(still: Boolean) = CUT + listOfNotNull(
-            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, SPEED.takeUnless { still }, DUPLICATE, REPLACE, CROP, ADJUST, FORWARD, BACKWARD, TO_MAIN
+        fun over(still: Boolean, heard: Boolean) = CUT + listOfNotNull(
+            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, SPEED.takeUnless { still }, LYRICS.takeIf { heard }, DUPLICATE, REPLACE, CROP, ADJUST, FORWARD, BACKWARD, TO_MAIN
         )
 
         /** The tools of one clip in a video, by what it is. */
-        fun of(song: Boolean, still: Boolean, alone: Boolean): List<StudioTool> = CUT + listOfNotNull(
-            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, SPEED.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song }, ADJUST.takeUnless { song },
+        fun of(song: Boolean, still: Boolean, alone: Boolean, heard: Boolean): List<StudioTool> = CUT + listOfNotNull(
+            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, SPEED.takeUnless { still }, LYRICS.takeIf { heard }, DUPLICATE, REPLACE, CROP.takeUnless { song }, ADJUST.takeUnless { song },
             if (alone) null else if (song) TO_AUDIO else TO_OVER
         )
     }
@@ -258,6 +267,9 @@ internal fun StudioBar(
                                 StudioTool.EDIT -> Icons.Filled.Edit
                                 StudioTool.FORWARD -> StudioIcons.Forward
                                 StudioTool.BACKWARD -> StudioIcons.Backward
+                                StudioTool.LYRICS -> StudioIcons.Lyrics
+                                StudioTool.LYRICS_STYLE -> Icons.Filled.Palette
+                                StudioTool.LYRICS_CHANGE -> Icons.Filled.Edit
                             },
                             label = label,
                             style = style,
@@ -309,6 +321,9 @@ private fun nameOf(tool: StudioTool, muted: Boolean, allMuted: Boolean): Int = w
     StudioTool.EDIT -> R.string.lyrics_screen_edit
     StudioTool.FORWARD -> R.string.studio_tool_forward
     StudioTool.BACKWARD -> R.string.studio_tool_backward
+    StudioTool.LYRICS -> R.string.lyrics_tool_title
+    StudioTool.LYRICS_STYLE -> R.string.studio_lyrics_style
+    StudioTool.LYRICS_CHANGE -> R.string.studio_lyrics_change
 }
 
 @Composable
@@ -359,6 +374,7 @@ internal val LayerKind.label: Int
     get() = when (this) {
         LayerKind.OVERLAY -> R.string.studio_kind_overlays
         LayerKind.AUDIO -> R.string.studio_tool_audio
+        LayerKind.LYRICS -> R.string.lyrics_tool_title
         LayerKind.TEXT -> R.string.studio_tool_text
     }
 

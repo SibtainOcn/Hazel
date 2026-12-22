@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.lyrics
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -64,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.LyricLine
 import com.hazel.android.lyrics.LyricWords
+import com.hazel.android.lyrics.LyricsMotion
 import com.hazel.android.lyrics.WordSpan
 import com.hazel.android.ui.components.rememberAnimationsOn
 
@@ -133,7 +133,7 @@ internal fun SyncedLyricsList(
     val clock = rememberLyricClock(filling, precisePositionMs, positionMs)
     LaunchedEffect(current, playing) {
         if (!playing || current < 0 || state.isScrollInProgress) return@LaunchedEffect
-        val target = (current - LINES_ABOVE).coerceAtLeast(0)
+        val target = (current - LyricsMotion.LINES_ABOVE).coerceAtLeast(0)
         val seen = state.layoutInfo.visibleItemsInfo
         val item = seen.firstOrNull { it.index == target }
         val first = seen.firstOrNull { it.index == state.firstVisibleItemIndex }
@@ -141,7 +141,7 @@ internal fun SyncedLyricsList(
             // The list glides up to the next line on one easing curve, the way the line grows,
             // rather than a spring that can overshoot or stall on a short step.
             val restOffset = first.offset + state.firstVisibleItemScrollOffset
-            state.animateScrollBy((item.offset - restOffset).toFloat(), tween(GLIDE_MS, easing = GLIDE_EASING))
+            state.animateScrollBy((item.offset - restOffset).toFloat(), tween(LyricsMotion.GLIDE_MS, easing = LyricsMotion.EASING))
         } else if (smooth) {
             state.animateScrollToItem(target)
         } else {
@@ -155,15 +155,15 @@ internal fun SyncedLyricsList(
         itemsIndexed(lines, key = { i, _ -> i }) { i, line ->
             val active = i == current
             val words = if (active) spans[i] else emptyList()
-            val distance = if (current < 0) LINE_FADES.size else kotlin.math.abs(i - current)
+            val distance = if (current < 0) LyricsMotion.LINE_FADES.size else kotlin.math.abs(i - current)
             val scale = animateFloatAsState(
-                if (active) ACTIVE_SCALE else 1f,
-                if (smooth) tween(GLIDE_MS, easing = GLIDE_EASING) else snap(),
+                if (active) LyricsMotion.ACTIVE_SCALE else 1f,
+                if (smooth) tween(LyricsMotion.GLIDE_MS, easing = LyricsMotion.EASING) else snap(),
                 label = "lyricScale"
             )
             val fade = animateFloatAsState(
-                LINE_FADES.getOrElse(distance) { LINE_FADES.last() },
-                if (smooth) tween(GLIDE_MS, easing = GLIDE_EASING) else snap(),
+                LyricsMotion.LINE_FADES.getOrElse(distance) { LyricsMotion.LINE_FADES.last() },
+                if (smooth) tween(LyricsMotion.GLIDE_MS, easing = LyricsMotion.EASING) else snap(),
                 label = "lyricFade"
             )
             val origin = if (textAlign == TextAlign.Center) TransformOrigin.Center else TransformOrigin(0f, 0.5f)
@@ -174,7 +174,7 @@ internal fun SyncedLyricsList(
                 smooth = smooth,
                 style = style,
                 litColor = scheme.primary,
-                restColor = if (active && words.isNotEmpty()) scheme.onSurface.copy(alpha = UNSUNG_ALPHA) else scheme.onSurface,
+                restColor = if (active && words.isNotEmpty()) scheme.onSurface.copy(alpha = LyricsMotion.UNSUNG_ALPHA) else scheme.onSurface,
                 lineLit = active && words.isEmpty(),
                 textAlign = textAlign,
                 modifier = Modifier
@@ -185,7 +185,7 @@ internal fun SyncedLyricsList(
                     // Every line wraps at the width the line playing grows to, so it never reaches
                     // past the edge and no line wraps anew as it grows.
                     .wrapContentWidth(if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start)
-                    .fillMaxWidth(1f / ACTIVE_SCALE)
+                    .fillMaxWidth(1f / LyricsMotion.ACTIVE_SCALE)
                     .graphicsLayer {
                         transformOrigin = origin
                         scaleX = scale.value
@@ -216,7 +216,7 @@ private fun LyricLineText(
     modifier: Modifier
 ) {
     if (spans.isEmpty()) {
-        val tone by animateColorAsState(if (lineLit) litColor else restColor, tween(if (smooth) LINE_TONE_MS else 0), label = "lyricTone")
+        val tone by animateColorAsState(if (lineLit) litColor else restColor, tween(if (smooth) LyricsMotion.TONE_MS else 0), label = "lyricTone")
         Text(text, style = style, color = tone, textAlign = textAlign, modifier = modifier)
         return
     }
@@ -317,14 +317,6 @@ private fun rememberLyricClock(running: Boolean, precise: () -> Long, settled: (
 private fun lyricStyle(): TextStyle =
     MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
 
-private const val ACTIVE_SCALE = 1.14f
-/** How long a line change takes: the list's glide, the line's growth and the fades. */
-private const val GLIDE_MS = 520
-private val GLIDE_EASING = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-/** How bright a line is by its distance from the one playing. */
-private val LINE_FADES = listOf(1f, 0.62f, 0.48f, 0.38f, 0.3f)
-private const val UNSUNG_ALPHA = 0.42f
-private const val LINE_TONE_MS = 320
 private const val JITTER_MS = 750L
 /** A gap this large between the frame clock and the player is a seek, not drift. */
 private const val SEEK_MS = 250L
@@ -336,6 +328,3 @@ private val FILL_FEATHER = 18.dp
 private val ROW_BLEED = 6.dp
 
 // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
-
-/** Lines kept above the one playing when the list follows it. */
-internal const val LINES_ABOVE = 2

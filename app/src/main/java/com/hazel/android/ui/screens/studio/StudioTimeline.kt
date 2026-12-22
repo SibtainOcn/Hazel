@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.studio.lyrics
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.unit.Constraints
 import kotlinx.coroutines.withContext
@@ -470,11 +471,12 @@ internal fun StudioTimeline(
                 val chosen = layer
                 val beside = now.project.layerKindOf(chosen?.id)?.let { now.project.shown(it) }.orEmpty()
                 val lane = beside.indexOfFirst { row -> row.clips.any { it.id == chosen?.id } }
+                val free = chosen?.lyrics?.follow != true
                 customActions = if (chosen != null) listOfNotNull(
-                    CustomAccessibilityAction(earlier) { toLayer(chosen.id, lane, chosen.startUs - NUDGE_US); true }.takeIf { chosen.startUs > 0 },
-                    CustomAccessibilityAction(later) { toLayer(chosen.id, lane, chosen.startUs + NUDGE_US); true }.takeIf { chosen.endUs < row.lengthUs },
-                    CustomAccessibilityAction(above) { toLayer(chosen.id, lane - 1, chosen.startUs); true }.takeIf { lane > 0 },
-                    CustomAccessibilityAction(below) { toLayer(chosen.id, lane + 1, chosen.startUs); true }.takeIf { lane < beside.lastIndex },
+                    CustomAccessibilityAction(earlier) { toLayer(chosen.id, lane, chosen.startUs - NUDGE_US); true }.takeIf { free && chosen.startUs > 0 },
+                    CustomAccessibilityAction(later) { toLayer(chosen.id, lane, chosen.startUs + NUDGE_US); true }.takeIf { free && chosen.endUs < row.lengthUs },
+                    CustomAccessibilityAction(above) { toLayer(chosen.id, lane - 1, chosen.startUs); true }.takeIf { chosen.lyrics == null && lane > 0 },
+                    CustomAccessibilityAction(below) { toLayer(chosen.id, lane + 1, chosen.startUs); true }.takeIf { chosen.lyrics == null && lane < beside.lastIndex },
                     CustomAccessibilityAction(main) { toMain(chosen.id, row.clips.size); true }.takeUnless { chosen.made },
                     CustomAccessibilityAction(next) { select(after(now.project, now.selected)); true }
                 ) else listOfNotNull(
@@ -541,7 +543,7 @@ internal fun StudioTimeline(
 
 /** The clip after the one called [id], the main row's first and then those of the audio rows. */
 private fun after(project: StudioProject, id: Long?): Long? {
-    val all = project.main.clips + (project.lanes + project.overs).flatMap { it.clips }
+    val all = project.main.clips + (project.lanes + project.overs).flatMap { it.clips } + project.lyrics
     return all.getOrNull((all.indexOfFirst { it.id == id } + 1) % all.size.coerceAtLeast(1))?.id
 }
 
@@ -611,7 +613,7 @@ private class TimelineGesture(
     val active get() = mode != Mode.PENDING
     val mayHold get() = mode == Mode.PENDING && travelled <= slop && abs(sunk) <= slop && !stoppedFling && !onPlus && holds(clipAt(start))
 
-    private fun holds(clip: StudioClip?) = clip != null && (row.clips.size > 1 || project.layer(clip.id) != null)
+    private fun holds(clip: StudioClip?) = clip != null && clip.lyrics?.follow != true && (row.clips.size > 1 || project.layer(clip.id) != null)
 
     private fun xOf(us: Long) = timeline.width / 2f + (us - timeline.lineUs) / 1e6f * timeline.scale
 
@@ -657,7 +659,7 @@ private class TimelineGesture(
         timeline.loose = false
         onPlus = metrics.onPlus(start, timeline.width)
         if (onPlus) return
-        val clip = project.clip(selected) ?: return
+        val clip = project.clip(selected)?.takeIf { it.lyrics?.follow != true } ?: return
         val height = heightOf(clip.id) ?: return
         // A little more above and below, but not into another row's clips.
         val more = if (metrics.kinds.isEmpty()) metrics.reach * 2 else metrics.rowPitch - metrics.rowHeight
@@ -950,6 +952,8 @@ private fun Clips(
     val drawingName = stringResource(R.string.studio_tool_draw)
     val drawn = remember(drawingName, density) { measurer.measure(drawingName, nameStyle, maxLines = 1, softWrap = false) }
     val letters = rememberVectorPainter(StudioIcons.Text)
+    val sings = rememberVectorPainter(StudioIcons.Lyrics)
+    val lineNames = remember(density) { HashMap<String, TextLayoutResult>() }
     val pencil = rememberVectorPainter(StudioIcons.Draw)
     val film = rememberVectorPainter(StudioIcons.Overlay)
     val note = rememberVectorPainter(Icons.Filled.MusicNote)
@@ -1136,6 +1140,32 @@ private fun Clips(
             val l = max(left + gap, -out)
             val r = max(min(right - gap, size.width + out), l + 1f)
             val round = if (chosen) CornerRadius.Zero else CornerRadius(7.dp.toPx())
+            clip.lyrics?.let { of ->
+                fun x(ownUs: Long) = (exact + (ownUs - from) / 1e6 * scale).toFloat()
+                val rim = 3.dp.toPx()
+                for (piece in of.pieces) {
+                    val start = max(x(piece.atUs) + gap, l)
+                    val end = min(x(piece.untilUs) - gap, r)
+                    if (end <= start) continue
+                    drawRoundRect(LYRICS, Offset(start, top), Size(end - start, metrics.rowHeight), round)
+                    fun own(ms: Long) = piece.atUs + ((ms + of.offsetMs) * 1000 - piece.fileUs) * 100 / piece.speed
+                    val lines = of.sheet.song
+                    val begin = from + ((start - exact) / scale * 1e6).toLong()
+                    val first = lines.at((piece.fileUs + (begin - piece.atUs) * piece.speed / 100) / 1000.0 - of.offsetMs).coerceAtLeast(0)
+                    for (i in first until lines.lines.size) {
+                        val line = lines.lines[i]
+                        val a = max(x(own(line.startMs)), start) + rim
+                        if (a >= end) break
+                        val b = min(x(own(line.endMs)), end) - rim
+                        if (line.blank || b <= a) continue
+                        drawRoundRect(LINE, Offset(a, top + rim), Size(b - a, metrics.rowHeight - 2 * rim), CornerRadius(6.dp.toPx()))
+                        if (b - a < 24.dp.toPx()) continue
+                        val name = lineNames.getOrPut(line.text) { measurer.measure(line.text.replace('\n', ' ').take(60), nameStyle, maxLines = 1, softWrap = false) }
+                        clipRect(a, top, b - rim, top + metrics.rowHeight) { drawText(name, topLeft = Offset(a + 6.dp.toPx(), top + (metrics.rowHeight - name.size.height) / 2)) }
+                    }
+                }
+                return
+            }
             val source = state.sourceOf(clip)
             val front = clip.made || source.picture != null
             val tone = if (clip.words != null) WORDS else if (clip.drawing != null) DRAWING else if (front) clipColor(source) else AUDIO
@@ -1191,7 +1221,7 @@ private fun Clips(
             drawCircle(ink, metrics.rowHeight / 2, round, alpha = 0.1f)
             val side = 17.dp.toPx()
             translate(round.x - side / 2, round.y - side / 2) {
-                with(when (kind) { LayerKind.OVERLAY -> film; LayerKind.AUDIO -> note; LayerKind.TEXT -> letters }) { draw(Size(side, side), alpha = 0.8f, colorFilter = plainInk) }
+                with(when (kind) { LayerKind.OVERLAY -> film; LayerKind.AUDIO -> note; LayerKind.TEXT -> letters; LayerKind.LYRICS -> sings }) { draw(Size(side, side), alpha = 0.8f, colorFilter = plainInk) }
             }
             val count = metrics.kinds.getValue(kind).sumOf { it.clips.size }
             if (count < 2 || shows <= 0f) return
@@ -1229,6 +1259,7 @@ private fun Clips(
                     val top = topOf(i)
                     if (top > low || top + metrics.rowHeight < high) return@forEachIndexed
                     var framed: Pair<Float, Float>? = null
+                    var fixed = false
                     for (clip in lane.clips) {
                         if (clip.id == lift?.clip?.id) continue
                         val trimmed = clip.id == timeline.trimmed
@@ -1242,10 +1273,11 @@ private fun Clips(
                             left = left.roundToInt().toFloat()
                             right = right.roundToInt().toFloat()
                             framed = left to right
+                            fixed = clip.lyrics?.follow == true
                         }
                         song(clip, from, at(begin), right, top, chosen)
                     }
-                    framed?.let { (left, right) -> drawFrame(metrics, left, right, top, metrics.rowHeight, rim) }
+                    framed?.let { (left, right) -> drawFrame(metrics, left, right, top, metrics.rowHeight, rim, fixed) }
                 }
                 icon(kind, topOf(0), 1 - faded)
             }
@@ -1267,12 +1299,13 @@ private fun Clips(
                 LayerKind.OVERLAY -> metrics.laneTop - 4.dp.toPx()
                 LayerKind.TEXT -> metrics.laneTop - 8.dp.toPx()
                 LayerKind.AUDIO -> bottom + 1.5.dp.toPx()
+                LayerKind.LYRICS -> bottom + 5.5.dp.toPx()
             }
             for ((clip) in clips) {
                 val left = max(xOf(clip.startUs), -out)
                 val right = min(xOf(clip.endUs), size.width + out)
                 if (right <= left) continue
-                val tone = if (clip.words != null) WORDS else if (clip.drawing != null) DRAWING else if (kind == LayerKind.AUDIO) AUDIO else clipColor(state.sourceOf(clip))
+                val tone = if (clip.words != null) WORDS else if (clip.lyrics != null) LINE else if (clip.drawing != null) DRAWING else if (kind == LayerKind.AUDIO) AUDIO else clipColor(state.sourceOf(clip))
                 drawRoundRect(lerp(tone, Color.White, 0.3f), Offset(left, top), Size(max(right - left, thick), thick), CornerRadius(thick / 2), alpha = faded)
             }
         }
@@ -1357,8 +1390,10 @@ private fun DrawScope.drawWave(
 }
 
 /** The white frame and handles of the chosen clip, with a [rim] on a light page, which would swallow them. */
-private fun DrawScope.drawFrame(metrics: Metrics, left: Float, right: Float, top: Float, height: Float, rim: Color?) {
+private fun DrawScope.drawFrame(metrics: Metrics, left: Float, right: Float, top: Float, height: Float, rim: Color?, fixed: Boolean = false) {
     val rail = 2.dp.toPx()
+    // Without handles, as nothing of it can be pulled.
+    if (fixed) return drawRect(Color.White, Offset(left + rail / 2, top + rail / 2), Size(max(right - left - rail, 0f), height - rail), style = Stroke(rail))
     drawRect(Color.White, Offset(left, top), Size(right - left, rail))
     drawRect(Color.White, Offset(left, top + height - rail), Size(right - left, rail))
     val round = CornerRadius(6.dp.toPx())
@@ -1512,6 +1547,8 @@ private const val FINEST_THUMB_US = THUMB_STEP_US / 8
 
 private val AUDIO = Color(0xFF14564D)
 private val WORDS = Color(0xFF6B5526)
+private val LYRICS = Color(0xFF26345F)
+private val LINE = Color(0xFF3B4F8F)
 private val DRAWING = Color(0xFF5C3F63)
 private val ROW_PITCH = 34.dp
 /** A clip while they are put in order. */
