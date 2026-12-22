@@ -1320,7 +1320,7 @@
     <string name="whats_new_tools_title">Тексты в Инструментах</string>
     <string name="whats_new_tools_desc">Добавляйте или меняйте текст и сведения любой песни в разделе Настройки &gt; Инструменты.</string>
     <string name="whats_new_widgets_title">Обновлённые виджеты</string>
-    <string name="whats_new_widgets_desc">Кнопки «Медиа» и «Галерея», новый размер 2×2 и автоматическое размытие обоев на Samsung с One UI 7 и новее.</string>
+    <string name="whats_new_widgets_desc">Кнопки «Медиа» и «Галерея», новый размер 2×2 и полупрозрачный фон, размытый на Samsung с One UI 7 и новее.</string>
     <string name="whats_new_tag_screen_title">Теги по автору и сайту</string>
     <string name="whats_new_tag_screen_desc">Открываются на весь экран: поле остаётся над клавиатурой, а длинные имена видны полностью.</string>
     <string name="whats_new_glass_smooth_title">Более плавное стекло</string>

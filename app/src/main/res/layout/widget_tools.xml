@@ -6,23 +6,23 @@
     <LinearLayout
         android:id="@+id/action_trimmer"
         style="@style/Widget.Hazel.Pill">
-        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_trimmer" />
-        <TextView android:id="@+id/label_trimmer" style="@style/Widget.Hazel.PillLabel" android:text="@string/trimmer_title" />
+        <ImageView style="@style/Widget.Hazel.PillIcon.Stacked" android:src="@drawable/ic_widget_trimmer" />
+        <TextView android:id="@+id/label_trimmer" style="@style/Widget.Hazel.PillLabel.Stacked" android:text="@string/trimmer_title" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/action_converter"
         style="@style/Widget.Hazel.Pill"
         android:layout_marginStart="6dp">
-        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_converter" />
-        <TextView android:id="@+id/label_converter" style="@style/Widget.Hazel.PillLabel" android:text="@string/shortcut_converter" />
+        <ImageView style="@style/Widget.Hazel.PillIcon.Stacked" android:src="@drawable/ic_widget_converter" />
+        <TextView android:id="@+id/label_converter" style="@style/Widget.Hazel.PillLabel.Stacked" android:text="@string/shortcut_converter" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/action_lyrics"
         style="@style/Widget.Hazel.Pill"
         android:layout_marginStart="6dp">
-        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_lyrics" />
-        <TextView android:id="@+id/label_lyrics" style="@style/Widget.Hazel.PillLabel" android:text="@string/lyrics_tool_title" />
+        <ImageView style="@style/Widget.Hazel.PillIcon.Stacked" android:src="@drawable/ic_widget_lyrics" />
+        <TextView android:id="@+id/label_lyrics" style="@style/Widget.Hazel.PillLabel.Stacked" android:text="@string/lyrics_tool_title" />
     </LinearLayout>
 </LinearLayout>
