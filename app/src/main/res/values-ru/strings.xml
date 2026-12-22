@@ -129,8 +129,10 @@
         <item quantity="many">%d элементов</item>
         <item quantity="other">%d элементов</item>
     </plurals>
+    <string name="nav_tools_menu">меню инструментов</string>
+    <string name="nav_clean">Очистить</string>
+    <string name="nav_incognito">Инкогнито</string>
     <string name="nav_incognito_on">Инкогнито включено, загрузки не сохраняются</string>
-    <string name="nav_incognito_off">Инкогнито выключено</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Поиск или ссылка</string>

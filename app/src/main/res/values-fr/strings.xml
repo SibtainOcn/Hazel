@@ -128,8 +128,10 @@
         <item quantity="many">%d d\'éléments</item>
         <item quantity="other">%d éléments</item>
     </plurals>
+    <string name="nav_tools_menu">menu des outils</string>
+    <string name="nav_clean">Nettoyer</string>
+    <string name="nav_incognito">Incognito</string>
     <string name="nav_incognito_on">Navigation privée activée, les téléchargements ne sont pas enregistrés</string>
-    <string name="nav_incognito_off">Navigation privée désactivée</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Rechercher ou coller une URL</string>

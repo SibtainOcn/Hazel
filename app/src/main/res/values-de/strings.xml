@@ -127,8 +127,10 @@
         <item quantity="one">%d Element</item>
         <item quantity="other">%d Elemente</item>
     </plurals>
+    <string name="nav_tools_menu">Werkzeugmenü</string>
+    <string name="nav_clean">Bereinigen</string>
+    <string name="nav_incognito">Inkognito</string>
     <string name="nav_incognito_on">Inkognito an, Downloads werden nicht aufgezeichnet</string>
-    <string name="nav_incognito_off">Inkognito aus</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Suchen oder URL einfügen</string>

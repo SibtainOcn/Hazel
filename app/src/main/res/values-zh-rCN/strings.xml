@@ -126,8 +126,10 @@
     <plurals name="gallery_items">
         <item quantity="other">%d 项</item>
     </plurals>
+    <string name="nav_tools_menu">工具菜单</string>
+    <string name="nav_clean">清理</string>
+    <string name="nav_incognito">无痕模式</string>
     <string name="nav_incognito_on">无痕模式已开启，下载不会被记录</string>
-    <string name="nav_incognito_off">无痕模式已关闭</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">搜索或输入网址</string>

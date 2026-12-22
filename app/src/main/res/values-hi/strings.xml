@@ -127,8 +127,10 @@
         <item quantity="one">%d आइटम</item>
         <item quantity="other">%d आइटम</item>
     </plurals>
+    <string name="nav_tools_menu">टूल मेन्यू</string>
+    <string name="nav_clean">साफ़ करें</string>
+    <string name="nav_incognito">गुप्त मोड</string>
     <string name="nav_incognito_on">गुप्त मोड चालू है, डाउनलोड दर्ज नहीं होंगे</string>
-    <string name="nav_incognito_off">गुप्त मोड बंद है</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">खोजें या URL डालें</string>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
+- Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
 - Hazel Studio in Preferences › Tools cuts, orders and joins songs on a timeline and saves them as one file, without encoding when they share a format.
 - Hazel Studio takes videos and pictures too, moved, cropped and turned on the preview, and saves everything as one MP4. Songs can play under them in audio rows, each clip with its own volume.
 - A Lyrics tool in Preferences › Tools edits any song's lyrics and details and saves it to its own folder.

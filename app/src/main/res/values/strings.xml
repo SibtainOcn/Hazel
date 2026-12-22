@@ -139,8 +139,10 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="nav_tools_menu">tools menu</string>
+    <string name="nav_clean">Clean</string>
+    <string name="nav_incognito">Incognito</string>
     <string name="nav_incognito_on">Incognito on, downloads are not recorded</string>
-    <string name="nav_incognito_off">Incognito off</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Search or insert URL</string>

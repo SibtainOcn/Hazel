@@ -126,8 +126,10 @@
     <plurals name="gallery_items">
         <item quantity="other">항목 %d개</item>
     </plurals>
+    <string name="nav_tools_menu">도구 메뉴</string>
+    <string name="nav_clean">정리</string>
+    <string name="nav_incognito">시크릿</string>
     <string name="nav_incognito_on">시크릿 모드 켜짐, 다운로드가 기록되지 않아요</string>
-    <string name="nav_incognito_off">시크릿 모드 꺼짐</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">검색하거나 URL 입력</string>

@@ -127,8 +127,10 @@
         <item quantity="one">%d آئٹم</item>
         <item quantity="other">%d آئٹمز</item>
     </plurals>
+    <string name="nav_tools_menu">ٹولز مینو</string>
+    <string name="nav_clean">صاف کریں</string>
+    <string name="nav_incognito">خفیہ</string>
     <string name="nav_incognito_on">خفیہ موڈ آن ہے، ڈاؤن لوڈز ریکارڈ نہیں ہوں گے</string>
-    <string name="nav_incognito_off">خفیہ موڈ آف ہے</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">تلاش کریں یا URL درج کریں</string>

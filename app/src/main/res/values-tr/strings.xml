@@ -127,8 +127,10 @@
         <item quantity="one">%d öğe</item>
         <item quantity="other">%d öğe</item>
     </plurals>
+    <string name="nav_tools_menu">araçlar menüsü</string>
+    <string name="nav_clean">Temizle</string>
+    <string name="nav_incognito">Gizli mod</string>
     <string name="nav_incognito_on">Gizli mod açık, indirmeler kaydedilmiyor</string>
-    <string name="nav_incognito_off">Gizli mod kapalı</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Ara veya URL yapıştır</string>

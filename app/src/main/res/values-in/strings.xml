@@ -126,8 +126,10 @@
     <plurals name="gallery_items">
         <item quantity="other">%d item</item>
     </plurals>
+    <string name="nav_tools_menu">menu alat</string>
+    <string name="nav_clean">Bersihkan</string>
+    <string name="nav_incognito">Samaran</string>
     <string name="nav_incognito_on">Mode samaran aktif, unduhan tidak dicatat</string>
-    <string name="nav_incognito_off">Mode samaran nonaktif</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">Cari atau masukkan URL</string>

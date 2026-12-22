@@ -126,8 +126,10 @@
     <plurals name="gallery_items">
         <item quantity="other">%d 件</item>
     </plurals>
+    <string name="nav_tools_menu">ツールメニュー</string>
+    <string name="nav_clean">クリーン</string>
+    <string name="nav_incognito">シークレット</string>
     <string name="nav_incognito_on">シークレットモード有効、ダウンロードは記録されません</string>
-    <string name="nav_incognito_off">シークレットモード無効</string>
 
     <!-- DownloadScreen -->
     <string name="download_search_hint">検索または URL を入力</string>

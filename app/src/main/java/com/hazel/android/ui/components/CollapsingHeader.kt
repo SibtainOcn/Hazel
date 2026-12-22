@@ -51,6 +51,9 @@ class CollapsingHeaderState internal constructor(private val scope: CoroutineSco
     /** Set by the screen that owns the list. */
     var canCollapse: () -> Boolean = { false }
 
+    /** The block stays as it is while this holds, as when something is opened in it. */
+    var held: () -> Boolean = { false }
+
     private val total: Float get() {
         var sum = 0
         for (h in heights) sum += h
@@ -64,7 +67,7 @@ class CollapsingHeaderState internal constructor(private val scope: CoroutineSco
     }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (available.y == 0f || !canCollapse()) return Offset.Zero
+        if (available.y == 0f || held() || !canCollapse()) return Offset.Zero
         settling?.cancel()
         val next = (offset + available.y).coerceIn(-total, 0f)
         val used = next - offset
