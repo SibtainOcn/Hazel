@@ -471,7 +471,7 @@
             android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widgets: Paste and Downloads; Trimmer and Converter. -->
+        <!-- Home-screen widgets: Media, Gallery and Downloads; Trimmer, Converter and Lyrics. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
             android:exported="true"
@@ -496,7 +496,7 @@
                 android:resource="@xml/tools_widget_info" />
         </receiver>
 
-        <!-- Reads the copied link for the widget's Paste, then gets out of the way. -->
+        <!-- Reads the copied link for the widget's Media and Gallery, then gets out of the way. -->
         <activity
             android:name=".widget.WidgetClipActivity"
             android:exported="false"

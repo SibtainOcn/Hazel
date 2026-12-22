@@ -19,10 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 - Sheets, dialogs and screens open more smoothly with Glass on.
+- Home-screen widgets open at full width on five-column home screens, with every label at the same size.
 - Downloads in the default Hazel folder open again after a reinstall, once access to the folder is allowed.
 - The Developer card on Support and the language banner use the same fill as the rows instead of a solid accent block.
 
 ### Changed
+- The quick actions widget has Media and Gallery buttons for a copied link, beside Downloads, and both widgets show labels under the icons.
+- The app icon's long-press shortcuts have larger, clearer icons.
 - Light theme uses a warm cream ground, and Glass on light lets the glow show through cards and rows as it does on dark.
 - Appearance looks: Daylight turns on accent glass, Sand glass gives way to Teal glass, and the previews match the real colours.
 - A saved link's menu is a sheet like a download's: Download now, quick tiles for Select, Copy, Share and Open link, then Adjust and Remove.
