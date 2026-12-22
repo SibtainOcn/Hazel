@@ -128,6 +128,12 @@ internal fun StudioPlan.estimateBytes(parts: List<StudioClip>, sizeOf: (StudioCl
     }
 }
 
+/** Room the export needs: the parts and the joined file, or the encoded file and its copy in the save folder, stand side by side. */
+internal fun StudioPlan.spaceNeeded(parts: List<StudioClip>, sizeOf: (StudioClip) -> Long): Long =
+    estimateBytes(parts, sizeOf) * 2 + SPARE_BYTES
+
+internal const val SPARE_BYTES = 32L * 1024 * 1024
+
 /** Every ffmpeg command Studio runs. [input] is how the picked file is named to ffmpeg. */
 internal object StudioCommands {
 
@@ -160,8 +166,9 @@ internal object StudioCommands {
         finish(head(ffmpeg) + listOf("-f", "concat", "-safe", "0", "-i", list), listOf("-c:a", "copy"), output, metadata, picture)
 
     /** [clip] as raw samples on stdout, in the encoder's rate and channels. */
-    fun decode(ffmpeg: String, input: List<String>, clip: StudioClip, audio: StudioAudio, rate: Int, channels: Int): List<String> = buildList {
+    fun decode(ffmpeg: String, input: List<String>, clip: StudioClip, audio: StudioAudio, rate: Int, channels: Int, threads: Int): List<String> = buildList {
         addAll(head(ffmpeg))
+        addAll(listOf("-threads", "$threads"))
         if (clip.fromUs > 0) addAll(listOf("-ss", seconds(clip.fromUs)))
         addAll(input)
         if (!clip.toFileEnd) addAll(listOf("-t", seconds(clip.lengthUs)))
@@ -169,11 +176,11 @@ internal object StudioCommands {
     }
 
     /** Encodes the raw samples arriving on stdin. */
-    fun encode(ffmpeg: String, plan: StudioPlan.Encode, output: String, metadata: List<String>, picture: String?): List<String> =
+    fun encode(ffmpeg: String, plan: StudioPlan.Encode, output: String, metadata: List<String>, picture: String?, threads: Int): List<String> =
         // No -nostdin here: stdin is the sound.
         finish(
             head(ffmpeg) - "-nostdin" + listOf("-f", "f32le", "-ar", "${plan.rate}", "-ac", "${plan.channels}", "-i", "pipe:0"),
-            plan.codecArgs, output, metadata, picture
+            plan.codecArgs + listOf("-threads", "$threads"), output, metadata, picture
         )
 
     private fun finish(start: List<String>, codec: List<String>, output: String, metadata: List<String>, picture: String?) = buildList {

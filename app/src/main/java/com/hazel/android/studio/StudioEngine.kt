@@ -23,6 +23,9 @@ class StudioInput(val args: List<String>, val start: (ProcessBuilder) -> Process
 /** The picked file is gone or may no longer be read. */
 class StudioUnreadable(message: String) : IOException(message)
 
+/** No room for the copy a file needs. */
+class StudioFull : IOException("No space left")
+
 /** Gives ffmpeg one clip's file at a time; anything made for it is gone once [use] returns. */
 interface StudioInputs {
     /** Throws [StudioUnreadable] when the file cannot be opened. */
@@ -34,14 +37,19 @@ class StudioEngine(
     private val ffmpeg: String,
     private val libraries: String?,
     private val work: File,
-    private val inputs: StudioInputs
+    private val inputs: StudioInputs,
+    /** Asked as each ffmpeg step starts. */
+    private val threads: () -> Int = { 1 }
 ) {
     /** [clip] is the place in the row of the clip that could not be read, -1 when it is not about one. */
-    class Failure(val clip: Int, message: String) : IOException(message)
+    class Failure(val clip: Int, message: String, val starved: Boolean = false) : IOException(message)
 
     @Volatile var stopped = false
         private set
     private val running = mutableSetOf<Process>()
+    @Volatile private var spare = false
+
+    private fun threads(): Int = if (spare) 1 else threads.invoke().coerceAtLeast(1)
 
     fun stop() {
         stopped = true
@@ -51,6 +59,7 @@ class StudioEngine(
     /**
      * Writes [parts] into [output] with [metadata] and [picture] (a JPEG for a cover stream).
      * [onProgress] gets 0..1 and the part being worked on. Throws [Failure]; returns false when stopped.
+     * A step the system killed, or that ran out of memory, is tried once more on one thread.
      */
     fun run(
         parts: List<StudioClip>,
@@ -61,10 +70,18 @@ class StudioEngine(
         picture: String?,
         onProgress: (Float, Int) -> Unit
     ): Boolean {
+        fun make() = when (plan) {
+            is StudioPlan.Copy -> join(parts, plan, audio, output, metadata, picture, onProgress)
+            is StudioPlan.Encode -> encode(parts, plan, audio, output, metadata, picture, onProgress)
+        }
         try {
-            when (plan) {
-                is StudioPlan.Copy -> join(parts, plan, audio, output, metadata, picture, onProgress)
-                is StudioPlan.Encode -> encode(parts, plan, audio, output, metadata, picture, onProgress)
+            try {
+                make()
+            } catch (e: Failure) {
+                if (!e.starved || stopped) throw e
+                spare = true
+                output.delete()
+                make()
             }
         } catch (e: IOException) {
             if (stopped) return false
@@ -110,7 +127,7 @@ class StudioEngine(
         val frame = StudioCommands.SAMPLE_BYTES * plan.channels
         val total = parts.sumOf { it.lengthUs }.coerceAtLeast(1)
         val totalBytes = (StudioCommands.frames(total, plan.rate) * frame).coerceAtLeast(1)
-        val encoder = start(StudioCommands.encode(ffmpeg, plan, output.absolutePath, metadata, picture))
+        val encoder = start(StudioCommands.encode(ffmpeg, plan, output.absolutePath, metadata, picture, threads()))
         try {
             // A dead encoder shows as a broken pipe here; its own words come from finish.
             val broken = try {
@@ -153,7 +170,7 @@ class StudioEngine(
         input: StudioInput, clip: StudioClip, audio: StudioAudio, plan: StudioPlan.Encode, index: Int,
         sound: OutputStream, asked: Long, report: (Long) -> Unit
     ): Long {
-        val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels), input.start)
+        val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels, threads()), input.start)
         try {
             val limit = if (clip.toFileEnd) Long.MAX_VALUE else asked
             val poured = decoder.process.inputStream.use { pump(it, sound, limit, report) }
@@ -223,7 +240,10 @@ class StudioEngine(
     private fun finish(run: Run, clip: Int) {
         try {
             val code = run.process.waitFor()
-            if (code != 0 && !stopped) throw Failure(clip, tail(run.errors).ifBlank { "ffmpeg exited with $code" })
+            if (code != 0 && !stopped) {
+                val said = tail(run.errors)
+                throw Failure(clip, said.ifBlank { "ffmpeg exited with $code" }, starved = code in KILLED || "Cannot allocate memory" in said)
+            }
         } finally {
             end(run)
         }
@@ -244,10 +264,12 @@ class StudioEngine(
         private const val REPORT_BYTES = 1L shl 20
         private const val CUT_SHARE = 0.7f
         private const val TAIL_LINES = 12
+        /** Ended by SIGKILL or by its own abort. */
+        private val KILLED = setOf(137, 134)
         private val PATHS = Regex("""(?:/[^/\s:]+)+/""")
 
         fun builder(command: List<String>, libraries: String?): ProcessBuilder =
-            ProcessBuilder(command).apply { if (libraries != null) environment()["LD_LIBRARY_PATH"] = libraries }
+            ProcessBuilder(Processes.NICE + command).apply { if (libraries != null) environment()["LD_LIBRARY_PATH"] = libraries }
     }
 }
 

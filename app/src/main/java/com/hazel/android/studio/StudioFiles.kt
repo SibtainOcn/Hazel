@@ -20,6 +20,7 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.annotation.RequiresApi
 import com.hazel.android.util.StoragePaths
+import com.hazel.android.util.StorageSpace
 import java.io.File
 import java.io.FileDescriptor
 import java.io.IOException
@@ -112,6 +113,10 @@ class StudioReader(private val context: Context, private val work: File, private
                 return block(StudioInput(listOf("-i", "fd:")) { builder -> startReading(builder, it.fileDescriptor) })
             }
         }
+        work.mkdirs()
+        val size = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: 0
+        val free = StorageSpace.of(work)?.freeBytes
+        if (free != null && free < size + SPARE_BYTES) throw StudioFull()
         val copy = File.createTempFile("copy", ".media", work)
         try {
             try {

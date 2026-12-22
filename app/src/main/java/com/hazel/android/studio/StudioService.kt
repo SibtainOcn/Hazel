@@ -39,14 +39,14 @@ class StudioService : Service() {
             return START_NOT_STICKY
         }
         // First, whatever the export did since: the system kills a start that never goes foreground.
-        runCatching {
+        up = runCatching {
             val notification = StudioNotifications.build(this)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(StudioNotifications.PROGRESS_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             } else startForeground(StudioNotifications.PROGRESS_ID, notification)
-        }
-        up = true
-        if (!wish.arrived()) {
+        }.isSuccess
+        // Refused, for one after Android's daily limit: the export goes on without the service.
+        if (!wish.arrived() || !up) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }

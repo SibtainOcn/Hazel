@@ -49,10 +49,6 @@ object BurnSubs {
     private val DURATION = Regex("""Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
     private val OUT_TIME = Regex("""^out_time_us=(\d+)""")
 
-    /** The encode yields the CPU to the app's screen: same speed when idle, no stutter when not. */
-    private val NICE: List<String> by lazy {
-        File("/system/bin/nice").takeIf { it.canExecute() }?.let { listOf(it.path, "-n", "10") }.orEmpty()
-    }
     private val PROGRESS_LINE = Regex("""^[a-z_]+=""")
     private val PATH_PREFIX = Regex("""(?:/[^/\s:]+)+/""")
     private val STREAM_HEAD = Regex("""Stream #0:(\d+)""")
@@ -359,7 +355,7 @@ object BurnSubs {
     ): Result {
         if (stopped) return Result(false, true)
         val started = try {
-            ProcessBuilder(NICE + command)
+            ProcessBuilder(com.hazel.android.util.Processes.NICE + command)
                 .directory(folder)
                 .redirectErrorStream(true)
                 .apply {

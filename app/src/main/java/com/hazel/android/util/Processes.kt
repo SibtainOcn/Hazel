@@ -23,6 +23,11 @@ import kotlin.concurrent.thread
 object Processes {
     private val modern get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
+    /** Put before a command, it yields the CPU to the screen and to downloads: full speed when idle, no stutter when not. */
+    val NICE: List<String> by lazy {
+        File("/system/bin/nice").takeIf { it.canExecute() }?.let { listOf(it.path, "-n", "10") }.orEmpty()
+    }
+
     fun kill(p: Process) {
         if (modern) p.destroyForcibly() else p.destroy()
     }

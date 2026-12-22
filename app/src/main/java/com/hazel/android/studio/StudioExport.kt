@@ -74,7 +74,7 @@ object StudioExport {
 
     private const val TAG = "StudioExport"
     private const val SHOW_AFTER_MS = 1_200L
-    private const val SPARE_BYTES = 32L * 1024 * 1024
+    private const val TELL_EVERY_NS = 250_000_000L
     private const val AWAKE_LIMIT_MS = 6 * 60 * 60 * 1000L
     private const val TELL_AFTER_MS = 2_000L
 
@@ -172,8 +172,7 @@ object StudioExport {
     ): State {
         fun source(clip: StudioClip) = project.sources.getValue(clip.source)
         val plan = StudioPlan.of(parts, target) { source(it).audio }
-        // The parts and the joined file, or the encoded file and its copy in the save folder, stand side by side.
-        val needed = plan.estimateBytes(parts) { source(it).sizeBytes } * 2 + SPARE_BYTES
+        val needed = plan.spaceNeeded(parts) { source(it).sizeBytes }
         val free = StorageSpace.of(work)?.freeBytes
         if (free != null && free < needed) return State.Failed(Reason.SPACE, title)
 
@@ -181,7 +180,7 @@ object StudioExport {
         val ffmpeg = File(libraries, "libffmpeg.so")
         if (!ffmpeg.exists()) return State.Failed(Reason.OTHER, title)
         val reader = StudioReader(app, work) { project.sources.getValue(it).uri }
-        val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader)
+        val engine = StudioEngine(ffmpeg.absolutePath, libraries, work, reader) { StudioLoad.now(app).threads() }
         this.engine = engine
         if (stopped) return State.Idle
 
@@ -200,10 +199,14 @@ object StudioExport {
         val output = File(out, FileTrimmer.outputName(title, plan.extension))
 
         val clock = Clock()
+        var told = 0L
         val done = engine.run(
             parts, plan, { source(it).audio }, output, metadata,
             picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath
         ) { fraction, index ->
+            val now = System.nanoTime()
+            if (now - told < TELL_EVERY_NS) return@run
+            told = now
             val left = clock.secondsLeft(fraction)
             _state.update {
                 if (it !is State.Running) it
