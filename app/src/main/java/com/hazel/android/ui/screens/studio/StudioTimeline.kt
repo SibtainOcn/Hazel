@@ -247,10 +247,10 @@ private class Metrics(density: Density, private val overs: Int, private val lane
     val overTop = with(density) { 34.dp.toPx() }
     private val laneAt = 36.dp + ROW_PITCH * min(overs.toFloat(), FRONTS_SHOWN)
     val laneTop = with(density) { laneAt.toPx() }
-    val below = laneAt + 62.dp
+    val below = laneAt + 59.dp
     private val audioShown = if (overs > 0) 2 else ROWS_SHOWN
-    val height = laneAt + if (lanes == 0) 96.dp else 76.dp + ROW_PITCH * min(lanes, audioShown) + 8.dp
-    val laneHeight = with(density) { 70.dp.toPx() }
+    val height = laneAt + if (lanes == 0) 93.dp else 73.dp + ROW_PITCH * min(lanes, audioShown) + 8.dp
+    val laneHeight = with(density) { 67.dp.toPx() }
     val handle = with(density) { 16.dp.toPx() }
     val reach = with(density) { 14.dp.toPx() }
     val snap = with(density) { 10.dp.toPx() }
@@ -261,7 +261,7 @@ private class Metrics(density: Density, private val overs: Int, private val lane
     val slot = with(density) { 62.dp.toPx() }
     val pitch = with(density) { 66.dp.toPx() }
     val edge = with(density) { 48.dp.toPx() }
-    val rowTop = with(density) { (laneAt + 76.dp).toPx() }
+    val rowTop = with(density) { (laneAt + 73.dp).toPx() }
     val rowHeight = with(density) { 30.dp.toPx() }
     val rowPitch = with(density) { ROW_PITCH.toPx() }
     /** The most the row runs on by in one frame, under a finger at the side. */
