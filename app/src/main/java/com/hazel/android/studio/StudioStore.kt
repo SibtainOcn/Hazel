@@ -179,12 +179,12 @@ object StudioStore {
 
     internal fun encode(edit: StudioSnapshot): String = StringWriter().also { write(edit, it) }.toString()
 
-    /** Every clip and drawing that some steps share, once. */
     /** A clip, and the numbers of its drawing and lyrics, which many steps share. */
     private data class Written(val clip: StudioClip, val drawing: Int?, val sheet: Int?)
 
     private val NO_SHEET = LyricSheet(emptyList())
 
+    /** Every clip, drawing and lyrics that some steps share, once. */
     private class Shared {
         val drawings = mutableListOf<StudioDrawing>()
         val clips = mutableListOf<Written>()

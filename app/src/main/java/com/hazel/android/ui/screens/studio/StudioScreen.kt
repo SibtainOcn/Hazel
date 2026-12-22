@@ -270,7 +270,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             asking = StudioAsk.ADD
         } else if (song != null) singing = song
         else if (songs.size == 1) singing = songs.first().id
-        else whose = true
+        else if (songs.isNotEmpty()) whose = true
     }
     fun replace() {
         val clip = state.project.clip(state.selected) ?: return
@@ -391,7 +391,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioBar(
                 tools = when {
                     !state.rich -> StudioTool.songs(state.project.muted)
-                    chosen == null -> if (open != null) StudioTool.inside(open) else StudioTool.whole(state.visual, songs.isNotEmpty(), state.project.lyrics.isNotEmpty())
+                    chosen == null -> if (open != null) StudioTool.inside(open, songs.isNotEmpty()) else StudioTool.whole(state.visual, songs.isNotEmpty(), state.project.lyrics.isNotEmpty())
                     chosen.lyrics != null -> StudioTool.sung(state.sources[chosen.lyrics.song]?.audio != null)
                     chosen.made -> StudioTool.MADE
                     state.project.kindOf(chosen.id) == RowKind.OVER -> StudioTool.over(chosen.still, heard = state.sourceOf(chosen).audio != null)

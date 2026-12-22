@@ -112,9 +112,9 @@ internal enum class StudioTool {
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + (if (allMuted) MUTE_ALL else MUTE) + LYRICS
         /** Of a kind whose rows are open: more of it. */
-        fun inside(kind: LayerKind) = when (kind) {
+        fun inside(kind: LayerKind, heard: Boolean) = when (kind) {
             LayerKind.TEXT -> listOf(TEXT, DRAW)
-            LayerKind.LYRICS -> listOf(LYRICS, LYRICS_STYLE)
+            LayerKind.LYRICS -> listOfNotNull(LYRICS.takeIf { heard }, LYRICS_STYLE)
             else -> listOf(ADD)
         }
         fun whole(visual: Boolean, heard: Boolean, sung: Boolean) =
