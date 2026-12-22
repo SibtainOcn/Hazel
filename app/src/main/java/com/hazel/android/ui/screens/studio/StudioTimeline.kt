@@ -523,6 +523,8 @@ private fun Clips(
     val white = remember { ColorFilter.tint(Color.White) }
     val plusInk = remember(ground) { ColorFilter.tint(ground) }
 
+    val tickRoom = with(density) { max(64.dp.toPx(), 48.sp.toPx()) }
+
     Canvas(modifier) {
         val scale = timeline.scale
         if (scale <= 0f) return@Canvas
@@ -533,7 +535,7 @@ private fun Clips(
         fun xOf(us: Long) = middle + (us - line) / 1e6f * scale
         val bottom = metrics.laneTop + metrics.laneHeight
 
-        val step = TICKS.firstOrNull { it / 1e6f * scale >= 64.dp.toPx() } ?: TICKS.last()
+        val step = TICKS.firstOrNull { it / 1e6f * scale >= tickRoom } ?: TICKS.last()
         ticks.every(step)
         var tick = max(0L, (line - (middle / scale * 1e6f).toLong()) / step * step)
         while (tick <= row.lengthUs) {

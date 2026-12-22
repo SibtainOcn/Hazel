@@ -35,9 +35,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,7 +43,6 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Pause
@@ -104,12 +101,11 @@ import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.LeftToRight
-import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
 import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
-import com.hazel.android.ui.screens.preferences.SettingsHeader
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.util.PermissionHelper
@@ -209,7 +205,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     val back = { if (filled && !busy) leaving = true else onBack() }
     BackHandler(enabled = filled && !busy, onBack = back)
 
-    val controls: @Composable () -> Unit = {
+    val song: @Composable () -> Unit = {
         NowPlaying(state, timeline)
         Transport(
             state, timeline, played.playing,
@@ -219,6 +215,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
             },
             onUndo = vm::undo, onRedo = vm::redo
         )
+    }
+    val strip: @Composable () -> Unit = {
         LeftToRight {
             StudioTimeline(
                 timeline, state, vm.peaks, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
@@ -260,6 +258,10 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
                     }
                 },
                 muted = chosen?.muted == true,
+                onName = {
+                    hint = it
+                    hints++
+                },
                 onTool = { tool ->
                     when (tool) {
                         StudioTool.ADD -> pick()
@@ -276,38 +278,39 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        SettingsHeader(title = stringResource(R.string.studio_title), onBack = back) {
-            val ready = filled && !busy && !state.reading && timeline.carried < 0
-            ShapeIconButton(
-                onClick = {
-                    vm.preview.pause()
-                    naming = true
-                },
-                size = 48.dp, shape = CircleShape, enabled = ready
-            ) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.trimmer_details), modifier = Modifier.size(20.dp)) }
-            Spacer(Modifier.width(8.dp))
-            SheetDownloadPill(
-                label = stringResource(R.string.trimmer_export), icon = Icons.Filled.Check,
-                enabled = ready,
-                onClick = {
-                    vm.preview.pause()
-                    exporting = true
-                }
-            )
-        }
+        StudioHeader(
+            title = stringResource(R.string.studio_title), onBack = back,
+            label = stringResource(R.string.trimmer_export), icon = Icons.Filled.Check,
+            enabled = filled && !busy && !state.reading && timeline.carried < 0,
+            onClick = {
+                vm.preview.pause()
+                exporting = true
+            },
+            onDetails = {
+                vm.preview.pause()
+                naming = true
+            }
+        )
         if (state.opening) Unit
         else if (!filled) Empty(state.reading, onAdd = ::pick)
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            if (maxHeight < SHORT && maxWidth > maxHeight) Row(modifier = Modifier.fillMaxSize()) {
-                Preview(state, timeline, Modifier.weight(0.4f).fillMaxHeight().padding(start = 16.dp, bottom = 14.dp))
-                Column(modifier = Modifier.weight(0.6f).verticalScroll(rememberScrollState())) {
-                    controls()
+            if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
+                    Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
+                    song()
+                }
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(0.55f).fillMaxHeight().verticalScroll(rememberScrollState())
+                ) {
+                    strip()
                     tools()
                 }
             } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Preview(state, timeline, Modifier.fillMaxWidth().weight(1f, fill = false).height(268.dp).padding(horizontal = 16.dp))
-                    controls()
+                    song()
+                    strip()
                 }
                 Column { tools() }
             }
@@ -459,7 +462,7 @@ private fun Clock(timeline: TimelineState, lengthUs: Long) {
             },
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = ink.copy(alpha = 0.6f),
-            maxLines = 1
+            maxLines = 2
         )
     }
 }

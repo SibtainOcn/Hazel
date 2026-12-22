@@ -73,9 +73,7 @@ import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.rememberAnimationsOn
-import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
-import com.hazel.android.ui.screens.preferences.SettingsHeader
 import com.hazel.android.util.MediaOpener
 import kotlinx.coroutines.launch
 
@@ -86,12 +84,8 @@ internal fun StudioExporting(state: StudioExport.State.Running, onBack: () -> Un
     Page(
         title = stringResource(R.string.studio_exporting),
         onBack = onBack,
-        action = {
-            SheetDownloadPill(
-                label = stringResource(R.string.trimmer_stop), icon = Icons.Filled.Close,
-                enabled = true, onClick = StudioExport::stop, tonal = true
-            )
-        }
+        label = stringResource(R.string.trimmer_stop), icon = Icons.Filled.Close,
+        onAction = StudioExport::stop, tonal = true
     ) {
         Picture(Color(0xFF241B2B)) {
             if (state.cover != null) {
@@ -137,7 +131,7 @@ internal fun StudioSaved(entry: HistoryEntry, onDone: () -> Unit) {
     Page(
         title = stringResource(R.string.trimmer_saved_title),
         onBack = onDone,
-        action = { SheetDownloadPill(stringResource(R.string.batch_menu_done), Icons.Filled.Check, enabled = true, onClick = onDone) }
+        label = stringResource(R.string.batch_menu_done), icon = Icons.Filled.Check, onAction = onDone
     ) {
         Picture(MaterialTheme.colorScheme.primary) {
             Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(92.dp))
@@ -173,9 +167,12 @@ internal fun StudioSaved(entry: HistoryEntry, onDone: () -> Unit) {
 }
 
 @Composable
-private fun Page(title: String, onBack: () -> Unit, action: @Composable () -> Unit, content: @Composable () -> Unit) {
+private fun Page(
+    title: String, onBack: () -> Unit, label: String, icon: ImageVector, onAction: () -> Unit,
+    tonal: Boolean = false, content: @Composable () -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
-        SettingsHeader(title = title, onBack = onBack, actions = { action() })
+        StudioHeader(title, onBack, label, icon, onAction, tonal = tonal)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
