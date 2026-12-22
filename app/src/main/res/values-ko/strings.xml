@@ -475,7 +475,6 @@
     <string name="lyrics_tool_unreadable_body">Hazel이 읽을 수 있는 노래 파일이 아니에요. 다른 파일을 고르세요.</string>
     <string name="studio_row_hint">동영상, 사진, 음악을 자르고 이어 붙이기</string>
     <string name="studio_empty">동영상이나 오디오를 선택해 시작하세요.</string>
-    <string name="studio_reading">파일을 읽는 중</string>
     <string name="studio_unreadable">Hazel이 일부 파일을 읽지 못했습니다.</string>
     <string name="studio_timeline">타임라인</string>
     <string name="studio_undo">실행 취소</string>

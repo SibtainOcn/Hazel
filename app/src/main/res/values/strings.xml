@@ -498,7 +498,6 @@
     <string name="studio_title" translatable="false">Studio</string>
     <string name="studio_row_hint">Cut and join videos, pictures and music</string>
     <string name="studio_empty">Pick a video or audio to get started.</string>
-    <string name="studio_reading">Reading the files</string>
     <string name="studio_unreadable">Hazel could not read some of the files.</string>
     <string name="studio_timeline">Timeline</string>
     <string name="studio_undo">Undo</string>

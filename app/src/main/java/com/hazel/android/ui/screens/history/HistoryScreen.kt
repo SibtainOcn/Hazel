@@ -181,6 +181,7 @@ fun HistoryScreen(
     onDownloadAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    onStudio: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onLyrics: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
@@ -410,6 +411,7 @@ fun HistoryScreen(
             hidden = entry.hidden,
             noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
+            onStudio = { onStudio(entry) }.takeIf { present && entry.fileUri.isNotBlank() },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
             onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
@@ -1219,6 +1221,8 @@ internal class EntryActions(
     /** Gone only because Hazel lost access to its folder; the folder card asks for it again. */
     val noAccess: Boolean = false,
     val onTags: () -> Unit = {},
+    /** Null when the entry's file is gone. */
+    val onStudio: (() -> Unit)? = null,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null,

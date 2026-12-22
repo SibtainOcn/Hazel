@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.material.icons.filled.GraphicEq
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -194,6 +195,7 @@ internal fun HistoryItemSheetBody(
     }
     val rows = buildList {
         add(SheetAction(R.string.properties_show_file, Icons.Filled.FolderOpen, actions.onShowFile, place, opens = true))
+        actions.onStudio?.let { add(SheetAction(R.string.studio_row_title, Icons.Filled.GraphicEq, it, opens = true)) }
         add(SheetAction(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, actions.onRemove))
         if (present) add(SheetAction(R.string.history_card_delete, Icons.Filled.DeleteForever, actions.onDeleteFile))
         add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags, entry.tags.size.takeIf { it > 0 }?.toString()))

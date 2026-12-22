@@ -484,7 +484,6 @@
     <string name="lyrics_tool_unreadable_body">یہ فائل ایسا گانا نہیں جسے Hazel پڑھ سکے۔ کوئی اور منتخب کریں۔</string>
     <string name="studio_row_hint">ویڈیوز، تصویریں اور موسیقی کاٹیں اور جوڑیں</string>
     <string name="studio_empty">شروع کرنے کے لیے ویڈیو یا آڈیو منتخب کریں۔</string>
-    <string name="studio_reading">فائلیں پڑھی جا رہی ہیں</string>
     <string name="studio_unreadable">Hazel کچھ فائلیں نہیں پڑھ سکا۔</string>
     <string name="studio_timeline">ٹائم لائن</string>
     <string name="studio_undo">واپس کریں</string>

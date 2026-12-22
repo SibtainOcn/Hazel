@@ -376,6 +376,12 @@ fun AppNavigation(
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")
                 },
+                onStudio = { entry ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.studio =
+                        com.hazel.android.studio.StudioPick(android.net.Uri.parse(entry.fileUri), entry.id)
+                    navController.popBackStack(STUDIO_ROUTE, inclusive = false)
+                    navController.navigate(StudioNotifications.ROUTE) { launchSingleTop = true }
+                },
                 onConvert = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("converter")

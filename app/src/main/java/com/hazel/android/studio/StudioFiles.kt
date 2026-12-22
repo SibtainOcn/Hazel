@@ -11,6 +11,8 @@
 
 package com.hazel.android.studio
 
+import java.io.OutputStream
+import java.io.InputStream
 import android.Manifest
 import android.content.ContentResolver
 import android.content.Context
@@ -110,8 +112,8 @@ class StudioReader(private val context: Context, private val work: File, private
 
     override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = use(uriOf(clip.source), block = block)
 
-    /** Without [copies], a file that cannot be read in place is refused. */
-    fun <T> use(uri: Uri, copies: Boolean = true, block: (StudioInput) -> T): T {
+    /** Without [copies], a file that cannot be read in place is refused. [onCopy] is told how much of a copy is made, 0..1. */
+    fun <T> use(uri: Uri, copies: Boolean = true, onCopy: (Float) -> Unit = {}, block: (StudioInput) -> T): T {
         val file = try {
             context.contentResolver.openFileDescriptor(uri, "r")
         } catch (e: Exception) {
@@ -130,7 +132,7 @@ class StudioReader(private val context: Context, private val work: File, private
         val copy = File.createTempFile("copy", ".media", work)
         try {
             try {
-                context.contentResolver.openInputStream(uri)?.use { from -> copy.outputStream().use { from.copyTo(it, COPY_BUFFER) } }
+                context.contentResolver.openInputStream(uri)?.use { from -> copy.outputStream().use { pour(from, it, size, onCopy) } }
                     ?: throw StudioUnreadable("no stream")
             } catch (e: SecurityException) {
                 throw StudioUnreadable(e.javaClass.simpleName)
@@ -138,6 +140,19 @@ class StudioReader(private val context: Context, private val work: File, private
             return block(StudioInput(listOf("-i", copy.absolutePath)) { it.start() })
         } finally {
             copy.delete()
+        }
+    }
+
+    private fun pour(from: InputStream, to: OutputStream, size: Long, onCopy: (Float) -> Unit) {
+        val buffer = ByteArray(COPY_BUFFER)
+        var done = 0L
+        while (true) {
+            val read = from.read(buffer)
+            if (read < 0) return
+            to.write(buffer, 0, read)
+            done += read
+            // Some apps do not say how large their file is.
+            if (size > 0) onCopy((done.toFloat() / size).coerceAtMost(1f))
         }
     }
 

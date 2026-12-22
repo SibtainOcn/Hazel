@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.ui.screens.preferences.ToolLaunch
+import kotlinx.coroutines.flow.first
 import com.hazel.android.ui.components.player.GlassIcon
 import androidx.compose.material.icons.filled.Fullscreen
 import com.hazel.android.studio.stepLayer
@@ -135,6 +137,16 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     val export by StudioExport.state.collectAsState()
 
     LaunchedEffect(saved) { if (saved != null) StudioExport.reopen(context, saved) }
+    // A download sent here goes after what is in the edit, once an export still running is done with it.
+    val handed = remember { ToolLaunch.studio != null }
+    LaunchedEffect(Unit) {
+        if (!handed) return@LaunchedEffect
+        StudioExport.dismiss(context)
+        StudioExport.state.first { it !is StudioExport.State.Running && it !is StudioExport.State.Saved }
+        val file = ToolLaunch.studio ?: return@LaunchedEffect
+        ToolLaunch.studio = null
+        vm.add(listOf(file))
+    }
     LifecycleStartEffect(vm) {
         StudioExport.watched = true
         onStopOrDispose {
@@ -149,12 +161,12 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
         is StudioExport.State.Saved -> {
             val done = {
                 StudioExport.dismiss(context)
-                if (state.row.clips.isEmpty()) onBack()
+                if (state.row.clips.isEmpty() && ToolLaunch.studio == null) onBack()
             }
             BackHandler(onBack = done)
             StudioSaved(now.entry, onDone = done)
         }
-        else -> Editor(vm, state, busy = now is StudioExport.State.Running, quiet = saved != null, onBack = onBack)
+        else -> Editor(vm, state, busy = now is StudioExport.State.Running, quiet = saved != null || handed, onBack = onBack)
     }
 
     val failed = export as? StudioExport.State.Failed ?: return
@@ -299,12 +311,12 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             timeline.carried >= 0 -> R.string.studio_drop_hint
             timeline.lift != null -> R.string.studio_layer_hint
             hint != null -> hint
-            resting.reading -> R.string.studio_reading
             played.failed -> R.string.studio_cannot_play
             else -> null
         }
+        val reading = resting.reading && timeline.carried < 0 && timeline.lift == null && hint == null
         Text(
-            line?.let { stringResource(it) }.orEmpty(),
+            if (reading) readingText(vm) else line?.let { stringResource(it) }.orEmpty(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             textAlign = TextAlign.Center,
@@ -416,7 +428,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             }
         )
         if (state.opening) Unit
-        else if (!filled) Empty(state.reading, onAdd = ::pick)
+        else if (!filled) Empty(vm, state.reading, onAdd = ::pick)
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val open = state.panel != null
             // The one player draws either here or over the whole screen.
@@ -688,9 +700,15 @@ private fun Clock(timeline: TimelineState, lengthUs: Long) {
     }
 }
 
+@Composable
+private fun readingText(vm: StudioViewModel): String {
+    val percent by vm.readPercent.collectAsState()
+    return stringResource(R.string.trimmer_reading, percent)
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Empty(reading: Boolean, onAdd: () -> Unit) {
+private fun Empty(vm: StudioViewModel, reading: Boolean, onAdd: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -699,7 +717,7 @@ private fun Empty(reading: Boolean, onAdd: () -> Unit) {
         if (reading) {
             HazelWavyIndicator()
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.studio_reading), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(readingText(vm), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         } else {
             Box(
                 contentAlignment = Alignment.Center,

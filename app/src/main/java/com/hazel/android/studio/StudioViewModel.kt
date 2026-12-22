@@ -181,6 +181,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private var nextSource = 1
     private val readers = mutableSetOf<StudioSourceReader>()
 
+    private val _readPercent = MutableStateFlow(0)
+    /** How far the files being read are. Apart from [state], which would redraw the editor with it. */
+    val readPercent = _readPercent.asStateFlow()
+
     private val _state = MutableStateFlow(StudioState())
     val state: StateFlow<StudioState> = _state.asStateFlow()
 
@@ -384,14 +388,21 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private suspend fun readAll(files: List<Pair<Int, StudioPick>>): List<StudioRead> {
         val reader = withContext(Dispatchers.IO) { StudioSourceReader(app, work) }
         readers += reader
+        val shares = FloatArray(files.size)
+        fun report(i: Int, share: Float) = synchronized(shares) {
+            shares[i] = share
+            _readPercent.value = (shares.sum() / shares.size * 100).toInt().coerceIn(0, 100)
+        }
+        _readPercent.value = 0
         return try {
             coroutineScope {
                 val room = Semaphore(READ_AT_ONCE)
-                files.map { (id, file) ->
+                files.mapIndexed { i, (id, file) ->
                     async(Dispatchers.IO) {
                         room.withPermit {
                             val held = file.entry != null || StudioFiles.hold(app, file.uri)
-                            val read = reader.read(id, file.uri)
+                            val read = reader.read(id, file.uri) { report(i, it * COPY_SHARE) }
+                            report(i, 1f)
                             if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry, lent = !held)) else read
                         }
                     }
@@ -777,6 +788,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
+        /** Of one file, the rest being what is read of it. */
+        const val COPY_SHARE = 0.95f
         const val READ_AT_ONCE = 3
         const val SAVE_AFTER_MS = 500L
     }

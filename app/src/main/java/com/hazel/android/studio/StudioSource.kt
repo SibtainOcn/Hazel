@@ -79,9 +79,10 @@ internal class StudioSourceReader(private val context: Context, private val work
 
     fun stop() = engine.stop()
 
-    fun read(id: Int, uri: Uri): StudioRead = try {
+    /** [onProgress] gets how much of a file that has to be copied first is there, 0..1. */
+    fun read(id: Int, uri: Uri, onProgress: (Float) -> Unit = {}): StudioRead = try {
         val still = typeOf(uri)?.startsWith("image/") == true
-        val source = if (still) picture(id, uri) else reader.use(uri) { input -> read(id, uri, input) }
+        val source = if (still) picture(id, uri) else reader.use(uri, onCopy = onProgress) { input -> read(id, uri, input) }
         source?.let(StudioRead::Found) ?: StudioRead.Unreadable
     } catch (_: StudioFull) {
         StudioRead.Full

@@ -475,7 +475,6 @@
     <string name="lyrics_tool_unreadable_body">File itu bukan lagu yang bisa dibaca Hazel. Pilih yang lain.</string>
     <string name="studio_row_hint">Potong dan gabungkan video, gambar, dan musik</string>
     <string name="studio_empty">Pilih video atau audio untuk memulai.</string>
-    <string name="studio_reading">Membaca file</string>
     <string name="studio_unreadable">Hazel tidak bisa membaca beberapa file.</string>
     <string name="studio_timeline">Linimasa</string>
     <string name="studio_undo">Urungkan</string>

@@ -475,7 +475,6 @@
     <string name="lyrics_tool_unreadable_body">该文件不是 Hazel 能读取的歌曲。请选择其他文件。</string>
     <string name="studio_row_hint">剪切和拼接视频、图片和音乐</string>
     <string name="studio_empty">选择视频或音频即可开始。</string>
-    <string name="studio_reading">正在读取文件</string>
     <string name="studio_unreadable">Hazel 无法读取部分文件。</string>
     <string name="studio_timeline">时间轴</string>
     <string name="studio_undo">撤销</string>

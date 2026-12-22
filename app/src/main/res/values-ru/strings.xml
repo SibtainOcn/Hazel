@@ -502,7 +502,6 @@
     <string name="lyrics_tool_unreadable_body">Этот файл не песня, которую может прочитать Hazel. Выберите другой.</string>
     <string name="studio_row_hint">Обрезка и склейка видео, картинок и музыки</string>
     <string name="studio_empty">Выберите видео или аудио, чтобы начать.</string>
-    <string name="studio_reading">Чтение файлов</string>
     <string name="studio_unreadable">Hazel не смог прочитать некоторые файлы.</string>
     <string name="studio_timeline">Монтажная лента</string>
     <string name="studio_undo">Отменить</string>
