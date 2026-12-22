@@ -561,6 +561,8 @@
     <string name="studio_tool_to_over">В наложение</string>
     <string name="studio_text_hint">Перетащите по видео</string>
     <string name="studio_text_type">Введите текст</string>
+    <string name="studio_font">Шрифт</string>
+    <string name="studio_ink">Цвет</string>
     <string name="studio_text_opacity">Непрозрачность</string>
     <string name="studio_color">Цвет %1$d</string>
     <string name="studio_draw_hint">На видео</string>
@@ -597,6 +599,7 @@
     <string name="studio_music">Музыка</string>
     <string name="studio_pictures">Изображения</string>
     <string name="studio_format_video">Видео MP4, %1$d × %2$d, %3$d к/с</string>
+    <string name="studio_copy_failed">Не удалось скопировать «%s», файл работает, только пока Hazel открыт</string>
     <string name="studio_too_close">Слишком близко к краю клипа</string>
     <string name="studio_drop_hint">Отпустите там, где он должен звучать</string>
     <string name="studio_cannot_play">Телефон не может воспроизвести этот клип, но его можно экспортировать.</string>

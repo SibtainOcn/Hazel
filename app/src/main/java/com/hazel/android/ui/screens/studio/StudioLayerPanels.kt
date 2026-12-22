@@ -11,6 +11,21 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.roundToIntRect
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -125,60 +140,144 @@ private fun Amount(label: String, value: Int, range: IntRange, rest: Int?, shown
     }
 }
 
+/** What of the words is being changed under the field. */
+private enum class TextPage(val label: Int) { FONT(R.string.studio_font), INK(R.string.studio_ink), GROUND(R.string.subtitles_background) }
+
+/** The field sits on the keyboard, and the pages are where the keyboard was. */
 @Composable
-internal fun StudioTextPanel(vm: StudioViewModel, state: StudioState, modifier: Modifier = Modifier) {
+internal fun StudioTextPanel(vm: StudioViewModel, state: StudioState, room: StudioRoom, modifier: Modifier = Modifier) {
     val haptics = rememberHaptics()
     val words = state.shown.clip(state.selected)?.words ?: return
     val scheme = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
+    val focused = LocalFocusManager.current
+    val density = LocalDensity.current
     // The keyboard comes by itself only for new words.
     var greeted by rememberSaveable { mutableStateOf(words.text.isNotEmpty()) }
     LaunchedEffect(Unit) {
         if (!greeted) runCatching { focus.requestFocus() }
         greeted = true
     }
+    DisposableEffect(room) { onDispose { room.covered = 0 } }
     // Held here as well, since the field must have each letter back at once.
     var typed by remember { mutableStateOf(words.text) }
-    Panel(
-        vm, stringResource(R.string.studio_tool_text), stringResource(R.string.studio_text_hint), modifier,
-        onReset = { vm.words { StudioWords(it.text) } }
-    ) {
-        BasicTextField(
-            value = typed,
-            onValueChange = { text ->
-                typed = text.take(LONGEST)
-                vm.words { it.copy(text = typed) }
+    var page by rememberSaveable { mutableStateOf(TextPage.FONT) }
+    val typing by remember(room, density) { derivedStateOf { room.keyboardTarget(density) > 0 } }
+    /** Where the title is, which gives way to the field where there is little height. */
+    var slot by remember { mutableStateOf(IntRect.Zero) }
+    var tight by remember { mutableStateOf(false) }
+    /** The height the keyboard had, kept for the pages. */
+    val kept = remember(room) { intArrayOf(0) }
+
+    Layout(
+        contents = listOf(
+            // The preview above the panel is still for dragging the words.
+            { Box(Modifier.blocking()) },
+            {
+                PanelHeader(
+                    vm, stringResource(R.string.studio_tool_text), stringResource(R.string.studio_text_hint),
+                    onReset = { vm.words { StudioWords(it.text) } },
+                    names = Modifier
+                        .onPlaced { at ->
+                            val row = at.parentLayoutCoordinates?.parentLayoutCoordinates ?: return@onPlaced
+                            slot = row.localBoundingBoxOf(at).roundToIntRect()
+                        }
+                        .then(if (tight) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier)
+                )
             },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
-            cursorBrush = SolidColor(scheme.primary),
-            maxLines = 4,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(focus),
-            decorationBox = { field ->
-                Box(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.onSurface.copy(alpha = 0.08f)).padding(horizontal = 16.dp, vertical = 14.dp)) {
-                    if (typed.isEmpty()) Text(
-                        stringResource(R.string.studio_text_type), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface.copy(alpha = 0.5f)
-                    )
-                    field()
+            {
+                BasicTextField(
+                    value = typed,
+                    onValueChange = { text ->
+                        typed = text.take(LONGEST)
+                        vm.words { it.copy(text = typed) }
+                    },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+                    cursorBrush = SolidColor(scheme.primary),
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    decorationBox = { field ->
+                        Box(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.onSurface.copy(alpha = 0.08f)).padding(horizontal = 16.dp, vertical = 14.dp)) {
+                            if (typed.isEmpty()) Text(
+                                stringResource(R.string.studio_text_type), style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurface.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                            field()
+                        }
+                    }
+                )
+            },
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    TextPage.entries.forEachIndexed { i, it ->
+                        val chosen = page == it && !typing
+                        Half(stringResource(it.label), null, chosen, first = i == 0, last = i == TextPage.entries.lastIndex) { interaction ->
+                            Modifier.selectable(selected = chosen, interactionSource = interaction, indication = ripple(), role = Role.Tab) {
+                                if (!chosen) haptics.pick()
+                                page = it
+                                focused.clearFocus()
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 20.dp)
+                ) {
+                    when (page) {
+                        TextPage.FONT -> StudioChoices(StudioFont.entries, chosen = { it == words.font }) { font, placed ->
+                            val family = remember(font) { FontFamily(vm.art.typeface(font)) }
+                            StudioChip(font.label, chosen = font == words.font, placed, family) {
+                                if (font != words.font) haptics.pick()
+                                vm.words { it.copy(font = font) }
+                            }
+                        }
+                        TextPage.INK -> key(page) { Colors(words.ink) { color -> if (color != null) vm.words { it.copy(ink = color) } } }
+                        TextPage.GROUND -> key(page) {
+                            Colors(words.ground, canBeNone = true) { color -> vm.words { it.copy(ground = color) } }
+                            if (words.ground != null) Amount(stringResource(R.string.studio_text_opacity), words.cover, 0..100, rest = null) { cover ->
+                                vm.words { it.copy(cover = cover) }
+                            }
+                        }
+                    }
                 }
             }
+        ),
+        modifier = modifier.rising()
+    ) { (grounds, heads, fields, tabs, pages), limits ->
+        val wide = Constraints.fixedWidth(limits.maxWidth)
+        val whole = limits.maxHeight
+        val now = room.keyboard(this)
+        val going = room.keyboardTarget(this)
+        if (going > 0 && now == going) kept[0] = going
+        val keys = maxOf(now, kept[0]).coerceAtMost(whole)
+
+        val head = heads.first().measure(wide)
+        val tab = tabs.first().measure(wide)
+        val side = 16.dp.roundToPx()
+        val small = whole - now < head.height + tab.height + LINE.roundToPx()
+        tight = small
+        val field = fields.first().measure(
+            if (small) Constraints(maxWidth = slot.width.coerceAtLeast(1), maxHeight = head.height)
+            else Constraints(maxWidth = limits.maxWidth - 2 * side, maxHeight = whole - now - head.height - tab.height)
         )
-        StudioChoices(StudioFont.entries, chosen = { it == words.font }) { font, placed ->
-            val family = remember(font) { FontFamily(vm.art.typeface(font)) }
-            StudioChip(font.label, chosen = font == words.font, placed, family) {
-                if (font != words.font) haptics.pick()
-                vm.words { it.copy(font = font) }
+        val top = if (small) head.height else head.height + field.height + tab.height
+        val tall = maxOf(room.under.coerceAtMost(whole), (top + keys).coerceAtMost(whole))
+        val shown = pages.first().measure(Constraints.fixed(limits.maxWidth, (tall - top).coerceAtLeast(0)))
+        val ground = grounds.first().measure(Constraints.fixed(limits.maxWidth, tall))
+        layout(limits.maxWidth, whole) {
+            room.covered = (tall - room.under).coerceAtLeast(0).takeIf { room.under > 0 } ?: 0
+            val y = whole - tall
+            ground.place(0, y)
+            head.place(0, y)
+            if (small) field.place(slot.left, y + (head.height - field.height) / 2)
+            else {
+                field.placeRelative(side, y + head.height)
+                tab.place(0, y + head.height + field.height)
             }
-        }
-        Colors(words.ink) { color -> if (color != null) vm.words { it.copy(ink = color) } }
-        Column {
-            Text(
-                stringResource(R.string.subtitles_background), style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp)
-            )
-            Colors(words.ground, canBeNone = true) { color -> vm.words { it.copy(ground = color) } }
-        }
-        if (words.ground != null) Amount(stringResource(R.string.studio_text_opacity), words.cover, 0..100, rest = null) { cover ->
-            vm.words { it.copy(cover = cover) }
+            shown.place(0, y + top)
         }
     }
 }
@@ -278,6 +377,8 @@ internal fun StudioPreviewPanel(vm: StudioViewModel, state: StudioState, modifie
     }
 }
 
+/** The field with one line in it. */
+private val LINE = 56.dp
 private const val LONGEST = 500
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

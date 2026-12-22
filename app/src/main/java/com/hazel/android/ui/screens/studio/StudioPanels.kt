@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.util.DefaultPlayers
 import com.hazel.android.studio.StudioClip
 import com.hazel.android.studio.StudioCrop
 import com.hazel.android.studio.StudioFrame
@@ -93,11 +94,11 @@ import java.text.NumberFormat
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** What can be added, and what Android's file picker is asked for. */
-internal enum class StudioKind(val label: Int, val one: Int, val plural: Int, val types: Array<String>) {
-    VIDEO(R.string.studio_add_video, R.string.studio_add_video, R.string.search_options_tab_videos, arrayOf("video/*")),
-    PICTURE(R.string.studio_add_picture, R.string.studio_add_picture, R.string.studio_pictures, arrayOf("image/*")),
-    AUDIO(R.string.studio_add_audio, R.string.studio_music, R.string.studio_music, arrayOf("audio/*", "application/ogg"));
+/** What can be added, and what other apps are asked for. */
+internal enum class StudioKind(val label: Int, val one: Int, val plural: Int, val kind: DefaultPlayers.Kind, val types: Array<String>) {
+    VIDEO(R.string.studio_add_video, R.string.studio_add_video, R.string.search_options_tab_videos, DefaultPlayers.Kind.VIDEO, arrayOf("video/*")),
+    PICTURE(R.string.studio_add_picture, R.string.studio_add_picture, R.string.studio_pictures, DefaultPlayers.Kind.IMAGE, arrayOf("image/*")),
+    AUDIO(R.string.studio_add_audio, R.string.studio_music, R.string.studio_music, DefaultPlayers.Kind.AUDIO, arrayOf("audio/*", "application/ogg"));
 
     val icon: ImageVector get() = when (this) {
         VIDEO -> Icons.Filled.Movie
@@ -433,42 +434,49 @@ private fun Choice(title: String, note: String, choices: List<Int>, chosen: Int,
 internal fun Panel(
     vm: StudioViewModel, title: String, subtitle: String, modifier: Modifier, onReset: (() -> Unit)?,
     resets: String = stringResource(R.string.studio_reset), content: @Composable () -> Unit
+) = Column(modifier = modifier.fillMaxWidth().rising()) {
+    PanelHeader(vm, title, subtitle, onReset, resets)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 2.dp, bottom = 20.dp)
+    ) { content() }
+}
+
+/** [names] is for the title, which may give its place to something else. */
+@Composable
+internal fun PanelHeader(
+    vm: StudioViewModel, title: String, subtitle: String, onReset: (() -> Unit)?,
+    resets: String = stringResource(R.string.studio_reset), names: Modifier = Modifier
 ) {
     val done = stringResource(R.string.batch_menu_done)
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
     val density = LocalDensity.current
     fun wide(text: String, style: TextStyle) = with(density) { measurer.measure(text, style, maxLines = 1).size.width.toDp() }
-    Column(modifier = modifier.fillMaxWidth().rising()) {
-        BoxWithConstraints {
-            val room = maxWidth - BUTTONS
-            val words = wide(title, style) + wide(done, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)
-            ) {
-                StudioRoundButton(Icons.Filled.Close, stringResource(R.string.download_cancel), onClick = { vm.closePanel(keep = false) })
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Faint(subtitle)
-                }
-                if (onReset != null) StudioRoundButton(StudioIcons.Undo, resets, onClick = onReset)
-                SheetDownloadPill(
-                    done, Icons.Filled.Check, enabled = true, iconOnly = words > room, onClick = { vm.closePanel(keep = true) }
-                )
+    BoxWithConstraints {
+        val room = maxWidth - BUTTONS
+        val words = wide(title, style) + wide(done, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)
+        ) {
+            StudioRoundButton(Icons.Filled.Close, stringResource(R.string.download_cancel), onClick = { vm.closePanel(keep = false) })
+            Column(modifier = Modifier.weight(1f).then(names)) {
+                Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Faint(subtitle)
             }
+            if (onReset != null) StudioRoundButton(StudioIcons.Undo, resets, onClick = onReset)
+            SheetDownloadPill(
+                done, Icons.Filled.Check, enabled = true, iconOnly = words > room, onClick = { vm.closePanel(keep = true) }
+            )
         }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 2.dp, bottom = 20.dp)
-        ) { content() }
     }
 }
 
 /** One of two buttons side by side, [first] being the one the row starts with. */
 @Composable
-internal fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, first: Boolean, click: @Composable (MutableInteractionSource) -> Modifier) {
+internal fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, first: Boolean, last: Boolean = !first, click: @Composable (MutableInteractionSource) -> Modifier) {
     val scheme = MaterialTheme.colorScheme
     val ink = if (chosen) scheme.onPrimary else scheme.onSurface
     val interaction = remember { MutableInteractionSource() }
@@ -480,8 +488,9 @@ internal fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, f
         modifier = Modifier
             .weight(1f)
             .springy(interaction, inner, scale = 0.96f) {
-                if (first) RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp, topEnd = it, bottomEnd = it)
-                else RoundedCornerShape(topStart = it, bottomStart = it, topEnd = 18.dp, bottomEnd = 18.dp)
+                val start = if (first) 18.dp else it
+                val end = if (last) 18.dp else it
+                RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
             }
             .background(ground)
             .then(click(interaction))

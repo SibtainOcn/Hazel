@@ -543,6 +543,8 @@
     <string name="studio_tool_to_over">ओवरले में</string>
     <string name="studio_text_hint">वीडियो पर खींचें</string>
     <string name="studio_text_type">अपना टेक्स्ट लिखें</string>
+    <string name="studio_font">फ़ॉन्ट</string>
+    <string name="studio_ink">रंग</string>
     <string name="studio_text_opacity">अपारदर्शिता</string>
     <string name="studio_color">रंग %1$d</string>
     <string name="studio_draw_hint">वीडियो पर</string>
@@ -579,6 +581,7 @@
     <string name="studio_music">संगीत</string>
     <string name="studio_pictures">तस्वीरें</string>
     <string name="studio_format_video">MP4 वीडियो, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">“%s” की कॉपी नहीं बन सकी, यह Hazel खुला रहने तक ही चलेगा</string>
     <string name="studio_too_close">क्लिप के किनारे के बहुत पास है</string>
     <string name="studio_drop_hint">जहां बजना चाहिए वहां छोड़ें</string>
     <string name="studio_cannot_play">यह फ़ोन इस क्लिप को नहीं चला सकता, पर इसे एक्सपोर्ट किया जा सकता है।</string>

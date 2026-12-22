@@ -534,6 +534,8 @@
     <string name="studio_tool_to_over">Ke overlay</string>
     <string name="studio_text_hint">Seret di atas video</string>
     <string name="studio_text_type">Ketik teks Anda</string>
+    <string name="studio_font">Font</string>
+    <string name="studio_ink">Warna</string>
     <string name="studio_text_opacity">Opasitas</string>
     <string name="studio_color">Warna %1$d</string>
     <string name="studio_draw_hint">Di atas video</string>
@@ -570,6 +572,7 @@
     <string name="studio_music">Musik</string>
     <string name="studio_pictures">Gambar</string>
     <string name="studio_format_video">Video MP4, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">“%s” tidak dapat disalin, jadi hanya berfungsi selama Hazel terbuka</string>
     <string name="studio_too_close">Terlalu dekat dengan tepi klip</string>
     <string name="studio_drop_hint">Lepaskan di tempat klip harus diputar</string>
     <string name="studio_cannot_play">Ponsel ini tidak bisa memutar klip ini, tetapi tetap bisa diekspor.</string>

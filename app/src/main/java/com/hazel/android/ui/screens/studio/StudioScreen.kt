@@ -15,7 +15,6 @@ import com.hazel.android.studio.stepLayer
 import com.hazel.android.studio.kindOf
 import com.hazel.android.studio.RowKind
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.clickable
 import android.Manifest
 import android.net.Uri
@@ -97,6 +96,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hazel.android.R
+import com.hazel.android.ui.components.rememberFilePicker
 import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioExport
@@ -191,16 +191,22 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     /** The clip a file is being picked for; kept, since Android may end the app behind the picker. */
     var replacing by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.add(files.map { StudioPick(it) }) }
-    val singer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.addAudio(files.map { StudioPick(it) }) }
-    val layerer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.addOver(files.map { StudioPick(it) }) }
-    val changer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    var seeking by rememberSaveable { mutableStateOf<StudioAsk?>(null) }
+    fun bring(ask: StudioAsk, files: List<StudioPick>) {
         val id = replacing
         replacing = null
-        if (uri != null && id != null) vm.replace(id, StudioPick(uri))
+        if (files.isEmpty()) return
+        when (ask) {
+            StudioAsk.ADD -> vm.add(files)
+            StudioAsk.AUDIO -> vm.addAudio(files)
+            StudioAsk.OVERLAY -> vm.addOver(files)
+            StudioAsk.REPLACE -> if (id != null) vm.replace(id, files.first())
+        }
     }
-    fun launch(pick: () -> Unit) {
-        runCatching(pick).onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+    val picker = rememberFilePicker { files ->
+        val ask = seeking
+        seeking = null
+        if (ask != null) bring(ask, files.map { StudioPick(it) })
     }
     fun pick() {
         if (state.reading) return
@@ -252,22 +258,29 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     val back = { if (state.panel != null) vm.closePanel(keep = false) else if (filled && !busy) leaving = true else onBack() }
     BackHandler(enabled = filled && !busy, onBack = back)
 
+    val room = rememberStudioRoom()
+    KeepWindowStill()
+    // What is under an open panel stays as it was, so a slider in it draws nothing there.
+    val behind = remember { arrayOf(state) }
+    if (state.panel == null) behind[0] = state
+    val resting = behind[0]
+
     val song: @Composable () -> Unit = {
-        if (!state.visual) NowPlaying(state, timeline)
+        if (!resting.visual) NowPlaying(resting, timeline)
         Transport(
-            state, timeline, played.playing,
+            resting, timeline, played.playing,
             onPlay = {
                 timeline.fling?.cancel()
                 vm.preview.toggle()
             },
             onUndo = vm::undo, onRedo = vm::redo,
-            onQuality = { vm.open(StudioPanel.PREVIEW) }.takeIf { state.visual }
+            onQuality = { vm.open(StudioPanel.PREVIEW) }.takeIf { resting.visual }
         )
     }
     val strip: @Composable () -> Unit = {
         LeftToRight {
             StudioTimeline(
-                timeline, state, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
+                timeline, resting, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move,
                 onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick
             )
@@ -278,7 +291,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             timeline.carried >= 0 -> R.string.studio_drop_hint
             timeline.lift != null -> R.string.studio_layer_hint
             hint != null -> hint
-            state.reading -> R.string.studio_reading
+            resting.reading -> R.string.studio_reading
             played.failed -> R.string.studio_cannot_play
             else -> null
         }
@@ -297,6 +310,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 .heightIn(min = 22.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
+        val state = resting
         val chosen = state.project.clip(state.selected)
         LeftToRight {
             StudioBar(
@@ -365,12 +379,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioPanel.RATIO -> StudioRatioPanel(vm, state, modifier)
             StudioPanel.CROP -> StudioCropPanel(vm, state, modifier)
             StudioPanel.QUALITY -> StudioQualityPanel(vm, state, modifier)
-            StudioPanel.VOLUME -> {
-                // The timeline, which follows the player, is away meanwhile.
-                FollowPlayer(timeline, vm.preview, state)
-                StudioVolumePanel(vm, state, played.playing, modifier)
-            }
-            StudioPanel.TEXT -> StudioTextPanel(vm, state, modifier)
+            StudioPanel.VOLUME -> StudioVolumePanel(vm, state, played.playing, modifier)
+            StudioPanel.TEXT -> StudioTextPanel(vm, state, room, modifier)
             StudioPanel.DRAW -> StudioDrawPanel(vm, state, modifier)
             StudioPanel.ADJUST -> StudioAdjustPanel(vm, state, modifier)
             StudioPanel.PREVIEW -> StudioPreviewPanel(vm, state, modifier)
@@ -378,7 +388,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().then(if (state.panel == StudioPanel.TEXT) Modifier.imePadding() else Modifier)) {
+    Column(modifier = room.whole(Modifier.fillMaxSize())) {
         StudioEditorHeader(
             onBack = back,
             quality = if (state.visual) qualityName(state) else null,
@@ -396,37 +406,48 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         if (state.opening) Unit
         else if (!filled) Empty(state.reading, onAdd = ::pick)
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            val open = state.panel != null
+            val tall = constraints.maxHeight
+            // The words take the keyboard's height too; the others only what is under the preview.
+            val place = if (state.panel == StudioPanel.TEXT) Modifier.fillMaxSize() else Modifier.inRoom(room).blocking()
             if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
-                    if (state.visual) StudioStage(vm, state, timeline, played, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
+                    if (state.visual) StudioStage(vm, state, timeline, played, room, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp))
                     else Preview(state, timeline, Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp), cover = 280.dp)
-                    if (state.panel == null) song() else Spacer(Modifier.height(12.dp))
+                    Under(open) { Column { song() } }
                 }
-                if (state.panel != null) panel(Modifier.weight(0.55f).fillMaxHeight())
-                else Column(
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.weight(0.55f).fillMaxHeight().verticalScroll(rememberScrollState())
-                ) {
-                    strip()
-                    tools()
-                }
-            } else if (state.visual) Column(modifier = Modifier.fillMaxSize()) {
-                StudioStage(vm, state, timeline, played, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
-                if (state.panel != null) panel(Modifier.heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f))
-                else {
-                    song()
-                    strip()
-                    tools()
-                }
-            } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Preview(state, timeline, Modifier.fillMaxWidth().weight(1f, fill = false).height(268.dp).padding(horizontal = 16.dp))
-                    if (state.panel == null) {
-                        song()
-                        strip()
+                Box(modifier = Modifier.weight(0.55f).fillMaxHeight()) {
+                    Under(open, Modifier.fillMaxSize()) {
+                        Column(verticalArrangement = Arrangement.Center, modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            strip()
+                            tools()
+                        }
                     }
+                    if (open) panel(Modifier.fillMaxSize().then(if (state.panel == StudioPanel.TEXT) Modifier else Modifier.blocking()))
                 }
-                if (state.panel != null) panel(Modifier.heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f)) else Column { tools() }
+            } else Box(modifier = Modifier.fillMaxSize()) {
+                if (state.visual) Column(modifier = Modifier.fillMaxSize()) {
+                    StudioStage(vm, state, timeline, played, room, room.preview(tall, Modifier.fillMaxWidth().weight(1f)).padding(horizontal = 16.dp))
+                    Under(open) {
+                        Column {
+                            song()
+                            strip()
+                            tools()
+                        }
+                    }
+                } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
+                        Preview(state, timeline, room.preview(tall, Modifier.fillMaxWidth().weight(1f, fill = false)).height(268.dp).padding(horizontal = 16.dp))
+                        Under(open) {
+                            Column {
+                                song()
+                                strip()
+                            }
+                        }
+                    }
+                    Under(open) { Column { tools() } }
+                }
+                if (open) panel(Modifier.align(Alignment.BottomCenter).then(place))
             }
         }
     }
@@ -440,31 +461,17 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         if (browsing) StudioDownloads(
             kinds, single = ask == StudioAsk.REPLACE,
             onAdd = { picked ->
-                val files = picked.map { StudioPick(Uri.parse(it.fileUri), it.id) }
-                val id = replacing
                 browsing = false
                 asking = null
-                replacing = null
-                when (ask) {
-                    StudioAsk.ADD -> vm.add(files)
-                    StudioAsk.AUDIO -> vm.addAudio(files)
-                    StudioAsk.OVERLAY -> vm.addOver(files)
-                    StudioAsk.REPLACE -> if (id != null) vm.replace(id, files.first())
-                }
+                bring(ask, picked.map { StudioPick(Uri.parse(it.fileUri), it.id) })
             },
             onBack = { browsing = false }
         ) else StudioAddSheet(
             ask, kinds,
             onPick = { kind ->
                 asking = null
-                launch {
-                    when (ask) {
-                        StudioAsk.ADD -> picker.launch(kind.types)
-                        StudioAsk.AUDIO -> singer.launch(kind.types)
-                        StudioAsk.OVERLAY -> layerer.launch(kind.types)
-                        StudioAsk.REPLACE -> changer.launch(kind.types)
-                    }
-                }
+                seeking = ask
+                picker.open(context.getString(kind.label), kind.kind, many = ask != StudioAsk.REPLACE, types = kind.types)
             },
             onDownloads = { browsing = true },
             onDismiss = {

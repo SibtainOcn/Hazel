@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.screens.studio
 
+import kotlin.math.roundToInt
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
@@ -165,6 +169,27 @@ internal fun StudioBar(
             // By touch that is a tap beside the clips.
             val leave = stringResource(R.string.studio_tool_back)
             Box(modifier = Modifier.semantics { if (back != null) customActions = listOf(CustomAccessibilityAction(leave) { back(); true }) }) {
+                val scroll = rememberScrollState()
+                val at = shown.indexOf(open)
+                if (scrolls && at >= 0) {
+                    val density = LocalDensity.current
+                    val name = stringResource(nameOf(shown[at], muted, allMuted))
+                    LaunchedEffect(taps, name) {
+                        // The others are as wide as they are while closed, so where this one ends up is known before it opens.
+                        val (from, to) = with(density) {
+                            val from = (INSET + TOUCH * at).toPx()
+                            from to from + measurer.measure(name, style, maxLines = 1).size.width + LABEL_EXTRA.toPx()
+                        }
+                        val edge = with(density) { INSET.toPx() }
+                        val goal = minOf(maxOf(scroll.value.toFloat(), to + edge - scroll.viewportSize), from - edge).coerceAtLeast(0f)
+                        // The row gets longer while the name opens, so the end of it is reached with it.
+                        repeat(if (moving) OPENING_STEPS else 1) {
+                            scroll.animateScrollTo(goal.roundToInt(), if (moving) tween(OPENING_MS / OPENING_STEPS, easing = LinearEasing) else snap())
+                        }
+                        withFrameNanos { }
+                        scroll.animateScrollTo(goal.roundToInt(), if (moving) tween(120) else snap())
+                    }
+                }
                 Row(
                     horizontalArrangement = if (scrolls) Arrangement.Start else Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +198,7 @@ internal fun StudioBar(
                         .height(64.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer))
-                        .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                        .then(if (scrolls) Modifier.horizontalScroll(scroll) else Modifier)
                         .padding(horizontal = INSET)
                 ) {
                     shown.forEach { tool ->
@@ -302,6 +327,8 @@ private fun BarTool(
 
 private const val LABEL_MS = 1500L
 private const val SLIDE_MS = 260
+private const val OPENING_MS = 280
+private const val OPENING_STEPS = 4
 private val SLIDE = 40.dp
 private val INSET = 7.dp
 private val TOUCH = 48.dp

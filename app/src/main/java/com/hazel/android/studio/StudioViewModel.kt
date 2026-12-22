@@ -12,6 +12,7 @@
 package com.hazel.android.studio
 
 import android.app.Application
+import android.content.ContentResolver
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -210,6 +212,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             StudioStore.load(app)?.let { it.copy(sources = it.sources.mapValues { (_, s) -> s.copy(uri = s.uriNow(app)) }) }
         }
         if (kept != null) reopen(kept)
+        if (!StudioCopies.busy) withContext(Dispatchers.IO) { StudioStore.sweep(app, kept?.sources?.values.orEmpty()) }
         _state.update { it.copy(opening = false) }
         // Not children of this job, which add waits for.
         if (kept != null) viewModelScope.launch { refresh(kept.sources.values) }
@@ -253,7 +256,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Covers are read again, and a song gone since is said once; its clips stay. */
     private suspend fun refresh(sources: Collection<StudioSource>) {
         val read = readAll(sources.map { it.id to StudioPick(it.uri, it.entry) })
-        val found = read.filterIsInstance<StudioRead.Found>().associate { it.source.id to it.source }
+        val before = sources.associateBy { it.id }
+        val found = read.filterIsInstance<StudioRead.Found>().associate { (new) ->
+            // A copy goes by the name of what it was made of.
+            new.id to if (new.uri.scheme == ContentResolver.SCHEME_FILE && new.entry == null) new.copy(name = before.getValue(new.id).name) else new
+        }
         val missing = sources.firstOrNull { it.id !in found }
         _state.update {
             it.copy(
@@ -262,6 +269,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             )
         }
         thumbs.renew(found.keys)
+        copyLent()
     }
 
     /** Writes the edit down now, for a screen going away. */
@@ -366,15 +374,43 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
                 files.map { (id, file) ->
                     async(Dispatchers.IO) {
                         room.withPermit {
-                            if (file.entry == null) StudioFiles.hold(app, file.uri)
+                            val held = file.entry != null || StudioFiles.hold(app, file.uri)
                             val read = reader.read(id, file.uri)
-                            if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry)) else read
+                            if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry, lent = !held)) else read
                         }
                     }
                 }.awaitAll()
             }
         } finally {
             readers -= reader
+        }
+    }
+
+    private val copying = mutableMapOf<Int, Job>()
+
+    /** Copies the files in use that go away with the activity, and stops for those no longer in use. */
+    private fun copyLent() {
+        val all = _state.value.sources
+        val used = history.now.clips.mapTo(mutableSetOf()) { it.source }
+        copying.entries.removeAll { (id, job) ->
+            val gone = id !in used
+            if (gone) {
+                job.cancel()
+                val uri = all[id]?.uri
+                if (uri != null && used.none { all[it]?.uri == uri }) StudioCopies.cancel(uri)
+            }
+            gone
+        }
+        for (id in used) {
+            val source = all[id]?.takeIf { it.lent && id !in copying } ?: continue
+            copying[id] = viewModelScope.launch {
+                val copy = StudioCopies.of(app, source).await()
+                _state.update { s ->
+                    if (copy == null) s.copy(notice = StudioNotice(R.string.studio_copy_failed, source.name))
+                    else s.copy(sources = s.sources.mapValues { (i, it) -> if (i == id) it.copy(uri = copy, lent = false) else it })
+                }
+                changed()
+            }
         }
     }
 
@@ -660,6 +696,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(project = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
         preview.show(history.now, _state.value.visual, atUs)
         readPeaks(history.now)
+        copyLent()
         changed()
     }
 
@@ -699,8 +736,14 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         preview.release()
         // Off this thread: files are written and cleared.
         Thread({
-            if (forget) StudioStore.delete(app) else if (edit != null) StudioStore.save(app, edit)
+            if (forget) {
+                StudioCopies.cancelAll()
+                StudioStore.delete(app)
+            } else if (edit != null) StudioStore.save(app, edit)
             StudioFiles.closeEditor(app)
+            if (forget || edit == null || !StudioCopies.busy) return@Thread
+            val late = runBlocking { edit.copy(sources = StudioCopies.settled(edit.sources)) }
+            StudioStore.save(app, late, unless = { StudioFiles.editing || !StudioStore.exists(app) })
         }, "studio-close").start()
     }
 

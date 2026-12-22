@@ -183,9 +183,12 @@ object StudioExport {
         sources[clip.source]?.let { if (it.still) it.uri.toString() else it.cover?.toURI()?.toString() }
 
     private suspend fun export(
-        app: Context, sources: Map<Int, StudioSource>, project: StudioProject, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
+        app: Context, picked: Map<Int, StudioSource>, project: StudioProject, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
         target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
     ): State {
+        val used = project.clips.mapTo(mutableSetOf()) { it.source }
+        val sources = StudioCopies.settled(picked.filterKeys { it in used }) { stopped }
+        if (stopped) return State.Idle
         fun source(clip: StudioClip) = sources.getValue(clip.source)
         val plan = if (canvas != null) StudioPlan.ofVideo() else StudioPlan.of(parts, target, layers) { source(it).audio }
         val extension = if (canvas != null) "mp4" else plan.extension

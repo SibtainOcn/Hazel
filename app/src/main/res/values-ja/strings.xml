@@ -534,6 +534,8 @@
     <string name="studio_tool_to_over">オーバーレイへ</string>
     <string name="studio_text_hint">動画の上でドラッグ</string>
     <string name="studio_text_type">テキストを入力</string>
+    <string name="studio_font">フォント</string>
+    <string name="studio_ink">色</string>
     <string name="studio_text_opacity">不透明度</string>
     <string name="studio_color">色 %1$d</string>
     <string name="studio_draw_hint">動画の上に</string>
@@ -570,6 +572,7 @@
     <string name="studio_music">音楽</string>
     <string name="studio_pictures">画像</string>
     <string name="studio_format_video">MP4 動画、%1$d × %2$d、%3$d fps</string>
+    <string name="studio_copy_failed">「%s」をコピーできなかったため、Hazelを開いている間だけ使えます</string>
     <string name="studio_too_close">クリップの端に近すぎます</string>
     <string name="studio_drop_hint">再生したい位置で離してください</string>
     <string name="studio_cannot_play">この端末では再生できませんが、書き出しはできます。</string>

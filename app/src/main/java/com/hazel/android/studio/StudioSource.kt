@@ -42,7 +42,9 @@ data class StudioSource(
     /** Null for a song. */
     val picture: StudioPicture? = null,
     /** The download it is, which knows where the file went when it is hidden or shown again. */
-    val entry: Long? = null
+    val entry: Long? = null,
+    /** Readable only while Hazel is open, until it is copied. */
+    val lent: Boolean = false
 ) {
     /** Where the file is at this moment. Reads storage; call off the main thread. */
     fun uriNow(context: Context): Uri {

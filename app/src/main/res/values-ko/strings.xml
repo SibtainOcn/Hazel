@@ -534,6 +534,8 @@
     <string name="studio_tool_to_over">오버레이로</string>
     <string name="studio_text_hint">동영상 위에서 드래그하세요</string>
     <string name="studio_text_type">텍스트 입력</string>
+    <string name="studio_font">글꼴</string>
+    <string name="studio_ink">색상</string>
     <string name="studio_text_opacity">불투명도</string>
     <string name="studio_color">색상 %1$d</string>
     <string name="studio_draw_hint">동영상 위에</string>
@@ -570,6 +572,7 @@
     <string name="studio_music">음악</string>
     <string name="studio_pictures">사진</string>
     <string name="studio_format_video">MP4 동영상, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">“%s”을(를) 복사할 수 없어 Hazel이 열려 있는 동안에만 사용할 수 있습니다</string>
     <string name="studio_too_close">클립 가장자리에 너무 가깝습니다</string>
     <string name="studio_drop_hint">재생할 위치에 놓으세요</string>
     <string name="studio_cannot_play">이 휴대전화에서는 재생할 수 없지만 내보낼 수는 있습니다.</string>

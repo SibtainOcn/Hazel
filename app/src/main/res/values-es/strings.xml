@@ -552,6 +552,8 @@
     <string name="studio_tool_to_over">A superposición</string>
     <string name="studio_text_hint">Arrástralo sobre el video</string>
     <string name="studio_text_type">Escribe tu texto</string>
+    <string name="studio_font">Fuente</string>
+    <string name="studio_ink">Color</string>
     <string name="studio_text_opacity">Opacidad</string>
     <string name="studio_color">Color %1$d</string>
     <string name="studio_draw_hint">Sobre el video</string>
@@ -588,6 +590,7 @@
     <string name="studio_music">Música</string>
     <string name="studio_pictures">Imágenes</string>
     <string name="studio_format_video">Vídeo MP4, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">No se pudo copiar «%s»; solo funciona mientras Hazel siga abierto</string>
     <string name="studio_too_close">Demasiado cerca del borde del clip</string>
     <string name="studio_drop_hint">Suéltalo donde deba sonar</string>
     <string name="studio_cannot_play">Este teléfono no puede reproducir este clip, pero se puede exportar.</string>

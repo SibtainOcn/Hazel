@@ -44,6 +44,7 @@ object StudioStore {
 
     private const val VERSION = 2
     private const val NAME = "edit.json"
+    private const val COPY = "media-"
     /** Points are kept as whole numbers, this many to the video's short side. */
     private const val POINT = 10_000f
 
@@ -72,6 +73,16 @@ object StudioStore {
     @Synchronized
     fun delete(context: Context) {
         folder(context).deleteRecursively()
+    }
+
+    /** Where a copy of a picked file goes, which lasts as long as the edit. */
+    fun newCopy(context: Context, extension: String) = File(folder(context).apply { mkdirs() }, "$COPY${System.nanoTime()}.$extension")
+
+    /** Clears the copies no file of the edit is read from. */
+    @Synchronized
+    fun sweep(context: Context, sources: Collection<StudioSource>) {
+        val used = sources.mapTo(mutableSetOf()) { it.uri.path }
+        folder(context).listFiles { f -> f.name.startsWith(COPY) && f.path !in used }?.forEach { it.delete() }
     }
 
     /** A copy of the picked cover, whose own link may not outlive the app; null when it cannot be read. */

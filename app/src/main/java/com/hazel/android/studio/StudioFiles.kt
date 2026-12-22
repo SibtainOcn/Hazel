@@ -11,10 +11,14 @@
 
 package com.hazel.android.studio
 
+import android.Manifest
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -82,15 +86,18 @@ object StudioFiles {
     /**
      * Keeps [uri] readable after the picker's own permission ends with the activity, so an export
      * goes on with the app closed. A file Hazel already held is left out, and so never released here.
+     * False when the app it is from does not allow that.
      */
     @Synchronized
-    fun hold(context: Context, uri: Uri) {
+    fun hold(context: Context, uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return true
         val resolver = context.contentResolver
-        if (resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }) return
+        if (resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }) return true
         // Noted first: a kill in between leaves a note to clean up, never a hold nobody knows of.
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.edit().putStringSet(GRANTS, prefs.getStringSet(GRANTS, null).orEmpty() + uri.toString()).commit()
-        runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        return runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess ||
+            uri.authority == MediaStore.AUTHORITY && context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     }
 }
 

@@ -543,6 +543,8 @@
     <string name="studio_tool_to_over">اوورلے میں</string>
     <string name="studio_text_hint">ویڈیو پر گھسیٹیں</string>
     <string name="studio_text_type">اپنا متن لکھیں</string>
+    <string name="studio_font">فونٹ</string>
+    <string name="studio_ink">رنگ</string>
     <string name="studio_text_opacity">دھندلاپن</string>
     <string name="studio_color">رنگ %1$d</string>
     <string name="studio_draw_hint">ویڈیو پر</string>
@@ -579,6 +581,7 @@
     <string name="studio_music">موسیقی</string>
     <string name="studio_pictures">تصاویر</string>
     <string name="studio_format_video">MP4 ویڈیو، %1$d × %2$d، %3$d fps</string>
+    <string name="studio_copy_failed">”%s“ کاپی نہیں ہو سکی، یہ صرف Hazel کھلا رہنے تک چلے گی</string>
     <string name="studio_too_close">کلپ کے کنارے کے بہت قریب ہے</string>
     <string name="studio_drop_hint">جہاں چلنا چاہیے وہاں چھوڑیں</string>
     <string name="studio_cannot_play">یہ فون اس کلپ کو نہیں چلا سکتا، لیکن اسے ایکسپورٹ کیا جا سکتا ہے۔</string>

@@ -543,6 +543,8 @@
     <string name="studio_tool_to_over">Als Überlagerung</string>
     <string name="studio_text_hint">Auf dem Video ziehen</string>
     <string name="studio_text_type">Text eingeben</string>
+    <string name="studio_font">Schrift</string>
+    <string name="studio_ink">Farbe</string>
     <string name="studio_text_opacity">Deckkraft</string>
     <string name="studio_color">Farbe %1$d</string>
     <string name="studio_draw_hint">Auf dem Video</string>
@@ -579,6 +581,7 @@
     <string name="studio_music">Musik</string>
     <string name="studio_pictures">Bilder</string>
     <string name="studio_format_video">MP4-Video, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">„%s“ konnte nicht kopiert werden und funktioniert nur, solange Hazel geöffnet bleibt</string>
     <string name="studio_too_close">Zu nah am Rand des Clips</string>
     <string name="studio_drop_hint">Dort ablegen, wo er spielen soll</string>
     <string name="studio_cannot_play">Dieses Telefon kann den Clip nicht abspielen, er lässt sich aber exportieren.</string>

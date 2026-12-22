@@ -543,6 +543,8 @@
     <string name="studio_tool_to_over">Bindirmeye</string>
     <string name="studio_text_hint">Videonun üzerinde sürükleyin</string>
     <string name="studio_text_type">Metninizi yazın</string>
+    <string name="studio_font">Yazı tipi</string>
+    <string name="studio_ink">Renk</string>
     <string name="studio_text_opacity">Opaklık</string>
     <string name="studio_color">Renk %1$d</string>
     <string name="studio_draw_hint">Videonun üzerinde</string>
@@ -579,6 +581,7 @@
     <string name="studio_music">Müzik</string>
     <string name="studio_pictures">Resimler</string>
     <string name="studio_format_video">MP4 video, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">“%s” kopyalanamadı, yalnızca Hazel açıkken çalışır</string>
     <string name="studio_too_close">Klibin kenarına çok yakın</string>
     <string name="studio_drop_hint">Çalması gereken yere bırakın</string>
     <string name="studio_cannot_play">Bu telefon klibi oynatamıyor ama dışa aktarılabilir.</string>

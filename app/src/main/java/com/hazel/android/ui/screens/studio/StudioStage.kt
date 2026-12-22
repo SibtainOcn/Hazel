@@ -11,6 +11,16 @@
 
 package com.hazel.android.ui.screens.studio
 
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.animation.core.Animatable
+import com.hazel.android.ui.components.rememberAnimationsOn
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.view.Surface
@@ -144,7 +154,7 @@ private data class Sheet(val left: Float, val top: Float, val width: Float, val 
  * and turned on it, and while the crop panel is open its whole picture is shown with the crop on top.
  */
 @Composable
-internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: TimelineState, played: PreviewState, modifier: Modifier) {
+internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: TimelineState, played: PreviewState, room: StudioRoom, modifier: Modifier) {
     val haptics = rememberHaptics()
     val touch = remember { Touch() }
     val texture = remember { VideoTexture(vm.preview::show, vm.preview::hide) }
@@ -184,12 +194,20 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
     val accent = MaterialTheme.colorScheme.primary
     val density = LocalDensity.current
 
+    val moving = rememberAnimationsOn()
+    val shape by animateFloatAsState(state.aspect(), if (moving) spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.002f) else snap(), label = "shape")
+
     BoxWithConstraints(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.clip(RoundedCornerShape(22.dp)).background(Color.Black).semantics { contentDescription = label }
+        modifier = modifier
+            .graphicsLayer {
+                this.shape = room.window
+                this.clip = true
+            }
+            .background(around())
+            .semantics { contentDescription = label }
     ) {
         val onSide = seen.place.quarters % 2 != 0
-        val aspect = if (cropping) (if (onSide) 1 / picture.aspect else picture.aspect) else state.aspect()
+        val aspect = if (cropping) (if (onSide) 1 / picture.aspect else picture.aspect) else shape
         val around = if (cropping) with(density) { CROP_ROOM.toPx() } else 0f
         val roomW = (constraints.maxWidth - 2 * around).coerceAtLeast(1f)
         val roomH = (constraints.maxHeight - 2 * around).coerceAtLeast(1f)
@@ -204,96 +222,124 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
         val w = width * sharp
         val h = height * sharp
         val spot = StudioFrame.spot(resting, picture.aspect, w, h)
-        Box(
-            modifier = Modifier
-                .layout { measurable, _ ->
-                    val placeable = measurable.measure(Constraints.fixed(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)))
-                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-                }
-                .graphicsLayer {
-                    this.clip = true
-                    scaleX = width / size.width
-                    scaleY = height / size.height
-                    if (sharp < 1f) compositingStrategy = CompositingStrategy.Offscreen
-                }
-        ) {
-            val bare = StudioLook.of(state.shown.look)
-            val look = StudioLook.of(seen.look, state.shown.look)
-            if (bare != null && !cropping) Box(Modifier.fillMaxSize().drawBehind { drawRect(StudioLook.apply(bare, 0f, 0f, 0f).let { Color(it[0], it[1], it[2]) }) })
-            if (state.shown.blurred && !cropping) Blurred(texture, still, picture.aspect, listOfNotNull(StudioLook.of(seen.look), StudioLook.DIMMED, bare).reduce(StudioLook::then))
-            Placed(spot, seen.place, w, h, at = { if (cropping) null else touch.placeOf(seen) }) {
-                AndroidView(
-                    factory = { context -> TextureView(context).also(texture::attach) },
-                    update = { texture.paint(look) },
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (inFront == null && isVideo(seen)) 1f else 0f }
-                )
-                if (still != null) Image(
-                    remember(still) { still.asImageBitmap() }, contentDescription = null, colorFilter = look?.let { ColorFilter.colorMatrix(ColorMatrix(it)) },
-                    contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
-                )
-                if (inFront != null && isVideo(inFront)) Film(vm, state.project.overs.indexOfFirst { it.indexOf(inFront.id) >= 0 }, look, true)
-            }
-            if (!cropping) for (i in overs.indices.reversed()) {
-                val front = fronts.getOrNull(i)
-                // A panel may show a row more than the player knows of yet.
-                val films = overs[i].clips.filter { !it.made && isVideo(it) }
-                val player = if (films.isEmpty()) -1 else state.project.overs.indexOfFirst { it.indexOf(films[0].id) >= 0 }
-                val film = front?.takeIf { player >= 0 && it in films }
-                if (player >= 0) key(player) {
-                    val of = film ?: films[0]
-                    val resting = StudioFrame.over(of.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f), state.pictureOf(of).aspect, w, h)
-                    Placed(resting, of.place, w, h, at = { touch.placeOf(of) }) { Film(vm, player, StudioLook.of(of.look, state.shown.look), film != null) }
-                }
-                if (front != null && film == null) {
-                    val bitmap = if (front.made) null else remember(front.source, made) { vm.thumbs.large(front.source) }
-                    val colours = StudioLook.of(front.look, state.shown.look)
-                    // Until something is typed there is something to see and to drag.
-                    val drawn = if (front.words?.text?.isBlank() == true) front.copy(words = front.words.copy(text = hint)) else front
-                    Canvas(Modifier.fillMaxSize()) {
-                        val line = touch.stroke?.takeIf { front.id == state.selected }
-                        val shown = if (line == null || front.drawing == null) drawn else front.copy(drawing = front.drawing.copy(strokes = front.drawing.strokes + line))
-                        drawIntoCanvas { vm.art.draw(it.nativeCanvas, shown, touch.placeOf(front), bitmap, size.width, size.height, colours) }
-                    }
-                }
-            }
-        }
-
         val seenWhole = StudioFrame.spot(resting, picture.aspect, width, height)
-        val held = heldScale(touch.grip >= 0, 1.18f)
         val now by rememberUpdatedState(
             Now(state, seen, if (cropping) emptyList() else fronts.filterNotNull(), sheet, seenWhole, picture.aspect, played.playing, vm.art, hint)
         )
-        val reach = with(density) { REACH.toPx() }
         val margin = with(density) { MARGIN.toPx() }
-        Canvas(
-            Modifier.fillMaxSize().pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    val at = now
-                    val view = Size(size.width.toFloat(), size.height.toFloat())
-                    val on = when (at.state.panel) {
-                        StudioPanel.CROP -> StageCrop(at, touch, haptics, vm, reach)
-                        StudioPanel.DRAW -> StageDraw(at, touch, haptics, vm)
-                        else -> StageMove(at, touch, haptics, vm, reach, margin, view)
+        /** How far up it goes to show what is being edited above a panel that takes some of the preview. */
+        val slide by rememberUpdatedState {
+            val covered = room.covered.toFloat()
+            val chosen = now.chosen
+            if (covered <= 0f || chosen == null) 0f
+            else {
+                val at = now.spot(chosen, chosen.place)
+                val ends = listOf(now.sheet.on(at, 0f, 0f), now.sheet.on(at, 1f, 0f), now.sheet.on(at, 1f, 1f), now.sheet.on(at, 0f, 1f)).map { it.y }
+                minOf(ends.max() + margin - (constraints.maxHeight - covered), ends.min() - margin).coerceIn(0f, covered)
+            }
+        }
+        val slid = remember { Animatable(0f) }
+        LaunchedEffect(moving) {
+            // Never under a finger, whose place on the video would change with it.
+            snapshotFlow { if (touch.place == null) slide() else null }.collectLatest {
+                if (it != null) slid.animateTo(it, if (moving) spring(stiffness = Spring.StiffnessMedium) else snap())
+            }
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -slid.value }
+        ) {
+            Box(
+                modifier = Modifier
+                    .layout { measurable, _ ->
+                        val placeable = measurable.measure(Constraints.fixed(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)))
+                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                     }
-                    on.begin(down.position)
-                    try {
-                        with(on) { follow(down.position) }
-                    } finally {
-                        touch.grip = -1
+                    .graphicsLayer {
+                        this.clip = true
+                        scaleX = width / size.width
+                        scaleY = height / size.height
+                        if (sharp < 1f) compositingStrategy = CompositingStrategy.Offscreen
+                    }
+            ) {
+                val bare = StudioLook.of(state.shown.look)
+                val look = StudioLook.of(seen.look, state.shown.look)
+                val ground = if (bare == null || cropping) Color.Black else StudioLook.apply(bare, 0f, 0f, 0f).let { Color(it[0], it[1], it[2]) }
+                Box(Modifier.fillMaxSize().drawBehind { drawRect(ground) })
+                if (state.shown.blurred && !cropping) Blurred(texture, still, picture.aspect, listOfNotNull(StudioLook.of(seen.look), StudioLook.DIMMED, bare).reduce(StudioLook::then))
+                Placed(spot, seen.place, w, h, at = { if (cropping) null else touch.placeOf(seen) }) {
+                    AndroidView(
+                        factory = { context -> TextureView(context).also(texture::attach) },
+                        update = { texture.paint(look) },
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (inFront == null && isVideo(seen)) 1f else 0f }
+                    )
+                    if (still != null) Image(
+                        remember(still) { still.asImageBitmap() }, contentDescription = null, colorFilter = look?.let { ColorFilter.colorMatrix(ColorMatrix(it)) },
+                        contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
+                    )
+                    if (inFront != null && isVideo(inFront)) Film(vm, state.project.overs.indexOfFirst { it.indexOf(inFront.id) >= 0 }, look, true)
+                }
+                if (!cropping) for (i in overs.indices.reversed()) {
+                    val front = fronts.getOrNull(i)
+                    // A panel may show a row more than the player knows of yet.
+                    val films = overs[i].clips.filter { !it.made && isVideo(it) }
+                    val player = if (films.isEmpty()) -1 else state.project.overs.indexOfFirst { it.indexOf(films[0].id) >= 0 }
+                    val film = front?.takeIf { player >= 0 && it in films }
+                    if (player >= 0) key(player) {
+                        val of = film ?: films[0]
+                        val resting = StudioFrame.over(of.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f), state.pictureOf(of).aspect, w, h)
+                        Placed(resting, of.place, w, h, at = { touch.placeOf(of) }) { Film(vm, player, StudioLook.of(of.look, state.shown.look), film != null) }
+                    }
+                    if (front != null && film == null) {
+                        val bitmap = if (front.made) null else remember(front.source, made) { vm.thumbs.large(front.source) }
+                        val colours = StudioLook.of(front.look, state.shown.look)
+                        // Until something is typed there is something to see and to drag.
+                        val drawn = if (front.words?.text?.isBlank() == true) front.copy(words = front.words.copy(text = hint)) else front
+                        Canvas(Modifier.fillMaxSize()) {
+                            val line = touch.stroke?.takeIf { front.id == state.selected }
+                            val shown = if (line == null || front.drawing == null) drawn else front.copy(drawing = front.drawing.copy(strokes = front.drawing.strokes + line))
+                            drawIntoCanvas { vm.art.draw(it.nativeCanvas, shown, touch.placeOf(front), bitmap, size.width, size.height, colours) }
+                        }
                     }
                 }
             }
-        ) {
-            if (cropping) drawCrop(sheet, seenWhole, touch.crop ?: seen.place.crop, touch.grip, held.value)
-            else if (!played.playing && state.panel != StudioPanel.DRAW) {
-                val chosen = now.chosen ?: return@Canvas
-                val at = now.spot(chosen, touch.placeOf(chosen))
-                drawFrame(sheet, at, chosen.place.quarters, handle, cross.takeIf { now.removes(chosen) }, held.value, margin, touch, accent)
+
+            val held = heldScale(touch.grip >= 0, 1.18f)
+            val reach = with(density) { REACH.toPx() }
+            Canvas(
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        val at = now
+                        val view = Size(size.width.toFloat(), size.height.toFloat())
+                        val on = when (at.state.panel) {
+                            StudioPanel.CROP -> StageCrop(at, touch, haptics, vm, reach)
+                            StudioPanel.DRAW -> StageDraw(at, touch, haptics, vm)
+                            else -> StageMove(at, touch, haptics, vm, reach, margin, view)
+                        }
+                        on.begin(down.position)
+                        try {
+                            with(on) { follow(down.position) }
+                        } finally {
+                            touch.grip = -1
+                        }
+                    }
+                }
+            ) {
+                if (cropping) drawCrop(sheet, seenWhole, touch.crop ?: seen.place.crop, touch.grip, held.value)
+                else if (!played.playing && state.panel != StudioPanel.DRAW) {
+                    val chosen = now.chosen ?: return@Canvas
+                    val at = now.spot(chosen, touch.placeOf(chosen))
+                    drawFrame(sheet, at, chosen.place.quarters, handle, cross.takeIf { now.removes(chosen) }, held.value, margin, touch, accent)
+                }
             }
         }
     }
 }
+
+/** The colour around the video, so that its own black ends where the video does. */
+@Composable
+private fun around(): Color = MaterialTheme.colorScheme.onSurface.let { it.copy(alpha = 0.16f).compositeOver(if (it.luminance() > 0.5f) Color.Black else Color.White) }
 
 /** What the picture of a clip is shown in, moved, turned and cut as its place asks for. Laid out at rest, so moving it lays out nothing. */
 @Composable

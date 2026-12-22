@@ -464,7 +464,7 @@ private fun push(x: Float, width: Float, edge: Float): Float = when {
 
 /** Keeps the line on the player's time, by the frame only while it plays. */
 @Composable
-internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
+private fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
     val shown by rememberUpdatedState(state)
     val length by rememberUpdatedState(state.row.lengthUs)
     val latest = remember { arrayOf(PreviewState()) }

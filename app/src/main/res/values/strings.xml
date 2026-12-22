@@ -557,6 +557,8 @@
     <string name="studio_tool_to_over">To overlay</string>
     <string name="studio_text_hint">Drag it on the video</string>
     <string name="studio_text_type">Type your text</string>
+    <string name="studio_font">Font</string>
+    <string name="studio_ink">Color</string>
     <string name="studio_text_opacity">Opacity</string>
     <string name="studio_color">Color %1$d</string>
     <string name="studio_draw_hint">On the video</string>
@@ -593,6 +595,7 @@
     <string name="studio_music">Music</string>
     <string name="studio_pictures">Pictures</string>
     <string name="studio_format_video">MP4 video, %1$d × %2$d, %3$d fps</string>
+    <string name="studio_copy_failed">“%s” could not be copied, so it works only while Hazel stays open</string>
     <string name="studio_too_close">Too close to the edge of the clip</string>
     <string name="studio_drop_hint">Drop it where it should play</string>
     <string name="studio_cannot_play">This phone cannot play this clip, but it can still be exported.</string>
