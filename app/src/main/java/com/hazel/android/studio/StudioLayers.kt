@@ -92,7 +92,7 @@ fun StudioProject.reachOf(id: Long?, start: Boolean): LongRange? {
     var first = clip.floorUs
     var last = clip.sourceUs
     if (layer(id) != null) {
-        val others = beside(id).first { it.indexOf(id) >= 0 }.clips.filter { it.id != id }
+        val others = shown(layerKindOf(id)!!).first { row -> row.clips.any { it.id == id } }.clips.filter { it.id != id }
         first = maxOf(first, clip.fromUs - clip.filed(clip.startUs - (others.filter { it.startUs < clip.startUs }.maxOfOrNull { it.endUs } ?: 0)))
         last = minOf(last, clip.fromUs + clip.filed((others.filter { it.startUs > clip.startUs }.minOfOrNull { it.startUs } ?: main.lengthUs) - clip.startUs))
     }
@@ -106,7 +106,8 @@ fun StudioProject.trim(id: Long, start: Boolean, us: Long): StudioProject? {
         val i = main.indexOf(id)
         return withMain(if (start) main.trimStart(i, at) else main.trimEnd(i, at))
     }
-    return changeClip(id) { if (start) it.copy(fromUs = at).endingAt(it.endUs) else it.copy(toUs = at) }
+    val clip = layer(id)!!
+    return putLayer(if (start) clip.copy(fromUs = at).endingAt(clip.endUs) else clip.copy(toUs = at), beside(id).indexOfFirst { it.indexOf(id) >= 0 })
 }
 
 /** The clip of an audio row in two at [atUs], the right part as [newId]. */
@@ -136,9 +137,9 @@ fun StudioProject.speed(id: Long, percent: Int, pitched: Boolean): StudioProject
     val kind = kindOf(id)
     val lane = beside(id).indexOfFirst { it.indexOf(id) >= 0 }
     val left = beside(id).map { it.without(id) }
-    return withLanes(
-        kind, if (left[lane].hasRoom(placed)) left.with(lane) { it + placed } else left.toMutableList().apply { add(lane + 1, StudioRow(listOf(placed), kind)) }
-    )
+    val own = shown(layerKindOf(id)!!).first { it.row == lane }.clips
+    if (StudioRow(own).without(id).hasRoom(placed)) return putLayer(placed, lane)
+    return withLanes(kind, left.toMutableList().apply { add(lane + 1, StudioRow(listOf(placed), kind)) })
 }
 
 /** Once more right behind itself, or beside itself in a new row where nothing fits behind. */
@@ -229,17 +230,17 @@ private fun StudioClip.fitted(atUs: Long, wholeUs: Long): StudioClip {
     return copy(startUs = if (room >= StudioRow.MIN_US) atUs.coerceAtLeast(0) else wholeUs - length, toUs = if (length == lengthUs) toUs else fromUs + filed(length))
 }
 
-private fun StudioRow.hasRoom(clip: StudioClip) = clips.none { it.startUs < clip.endUs - LOOSE_US && clip.startUs < it.endUs - LOOSE_US }
+internal fun StudioRow.hasRoom(clip: StudioClip) = clips.none { it.startUs < clip.endUs - LOOSE_US && clip.startUs < it.endUs - LOOSE_US }
 
 /** What a change of pace may round by. */
 private const val LOOSE_US = 10
 
-private fun StudioRow.without(id: Long) = copy(clips = clips.filter { it.id != id })
+internal fun StudioRow.without(id: Long) = copy(clips = clips.filter { it.id != id })
 
 private fun List<StudioRow>.with(index: Int, change: (List<StudioClip>) -> List<StudioClip>) =
     mapIndexed { i, row -> if (i == index) row.copy(clips = change(row.clips).sortedBy { it.startUs }) else row }
 
-private fun StudioProject.withLanes(kind: RowKind, lanes: List<StudioRow>) =
-    copy(rows = rows.filter { it.kind != kind } + lanes.filter { it.clips.isNotEmpty() })
+internal fun StudioProject.withLanes(kind: RowKind, lanes: List<StudioRow>) =
+    lanes.filter { it.clips.isNotEmpty() }.let { kept -> if (kept == of(kind)) this else copy(rows = rows.filter { it.kind != kind } + kept) }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
