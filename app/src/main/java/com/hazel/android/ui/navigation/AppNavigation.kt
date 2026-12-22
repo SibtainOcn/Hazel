@@ -376,9 +376,9 @@ fun AppNavigation(
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")
                 },
-                onStudio = { entry ->
+                onStudio = { entries ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.studio =
-                        com.hazel.android.studio.StudioPick(android.net.Uri.parse(entry.fileUri), entry.id)
+                        entries.map { com.hazel.android.studio.StudioPick(android.net.Uri.parse(it.fileUri), it.id) }
                     navController.popBackStack(STUDIO_ROUTE, inclusive = false)
                     navController.navigate(StudioNotifications.ROUTE) { launchSingleTop = true }
                 },

@@ -88,6 +88,9 @@ internal class StudioSourceReader(private val context: Context, private val work
         StudioRead.Full
     } catch (_: IOException) {
         StudioRead.Unreadable
+    } catch (_: SecurityException) {
+        // Its folder may no longer be Hazel's to read. The other files still load.
+        StudioRead.Unreadable
     }
 
     /** A plain file has no type of its own, only a name. */

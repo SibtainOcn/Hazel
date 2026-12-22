@@ -55,7 +55,7 @@ object ToolLaunch {
     @Volatile var convert: Uri? = null
     /** A song for the Lyrics tool, with the page it was downloaded from. */
     @Volatile var lyrics: Pair<Uri, String>? = null
-    @Volatile var studio: StudioPick? = null
+    @Volatile var studio: List<StudioPick>? = null
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

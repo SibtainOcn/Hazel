@@ -137,15 +137,15 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     val export by StudioExport.state.collectAsState()
 
     LaunchedEffect(saved) { if (saved != null) StudioExport.reopen(context, saved) }
-    // A download sent here goes after what is in the edit, once an export still running is done with it.
+    // Downloads sent here go after what is in the edit, once an export still running is done with it.
     val handed = remember { ToolLaunch.studio != null }
     LaunchedEffect(Unit) {
         if (!handed) return@LaunchedEffect
         StudioExport.dismiss(context)
         StudioExport.state.first { it !is StudioExport.State.Running && it !is StudioExport.State.Saved }
-        val file = ToolLaunch.studio ?: return@LaunchedEffect
+        val files = ToolLaunch.studio ?: return@LaunchedEffect
         ToolLaunch.studio = null
-        vm.add(listOf(file))
+        vm.add(files)
     }
     LifecycleStartEffect(vm) {
         StudioExport.watched = true
