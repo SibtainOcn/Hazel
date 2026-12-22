@@ -311,7 +311,7 @@ private fun Stat(value: String, label: String, shape: RoundedCornerShape, modifi
 @Composable
 private fun Action(icon: ImageVector, label: String, modifier: Modifier, main: Boolean = false, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        ShapeIconButton(onClick = onClick, filled = main, size = 60.dp, shape = MaterialShapes.Cookie9Sided.toShape()) {
+        ShapeIconButton(onClick = onClick, filled = main, size = 60.dp, shape = MaterialShapes.Cookie7Sided.toShape()) {
             Icon(icon, contentDescription = label)
         }
         Spacer(Modifier.height(7.dp))
