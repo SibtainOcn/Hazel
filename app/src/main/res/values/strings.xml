@@ -625,6 +625,8 @@
     <string name="studio_summary">%1$s, %2$s, about %3$s</string>
     <string name="studio_details_hint">One title, artist and cover for the file</string>
     <string name="studio_details_hint_plain">One title and artist for the file</string>
+    <string name="studio_cover_pick">Choose a picture</string>
+    <string name="studio_cover_hint">Slide to a moment of the video</string>
     <string name="studio_cover_first">From the first track</string>
     <string name="studio_format_joined">Same format, joined without encoding</string>
     <string name="studio_format_lossless">Same format, encoded again without loss</string>

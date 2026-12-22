@@ -601,6 +601,8 @@
     <string name="studio_summary">%1$s，%2$s，约 %3$s</string>
     <string name="studio_details_hint">整个文件共用一个标题、艺术家和封面</string>
     <string name="studio_details_hint_plain">整个文件共用一个标题和艺术家</string>
+    <string name="studio_cover_pick">选择图片</string>
+    <string name="studio_cover_hint">滑动到视频的某一刻</string>
     <string name="studio_cover_first">来自第一首音乐</string>
     <string name="studio_format_joined">格式相同，无需编码直接拼接</string>
     <string name="studio_format_lossless">格式相同，无损重新编码</string>

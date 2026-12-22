@@ -611,6 +611,8 @@
     <string name="studio_summary">%1$s, %2$s, लगभग %3$s</string>
     <string name="studio_details_hint">फ़ाइल के लिए एक शीर्षक, कलाकार और कवर</string>
     <string name="studio_details_hint_plain">फ़ाइल के लिए एक शीर्षक और कलाकार</string>
+    <string name="studio_cover_pick">तस्वीर चुनें</string>
+    <string name="studio_cover_hint">वीडियो के किसी पल तक स्लाइड करें</string>
     <string name="studio_cover_first">पहले ट्रैक से</string>
     <string name="studio_format_joined">एक ही फ़ॉर्मैट, बिना एन्कोड किए जोड़े गए</string>
     <string name="studio_format_lossless">एक ही फ़ॉर्मैट, बिना नुकसान फिर से एन्कोड</string>

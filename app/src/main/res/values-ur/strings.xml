@@ -611,6 +611,8 @@
     <string name="studio_summary">%1$s، %2$s، تقریباً %3$s</string>
     <string name="studio_details_hint">فائل کے لیے ایک عنوان، فنکار اور کور</string>
     <string name="studio_details_hint_plain">فائل کے لیے ایک عنوان اور فنکار</string>
+    <string name="studio_cover_pick">تصویر منتخب کریں</string>
+    <string name="studio_cover_hint">ویڈیو کے کسی لمحے تک سلائیڈ کریں</string>
     <string name="studio_cover_first">پہلے ٹریک سے</string>
     <string name="studio_format_joined">ایک ہی فارمیٹ، انکوڈ کیے بغیر جوڑے گئے</string>
     <string name="studio_format_lossless">ایک ہی فارمیٹ، بغیر نقصان دوبارہ انکوڈ</string>

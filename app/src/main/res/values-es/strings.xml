@@ -621,6 +621,8 @@
     <string name="studio_summary">%1$s, %2$s, unos %3$s</string>
     <string name="studio_details_hint">Un título, artista y portada para el archivo</string>
     <string name="studio_details_hint_plain">Un título y artista para el archivo</string>
+    <string name="studio_cover_pick">Elegir una imagen</string>
+    <string name="studio_cover_hint">Desliza hasta un momento del video</string>
     <string name="studio_cover_first">De la primera pista</string>
     <string name="studio_format_joined">Mismo formato, unidas sin codificar</string>
     <string name="studio_format_lossless">Mismo formato, codificado de nuevo sin pérdida</string>

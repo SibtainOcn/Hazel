@@ -93,6 +93,8 @@ data class StudioState(
     /** The file's details once edited; until then the first song's. */
     val edited: FileTrimmer.Details? = null,
     val cover: CoverChoice = CoverChoice.Keep,
+    /** The cover of a video; null for none. */
+    val film: StudioCover? = null,
     val target: AudioConvert.Target = StudioPlan.OFFERED.first(),
     /** The phone has too little memory for this edit now, to be said once. */
     val heavy: Boolean = false
@@ -341,7 +343,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         nextClip = (kept.past + kept.now + kept.future + listOfNotNull(kept.open?.project)).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
         nextSource = kept.sources.keys.max() + 1
         zoom = kept.zoom
-        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target, quality = kept.quality, previewSide = kept.previewSide) }
+        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, film = kept.film, target = kept.target, quality = kept.quality, previewSide = kept.previewSide) }
         show(kept.selected, kept.positionUs)
         val open = kept.open ?: return
         sideBefore = open.previewSide
@@ -392,7 +394,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         return StudioSnapshot(
             history.undoable, history.now, history.redoable, s.sources, s.selected,
             preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality, s.previewSide,
-            s.panel?.let { panel -> StudioDraft(panel, s.shown, s.shownQuality, sideBefore) }
+            s.panel?.let { panel -> StudioDraft(panel, s.shown, s.shownQuality, sideBefore) }, s.film
         )
     }
 
@@ -885,6 +887,22 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         changed()
     }
 
+    /** The cover of the video, whose picture is copied to the edit first. */
+    fun setFilm(cover: StudioCover?) {
+        val picture = cover?.picture
+        if (picture == null || picture == _state.value.film?.picture) {
+            _state.update { it.copy(film = cover) }
+            return changed()
+        }
+        val from = era
+        viewModelScope.launch {
+            val copy = withContext(Dispatchers.IO) { StudioStore.keepPoster(app, picture) }
+            if (from != era) return@launch
+            _state.update { if (copy != null) it.copy(film = StudioCover(picture = copy)) else it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
+            if (copy != null) changed()
+        }
+    }
+
     fun setDetails(details: FileTrimmer.Details, cover: CoverChoice) {
         val old = _state.value.cover
         _state.update { it.copy(edited = details.takeIf { d -> d != it.details } ?: it.edited, cover = cover) }
@@ -910,7 +928,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val s = _state.value
         if (s.row.clips.isEmpty()) return
         preview.rest()
-        StudioExport.start(app, s.project, s.sources, s.target, s.details, s.cover, s.first?.cover, s.canvas())
+        StudioExport.start(app, s.project, s.sources, s.target, s.details, s.cover, s.first?.cover, s.film, s.canvas())
     }
 
     override fun onCleared() {

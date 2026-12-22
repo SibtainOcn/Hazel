@@ -631,6 +631,8 @@
     <string name="studio_summary">%1$s, %2$s, около %3$s</string>
     <string name="studio_details_hint">Одно название, исполнитель и обложка для файла</string>
     <string name="studio_details_hint_plain">Одно название и исполнитель для файла</string>
+    <string name="studio_cover_pick">Выбрать изображение</string>
+    <string name="studio_cover_hint">Проведите до нужного момента видео</string>
     <string name="studio_cover_first">Из первого трека</string>
     <string name="studio_format_joined">Один формат, склейка без кодирования</string>
     <string name="studio_format_lossless">Один формат, повторное кодирование без потерь</string>

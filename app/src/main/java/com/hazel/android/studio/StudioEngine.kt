@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import android.util.Log
 import com.hazel.android.util.Processes
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -108,6 +109,8 @@ class StudioEngine(
         look: StudioLook = StudioLook(),
         /** The finished picture behind the clips, as large as [canvas]. */
         behind: File? = null,
+        /** Makes the file's cover, if any, out of the finished frame it asks for by number. */
+        cover: ((grab: (Int) -> StudioRaw) -> File?)? = null,
         onProgress: (Float, Int) -> Unit
     ): Boolean {
         val sound = File(work, "sound.m4a")
@@ -123,10 +126,13 @@ class StudioEngine(
         val filmed = overs.filter { it.picture == null }.sumOf { canvas.frames(it.clip.endUs) - canvas.frames(it.clip.startUs) }
         val list = File(work, "parts.txt")
         val cuts = mutableListOf<File>()
+        /** The first frame of each. */
+        val firsts = mutableListOf<Int>()
         val total = canvas.frames(parts.sumOf { it.lengthUs }).coerceAtLeast(1) + filmed
         try {
             return whole(output) {
                 cuts.clear()
+                firsts.clear()
                 sturdy({ sound.delete() }) {
                     encode(parts, StudioPlan.ofVideo(), audio, sound, emptyList(), null, layers, timed = true) { f, _ -> onProgress(f * SOUND_SHARE, 0) }
                 }
@@ -180,6 +186,7 @@ class StudioEngine(
                         val until = pieces.getOrElse(n + 1) { end }
                         val cut = File(work, "part-$i-$n.mp4")
                         cuts += cut
+                        firsts += first
                         val laid = overs.mapNotNull { over ->
                             val from = canvas.frames(over.clip.startUs)
                             val to = canvas.frames(over.clip.endUs)
@@ -213,7 +220,9 @@ class StudioEngine(
                 }
                 if (stopped) return@whole
                 list.writeText(StudioCommands.joinList(cuts.map { it.name }))
-                finish(start(StudioVideoCommands.join(ffmpeg, list.absolutePath, sound.absolutePath, output.absolutePath, metadata)), null)
+                val picture = cover?.let { make -> optional { make { frame -> grab(cuts, firsts, frame, canvas) } } }
+                if (stopped) return@whole
+                finish(start(StudioVideoCommands.join(ffmpeg, list.absolutePath, sound.absolutePath, output.absolutePath, metadata, picture?.absolutePath)), null)
                 onProgress(1f, parts.lastIndex)
             }
         } finally {
@@ -443,6 +452,22 @@ class StudioEngine(
     }
 
     private class Run(val process: Process, val errors: File)
+
+    private fun grab(cuts: List<File>, firsts: List<Int>, frame: Int, canvas: StudioCanvas): StudioRaw {
+        val i = firsts.indexOfLast { it <= frame }.coerceAtLeast(0)
+        val scale = (StudioCover.SIDE / maxOf(canvas.width, canvas.height).toFloat()).coerceAtMost(1f)
+        val raw = StudioRaw(File(work, "cover.rgba"), (canvas.width * scale).toInt(), (canvas.height * scale).toInt())
+        finish(start(StudioVideoCommands.grab(ffmpeg, cuts[i].absolutePath, frame - firsts[i], raw.width, raw.height, raw.file.absolutePath)), null)
+        return raw
+    }
+
+    /** A video without its cover is better than none. */
+    private fun <T> optional(block: () -> T?): T? = try {
+        block()
+    } catch (e: Exception) {
+        Log.w("StudioEngine", "No cover: ${e.message}")
+        null
+    }
 
     private fun start(command: List<String>, begin: (ProcessBuilder) -> Process = { it.start() }): Run {
         val errors = File.createTempFile("run", ".log", work)

@@ -601,6 +601,8 @@
     <string name="studio_summary">%1$s、%2$s、約 %3$s</string>
     <string name="studio_details_hint">ファイル全体で 1 つのタイトル、アーティスト、カバー</string>
     <string name="studio_details_hint_plain">ファイル全体で 1 つのタイトルとアーティスト</string>
+    <string name="studio_cover_pick">画像を選択</string>
+    <string name="studio_cover_hint">スライドして動画の場面を選択</string>
     <string name="studio_cover_first">最初のトラックから</string>
     <string name="studio_format_joined">同じ形式なので、エンコードせずにつなぎます</string>
     <string name="studio_format_lossless">同じ形式で、劣化なしで再エンコードします</string>

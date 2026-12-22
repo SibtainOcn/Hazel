@@ -601,6 +601,8 @@
     <string name="studio_summary">%1$s, %2$s, sekitar %3$s</string>
     <string name="studio_details_hint">Satu judul, artis, dan sampul untuk file</string>
     <string name="studio_details_hint_plain">Satu judul dan artis untuk file</string>
+    <string name="studio_cover_pick">Pilih gambar</string>
+    <string name="studio_cover_hint">Geser ke satu momen video</string>
     <string name="studio_cover_first">Dari trek pertama</string>
     <string name="studio_format_joined">Format sama, digabung tanpa enkode</string>
     <string name="studio_format_lossless">Format sama, dienkode ulang tanpa penurunan mutu</string>

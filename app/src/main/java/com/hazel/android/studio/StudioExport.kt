@@ -103,6 +103,8 @@ object StudioExport {
         details: FileTrimmer.Details,
         cover: CoverChoice,
         artwork: File?,
+        /** The cover of a video; null for none. */
+        film: StudioCover?,
         /** The video it becomes; null for a song file. */
         canvas: StudioCanvas?
     ) {
@@ -126,7 +128,7 @@ object StudioExport {
             val lock = app.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hazel:studio")
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
-                export(app, sources, project, parts, layers, work, title, target, details, cover, artwork, canvas)
+                export(app, sources, project, parts, layers, work, title, target, details, cover, artwork, film, canvas)
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
@@ -202,7 +204,7 @@ object StudioExport {
 
     private suspend fun export(
         app: Context, picked: Map<Int, StudioSource>, project: StudioProject, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
-        target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
+        target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, film: StudioCover?, canvas: StudioCanvas?
     ): State {
         val used = project.sources
         val sources = StudioCopies.settled(picked.filterKeys { it in used }) { stopped }
@@ -259,7 +261,7 @@ object StudioExport {
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, layers, overs, project.look, behind, tell
+                output, metadata, layers, overs, project.look, behind, film?.let { of -> { grab -> poster(app, of, parts, canvas, work, grab) } }, tell
             )
         }
         if (!done) return State.Idle
@@ -271,6 +273,13 @@ object StudioExport {
         DownloadHistoryRepository.record(app, entry)
         // Read back: the user's tag rules may have moved the file as it was recorded.
         return State.Saved(DownloadHistoryRepository.getHistory(app).first().firstOrNull { it.id == entry.id } ?: entry)
+    }
+
+    private fun poster(app: Context, film: StudioCover, parts: List<StudioClip>, canvas: StudioCanvas, work: File, grab: (Int) -> StudioRaw): File? {
+        val out = File(work, "poster.jpg")
+        if (film.picture != null) app.contentResolver.openInputStream(film.picture)?.use { from -> out.outputStream().use(from::copyTo) }
+        else grab(film.frame(canvas.frames(parts.sumOf { it.lengthUs }), canvas.rate)).writeJpeg(out)
+        return out.takeIf { it.length() > 0 }
     }
 
     /** The picture of the background, finished and as large as the video. */
