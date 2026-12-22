@@ -55,6 +55,8 @@ data class StudioState(
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
 
+    fun plan(): StudioPlan = StudioPlan.of(row.parts(), target) { sourceOf(it).audio }
+
     val details: FileTrimmer.Details
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
 }

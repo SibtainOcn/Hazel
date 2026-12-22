@@ -35,7 +35,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +45,7 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Pause
@@ -96,12 +99,16 @@ import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.StudioViewModel
+import com.hazel.android.trimmer.CoverArt
+import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.LeftToRight
+import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
+import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
 import com.hazel.android.ui.screens.preferences.SettingsHeader
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
@@ -159,6 +166,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     val timeline = remember { TimelineState() }
     val played by vm.preview.state.collectAsState()
     var exporting by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf(false) }
     var hint by remember { mutableStateOf<Int?>(null) }
     var hints by remember { mutableIntStateOf(0) }
@@ -268,9 +276,18 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
 
     Column(modifier = Modifier.fillMaxSize()) {
         SettingsHeader(title = stringResource(R.string.studio_title), onBack = back) {
+            val ready = filled && !busy && !state.reading && timeline.carried < 0
+            ShapeIconButton(
+                onClick = {
+                    vm.preview.pause()
+                    naming = true
+                },
+                size = 48.dp, shape = CircleShape, enabled = ready
+            ) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.trimmer_details), modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.width(8.dp))
             SheetDownloadPill(
                 label = stringResource(R.string.trimmer_export), icon = Icons.Filled.Check,
-                enabled = filled && !busy && !state.reading && timeline.carried < 0,
+                enabled = ready,
                 onClick = {
                     vm.preview.pause()
                     exporting = true
@@ -297,11 +314,27 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
 
     if (exporting && filled) StudioExportSheet(
         state = state,
-        onDetails = vm::setDetails,
         onTarget = vm::setTarget,
         onExport = ::export,
         onDismiss = { exporting = false }
     )
+
+    if (naming && filled) {
+        val extension = remember(state.row, state.sources, state.target) { state.plan().extension }
+        MediaDetailsScreen(
+            initial = state.details,
+            fields = FileTrimmer.fieldsFor(extension),
+            artwork = state.first?.cover?.absolutePath,
+            cover = state.cover,
+            coverEditable = CoverArt.kind(extension) != CoverArt.Kind.NONE,
+            keepLabel = stringResource(R.string.studio_cover_first),
+            onDone = { details, cover ->
+                vm.setDetails(details, cover)
+                naming = false
+            },
+            onDismiss = { naming = false }
+        )
+    }
 
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },

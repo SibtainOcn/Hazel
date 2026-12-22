@@ -44,6 +44,7 @@ fun ShapeIconButton(
     active: Boolean = false,
     filled: Boolean = false,
     size: Dp = 40.dp,
+    enabled: Boolean = true,
     shape: Shape = MaterialShapes.Cookie6Sided.toShape(),
     content: @Composable () -> Unit
 ) {
@@ -57,13 +58,13 @@ fun ShapeIconButton(
         filled -> scheme.onPrimary
         active -> scheme.primary
         else -> scheme.onSurface
-    }
+    }.let { if (enabled) it else it.copy(alpha = 0.38f) }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
             .background(container)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides ink) { content() }

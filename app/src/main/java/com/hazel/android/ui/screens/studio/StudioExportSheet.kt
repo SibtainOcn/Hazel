@@ -13,7 +13,6 @@ package com.hazel.android.ui.screens.studio
 
 import android.text.format.Formatter
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,12 +28,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -71,15 +68,11 @@ import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.estimateBytes
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
-import com.hazel.android.trimmer.CoverChoice
-import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.ModalBottomSheet
-import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.SheetHeaderLayout
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.screens.preferences.ConnectedRows
-import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
 import com.hazel.android.ui.screens.preferences.ToolFolderPicker
 import com.hazel.android.ui.screens.preferences.ToolFolderValueRow
 import com.hazel.android.ui.screens.preferences.coverShown
@@ -89,7 +82,6 @@ import com.hazel.android.ui.screens.preferences.coverShown
 @Composable
 internal fun StudioExportSheet(
     state: StudioState,
-    onDetails: (FileTrimmer.Details, CoverChoice) -> Unit,
     onTarget: (AudioConvert.Target) -> Unit,
     onExport: () -> Unit,
     onDismiss: () -> Unit
@@ -97,12 +89,11 @@ internal fun StudioExportSheet(
     val context = LocalContext.current
     val haptics = rememberHaptics()
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-    var editing by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
 
     val parts = remember(state.row) { state.row.parts() }
-    val kept = remember(parts) { StudioPlan.keeping(parts) { state.sourceOf(it).audio } }
-    val plan = kept ?: StudioPlan.of(parts, state.target) { state.sourceOf(it).audio }
+    val kept = remember(parts, state.sources) { StudioPlan.keeping(parts) { state.sourceOf(it).audio } }
+    val plan = kept ?: state.plan()
     val bytes = plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }
     val artwork = state.first?.cover?.absolutePath
     val pictured = CoverArt.kind(plan.extension) != CoverArt.Kind.NONE
@@ -129,9 +120,6 @@ internal fun StudioExportSheet(
                         )
                     )
                 }
-                ShapeIconButton(onClick = { editing = true }, size = 48.dp, shape = CircleShape) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.trimmer_details), modifier = Modifier.size(20.dp))
-                }
                 SheetDownloadPill(stringResource(R.string.trimmer_export), Icons.Filled.Check, enabled = true, onClick = {
                     haptics.confirm()
                     onExport()
@@ -141,7 +129,7 @@ internal fun StudioExportSheet(
                 {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().clickable { editing = true }.padding(horizontal = 16.dp, vertical = 12.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         Cover(coverShown(state.cover, artwork).takeIf { pictured }, state.first)
                         Spacer(Modifier.width(14.dp))
@@ -184,20 +172,6 @@ internal fun StudioExportSheet(
     }
 
     ToolFolderPicker(ToolDir.STUDIO_AUDIO, picking) { picking = false }
-
-    if (editing) MediaDetailsScreen(
-        initial = state.details,
-        fields = FileTrimmer.fieldsFor(plan.extension),
-        artwork = artwork,
-        cover = state.cover,
-        coverEditable = pictured,
-        keepLabel = stringResource(R.string.studio_cover_first),
-        onDone = { details, cover ->
-            onDetails(details, cover)
-            editing = false
-        },
-        onDismiss = { editing = false }
-    )
 }
 
 private fun nameOf(target: AudioConvert.Target): String = when (target) {
