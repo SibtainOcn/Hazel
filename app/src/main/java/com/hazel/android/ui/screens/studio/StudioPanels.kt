@@ -42,12 +42,15 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.ripple
@@ -63,6 +66,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -70,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.studio.StudioClip
 import com.hazel.android.studio.StudioCrop
 import com.hazel.android.studio.StudioFrame
 import com.hazel.android.studio.StudioPlace
@@ -81,6 +87,9 @@ import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
+import java.text.NumberFormat
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** What can be added, and what Android's file picker is asked for. */
 internal enum class StudioKind(val label: Int, val types: Array<String>) {
@@ -260,6 +269,57 @@ private fun nameOfSide(side: Int): String? = when (side) {
     2160 -> "4K"
     1440 -> "2K"
     else -> "${side}p"
+}
+
+@Composable
+internal fun StudioVolumePanel(vm: StudioViewModel, state: StudioState, playing: Boolean, modifier: Modifier = Modifier) {
+    val haptics = rememberHaptics()
+    val clip = state.shown.clip(state.selected) ?: return
+    val percent = remember { NumberFormat.getPercentInstance() }
+    fun set(volume: Int) = vm.draft { it.volume(clip.id, volume) }
+    Panel(
+        vm, stringResource(R.string.studio_tool_volume), state.sourceOf(clip).title, modifier,
+        onReset = {
+            set(100)
+            vm.hear()
+        }
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Text(stringResource(R.string.studio_volume_clip), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(percent.format(clip.volume / 100.0), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"))
+        }
+        val label = stringResource(R.string.studio_tool_volume)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 20.dp)
+        ) {
+            StudioRoundButton(
+                if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(if (playing) R.string.player_pause else R.string.player_play),
+                onClick = vm.preview::toggle
+            )
+            Slider(
+                value = clip.volume.toFloat(),
+                onValueChange = {
+                    // The file's own loudness is easy to come back to.
+                    val to = if (abs(it - 100) < 4) 100 else it.roundToInt()
+                    if (to != clip.volume) {
+                        if (to == 100) haptics.pick() else if (to == 0 || to == StudioClip.LOUDEST) haptics.threshold()
+                        set(to)
+                    }
+                },
+                onValueChangeFinished = vm::hear,
+                valueRange = 0f..StudioClip.LOUDEST.toFloat(),
+                modifier = Modifier.weight(1f).semantics { contentDescription = label }
+            )
+        }
+        StudioChoices(listOf(0, 50, 100, 200), chosen = { it == clip.volume }) { volume, placed ->
+            StudioChip(percent.format(volume / 100.0), chosen = volume == clip.volume, placed) {
+                if (volume != clip.volume) haptics.pick()
+                set(volume)
+                vm.hear()
+            }
+        }
+    }
 }
 
 /** What the header calls the size the video is saved at. */

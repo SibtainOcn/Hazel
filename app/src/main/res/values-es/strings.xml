@@ -538,6 +538,16 @@
     <string name="studio_move_earlier">Mover antes</string>
     <string name="studio_move_later">Mover después</string>
     <string name="studio_error_heavy">El teléfono se quedó sin memoria al exportar. Elige una resolución menor en Calidad e inténtalo de nuevo.</string>
+    <string name="studio_tool_audio">Audio</string>
+    <string name="studio_tool_volume">Volumen</string>
+    <string name="studio_tool_to_audio">A la fila de audio</string>
+    <string name="studio_tool_to_main">A la fila principal</string>
+    <string name="studio_audio_hint">Suena bajo la fila principal</string>
+    <string name="studio_layer_hint">Suéltalo en otro momento o fila</string>
+    <string name="studio_volume_clip">Solo este clip</string>
+    <string name="studio_move_above">Mover a la fila de arriba</string>
+    <string name="studio_move_below">Mover a la fila de abajo</string>
+    <string name="studio_next_clip">Seleccionar el clip siguiente</string>
     <string name="studio_format_video">Vídeo MP4, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Demasiado cerca del borde del clip</string>
     <string name="studio_drop_hint">Suéltalo donde deba sonar</string>

@@ -529,6 +529,16 @@
     <string name="studio_move_earlier">Nach vorne verschieben</string>
     <string name="studio_move_later">Nach hinten verschieben</string>
     <string name="studio_error_heavy">Beim Export ging dem Telefon der Speicher aus. Wähle unter Qualität eine niedrigere Auflösung und versuche es erneut.</string>
+    <string name="studio_tool_audio">Audio</string>
+    <string name="studio_tool_volume">Lautstärke</string>
+    <string name="studio_tool_to_audio">In die Audiospur</string>
+    <string name="studio_tool_to_main">In die Hauptspur</string>
+    <string name="studio_audio_hint">Läuft unter der Hauptspur</string>
+    <string name="studio_layer_hint">An anderer Stelle oder Spur ablegen</string>
+    <string name="studio_volume_clip">Nur dieser Clip</string>
+    <string name="studio_move_above">In die Spur darüber verschieben</string>
+    <string name="studio_move_below">In die Spur darunter verschieben</string>
+    <string name="studio_next_clip">Nächsten Clip auswählen</string>
     <string name="studio_format_video">MP4-Video, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Zu nah am Rand des Clips</string>
     <string name="studio_drop_hint">Dort ablegen, wo er spielen soll</string>

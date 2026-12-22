@@ -78,8 +78,8 @@ sealed interface StudioPlan {
         private val MP3_RATES = setOf(8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
 
         /** The plan that keeps the songs' own format; null when a format has to be chosen. */
-        fun keeping(parts: List<StudioClip>, audio: (StudioClip) -> StudioAudio?): StudioPlan? {
-            if (parts.isEmpty() || parts.any { it.muted }) return null
+        fun keeping(parts: List<StudioClip>, layers: List<StudioClip> = emptyList(), audio: (StudioClip) -> StudioAudio?): StudioPlan? {
+            if (parts.isEmpty() || layers.isNotEmpty() || parts.any { it.muted || it.volume != 100 }) return null
             val all = parts.map { audio(it) ?: return null }
             val first = all.first()
             if (all.any { it.codec != first.codec || it.rate != first.rate || it.channels != first.channels || it.profile != first.profile }) return null
@@ -94,8 +94,9 @@ sealed interface StudioPlan {
             }
         }
 
-        fun of(parts: List<StudioClip>, target: AudioConvert.Target, audio: (StudioClip) -> StudioAudio?): StudioPlan =
-            keeping(parts, audio) ?: encode(target, parts.mapNotNull(audio), lossless = false)
+        fun of(
+            parts: List<StudioClip>, target: AudioConvert.Target, layers: List<StudioClip> = emptyList(), audio: (StudioClip) -> StudioAudio?
+        ): StudioPlan = keeping(parts, layers, audio) ?: encode(target, (parts + layers).mapNotNull(audio), lossless = false)
 
         /** The sound of a video: one rate and two channels, whatever its clips bring. */
         fun ofVideo(): Encode = AudioConvert.plan(AudioConvert.Target.AAC, AudioConvert.Source(0, "", false, false))

@@ -520,6 +520,16 @@
     <string name="studio_move_earlier">前に移動</string>
     <string name="studio_move_later">後ろに移動</string>
     <string name="studio_error_heavy">書き出し中にスマートフォンのメモリが不足しました。品質で低い解像度を選んで、もう一度お試しください。</string>
+    <string name="studio_tool_audio">オーディオ</string>
+    <string name="studio_tool_volume">音量</string>
+    <string name="studio_tool_to_audio">オーディオ列へ</string>
+    <string name="studio_tool_to_main">メイン列へ</string>
+    <string name="studio_audio_hint">メイン列と同時に再生されます</string>
+    <string name="studio_layer_hint">別の時間や列で離してください</string>
+    <string name="studio_volume_clip">このクリップのみ</string>
+    <string name="studio_move_above">上の列に移動</string>
+    <string name="studio_move_below">下の列に移動</string>
+    <string name="studio_next_clip">次のクリップを選択</string>
     <string name="studio_format_video">MP4 動画、%1$d × %2$d、%3$d fps</string>
     <string name="studio_too_close">クリップの端に近すぎます</string>
     <string name="studio_drop_hint">再生したい位置で離してください</string>

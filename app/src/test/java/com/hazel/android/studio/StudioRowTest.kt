@@ -80,7 +80,7 @@ class StudioRowTest {
         val muted = project.toggleMute(9)!!
         assertTrue(muted.clip(9)!!.muted)
         assertEquals(row, muted.main)
-        assertEquals(sound, project.withMain(row.move(0, 1)).rows[1])
+        assertEquals("it follows its clip, up to the end", 24 * s to 6 * s, project.withMain(row.move(0, 1)).clip(9)!!.let { it.startUs to it.lengthUs })
         assertEquals("an emptied row goes", listOf(row), project.delete(9)!!.rows)
 
         val one = project.delete(1)!!

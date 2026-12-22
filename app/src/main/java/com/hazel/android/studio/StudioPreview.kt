@@ -14,20 +14,12 @@ package com.hazel.android.studio
 import android.content.Context
 import android.net.Uri
 import android.view.Surface
-import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.SilenceMediaSource
-import androidx.media3.extractor.DefaultExtractorsFactory
-import androidx.media3.extractor.mp3.Mp3Extractor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,6 +61,11 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     private var scrubbing = false
     /** The player holds the row's items. */
     private var armed = false
+    /** The audio rows and their players, which are there only while [armed]. */
+    private var beside = emptyList<List<StudioClip>>()
+    private val lanes = mutableListOf<StudioLane>()
+    /** How loud each clip is; read by the playing threads. */
+    @Volatile private var gains = emptyMap<Long, Float>()
 
     private val _state = MutableStateFlow(PreviewState())
     val state: StateFlow<PreviewState> = _state.asStateFlow()
@@ -77,7 +74,14 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             // At the end the player's own position is a little short of the row's.
             if (player?.playbackState != Player.STATE_ENDED) report(isPlaying, now())
-            if (isPlaying) tick() else ticker?.cancel()
+            if (isPlaying) {
+                val at = now()
+                lanes.forEach { it.play(at) }
+                tick()
+            } else {
+                lanes.forEach { it.pause() }
+                ticker?.cancel()
+            }
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -89,8 +93,6 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
             player?.pause()
             report(false, row.lengthUs)
         }
-
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = mute()
 
         override fun onPlayerError(error: PlaybackException) {
             armed = false
@@ -107,15 +109,11 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         }
     }
 
-    private fun player(): ExoPlayer = player ?: ExoPlayer.Builder(
-        context,
-        DefaultRenderersFactory(context).setEnableDecoderFallback(true),
-        // Files without a seek table are seeked by their real frames, not guessed from the bitrate.
-        Sources(DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)))
-    )
-        .setAudioAttributes(AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).setUsage(C.USAGE_MEDIA).build(), true)
+    private fun gainOf(clip: Long) = gains[clip] ?: 1f
+
+    private fun player(): ExoPlayer = player ?: studioPlayer(context, ::gainOf)
+        .setAudioAttributes(MUSIC, true)
         .setHandleAudioBecomingNoisy(true)
-        .setSeekParameters(SeekParameters.EXACT)
         .build()
         .also {
             it.addListener(listener)
@@ -124,9 +122,12 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
             player = it
         }
 
-    /** Shows the [parts] of a project; the line keeps its place, or goes to [atUs]. With [visual] there is a picture to show while paused. */
-    fun setRow(next: List<StudioClip>, visual: Boolean, atUs: Long? = null) {
-        val parts = StudioRow(next)
+    /** Plays [project]; the line keeps its place, or goes to [atUs]. With [visual] there is a picture to show while paused. */
+    fun show(project: StudioProject, visual: Boolean, atUs: Long? = null) {
+        val parts = StudioRow(project.parts())
+        beside = project.lanes.map { it.clips }
+        val before = gains
+        gains = (parts.clips + beside.flatten()).associate { it.id to if (it.muted || project.muted) 0f else it.volume / 100f }
         this.visual = visual
         val at = (atUs ?: now()).coerceIn(0, parts.lengthUs)
         val old = row
@@ -147,9 +148,15 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
                 p.addMediaItems(0, items.take(i))
             } else {
                 p.setMediaItems(items(), i, (at - parts.startOf(i)) / 1000)
-                mute()
             }
         } else if (armed && atUs != null) seek(at)
+        else if (armed && p != null && gains.any { (id, gain) -> before[id].let { it != null && it != gain } }) {
+            // What is on its way to the speaker has the old loudness. A place already reached would not be gone to again.
+            val here = p.currentPosition
+            p.seekTo(if (here >= NUDGE_MS) here - NUDGE_MS else here + NUDGE_MS)
+            lanes.forEach { it.seek(at) }
+        }
+        if (armed) arrange(at)
         report(_state.value.playing, at)
         if (visual && surface != null) arm(at)
     }
@@ -177,7 +184,14 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         p.prepare()
         armed = true
         _state.value = _state.value.copy(failed = false)
-        mute()
+        arrange(at)
+    }
+
+    private fun arrange(at: Long) {
+        while (lanes.size > beside.size) lanes.removeAt(lanes.lastIndex).release()
+        while (lanes.size < beside.size) lanes += StudioLane(context, uriOf, ::gainOf) { _state.value = _state.value.copy(failed = true) }
+        lanes.forEachIndexed { i, lane -> lane.set(beside[i], at) }
+        if (player?.isPlaying == true) lanes.forEach { it.play(at) }
     }
 
     fun toggle() {
@@ -230,6 +244,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         if (armed && p != null && row.clips.isNotEmpty()) {
             val i = row.clipAt(at)
             p.seekTo(i, (at - row.startOf(i)) / 1000)
+            lanes.forEach { it.seek(at) }
         }
         report(_state.value.playing, at)
     }
@@ -248,11 +263,18 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         player?.release()
         player = null
         armed = false
+        silence()
+    }
+
+    private fun silence() {
+        lanes.forEach { it.release() }
+        lanes.clear()
     }
 
     private fun disarm() {
         armed = false
         ticker?.cancel()
+        silence()
         player?.run {
             pause()
             stop()
@@ -260,23 +282,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         }
     }
 
-    private fun mute() {
-        val p = player ?: return
-        p.volume = if (row.clips.getOrNull(p.currentMediaItemIndex)?.muted == true) 0f else 1f
-    }
-
-    private fun items(): List<MediaItem> = row.clips.map { c ->
-        if (c.still) MediaItem.Builder().setUri(Uri.EMPTY).setTag(c.lengthUs).build() else MediaItem.Builder()
-            .setUri(uriOf(c.source))
-            .setClippingConfiguration(
-                MediaItem.ClippingConfiguration.Builder()
-                    .setStartPositionMs(c.fromUs / 1000)
-                    // The file's real end can lie a little past its stated length.
-                    .setEndPositionMs(if (c.toFileEnd) C.TIME_END_OF_SOURCE else c.toUs / 1000)
-                    .build()
-            )
-            .build()
-    }
+    private fun items(): List<MediaItem> = row.clips.map { it.item(uriOf) }
 
     private fun now(): Long {
         val p = player
@@ -296,28 +302,20 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
             while (isActive) {
                 delay(TICK_MS)
                 if (player?.isPlaying != true) break
-                report(true, now())
+                val at = now()
+                report(true, at)
+                lanes.forEach { it.follow(at) }
             }
         }
     }
 
-    /** The same files, cuts and silences, wherever their pictures are placed. */
     private fun StudioRow.soundsLike(other: StudioRow) =
         clips.size == other.clips.size && clips.indices.all { clips[it].plays(other.clips[it]) }
-
-    private fun StudioClip.plays(other: StudioClip) = copy(place = other.place) == other
-
-    /** Pictures have no sound or time of their own, so silence as long as they are shown stands in for them. */
-    private class Sources(private val files: DefaultMediaSourceFactory) : MediaSource.Factory by files {
-        override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-            val lengthUs = mediaItem.localConfiguration?.tag as? Long ?: return files.createMediaSource(mediaItem)
-            return SilenceMediaSource.Factory().setDurationUs(lengthUs).createMediaSource()
-        }
-    }
 
     private companion object {
         /** How often the real position corrects the drawn one. */
         const val TICK_MS = 250L
+        const val NUDGE_MS = 2L
     }
 }
 

@@ -106,6 +106,7 @@ object StudioExport {
         if (running || project.main.clips.isEmpty()) return
         val app = context.applicationContext
         val parts = project.parts()
+        val layers = project.layers()
         val title = details.title.trim().ifBlank { sources.getValue(parts.first().source).title }
         stopped = false
         outOfTime = false
@@ -121,11 +122,11 @@ object StudioExport {
             val lock = app.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hazel:studio")
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
-                export(app, sources, parts, work, title, target, details, cover, artwork, canvas)
+                export(app, sources, parts, layers, work, title, target, details, cover, artwork, canvas)
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
-                val name = parts.getOrNull(e.clip)?.let { sources[it.source]?.name }
+                val name = e.clip?.let { sources[it.source]?.name }
                 val reason = when {
                     outOfSpace(e) -> Reason.SPACE
                     e.starved && canvas != null -> Reason.HEAVY
@@ -181,11 +182,11 @@ object StudioExport {
         sources[clip.source]?.let { if (it.still) it.uri.toString() else it.cover?.toURI()?.toString() }
 
     private suspend fun export(
-        app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, work: File, title: String,
+        app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
         target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
     ): State {
         fun source(clip: StudioClip) = sources.getValue(clip.source)
-        val plan = if (canvas != null) StudioPlan.ofVideo() else StudioPlan.of(parts, target) { source(it).audio }
+        val plan = if (canvas != null) StudioPlan.ofVideo() else StudioPlan.of(parts, target, layers) { source(it).audio }
         val extension = if (canvas != null) "mp4" else plan.extension
         val needed = canvas?.spaceNeeded(parts.sumOf { it.lengthUs }) ?: plan.spaceNeeded(parts) { source(it).sizeBytes }
         val free = StorageSpace.of(work)?.freeBytes
@@ -227,14 +228,14 @@ object StudioExport {
             StudioNotifications.progress(app)
         }
         val done = if (canvas == null) engine.run(
-            parts, plan, { source(it).audio }, output, metadata, picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath, tell
+            parts, plan, { source(it).audio }, output, metadata, picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath, layers, tell
         ) else {
             val stills = stills(app, sources, parts, canvas, work)
             if (stopped) return State.Idle
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, tell
+                output, metadata, layers, tell
             )
         }
         if (!done) return State.Idle
@@ -260,7 +261,7 @@ object StudioExport {
             val closest = clips.maxOf { it.place.zoom / minOf(it.place.crop.width, it.place.crop.height) }
             val bitmap = if (source.still) StudioPictures.load(app, source.uri, (long * closest.coerceAtLeast(1f)).toInt().coerceAtMost(STILL_SIDE))
             else StudioPictures.art(app, source, minOf(canvas.width, canvas.height))
-            if (bitmap == null) throw StudioEngine.Failure(parts.indexOf(clips.first()), "picture not readable")
+            if (bitmap == null) throw StudioEngine.Failure(clips.first(), "picture not readable")
             val file = File(work, "still-$id")
             StudioPictures.write(bitmap, file)
             put(id, file to StudioPicture(0, bitmap.width, bitmap.height))

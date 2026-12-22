@@ -520,6 +520,16 @@
     <string name="studio_move_earlier">Pindahkan lebih awal</string>
     <string name="studio_move_later">Pindahkan lebih akhir</string>
     <string name="studio_error_heavy">Memori ponsel habis saat mengekspor. Pilih resolusi lebih rendah di Kualitas, lalu coba lagi.</string>
+    <string name="studio_tool_audio">Audio</string>
+    <string name="studio_tool_volume">Volume</string>
+    <string name="studio_tool_to_audio">Ke baris audio</string>
+    <string name="studio_tool_to_main">Ke baris utama</string>
+    <string name="studio_audio_hint">Diputar di bawah baris utama</string>
+    <string name="studio_layer_hint">Lepaskan di waktu atau baris lain</string>
+    <string name="studio_volume_clip">Hanya klip ini</string>
+    <string name="studio_move_above">Pindahkan ke baris di atas</string>
+    <string name="studio_move_below">Pindahkan ke baris di bawah</string>
+    <string name="studio_next_clip">Pilih klip berikutnya</string>
     <string name="studio_format_video">Video MP4, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Terlalu dekat dengan tepi klip</string>
     <string name="studio_drop_hint">Lepaskan di tempat klip harus diputar</string>

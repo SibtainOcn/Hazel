@@ -46,7 +46,7 @@ import java.io.File
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP, QUALITY }
+enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME }
 
 data class StudioState(
     val project: StudioProject = StudioProject(),
@@ -82,6 +82,8 @@ data class StudioState(
     val shown: StudioProject get() = draft ?: project
     /** Has a video or a picture, so it is one itself. */
     val visual: Boolean get() = row.clips.any { sources[it.source]?.picture != null }
+    /** More than a row of songs, so it has the tools of a video. */
+    val rich: Boolean get() = visual || project.lanes.isNotEmpty()
     val first: StudioSource? get() = row.clips.firstOrNull()?.let { sources[it.source] }
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
@@ -108,7 +110,7 @@ data class StudioState(
         return StudioCanvas(w, h, q.rate.takeIf { it > 0 } ?: StudioCanvas.rateOf(pictures), shown.blurred, q.mbps)
     }
 
-    fun plan(): StudioPlan = StudioPlan.of(project.parts(), target) { sourceOf(it).audio }
+    fun plan(): StudioPlan = StudioPlan.of(project.parts(), target, project.layers()) { sourceOf(it).audio }
 
     val details: FileTrimmer.Details
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
@@ -222,7 +224,30 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         discarded = true
     }
 
-    fun add(uris: List<Uri>) {
+    /** Songs under the main row, from its start and one after another. */
+    fun addAudio(uris: List<Uri>) = bring(uris) { found ->
+        val songs = found.filter { it.audio != null }
+        if (songs.size < found.size) _state.update { it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
+        if (songs.isEmpty()) return@bring
+        if (main.clips.isEmpty()) return@bring push(main.add(songs.map { StudioClip(nextClip++, it.id, it.durationUs) }), select = null)
+        var next = history.now
+        var at = 0L
+        val first = nextClip
+        for (song in songs) {
+            next = next.addLayer(StudioClip(nextClip, song.id, song.durationUs), at)
+            at = next.clip(nextClip++)!!.endUs
+        }
+        if (songs.size == found.size) _state.update { it.copy(tip = R.string.studio_audio_hint) }
+        push(next, select = first)
+    }
+
+    fun add(uris: List<Uri>) = bring(uris) { found ->
+        val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
+        if (found.any { it.still }) _state.update { it.copy(tip = R.string.studio_picture_hint) }
+        if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
+    }
+
+    private fun bring(uris: List<Uri>, use: (List<StudioSource>) -> Unit) {
         if (uris.isEmpty() || _state.value.reading) return
         _state.update { it.copy(reading = true, notice = null) }
         viewModelScope.launch {
@@ -232,14 +257,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             nextSource += uris.size
             val read = readAll(uris.mapIndexed { i, uri -> first + i to uri })
             val found = read.filterIsInstance<StudioRead.Found>().map { it.source }
-            val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
-            _state.update {
-                it.copy(
-                    reading = false, sources = it.sources + found.associateBy { s -> s.id }, notice = noticeOf(read),
-                    tip = R.string.studio_picture_hint.takeIf { found.any { s -> s.still } }
-                )
-            }
-            if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
+            _state.update { it.copy(reading = false, sources = it.sources + found.associateBy { s -> s.id }, notice = noticeOf(read)) }
+            use(found)
         }
     }
 
@@ -312,19 +331,16 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun select(id: Long?) {
         _state.update { it.copy(selected = id) }
-        if (_state.value.visual) reach(id)
+        if (_state.value.rich) reach(id)
         changed()
     }
 
     /** Brings the line into the clip, so that it is the one on the preview. */
     private fun reach(id: Long?) {
-        val row = main
-        val i = row.indexOf(id)
-        if (i < 0) return
+        val start = history.now.startOf(id) ?: return
+        val length = history.now.clip(id)!!.lengthUs
         val at = preview.state.value.positionUs
-        val start = row.startOf(i)
-        val end = start + row.clips[i].lengthUs
-        if (at < start) preview.seek(start) else if (at >= end) preview.seek(end - minOf(StudioRow.MIN_US, row.clips[i].lengthUs))
+        if (at < start) preview.seek(start) else if (at >= start + length) preview.seek(start + length - minOf(StudioRow.MIN_US, length))
     }
 
     fun open(panel: StudioPanel) {
@@ -340,11 +356,17 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun lock(shape: Float) = _state.update { it.copy(lock = shape) }
 
+    /** Lets the preview sound as the open panel has it. */
+    fun hear() {
+        val s = _state.value
+        preview.show(s.shown, s.visual)
+    }
+
     /** Everything done in the panel is one step back. */
     fun closePanel(keep: Boolean) {
         val s = _state.value
         _state.update { it.copy(panel = null, draft = null, qualityDraft = null, quality = s.qualityDraft?.takeIf { keep } ?: it.quality) }
-        if (keep) changed()
+        if (keep) changed() else if (s.panel == StudioPanel.VOLUME) hear()
         if (keep && s.draft != null) push(s.draft, select = s.selected)
     }
 
@@ -353,7 +375,14 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         history.now.place(id, place)?.let { push(it, select = id) }
     }
 
+    /** The chosen clip when it is one of an audio row. */
+    private val layer: Long? get() = _state.value.selected?.takeIf { history.now.layer(it) != null }
+
     fun duplicate() {
+        layer?.let { id ->
+            val next = history.now.duplicateLayer(id, nextClip) ?: return
+            return push(next, select = nextClip++)
+        }
         val i = main.indexOf(_state.value.selected)
         val next = main.duplicate(i, nextClip) ?: return
         push(next, select = nextClip++, atUs = next.startOf(i + 1))
@@ -370,7 +399,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun split(): Boolean {
         val at = preview.state.value.positionUs
         val id = nextClip
-        val next = main.split(at, id) ?: return false
+        val chosen = layer
+        val next = (if (chosen != null) history.now.splitLayer(chosen, at, id) else main.split(at, id)?.let(history.now::withMain)) ?: return false
         nextClip++
         push(next, select = id)
         return true
@@ -379,6 +409,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The line goes to the clip's new start, which is the sound it was on. */
     fun splitLeft(): Boolean {
         val at = preview.state.value.positionUs
+        layer?.let { id ->
+            push(history.now.splitLayerLeft(id, at) ?: return false, select = id)
+            return true
+        }
         val next = main.splitLeft(at) ?: return false
         val i = main.clipAt(at)
         push(next, select = next.clips[i].id, atUs = next.startOf(i))
@@ -387,6 +421,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun splitRight(): Boolean {
         val at = preview.state.value.positionUs
+        layer?.let { id ->
+            push(history.now.splitLayerRight(id, at) ?: return false, select = id)
+            return true
+        }
         val next = main.splitRight(at) ?: return false
         push(next, select = next.clips[main.clipAt(at)].id)
         return true
@@ -404,10 +442,24 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         return next.clip(id)?.muted
     }
 
-    fun trim(index: Int, start: Boolean, sourceUs: Long) {
-        val now = main
-        if (index !in now.clips.indices) return
-        push(if (start) now.trimStart(index, sourceUs) else now.trimEnd(index, sourceUs), select = now.clips[index].id)
+    fun trim(id: Long, start: Boolean, sourceUs: Long) {
+        history.now.trim(id, start, sourceUs)?.let { push(it, select = id) }
+    }
+
+    /** A clip of an audio row to [startUs] in the row [lane], counted from the top. */
+    fun moveLayer(id: Long, lane: Int, startUs: Long) {
+        history.now.moveLayer(id, lane, startUs)?.let { push(it, select = id) }
+    }
+
+    /** Into the main row before the clip at [index], or last. */
+    fun toMain(id: Long, index: Int = main.clips.size) {
+        val next = history.now.toMain(id, index) ?: return
+        push(next, select = id, atUs = next.startOf(id))
+    }
+
+    fun toAudioRow(id: Long) {
+        val next = history.now.toLane(id) ?: return
+        push(next, select = id, atUs = next.startOf(id))
     }
 
     fun move(from: Int, to: Int) {
@@ -435,7 +487,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun show(select: Long?, atUs: Long?) {
         _state.update { it.copy(project = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
-        preview.setRow(history.now.parts(), _state.value.visual, atUs)
+        preview.show(history.now, _state.value.visual, atUs)
         readPeaks(history.now)
         changed()
     }

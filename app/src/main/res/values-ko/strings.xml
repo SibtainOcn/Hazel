@@ -520,6 +520,16 @@
     <string name="studio_move_earlier">앞으로 이동</string>
     <string name="studio_move_later">뒤로 이동</string>
     <string name="studio_error_heavy">내보내는 중 휴대전화 메모리가 부족해졌습니다. 화질에서 더 낮은 해상도를 선택하고 다시 시도하세요.</string>
+    <string name="studio_tool_audio">오디오</string>
+    <string name="studio_tool_volume">볼륨</string>
+    <string name="studio_tool_to_audio">오디오 줄로</string>
+    <string name="studio_tool_to_main">기본 줄로</string>
+    <string name="studio_audio_hint">기본 줄과 함께 재생됩니다</string>
+    <string name="studio_layer_hint">다른 시간이나 줄에 놓으세요</string>
+    <string name="studio_volume_clip">이 클립만</string>
+    <string name="studio_move_above">위 줄로 이동</string>
+    <string name="studio_move_below">아래 줄로 이동</string>
+    <string name="studio_next_clip">다음 클립 선택</string>
     <string name="studio_format_video">MP4 동영상, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">클립 가장자리에 너무 가깝습니다</string>
     <string name="studio_drop_hint">재생할 위치에 놓으세요</string>

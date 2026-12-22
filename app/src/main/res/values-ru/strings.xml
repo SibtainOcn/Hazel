@@ -547,6 +547,16 @@
     <string name="studio_move_earlier">Переместить раньше</string>
     <string name="studio_move_later">Переместить позже</string>
     <string name="studio_error_heavy">Во время экспорта на телефоне закончилась память. Выберите меньшее разрешение в разделе «Качество» и попробуйте снова.</string>
+    <string name="studio_tool_audio">Аудио</string>
+    <string name="studio_tool_volume">Громкость</string>
+    <string name="studio_tool_to_audio">На аудиодорожку</string>
+    <string name="studio_tool_to_main">На основную дорожку</string>
+    <string name="studio_audio_hint">Звучит вместе с основной дорожкой</string>
+    <string name="studio_layer_hint">Отпустите в другом месте или на другой дорожке</string>
+    <string name="studio_volume_clip">Только этот клип</string>
+    <string name="studio_move_above">Переместить на дорожку выше</string>
+    <string name="studio_move_below">Переместить на дорожку ниже</string>
+    <string name="studio_next_clip">Выбрать следующий клип</string>
     <string name="studio_format_video">Видео MP4, %1$d × %2$d, %3$d к/с</string>
     <string name="studio_too_close">Слишком близко к краю клипа</string>
     <string name="studio_drop_hint">Отпустите там, где он должен звучать</string>

@@ -44,6 +44,10 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,17 +86,20 @@ import com.hazel.android.ui.theme.accentTint
 import kotlinx.coroutines.delay
 
 internal enum class StudioTool {
-    ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP;
+    ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN;
 
     companion object {
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
-        val WHOLE = listOf(ADD, RATIO, MUTE_ALL)
+        fun whole(visual: Boolean) = listOfNotNull(ADD, AUDIO, RATIO.takeIf { visual }, MUTE_ALL)
+        /** The tools of a clip in an audio row. */
+        val LAYER = CUT + listOf(MUTE, VOLUME, DUPLICATE, REPLACE, TO_MAIN)
 
         /** The tools of one clip in a video, by what it is. */
-        fun of(song: Boolean, still: Boolean): List<StudioTool> =
-            CUT + listOfNotNull(MUTE.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song })
+        fun of(song: Boolean, still: Boolean, alone: Boolean): List<StudioTool> = CUT + listOfNotNull(
+            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song }, TO_AUDIO.takeIf { song && !alone }
+        )
     }
 }
 
@@ -174,6 +181,10 @@ internal fun StudioBar(
                                 StudioTool.DUPLICATE -> ImageVector.vectorResource(R.drawable.ic_copy)
                                 StudioTool.REPLACE -> StudioIcons.Replace
                                 StudioTool.CROP -> StudioIcons.Crop
+                                StudioTool.AUDIO -> Icons.Filled.MusicNote
+                                StudioTool.VOLUME -> Icons.Filled.GraphicEq
+                                StudioTool.TO_AUDIO -> Icons.Filled.VerticalAlignBottom
+                                StudioTool.TO_MAIN -> Icons.Filled.VerticalAlignTop
                             },
                             label = label,
                             style = style,
@@ -207,6 +218,10 @@ private fun nameOf(tool: StudioTool, muted: Boolean, allMuted: Boolean): Int = w
     StudioTool.DUPLICATE -> R.string.studio_tool_duplicate
     StudioTool.REPLACE -> R.string.studio_tool_replace
     StudioTool.CROP -> R.string.studio_tool_crop
+    StudioTool.AUDIO -> R.string.studio_tool_audio
+    StudioTool.VOLUME -> R.string.studio_tool_volume
+    StudioTool.TO_AUDIO -> R.string.studio_tool_to_audio
+    StudioTool.TO_MAIN -> R.string.studio_tool_to_main
 }
 
 @Composable

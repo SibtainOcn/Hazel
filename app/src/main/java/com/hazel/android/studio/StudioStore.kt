@@ -140,6 +140,7 @@ object StudioStore {
         .apply {
             if (clip.muted) put("muted", true)
             if (clip.startUs != 0L) put("start", clip.startUs)
+            if (clip.volume != 100) put("volume", clip.volume)
             if (clip.place != StudioPlace()) put("place", place(clip.place))
         }
 
@@ -148,7 +149,7 @@ object StudioStore {
         return StudioClip(
             json.getLong("id"), source.id, source.durationUs, json.getLong("from"), json.getLong("to"),
             muted = json.optBoolean("muted"), startUs = json.optLong("start"),
-            place = json.optJSONObject("place")?.let(::place) ?: StudioPlace()
+            place = json.optJSONObject("place")?.let(::place) ?: StudioPlace(), volume = json.optInt("volume", 100)
         )
     }
 

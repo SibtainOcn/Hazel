@@ -529,6 +529,16 @@
     <string name="studio_move_earlier">Öne taşı</string>
     <string name="studio_move_later">Sona doğru taşı</string>
     <string name="studio_error_heavy">Dışa aktarırken telefonun belleği yetmedi. Kalite bölümünden daha düşük bir çözünürlük seçip yeniden deneyin.</string>
+    <string name="studio_tool_audio">Ses</string>
+    <string name="studio_tool_volume">Ses düzeyi</string>
+    <string name="studio_tool_to_audio">Ses satırına</string>
+    <string name="studio_tool_to_main">Ana satıra</string>
+    <string name="studio_audio_hint">Ana satırla birlikte çalar</string>
+    <string name="studio_layer_hint">Başka bir zamana veya satıra bırakın</string>
+    <string name="studio_volume_clip">Yalnızca bu klip</string>
+    <string name="studio_move_above">Üstteki satıra taşı</string>
+    <string name="studio_move_below">Alttaki satıra taşı</string>
+    <string name="studio_next_clip">Sonraki klibi seç</string>
     <string name="studio_format_video">MP4 video, %1$d × %2$d, %3$d fps</string>
     <string name="studio_too_close">Klibin kenarına çok yakın</string>
     <string name="studio_drop_hint">Çalması gereken yere bırakın</string>

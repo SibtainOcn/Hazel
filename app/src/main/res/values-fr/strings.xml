@@ -538,6 +538,16 @@
     <string name="studio_move_earlier">Déplacer avant</string>
     <string name="studio_move_later">Déplacer après</string>
     <string name="studio_error_heavy">Le téléphone a manqué de mémoire pendant l\'exportation. Choisissez une résolution plus basse dans Qualité et réessayez.</string>
+    <string name="studio_tool_audio">Audio</string>
+    <string name="studio_tool_volume">Volume</string>
+    <string name="studio_tool_to_audio">Vers la piste audio</string>
+    <string name="studio_tool_to_main">Vers la piste principale</string>
+    <string name="studio_audio_hint">Joué sous la piste principale</string>
+    <string name="studio_layer_hint">Déposez-le à un autre moment ou sur une autre piste</string>
+    <string name="studio_volume_clip">Ce clip uniquement</string>
+    <string name="studio_move_above">Déplacer vers la piste du dessus</string>
+    <string name="studio_move_below">Déplacer vers la piste du dessous</string>
+    <string name="studio_next_clip">Sélectionner le clip suivant</string>
     <string name="studio_format_video">Vidéo MP4, %1$d × %2$d, %3$d ips</string>
     <string name="studio_too_close">Trop près du bord du clip</string>
     <string name="studio_drop_hint">Déposez-le là où il doit être lu</string>

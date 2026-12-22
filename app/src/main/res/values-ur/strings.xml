@@ -529,6 +529,16 @@
     <string name="studio_move_earlier">پہلے لے جائیں</string>
     <string name="studio_move_later">بعد میں لے جائیں</string>
     <string name="studio_error_heavy">ایکسپورٹ کے دوران فون کی میموری ختم ہو گئی۔ کوالٹی میں کم ریزولوشن منتخب کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="studio_tool_audio">آڈیو</string>
+    <string name="studio_tool_volume">والیوم</string>
+    <string name="studio_tool_to_audio">آڈیو قطار میں</string>
+    <string name="studio_tool_to_main">مرکزی قطار میں</string>
+    <string name="studio_audio_hint">مرکزی قطار کے ساتھ چلتا ہے</string>
+    <string name="studio_layer_hint">کسی اور وقت یا قطار پر چھوڑیں</string>
+    <string name="studio_volume_clip">صرف یہ کلپ</string>
+    <string name="studio_move_above">اوپر والی قطار میں لے جائیں</string>
+    <string name="studio_move_below">نیچے والی قطار میں لے جائیں</string>
+    <string name="studio_next_clip">اگلا کلپ منتخب کریں</string>
     <string name="studio_format_video">MP4 ویڈیو، %1$d × %2$d، %3$d fps</string>
     <string name="studio_too_close">کلپ کے کنارے کے بہت قریب ہے</string>
     <string name="studio_drop_hint">جہاں چلنا چاہیے وہاں چھوڑیں</string>

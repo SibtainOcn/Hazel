@@ -61,6 +61,7 @@ import com.hazel.android.R
 import com.hazel.android.data.ToolDir
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioPlan
+import com.hazel.android.studio.layers
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.estimateBytes
@@ -92,7 +93,7 @@ internal fun StudioExportSheet(
     val canvas = remember(state.project, state.sources) { state.canvas() }
     val folder = if (canvas != null) ToolDir.STUDIO_VIDEO else ToolDir.STUDIO_AUDIO
     val parts = remember(state.project) { state.project.parts() }
-    val kept = remember(parts, state.sources) { StudioPlan.keeping(parts) { state.sourceOf(it).audio } }
+    val kept = remember(parts, state.sources) { StudioPlan.keeping(parts, state.project.layers()) { state.sourceOf(it).audio } }
     val plan = kept ?: state.plan()
     // How large a video gets is only told where a bitrate was chosen; otherwise its pictures decide.
     val bytes = if (canvas != null) canvas.estimateBytes(state.row.lengthUs) else plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }

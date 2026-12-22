@@ -96,6 +96,7 @@ import com.hazel.android.studio.StudioPanel
 import com.hazel.android.studio.StudioSource
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.StudioViewModel
+import com.hazel.android.studio.layer
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
@@ -173,6 +174,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
     var replacing by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::add)
+    val singer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::addAudio)
     val changer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val id = replacing
         replacing = null
@@ -185,6 +187,10 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         if (state.reading) return
         vm.preview.pause()
         adding = true
+    }
+    fun sing() {
+        vm.preview.pause()
+        launch { singer.launch(StudioKind.AUDIO.types) }
     }
     fun replace() {
         val clip = state.project.clip(state.selected) ?: return
@@ -243,13 +249,15 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         LeftToRight {
             StudioTimeline(
                 timeline, state, vm.peaks, vm.thumbs, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
-                onSelect = vm::select, onTrim = vm::trim, onMove = vm::move, onAdd = ::pick
+                onSelect = vm::select, onTrim = vm::trim, onMove = vm::move,
+                onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick
             )
         }
     }
     val tools: @Composable () -> Unit = {
         val line = when {
             timeline.carried >= 0 -> R.string.studio_drop_hint
+            timeline.lift != null -> R.string.studio_layer_hint
             hint != null -> hint
             state.reading -> R.string.studio_reading
             played.failed -> R.string.studio_cannot_play
@@ -273,14 +281,15 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         LeftToRight {
             StudioBar(
                 tools = when {
-                    !state.visual -> StudioTool.songs(state.project.muted)
-                    chosen == null -> StudioTool.WHOLE
-                    else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still)
+                    !state.rich -> StudioTool.songs(state.project.muted)
+                    chosen == null -> StudioTool.whole(state.visual)
+                    state.project.layer(chosen.id) != null -> StudioTool.LAYER
+                    else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still, alone = state.row.clips.size < 2)
                 },
-                onBack = { vm.select(null) }.takeIf { state.visual && chosen != null },
+                onBack = { vm.select(null) }.takeIf { state.rich && chosen != null },
                 enabled = {
-                    timeline.carried < 0 && !busy && when (it) {
-                        StudioTool.ADD, StudioTool.REPLACE -> !state.reading
+                    !timeline.busy && !busy && when (it) {
+                        StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE -> !state.reading
                         StudioTool.DELETE -> state.project.canDelete(state.selected)
                         StudioTool.MUTE -> chosen != null
                         else -> true
@@ -305,6 +314,10 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
                         StudioTool.CROP -> vm.open(StudioPanel.CROP)
                         StudioTool.DUPLICATE -> vm.duplicate()
                         StudioTool.REPLACE -> replace()
+                        StudioTool.AUDIO -> sing()
+                        StudioTool.VOLUME -> vm.open(StudioPanel.VOLUME)
+                        StudioTool.TO_AUDIO -> chosen?.let { vm.toAudioRow(it.id) }
+                        StudioTool.TO_MAIN -> chosen?.let { vm.toMain(it.id) }
                     }
                 }
             )
@@ -317,6 +330,11 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
             StudioPanel.RATIO -> StudioRatioPanel(vm, state, modifier)
             StudioPanel.CROP -> StudioCropPanel(vm, state, modifier)
             StudioPanel.QUALITY -> StudioQualityPanel(vm, state, modifier)
+            StudioPanel.VOLUME -> {
+                // The timeline, which follows the player, is away meanwhile.
+                FollowPlayer(timeline, vm.preview, state.row.lengthUs)
+                StudioVolumePanel(vm, state, played.playing, modifier)
+            }
             null -> Unit
         }
     }
@@ -325,7 +343,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         StudioEditorHeader(
             onBack = back,
             quality = if (state.visual) qualityName(state) else null,
-            enabled = filled && !busy && !state.reading && timeline.carried < 0 && state.panel == null,
+            enabled = filled && !busy && !state.reading && !timeline.busy && state.panel == null,
             onQuality = { vm.open(StudioPanel.QUALITY) },
             onDetails = {
                 vm.preview.pause()
@@ -364,10 +382,12 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
             } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Preview(state, timeline, Modifier.fillMaxWidth().weight(1f, fill = false).height(268.dp).padding(horizontal = 16.dp))
-                    song()
-                    strip()
+                    if (state.panel == null) {
+                        song()
+                        strip()
+                    }
                 }
-                Column { tools() }
+                if (state.panel != null) panel(Modifier.heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f)) else Column { tools() }
             }
         }
     }

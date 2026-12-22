@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.FileTrimmer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -199,6 +200,44 @@ class StudioVideoLive {
         val shown = Color(frame(export(listOf(item), StudioCanvas(1280, 720, 30, true)), 0.4).getRGB(640, 360))
         println("    LIVE hdr grey: $shown")
         assertTrue("$shown", shown.red in 105..150 && abs(shown.red - shown.blue) < 12)
+    }
+
+    /** How loud [file] is in the band of [tone], from [from] for [seconds]. */
+    private fun loud(file: File, tone: Int, from: Double, seconds: Double): Double = Regex("""mean_volume: (-?[\d.]+)""")
+        .find(ffmpeg("-ss", "$from", "-t", "$seconds", "-i", file.path, "-af", "bandpass=f=$tone:width_type=h:w=40,volumedetect", "-f", "null", "-"))!!.groupValues[1].toDouble()
+
+    @Test
+    fun `songs sound under the main row from their own time and as loud as asked`() {
+        fun tone(name: String, hertz: Int) = File(folder, name).also { ffmpeg("-f", "lavfi", "-i", "sine=frequency=$hertz:sample_rate=44100:duration=8", "-ac", "2", it.path) }
+        val files = mapOf(1 to video("wide.mp4", sheet("wide.png", 1280, 720), 6), 2 to tone("low.mp3", 1000), 3 to tone("high.flac", 3000))
+        val told = files.mapValues { ffmpeg("-i", it.value.path) }
+        fun audio(c: StudioClip) = StudioAudio.parse(FileTrimmer.audioLine(told.getValue(c.source)))
+        val engine = StudioEngine("ffmpeg", null, work, object : StudioInputs {
+            override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = block(StudioInput(listOf("-i", files.getValue(clip.source).path)) { it.start() })
+        }) { 2 }
+        val second = 1_000_000L
+        val main = listOf(StudioClip(1, 1, 6 * second, 0, 4 * second), StudioClip(2, 1, 6 * second, 0, 2 * second, volume = 50))
+        // Both sound together from 2 to 3; the second one has less left in its file than its place asks for.
+        val layers = listOf(
+            StudioClip(3, 2, 8 * second, second, 3 * second, startUs = second),
+            StudioClip(4, 3, 8 * second, 6 * second, 9 * second, startUs = 2 * second, volume = 200)
+        )
+        val film = File(folder, "film.mp4")
+        assertTrue(engine.runVideo(main, StudioCanvas(640, 360, 30, false), ::audio, { StudioPicture.parse(told.getValue(1))!! }, { null }, film, emptyList(), layers) { _, _ -> })
+        val songs = File(folder, "songs.m4a")
+        val plan = StudioPlan.of(main, AudioConvert.Target.AAC, layers, ::audio)
+        assertTrue(plan is StudioPlan.Encode)
+        assertTrue(engine.run(main, plan, ::audio, songs, emptyList(), null, layers) { _, _ -> })
+        assertEquals("nothing is left behind", emptyList<String>(), work.list().orEmpty().toList())
+        for (out in listOf(film, songs)) {
+            assertEquals(6.0, FileTrimmer.parseDuration(ffmpeg("-i", out.path)).toDouble(), 0.08)
+            fun at(tone: Int, from: Double, seconds: Double = 0.6) = loud(out, tone, from, seconds)
+            println("    LIVE ${out.name}: 440 ${at(440, 0.2)} ${at(440, 4.8)}, 1000 ${at(1000, 0.2)} ${at(1000, 1.3)} ${at(1000, 3.2)}, 3000 ${at(3000, 1.2)} ${at(3000, 2.6)} ${at(3000, 4.2)}")
+            assertEquals("half as loud", -6.0, at(440, 4.8) - at(440, 0.2), 0.6)
+            assertTrue(at(1000, 1.3) - at(1000, 0.2) > 25 && at(1000, 1.3) - at(1000, 3.2) > 25)
+            assertTrue(at(3000, 2.6) - at(3000, 1.2) > 25 && at(3000, 2.6) - at(3000, 4.2) > 25)
+            assertEquals("twice as loud", 6.0, at(3000, 2.6) - at(1000, 1.3), 1.0)
+        }
     }
 
     @Test
