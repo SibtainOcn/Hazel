@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -170,7 +171,7 @@ internal fun StudioBar(
                                 StudioTool.MUTE -> if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp
                                 StudioTool.MUTE_ALL -> if (allMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp
                                 StudioTool.RATIO -> StudioIcons.Ratio
-                                StudioTool.DUPLICATE -> StudioIcons.Duplicate
+                                StudioTool.DUPLICATE -> ImageVector.vectorResource(R.drawable.ic_copy)
                                 StudioTool.REPLACE -> StudioIcons.Replace
                                 StudioTool.CROP -> StudioIcons.Crop
                             },

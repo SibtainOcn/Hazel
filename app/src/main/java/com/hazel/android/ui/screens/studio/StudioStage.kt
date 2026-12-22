@@ -453,9 +453,11 @@ private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, h
     val middle = Offset(sheet.left + sheet.width / 2, sheet.top + sheet.height / 2)
     if (touch.centredX) drawLine(accent, Offset(middle.x, sheet.top), Offset(middle.x, sheet.top + sheet.height), line)
     if (touch.centredY) drawLine(accent, Offset(sheet.left, middle.y), Offset(sheet.left + sheet.width, middle.y), line)
-    drawPath(outline(sheet.on(spot, 0f, 0f), sheet.on(spot, 1f, 0f), sheet.on(spot, 1f, 1f), sheet.on(spot, 0f, 1f)), Color.White, style = Stroke(2.dp.toPx()))
+    val box = outline(sheet.on(spot, 0f, 0f), sheet.on(spot, 1f, 0f), sheet.on(spot, 1f, 1f), sheet.on(spot, 0f, 1f))
+    drawPath(box, SHADE, style = Stroke(4.dp.toPx()))
+    drawPath(box, Color.White, style = Stroke(2.dp.toPx()))
     val at = handleOf(sheet, spot, quarters, this.size, margin)
-    drawCircle(Color.White, 14.dp.toPx() * size, at)
+    drawKnob(14.dp.toPx() * size, at)
     val icon = 16.dp.toPx() * size
     // Turned to point out of the corner it sits on.
     withTransform({
@@ -463,6 +465,14 @@ private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, h
         translate(at.x - icon / 2, at.y - icon / 2)
     }) { with(handle) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(Color.Black)) } }
 }
+
+/** White in every theme, as it lies on the video; the shade keeps it in sight on a white one. */
+private fun DrawScope.drawKnob(radius: Float, at: Offset) {
+    drawCircle(SHADE, radius + 1.5.dp.toPx(), at)
+    drawCircle(Color.White, radius, at)
+}
+
+private val SHADE = Color.Black.copy(alpha = 0.45f)
 
 private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop, grip: Int, size: Float) {
     val (a, b, c, d) = cornersOf(sheet, whole, crop)
@@ -475,7 +485,7 @@ private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop
         drawLine(faint, a + (b - a) * share, c + (d - c) * share, thin)
         drawLine(faint, a + (c - a) * share, b + (d - b) * share, thin)
     }
-    listOf(a, b, c, d).forEachIndexed { i, corner -> drawCircle(Color.White, 10.dp.toPx() * if (i == grip) size else 1f, corner) }
+    listOf(a, b, c, d).forEachIndexed { i, corner -> drawKnob(10.dp.toPx() * if (i == grip) size else 1f, corner) }
 }
 
 /** The empty space filled with the clip itself, made the way the export makes it. */
