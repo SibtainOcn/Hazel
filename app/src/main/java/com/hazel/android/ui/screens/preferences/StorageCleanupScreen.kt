@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Downloading
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -759,6 +760,7 @@ private fun categoryColor(id: String): Color = hueColor(
         "converted" -> Hue.Green
         TempStorage.GALLERY -> Hue.Crimson
         TempStorage.KEPT -> Hue.Cream
+        TempStorage.STUDIO -> Hue.Pink
         else -> Hue.Violet
     },
     always = true
@@ -772,6 +774,7 @@ private fun categoryIcon(id: String): ImageVector = when (id) {
     "converted" -> Icons.Outlined.GraphicEq
     TempStorage.GALLERY -> Icons.Outlined.Collections
     TempStorage.KEPT -> Icons.Outlined.SaveAlt
+    TempStorage.STUDIO -> Icons.Outlined.ContentCut
     "other_cache" -> Icons.Outlined.Image
     else -> Icons.Outlined.FolderOpen
 }

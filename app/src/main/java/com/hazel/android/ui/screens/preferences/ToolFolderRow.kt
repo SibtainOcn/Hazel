@@ -33,30 +33,42 @@ import kotlinx.coroutines.launch
 /** Where [tool] saves: its own folder, the built-in Hazel one of its kind until another is picked here. */
 @Composable
 internal fun ToolFolderRow(tool: ToolDir, title: String, icon: ImageVector = Icons.Filled.FolderOpen, enabled: Boolean = true) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    ToolFolderValueRow(tool, title, icon, enabled) { open = true }
+    ToolFolderPicker(tool, open) { open = false }
+}
+
+/** The row alone, for a sheet: its [ToolFolderPicker] goes beside the sheet, never inside its window. */
+@Composable
+internal fun ToolFolderValueRow(tool: ToolDir, title: String, icon: ImageVector = Icons.Filled.FolderOpen, enabled: Boolean = true, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val dir by remember(context, tool) { SettingsRepository.getToolDir(context, tool) }.collectAsState(initial = SaveDir())
+    ValueSettingRow(icon, title, tool.labelOf(dir), onClick = onOpen, enabled = enabled, trailing = { PreferencesChevron() })
+}
+
+/** The folder screen of [tool] while [open]; composed always, so the system picker's answer finds it. */
+@Composable
+internal fun ToolFolderPicker(tool: ToolDir, open: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dir by remember(context, tool) { SettingsRepository.getToolDir(context, tool) }.collectAsState(initial = SaveDir())
-    var open by rememberSaveable { mutableStateOf(false) }
     val pick = rememberToolDirPicker { dir.uri }
-    val label = tool.labelOf(dir)
-
-    ValueSettingRow(icon, title, label, onClick = { open = true }, enabled = enabled, trailing = { PreferencesChevron() })
 
     if (open) {
         SaveLocationScreen(
             isVideo = tool.isVideo,
             saveDir = dir,
-            label = label,
+            label = tool.labelOf(dir),
             onPick = { card ->
-                open = false
+                onClose()
                 pick(tool, card)
             },
             onReset = {
-                open = false
+                onClose()
                 scope.launch { SettingsRepository.setToolDir(context, tool, "", "") }
             },
             onUseRecent = { SettingsRepository.setToolDir(context, tool, it.uri, it.label) },
-            onDismiss = { open = false }
+            onDismiss = onClose
         )
     }
 }

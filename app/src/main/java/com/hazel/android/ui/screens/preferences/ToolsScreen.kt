@@ -13,6 +13,7 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Lyrics
 
 import androidx.compose.runtime.Composable
@@ -25,12 +26,22 @@ import com.hazel.android.R
 @Composable
 fun ToolsScreen(
     onBack: () -> Unit,
+    onNavigateToStudio: () -> Unit,
     onNavigateToConverter: () -> Unit,
     onNavigateToTrimmer: () -> Unit,
     onNavigateToLyricsTool: () -> Unit
 ) {
     SettingsScreen(title = stringResource(R.string.tools_title), onBack = onBack) {
         ConnectedRows(listOf(
+            {
+                ActionSettingRow(
+                    Icons.Filled.GraphicEq,
+                    stringResource(R.string.studio_row_title),
+                    onNavigateToStudio,
+                    summary = stringResource(R.string.studio_row_hint),
+                    trailing = { PreferencesChevron() }
+                )
+            },
             {
                 ActionSettingRow(
                     ImageVector.vectorResource(R.drawable.music),

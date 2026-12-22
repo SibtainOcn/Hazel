@@ -106,6 +106,8 @@ import com.hazel.android.data.SettingsRepository
 import kotlinx.coroutines.launch
 import com.hazel.android.ui.motion.M3Motion
 import com.hazel.android.ui.screens.converter.ConverterScreen
+import com.hazel.android.ui.screens.studio.StudioScreen
+import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.screens.cookies.CookiesScreen
 import com.hazel.android.ui.screens.download.DownloadScreen
 import com.hazel.android.ui.screens.download.openBatterySettings
@@ -150,12 +152,15 @@ private val bottomNavItems = listOf(
 
 private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 
+/** Studio, on the saved export a notice was about when there is one. */
+private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotifications.SAVED}={${StudioNotifications.SAVED}}"
+
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
     "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "share_menu", "lyrics_settings",
-    "tags_settings"
+    "tags_settings", STUDIO_ROUTE
 )
 
 /**
@@ -223,7 +228,8 @@ fun AppNavigation(
             } else {
                 // The route comes from an intent extra any app can send: an unknown one is ignored.
                 try {
-                    navController.navigate(route)
+                    // Studio is reached from its notices while it may already be open.
+                    navController.navigate(route) { launchSingleTop = route.substringBefore('?') == StudioNotifications.ROUTE }
                 } catch (_: IllegalArgumentException) {
                 }
             }
@@ -736,6 +742,7 @@ fun AppNavigation(
             screen("tools") {
                 ToolsScreen(
                     onBack = { navController.popBackStack() },
+                    onNavigateToStudio = { navController.navigate(StudioNotifications.ROUTE) },
                     onNavigateToConverter = { navController.navigate("converter") },
                     onNavigateToTrimmer = { navController.navigate("trimmer") },
                     onNavigateToLyricsTool = { navController.navigate("lyrics_tool") }
@@ -746,6 +753,15 @@ fun AppNavigation(
             }
             screen("trimmer") {
                 com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() })
+            }
+            screen(
+                STUDIO_ROUTE,
+                arguments = listOf(navArgument(StudioNotifications.SAVED) { type = NavType.LongType; defaultValue = 0L })
+            ) { entry ->
+                StudioScreen(
+                    saved = entry.arguments?.getLong(StudioNotifications.SAVED)?.takeIf { it != 0L },
+                    onBack = { navController.popBackStack() }
+                )
             }
             screen("converter") {
                 ConverterScreen(onBack = { navController.popBackStack() })
