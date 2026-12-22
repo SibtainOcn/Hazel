@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
 - Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
 - A home-screen widget with Studio and Clean, which are in the app icon's shortcuts too in place of Preferences.
+- Hazel Studio's timeline has the main row on top and one row each for overlays, audio and text; tapping one opens all of its rows.
+- A video made in Hazel Studio gets a cover, a moment of the video or a picture.
+- The add button on Hazel Studio's timeline stays in place while the clips move.
+- The tick of a finished Hazel Studio export springs in and draws itself.
 - Hazel Studio puts text, drawings, and videos or pictures in front of your video, each with its own time and place.
 - Hazel Studio and the Lyrics tool pick files from any file explorer, gallery or music app, and Studio keeps a copy of files other apps only lend.
 - Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.

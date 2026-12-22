@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material3.IconButton
+import com.hazel.android.studio.LayerKind
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Wallpaper
 import kotlin.math.roundToInt
@@ -106,6 +110,8 @@ internal enum class StudioTool {
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
+        /** Of a kind whose rows are open: more of it. */
+        fun inside(kind: LayerKind) = if (kind == LayerKind.TEXT) listOf(TEXT, DRAW) else listOf(ADD)
         fun whole(visual: Boolean) = if (visual) listOf(ADD, AUDIO, TEXT, DRAW, OVERLAY, RATIO, BACKGROUND, ADJUST, MUTE_ALL) else listOf(ADD, AUDIO, MUTE_ALL)
         /** The tools of a clip in an audio row. */
         val LAYER = CUT + listOf(MUTE, VOLUME, SPEED, DUPLICATE, REPLACE, TO_MAIN)
@@ -131,6 +137,10 @@ internal fun StudioBar(
     tools: List<StudioTool>,
     /** Leaves the clip's tools for the whole video's; null where there is nothing to leave. */
     onBack: (() -> Unit)?,
+    /** The rows of one kind are open, which has an arrow to leave them. */
+    inside: Boolean,
+    /** The name of that kind, while none of its clips is chosen. */
+    title: String?,
     enabled: (StudioTool) -> Boolean,
     muted: Boolean,
     allMuted: Boolean,
@@ -151,21 +161,22 @@ internal fun StudioBar(
     val moving = rememberAnimationsOn()
     val push = with(LocalDensity.current) { SLIDE.roundToPx() }
     AnimatedContent(
-        targetState = tools to onBack,
-        contentKey = { it.first },
+        targetState = Triple(tools to onBack, inside, title),
+        contentKey = { Triple(it.first.first, it.second, it.third) },
         transitionSpec = {
             if (!moving) EnterTransition.None togetherWith ExitTransition.None
             else {
-                val way = if (targetState.second != null) push else -push
+                val way = if (targetState.first.second != null) push else -push
                 slideInHorizontally(tween(SLIDE_MS)) { way } + fadeIn(tween(SLIDE_MS)) togetherWith
                     slideOutHorizontally(tween(SLIDE_MS)) { -way } + fadeOut(tween(SLIDE_MS / 2))
             }
         },
         label = "bar",
         modifier = modifier
-    ) { (shown, back) ->
+    ) { (now, arrow, name) ->
+        val (shown, back) = now
         BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-            val room = min(maxWidth, WIDEST) - INSET * 2
+            val room = min(maxWidth, WIDEST) - INSET * 2 - if (arrow) TOUCH else 0.dp
             // More tools than fit are scrolled, and then there is always room for a name.
             val scrolls = TOUCH * shown.size > room
             // By touch that is a tap beside the clips.
@@ -193,16 +204,28 @@ internal fun StudioBar(
                     }
                 }
                 Row(
-                    horizontalArrangement = if (scrolls) Arrangement.Start else Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .width(room + INSET * 2)
                         .height(64.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(scheme.surfaceContainerHighest.compositeOver(scheme.surfaceContainer))
+                ) {
+                if (arrow && back != null) IconButton(onClick = back, modifier = Modifier.width(TOUCH)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBackIos, leave, tint = scheme.onSurface.copy(alpha = 0.75f), modifier = Modifier.size(18.dp))
+                }
+                Row(
+                    horizontalArrangement = if (scrolls || name != null) Arrangement.Start else Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .width(room + INSET * 2)
+                        .fillMaxHeight()
                         .then(if (scrolls) Modifier.horizontalScroll(scroll) else Modifier)
                         .padding(horizontal = INSET)
                 ) {
+                    if (name != null) Text(
+                        name, style = style, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp)
+                    )
                     shown.forEach { tool ->
                         val name = nameOf(tool, muted, allMuted)
                         val label = stringResource(name)
@@ -253,6 +276,7 @@ internal fun StudioBar(
                             }
                         )
                     }
+                }
                 }
             }
         }
@@ -330,6 +354,13 @@ private fun BarTool(
         }
     }
 }
+
+internal val LayerKind.label: Int
+    get() = when (this) {
+        LayerKind.OVERLAY -> R.string.studio_kind_overlays
+        LayerKind.AUDIO -> R.string.studio_tool_audio
+        LayerKind.TEXT -> R.string.studio_tool_text
+    }
 
 private const val LABEL_MS = 1500L
 private const val SLIDE_MS = 260

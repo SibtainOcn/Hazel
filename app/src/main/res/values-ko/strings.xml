@@ -521,6 +521,7 @@
     <string name="studio_move_earlier">앞으로 이동</string>
     <string name="studio_move_later">뒤로 이동</string>
     <string name="studio_error_heavy">내보내는 중 휴대전화 메모리가 부족해졌습니다. 화질에서 더 낮은 해상도를 선택하고 다시 시도하세요.</string>
+    <string name="studio_kind_overlays">오버레이</string>
     <string name="studio_tool_audio">오디오</string>
     <string name="studio_tool_volume">볼륨</string>
     <string name="studio_tool_to_audio">오디오 줄로</string>
@@ -600,6 +601,8 @@
     <string name="studio_summary">%1$s, %2$s, 약 %3$s</string>
     <string name="studio_details_hint">파일 전체에 제목, 아티스트, 커버 하나</string>
     <string name="studio_details_hint_plain">파일 전체에 제목과 아티스트 하나</string>
+    <string name="studio_cover_pick">사진 선택</string>
+    <string name="studio_cover_hint">동영상의 한 장면으로 밀기</string>
     <string name="studio_cover_first">첫 번째 트랙에서</string>
     <string name="studio_format_joined">같은 형식이라 인코딩 없이 이어 붙입니다</string>
     <string name="studio_format_lossless">같은 형식이며 손실 없이 다시 인코딩합니다</string>

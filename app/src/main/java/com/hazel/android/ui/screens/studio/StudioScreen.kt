@@ -17,6 +17,8 @@ import com.hazel.android.ui.screens.preferences.ToolLaunch
 import kotlinx.coroutines.flow.first
 import com.hazel.android.ui.components.player.GlassIcon
 import com.hazel.android.studio.stepLayer
+import com.hazel.android.studio.LayerKind
+import com.hazel.android.studio.shown
 import com.hazel.android.studio.kindOf
 import com.hazel.android.studio.RowKind
 import androidx.compose.ui.semantics.Role
@@ -204,6 +206,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     var renewing by rememberSaveable { mutableStateOf(false) }
     /** The preview has the whole screen. */
     var full by rememberSaveable { mutableStateOf(false) }
+    /** The cover of the video is being chosen. */
+    var covering by rememberSaveable { mutableStateOf(false) }
     var hint by remember { mutableStateOf<Int?>(null) }
     var hints by remember { mutableIntStateOf(0) }
     val filled = state.row.clips.isNotEmpty()
@@ -285,7 +289,11 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         vm.tipShown()
     }
 
-    val back = { if (state.panel != null) vm.closePanel(keep = false) else if (filled && !busy) leaving = true else onBack() }
+    val shut = {
+        timeline.show(null)
+        vm.select(null)
+    }
+    val back = { if (state.panel != null) vm.closePanel(keep = false) else if (timeline.open != null) shut() else if (filled && !busy) leaving = true else onBack() }
     BackHandler(enabled = filled && !busy, onBack = back)
 
     val room = rememberStudioRoom()
@@ -315,7 +323,12 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioTimeline(
                 timeline, resting, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move,
-                onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick
+                onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick,
+                onCover = {
+                    vm.preview.pause()
+                    timeline.fling?.cancel()
+                    covering = true
+                }.takeIf { resting.visual && !busy }
             )
         }
     }
@@ -338,24 +351,34 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             modifier = Modifier
                 .fillMaxWidth()
                 // Beside the clips, so a tap lets go of the chosen one here too.
-                .pointerInput(vm) { detectTapGestures { if (vm.state.value.rich) vm.select(null) } }
+                .pointerInput(vm) { detectTapGestures { if (vm.state.value.rich) shut() } }
                 .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                 .heightIn(min = 22.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
         val state = resting
         val chosen = state.project.clip(state.selected)
+        val open = timeline.open
+        // The first of a kind is added at once; later its rows open, where there is a way to add more.
+        fun opens(kind: LayerKind, tool: StudioTool): Boolean {
+            if (open != null || tool == StudioTool.ADD || state.project.shown(kind).isEmpty()) return false
+            timeline.show(kind)
+            vm.select(null)
+            return true
+        }
         LeftToRight {
             StudioBar(
                 tools = when {
                     !state.rich -> StudioTool.songs(state.project.muted)
-                    chosen == null -> StudioTool.whole(state.visual)
+                    chosen == null -> if (open != null) StudioTool.inside(open) else StudioTool.whole(state.visual)
                     chosen.made -> StudioTool.MADE
                     state.project.kindOf(chosen.id) == RowKind.OVER -> StudioTool.over(chosen.still)
                     state.project.layer(chosen.id) != null -> StudioTool.LAYER
                     else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still, alone = state.row.clips.size < 2)
                 },
-                onBack = { vm.select(null) }.takeIf { state.rich && chosen != null },
+                onBack = shut.takeIf { state.rich && (chosen != null || open != null) },
+                inside = open != null && state.rich,
+                title = if (chosen != null || !state.rich) null else open?.let { stringResource(it.label) },
                 enabled = {
                     !timeline.busy && !busy && when (it) {
                         StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE, StudioTool.OVERLAY -> !state.reading
@@ -374,7 +397,14 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 },
                 onTool = { tool ->
                     when (tool) {
-                        StudioTool.ADD -> pick()
+                        StudioTool.ADD -> when (open) {
+                            LayerKind.AUDIO -> sing()
+                            LayerKind.OVERLAY -> {
+                                vm.preview.pause()
+                                asking = StudioAsk.OVERLAY
+                            }
+                            else -> pick()
+                        }
                         StudioTool.SPLIT -> unlessCut(vm.split())
                         StudioTool.SPLIT_LEFT -> unlessCut(vm.splitLeft())
                         StudioTool.SPLIT_RIGHT -> unlessCut(vm.splitRight())
@@ -387,18 +417,18 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                         StudioTool.CROP -> vm.open(StudioPanel.CROP)
                         StudioTool.DUPLICATE -> vm.duplicate()
                         StudioTool.REPLACE -> replace()
-                        StudioTool.AUDIO -> sing()
+                        StudioTool.AUDIO -> if (!opens(LayerKind.AUDIO, tool)) sing()
                         StudioTool.VOLUME -> vm.open(StudioPanel.VOLUME)
                         StudioTool.TO_AUDIO -> chosen?.let { vm.toAudioRow(it.id) }
                         StudioTool.TO_MAIN -> chosen?.let { vm.toMain(it.id) }
                         StudioTool.TO_OVER -> chosen?.let { vm.toOver(it.id) }
-                        StudioTool.TEXT -> vm.make(StudioPanel.TEXT)
-                        StudioTool.DRAW -> vm.make(StudioPanel.DRAW)
+                        StudioTool.TEXT -> if (!opens(LayerKind.TEXT, tool)) vm.make(StudioPanel.TEXT)
+                        StudioTool.DRAW -> if (!opens(LayerKind.TEXT, tool)) vm.make(StudioPanel.DRAW)
                         StudioTool.EDIT -> vm.remake()
                         StudioTool.ADJUST -> vm.open(StudioPanel.ADJUST)
                         StudioTool.FORWARD -> vm.stepped(behind = false)
                         StudioTool.BACKWARD -> vm.stepped(behind = true)
-                        StudioTool.OVERLAY -> {
+                        StudioTool.OVERLAY -> if (!opens(LayerKind.OVERLAY, tool)) {
                             vm.preview.pause()
                             asking = StudioAsk.OVERLAY
                         }
@@ -425,6 +455,11 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         }
     }
 
+    // In place of the editor, whose one player draws there meanwhile.
+    if (covering && filled && state.visual) {
+        StudioCoverScreen(vm, state, timeline, played, onClose = { covering = false })
+        return
+    }
     Column(modifier = room.whole(Modifier.fillMaxSize())) {
         StudioEditorHeader(
             onBack = back,

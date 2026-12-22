@@ -539,6 +539,7 @@
     <string name="studio_move_earlier">Mover para antes</string>
     <string name="studio_move_later">Mover para depois</string>
     <string name="studio_error_heavy">O celular ficou sem memória ao exportar. Escolha uma resolução menor em Qualidade e tente de novo.</string>
+    <string name="studio_kind_overlays">Sobreposições</string>
     <string name="studio_tool_audio">Áudio</string>
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Para a faixa de áudio</string>
@@ -620,6 +621,8 @@
     <string name="studio_summary">%1$s, %2$s, cerca de %3$s</string>
     <string name="studio_details_hint">Um título, artista e capa para o arquivo</string>
     <string name="studio_details_hint_plain">Um título e artista para o arquivo</string>
+    <string name="studio_cover_pick">Escolher uma imagem</string>
+    <string name="studio_cover_hint">Deslize até um momento do vídeo</string>
     <string name="studio_cover_first">Da primeira faixa</string>
     <string name="studio_format_joined">Mesmo formato, unidas sem codificar</string>
     <string name="studio_format_lossless">Mesmo formato, codificado de novo sem perda</string>

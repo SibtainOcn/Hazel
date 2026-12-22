@@ -530,6 +530,7 @@
     <string name="studio_move_earlier">Nach vorne verschieben</string>
     <string name="studio_move_later">Nach hinten verschieben</string>
     <string name="studio_error_heavy">Beim Export ging dem Telefon der Speicher aus. Wähle unter Qualität eine niedrigere Auflösung und versuche es erneut.</string>
+    <string name="studio_kind_overlays">Überlagerungen</string>
     <string name="studio_tool_audio">Audio</string>
     <string name="studio_tool_volume">Lautstärke</string>
     <string name="studio_tool_to_audio">In die Audiospur</string>
@@ -610,6 +611,8 @@
     <string name="studio_summary">%1$s, %2$s, etwa %3$s</string>
     <string name="studio_details_hint">Ein Titel, Künstler und Cover für die Datei</string>
     <string name="studio_details_hint_plain">Ein Titel und Künstler für die Datei</string>
+    <string name="studio_cover_pick">Bild auswählen</string>
+    <string name="studio_cover_hint">Zu einem Moment des Videos schieben</string>
     <string name="studio_cover_first">Vom ersten Titel</string>
     <string name="studio_format_joined">Gleiches Format, ohne Kodieren verbunden</string>
     <string name="studio_format_lossless">Gleiches Format, verlustfrei neu kodiert</string>

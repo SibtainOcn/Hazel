@@ -43,7 +43,7 @@ class StudioSpeedTest {
         assertEquals(30 * second, slow.main.lengthUs)
         assertEquals(listOf(8 * second, 10 * second), slow.lanes.single().clips.map { it.startUs })
         // Cut twice as slow, its start goes twice as far, and what stands end to end still does.
-        val tight = project.speed(1, 35, pitched = false)!!.moveLayer(6, 0, project.speed(1, 35, pitched = false)!!.clip(5)!!.endUs)!!
+        val tight = project.speed(1, 35, pitched = false)!!.dropLayer(6, 0, project.speed(1, 35, pitched = false)!!.clip(5)!!.endUs)!!
         assertEquals(1, tight.trim(1, start = true, 333_333)!!.lanes.size)
     }
 
@@ -55,7 +55,7 @@ class StudioSpeedTest {
         assertEquals("two seconds of file for each one shown", 8 * second, fast.reachOf(5, start = false)!!.last)
         val slow = project.speed(5, 50, pitched = false)!!
         assertEquals(2, slow.lanes.size)
-        assertEquals("cut where the video ends", 30 * second, project.speed(6, 25, false)!!.speed(5, 100, false)!!.let { it.copy(rows = it.rows).moveLayer(6, 1, 0)!!.clip(6)!!.lengthUs + 14 * second })
+        assertEquals("cut where the video ends", 30 * second, project.speed(6, 25, false)!!.speed(5, 100, false)!!.let { it.copy(rows = it.rows).dropLayer(6, 1, 0)!!.clip(6)!!.lengthUs + 14 * second })
     }
 
     @Test

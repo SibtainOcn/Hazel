@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import android.graphics.Bitmap
 import android.content.Context
 import android.net.Uri
 import android.util.JsonReader
@@ -44,7 +45,9 @@ data class StudioSnapshot(
     val quality: StudioQuality = StudioQuality(),
     val previewSide: Int = StudioState.AUTO,
     /** The panel that is open, null for none. */
-    val open: StudioDraft? = null
+    val open: StudioDraft? = null,
+    /** The cover of the video, which undo leaves alone. */
+    val film: StudioCover? = null
 ) {
     /** Only what it is now, without the steps and what only they used. */
     fun settled() = copy(past = emptyList(), future = emptyList(), sources = sources.filterKeys { it in now.sources }, open = null)
@@ -68,6 +71,8 @@ object StudioStore {
     /** Letters the steps back may take together. The edit as it is now is kept whatever it takes. */
     private const val MOST = 3_000_000L
     private const val COPY = "media-"
+    /** Not among the covers of songs, which make way for each other. */
+    private const val POSTER = "poster-"
     /** Points are kept as whole numbers, this many to the video's short side. */
     private const val POINT = 10_000f
 
@@ -153,6 +158,23 @@ object StudioStore {
         return Uri.fromFile(copy)
     }
 
+    /** The [picture] for a video's cover, upright and whole, kept with the edit instead of the one before; null when it cannot be read. */
+    @Synchronized
+    fun keepPoster(context: Context, picture: Uri): Uri? {
+        val folder = folder(context).apply { mkdirs() }
+        val copy = File(folder, "$POSTER${System.nanoTime()}.jpg")
+        val done = runCatching {
+            val bitmap = StudioPictures.load(context, picture, StudioCover.SIDE) ?: return null
+            copy.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.also { bitmap.recycle() }
+        }.getOrDefault(false)
+        if (!done) {
+            copy.delete()
+            return null
+        }
+        folder.listFiles { f -> f.name.startsWith(POSTER) && f != copy }?.forEach { it.delete() }
+        return Uri.fromFile(copy)
+    }
+
     internal fun encode(edit: StudioSnapshot): String = StringWriter().also { write(edit, it) }.toString()
 
     /** Every clip and drawing that some steps share, once. */
@@ -202,6 +224,7 @@ object StudioStore {
             .put("cover", edit.cover.toText())
             .put("quality", quality(edit.quality))
             .put("preview", edit.previewSide)
+        edit.film?.let { settings.put("film", it.toJson()) }
         edit.edited?.let { settings.put("details", JSONArray(it.toList())) }
         edit.open?.let {
             settings.put("panel", it.panel.name).put("panelQuality", quality(it.quality)).put("panelPreview", it.previewSide).put("draft", project(it.project, shared))
@@ -282,7 +305,8 @@ object StudioStore {
             previewSide = json.optInt("preview", StudioState.AUTO),
             open = json.optJSONObject("draft")?.let { draft ->
                 StudioDraft(StudioPanel.valueOf(json.getString("panel")), project(draft, sources, clipOf), quality(json.optJSONArray("panelQuality")), json.optInt("panelPreview", StudioState.AUTO))
-            }
+            },
+            film = json.optJSONObject("film")?.let(StudioCover::of)
         ).takeIf { it.now.main.clips.isNotEmpty() }
     }
 

@@ -530,6 +530,7 @@
     <string name="studio_move_earlier">Öne taşı</string>
     <string name="studio_move_later">Sona doğru taşı</string>
     <string name="studio_error_heavy">Dışa aktarırken telefonun belleği yetmedi. Kalite bölümünden daha düşük bir çözünürlük seçip yeniden deneyin.</string>
+    <string name="studio_kind_overlays">Bindirmeler</string>
     <string name="studio_tool_audio">Ses</string>
     <string name="studio_tool_volume">Ses düzeyi</string>
     <string name="studio_tool_to_audio">Ses satırına</string>
@@ -610,6 +611,8 @@
     <string name="studio_summary">%1$s, %2$s, yaklaşık %3$s</string>
     <string name="studio_details_hint">Dosya için tek başlık, sanatçı ve kapak</string>
     <string name="studio_details_hint_plain">Dosya için tek başlık ve sanatçı</string>
+    <string name="studio_cover_pick">Resim seç</string>
+    <string name="studio_cover_hint">Videonun bir anına kaydır</string>
     <string name="studio_cover_first">İlk parçadan</string>
     <string name="studio_format_joined">Aynı biçim, kodlanmadan birleştirilir</string>
     <string name="studio_format_lossless">Aynı biçim, kayıpsız yeniden kodlanır</string>

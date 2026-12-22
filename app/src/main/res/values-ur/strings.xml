@@ -530,6 +530,7 @@
     <string name="studio_move_earlier">پہلے لے جائیں</string>
     <string name="studio_move_later">بعد میں لے جائیں</string>
     <string name="studio_error_heavy">ایکسپورٹ کے دوران فون کی میموری ختم ہو گئی۔ کوالٹی میں کم ریزولوشن منتخب کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="studio_kind_overlays">اوورلے</string>
     <string name="studio_tool_audio">آڈیو</string>
     <string name="studio_tool_volume">والیوم</string>
     <string name="studio_tool_to_audio">آڈیو قطار میں</string>
@@ -610,6 +611,8 @@
     <string name="studio_summary">%1$s، %2$s، تقریباً %3$s</string>
     <string name="studio_details_hint">فائل کے لیے ایک عنوان، فنکار اور کور</string>
     <string name="studio_details_hint_plain">فائل کے لیے ایک عنوان اور فنکار</string>
+    <string name="studio_cover_pick">تصویر منتخب کریں</string>
+    <string name="studio_cover_hint">ویڈیو کے کسی لمحے تک سلائیڈ کریں</string>
     <string name="studio_cover_first">پہلے ٹریک سے</string>
     <string name="studio_format_joined">ایک ہی فارمیٹ، انکوڈ کیے بغیر جوڑے گئے</string>
     <string name="studio_format_lossless">ایک ہی فارمیٹ، بغیر نقصان دوبارہ انکوڈ</string>

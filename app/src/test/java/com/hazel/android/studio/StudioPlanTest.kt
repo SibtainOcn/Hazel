@@ -75,6 +75,13 @@ class StudioPlanTest {
     }
 
     @Test
+    fun `pictures without any sound still have a plan`() {
+        val clip = StudioClip(1, 0, 5_000_000)
+        val plan = StudioPlan.of(listOf(clip), AudioConvert.Target.AAC) { null } as StudioPlan.Encode
+        assertEquals(48000 to 2, plan.rate to plan.channels)
+    }
+
+    @Test
     fun `room is asked for the parts and the file made of them`() {
         val clip = StudioClip(1, 0, 60_000_000, fromUs = 0, toUs = 30_000_000)
         assertEquals(10_000_000 + SPARE_BYTES, StudioPlan.Copy("mp3").spaceNeeded(listOf(clip)) { 10_000_000 })

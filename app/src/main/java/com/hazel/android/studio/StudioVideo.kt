@@ -321,14 +321,24 @@ internal object StudioVideoCommands {
     }
 
     /** The parts, one after another, with [sound] beside them. */
-    fun join(ffmpeg: String, list: String, sound: String, output: String, metadata: List<String>): List<String> = buildList {
+    /** [cover] goes in as the file's own picture; nothing is encoded again for it. */
+    fun join(ffmpeg: String, list: String, sound: String, output: String, metadata: List<String>, cover: String? = null): List<String> = buildList {
         addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error"))
         addAll(listOf("-f", "concat", "-safe", "0", "-i", list, "-i", sound))
+        if (cover != null) addAll(listOf("-i", cover))
         addAll(listOf("-map", "0:v:0", "-map", "1:a:0"))
+        if (cover != null) addAll(listOf("-map", "2:v:0", "-disposition:v:1", "attached_pic"))
         addAll(listOf("-map_metadata", "-1", "-map_chapters", "-1", "-c", "copy", "-movflags", "+faststart"))
         addAll(metadata)
         add(output)
     }
+
+    /** The [frame] of a finished [piece] as RGBA pixels. */
+    fun grab(ffmpeg: String, piece: String, frame: Int, width: Int, height: Int, output: String): List<String> = listOf(
+        ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", piece,
+        "-vf", "select='eq(n,$frame)',scale=$width:$height:in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgba",
+        "-frames:v", "1", "-f", "rawvideo", output
+    )
 
     private fun even(side: Float) = (side / 2).roundToInt().coerceAtLeast(1) * 2
 

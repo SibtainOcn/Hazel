@@ -539,6 +539,7 @@
     <string name="studio_move_earlier">Déplacer avant</string>
     <string name="studio_move_later">Déplacer après</string>
     <string name="studio_error_heavy">Le téléphone a manqué de mémoire pendant l\'exportation. Choisissez une résolution plus basse dans Qualité et réessayez.</string>
+    <string name="studio_kind_overlays">Superpositions</string>
     <string name="studio_tool_audio">Audio</string>
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Vers la piste audio</string>
@@ -620,6 +621,8 @@
     <string name="studio_summary">%1$s, %2$s, environ %3$s</string>
     <string name="studio_details_hint">Un titre, un artiste et une pochette pour le fichier</string>
     <string name="studio_details_hint_plain">Un titre et un artiste pour le fichier</string>
+    <string name="studio_cover_pick">Choisir une image</string>
+    <string name="studio_cover_hint">Glissez jusqu’à un moment de la vidéo</string>
     <string name="studio_cover_first">De la première piste</string>
     <string name="studio_format_joined">Même format, assemblés sans encodage</string>
     <string name="studio_format_lossless">Même format, réencodé sans perte</string>
