@@ -60,6 +60,9 @@
         <item name="android:ellipsize">end</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:shadowColor">#80000000</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">6</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 

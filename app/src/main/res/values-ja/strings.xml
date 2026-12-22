@@ -1200,7 +1200,7 @@
     <string name="whats_new_tools_title">ツールに歌詞</string>
     <string name="whats_new_tools_desc">設定 &gt; ツール から、どの曲の歌詞と情報も追加・変更できます。</string>
     <string name="whats_new_widgets_title">ウィジェットを一新</string>
-    <string name="whats_new_widgets_desc">メディアとギャラリーのボタン、新しい 2×2 サイズ、One UI 7 以降の Samsung では壁紙を自動でぼかします。</string>
+    <string name="whats_new_widgets_desc">メディアとギャラリーのボタン、新しい 2×2 サイズ、半透明の背景。One UI 7 以降の Samsung では背景をぼかします。</string>
     <string name="whats_new_tag_screen_title">作者とサイトでタグ付け</string>
     <string name="whats_new_tag_screen_desc">全画面で開くので、入力欄がキーボードの上に残り、長い名前も切れずに表示されます。</string>
     <string name="whats_new_glass_smooth_title">なめらかなガラス</string>

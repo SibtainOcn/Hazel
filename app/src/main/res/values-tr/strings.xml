@@ -1264,7 +1264,7 @@
     <string name="whats_new_tools_title">Araçlar\'da sözler</string>
     <string name="whats_new_tools_desc">Tercihler &gt; Araçlar\'dan herhangi bir şarkının sözlerini ve bilgilerini ekleyin ya da değiştirin.</string>
     <string name="whats_new_widgets_title">Yenilenen widget\'lar</string>
-    <string name="whats_new_widgets_desc">Medya ve Galeri düğmeleri, yeni 2×2 boyutu ve One UI 7 veya üzeri Samsung\'larda otomatik duvar kağıdı bulanıklığı.</string>
+    <string name="whats_new_widgets_desc">Medya ve Galeri düğmeleri, yeni 2×2 boyutu ve yarı saydam arka plan; One UI 7 veya üzeri Samsung\'larda bulanık.</string>
     <string name="whats_new_tag_screen_title">Yazara ve siteye göre etiket</string>
     <string name="whats_new_tag_screen_desc">Tam ekran açılır; alan klavyenin üstünde kalır ve uzun adlar tamamen görünür.</string>
     <string name="whats_new_glass_smooth_title">Daha akıcı Cam</string>

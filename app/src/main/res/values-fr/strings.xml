@@ -1280,7 +1280,7 @@
     <string name="whats_new_tools_title">Paroles dans Outils</string>
     <string name="whats_new_tools_desc">Ajoutez ou modifiez les paroles et les infos de n\'importe quelle chanson dans Préférences &gt; Outils.</string>
     <string name="whats_new_widgets_title">Widgets repensés</string>
-    <string name="whats_new_widgets_desc">Boutons Médias et Galerie, un nouveau format 2×2 et un flou automatique du fond d\'écran sur Samsung avec One UI 7 ou plus.</string>
+    <string name="whats_new_widgets_desc">Boutons Médias et Galerie, un nouveau format 2×2 et un fond translucide, flouté sur Samsung avec One UI 7 ou plus.</string>
     <string name="whats_new_tag_screen_title">Tag par auteur et par site</string>
     <string name="whats_new_tag_screen_desc">S\'ouvre en plein écran : le champ reste au-dessus du clavier et les noms longs s\'affichent en entier.</string>
     <string name="whats_new_glass_smooth_title">Verre plus fluide</string>
