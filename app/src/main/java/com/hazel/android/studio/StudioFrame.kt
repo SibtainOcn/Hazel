@@ -159,6 +159,8 @@ object StudioFrame {
     const val SHORT_SIDE = 2160
     private const val LONG_SIDE = 4096
     private const val LEAST_SIDE = 240
+    /** How much of the video a layer of zoom 1 fills. */
+    const val OVER = 0.42f
 
     /** [place] for a picture of [aspect], in a video of [width] by [height]: the largest box that fits, then zoomed. */
     fun spot(place: StudioPlace, aspect: Float, width: Float, height: Float): StudioSpot {
@@ -170,6 +172,10 @@ object StudioFrame {
             width * (0.5f + place.x), height * (0.5f + place.y), place.turn + 90f * place.quarters
         )
     }
+
+    /** [spot] for a layer in front of the main row, which is smaller to begin with. */
+    fun over(place: StudioPlace, aspect: Float, width: Float, height: Float): StudioSpot =
+        spot(place, aspect, width * OVER, height * OVER).copy(centerX = width * (0.5f + place.x), centerY = height * (0.5f + place.y))
 
     /** The video's size for [aspect] and a short side, in even numbers. */
     fun size(aspect: Float, shortSide: Int): Pair<Int, Int> {

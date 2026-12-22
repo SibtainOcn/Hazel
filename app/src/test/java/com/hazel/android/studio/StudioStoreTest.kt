@@ -73,6 +73,17 @@ class StudioStoreTest {
             sources = mapOf(5 to video, 6 to picture), selected = 8
         )
         assertEquals(mixed, StudioStore.decode(StudioStore.encode(mixed)))
+
+        val line = StudioStroke(listOf(0.1f, -0.25f, 0.3f, 0.05f), 0xFFFFD54A.toInt(), 0.0375f)
+        val fronts = listOf(
+            StudioClip.ofWords(20, StudioWords("Two\nlines \"ü\"", StudioFont.HAND, 0xFF111111.toInt(), 0xFFFF8A4C.toInt(), 35)),
+            StudioClip.ofDrawing(21).copy(drawing = StudioDrawing(listOf(line, line.copy(erases = true))), startUs = 5_000_000),
+            clips[0].copy(id = 22, startUs = 9_000_000, look = StudioLook(1, -2, 3, -4, 5, 6))
+        )
+        val layered = mixed.copy(
+            now = mixed.now.copy(rows = mixed.now.rows + StudioRow(fronts, RowKind.OVER), look = StudioLook(fade = 40)), previewSide = 480
+        )
+        assertEquals(layered, StudioStore.decode(StudioStore.encode(layered)))
     }
 
     @Test

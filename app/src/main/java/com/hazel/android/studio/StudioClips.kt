@@ -25,8 +25,13 @@ data class StudioClip(
     val startUs: Long = 0,
     val place: StudioPlace = StudioPlace(),
     /** Percent of the file's own loudness, up to [LOUDEST]. */
-    val volume: Int = 100
+    val volume: Int = 100,
+    val look: StudioLook = StudioLook(),
+    /** Words or a drawing, which come from no file. */
+    val words: StudioWords? = null,
+    val drawing: StudioDrawing? = null
 ) {
+    val made: Boolean get() = words != null || drawing != null
     val lengthUs: Long get() = toUs - fromUs
     val endUs: Long get() = startUs + lengthUs
     val toFileEnd: Boolean get() = toUs >= sourceUs
@@ -40,11 +45,19 @@ data class StudioClip(
         /** How long a picture is shown when it is added. */
         const val STILL_US = 5_000_000L
         const val LOUDEST = 200
+        /** Stands for the file of what is [made] here. */
+        const val NO_FILE = 0
+
+        fun ofWords(id: Long, words: StudioWords) = StudioClip(id, NO_FILE, ENDLESS, toUs = MADE_US, words = words)
+
+        fun ofDrawing(id: Long) = StudioClip(id, NO_FILE, ENDLESS, toUs = MADE_US, drawing = StudioDrawing())
+
+        private const val MADE_US = 4_000_000L
     }
 }
 
-/** The main row plays back to back; clips of an audio row are placed at any time and sound along with it. */
-enum class RowKind { MAIN, AUDIO }
+/** The main row plays back to back. Clips of the other rows are placed at any time: under it they only sound, over it they are seen in front of it. */
+enum class RowKind { MAIN, AUDIO, OVER }
 
 /** One row of the timeline. Every change returns a new row. Finding, cutting and moving follow the main row's rules. */
 data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKind = RowKind.MAIN) {
@@ -119,7 +132,7 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
     fun parts(): List<StudioClip> = buildList {
         for (c in clips) {
             val last = lastOrNull()
-            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted && last.place == c.place && last.volume == c.volume) {
+            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted && last.place == c.place && last.volume == c.volume && last.look == c.look) {
                 set(lastIndex, last.copy(toUs = c.toUs))
             } else add(c)
         }
@@ -141,7 +154,9 @@ data class StudioProject(
     /** Empty space shows a blurred copy of the clip instead of black. */
     val blurred: Boolean = false,
     /** Every clip is silent, whatever its own setting. */
-    val muted: Boolean = false
+    val muted: Boolean = false,
+    /** The colours of the whole video, on top of those of its clips. */
+    val look: StudioLook = StudioLook()
 ) {
 
     val main: StudioRow = rows.first { it.kind == RowKind.MAIN }
@@ -167,6 +182,9 @@ data class StudioProject(
     fun place(id: Long?, place: StudioPlace): StudioProject? = changeClip(id) { it.copy(place = place) }
 
     fun volume(id: Long?, percent: Int): StudioProject? = changeClip(id) { it.copy(volume = percent.coerceIn(0, StudioClip.LOUDEST)) }
+
+    /** The colours of the clip called [id], or of the whole video for null. */
+    fun look(id: Long?, look: StudioLook): StudioProject? = if (id == null) copy(look = look) else changeClip(id) { it.copy(look = look) }
 
     /** Another file in the clip's place, as long as it was or as long as the file is; the crop was for the old picture. */
     fun replace(id: Long?, source: Int, sourceUs: Long): StudioProject? = changeClip(id) {

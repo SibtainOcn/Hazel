@@ -54,6 +54,7 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -101,7 +102,7 @@ internal fun StudioRoundButton(icon: ImageVector, label: String, onClick: () -> 
 }
 
 @Composable
-internal fun StudioChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun StudioChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, family: FontFamily? = null, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val ground by animateColorAsState(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.1f), label = "chip")
@@ -115,7 +116,7 @@ internal fun StudioChip(label: String, chosen: Boolean, modifier: Modifier = Mod
             .heightIn(min = 40.dp)
             .padding(horizontal = 16.dp)
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = if (chosen) scheme.onPrimary else scheme.onSurface, maxLines = 1, softWrap = false)
+        Text(label, style = MaterialTheme.typography.labelLarge.let { if (family == null) it else it.copy(fontFamily = family) }, color = if (chosen) scheme.onPrimary else scheme.onSurface, maxLines = 1, softWrap = false)
     }
 }
 

@@ -21,6 +21,10 @@ import androidx.compose.runtime.setValue
 import com.hazel.android.studio.StudioClip
 import com.hazel.android.studio.StudioProject
 import com.hazel.android.studio.lanes
+import com.hazel.android.studio.overs
+import com.hazel.android.studio.of
+import com.hazel.android.studio.kindOf
+import com.hazel.android.studio.RowKind
 import com.hazel.android.studio.landsIn
 import kotlin.math.abs
 import kotlin.math.floor
@@ -34,13 +38,16 @@ internal class StudioLift(
     val grabX: Float,
     val grabY: Float
 ) {
+    /** The rows it is one of. */
+    val kind: RowKind = project.kindOf(clip.id)
+
     var fingerX by mutableFloatStateOf(0f)
     var fingerY by mutableFloatStateOf(0f)
 
     var startUs by mutableLongStateOf(clip.startUs)
         private set
     /** Counted from the top; one past the last for a new row. */
-    var lane by mutableIntStateOf(project.lanes.indexOfFirst { it.indexOf(clip.id) >= 0 })
+    var lane by mutableIntStateOf(project.of(project.kindOf(clip.id)).indexOfFirst { it.indexOf(clip.id) >= 0 })
         private set
     /** There is room for it in [lane]; otherwise it gets a row of its own right below. */
     var free by mutableStateOf(true)
@@ -69,7 +76,7 @@ internal class StudioLift(
             return slot != oldSlot
         }
         slot = -1
-        lane = row.coerceAtMost(project.lanes.size)
+        lane = row.coerceAtMost(project.of(kind).size)
         val last = (project.main.lengthUs - clip.lengthUs).coerceAtLeast(0)
         val head = nearest(anchors, lineUs, us, nearUs)
         val tail = nearest(anchors, lineUs, us + clip.lengthUs, nearUs)
@@ -85,7 +92,7 @@ internal class StudioLift(
 
 /** Every time a clip of an audio row starts or ends, and those of the main row unless [layersOnly]. */
 internal fun StudioProject.edges(except: Long, layersOnly: Boolean = false): LongArray = buildSet {
-    lanes.forEach { row -> row.clips.forEach { if (it.id != except) { add(it.startUs); add(it.endUs) } } }
+    (lanes + overs).forEach { row -> row.clips.forEach { if (it.id != except) { add(it.startUs); add(it.endUs) } } }
     if (!layersOnly) for (i in 0..main.clips.size) add(main.startOf(i))
 }.toLongArray()
 

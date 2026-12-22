@@ -14,6 +14,7 @@ package com.hazel.android.studio
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
+import android.view.Surface
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -163,9 +164,9 @@ private class Gain(private val gain: () -> Float) : BaseAudioProcessor() {
     }
 }
 
-/** Plays one audio row beside the main one, whose player leads: silence, clip, silence, clip. */
+/** Plays one row beside the main one, whose player leads: silence, clip, silence, clip. With [films] it shows its videos too. */
 @UnstableApi
-internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gainOf: (Long) -> Float, onFailed: () -> Unit) {
+internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gainOf: (Long) -> Float, films: Boolean = false, onFailed: () -> Unit) {
 
     private val player = studioPlayer(context, gainOf)
         .setAudioAttributes(MUSIC, false)
@@ -173,7 +174,7 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(BUFFER_MS, BUFFER_MS, 250, 500).build())
         .build()
         .apply {
-            trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build()
+            trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !films).build()
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) = onFailed()
             })
@@ -211,6 +212,13 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
     }
 
+    fun show(on: Surface?) = if (on == null) player.clearVideoSurface() else player.setVideoSurface(on)
+
+    /** Goes along with a finger, as far as the file can keep up. */
+    fun scrub(us: Long) {
+        if (player.playbackState == Player.STATE_READY) seek(us)
+    }
+
     fun play(us: Long) {
         follow(us)
         player.play()
@@ -234,6 +242,6 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
 }
 
 /** The same file and cut at the same time, wherever its picture is placed and however loud it is. */
-internal fun StudioClip.plays(other: StudioClip) = copy(place = other.place, muted = other.muted, volume = other.volume) == other
+internal fun StudioClip.plays(other: StudioClip) = copy(place = other.place, muted = other.muted, volume = other.volume, look = other.look) == other
 
 // Original source: github.com/SibtainOcn/Hazel. Forks keep this credit, see NOTICE.

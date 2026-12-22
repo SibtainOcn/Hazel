@@ -96,6 +96,53 @@ class StudioLayersTest {
         listOf(0.2f, 0.2f, 0.4f, 0.4f, 1f, 0.4f, 0.2f, 0.2f).zip(heard).forEach { (want, got) -> assertEquals(want, got, 0.0001f) }
         assertEquals(8, heard.size)
     }
+
+    private fun rows(p: StudioProject) = p.overs.map { row -> row.clips.map { it.id } }
+
+    @Test
+    fun `a layer steps past only what it overlaps`() {
+        // 22 lies over 21 and 20; 23 is alone at the end.
+        var p = project
+        for ((id, at) in listOf(20L to 0.0, 21L to 2.0, 22L to 3.0)) p = p.addLayer(clip(id, 4.0), s(at), RowKind.OVER)
+        p = p.addLayer(clip(23, 4.0), s(20.0), RowKind.OVER)
+        assertEquals("the newest is in front", listOf(listOf(22L, 23L), listOf(21L), listOf(20L)), rows(p))
+        assertEquals("music stays where it was", project.lanes, p.lanes)
+        assertNull(p.stepLayer(22, behind = false))
+        assertNull(p.stepLayer(23, behind = true))
+
+        val behind = p.stepLayer(22, behind = true)!!
+        val order = { q: StudioProject, id: Long -> rows(q).indexOfFirst { id in it } }
+        assertEquals(true, order(behind, 21) < order(behind, 22) && order(behind, 22) < order(behind, 20))
+        val front = behind.stepLayer(22, behind = false)!!
+        assertEquals(true, order(front, 22) < order(front, 21))
+        assertEquals(setOf(20L, 21L, 22L, 23L), rows(behind).flatten().toSet())
+    }
+
+    @Test
+    fun `a clip goes over the main row and back`() {
+        val over = project.toOver(2)!!
+        assertEquals(listOf(1L, 3L), over.main.clips.map { it.id })
+        assertEquals(s(10.0), over.clip(2)!!.startUs)
+        assertEquals(RowKind.OVER, over.kindOf(2))
+        val back = over.toMain(2, 1)!!
+        assertEquals(project.main, back.main)
+        assertEquals(emptyList<StudioRow>(), back.overs)
+    }
+
+    @Test
+    fun `colours stay as they are until asked, and greys stay grey`() {
+        assertNull(StudioLook.of(StudioLook(), StudioLook()))
+        val near = { a: FloatArray, r: Float, g: Float, b: Float -> listOf(r, g, b).zip(a.toList()).forEach { (want, got) -> assertEquals(want, got, 0.01f) } }
+        near(StudioLook.apply(StudioLook(hue = 100, saturation = 60).matrix(), 0.5f, 0.5f, 0.5f), 0.5f, 0.5f, 0.5f)
+        val grey = StudioLook.apply(StudioLook(saturation = -100).matrix(), 1f, 0f, 0f)
+        near(grey, 0.2126f, 0.2126f, 0.2126f)
+        near(StudioLook.apply(StudioLook(brightness = 80).matrix(), 0.4f, 0.2f, 0f), 0.6f, 0.3f, 0f)
+        // One after another is the same as both at once.
+        val two = StudioLook.of(StudioLook(contrast = 30), StudioLook(warmth = 50, fade = 40))!!
+        val once = StudioLook.apply(StudioLook(contrast = 30).matrix(), 0.4f, 0.5f, 0.6f)
+        val then = StudioLook.apply(StudioLook(warmth = 50, fade = 40).matrix(), once[0], once[1], once[2])
+        near(StudioLook.apply(two, 0.4f, 0.5f, 0.6f), then[0], then[1], then[2])
+    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

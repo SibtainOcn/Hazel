@@ -17,40 +17,71 @@ package com.hazel.android.studio
  */
 
 /** The audio rows, from the top. */
-val StudioProject.lanes: List<StudioRow> get() = rows.filter { it.kind == RowKind.AUDIO }
+val StudioProject.lanes: List<StudioRow> get() = of(RowKind.AUDIO)
 
-/** The clip called [id] when it is in an audio row. */
+/** The rows seen in front of the main one, the frontmost first. */
+val StudioProject.overs: List<StudioRow> get() = of(RowKind.OVER)
+
+fun StudioProject.of(kind: RowKind): List<StudioRow> = rows.filter { it.kind == kind }
+
+/** The kind of row the clip called [id] is in. */
+fun StudioProject.kindOf(id: Long?): RowKind = rows.firstOrNull { it.indexOf(id) >= 0 }?.kind ?: RowKind.MAIN
+
+private fun StudioProject.beside(id: Long?) = of(kindOf(id))
+
+/** The clip called [id] when it is in a row beside the main one. */
 fun StudioProject.layer(id: Long?): StudioClip? = clip(id)?.takeIf { main.indexOf(id) < 0 }
 
 /** When the clip called [id] starts, in any row. */
 fun StudioProject.startOf(id: Long?): Long? = layer(id)?.startUs ?: main.indexOf(id).takeIf { it >= 0 }?.let(main::startOf)
 
-/** What sounds under the main row. */
+/** What sounds beside the main row. */
 fun StudioProject.layers(): List<StudioClip> =
-    if (muted) emptyList() else lanes.flatMap { it.clips }.filter { !it.muted && it.volume > 0 }
+    if (muted) emptyList() else (lanes + overs).flatMap { it.clips }.filter { !it.still && !it.muted && it.volume > 0 }
 
-/** Adds [clip] at [atUs], to the first row with room for it or to a new one. */
-fun StudioProject.addLayer(clip: StudioClip, atUs: Long): StudioProject {
+/** Adds [clip] at [atUs], to the first row with room for it or to a new one. In front of the main row it goes in front of everything. */
+fun StudioProject.addLayer(clip: StudioClip, atUs: Long, kind: RowKind = RowKind.AUDIO): StudioProject {
     val placed = clip.fitted(atUs, main.lengthUs)
-    val lanes = lanes
+    val lanes = of(kind)
+    if (kind == RowKind.OVER) {
+        return withLanes(kind, if (lanes.firstOrNull()?.hasRoom(placed) == true) lanes.with(0) { it + placed } else listOf(StudioRow(listOf(placed), kind)) + lanes)
+    }
     val free = lanes.indexOfFirst { it.hasRoom(placed) }
-    return if (free >= 0) withLanes(lanes.with(free) { it + placed }) else withLanes(lanes + StudioRow(listOf(placed), RowKind.AUDIO))
+    return withLanes(kind, if (free >= 0) lanes.with(free) { it + placed } else lanes + StudioRow(listOf(placed), kind))
 }
 
 /** Where a clip dragged to [lane] at [startUs] lands: it joins the row where there is room, else gets a row of its own just below. */
 fun StudioProject.landsIn(id: Long, lane: Int, startUs: Long): Boolean {
     val clip = layer(id) ?: return false
-    return lanes.getOrNull(lane)?.without(id)?.hasRoom(clip.fitted(startUs, main.lengthUs)) == true
+    return beside(id).getOrNull(lane)?.without(id)?.hasRoom(clip.fitted(startUs, main.lengthUs)) == true
 }
 
 fun StudioProject.moveLayer(id: Long, lane: Int, startUs: Long): StudioProject? {
     val clip = layer(id) ?: return null
+    val kind = kindOf(id)
     val placed = clip.copy(startUs = startUs.coerceIn(0, (main.lengthUs - clip.lengthUs).coerceAtLeast(0)))
-    val left = lanes.map { it.without(id) }
+    val left = of(kind).map { it.without(id) }
     val to = lane.coerceIn(0, left.size)
     return withLanes(
+        kind,
         if (left.getOrNull(to)?.hasRoom(placed) == true) left.with(to) { it + placed }
-        else left.toMutableList().apply { add((to + 1).coerceAtMost(size), StudioRow(listOf(placed), RowKind.AUDIO)) }
+        else left.toMutableList().apply { add((to + 1).coerceAtMost(size), StudioRow(listOf(placed), kind)) }
+    )
+}
+
+/** The clip called [id] in front of the next one that covers it, or [behind] the next one it covers. Null when there is none. */
+fun StudioProject.stepLayer(id: Long, behind: Boolean): StudioProject? {
+    val clip = layer(id)?.takeIf { kindOf(id) == RowKind.OVER } ?: return null
+    val rows = overs
+    val at = rows.indexOfFirst { it.indexOf(id) >= 0 }
+    val meets = { i: Int -> !rows[i].hasRoom(clip) }
+    val past = (if (behind) (at + 1..rows.lastIndex) else (at - 1 downTo 0)).firstOrNull(meets) ?: return null
+    val left = rows.map { it.without(id) }
+    val next = if (behind) past + 1 else past - 1
+    return withLanes(
+        RowKind.OVER,
+        if (left.getOrNull(next)?.hasRoom(clip) == true) left.with(next) { it + clip }
+        else left.toMutableList().apply { add(if (behind) next else past, StudioRow(listOf(clip), RowKind.OVER)) }
     )
 }
 
@@ -60,7 +91,7 @@ fun StudioProject.reachOf(id: Long?, start: Boolean): LongRange? {
     var first = clip.floorUs
     var last = clip.sourceUs
     if (layer(id) != null) {
-        val others = lanes.first { it.indexOf(id) >= 0 }.clips.filter { it.id != id }
+        val others = beside(id).first { it.indexOf(id) >= 0 }.clips.filter { it.id != id }
         first = maxOf(first, clip.fromUs - (clip.startUs - (others.filter { it.startUs < clip.startUs }.maxOfOrNull { it.endUs } ?: 0)))
         last = minOf(last, clip.fromUs + (others.filter { it.startUs > clip.startUs }.minOfOrNull { it.startUs } ?: main.lengthUs) - clip.startUs)
     }
@@ -79,7 +110,7 @@ fun StudioProject.trim(id: Long, start: Boolean, us: Long): StudioProject? {
 /** The clip of an audio row in two at [atUs], the right part as [newId]. */
 fun StudioProject.splitLayer(id: Long, atUs: Long, newId: Long): StudioProject? {
     val cut = cutOf(id, atUs) ?: return null
-    return withLanes(lanes.map { row ->
+    return withLanes(kindOf(id), beside(id).map { row ->
         if (row.indexOf(id) < 0) row
         else row.copy(clips = row.clips.flatMap { if (it.id == id) listOf(it.copy(toUs = cut), it.copy(id = newId, fromUs = cut, startUs = atUs)) else listOf(it) })
     })
@@ -98,7 +129,7 @@ private fun StudioProject.cutOf(id: Long, atUs: Long): Long? {
 fun StudioProject.duplicateLayer(id: Long, newId: Long): StudioProject? {
     val clip = layer(id) ?: return null
     val behind = main.lengthUs - clip.endUs >= StudioRow.MIN_US
-    return addLayer(clip.copy(id = newId), if (behind) clip.endUs else clip.startUs)
+    return addLayer(clip.copy(id = newId), if (behind) clip.endUs else clip.startUs, kindOf(id))
 }
 
 /** A song of the main row into an audio row, where it was; the others close up. The main row keeps its last clip. */
@@ -108,16 +139,29 @@ fun StudioProject.toLane(id: Long): StudioProject? {
     return withMain(main.delete(i)!!).addLayer(main.clips[i].copy(place = StudioPlace()), main.startOf(i))
 }
 
-/** A clip of an audio row into the main row, before the clip at [index] or last. */
+/** A picture or video of the main row in front of it, small and to a side at first. The main row keeps its last clip. */
+fun StudioProject.toOver(id: Long): StudioProject? {
+    val i = main.indexOf(id)
+    if (i < 0 || main.clips.size < 2) return null
+    val clip = main.clips[i]
+    return withMain(main.delete(i)!!).addLayer(clip.copy(place = clip.place.aside()), main.startOf(i), RowKind.OVER)
+}
+
+/** Where a layer is put when it is new. */
+fun StudioPlace.aside() = copy(x = 0.22f, y = -0.2f, zoom = 1f)
+
+/** A clip of another row into the main row, before the clip at [index] or last. */
 fun StudioProject.toMain(id: Long, index: Int = main.clips.size): StudioProject? {
     val clip = layer(id) ?: return null
-    val row = main.copy(clips = main.clips.toMutableList().apply { add(index.coerceIn(0, size), clip.copy(startUs = 0)) })
-    return withLanes(lanes.map { it.without(id) }).withMain(row)
+    val row = main.copy(clips = main.clips.toMutableList().apply { add(index.coerceIn(0, size), clip.copy(startUs = 0, place = clip.place.copy(x = 0f, y = 0f, zoom = 1f))) })
+    return withLanes(kindOf(id), beside(id).map { it.without(id) }).withMain(row)
 }
 
 /** The project with its layers where they belong now that the main row is no longer as it was in [before]. */
-internal fun StudioProject.settled(before: StudioRow): StudioProject {
-    val lanes = lanes
+internal fun StudioProject.settled(before: StudioRow): StudioProject = settled(before, RowKind.AUDIO).settled(before, RowKind.OVER)
+
+private fun StudioProject.settled(before: StudioRow, kind: RowKind): StudioProject {
+    val lanes = of(kind)
     if (lanes.isEmpty()) return this
     var over = emptyList<StudioClip>()
     val rows = lanes.map { row ->
@@ -128,9 +172,9 @@ internal fun StudioProject.settled(before: StudioRow): StudioProject {
     while (over.isNotEmpty()) {
         val (kept, more) = pack(over, emptyList())
         over = more
-        rows += StudioRow(kept, RowKind.AUDIO)
+        rows += StudioRow(kept, kind)
     }
-    return withLanes(rows)
+    return withLanes(kind, rows)
 }
 
 /** As many of [own], then of [others], as go in one row, and those that do not. */
@@ -173,7 +217,7 @@ private fun StudioRow.without(id: Long) = copy(clips = clips.filter { it.id != i
 private fun List<StudioRow>.with(index: Int, change: (List<StudioClip>) -> List<StudioClip>) =
     mapIndexed { i, row -> if (i == index) row.copy(clips = change(row.clips).sortedBy { it.startUs }) else row }
 
-private fun StudioProject.withLanes(lanes: List<StudioRow>) =
-    copy(rows = rows.filter { it.kind != RowKind.AUDIO } + lanes.filter { it.clips.isNotEmpty() })
+private fun StudioProject.withLanes(kind: RowKind, lanes: List<StudioRow>) =
+    copy(rows = rows.filter { it.kind != kind } + lanes.filter { it.clips.isNotEmpty() })
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

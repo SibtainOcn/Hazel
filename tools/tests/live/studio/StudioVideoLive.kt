@@ -279,6 +279,70 @@ class StudioVideoLive {
         assertEquals(9.5, starts[1], 0.06)
         assertEquals(10.51, ends[1], 0.06)
     }
+
+    @Test
+    fun `layers lie in front at their own time and place, colours changed as the preview does`() {
+        val wide = video("wide.mp4", sheet("wide.png", 1280, 720), 4)
+        // Half a second of orange, then violet, so its own time can be seen.
+        val film = File(folder, "film.mp4").also {
+            ffmpeg(
+                "-f", "lavfi", "-i", "color=c=0xE08020:s=640x360:r=30:d=0.5", "-f", "lavfi", "-i", "color=c=0x8020C0:s=640x360:r=30:d=3",
+                "-filter_complex", "[0][1]concat,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", it.path
+            )
+        }
+        val orange = Color(0xE08020)
+        val violet = Color(0x8020C0)
+        val second = 1_000_000L
+        for (look in listOf(StudioLook(), StudioLook(saturation = -60, brightness = 20, hue = 30))) for (blurred in listOf(false, true)) for (turn in listOf(0f, 20f)) {
+            val main = listOf(item(wide, 2.0), item(wide, 2.0, from = 1.0))
+            // From 1.6 to 3.4, over the seam of the main row at 2.
+            val over = item(film, 1.8, StudioPlace(0.1f, 0.05f, 1.2f, turn)).let { Item(it.file, it.clip.copy(startUs = 1_600_000), false, it.listing) }
+            val png = File(folder, "mark.png").also { f ->
+                val image = BufferedImage(60, 40, BufferedImage.TYPE_INT_ARGB)
+                image.createGraphics().apply { color = Color(0xF0F0F0) }.fillRect(0, 0, 30, 40)
+                ImageIO.write(image, "png", f)
+            }
+            val mark = StudioOver(StudioClip.ofWords(77, StudioWords("x")).copy(startUs = second, toUs = second), png, 40, 20)
+            val items = main + over
+            val canvas = StudioCanvas(720, 900, 30, blurred)
+            val out = File(folder, "out.mp4")
+            fun of(c: StudioClip) = items.first { it.clip.id == c.id }
+            val done = StudioEngine("ffmpeg", null, work, object : StudioInputs {
+                override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = block(StudioInput(listOf("-i", of(clip).file.path)) { it.start() })
+            }) { 4 }.runVideo(
+                main.map { it.clip }, canvas, { of(it).audio }, { of(it).picture }, { null }, out, emptyList(), emptyList(), listOf(StudioOver(over.clip), mark), look
+            ) { _, _ -> }
+            assertTrue(done)
+            assertEquals("nothing is left behind", emptyList<String>(), work.list().orEmpty().toList())
+            val counted = ffmpeg("-i", out.path, "-map", "0:v", "-f", "null", "-")
+            assertEquals(120L, Regex("""frame=\s*(\d+)""").findAll(counted).last().groupValues[1].toLong())
+
+            val matrix = StudioLook.of(look)
+            fun seen(c: Color) = if (matrix == null) c else StudioLook.apply(matrix, c.red / 255f, c.green / 255f, c.blue / 255f).let { Color(it[0], it[1], it[2]) }
+            val spot = StudioFrame.over(over.clip.place, over.picture.aspect, 720f, 900f)
+            val under = StudioFrame.spot(main[0].clip.place, main[0].picture.aspect, 720f, 900f)
+            fun at(shown: BufferedImage, s: StudioSpot, u: Float, v: Float) = s.at(u, v).let { (x, y) -> Color(shown.getRGB(x.toInt(), y.toInt())) }
+            val name = "look ${!look.plain} blurred $blurred turned $turn"
+            fun same(what: String, a: Color, b: Color) = assertTrue("$name, $what: $a for $b", abs(a.red - b.red) + abs(a.green - b.green) + abs(a.blue - b.blue) < 24)
+            // On its first and last picture, on both sides of its own change and of the seam.
+            for ((frame, want) in listOf(47 to null, 48 to orange, 59 to orange, 60 to orange, 62 to orange, 63 to violet, 101 to violet, 102 to null)) {
+                val shown = frame(out, (frame - 0.5) / 30)
+                for ((u, v) in listOf(0.5f to 0.5f, 0.04f to 0.05f, 0.96f to 0.95f)) {
+                    if (want != null) same("picture $frame at $u $v", at(shown, spot, u, v), seen(want))
+                    else {
+                        val (x, y) = spot.at(u, v)
+                        val a = Color(shown.getRGB(x.toInt(), y.toInt()))
+                        assertTrue("$name: still there in $frame", !near(a, seen(orange)) && !near(a, seen(violet)))
+                    }
+                }
+                same("main row in $frame", at(shown, under, 0.03f, 0.2f), seen(corners[0]))
+            }
+            val marked = frame(out, 1.5)
+            assertTrue("$name: mark ${Color(marked.getRGB(50, 40))}", Color(marked.getRGB(50, 40)).green > 215)
+            same("clear half", Color(marked.getRGB(90, 40)), Color(frame(out, 0.5).getRGB(90, 40)))
+            if (!blurred) same("empty", Color(marked.getRGB(90, 40)), seen(Color.BLACK))
+        }
+    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

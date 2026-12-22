@@ -20,6 +20,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import kotlin.math.roundToInt
 
 /** All an edit needs to be built again. Waveforms and covers are read from the songs anew. */
 data class StudioSnapshot(
@@ -34,7 +35,8 @@ data class StudioSnapshot(
     val edited: FileTrimmer.Details?,
     val cover: CoverChoice,
     val target: AudioConvert.Target,
-    val quality: StudioQuality = StudioQuality()
+    val quality: StudioQuality = StudioQuality(),
+    val previewSide: Int = StudioState.AUTO
 )
 
 /** The unfinished edit on disk, kept until it is discarded or exported, whatever ends the app. */
@@ -42,6 +44,8 @@ object StudioStore {
 
     private const val VERSION = 2
     private const val NAME = "edit.json"
+    /** Points are kept as whole numbers, this many to the video's short side. */
+    private const val POINT = 10_000f
 
     private fun folder(context: Context) = File(context.noBackupFilesDir, "studio")
 
@@ -98,6 +102,7 @@ object StudioStore {
             .put("target", edit.target.name)
             .put("cover", edit.cover.toText())
             .put("quality", JSONArray(listOf(edit.quality.side, edit.quality.rate, edit.quality.mbps)))
+            .put("preview", edit.previewSide)
             .apply { edit.edited?.let { put("details", JSONArray(it.toList())) } }
             .toString()
     }
@@ -117,17 +122,20 @@ object StudioStore {
             edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
             cover = CoverChoice.ofText(json.optString("cover", CoverChoice.Keep.toText())),
             target = if (json.has("target")) AudioConvert.Target.valueOf(json.getString("target")) else StudioPlan.OFFERED.first(),
-            quality = json.optJSONArray("quality")?.let { StudioQuality(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: StudioQuality()
+            quality = json.optJSONArray("quality")?.let { StudioQuality(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: StudioQuality(),
+            previewSide = json.optInt("preview", StudioState.AUTO)
         )
     }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
 
     private fun project(project: StudioProject) = JSONObject().put("rows", JSONArray(project.rows.map(::row)))
         .put("ratio", project.ratio.toDouble()).put("blurred", project.blurred).put("muted", project.muted)
+        .apply { if (!project.look.plain) put("look", look(project.look)) }
 
     private fun project(json: JSONObject, sources: Map<Int, StudioSource>) =
         StudioProject(
             json.getJSONArray("rows").objects().map { row(it, sources) },
-            json.optDouble("ratio", 0.0).toFloat(), json.optBoolean("blurred"), json.optBoolean("muted")
+            json.optDouble("ratio", 0.0).toFloat(), json.optBoolean("blurred"), json.optBoolean("muted"),
+            json.optJSONArray("look")?.let(::look) ?: StudioLook()
         )
 
     private fun row(row: StudioRow) = JSONObject().put("kind", row.kind.name).put("clips", JSONArray(row.clips.map(::clip)))
@@ -142,14 +150,38 @@ object StudioStore {
             if (clip.startUs != 0L) put("start", clip.startUs)
             if (clip.volume != 100) put("volume", clip.volume)
             if (clip.place != StudioPlace()) put("place", place(clip.place))
+            if (!clip.look.plain) put("look", look(clip.look))
+            clip.words?.let {
+                put("words", JSONObject().put("text", it.text).put("font", it.font.name).put("ink", it.ink).put("ground", it.ground ?: JSONObject.NULL).put("cover", it.cover))
+            }
+            clip.drawing?.let { put("strokes", JSONArray(it.strokes.map(::stroke))) }
         }
 
+    private fun look(l: StudioLook) = JSONArray(listOf(l.brightness, l.contrast, l.saturation, l.warmth, l.hue, l.fade))
+
+    private fun look(json: JSONArray) = StudioLook(json.getInt(0), json.getInt(1), json.getInt(2), json.getInt(3), json.getInt(4), json.getInt(5))
+
+    private fun stroke(s: StudioStroke) = JSONObject().put("ink", s.color).put("width", s.width.toDouble()).put("erases", s.erases)
+        .put("points", JSONArray(s.points.map { (it * POINT).roundToInt() }))
+
+    private fun stroke(json: JSONObject) = json.getJSONArray("points").let { p ->
+        StudioStroke(List(p.length()) { p.getInt(it) / POINT }, json.getInt("ink"), json.getDouble("width").toFloat(), json.optBoolean("erases"))
+    }
+
+    private fun words(json: JSONObject) = StudioWords(
+        json.getString("text"), StudioFont.valueOf(json.getString("font")), json.getInt("ink"),
+        if (json.isNull("ground")) null else json.getInt("ground"), json.getInt("cover")
+    )
+
     private fun clip(json: JSONObject, sources: Map<Int, StudioSource>): StudioClip {
-        val source = sources.getValue(json.getInt("source"))
+        val words = json.optJSONObject("words")?.let(::words)
+        val drawing = json.optJSONArray("strokes")?.let { StudioDrawing(it.objects().map(::stroke)) }
+        val source = if (words != null || drawing != null) null else sources.getValue(json.getInt("source"))
         return StudioClip(
-            json.getLong("id"), source.id, source.durationUs, json.getLong("from"), json.getLong("to"),
+            json.getLong("id"), source?.id ?: StudioClip.NO_FILE, source?.durationUs ?: StudioClip.ENDLESS, json.getLong("from"), json.getLong("to"),
             muted = json.optBoolean("muted"), startUs = json.optLong("start"),
-            place = json.optJSONObject("place")?.let(::place) ?: StudioPlace(), volume = json.optInt("volume", 100)
+            place = json.optJSONObject("place")?.let(::place) ?: StudioPlace(), volume = json.optInt("volume", 100),
+            look = json.optJSONArray("look")?.let(::look) ?: StudioLook(), words = words, drawing = drawing
         )
     }
 

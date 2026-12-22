@@ -12,6 +12,8 @@
 package com.hazel.android.studio
 
 import com.hazel.android.util.Processes
+import java.util.Locale
+import kotlin.math.roundToInt
 import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
@@ -95,18 +97,56 @@ class StudioEngine(
         output: File,
         metadata: List<String>,
         layers: List<StudioClip> = emptyList(),
+        /** What is in front of the main row, the backmost first. */
+        overs: List<StudioOver> = emptyList(),
+        look: StudioLook = StudioLook(),
         onProgress: (Float, Int) -> Unit
     ): Boolean {
         val sound = File(work, "sound.m4a")
+        val films = mutableMapOf<Long, File>()
+        val tables = mutableMapOf<List<Float>, File>()
+        /** Null for colours left as they are. */
+        fun table(matrix: FloatArray?): String? = matrix?.let {
+            tables.getOrPut(it.toList()) { File(work, "colours-${tables.size}.cube").apply { writeText(StudioLook.table(matrix)) } }.absolutePath
+        }
+        fun spotOf(clip: StudioClip) = pictures(clip).let {
+            StudioFrame.over(clip.place, it.aspect, canvas.width.toFloat(), canvas.height.toFloat()).visible(canvas.width, canvas.height)
+        }
+        val filmed = overs.filter { it.picture == null }.sumOf { canvas.frames(it.clip.endUs) - canvas.frames(it.clip.startUs) }
         val list = File(work, "parts.txt")
         val cuts = mutableListOf<File>()
-        val total = canvas.frames(parts.sumOf { it.lengthUs }).coerceAtLeast(1)
+        val total = canvas.frames(parts.sumOf { it.lengthUs }).coerceAtLeast(1) + filmed
         try {
             return whole(output) {
                 cuts.clear()
                 sturdy({ sound.delete() }) {
                     encode(parts, StudioPlan.ofVideo(), audio, sound, emptyList(), null, layers, timed = true) { f, _ -> onProgress(f * SOUND_SHARE, 0) }
                 }
+                var made = 0
+                for (over in overs) if (over.picture == null) {
+                    if (stopped) return@whole
+                    val clip = over.clip
+                    val spot = spotOf(clip) ?: continue
+                    val frames = canvas.frames(clip.endUs) - canvas.frames(clip.startUs)
+                    if (frames <= 0) continue
+                    val film = File(work, "film-${clip.id}.mp4")
+                    films[clip.id] = film
+                    sturdy({ film.delete() }) {
+                        read(clip) { input ->
+                            val run = start(
+                                StudioVideoCommands.film(
+                                    ffmpeg, input.args, clip, pictures(clip), spot, canvas.rate, table(StudioLook.of(clip.look, look)), frames, threads(), film.absolutePath
+                                ), input.start
+                            )
+                            watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (made + done) / total, 0) }
+                            finish(run, clip)
+                        }
+                    }
+                    if (!stopped && film.length() <= 0L) throw Failure(clip, "no picture was made")
+                    made += frames
+                }
+                val bare = StudioLook.of(look)
+                val empty = bare?.let { "0x" + StudioLook.apply(it, 0f, 0f, 0f).joinToString("") { v -> "%02X".format(Locale.ROOT, (v * 255).roundToInt()) } } ?: "black"
                 var startUs = 0L
                 parts.forEachIndexed { i, clip ->
                     if (stopped) return@whole
@@ -119,13 +159,32 @@ class StudioEngine(
                     val picture = pictures(clip)
                     val spot = StudioFrame.spot(clip.place, picture.aspect, canvas.width.toFloat(), canvas.height.toFloat())
                     val still = stills(clip)
+                    val seen = StudioLook.of(clip.look, look)
+                    val colours = StudioColours(
+                        table(seen),
+                        // Darkened between the clip's own colours and those of the whole video.
+                        if (seen == null || !canvas.blurred) null
+                        else table(listOfNotNull(StudioLook.of(clip.look), StudioLook.DIMMED, bare).reduce(StudioLook::then)),
+                        empty
+                    )
+                    val laid = overs.mapNotNull { over ->
+                        val from = canvas.frames(over.clip.startUs)
+                        val until = canvas.frames(over.clip.endUs)
+                        val film = films[over.clip.id]
+                        when {
+                            until <= before || from >= before + frames || until <= from -> null
+                            over.picture != null -> StudioVideoCommands.laid(over.picture.absolutePath, over.x, over.y, from, until, before)
+                            film != null -> StudioVideoCommands.laid(film.absolutePath, spotOf(over.clip)!!, from, until, before, canvas.rate)
+                            else -> null
+                        }
+                    }
                     sturdy({ cut.delete() }) {
                         val make = { input: StudioInput ->
                             val run = start(
-                                StudioVideoCommands.part(ffmpeg, input.args, still != null, clip, picture, spot, canvas, frames, threads(), cut.absolutePath),
+                                StudioVideoCommands.part(ffmpeg, input.args, still != null, clip, picture, spot, canvas, frames, threads(), cut.absolutePath, colours, laid),
                                 input.start
                             )
-                            watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (before + done) / total, i) }
+                            watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (made + before + done) / total, i) }
                             finish(run, clip)
                         }
                         if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, make)
@@ -140,6 +199,8 @@ class StudioEngine(
         } finally {
             cuts.forEach { it.delete() }
             sound.delete()
+            films.values.forEach { it.delete() }
+            tables.values.forEach { it.delete() }
             list.delete()
         }
     }

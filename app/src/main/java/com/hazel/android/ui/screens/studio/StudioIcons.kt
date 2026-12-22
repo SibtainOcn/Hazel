@@ -83,6 +83,41 @@ internal object StudioIcons {
         )
     }
 
+    val Text by lazy { studioIcon("StudioText", "M5 4v3h5.5v12h3V7H19V4z") }
+
+    val Draw by lazy {
+        studioIcon(
+            "StudioDraw",
+            "M18.85 10.39l1.06-1.06c.78-.78.78-2.05 0-2.83L18.5 5.09c-.78-.78-2.05-.78-2.83 0l-1.06 1.06 4.24 4.24zM13.19 7.56L4 16.76V21h4.24l9.2-9.19-4.25-4.25zM19 17.5c0 2.19-2.54 3.5-5 3.5-.55 0-1-.45-1-1s.45-1 1-1c1.54 0 3-.73 3-1.5 0-.47-.48-.87-1.23-1.2l1.48-1.48c1.07.63 1.75 1.47 1.75 2.68zM4.58 13.35C3.61 12.79 3 12.06 3 11c0-1.8 1.89-2.63 3.56-3.36C7.59 7.18 9 6.56 9 6c0-.41-.78-1-2-1-1.26 0-1.8.61-1.83.64-.35.41-.98.46-1.4.12-.41-.34-.49-.95-.15-1.38C3.73 4.24 4.76 3 7 3s4 1.32 4 3c0 1.87-1.93 2.72-3.64 3.47C6.42 9.88 5 10.5 5 11c0 .31.43.6 1.07.86l-1.49 1.49z"
+        )
+    }
+
+    val Eraser by lazy {
+        studioIcon(
+            "StudioEraser",
+            "M16.24 3.56l4.95 4.94c.78.79.78 2.05 0 2.84L12 20.53a4.008 4.008 0 0 1-5.66 0L2.81 17c-.78-.79-.78-2.05 0-2.84l10.6-10.6c.79-.78 2.05-.78 2.83 0zM4.22 15.58l3.54 3.53c.78.79 2.04.79 2.83 0l3.53-3.53-4.95-4.95-4.95 4.95z"
+        )
+    }
+
+    /** A picture in the corner of another. */
+    val Overlay by lazy {
+        studioIcon(
+            "StudioOverlay",
+            "M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"
+        )
+    }
+
+    val Adjust by lazy {
+        studioIcon(
+            "StudioAdjust",
+            "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"
+        )
+    }
+
+    /** One step up in a pile, and one down. */
+    val Forward by lazy { studioIcon("StudioForward", "M12 3l5 5h-3.5v6h-3V8H7zM4 14h4v2H6v3h12v-3h-2v-2h4v7H4z") }
+    val Backward by lazy { studioIcon("StudioBackward", "M12 21l-5-5h3.5v-6h3v6H17zM4 10h4V8H6V5h12v3h-2v2h4V3H4z") }
+
     val Rotate by lazy {
         studioIcon(
             "StudioRotate",

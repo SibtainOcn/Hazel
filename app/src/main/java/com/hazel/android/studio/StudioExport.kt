@@ -12,6 +12,7 @@
 package com.hazel.android.studio
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.PowerManager
 import android.util.Log
@@ -122,7 +123,7 @@ object StudioExport {
             val lock = app.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hazel:studio")
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
-                export(app, sources, parts, layers, work, title, target, details, cover, artwork, canvas)
+                export(app, sources, project, parts, layers, work, title, target, details, cover, artwork, canvas)
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
@@ -182,7 +183,7 @@ object StudioExport {
         sources[clip.source]?.let { if (it.still) it.uri.toString() else it.cover?.toURI()?.toString() }
 
     private suspend fun export(
-        app: Context, sources: Map<Int, StudioSource>, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
+        app: Context, sources: Map<Int, StudioSource>, project: StudioProject, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
         target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
     ): State {
         fun source(clip: StudioClip) = sources.getValue(clip.source)
@@ -231,11 +232,12 @@ object StudioExport {
             parts, plan, { source(it).audio }, output, metadata, picture?.takeIf { kind == CoverArt.Kind.STREAM }?.absolutePath, layers, tell
         ) else {
             val stills = stills(app, sources, parts, canvas, work)
+            val overs = overs(app, sources, project, canvas, work)
             if (stopped) return State.Idle
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, layers, tell
+                output, metadata, layers, overs, project.look, tell
             )
         }
         if (!done) return State.Idle
@@ -266,6 +268,26 @@ object StudioExport {
             StudioPictures.write(bitmap, file)
             put(id, file to StudioPicture(0, bitmap.width, bitmap.height))
             bitmap.recycle()
+        }
+    }
+
+    /** What is in front of the main row, the backmost first. All but videos are drawn here, by what draws them on the preview. */
+    private fun overs(app: Context, sources: Map<Int, StudioSource>, project: StudioProject, canvas: StudioCanvas, work: File): List<StudioOver> {
+        val art = StudioArt(app)
+        return project.overs.asReversed().flatMap { it.clips }.mapNotNull { clip ->
+            if (stopped) return emptyList()
+            val source = if (clip.made) null else sources.getValue(clip.source)
+            if (source != null && !source.still) return@mapNotNull StudioOver(clip)
+            val long = maxOf(canvas.width, canvas.height) * StudioFrame.OVER * clip.place.zoom / minOf(clip.place.crop.width, clip.place.crop.height)
+            val picture = source?.let {
+                StudioPictures.load(app, it.uriNow(app), long.toInt().coerceIn(64, STILL_SIDE)) ?: throw StudioEngine.Failure(clip, "picture not readable")
+            }
+            val (bitmap, x, y) = art.render(clip, picture, canvas.width, canvas.height, StudioLook.of(clip.look, project.look)) ?: return@mapNotNull null
+            picture?.recycle()
+            val file = File(work, "over-${clip.id}.png")
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            StudioOver(clip, file, x, y)
         }
     }
 

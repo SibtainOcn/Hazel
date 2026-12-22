@@ -47,12 +47,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** A message, and the file it names when it is about one. */
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME }
+enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW }
+
+/** What the finger draws with. [width] is of 160 parts of the video's short side. */
+data class StudioPen(val color: Int = 0xFFFFD54A.toInt(), val width: Int = 6, val erases: Boolean = false)
 
 data class StudioState(
     val project: StudioProject = StudioProject(),
@@ -75,6 +80,9 @@ data class StudioState(
     /** How the video is saved, and that as the open panel has it. Kept with the edit, but no step to undo. */
     val quality: StudioQuality = StudioQuality(),
     val qualityDraft: StudioQuality? = null,
+    /** The short side of the picture while editing: [AUTO], [SAME] as the saved video, or less. */
+    val previewSide: Int = AUTO,
+    val pen: StudioPen = StudioPen(),
     /** The shape the crop is held to; 0 for any. */
     val lock: Float = 0f,
     /** The file's details once edited; until then the first song's. */
@@ -87,12 +95,12 @@ data class StudioState(
     /** The project as it is seen right now. */
     val shown: StudioProject get() = draft ?: project
     /** Has a video or a picture, so it is one itself. */
-    val visual: Boolean get() = row.clips.any { sources[it.source]?.picture != null }
+    val visual: Boolean get() = row.clips.any { sources[it.source]?.picture != null } || project.overs.isNotEmpty()
     /** More than a row of songs, so it has the tools of a video. */
     val rich: Boolean get() = visual || project.lanes.isNotEmpty()
     val first: StudioSource? get() = row.clips.firstOrNull()?.let { sources[it.source] }
 
-    fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
+    fun sourceOf(clip: StudioClip): StudioSource = if (clip.made) NONE else sources.getValue(clip.source)
 
     /** Frames of a second on the timeline. */
     val rate: Int get() = quality.rate.takeIf { it > 0 && visual } ?: StudioFrames.RATE
@@ -113,16 +121,16 @@ data class StudioState(
     fun aspect(ratio: Float = shown.ratio): Float =
         if (ratio > 0f) ratio else row.clips.firstNotNullOfOrNull { sources[it.source]?.picture }?.aspect ?: 1f
 
-    private val pictures: List<StudioPicture> get() = row.clips.mapNotNull { sources[it.source]?.picture }
+    private val pictures: List<StudioPicture> get() = shown.clips.mapNotNull { sources[it.source]?.picture }
 
     /** The short side of the largest clip. */
-    val largest: Int get() = pictures.maxOfOrNull { minOf(it.width, it.height) } ?: 0
+    val largest: Int get() = pictures.maxOfOrNull { minOf(it.width, it.height) } ?: if (visual) StudioQuality().side else 0
     val shownQuality: StudioQuality get() = qualityDraft ?: quality
 
     /** The video this becomes. Null for songs alone. */
     fun canvas(): StudioCanvas? {
         val pictures = pictures
-        if (pictures.isEmpty()) return null
+        if (pictures.isEmpty() && !visual) return null
         val q = shownQuality
         val (w, h) = StudioFrame.size(aspect(), q.sideFor(largest).takeIf { it > 0 } ?: largest)
         return StudioCanvas(w, h, q.rate.takeIf { it > 0 } ?: StudioCanvas.rateOf(pictures), shown.blurred, q.mbps)
@@ -133,8 +141,27 @@ data class StudioState(
     val details: FileTrimmer.Details
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
 
-    private companion object {
-        val COVER = StudioPicture(0, 720, 720)
+    companion object {
+        const val AUTO = -1
+        const val SAME = 0
+        private val COVER = StudioPicture(0, 720, 720)
+        private val NONE by lazy { StudioSource(StudioClip.NO_FILE, Uri.EMPTY, "", 0, StudioClip.ENDLESS, null, FileTrimmer.Details(), null) }
+
+        /** Sides below [side] that the preview can be shown at. */
+        fun lighter(side: Int): List<Int> = listOf(1080, 720, 480, 360).filter { it < side }
+    }
+
+    /** The short side of the saved video. */
+    val exportSide: Int get() = canvas()?.let { minOf(it.width, it.height) } ?: 0
+
+    /** The short side the preview is drawn at when the phone fell behind [strained] times. */
+    fun previewSide(strained: Int): Int {
+        val whole = canvas()?.let { minOf(it.width, it.height) } ?: return 0
+        return when (previewSide) {
+            AUTO -> (listOf(whole) + lighter(whole)).let { it[strained.coerceAtMost(it.lastIndex)] }
+            SAME -> whole
+            else -> previewSide.coerceAtMost(whole)
+        }
     }
 }
 
@@ -156,6 +183,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private val onePeak = Mutex()
 
     val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
+
+    val art = StudioArt(app)
 
     val thumbs = StudioThumbs(app, viewModelScope) { _state.value.sources[it] }
 
@@ -217,7 +246,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         nextClip = (kept.past + kept.now + kept.future).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
         nextSource = kept.sources.keys.max() + 1
         zoom = kept.zoom
-        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target, quality = kept.quality) }
+        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target, quality = kept.quality, previewSide = kept.previewSide) }
         show(kept.selected, kept.positionUs)
     }
 
@@ -251,7 +280,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (s.opening || s.row.clips.isEmpty()) return null
         return StudioSnapshot(
             history.undoable, history.now, history.redoable, s.sources, s.selected,
-            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality
+            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality, s.previewSide
         )
     }
 
@@ -389,9 +418,76 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (at < start) preview.seek(start) else if (at >= start + length) preview.seek(start + length - minOf(StudioRow.MIN_US, length))
     }
 
+    /** In front of the video, from the line on, the first where it can be reached and the others after it. */
+    fun addOver(files: List<StudioPick>) = bring(files) { found ->
+        val seen = found.filter { it.picture != null }
+        if (seen.size < found.size) _state.update { it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
+        if (seen.isEmpty() || main.clips.isEmpty()) return@bring
+        var next = history.now
+        var at = lineUs
+        val first = nextClip
+        for (source in seen) {
+            val clip = StudioClip(nextClip, source.id, source.durationUs, toUs = if (source.still) StudioClip.STILL_US else source.durationUs, place = StudioPlace().aside())
+            next = next.addLayer(clip, at, RowKind.OVER)
+            at = next.clip(nextClip++)!!.endUs
+        }
+        push(next, select = first)
+        reach(first)
+    }
+
+    /** Words or a drawing of its own at the line, in a panel; nothing is added before that is done. */
+    fun make(panel: StudioPanel) {
+        preview.pause()
+        val id = nextClip++
+        val clip = if (panel == StudioPanel.TEXT) StudioClip.ofWords(id, StudioWords()) else StudioClip.ofDrawing(id)
+        _state.update { it.copy(panel = panel, draft = it.project.addLayer(clip, lineUs, RowKind.OVER), selected = id) }
+    }
+
+    /** The words or the drawing chosen now, again. */
+    fun remake() {
+        val clip = history.now.clip(_state.value.selected) ?: return
+        open(if (clip.words != null) StudioPanel.TEXT else StudioPanel.DRAW)
+    }
+
+    fun words(change: (StudioWords) -> StudioWords) = draft { d ->
+        d.changeClip(_state.value.selected) { c -> c.copy(words = c.words?.let(change)) }
+    }
+
+    fun drawing(change: (StudioDrawing) -> StudioDrawing) = draft { d ->
+        d.changeClip(_state.value.selected) { c -> c.copy(drawing = c.drawing?.let(change)) }
+    }
+
+    fun pen(change: (StudioPen) -> StudioPen) = _state.update { it.copy(pen = change(it.pen)) }
+
+    /** For the chosen clip, or the whole video where none is. */
+    fun look(change: (StudioLook) -> StudioLook) = draft { d ->
+        val id = _state.value.selected
+        d.look(id, change(d.clip(id)?.look ?: d.look))
+    }
+
+    /** Null while there is nothing in front of it, or [behind] it. */
+    fun step(behind: Boolean): StudioProject? = _state.value.selected?.let { history.now.stepLayer(it, behind) }
+
+    fun stepped(behind: Boolean) {
+        step(behind)?.let { push(it, select = _state.value.selected) }
+    }
+
+    fun toOver(id: Long) {
+        val next = history.now.toOver(id) ?: return
+        push(next, select = id, atUs = next.startOf(id))
+    }
+
+    private var sideBefore = StudioState.AUTO
+
+    fun previewAt(side: Int) {
+        _state.update { it.copy(previewSide = side) }
+        changed()
+    }
+
     fun open(panel: StudioPanel) {
         preview.pause()
-        if (panel == StudioPanel.CROP) reach(_state.value.selected)
+        sideBefore = _state.value.previewSide
+        if (panel == StudioPanel.CROP || panel == StudioPanel.TEXT || panel == StudioPanel.DRAW || panel == StudioPanel.ADJUST) reach(_state.value.selected)
         _state.update { it.copy(panel = panel, draft = it.project, qualityDraft = it.quality, lock = 0f) }
     }
 
@@ -411,9 +507,36 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Everything done in the panel is one step back. */
     fun closePanel(keep: Boolean) {
         val s = _state.value
+        if (s.panel == StudioPanel.PREVIEW && !keep) previewAt(sideBefore)
+        if (s.panel == StudioPanel.TEXT || s.panel == StudioPanel.DRAW) return closeMade(s, keep)
         _state.update { it.copy(panel = null, draft = null, qualityDraft = null, quality = s.qualityDraft?.takeIf { keep } ?: it.quality) }
         if (keep) changed() else if (s.panel == StudioPanel.VOLUME) hear()
         if (keep && s.draft != null) push(s.draft, select = s.selected)
+    }
+
+    private fun closeMade(s: StudioState, keep: Boolean) {
+        _state.update { it.copy(panel = null, draft = null, qualityDraft = null, selected = s.selected.takeIf { id -> history.now.clip(id) != null }) }
+        val draft = s.draft?.takeIf { keep } ?: return
+        val clip = draft.clip(s.selected) ?: return
+        val short = s.aspect().let { minOf(it, 1f) to minOf(1 / it, 1f) }
+        val next = when {
+            clip.words?.text?.isBlank() == true || clip.drawing?.empty == true -> draft.delete(clip.id)
+            // From now on it turns and grows around its own middle.
+            clip.drawing != null -> clip.drawing.bounds().let { (l, t, r, b) ->
+                val x = (l + r) / 2
+                val y = (t + b) / 2
+                val by = clip.place.zoom
+                val a = Math.toRadians(clip.place.turn.toDouble())
+                val dx = (x * cos(a) - y * sin(a)).toFloat() * by
+                val dy = (x * sin(a) + y * cos(a)).toFloat() * by
+                // From shares of the short side to those of each side.
+                draft.changeClip(clip.id) {
+                    it.copy(drawing = clip.drawing.moved(-x, -y), place = it.place.copy(x = it.place.x + dx * short.second, y = it.place.y + dy * short.first))
+                }
+            }
+            else -> draft
+        } ?: return
+        push(next, select = clip.id.takeIf { next.clip(it) != null })
     }
 
     fun place(id: Long, place: StudioPlace) {
@@ -427,7 +550,9 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun duplicate() {
         layer?.let { id ->
             val next = history.now.duplicateLayer(id, nextClip) ?: return
-            return push(next, select = nextClip++)
+            // Two that look the same in one place would seem to be one.
+            val apart = if (next.kindOf(nextClip) == RowKind.OVER) next.changeClip(nextClip) { it.copy(place = it.place.copy(x = it.place.x + 0.06f, y = it.place.y + 0.06f)) } ?: next else next
+            return push(apart, select = nextClip++)
         }
         val i = main.indexOf(_state.value.selected)
         val next = main.duplicate(i, nextClip) ?: return

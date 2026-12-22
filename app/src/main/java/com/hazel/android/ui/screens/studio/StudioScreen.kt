@@ -11,6 +11,12 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.studio.stepLayer
+import com.hazel.android.studio.kindOf
+import com.hazel.android.studio.RowKind
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.clickable
 import android.Manifest
 import android.net.Uri
 import android.widget.Toast
@@ -187,6 +193,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.add(files.map { StudioPick(it) }) }
     val singer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.addAudio(files.map { StudioPick(it) }) }
+    val layerer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files -> vm.addOver(files.map { StudioPick(it) }) }
     val changer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val id = replacing
         replacing = null
@@ -253,7 +260,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 timeline.fling?.cancel()
                 vm.preview.toggle()
             },
-            onUndo = vm::undo, onRedo = vm::redo
+            onUndo = vm::undo, onRedo = vm::redo,
+            onQuality = { vm.open(StudioPanel.PREVIEW) }.takeIf { state.visual }
         )
     }
     val strip: @Composable () -> Unit = {
@@ -295,13 +303,17 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 tools = when {
                     !state.rich -> StudioTool.songs(state.project.muted)
                     chosen == null -> StudioTool.whole(state.visual)
+                    chosen.made -> StudioTool.MADE
+                    state.project.kindOf(chosen.id) == RowKind.OVER -> StudioTool.over(chosen.still)
                     state.project.layer(chosen.id) != null -> StudioTool.LAYER
                     else -> StudioTool.of(song = state.sourceOf(chosen).picture == null, still = chosen.still, alone = state.row.clips.size < 2)
                 },
                 onBack = { vm.select(null) }.takeIf { state.rich && chosen != null },
                 enabled = {
                     !timeline.busy && !busy && when (it) {
-                        StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE -> !state.reading
+                        StudioTool.ADD, StudioTool.AUDIO, StudioTool.REPLACE, StudioTool.OVERLAY -> !state.reading
+                        StudioTool.FORWARD -> chosen != null && state.project.stepLayer(chosen.id, behind = false) != null
+                        StudioTool.BACKWARD -> chosen != null && state.project.stepLayer(chosen.id, behind = true) != null
                         StudioTool.DELETE -> state.project.canDelete(state.selected)
                         StudioTool.MUTE -> chosen != null
                         else -> true
@@ -330,6 +342,17 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                         StudioTool.VOLUME -> vm.open(StudioPanel.VOLUME)
                         StudioTool.TO_AUDIO -> chosen?.let { vm.toAudioRow(it.id) }
                         StudioTool.TO_MAIN -> chosen?.let { vm.toMain(it.id) }
+                        StudioTool.TO_OVER -> chosen?.let { vm.toOver(it.id) }
+                        StudioTool.TEXT -> vm.make(StudioPanel.TEXT)
+                        StudioTool.DRAW -> vm.make(StudioPanel.DRAW)
+                        StudioTool.EDIT -> vm.remake()
+                        StudioTool.ADJUST -> vm.open(StudioPanel.ADJUST)
+                        StudioTool.FORWARD -> vm.stepped(behind = false)
+                        StudioTool.BACKWARD -> vm.stepped(behind = true)
+                        StudioTool.OVERLAY -> {
+                            vm.preview.pause()
+                            asking = StudioAsk.OVERLAY
+                        }
                     }
                 }
             )
@@ -347,11 +370,15 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 FollowPlayer(timeline, vm.preview, state)
                 StudioVolumePanel(vm, state, played.playing, modifier)
             }
+            StudioPanel.TEXT -> StudioTextPanel(vm, state, modifier)
+            StudioPanel.DRAW -> StudioDrawPanel(vm, state, modifier)
+            StudioPanel.ADJUST -> StudioAdjustPanel(vm, state, modifier)
+            StudioPanel.PREVIEW -> StudioPreviewPanel(vm, state, modifier)
             null -> Unit
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().then(if (state.panel == StudioPanel.TEXT) Modifier.imePadding() else Modifier)) {
         StudioEditorHeader(
             onBack = back,
             quality = if (state.visual) qualityName(state) else null,
@@ -421,6 +448,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 when (ask) {
                     StudioAsk.ADD -> vm.add(files)
                     StudioAsk.AUDIO -> vm.addAudio(files)
+                    StudioAsk.OVERLAY -> vm.addOver(files)
                     StudioAsk.REPLACE -> if (id != null) vm.replace(id, files.first())
                 }
             },
@@ -433,6 +461,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                     when (ask) {
                         StudioAsk.ADD -> picker.launch(kind.types)
                         StudioAsk.AUDIO -> singer.launch(kind.types)
+                        StudioAsk.OVERLAY -> layerer.launch(kind.types)
                         StudioAsk.REPLACE -> changer.launch(kind.types)
                     }
                 }
@@ -543,14 +572,28 @@ private fun Transport(
     playing: Boolean,
     onPlay: () -> Unit,
     onUndo: () -> Unit,
-    onRedo: () -> Unit
+    onRedo: () -> Unit,
+    /** Null where there is no picture to show. */
+    onQuality: (() -> Unit)?
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 6.dp, bottom = 2.dp)
     ) {
-        Box(modifier = Modifier.weight(1f).padding(end = 8.dp)) { Clock(timeline, state.row.lengthUs) }
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Clock(timeline, state.row.lengthUs)
+            if (onQuality != null) Text(
+                stringResource(R.string.studio_preview_button, previewName(state.previewSide, state)),
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = accentInk(),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(top = 1.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onQuality)
+                    .padding(vertical = 5.dp)
+            )
+        }
         val press = remember { MutableInteractionSource() }
         val corner by pressCorner(press, resting = if (playing) 26.dp else 18.dp, pressed = 14.dp)
         Surface(

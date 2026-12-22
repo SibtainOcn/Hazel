@@ -110,7 +110,8 @@ internal enum class StudioKind(val label: Int, val one: Int, val plural: Int, va
 internal enum class StudioAsk(val title: Int) {
     ADD(R.string.studio_import),
     AUDIO(R.string.studio_tool_audio),
-    REPLACE(R.string.studio_tool_replace)
+    REPLACE(R.string.studio_tool_replace),
+    OVERLAY(R.string.studio_tool_overlay)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -302,7 +303,7 @@ internal fun StudioCropPanel(vm: StudioViewModel, state: StudioState, modifier: 
     }
 }
 
-private fun nameOfSide(side: Int): String? = when (side) {
+internal fun nameOfSide(side: Int): String? = when (side) {
     0 -> null
     2160 -> "4K"
     1440 -> "2K"
@@ -429,7 +430,10 @@ private fun Choice(title: String, note: String, choices: List<Int>, chosen: Int,
 
 /** The buttons stay in sight; what is below them scrolls where there is little height. */
 @Composable
-private fun Panel(vm: StudioViewModel, title: String, subtitle: String, modifier: Modifier, onReset: () -> Unit, content: @Composable () -> Unit) {
+internal fun Panel(
+    vm: StudioViewModel, title: String, subtitle: String, modifier: Modifier, onReset: (() -> Unit)?,
+    resets: String = stringResource(R.string.studio_reset), content: @Composable () -> Unit
+) {
     val done = stringResource(R.string.batch_menu_done)
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
@@ -449,7 +453,7 @@ private fun Panel(vm: StudioViewModel, title: String, subtitle: String, modifier
                     Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Faint(subtitle)
                 }
-                StudioRoundButton(StudioIcons.Undo, stringResource(R.string.studio_reset), onClick = onReset)
+                if (onReset != null) StudioRoundButton(StudioIcons.Undo, resets, onClick = onReset)
                 SheetDownloadPill(
                     done, Icons.Filled.Check, enabled = true, iconOnly = words > room, onClick = { vm.closePanel(keep = true) }
                 )
@@ -464,7 +468,7 @@ private fun Panel(vm: StudioViewModel, title: String, subtitle: String, modifier
 
 /** One of two buttons side by side, [first] being the one the row starts with. */
 @Composable
-private fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, first: Boolean, click: @Composable (MutableInteractionSource) -> Modifier) {
+internal fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, first: Boolean, click: @Composable (MutableInteractionSource) -> Modifier) {
     val scheme = MaterialTheme.colorScheme
     val ink = if (chosen) scheme.onPrimary else scheme.onSurface
     val interaction = remember { MutableInteractionSource() }
@@ -493,7 +497,7 @@ private fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, fi
 }
 
 @Composable
-private fun Faint(text: String, modifier: Modifier = Modifier) {
+internal fun Faint(text: String, modifier: Modifier = Modifier) {
     Text(
         text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier

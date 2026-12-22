@@ -37,7 +37,9 @@ data class PreviewState(
     /** A clip this phone cannot play; it can still be exported. */
     val failed: Boolean = false,
     /** The file whose picture the player last drew. */
-    val rendered: Int? = null
+    val rendered: Int? = null,
+    /** How often this phone fell behind; each time the picture is made a little smaller. */
+    val strained: Int = 0
 ) {
     /** The line at [nowNanos]: moving while playing, so the screen need not wait for the next report. */
     fun positionAt(nowNanos: Long, lengthUs: Long): Long =
@@ -64,6 +66,10 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     /** The audio rows and their players, which are there only while [armed]. */
     private var beside = emptyList<List<StudioClip>>()
     private val lanes = mutableListOf<StudioLane>()
+    /** The videos in front, row by row, and what each row is drawn on. Their players come last in [lanes]. */
+    private var films = 0
+    private val screens = mutableMapOf<Int, Surface>()
+    private var dropped = 0
     /** How loud each clip is; read by the playing threads. */
     @Volatile private var gains = emptyMap<Long, Float>()
 
@@ -101,12 +107,31 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     }
 
     private val drawn = object : AnalyticsListener {
+        override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
+            if (!_state.value.playing) return
+            dropped += droppedFrames
+            if (dropped < MANY_DROPPED) return
+            dropped = 0
+            _state.value = _state.value.copy(strained = _state.value.strained + 1)
+        }
+
         override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) {
             val now = row.clips.getOrNull(player?.currentMediaItemIndex ?: return)?.source ?: return
             // Near a clip's end this is told as of the next one, which is right only when the one now is already seen.
             val waited = isVideo(now) && _state.value.rendered != now
             _state.value = _state.value.copy(rendered = if (waited) now else row.clips.getOrNull(eventTime.windowIndex)?.source ?: now)
         }
+    }
+
+    fun showFilm(row: Int, on: Surface) {
+        screens[row] = on
+        lanes.getOrNull(lanes.size - films + row)?.show(on)
+    }
+
+    fun hideFilm(row: Int, from: Surface) {
+        if (screens[row] !== from) return
+        screens -= row
+        lanes.getOrNull(lanes.size - films + row)?.show(null)
     }
 
     private fun gainOf(clip: Long) = gains[clip] ?: 1f
@@ -125,7 +150,12 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     /** Plays [project]; the line keeps its place, or goes to [atUs]. With [visual] there is a picture to show while paused. */
     fun show(project: StudioProject, visual: Boolean, atUs: Long? = null) {
         val parts = StudioRow(project.parts())
-        beside = project.lanes.map { it.clips }
+        val fronts = project.overs.map { row -> row.clips.filter { !it.still } }
+        val filmed = fronts.size
+        beside = project.lanes.map { it.clips } + fronts
+        // A row that only sounds has another kind of player.
+        if (filmed != films || beside.size != lanes.size) silence()
+        films = filmed
         val before = gains
         gains = (parts.clips + beside.flatten()).associate { it.id to if (it.muted || project.muted) 0f else it.volume / 100f }
         this.visual = visual
@@ -188,8 +218,11 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     }
 
     private fun arrange(at: Long) {
-        while (lanes.size > beside.size) lanes.removeAt(lanes.lastIndex).release()
-        while (lanes.size < beside.size) lanes += StudioLane(context, uriOf, ::gainOf) { _state.value = _state.value.copy(failed = true) }
+        while (lanes.size < beside.size) {
+            val front = lanes.size - (beside.size - films)
+            lanes += StudioLane(context, uriOf, ::gainOf, films = front >= 0) { _state.value = _state.value.copy(failed = true) }
+                .also { lane -> screens[front]?.let(lane::show) }
+        }
         lanes.forEachIndexed { i, lane -> lane.set(beside[i], at) }
         if (player?.isPlaying == true) lanes.forEach { it.play(at) }
     }
@@ -226,6 +259,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         seeking = true
         val i = row.clipAt(at)
         player?.seekTo(i, (at - row.startOf(i)) / 1000)
+        if (films > 0) lanes.takeLast(films).forEach { it.scrub(at) }
     }
 
     private fun settle() {
@@ -322,6 +356,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     private companion object {
         /** How often the real position corrects the drawn one. */
         const val TICK_MS = 250L
+        const val MANY_DROPPED = 25
         const val NUDGE_MS = 2L
     }
 }

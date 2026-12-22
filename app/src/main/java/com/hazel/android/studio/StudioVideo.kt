@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import java.io.File
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -109,6 +110,15 @@ data class StudioCanvas(
     }
 }
 
+/** Colour tables for a part: of the clip, of the blurred copy behind it, and the colour of what is empty. */
+class StudioColours(val clip: String? = null, val blur: String? = null, val ground: String = "black")
+
+/** Something in front of a part, from picture [from] up to [until] of it. */
+class StudioLaid(val input: List<String>, val chain: String, val position: String, val from: Int, val until: Int)
+
+/** A layer for the export: a finished [picture] with its corner at [x] and [y], or a video, which has none. */
+class StudioOver(val clip: StudioClip, val picture: File? = null, val x: Int = 0, val y: Int = 0)
+
 /** The ffmpeg commands that make the picture of a video export. */
 internal object StudioVideoCommands {
 
@@ -120,7 +130,7 @@ internal object StudioVideoCommands {
      */
     fun part(
         ffmpeg: String, input: List<String>, still: Boolean, clip: StudioClip, picture: StudioPicture, spot: StudioSpot?,
-        canvas: StudioCanvas, frames: Int, threads: Int, output: String
+        canvas: StudioCanvas, frames: Int, threads: Int, output: String, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList()
     ): List<String> = buildList {
         addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-stats_period", "0.5"))
         addAll(listOf("-threads", "$threads"))
@@ -128,7 +138,8 @@ internal object StudioVideoCommands {
         // A little more than asked for: the last picture has to be there whole.
         if (!still) addAll(listOf("-t", StudioCommands.seconds(clip.lengthUs + 200_000)))
         addAll(input)
-        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still)))
+        over.forEach { addAll(it.input) }
+        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over)))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
         addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-pix_fmt", "yuv420p"))
         val aim = canvas.mbps * 1000
@@ -138,13 +149,62 @@ internal object StudioVideoCommands {
         add(output)
     }
 
-    fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean): String {
+    /** A video layer's own pictures, upright and as large as [spot] shows them, to be laid over the main row later. */
+    fun film(
+        ffmpeg: String, input: List<String>, clip: StudioClip, picture: StudioPicture, spot: StudioSpot, rate: Int, table: String?,
+        frames: Int, threads: Int, output: String
+    ): List<String> = buildList {
+        addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-stats_period", "0.5"))
+        addAll(listOf("-threads", "$threads"))
+        if (clip.fromUs > 0) addAll(listOf("-ss", StudioCommands.seconds(clip.fromUs)))
+        addAll(listOf("-t", StudioCommands.seconds(clip.lengthUs + 200_000)))
+        addAll(input)
+        val (w, h) = pixels(spot).let { (w, h) -> even(w.toFloat()) to even(h.toFloat()) }
+        val chain = listOfNotNull("fps=$rate:start_time=0", *shown(picture, spot, w, h, "yuv420p").toTypedArray(), table?.let { coloured(it, "yuv420p") }, "tpad=stop=-1:stop_mode=clone")
+        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", "[0:${picture.index}]${chain.joinToString(",")}[out]"))
+        addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
+        addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-g", "$rate", "-threads", "$threads", "-video_track_timescale", "90000"))
+        addAll(listOf("-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"))
+        add(output)
+    }
+
+    /** [film] in front of a part whose first picture is number [start] of the video. */
+    fun laid(film: String, spot: StudioSpot, from: Int, until: Int, start: Int, rate: Int): StudioLaid {
+        val behind = (start - from).coerceAtLeast(0)
+        val ahead = (from - start).coerceAtLeast(0)
+        // Half a picture early, so that rounding never skips one.
+        val seek = if (behind > 0) listOf("-ss", n((behind - 0.5f) / rate)) else emptyList()
+        val turn = turned(spot)
+        val chain = (listOf("setpts=(N+$ahead)/($rate*TB)", "format=yuva420p", "setsar=1") + listOfNotNull(turn)).joinToString(",")
+        return StudioLaid(seek + listOf("-i", film), chain, position(spot), from - start, until - start)
+    }
+
+    /** A finished picture in front, with its upper left corner at [x] and [y]. */
+    fun laid(picture: String, x: Int, y: Int, from: Int, until: Int, start: Int) =
+        StudioLaid(listOf("-i", picture), "scale=out_color_matrix=bt709:out_range=tv,format=yuva420p", "x=$x:y=$y:eval=init", from - start, until - start)
+
+    /** Through the colour table in the file [table]. */
+    private fun coloured(table: String, format: String): String =
+        "scale=in_color_matrix=bt709:in_range=tv,format=${if (format == "yuva420p") "gbrap" else "gbrp"},lut3d=file='${table.replace('\\', '/').replace(":", "\\:")}':interp=tetrahedral," +
+            "scale=out_color_matrix=bt709:out_range=tv,format=$format"
+
+    fun graph(
+        picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList()
+    ): String {
+        val base = graph(picture, spot, canvas, still, colours, if (over.isEmpty()) "[out]" else "[l0]")
+        return over.foldIndexed(base) { i, before, layer ->
+            "$before;[${i + 1}:v]${layer.chain}[o$i];" +
+                "[l$i][o$i]overlay=${layer.position}:eof_action=repeat:enable='between(n,${layer.from},${layer.until - 1})'${if (i == over.lastIndex) "[out]" else "[l${i + 1}]"}"
+        }
+    }
+
+    private fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours, out: String): String {
         val (w, h) = canvas.width to canvas.height
-        val ground = "color=c=black:s=${w}x$h:r=${canvas.rate},format=yuv420p," +
+        val ground = "color=c=${colours.ground}:s=${w}x$h:r=${canvas.rate},format=yuv420p," +
             "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[ground]"
         val steady = if (still) "" else "fps=${canvas.rate}:start_time=0,"
         val seen = spot?.visible(w, h)
-        if (seen == null && !canvas.blurred) return "$ground;[ground]null[out]"
+        if (seen == null && !canvas.blurred) return "$ground;[ground]null$out"
         val parts = mutableListOf(ground)
         val split = canvas.blurred && seen != null
         val source = "[0:${picture.index}]$steady${if (split) "split[a][b]" else "null[a]"}"
@@ -154,39 +214,42 @@ internal object StudioVideoCommands {
             val side = BLUR_SIDE
             val (sw, sh) = if (picture.aspect >= 1) side to even(side / picture.aspect) else even(side * picture.aspect) to side
             parts += "[a]${scale(picture, sw, sh, "area", "yuv444p")},gblur=sigma=$BLUR_SIGMA:steps=4," +
-                "lutyuv=y='(val-16)*$DIM+16':u='(val-128)*$DIM+128':v='(val-128)*$DIM+128'," +
+                "${if (colours.blur == null) "lutyuv=y='(val-16)*$DIM+16':u='(val-128)*$DIM+128':v='(val-128)*$DIM+128'" else coloured(colours.blur, "yuv444p")}," +
                 "scale=$w:$h:force_original_aspect_ratio=increase:flags=bicubic,crop=$w:$h,setsar=1,format=yuv420p[blur]"
-            parts += "[ground][blur]overlay=0:0:eof_action=repeat${if (seen == null) "[out]" else "[under]"}"
+            parts += "[ground][blur]overlay=0:0:eof_action=repeat${if (seen == null) out else "[under]"}"
             under = "[under]"
         }
         if (seen != null) {
-            parts += "[${if (split) "b" else "a"}]${place(picture, seen)}[top]"
-            parts += "$under[top]overlay=${position(seen)}:eof_action=repeat[out]"
+            parts += "[${if (split) "b" else "a"}]${place(picture, seen, colours.clip)}[top]"
+            parts += "$under[top]overlay=${position(seen)}:eof_action=repeat$out"
         }
         return parts.joinToString(";")
     }
 
-    private fun place(picture: StudioPicture, spot: StudioSpot): String {
-        val c = spot.crop
+    private fun place(picture: StudioPicture, spot: StudioSpot, table: String?): String {
         val (w, h) = pixels(spot)
-        return buildList {
-            if (spot.mirrored) add("hflip")
-            if (c != StudioCrop()) add("crop=w='max(2,iw*${n(c.width)})':h='max(2,ih*${n(c.height)})':x='iw*${n(c.left)}':y='ih*${n(c.top)}':exact=1")
-            add(scale(picture, w, h, "bicubic", "yuva420p"))
-            add("setsar=1")
-            when {
-                spot.degrees.mod(360f) == 0f -> Unit
-                spot.degrees.mod(360f) == 90f -> add("transpose=clock")
-                spot.degrees.mod(360f) == 180f -> add("hflip,vflip")
-                spot.degrees.mod(360f) == 270f -> add("transpose=cclock")
-                else -> {
-                    val a = "${n(spot.degrees)}*PI/180"
-                    // The clear edge is what makes the turned sides smooth.
-                    add("pad=iw+4:ih+4:2:2:color=black@0")
-                    add("rotate=a='$a':ow='2*ceil(rotw($a)/2)':oh='2*ceil(roth($a)/2)':c=black@0")
-                }
-            }
-        }.joinToString(",")
+        return (shown(picture, spot, w, h, "yuva420p") + listOfNotNull(table?.let { coloured(it, "yuva420p") }, turned(spot))).joinToString(",")
+    }
+
+    /** What of the picture [spot] shows, [w] by [h] and still upright. */
+    private fun shown(picture: StudioPicture, spot: StudioSpot, w: Int, h: Int, format: String): List<String> = buildList {
+        val c = spot.crop
+        if (spot.mirrored) add("hflip")
+        if (c != StudioCrop()) add("crop=w='max(2,iw*${n(c.width)})':h='max(2,ih*${n(c.height)})':x='iw*${n(c.left)}':y='ih*${n(c.top)}':exact=1")
+        add(scale(picture, w, h, "bicubic", format))
+        add("setsar=1")
+    }
+
+    private fun turned(spot: StudioSpot): String? = when (spot.degrees.mod(360f)) {
+        0f -> null
+        90f -> "transpose=clock"
+        180f -> "hflip,vflip"
+        270f -> "transpose=cclock"
+        else -> {
+            val a = "${n(spot.degrees)}*PI/180"
+            // The clear edge is what makes the turned sides smooth.
+            "pad=iw+4:ih+4:2:2:color=black@0,rotate=a='$a':ow='2*ceil(rotw($a)/2)':oh='2*ceil(roth($a)/2)':c=black@0"
+        }
     }
 
     /** Sized and in the colours of the file, brighter pictures toned down once they are small. */

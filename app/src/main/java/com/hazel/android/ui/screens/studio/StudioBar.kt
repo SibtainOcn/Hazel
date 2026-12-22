@@ -44,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.VerticalAlignBottom
@@ -88,23 +89,32 @@ import com.hazel.android.ui.theme.accentTint
 import kotlinx.coroutines.delay
 
 internal enum class StudioTool {
-    ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN;
+    ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN,
+    TEXT, DRAW, OVERLAY, ADJUST, EDIT, FORWARD, BACKWARD, TO_OVER;
 
     /** Opens a sheet or panel, which covers the bar and has a title of its own. */
     val opens: Boolean get() = this in OPENING
 
     companion object {
-        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME)
+        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME, TEXT, DRAW, OVERLAY, ADJUST, EDIT)
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
-        fun whole(visual: Boolean) = listOfNotNull(ADD, AUDIO, RATIO.takeIf { visual }, MUTE_ALL)
+        fun whole(visual: Boolean) = if (visual) listOf(ADD, AUDIO, TEXT, DRAW, OVERLAY, RATIO, ADJUST, MUTE_ALL) else listOf(ADD, AUDIO, MUTE_ALL)
         /** The tools of a clip in an audio row. */
         val LAYER = CUT + listOf(MUTE, VOLUME, DUPLICATE, REPLACE, TO_MAIN)
+        /** Those of words and drawings. */
+        val MADE = listOf(EDIT, DELETE, DUPLICATE, FORWARD, BACKWARD)
+
+        /** Those of a picture or video in front of the main row. */
+        fun over(still: Boolean) = CUT + listOfNotNull(
+            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, DUPLICATE, REPLACE, CROP, ADJUST, FORWARD, BACKWARD, TO_MAIN
+        )
 
         /** The tools of one clip in a video, by what it is. */
         fun of(song: Boolean, still: Boolean, alone: Boolean): List<StudioTool> = CUT + listOfNotNull(
-            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song }, TO_AUDIO.takeIf { song && !alone }
+            MUTE.takeUnless { still }, VOLUME.takeUnless { still }, DUPLICATE, REPLACE, CROP.takeUnless { song }, ADJUST.takeUnless { song },
+            if (alone) null else if (song) TO_AUDIO else TO_OVER
         )
     }
 }
@@ -187,7 +197,15 @@ internal fun StudioBar(
                                 StudioTool.AUDIO -> Icons.Filled.MusicNote
                                 StudioTool.VOLUME -> Icons.Filled.GraphicEq
                                 StudioTool.TO_AUDIO -> Icons.Filled.VerticalAlignBottom
-                                StudioTool.TO_MAIN -> Icons.Filled.VerticalAlignTop
+                                StudioTool.TO_MAIN -> if (StudioTool.FORWARD in shown) Icons.Filled.VerticalAlignBottom else Icons.Filled.VerticalAlignTop
+                                StudioTool.TO_OVER -> Icons.Filled.VerticalAlignTop
+                                StudioTool.TEXT -> StudioIcons.Text
+                                StudioTool.DRAW -> StudioIcons.Draw
+                                StudioTool.OVERLAY -> StudioIcons.Overlay
+                                StudioTool.ADJUST -> StudioIcons.Adjust
+                                StudioTool.EDIT -> Icons.Filled.Edit
+                                StudioTool.FORWARD -> StudioIcons.Forward
+                                StudioTool.BACKWARD -> StudioIcons.Backward
                             },
                             label = label,
                             style = style,
@@ -228,6 +246,14 @@ private fun nameOf(tool: StudioTool, muted: Boolean, allMuted: Boolean): Int = w
     StudioTool.VOLUME -> R.string.studio_tool_volume
     StudioTool.TO_AUDIO -> R.string.studio_tool_to_audio
     StudioTool.TO_MAIN -> R.string.studio_tool_to_main
+    StudioTool.TO_OVER -> R.string.studio_tool_to_over
+    StudioTool.TEXT -> R.string.studio_tool_text
+    StudioTool.DRAW -> R.string.studio_tool_draw
+    StudioTool.OVERLAY -> R.string.studio_tool_overlay
+    StudioTool.ADJUST -> R.string.studio_tool_adjust
+    StudioTool.EDIT -> R.string.lyrics_screen_edit
+    StudioTool.FORWARD -> R.string.studio_tool_forward
+    StudioTool.BACKWARD -> R.string.studio_tool_backward
 }
 
 @Composable
