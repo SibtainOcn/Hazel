@@ -21,6 +21,14 @@ Setup (Python 3):
 | `test_format_fallback_live.py` | A download still works when the format id picked at read time is gone by download time: the expressions the app builds fall back to the nearest format, near the chosen height, and the file has picture and sound. |
 | `test_sponsorblock_live.py` | SponsorBlock removal really cuts the segments from audio and video, marking writes them as chapters, other sites skip it cleanly, and a cookie file changes nothing. |
 
+Hazel Studio's check is Kotlin and runs the app's own export code, so nothing is copied into a script:
+
+    ./gradlew :app:testGithubDebugUnitTest -PliveTests --tests "*StudioJoinLive" -i | grep -E "LIVE|PASSED|FAILED"
+
+`studio/StudioJoinLive.kt` cuts and joins generated songs in every format, checks the length, the silence of a
+muted clip and that no work file is left, and prints the time and memory an hour-long song takes. It needs ffmpeg
+on the PATH, no network.
+
 Each script also has a `--static` mode, which needs no network: it checks that the flags
 it tests are the ones the Kotlin passes, so the scripts and the app cannot drift apart.
 
