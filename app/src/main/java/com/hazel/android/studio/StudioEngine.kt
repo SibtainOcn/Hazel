@@ -32,7 +32,7 @@ interface StudioInputs {
     fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T
 }
 
-/** Turns a row into one file with ffmpeg. Holds no Android types, so the PC check runs this same code. */
+/** Turns clips into one file with ffmpeg. Holds no Android types, so the PC check runs this same code. */
 class StudioEngine(
     private val ffmpeg: String,
     private val libraries: String?,
@@ -64,25 +64,106 @@ class StudioEngine(
     fun run(
         parts: List<StudioClip>,
         plan: StudioPlan,
-        audio: (StudioClip) -> StudioAudio,
+        audio: (StudioClip) -> StudioAudio?,
         output: File,
         metadata: List<String>,
         picture: String?,
         onProgress: (Float, Int) -> Unit
-    ): Boolean {
-        fun make() = when (plan) {
+    ): Boolean = whole(output) {
+        when (plan) {
             is StudioPlan.Copy -> join(parts, plan, audio, output, metadata, picture, onProgress)
-            is StudioPlan.Encode -> encode(parts, plan, audio, output, metadata, picture, onProgress)
+            is StudioPlan.Encode -> encode(parts, plan, audio, output, metadata, picture, onProgress = onProgress)
         }
+    }
+
+    /**
+     * Writes [parts] into [output] as one video of [canvas]. [stills] gives a picture or a cover as a
+     * file; anything it gives no file for is a video, read like any other clip. The sound is made in
+     * one go and the pictures clip by clip, so one decoder runs at a time and neither can drift.
+     */
+    fun runVideo(
+        parts: List<StudioClip>,
+        canvas: StudioCanvas,
+        audio: (StudioClip) -> StudioAudio?,
+        pictures: (StudioClip) -> StudioPicture,
+        stills: (StudioClip) -> File?,
+        output: File,
+        metadata: List<String>,
+        cover: String?,
+        onProgress: (Float, Int) -> Unit
+    ): Boolean {
+        val sound = File(work, "sound.m4a")
+        val list = File(work, "parts.txt")
+        val cuts = mutableListOf<File>()
+        val total = canvas.frames(parts.sumOf { it.lengthUs }).coerceAtLeast(1)
         try {
-            try {
-                make()
-            } catch (e: Failure) {
-                if (!e.starved || stopped) throw e
-                spare = true
-                output.delete()
-                make()
+            return whole(output) {
+                cuts.clear()
+                sturdy({ sound.delete() }) {
+                    encode(parts, StudioPlan.ofVideo(), audio, sound, emptyList(), null, timed = true) { f, _ -> onProgress(f * SOUND_SHARE, 0) }
+                }
+                var startUs = 0L
+                parts.forEachIndexed { i, clip ->
+                    if (stopped) return@whole
+                    val before = canvas.frames(startUs)
+                    startUs += clip.lengthUs
+                    val frames = canvas.frames(startUs) - before
+                    if (frames <= 0) return@forEachIndexed
+                    val cut = File(work, "part-$i.mp4")
+                    cuts += cut
+                    val picture = pictures(clip)
+                    val spot = StudioFrame.spot(clip.place, picture.aspect, canvas.width.toFloat(), canvas.height.toFloat())
+                    val still = stills(clip)
+                    sturdy({ cut.delete() }) {
+                        val make = { input: StudioInput ->
+                            val run = start(
+                                StudioVideoCommands.part(ffmpeg, input.args, still != null, clip, picture, spot, canvas, frames, threads(), cut.absolutePath),
+                                input.start
+                            )
+                            watch(run) { done -> onProgress(SOUND_SHARE + (1 - SOUND_SHARE) * (before + done) / total, i) }
+                            finish(run, i)
+                        }
+                        if (still != null) make(StudioInput(listOf("-i", still.absolutePath)) { it.start() }) else read(clip, i, make)
+                    }
+                    if (!stopped && cut.length() <= 0L) throw Failure(i, "no picture was made")
+                }
+                if (stopped) return@whole
+                list.writeText(StudioCommands.joinList(cuts.map { it.name }))
+                finish(start(StudioVideoCommands.join(ffmpeg, list.absolutePath, sound.absolutePath, output.absolutePath, metadata, cover)), -1)
+                onProgress(1f, parts.lastIndex)
             }
+        } finally {
+            cuts.forEach { it.delete() }
+            sound.delete()
+            list.delete()
+        }
+    }
+
+    /** Follows the pictures ffmpeg says it has written. */
+    private fun watch(run: Run, onFrames: (Int) -> Unit) {
+        try {
+            run.process.inputStream.bufferedReader().useLines { lines ->
+                lines.forEach { if (it.startsWith("frame=")) it.substring(6).trim().toIntOrNull()?.let(onFrames) }
+            }
+        } catch (e: IOException) {
+            // Its end closes the pipe; finish says how it ended.
+        }
+    }
+
+    private inline fun sturdy(again: () -> Unit, make: () -> Unit) {
+        try {
+            make()
+        } catch (e: Failure) {
+            if (!e.starved || stopped || spare) throw e
+            spare = true
+            again()
+            make()
+        }
+    }
+
+    private fun whole(output: File, make: () -> Unit): Boolean {
+        try {
+            sturdy({ output.delete() }) { make() }
         } catch (e: IOException) {
             if (stopped) return false
             throw e
@@ -93,7 +174,7 @@ class StudioEngine(
     }
 
     private fun join(
-        parts: List<StudioClip>, plan: StudioPlan.Copy, audio: (StudioClip) -> StudioAudio,
+        parts: List<StudioClip>, plan: StudioPlan.Copy, audio: (StudioClip) -> StudioAudio?,
         output: File, metadata: List<String>, picture: String?, onProgress: (Float, Int) -> Unit
     ) {
         val total = parts.sumOf { it.lengthUs }.coerceAtLeast(1)
@@ -105,7 +186,7 @@ class StudioEngine(
                 if (stopped) return
                 onProgress(CUT_SHARE * done / total, i)
                 read(clip, i) { input ->
-                    finish(start(StudioCommands.cut(ffmpeg, input.args, clip, audio(clip), cuts[i].absolutePath), input.start), i)
+                    finish(start(StudioCommands.cut(ffmpeg, input.args, clip, audio(clip)!!, cuts[i].absolutePath), input.start), i)
                 }
                 if (cuts[i].length() <= 0L) throw Failure(i, "nothing was cut")
                 done += clip.lengthUs
@@ -121,8 +202,8 @@ class StudioEngine(
     }
 
     private fun encode(
-        parts: List<StudioClip>, plan: StudioPlan.Encode, audio: (StudioClip) -> StudioAudio,
-        output: File, metadata: List<String>, picture: String?, onProgress: (Float, Int) -> Unit
+        parts: List<StudioClip>, plan: StudioPlan.Encode, audio: (StudioClip) -> StudioAudio?,
+        output: File, metadata: List<String>, picture: String?, timed: Boolean = false, onProgress: (Float, Int) -> Unit
     ) {
         val frame = StudioCommands.SAMPLE_BYTES * plan.channels
         val total = parts.sumOf { it.lengthUs }.coerceAtLeast(1)
@@ -141,8 +222,9 @@ class StudioEngine(
                         val before = written
                         val report = { bytes: Long -> onProgress(((before + bytes).toFloat() / totalBytes).coerceAtMost(1f), i) }
                         report(0)
-                        written += if (clip.muted) silence(sound, asked, report)
-                        else read(clip, i) { input -> pour(input, clip, audio(clip), plan, i, sound, asked, report) }
+                        val heard = audio(clip).takeUnless { clip.muted }
+                        written += if (heard == null) silence(sound, asked, report)
+                        else read(clip, i) { input -> pour(input, clip, heard, plan, i, sound, asked, timed, report) }
                         startUs = endUs
                     }
                 }
@@ -165,17 +247,21 @@ class StudioEngine(
         throw Failure(index, e.message.orEmpty())
     }
 
-    /** Decodes [clip] into [sound]; a clip that runs to its file's end is taken whole, any other cut to the sample. */
+    /**
+     * Decodes [clip] into [sound]; a clip that runs to its file's end is taken whole, any other cut to
+     * the sample. With [timed] every clip is exactly as long as asked, with silence where its sound is short.
+     */
     private fun pour(
         input: StudioInput, clip: StudioClip, audio: StudioAudio, plan: StudioPlan.Encode, index: Int,
-        sound: OutputStream, asked: Long, report: (Long) -> Unit
+        sound: OutputStream, asked: Long, timed: Boolean, report: (Long) -> Unit
     ): Long {
-        val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels, threads()), input.start)
+        val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels, threads(), timed), input.start)
         try {
-            val limit = if (clip.toFileEnd) Long.MAX_VALUE else asked
+            val limit = if (clip.toFileEnd && !timed) Long.MAX_VALUE else asked
             val poured = decoder.process.inputStream.use { pump(it, sound, limit, report) }
             // Past the limit nothing more is wanted, and a closed pipe is no fault of the file.
             if (poured < limit) finish(decoder, index)
+            if (timed) return poured + silence(sound, asked - poured) { }
             if (poured <= 0L) throw Failure(index, "nothing was decoded")
             return poured
         } finally {
@@ -263,6 +349,7 @@ class StudioEngine(
         private const val BUFFER = 64 * 1024
         private const val REPORT_BYTES = 1L shl 20
         private const val CUT_SHARE = 0.7f
+        private const val SOUND_SHARE = 0.06f
         private const val TAIL_LINES = 12
         /** Ended by SIGKILL or by its own abort. */
         private val KILLED = setOf(137, 134)

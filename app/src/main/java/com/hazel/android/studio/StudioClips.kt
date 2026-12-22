@@ -16,16 +16,27 @@ data class StudioClip(
     val id: Long,
     /** [StudioSource.id] of the file it is cut from. */
     val source: Int,
-    /** How long that file is, the furthest [toUs] can go. */
+    /** How long that file is, the furthest [toUs] can go; [ENDLESS] for a picture. */
     val sourceUs: Long,
     val fromUs: Long = 0,
     val toUs: Long = sourceUs,
     val muted: Boolean = false,
     /** When it plays, in a row whose clips are placed; 0 in the main row, where the clips before it decide. */
-    val startUs: Long = 0
+    val startUs: Long = 0,
+    val place: StudioPlace = StudioPlace()
 ) {
     val lengthUs: Long get() = toUs - fromUs
     val toFileEnd: Boolean get() = toUs >= sourceUs
+    /** A picture, which has no time of its own and can be shown for any. */
+    val still: Boolean get() = sourceUs == ENDLESS
+    /** The furthest [fromUs] can go back. */
+    val floorUs: Long get() = if (still) -ENDLESS else 0
+
+    companion object {
+        const val ENDLESS = 1L shl 50
+        /** How long a picture is shown when it is added. */
+        const val STILL_US = 5_000_000L
+    }
 }
 
 /** The main row plays back to back; clips of an audio row are placed at any time and sound along with it. */
@@ -86,8 +97,12 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
     fun move(from: Int, to: Int): StudioRow =
         if (from !in clips.indices || to !in clips.indices || from == to) this else edit { add(to, removeAt(from)) }
 
+    /** The clip once more, right behind itself. */
+    fun duplicate(index: Int, newId: Long): StudioRow? =
+        clips.getOrNull(index)?.let { c -> edit { add(index + 1, c.copy(id = newId)) } }
+
     fun trimStart(index: Int, fromUs: Long): StudioRow = clips[index].let { c ->
-        edit { set(index, c.copy(fromUs = fromUs.coerceIn(0, (c.toUs - MIN_US).coerceAtLeast(0)))) }
+        edit { set(index, c.copy(fromUs = fromUs.coerceIn(c.floorUs, (c.toUs - MIN_US).coerceAtLeast(c.floorUs)))) }
     }
 
     fun trimEnd(index: Int, toUs: Long): StudioRow = clips[index].let { c ->
@@ -100,7 +115,7 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
     fun parts(): List<StudioClip> = buildList {
         for (c in clips) {
             val last = lastOrNull()
-            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted) {
+            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted && last.place == c.place) {
                 set(lastIndex, last.copy(toUs = c.toUs))
             } else add(c)
         }
@@ -115,12 +130,23 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
 }
 
 /** All rows, one of them the main row. This is what undo keeps, what is saved and what is exported. */
-data class StudioProject(val rows: List<StudioRow> = listOf(StudioRow())) {
+data class StudioProject(
+    val rows: List<StudioRow> = listOf(StudioRow()),
+    /** Width by height of the video; 0 takes the shape of its first video or picture. */
+    val ratio: Float = 0f,
+    /** Empty space shows a blurred copy of the clip instead of black. */
+    val blurred: Boolean = false,
+    /** Every clip is silent, whatever its own setting. */
+    val muted: Boolean = false
+) {
 
     val main: StudioRow = rows.first { it.kind == RowKind.MAIN }
     val clips: List<StudioClip> get() = rows.flatMap { it.clips }
 
-    fun withMain(row: StudioRow) = StudioProject(rows.map { if (it.kind == RowKind.MAIN) row else it })
+    fun withMain(row: StudioRow) = copy(rows = rows.map { if (it.kind == RowKind.MAIN) row else it })
+
+    /** What is played and saved, in the order it comes. */
+    fun parts(): List<StudioClip> = (if (muted) main.copy(clips = main.clips.map { it.copy(muted = true) }) else main).parts()
 
     /** The clip called [id], in whichever row it is. */
     fun clip(id: Long?): StudioClip? = if (id == null) null else rows.firstNotNullOfOrNull { row -> row.clips.find { it.id == id } }
@@ -132,10 +158,24 @@ data class StudioProject(val rows: List<StudioRow> = listOf(StudioRow())) {
 
     fun toggleMute(id: Long?): StudioProject? = change(id) { toggleMute(it) }
 
+    fun place(id: Long?, place: StudioPlace): StudioProject? = changeClip(id) { it.copy(place = place) }
+
+    /** Another file in the clip's place, as long as it was or as long as the file is; the crop was for the old picture. */
+    fun replace(id: Long?, source: Int, sourceUs: Long): StudioProject? = changeClip(id) {
+        it.copy(
+            source = source, sourceUs = sourceUs, fromUs = 0, toUs = it.lengthUs.coerceAtMost(sourceUs),
+            place = it.place.copy(crop = StudioCrop())
+        )
+    }
+
+    private inline fun changeClip(id: Long?, change: (StudioClip) -> StudioClip): StudioProject? = change(id) { i ->
+        copy(clips = clips.toMutableList().apply { set(i, change(get(i))) })
+    }
+
     private inline fun change(id: Long?, change: StudioRow.(index: Int) -> StudioRow?): StudioProject? {
         val at = rows.indexOfFirst { it.indexOf(id) >= 0 }
         val next = rows.getOrNull(at)?.let { it.change(it.indexOf(id)) } ?: return null
-        return StudioProject(rows.toMutableList().apply { if (next.clips.isEmpty()) removeAt(at) else set(at, next) })
+        return copy(rows = rows.toMutableList().apply { if (next.clips.isEmpty()) removeAt(at) else set(at, next) })
     }
 }
 

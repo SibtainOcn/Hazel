@@ -20,24 +20,28 @@ import com.hazel.android.trimmer.FileTrimmer
 import java.io.File
 import java.io.IOException
 
-/** A picked file: where it is, what its sound is, and what it says about itself. */
+/** A picked file: where it is, what its sound and picture are, and what it says about itself. */
 data class StudioSource(
     val id: Int,
     val uri: Uri,
     val name: String,
     val sizeBytes: Long,
     val durationUs: Long,
-    val audio: StudioAudio,
+    /** Null for a picture and for a video without sound. */
+    val audio: StudioAudio?,
     val details: FileTrimmer.Details,
     /** Its own cover, in the editor's work folder; null when it has none. */
-    val cover: File?
+    val cover: File?,
+    /** Null for a song. */
+    val picture: StudioPicture? = null
 ) {
+    val still: Boolean get() = durationUs == StudioClip.ENDLESS
     val title: String get() = details.title.ifBlank { name.substringBeforeLast('.').ifBlank { name } }
 }
 
 /** What came of reading a picked file. */
 internal sealed interface StudioRead {
-    data class Song(val source: StudioSource) : StudioRead
+    data class Found(val source: StudioSource) : StudioRead
     data object Unreadable : StudioRead
     /** No room for the copy it needs. */
     data object Full : StudioRead
@@ -54,7 +58,7 @@ internal class StudioSourceReader(private val context: Context, private val work
     fun stop() = engine.stop()
 
     fun read(id: Int, uri: Uri): StudioRead = try {
-        reader.use(uri) { input -> read(id, uri, input) }?.let(StudioRead::Song) ?: StudioRead.Unreadable
+        reader.use(uri) { input -> read(id, uri, input) }?.let(StudioRead::Found) ?: StudioRead.Unreadable
     } catch (_: StudioFull) {
         StudioRead.Full
     } catch (_: IOException) {

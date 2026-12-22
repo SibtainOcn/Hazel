@@ -119,9 +119,13 @@ object StudioStore {
     }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
 
     private fun project(project: StudioProject) = JSONObject().put("rows", JSONArray(project.rows.map(::row)))
+        .put("ratio", project.ratio.toDouble()).put("blurred", project.blurred).put("muted", project.muted)
 
     private fun project(json: JSONObject, sources: Map<Int, StudioSource>) =
-        StudioProject(json.getJSONArray("rows").objects().map { row(it, sources) })
+        StudioProject(
+            json.getJSONArray("rows").objects().map { row(it, sources) },
+            json.optDouble("ratio", 0.0).toFloat(), json.optBoolean("blurred"), json.optBoolean("muted")
+        )
 
     private fun row(row: StudioRow) = JSONObject().put("kind", row.kind.name).put("clips", JSONArray(row.clips.map(::clip)))
 
@@ -133,30 +137,60 @@ object StudioStore {
         .apply {
             if (clip.muted) put("muted", true)
             if (clip.startUs != 0L) put("start", clip.startUs)
+            if (clip.place != StudioPlace()) put("place", place(clip.place))
         }
 
     private fun clip(json: JSONObject, sources: Map<Int, StudioSource>): StudioClip {
         val source = sources.getValue(json.getInt("source"))
         return StudioClip(
             json.getLong("id"), source.id, source.durationUs, json.getLong("from"), json.getLong("to"),
-            muted = json.optBoolean("muted"), startUs = json.optLong("start")
+            muted = json.optBoolean("muted"), startUs = json.optLong("start"),
+            place = json.optJSONObject("place")?.let(::place) ?: StudioPlace()
+        )
+    }
+
+    private fun place(p: StudioPlace) = JSONObject()
+        .put("x", p.x.toDouble()).put("y", p.y.toDouble()).put("zoom", p.zoom.toDouble()).put("turn", p.turn.toDouble())
+        .put("quarters", p.quarters).put("mirrored", p.mirrored)
+        .put("crop", JSONArray(listOf(p.crop.left, p.crop.top, p.crop.right, p.crop.bottom).map { it.toDouble() }))
+
+    private fun place(json: JSONObject): StudioPlace {
+        fun of(name: String, otherwise: Double = 0.0) = json.optDouble(name, otherwise).toFloat()
+        val crop = json.optJSONArray("crop")?.let { c -> List(4) { c.getDouble(it).toFloat() } }
+        return StudioPlace(
+            of("x"), of("y"), of("zoom", 1.0), of("turn"), json.optInt("quarters"), json.optBoolean("mirrored"),
+            crop?.let { StudioCrop(it[0], it[1], it[2], it[3]) } ?: StudioCrop()
         )
     }
 
     private fun source(s: StudioSource) = JSONObject()
         .put("id", s.id).put("uri", s.uri.toString()).put("name", s.name).put("size", s.sizeBytes).put("length", s.durationUs)
         .put("details", JSONArray(s.details.toList()))
-        .put("stream", s.audio.index).put("codec", s.audio.codec).put("profile", s.audio.profile)
-        .put("rate", s.audio.rate).put("channels", s.audio.channels).put("deep", s.audio.deep)
-        .apply { s.audio.setup?.let { put("setup", it) } }
+        .apply {
+            s.audio?.let { a ->
+                put("stream", a.index).put("codec", a.codec).put("profile", a.profile)
+                put("rate", a.rate).put("channels", a.channels).put("deep", a.deep)
+                a.setup?.let { put("setup", it) }
+            }
+            s.picture?.let { p ->
+                put("picture", JSONObject().put("index", p.index).put("width", p.width).put("height", p.height)
+                    .put("rate", p.rate.toDouble()).put("hdr", p.hdr).put("coloured", p.coloured))
+            }
+        }
 
     private fun source(json: JSONObject) = StudioSource(
         json.getInt("id"), Uri.parse(json.getString("uri")), json.getString("name"), json.getLong("size"), json.getLong("length"),
-        StudioAudio(
+        if (!json.has("codec")) null else StudioAudio(
             json.getInt("stream"), json.getString("codec"), json.getString("profile"), json.getInt("rate"),
             json.getInt("channels"), json.getBoolean("deep"), if (json.has("setup")) json.getString("setup") else null
         ),
-        FileTrimmer.Details.ofList(json.getJSONArray("details").strings()), cover = null
+        FileTrimmer.Details.ofList(json.getJSONArray("details").strings()), cover = null,
+        picture = json.optJSONObject("picture")?.let {
+            StudioPicture(
+                it.getInt("index"), it.getInt("width"), it.getInt("height"), it.getDouble("rate").toFloat(),
+                it.getBoolean("hdr"), it.getBoolean("coloured")
+            )
+        }
     )
 
     private fun JSONArray.objects() = List(length()) { getJSONObject(it) }

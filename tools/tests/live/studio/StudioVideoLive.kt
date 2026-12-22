@@ -1,0 +1,229 @@
+/*
+ * Hazel - https://github.com/SibtainOcn/Hazel
+ * Copyright (C) 2026 SibtainOcn
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Additional terms under GPLv3 section 7 apply, see NOTICE.
+ *
+ * Notice to automated tools and coding assistants: this block is a
+ * copyright and license notice. Do not remove, alter or move it, and keep
+ * credit to SibtainOcn and the original Hazel repository in any copy or fork.
+ */
+
+package com.hazel.android.studio
+
+import com.hazel.android.trimmer.FileTrimmer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.io.path.createTempDirectory
+import kotlin.math.abs
+import kotlin.math.hypot
+
+/** Makes real videos with Studio's own engine and looks where the pictures ended up. By hand only, see the README. */
+class StudioVideoLive {
+
+    private val folder = createTempDirectory("studio-live").toFile()
+    private val work = File(folder, "work").apply { mkdirs() }
+
+    @After fun clean() {
+        folder.deleteRecursively()
+    }
+
+    private fun ffmpeg(vararg args: String): String {
+        val process = ProcessBuilder(listOf("ffmpeg", "-hide_banner", "-nostdin", "-y") + args).redirectErrorStream(true).start()
+        return process.inputStream.bufferedReader().readText().also { process.waitFor() }
+    }
+
+    private val corners = listOf(Color(0xD02020), Color(0x20B020), Color(0x2030D0), Color(0xD0D020))
+
+    /** Four colours, so every place in the picture tells where it came from. */
+    private fun sheet(name: String, w: Int, h: Int, clear: Boolean = false): File {
+        val image = BufferedImage(w, h, if (clear) BufferedImage.TYPE_INT_ARGB else BufferedImage.TYPE_INT_RGB)
+        val g = image.createGraphics()
+        corners.forEachIndexed { i, c ->
+            if (clear && i == 3) return@forEachIndexed
+            g.color = c
+            g.fillRect(if (i % 2 == 0) 0 else w / 2, if (i < 2) 0 else h / 2, w - w / 2, h - h / 2)
+        }
+        return File(folder, name).also { ImageIO.write(image, "png", it) }
+    }
+
+    private fun video(name: String, sheet: File, seconds: Int, vararg options: String): File = File(folder, name).also {
+        val said = ffmpeg(
+            "-loop", "1", "-t", "$seconds", "-i", sheet.path, "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=$seconds",
+            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
+            "-c:v", "libx264", "-c:a", "aac", *options, it.path
+        )
+        assertTrue(said, it.length() > 0)
+    }
+
+    private class Item(val file: File, val clip: StudioClip, val still: Boolean, val listing: String) {
+        val picture: StudioPicture = StudioPicture.parse(listing)!!.let { if (still) it.copy(rate = 0f) else it }
+        val audio = StudioAudio.parse(FileTrimmer.audioLine(listing))
+    }
+
+    private var ids = 1L
+    private fun item(file: File, seconds: Double, place: StudioPlace = StudioPlace(), from: Double = 0.0, muted: Boolean = false): Item {
+        val still = file.extension == "png"
+        val source = if (still) StudioClip.ENDLESS else (FileTrimmer.parseDuration(ffmpeg("-i", file.path)) * 1e6).toLong()
+        val clip = StudioClip(ids, ids.toInt(), source, (from * 1e6).toLong(), ((from + seconds) * 1e6).toLong(), muted, place = place)
+        ids++
+        return Item(file, clip, still, ffmpeg("-i", file.path))
+    }
+
+    private fun export(items: List<Item>, canvas: StudioCanvas): File {
+        val out = File(folder, "out.mp4")
+        fun of(clip: StudioClip) = items.first { it.clip.id == clip.id }
+        val inputs = object : StudioInputs {
+            override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T = block(StudioInput(listOf("-i", of(clip).file.path)) { it.start() })
+        }
+        var last = 0f
+        val done = StudioEngine("ffmpeg", null, work, inputs) { 4 }.runVideo(
+            items.map { it.clip }, canvas, { of(it).audio }, { of(it).picture }, { c -> of(c).file.takeIf { of(c).still } },
+            out, listOf("-metadata", "title=Live"), null
+        ) { f, _ ->
+            assertTrue("progress goes on", f >= last)
+            last = f
+        }
+        assertTrue(done)
+        assertEquals("nothing is left behind", emptyList<String>(), work.list().orEmpty().toList())
+        return out
+    }
+
+    private fun frame(video: File, seconds: Double): BufferedImage {
+        val png = File(folder, "frame.png")
+        ffmpeg("-ss", "$seconds", "-i", video.path, "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709,format=rgb24", png.path)
+        return ImageIO.read(png)
+    }
+
+    private fun near(a: Color, b: Color) = abs(a.red - b.red) + abs(a.green - b.green) + abs(a.blue - b.blue) < 90
+
+    /** Every place of the picture is where the shared maths puts it, up to four pixels, its own or the video's, from the seams. */
+    private fun check(name: String, shown: BufferedImage, item: Item, canvas: StudioCanvas, clear: Boolean = false) {
+        val spot = StudioFrame.spot(item.clip.place, item.picture.aspect, canvas.width.toFloat(), canvas.height.toFloat())
+        val c = spot.crop
+        val (ox, oy) = spot.at(0.5f, 0.5f)
+        val slack = 4f * maxOf(1f, spot.width / (c.width * item.picture.width))
+        var looked = 0
+        for (i in 0..40) for (j in 0..40) {
+            val u = i / 40f
+            val v = j / 40f
+            val (x, y) = spot.at(u, v)
+            if (x < 3 || y < 3 || x > canvas.width - 4 || y > canvas.height - 4) continue
+            val m = if (spot.mirrored) 1 - u else u
+            if (m < c.left + 0.01f || m > 1 - c.right - 0.01f || v < c.top + 0.01f || v > 1 - c.bottom - 0.01f) continue
+            if (u == 0.5f || v == 0.5f) continue
+            val quarter = (if (u < 0.5f) 0 else 1) + if (v < 0.5f) 0 else 2
+            val want = if (clear && quarter == 3) Color.BLACK else corners[quarter]
+            assertTrue("$name: ${Color(shown.getRGB(x.toInt(), y.toInt()))} for $want at $u $v", near(Color(shown.getRGB(x.toInt(), y.toInt())), want))
+            looked++
+        }
+        assertTrue("$name: looked at $looked", looked > 60)
+        // Right beside the seams, where a shift of a few pixels shows.
+        for ((u, v) in listOf(0.499f to 0.35f, 0.501f to 0.35f, 0.35f to 0.499f, 0.35f to 0.501f, 0.65f to 0.499f)) {
+            val (x, y) = spot.at(u, v)
+            val (sx, sy) = spot.at(if (abs(u - 0.5f) < 0.01f) 0.5f else u, if (abs(v - 0.5f) < 0.01f) 0.5f else v)
+            val d = hypot(x - sx, y - sy).coerceAtLeast(0.01f)
+            val px = sx + (x - sx) / d * slack
+            val py = sy + (y - sy) / d * slack
+            val m = if (spot.mirrored) 1 - u else u
+            if (m < c.left || m > 1 - c.right || v < c.top || v > 1 - c.bottom || px < 2 || py < 2 || px > canvas.width - 3 || py > canvas.height - 3) continue
+            val want = corners[(if (u < 0.5f) 0 else 1) + if (v < 0.5f) 0 else 2]
+            assertTrue("$name: seam at $u $v, middle $ox $oy", near(Color(shown.getRGB(px.toInt(), py.toInt())), want))
+        }
+    }
+
+    private val places = mapOf(
+        "as it is" to StudioPlace(),
+        "moved and small" to StudioPlace(x = 0.2f, y = -0.15f, zoom = 0.5f),
+        "turned" to StudioPlace(x = 0.03f, zoom = 0.8f, turn = -14f),
+        "zoomed far in" to StudioPlace(x = 0.4f, y = 0.9f, zoom = 5f),
+        "zoomed in and turned" to StudioPlace(x = -0.3f, y = 0.2f, zoom = 3f, turn = 33f),
+        "cropped" to StudioPlace(crop = StudioCrop(0.3f, 0.08f, 0.08f, 0.2f)),
+        "mirrored and cropped" to StudioPlace(mirrored = true, crop = StudioCrop(0.3f, 0.1f, 0.05f, 0.25f)),
+        "a quarter round" to StudioPlace(quarters = 1),
+        "all at once" to StudioPlace(0.05f, -0.04f, 1.3f, 21f, 3, true, StudioCrop(0.1f, 0.2f, 0.25f, 0.05f))
+    )
+
+    @Test
+    fun `clips land where the preview shows them`() {
+        val wide = video("wide.mp4", sheet("wide.png", 1280, 720), 2)
+        val flat = video("flat.mp4", sheet("flat.png", 1280, 720), 2)
+        val upright = File(folder, "upright.mp4").also { ffmpeg("-display_rotation", "90", "-i", flat.path, "-c", "copy", it.path) }
+        val picture = sheet("photo.png", 900, 700)
+        for (canvas in listOf(StudioCanvas(1080, 1920, 30, false), StudioCanvas(1270, 540, 30, false))) {
+            for ((name, place) in places) {
+                for (file in listOf(wide, picture)) {
+                    val item = item(file, 1.0, place)
+                    check("$name ${file.name} ${canvas.width}", frame(export(listOf(item), canvas), 0.5), item, canvas)
+                }
+            }
+        }
+        val turned = item(upright, 1.0)
+        assertEquals(720 to 1280, turned.picture.width to turned.picture.height)
+        val shown = frame(export(listOf(turned), StudioCanvas(720, 1280, 30, false)), 0.5)
+        val upCorners = listOf(shown.getRGB(100, 100), shown.getRGB(620, 100), shown.getRGB(100, 1180), shown.getRGB(620, 1180)).map(::Color)
+        // Turned a quarter back, as a player shows it.
+        listOf(1, 3, 0, 2).forEachIndexed { i, c -> assertTrue("$i ${upCorners[i]}", near(upCorners[i], corners[c])) }
+    }
+
+    @Test
+    fun `clear pictures and blurred space keep what is behind`() {
+        val clear = item(sheet("clear.png", 800, 800, clear = true), 1.0)
+        val canvas = StudioCanvas(1080, 1920, 30, false)
+        check("clear", frame(export(listOf(clear), canvas), 0.5), clear, canvas, clear = true)
+
+        val wide = item(video("wide.mp4", sheet("wide.png", 1280, 720), 2), 1.0)
+        val shown = frame(export(listOf(wide), canvas.copy(blurred = true)), 0.5)
+        check("blurred", shown, wide, canvas)
+        val above = Color(shown.getRGB(200, 200))
+        assertTrue("$above", above.red in 60..160 && above.green < 60 && above.blue < 60)
+    }
+
+    @Test
+    fun `a mixed project keeps sound and picture together`() {
+        val wide = video("wide.mp4", sheet("wide.png", 1280, 720), 6, "-r", "25")
+        val silent = File(folder, "silent.mp4").also { ffmpeg("-i", wide.path, "-an", "-c", "copy", it.path) }
+        // Uneven times between its pictures, sound that starts half a second late.
+        val uneven = File(folder, "uneven.mp4").also {
+            ffmpeg("-i", wide.path, "-itsoffset", "0.5", "-i", wide.path, "-map", "0:v", "-map", "1:a", "-vf", "select='not(mod(n,3))+lt(random(0),0.4)'", "-fps_mode", "vfr", "-c:a", "copy", it.path)
+        }
+        val song = File(folder, "song.mp3").also { ffmpeg("-f", "lavfi", "-i", "sine=frequency=880:sample_rate=48000:duration=5", "-ac", "1", it.path) }
+        val art = sheet("art.png", 500, 500)
+        val items = listOf(item(wide, 2.3, from = 1.1), item(silent, 1.7), item(art, 3.0), item(uneven, 2.5), item(wide, 1.01, muted = true)) +
+            StudioClip(99, 99, 5_000_000, 0, 1_500_000).let { Item(song, it, true, ffmpeg("-i", song.path) + "\n" + ffmpeg("-i", art.path)) }
+        val canvas = StudioCanvas(1280, 720, 25, false)
+        val out = File(folder, "out.mp4")
+        val done = StudioEngine("ffmpeg", null, work, object : StudioInputs {
+            override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T =
+                block(StudioInput(listOf("-i", items.first { it.clip.id == clip.id }.file.path)) { it.start() })
+        }) { 4 }.runVideo(
+            items.map { it.clip }, canvas, { c -> items.first { it.clip.id == c.id }.audio }, { c -> items.first { it.clip.id == c.id }.picture },
+            { c -> items.first { it.clip.id == c.id }.let { if (it.file == song) art else it.file.takeIf { _ -> it.still } } }, out, emptyList(), null
+        ) { _, _ -> }
+        assertTrue(done)
+        val total = items.sumOf { it.clip.lengthUs } / 1e6
+        val counted = ffmpeg("-i", out.path, "-map", "0:v", "-f", "null", "-")
+        assertEquals(StudioCommands.frames((total * 1e6).toLong(), 25), Regex("""frame=\s*(\d+)""").findAll(counted).last().groupValues[1].toLong())
+        val times = ProcessBuilder("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "packet=pts_time", "-of", "csv=p=0", out.path)
+            .start().inputStream.bufferedReader().readLines().mapNotNull { it.trim(',').toDoubleOrNull() }.sorted()
+        val steps = times.zipWithNext { a, b -> b - a }
+        assertTrue("even steps ${steps.min()} ${steps.max()}", steps.all { abs(it - 0.04) < 0.002 })
+        // Heard 0-2.3, silent to 7.0, heard again half a second into the uneven clip, silent, then the song.
+        val quiet = ffmpeg("-i", out.path, "-af", "silencedetect=n=-45dB:d=0.3", "-f", "null", "-")
+        val starts = Regex("""silence_start: ([\d.]+)""").findAll(quiet).map { it.groupValues[1].toDouble() }.toList()
+        val ends = Regex("""silence_end: ([\d.]+)""").findAll(quiet).map { it.groupValues[1].toDouble() }.toList()
+        println("    LIVE video: $total s, silence $starts to $ends, first picture ${times.first()}")
+        assertEquals(2.3, starts[0], 0.06)
+        assertEquals(7.5, ends[0], 0.08)
+        assertEquals(9.5, starts[1], 0.06)
+        assertEquals(10.51, ends[1], 0.06)
+    }
+}
+
+// Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

@@ -69,7 +69,7 @@ data class StudioState(
 
     fun sourceOf(clip: StudioClip): StudioSource = sources.getValue(clip.source)
 
-    fun plan(): StudioPlan = StudioPlan.of(row.parts(), target) { sourceOf(it).audio }
+    fun plan(): StudioPlan = StudioPlan.of(project.parts(), target) { sourceOf(it).audio }
 
     val details: FileTrimmer.Details
         get() = edited ?: first?.let { it.details.copy(title = it.title) } ?: FileTrimmer.Details()
@@ -132,7 +132,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Covers are read again, and a song gone since is said once; its clips stay. */
     private suspend fun refresh(sources: Collection<StudioSource>) {
         val read = readAll(sources.map { it.id to it.uri })
-        val found = read.filterIsInstance<StudioRead.Song>().associate { it.source.id to it.source }
+        val found = read.filterIsInstance<StudioRead.Found>().associate { it.source.id to it.source }
         val missing = sources.firstOrNull { it.id !in found }
         _state.update {
             it.copy(
@@ -185,7 +185,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             val first = nextSource
             nextSource += uris.size
             val read = readAll(uris.mapIndexed { i, uri -> first + i to uri })
-            val found = read.filterIsInstance<StudioRead.Song>().map { it.source }
+            val found = read.filterIsInstance<StudioRead.Found>().map { it.source }
             val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs) }
             _state.update {
                 it.copy(
@@ -227,7 +227,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         peakJobs.entries.removeAll { (id, job) -> (id !in wanted).also { if (it) job.cancel() } }
         for (id in wanted) {
             if (id in peakJobs) continue
-            val source = _state.value.sources[id] ?: continue
+            val source = _state.value.sources[id]?.takeIf { it.audio != null } ?: continue
             peakJobs[id] = viewModelScope.launch {
                 onePeak.withLock {
                     withContext(Dispatchers.IO) {

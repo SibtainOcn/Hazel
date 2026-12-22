@@ -102,8 +102,9 @@ class StudioPeaks private constructor(val bucketUs: Long, private val levels: Li
             source: StudioSource, ffmpeg: String, libraries: String, input: StudioInput,
             wanted: () -> Boolean, onPeaks: (StudioPeaks) -> Unit
         ) {
+            val audio = source.audio ?: return
             val process = Processes.startWithErrorTo(
-                StudioEngine.builder(StudioCommands.peaks(ffmpeg, input.args, source.audio), libraries), File("/dev/null"), input.start
+                StudioEngine.builder(StudioCommands.peaks(ffmpeg, input.args, audio), libraries), File("/dev/null"), input.start
             )
             try {
                 process.inputStream.use { sound -> read(sound, source.durationUs, wanted, onPeaks) }

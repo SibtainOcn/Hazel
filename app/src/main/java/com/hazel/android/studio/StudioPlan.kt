@@ -78,9 +78,9 @@ sealed interface StudioPlan {
         private val MP3_RATES = setOf(8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
 
         /** The plan that keeps the songs' own format; null when a format has to be chosen. */
-        fun keeping(parts: List<StudioClip>, audio: (StudioClip) -> StudioAudio): StudioPlan? {
+        fun keeping(parts: List<StudioClip>, audio: (StudioClip) -> StudioAudio?): StudioPlan? {
             if (parts.isEmpty() || parts.any { it.muted }) return null
-            val all = parts.map(audio)
+            val all = parts.map { audio(it) ?: return null }
             val first = all.first()
             if (all.any { it.codec != first.codec || it.rate != first.rate || it.channels != first.channels || it.profile != first.profile }) return null
             return when {
@@ -94,8 +94,12 @@ sealed interface StudioPlan {
             }
         }
 
-        fun of(parts: List<StudioClip>, target: AudioConvert.Target, audio: (StudioClip) -> StudioAudio): StudioPlan =
-            keeping(parts, audio) ?: encode(target, parts.map(audio), lossless = false)
+        fun of(parts: List<StudioClip>, target: AudioConvert.Target, audio: (StudioClip) -> StudioAudio?): StudioPlan =
+            keeping(parts, audio) ?: encode(target, parts.mapNotNull(audio), lossless = false)
+
+        /** The sound of a video: one rate and two channels, whatever its clips bring. */
+        fun ofVideo(): Encode = AudioConvert.plan(AudioConvert.Target.AAC, AudioConvert.Source(0, "", false, false))
+            .let { Encode(it.extension, it.codecArgs, StudioVideoCommands.SOUND_RATE, 2, lossless = false) }
 
         private fun encode(target: AudioConvert.Target, all: List<StudioAudio>, lossless: Boolean): Encode {
             val exact = target == AudioConvert.Target.FLAC || target == AudioConvert.Target.ALAC || target == AudioConvert.Target.WAV
@@ -166,12 +170,14 @@ internal object StudioCommands {
         finish(head(ffmpeg) + listOf("-f", "concat", "-safe", "0", "-i", list), listOf("-c:a", "copy"), output, metadata, picture)
 
     /** [clip] as raw samples on stdout, in the encoder's rate and channels. */
-    fun decode(ffmpeg: String, input: List<String>, clip: StudioClip, audio: StudioAudio, rate: Int, channels: Int, threads: Int): List<String> = buildList {
+    fun decode(ffmpeg: String, input: List<String>, clip: StudioClip, audio: StudioAudio, rate: Int, channels: Int, threads: Int, timed: Boolean = false): List<String> = buildList {
         addAll(head(ffmpeg))
         addAll(listOf("-threads", "$threads"))
         if (clip.fromUs > 0) addAll(listOf("-ss", seconds(clip.fromUs)))
         addAll(input)
         if (!clip.toFileEnd) addAll(listOf("-t", seconds(clip.lengthUs)))
+        // Beside a picture, sound that starts late or has holes keeps its time.
+        if (timed) addAll(listOf("-af", "aresample=async=1:first_pts=0"))
         addAll(listOf("-map", "0:${audio.index}", "-ar", "$rate", "-ac", "$channels", "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"))
     }
 
