@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A video made in Hazel Studio gets a cover, a moment of the video or a picture.
 - The add button on Hazel Studio's timeline stays in place while the clips move.
 - The tick of a finished Hazel Studio export springs in and draws itself.
+- While Hazel Studio exports, a line says what it is doing and the badge turns slowly.
+- The trimmer, the converter and Clean metadata show the same screen as Studio while they work, and with the Lyrics tool the same page and buttons once a file is saved.
 - Hazel Studio puts text, drawings, and videos or pictures in front of your video, each with its own time and place.
 - Hazel Studio and the Lyrics tool pick files from any file explorer, gallery or music app, and Studio keeps a copy of files other apps only lend.
 - Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.

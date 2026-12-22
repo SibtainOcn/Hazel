@@ -394,7 +394,6 @@
     <string name="converter_convert">Konversi</string>
     <string name="converter_error_title">Gagal mengonversi</string>
     <string name="converter_format_sheet_title">Konversi ke</string>
-    <string name="converter_progress">Mengonversi %1$d%%</string>
     <string name="converter_failed_body">File tidak dapat dikonversi. Coba format lain.</string>
     <string name="converter_not_video_title">Bukan video</string>
     <string name="converter_not_video_body">Pilih file video. Alat ini mengambil audio dari video.</string>
@@ -610,6 +609,15 @@
     <string name="studio_format_speed">Kecepatan sebuah klip diubah, jadi file dienkode sekali</string>
     <string name="studio_format_muted">Ada klip yang dibisukan, jadi file dienkode sekali</string>
     <string name="studio_exporting">Mengekspor</string>
+    <string name="studio_step_sound">Menyiapkan suara</string>
+    <string name="studio_step_video">Hazel sedang membuat video Anda</string>
+    <string name="studio_step_song">Hazel sedang membuat lagu Anda</string>
+    <string name="studio_step_joining">Menyatukan semuanya</string>
+    <string name="studio_step_saving">Menyimpan</string>
+    <string name="export_doing_trim_video">Hazel sedang memotong video Anda</string>
+    <string name="export_doing_trim_song">Hazel sedang memotong lagu Anda</string>
+    <string name="export_doing_convert">Hazel sedang mengambil suaranya</string>
+    <string name="export_doing_clean">Hazel sedang membersihkan file Anda</string>
     <string name="studio_percent">%1$d%%</string>
     <string name="studio_clip">Klip</string>
     <string name="studio_clip_of">%1$d dari %2$d</string>
@@ -653,7 +661,6 @@
     <string name="clean_restore_one">Pulihkan %1$s</string>
     <string name="clean_removed_too">Ikut dihapus karena bisa mengulang yang Anda hapus</string>
     <string name="clean_removed_whole">Format ini hanya bisa dibersihkan seluruhnya</string>
-    <string name="clean_progress">Membersihkan %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="other">%d detail ditemukan</item>
     </plurals>
@@ -699,10 +706,8 @@
     <string name="trimmer_saved_audio">Audio disimpan ke</string>
     <string name="trimmer_reading">Membaca file %1$d%%</string>
     <string name="trimmer_export">Ekspor</string>
-    <string name="trimmer_exporting">Mengekspor %1$d%%</string>
     <string name="trimmer_stop">Berhenti</string>
     <string name="trimmer_saved_title">Tersimpan</string>
-    <string name="trimmer_saved_body">%1$s disimpan ke %2$s dan tercantum di Semua Unduhan.</string>
     <string name="trimmer_failed_title">Tidak bisa memangkas</string>
     <string name="trimmer_failed_body">File tidak bisa dipangkas. Coba rentang atau file lain.</string>
     <string name="trimmer_unreadable_title">File tidak bisa dibaca</string>

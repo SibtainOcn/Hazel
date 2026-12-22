@@ -46,6 +46,9 @@ object StudioExport {
 
     enum class Reason { SPACE, READ, SAVE, TIME, HEAVY, STOPPED, OTHER }
 
+    /** What is being done now. A song file has one step before it is saved. */
+    enum class Step { SOUND, VIDEO, SONG, JOINING, SAVING }
+
     sealed interface State {
         data object Idle : State
 
@@ -59,7 +62,8 @@ object StudioExport {
             /** Null until enough is done to tell. */
             val secondsLeft: Int?,
             /** False at first: an export over at once goes straight to its result. */
-            val worthShowing: Boolean
+            val worthShowing: Boolean,
+            val step: Step
         ) : State {
             val percent: Int get() = (fraction * 100).toInt().coerceIn(0, 99)
         }
@@ -115,7 +119,7 @@ object StudioExport {
         val title = details.title.trim().ifBlank { sources.getValue(parts.first().source).title }
         stopped = false
         outOfTime = false
-        _state.value = State.Running(title, coverOf(sources, parts.first()), 0f, 1, parts.size, null, false)
+        _state.value = State.Running(title, coverOf(sources, parts.first()), 0f, 1, parts.size, null, false, if (canvas != null) Step.SOUND else Step.SONG)
         StudioFiles.openExport()
         marks(app).edit().putString(MARK, title).apply()
         StudioService.start(app)
@@ -245,9 +249,10 @@ object StudioExport {
             if (now - told < TELL_EVERY_NS) return@tell
             told = now
             val left = clock.secondsLeft(fraction)
+            val step = if (canvas == null) Step.SONG else if (fraction <= StudioEngine.SOUND_SHARE) Step.SOUND else if (fraction < 1f) Step.VIDEO else Step.JOINING
             _state.update {
                 if (it !is State.Running) it
-                else it.copy(fraction = fraction, clip = index + 1, cover = coverOf(sources, parts[index]), secondsLeft = left)
+                else it.copy(fraction = fraction, clip = index + 1, cover = coverOf(sources, parts[index]), secondsLeft = left, step = step)
             }
             StudioNotifications.progress(app)
         }
@@ -261,11 +266,12 @@ object StudioExport {
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, layers, overs, project.look, behind, film?.let { of -> { grab -> poster(app, of, parts, canvas, work, grab) } }, tell
+                output, metadata, layers, overs, project.look, behind, film?.let { of -> { grab -> poster(app, of, parts, canvas, work, grab) } }, { at(Step.JOINING) }, tell
             )
         }
         if (!done) return State.Idle
 
+        at(Step.SAVING)
         val size = output.length()
         val (path, uri) = FileTrimmer.publish(app, out, if (canvas != null) ToolDir.STUDIO_VIDEO else ToolDir.STUDIO_AUDIO) ?: return State.Failed(Reason.SAVE, title)
         val entry = entry(app, title, details, output.name, path, uri, size, parts.sumOf { it.lengthUs }, canvas != null)
@@ -274,6 +280,8 @@ object StudioExport {
         // Read back: the user's tag rules may have moved the file as it was recorded.
         return State.Saved(DownloadHistoryRepository.getHistory(app).first().firstOrNull { it.id == entry.id } ?: entry)
     }
+
+    private fun at(step: Step) = _state.update { if (it is State.Running) it.copy(step = step) else it }
 
     private fun poster(app: Context, film: StudioCover, parts: List<StudioClip>, canvas: StudioCanvas, work: File, grab: (Int) -> StudioRaw): File? {
         val out = File(work, "poster.jpg")
@@ -358,11 +366,13 @@ object StudioExport {
     private class Clock {
         private val began = System.nanoTime()
 
-        fun secondsLeft(fraction: Float): Int? {
-            val spent = (System.nanoTime() - began) / 1_000_000
-            if (spent < TELL_AFTER_MS || fraction < 0.02f) return null
-            return (spent / fraction * (1 - fraction) / 1000).roundToInt().coerceAtLeast(1)
-        }
+        fun secondsLeft(fraction: Float): Int? = secondsLeft((System.nanoTime() - began) / 1_000_000, fraction)
+    }
+
+    /** What is left after [spentMs] of work brought it to [fraction]; null until enough is done to tell. */
+    fun secondsLeft(spentMs: Long, fraction: Float): Int? {
+        if (spentMs < TELL_AFTER_MS || fraction < 0.02f) return null
+        return (spentMs / fraction * (1 - fraction) / 1000).roundToInt().coerceAtLeast(1)
     }
 }
 

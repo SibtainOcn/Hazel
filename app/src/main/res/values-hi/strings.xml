@@ -403,7 +403,6 @@
     <string name="converter_convert">बदलें</string>
     <string name="converter_error_title">यह नहीं बदला जा सका</string>
     <string name="converter_format_sheet_title">इसमें बदलें</string>
-    <string name="converter_progress">बदला जा रहा है %1$d%%</string>
     <string name="converter_failed_body">फ़ाइल नहीं बदली जा सकी। कोई दूसरा फ़ॉर्मैट आज़माएँ।</string>
     <string name="converter_not_video_title">यह वीडियो नहीं है</string>
     <string name="converter_not_video_body">कोई वीडियो फ़ाइल चुनें। यह टूल वीडियो से ऑडियो निकालता है।</string>
@@ -620,6 +619,15 @@
     <string name="studio_format_speed">एक क्लिप की गति बदली गई है, इसलिए फ़ाइल एक बार एन्कोड होगी</string>
     <string name="studio_format_muted">एक क्लिप म्यूट है, इसलिए फ़ाइल एक बार एन्कोड होगी</string>
     <string name="studio_exporting">एक्सपोर्ट हो रहा है</string>
+    <string name="studio_step_sound">आवाज़ तैयार हो रही है</string>
+    <string name="studio_step_video">Hazel आपका वीडियो बना रहा है</string>
+    <string name="studio_step_song">Hazel आपका गाना बना रहा है</string>
+    <string name="studio_step_joining">सब कुछ जोड़ा जा रहा है</string>
+    <string name="studio_step_saving">सेव हो रहा है</string>
+    <string name="export_doing_trim_video">Hazel आपका वीडियो काट रहा है</string>
+    <string name="export_doing_trim_song">Hazel आपका गाना काट रहा है</string>
+    <string name="export_doing_convert">Hazel आवाज़ निकाल रहा है</string>
+    <string name="export_doing_clean">Hazel आपकी फ़ाइलें साफ़ कर रहा है</string>
     <string name="studio_percent">%1$d%%</string>
     <string name="studio_clip">क्लिप</string>
     <string name="studio_clip_of">%2$d में से %1$d</string>
@@ -665,7 +673,6 @@
     <string name="clean_restore_one">%1$s वापस लाएँ</string>
     <string name="clean_removed_too">यह भी हटाया गया, क्योंकि इसमें हटाई गई जानकारी दोबारा हो सकती है</string>
     <string name="clean_removed_whole">यह फ़ॉर्मैट केवल पूरा साफ़ किया जा सकता है</string>
-    <string name="clean_progress">साफ़ हो रहा है %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d जानकारी मिली</item>
         <item quantity="other">%d जानकारियाँ मिलीं</item>
@@ -713,10 +720,8 @@
     <string name="trimmer_saved_audio">ऑडियो यहाँ सेव होगा</string>
     <string name="trimmer_reading">फ़ाइल पढ़ी जा रही है %1$d%%</string>
     <string name="trimmer_export">एक्सपोर्ट</string>
-    <string name="trimmer_exporting">एक्सपोर्ट %1$d%%</string>
     <string name="trimmer_stop">रोकें</string>
     <string name="trimmer_saved_title">सेव हो गया</string>
-    <string name="trimmer_saved_body">%1$s को %2$s में सेव किया गया और सभी डाउनलोड में जोड़ा गया।</string>
     <string name="trimmer_failed_title">ट्रिम नहीं हो सका</string>
     <string name="trimmer_failed_body">फ़ाइल ट्रिम नहीं हो सकी। कोई दूसरी रेंज या फ़ाइल आज़माएं।</string>
     <string name="trimmer_unreadable_title">फ़ाइल पढ़ी नहीं जा सकी</string>

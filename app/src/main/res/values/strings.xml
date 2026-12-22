@@ -415,7 +415,6 @@
     <string name="converter_convert">Convert</string>
     <string name="converter_error_title">That did not convert</string>
     <string name="converter_format_sheet_title">Convert to</string>
-    <string name="converter_progress">Converting %1$d%%</string>
     <string name="converter_failed_body">The file could not be converted. Try another format.</string>
     <string name="converter_not_video_title">Not a video</string>
     <string name="converter_not_video_body">Choose a video file. This tool takes the audio out of videos.</string>
@@ -634,6 +633,15 @@
     <string name="studio_format_speed">A clip’s speed is changed, so the file is encoded once</string>
     <string name="studio_format_muted">A clip is muted, so the file is encoded once</string>
     <string name="studio_exporting">Exporting</string>
+    <string name="studio_step_sound">Getting the sound ready</string>
+    <string name="studio_step_video">Hazel is making your video</string>
+    <string name="studio_step_song">Hazel is making your song</string>
+    <string name="studio_step_joining">Putting it all together</string>
+    <string name="studio_step_saving">Saving</string>
+    <string name="export_doing_trim_video">Hazel is cutting your video</string>
+    <string name="export_doing_trim_song">Hazel is cutting your song</string>
+    <string name="export_doing_convert">Hazel is taking the sound out</string>
+    <string name="export_doing_clean">Hazel is cleaning your files</string>
     <string name="studio_percent">%1$d%%</string>
     <string name="studio_clip">Clip</string>
     <string name="studio_clip_of">%1$d of %2$d</string>
@@ -679,7 +687,6 @@
     <string name="clean_restore_one">Restore %1$s</string>
     <string name="clean_removed_too">Removed too, as it can repeat what you removed</string>
     <string name="clean_removed_whole">This format can only be cleaned as a whole</string>
-    <string name="clean_progress">Cleaning %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d detail found</item>
         <item quantity="other">%d details found</item>
@@ -727,10 +734,8 @@
     <string name="trimmer_saved_audio">Audio saved to</string>
     <string name="trimmer_reading">Reading the file %1$d%%</string>
     <string name="trimmer_export">Export</string>
-    <string name="trimmer_exporting">Exporting %1$d%%</string>
     <string name="trimmer_stop">Stop</string>
     <string name="trimmer_saved_title">Saved</string>
-    <string name="trimmer_saved_body">%1$s is saved to %2$s and listed in All Downloads.</string>
     <string name="trimmer_failed_title">Could not trim</string>
     <string name="trimmer_failed_body">The file could not be trimmed. Try another range or another file.</string>
     <string name="trimmer_unreadable_title">Could not read the file</string>

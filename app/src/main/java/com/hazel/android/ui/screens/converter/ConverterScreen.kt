@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.screens.converter
 
+import com.hazel.android.ui.screens.preferences.ExportingPage
+import com.hazel.android.ui.screens.preferences.SavedPage
+import com.hazel.android.ui.screens.preferences.rememberWorthShowing
+import com.hazel.android.ui.screens.preferences.timeLeft
 import android.Manifest
 import android.net.Uri
 import android.text.format.Formatter
@@ -46,7 +50,6 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -87,12 +90,10 @@ import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.player.FullscreenPlayer
 import com.hazel.android.ui.components.player.InlinePlayer
-import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.player.PlayerMenuWindows
 import com.hazel.android.ui.components.player.rememberPlaybackController
 import com.hazel.android.ui.components.player.rememberPlayerMenus
 import com.hazel.android.ui.screens.download.DetailsStrip
-import com.hazel.android.ui.screens.download.ExportProgress
 import com.hazel.android.ui.screens.preferences.ActionSettingRow
 import com.hazel.android.ui.screens.preferences.ConnectedRows
 import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
@@ -138,6 +139,20 @@ fun ConverterScreen(onBack: () -> Unit) {
 
     val prepared = state.prepared
     val busy = state.progress != null
+    val working = rememberWorthShowing(busy)
+    state.saved?.let { return SavedPage(it, onDone = vm::dismissMessages) }
+    if (working && prepared != null) {
+        val fraction = state.progress ?: 0f
+        return ExportingPage(
+            name = state.details.title.ifBlank { prepared.name },
+            cover = coverShown(state.cover, state.artwork?.toURI()?.toString()),
+            fraction = fraction,
+            doing = R.string.export_doing_convert,
+            stat = targetName(state.target) to stringResource(R.string.format_selection_title),
+            left = timeLeft(fraction),
+            onStop = vm::stop
+        )
+    }
     BackHandler(enabled = prepared != null, onBack = vm::close)
     SettingsScreen(title = stringResource(R.string.converter_title), onBack = if (prepared != null) vm::close else onBack) {
         val reading = state.reading
@@ -195,26 +210,22 @@ fun ConverterScreen(onBack: () -> Unit) {
             }
         ))
         Spacer(modifier = Modifier.height(16.dp))
-        val progress = state.progress
-        if (progress != null) {
-            ExportProgress(progress, vm::stop, label = R.string.converter_progress, horizontalPadding = 4.dp)
-        } else {
-            Surface(
-                onClick = ::convert,
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        Surface(
+            onClick = ::convert,
+            enabled = !busy,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = if (busy) 0.38f else 1f),
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.converter_convert), fontWeight = FontWeight.SemiBold)
-                }
+                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.converter_convert), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -239,22 +250,6 @@ fun ConverterScreen(onBack: () -> Unit) {
         onPick = { vm.setTarget(it); choosing = false },
         onDismiss = { choosing = false }
     )
-
-    state.saved?.let { entry ->
-        AlertDialog(
-            onDismissRequest = vm::dismissMessages,
-            icon = { Icon(Icons.Filled.TaskAlt, null) },
-            title = { Text(stringResource(R.string.trimmer_saved_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.trimmer_saved_body, entry.fileName, entry.savedPath)) },
-            dismissButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.batch_menu_done)) } },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissMessages()
-                    if (entry.fileUri.isNotBlank()) OfflinePlayback.play(context, entry)
-                }) { Text(stringResource(R.string.player_play)) }
-            }
-        )
-    }
 
     if (state.failed || state.unreadable || state.notVideo) {
         AlertDialog(

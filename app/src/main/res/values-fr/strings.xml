@@ -412,7 +412,6 @@
     <string name="converter_convert">Convertir</string>
     <string name="converter_error_title">Cela n\'a pas été converti</string>
     <string name="converter_format_sheet_title">Convertir en</string>
-    <string name="converter_progress">Conversion %1$d%%</string>
     <string name="converter_failed_body">Le fichier n\'a pas pu être converti. Essayez un autre format.</string>
     <string name="converter_not_video_title">Ce n\'est pas une vidéo</string>
     <string name="converter_not_video_body">Choisissez un fichier vidéo. Cet outil extrait l\'audio des vidéos.</string>
@@ -630,6 +629,15 @@
     <string name="studio_format_speed">La vitesse d’un clip est modifiée, le fichier est donc encodé une fois</string>
     <string name="studio_format_muted">Un clip est muet, le fichier est donc encodé une fois</string>
     <string name="studio_exporting">Exportation</string>
+    <string name="studio_step_sound">Préparation du son</string>
+    <string name="studio_step_video">Hazel crée votre vidéo</string>
+    <string name="studio_step_song">Hazel crée votre chanson</string>
+    <string name="studio_step_joining">Assemblage en cours</string>
+    <string name="studio_step_saving">Enregistrement</string>
+    <string name="export_doing_trim_video">Hazel coupe votre vidéo</string>
+    <string name="export_doing_trim_song">Hazel coupe votre chanson</string>
+    <string name="export_doing_convert">Hazel extrait le son</string>
+    <string name="export_doing_clean">Hazel nettoie vos fichiers</string>
     <string name="studio_percent">%1$d %%</string>
     <string name="studio_clip">Clip</string>
     <string name="studio_clip_of">%1$d sur %2$d</string>
@@ -677,7 +685,6 @@
     <string name="clean_restore_one">Rétablir %1$s</string>
     <string name="clean_removed_too">Retiré aussi, car cela peut répéter ce que vous avez retiré</string>
     <string name="clean_removed_whole">Ce format ne peut être nettoyé qu\'en entier</string>
-    <string name="clean_progress">Nettoyage %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="one">%d information trouvée</item>
         <item quantity="many">%d d\'informations trouvées</item>
@@ -727,10 +734,8 @@
     <string name="trimmer_saved_audio">Audio enregistré dans</string>
     <string name="trimmer_reading">Lecture du fichier %1$d%%</string>
     <string name="trimmer_export">Exporter</string>
-    <string name="trimmer_exporting">Export %1$d%%</string>
     <string name="trimmer_stop">Arrêter</string>
     <string name="trimmer_saved_title">Enregistré</string>
-    <string name="trimmer_saved_body">%1$s est enregistré dans %2$s et listé dans Tous les téléchargements.</string>
     <string name="trimmer_failed_title">Découpe impossible</string>
     <string name="trimmer_failed_body">Le fichier n\'a pas pu être découpé. Essayez une autre plage ou un autre fichier.</string>
     <string name="trimmer_unreadable_title">Lecture impossible</string>

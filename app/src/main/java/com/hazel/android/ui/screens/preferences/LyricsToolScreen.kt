@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,7 +38,6 @@ import com.hazel.android.lyrics.LyricsQuery
 import com.hazel.android.lyrics.LyricsTags
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.ui.components.AlertDialog
-import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.screens.lyrics.Choice
 import com.hazel.android.ui.screens.lyrics.FileState
 import com.hazel.android.ui.screens.lyrics.LyricsChoice
@@ -69,6 +67,10 @@ fun LyricsToolScreen(onBack: () -> Unit) {
         val handed = ToolLaunch.lyrics
         ToolLaunch.lyrics = null
         if (handed != null) vm.pick(context, handed.first, handed.second)
+    }
+
+    state.saved?.let { entry ->
+        return SavedPage(entry, note = if (state.savedWithoutLrc) stringResource(R.string.lyrics_tool_no_lrc) else null, onDone = vm::dismissMessages)
     }
 
     SettingsScreen(
@@ -155,27 +157,6 @@ fun LyricsToolScreen(onBack: () -> Unit) {
             keepLabel = stringResource(R.string.trimmer_cover_file),
             onDone = { d, cover -> vm.setDetails(d, cover); editing = false },
             onDismiss = { editing = false }
-        )
-    }
-
-    state.saved?.let { entry ->
-        AlertDialog(
-            onDismissRequest = vm::dismissMessages,
-            icon = { Icon(Icons.Filled.TaskAlt, null) },
-            title = { Text(stringResource(R.string.trimmer_saved_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Text(
-                    stringResource(R.string.trimmer_saved_body, entry.fileName, entry.savedPath) +
-                        if (state.savedWithoutLrc) "\n\n" + stringResource(R.string.lyrics_tool_no_lrc) else ""
-                )
-            },
-            dismissButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.batch_menu_done)) } },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissMessages()
-                    if (entry.fileUri.isNotBlank()) OfflinePlayback.play(context, entry)
-                }) { Text(stringResource(R.string.player_play)) }
-            }
         )
     }
 

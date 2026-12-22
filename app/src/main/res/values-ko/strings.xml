@@ -394,7 +394,6 @@
     <string name="converter_convert">변환</string>
     <string name="converter_error_title">변환하지 못했어요</string>
     <string name="converter_format_sheet_title">변환 형식</string>
-    <string name="converter_progress">변환 중 %1$d%%</string>
     <string name="converter_failed_body">파일을 변환할 수 없어요. 다른 형식으로 시도해 보세요.</string>
     <string name="converter_not_video_title">동영상이 아니에요</string>
     <string name="converter_not_video_body">동영상 파일을 선택해 주세요. 이 도구는 동영상에서 오디오를 추출해요.</string>
@@ -610,6 +609,15 @@
     <string name="studio_format_speed">속도를 바꾼 클립이 있어 한 번 인코딩합니다</string>
     <string name="studio_format_muted">음소거된 클립이 있어 한 번 인코딩합니다</string>
     <string name="studio_exporting">내보내는 중</string>
+    <string name="studio_step_sound">소리를 준비하는 중</string>
+    <string name="studio_step_video">Hazel이 동영상을 만드는 중</string>
+    <string name="studio_step_song">Hazel이 노래를 만드는 중</string>
+    <string name="studio_step_joining">하나로 합치는 중</string>
+    <string name="studio_step_saving">저장하는 중</string>
+    <string name="export_doing_trim_video">Hazel이 동영상을 자르는 중</string>
+    <string name="export_doing_trim_song">Hazel이 노래를 자르는 중</string>
+    <string name="export_doing_convert">Hazel이 소리를 추출하는 중</string>
+    <string name="export_doing_clean">Hazel이 파일을 정리하는 중</string>
     <string name="studio_percent">%1$d%%</string>
     <string name="studio_clip">클립</string>
     <string name="studio_clip_of">%1$d/%2$d</string>
@@ -653,7 +661,6 @@
     <string name="clean_restore_one">%1$s 복원</string>
     <string name="clean_removed_too">제거한 정보를 다시 담고 있을 수 있어 함께 제거됩니다</string>
     <string name="clean_removed_whole">이 형식은 한꺼번에만 제거할 수 있습니다</string>
-    <string name="clean_progress">지우는 중 %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="other">정보 %d개 찾음</item>
     </plurals>
@@ -699,10 +706,8 @@
     <string name="trimmer_saved_audio">오디오 저장 위치</string>
     <string name="trimmer_reading">파일 읽는 중 %1$d%%</string>
     <string name="trimmer_export">내보내기</string>
-    <string name="trimmer_exporting">내보내는 중 %1$d%%</string>
     <string name="trimmer_stop">중지</string>
     <string name="trimmer_saved_title">저장됨</string>
-    <string name="trimmer_saved_body">%1$s 파일이 %2$s에 저장되었으며 모든 다운로드 목록에 추가되었어요.</string>
     <string name="trimmer_failed_title">자를 수 없어요</string>
     <string name="trimmer_failed_body">파일을 자르지 못했어요. 다른 구간이나 다른 파일로 시도해 보세요.</string>
     <string name="trimmer_unreadable_title">파일을 읽을 수 없어요</string>

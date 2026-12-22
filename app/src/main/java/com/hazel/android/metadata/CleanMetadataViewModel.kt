@@ -59,7 +59,9 @@ data class CleanResult(
     val saved: Int,
     val folders: List<String>,
     val failed: List<Pair<String, MetadataCleaner.Problem>>,
-    val stopped: Boolean
+    val stopped: Boolean,
+    /** The copies, while the app is open. */
+    val files: List<HistoryEntry> = emptyList()
 )
 
 /** Preferences > Tools > Clean metadata: reads the picked files, then saves a copy of each one with marked details. */
@@ -150,6 +152,7 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
             val folders = LinkedHashSet<String>()
             val failed = ArrayList<Pair<String, MetadataCleaner.Problem>>()
             val done = HashSet<Uri>()
+            val copies = ArrayList<HistoryEntry>()
             var stopped = false
             var lastId = 0L
             for ((i, file) in files.withIndex()) {
@@ -162,7 +165,9 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
                         folders += result.savedPath
                         // Small pictures are saved within one millisecond of each other.
                         lastId = maxOf(System.currentTimeMillis(), lastId + 1)
-                        if (record) DownloadHistoryRepository.record(getApplication(), entry(lastId, item, result))
+                        val copy = entry(lastId, item, result)
+                        copies += copy
+                        if (record) DownloadHistoryRepository.record(getApplication(), copy)
                     }
                     is MetadataCleaner.Result.Failed -> failed += item.name to result.problem
                     MetadataCleaner.Result.Stopped -> stopped = true
@@ -174,7 +179,7 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
                 state.copy(
                     files = if (left.any { it.item?.problem == null }) left else emptyList(),
                     progress = null,
-                    result = if (stopped && done.isEmpty() && failed.isEmpty()) null else CleanResult(done.size, folders.toList(), failed, stopped)
+                    result = if (stopped && done.isEmpty() && failed.isEmpty()) null else CleanResult(done.size, folders.toList(), failed, stopped, copies)
                 )
             }
             remember()

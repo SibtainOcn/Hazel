@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.ui.screens.preferences.SavedPage
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material3.Button
 import com.hazel.android.ui.screens.preferences.ToolLaunch
@@ -25,7 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import android.Manifest
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -166,8 +166,7 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
                 StudioExport.dismiss(context)
                 if (state.row.clips.isEmpty() && ToolLaunch.studio == null) onBack()
             }
-            BackHandler(onBack = done)
-            StudioSaved(now.entry, onDone = done)
+            SavedPage(now.entry, onDone = done)
         }
         else -> Editor(vm, state, busy = now is StudioExport.State.Running, quiet = saved != null || handed, onBack = onBack)
     }

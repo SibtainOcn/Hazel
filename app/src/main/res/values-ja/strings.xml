@@ -394,7 +394,6 @@
     <string name="converter_convert">変換</string>
     <string name="converter_error_title">変換できませんでした</string>
     <string name="converter_format_sheet_title">変換先形式</string>
-    <string name="converter_progress">変換中 %1$d%%</string>
     <string name="converter_failed_body">ファイルを変換できませんでした。別の形式を試してください。</string>
     <string name="converter_not_video_title">動画ではありません</string>
     <string name="converter_not_video_body">動画ファイルを選んでください。このツールは動画から音声を取り出します。</string>
@@ -610,6 +609,15 @@
     <string name="studio_format_speed">速度を変えたクリップがあるため、1 回だけエンコードします</string>
     <string name="studio_format_muted">ミュートしたクリップがあるため、1 回だけエンコードします</string>
     <string name="studio_exporting">書き出し中</string>
+    <string name="studio_step_sound">音声を準備しています</string>
+    <string name="studio_step_video">Hazel が動画を作成しています</string>
+    <string name="studio_step_song">Hazel が曲を作成しています</string>
+    <string name="studio_step_joining">全体をまとめています</string>
+    <string name="studio_step_saving">保存しています</string>
+    <string name="export_doing_trim_video">Hazel が動画をカットしています</string>
+    <string name="export_doing_trim_song">Hazel が曲をカットしています</string>
+    <string name="export_doing_convert">Hazel が音声を取り出しています</string>
+    <string name="export_doing_clean">Hazel がファイルをきれいにしています</string>
     <string name="studio_percent">%1$d%%</string>
     <string name="studio_clip">クリップ</string>
     <string name="studio_clip_of">%1$d / %2$d</string>
@@ -653,7 +661,6 @@
     <string name="clean_restore_one">%1$sを元に戻す</string>
     <string name="clean_removed_too">削除した情報を含むことがあるため、これも削除されます</string>
     <string name="clean_removed_whole">この形式はまとめて削除することしかできません</string>
-    <string name="clean_progress">処理中 %1$d%%</string>
     <plurals name="clean_details_found">
         <item quantity="other">%d 件の情報</item>
     </plurals>
@@ -699,10 +706,8 @@
     <string name="trimmer_saved_audio">音声の保存先</string>
     <string name="trimmer_reading">ファイルを読み込み中 %1$d%%</string>
     <string name="trimmer_export">書き出す</string>
-    <string name="trimmer_exporting">書き出し中 %1$d%%</string>
     <string name="trimmer_stop">停止</string>
     <string name="trimmer_saved_title">保存しました</string>
-    <string name="trimmer_saved_body">%1$s を %2$s に保存し、すべてのダウンロードに追加しました。</string>
     <string name="trimmer_failed_title">トリミングできませんでした</string>
     <string name="trimmer_failed_body">ファイルをトリミングできませんでした。別の範囲かファイルを試してください。</string>
     <string name="trimmer_unreadable_title">ファイルを読み込めません</string>

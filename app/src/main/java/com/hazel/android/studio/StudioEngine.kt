@@ -111,6 +111,8 @@ class StudioEngine(
         behind: File? = null,
         /** Makes the file's cover, if any, out of the finished frame it asks for by number. */
         cover: ((grab: (Int) -> StudioRaw) -> File?)? = null,
+        /** Every piece is made, and they are put together next. */
+        onJoin: () -> Unit = {},
         onProgress: (Float, Int) -> Unit
     ): Boolean {
         val sound = File(work, "sound.m4a")
@@ -219,6 +221,7 @@ class StudioEngine(
                     }
                 }
                 if (stopped) return@whole
+                onJoin()
                 list.writeText(StudioCommands.joinList(cuts.map { it.name }))
                 val picture = cover?.let { make -> optional { make { frame -> grab(cuts, firsts, frame, canvas) } } }
                 if (stopped) return@whole
@@ -508,7 +511,7 @@ class StudioEngine(
         private const val BUFFER = 64 * 1024
         private const val REPORT_BYTES = 1L shl 20
         private const val CUT_SHARE = 0.7f
-        private const val SOUND_SHARE = 0.06f
+        const val SOUND_SHARE = 0.06f
         private const val TAIL_LINES = 12
         private const val SPARE_STEPS = 4
         /** Pictures a piece is read from before its first, so that it begins with the one that is on screen there. */

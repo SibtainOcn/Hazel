@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.height
 import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
@@ -73,7 +75,6 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilledTonalButton
@@ -119,7 +120,6 @@ import com.hazel.android.metadata.PickedFile
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.rememberHaptics
-import com.hazel.android.ui.screens.download.ExportProgress
 import com.hazel.android.ui.screens.download.SheetConfirmPill
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
 import com.hazel.android.util.HistoryThumbnails
@@ -155,6 +155,23 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
     }
 
     val listing = state.files.isNotEmpty()
+    val working = rememberWorthShowing(state.progress != null)
+    state.result?.takeIf { it.saved > 0 }?.let { return Cleaned(it, vm::dismissResult) }
+    if (working) {
+        val fraction = state.progress ?: 0f
+        val files = state.files.filter { it.removed.isNotEmpty() }
+        val at = (fraction * files.size).toInt().coerceIn(0, (files.size - 1).coerceAtLeast(0))
+        val item = files.getOrNull(at)?.item
+        return ExportingPage(
+            name = item?.name.orEmpty(),
+            cover = files.getOrNull(at)?.uri?.toString().takeIf { item?.kind == SaveKind.GALLERY },
+            fraction = fraction,
+            doing = R.string.export_doing_clean,
+            stat = stringResource(R.string.studio_clip_of, at + 1, files.size.coerceAtLeast(1)) to stringResource(R.string.properties_file),
+            left = timeLeft(fraction),
+            onStop = vm::stop
+        )
+    }
     BackHandler(enabled = listing, onBack = vm::close)
     if (!listing) {
         SettingsScreen(title = stringResource(R.string.clean_title), description = stringResource(R.string.clean_description), onBack = onBack) {
@@ -186,14 +203,13 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
             // Beside large text on a small screen the button would leave the title a few letters wide.
             val tight = with(LocalConfiguration.current) { screenWidthDp / fontScale } < 260
             SettingsHeader(title = stringResource(R.string.clean_title), onBack = vm::close) { if (!tight) pill() }
-            state.reading?.let { ExportProgress(it, vm::stop, label = R.string.trimmer_reading, horizontalPadding = 24.dp) }
-            state.progress?.let { ExportProgress(it, vm::stop, label = R.string.clean_progress, horizontalPadding = 24.dp) }
+            state.reading?.let { Reading(it, vm::stop) }
             Summary(state, pill.takeIf { tight }) { haptics.toggle(vm.toggleAll()) }
             Files(state, vm::open) { file, key -> haptics.toggle(vm.toggle(file, key)) }
         }
     }
 
-    state.result?.let { ResultDialog(it, vm::dismissResult) }
+    state.result?.let { NotCleanedDialog(it, vm::dismissResult) }
 }
 
 @Composable
@@ -440,35 +456,64 @@ private fun DetailRow(row: DetailRowData, busy: Boolean, onToggle: () -> Unit) {
 private val PLACES = setOf(DetailKey(Detail.LOCATION), DetailKey(Detail.SENSOR))
 private const val KEPT_PICTURES = 48
 
+/** How far the picked files are read, with Stop. */
 @Composable
-private fun ResultDialog(result: CleanResult, onDismiss: () -> Unit) {
+private fun Reading(progress: Float, onStop: () -> Unit) {
+    val animated by animateFloatAsState(targetValue = progress, label = "reading")
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.trimmer_reading, (progress * 100).toInt().coerceIn(0, 100)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(progress = { animated }, modifier = Modifier.fillMaxWidth())
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        TextButton(onClick = onStop) { Text(stringResource(R.string.trimmer_stop)) }
+    }
+}
+
+/** The copies that were saved, and the files that were not. */
+@Composable
+private fun Cleaned(result: CleanResult, onDone: () -> Unit) = SavedPage(
+    name = pluralStringResource(R.plurals.clean_result_saved, result.saved, result.saved),
+    line = stringResource(R.string.clean_result_body, result.folders.joinToString(", ")),
+    files = result.files,
+    onDone = onDone
+) {
+    if (result.stopped || result.failed.isNotEmpty()) Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 28.dp)
+    ) {
+        if (result.stopped) Text(stringResource(R.string.clean_result_stopped))
+        if (result.failed.isNotEmpty()) Text(stringResource(R.string.clean_result_failed), fontWeight = FontWeight.SemiBold)
+        Problems(result)
+    }
+}
+
+@Composable
+private fun NotCleanedDialog(result: CleanResult, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(if (result.saved > 0) Icons.Filled.TaskAlt else Icons.Filled.ErrorOutline, null) },
-        title = {
-            Text(
-                if (result.saved > 0) pluralStringResource(R.plurals.clean_result_saved, result.saved, result.saved)
-                else stringResource(R.string.clean_result_none),
-                fontWeight = FontWeight.Bold
-            )
-        },
+        icon = { Icon(Icons.Filled.ErrorOutline, null) },
+        title = { Text(stringResource(R.string.clean_result_none), fontWeight = FontWeight.Bold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (result.saved > 0) Text(stringResource(R.string.clean_result_body, result.folders.joinToString(", ")))
                 if (result.stopped) Text(stringResource(R.string.clean_result_stopped))
-                if (result.failed.isNotEmpty()) {
-                    if (result.saved > 0) Text(stringResource(R.string.clean_result_failed), fontWeight = FontWeight.SemiBold)
-                    result.failed.forEach { (name, problem) ->
-                        Column {
-                            Text(name, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                            Text(stringResource(problemText(problem)), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
+                Problems(result)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.batch_menu_done)) } }
     )
+}
+
+@Composable
+private fun Problems(result: CleanResult) = result.failed.forEach { (name, problem) ->
+    Column {
+        Text(name, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+        Text(stringResource(problemText(problem)), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @StringRes
