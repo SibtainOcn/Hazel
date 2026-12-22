@@ -69,7 +69,11 @@ object FileTrimmer {
         val description: String = "",
         val link: String = ""
     ) {
+        fun toList() = listOf(title, artist, album, date, genre, description, link)
+
         companion object {
+            fun ofList(all: List<String>) = Details(all[0], all[1], all[2], all[3], all[4], all[5], all[6])
+
             /** In Vorbis comments (FLAC, Ogg, Opus) ffmpeg reads DESCRIPTION as comment, so the link is purl alone. */
             fun of(tags: Map<String, String>, vorbis: Boolean = false) = if (vorbis) Details(
                 title = tags["title"].orEmpty(),

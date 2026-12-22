@@ -26,8 +26,9 @@ import java.io.FileDescriptor
 import java.io.IOException
 
 /**
- * Studio's own work folder and its hold on the picked files. Both last while an editor is open or
- * an export runs; the last one to leave clears them, and the app's start clears what a killed run left.
+ * Studio's own work folder and its hold on the picked files. The folder lasts while an editor is
+ * open or an export runs, the hold as long as [StudioStore] keeps the edit; the last one to leave
+ * clears them, and the app's start clears what a killed run left.
  */
 object StudioFiles {
 
@@ -38,18 +39,16 @@ object StudioFiles {
     private var exports = 0
 
     val inUse: Boolean @Synchronized get() = editors > 0 || exports > 0
+    val editing: Boolean @Synchronized get() = editors > 0
 
-    /** A new folder for an editor, kept until [closeEditor]. */
     @Synchronized
-    fun openEditor(): File {
+    fun openEditor() {
         editors++
-        return folder("edit")
     }
 
     @Synchronized
-    fun openExport(): File {
+    fun openExport() {
         exports++
-        return folder("export")
     }
 
     @Synchronized
@@ -65,12 +64,14 @@ object StudioFiles {
         tidy(context)
     }
 
-    private fun folder(kind: String) = File(StoragePaths.tempStudio, "$kind-${System.nanoTime()}").apply { mkdirs() }
+    /** A new work folder. Off the main thread, between an open and its close. */
+    fun folder(kind: String) = File(StoragePaths.tempStudio, "$kind-${System.nanoTime()}").apply { mkdirs() }
 
     @Synchronized
     fun tidy(context: Context) {
         if (editors > 0 || exports > 0) return
         runCatching { StoragePaths.tempStudio.listFiles()?.forEach { it.deleteRecursively() } }
+        if (StudioStore.exists(context)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val held = prefs.getStringSet(GRANTS, null).orEmpty()
         if (held.isEmpty()) return

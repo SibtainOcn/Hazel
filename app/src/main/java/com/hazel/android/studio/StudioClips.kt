@@ -110,11 +110,16 @@ data class StudioRow(val clips: List<StudioClip> = emptyList()) {
 }
 
 /** Undo and redo over rows. */
-class StudioHistory(first: StudioRow = StudioRow()) {
+class StudioHistory(first: StudioRow = StudioRow(), past: List<StudioRow> = emptyList(), future: List<StudioRow> = emptyList()) {
     var now: StudioRow = first
         private set
-    private val past = ArrayDeque<StudioRow>()
-    private val future = ArrayDeque<StudioRow>()
+    private val past = ArrayDeque(past)
+    private val future = ArrayDeque(future.asReversed())
+
+    /** Oldest first. */
+    val undoable: List<StudioRow> get() = past.toList()
+    /** The next one to redo first. */
+    val redoable: List<StudioRow> get() = future.asReversed().toList()
 
     val canUndo get() = past.isNotEmpty()
     val canRedo get() = future.isNotEmpty()

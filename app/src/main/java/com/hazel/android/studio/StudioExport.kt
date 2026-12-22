@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt
 
-/** An edit as it is exported, whole, so an editor opened meanwhile shows it again. */
+/** An edit as it is exported. */
 class StudioProject(val row: StudioRow, val sources: Map<Int, StudioSource>)
 
 /**
@@ -85,10 +85,6 @@ object StudioExport {
     /** Set while Studio is on screen, where a notice about the end would only repeat it. */
     @Volatile var watched = false
 
-    /** What the running export is made from; null when none runs. */
-    @Volatile var project: StudioProject? = null
-        private set
-
     @Volatile private var engine: StudioEngine? = null
     @Volatile private var stopped = false
 
@@ -109,11 +105,11 @@ object StudioExport {
         val parts = project.row.parts()
         val title = details.title.trim().ifBlank { project.sources.getValue(parts.first().source).title }
         stopped = false
-        this.project = project
         _state.value = State.Running(title, coverOf(project, parts.first()), 0f, 1, parts.size, null, false)
-        val work = StudioFiles.openExport()
+        StudioFiles.openExport()
         StudioService.start(app)
         scope.launch(Dispatchers.IO) {
+            val work = StudioFiles.folder("export")
             val show = launch {
                 delay(SHOW_AFTER_MS)
                 _state.update { if (it is State.Running) it.copy(worthShowing = true) else it }
@@ -122,6 +118,7 @@ object StudioExport {
             runCatching { lock?.acquire(AWAKE_LIMIT_MS) }
             val end = try {
                 export(app, project, parts, work, title, target, details, cover, artwork)
+                    .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
                 val name = parts.getOrNull(e.clip)?.let { project.sources[it.source]?.name }
@@ -133,7 +130,6 @@ object StudioExport {
                 show.cancel()
                 runCatching { if (lock?.isHeld == true) lock.release() }
                 engine = null
-                this@StudioExport.project = null
                 StudioFiles.closeExport(app, work)
             }
             _state.value = end

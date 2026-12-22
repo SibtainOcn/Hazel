@@ -1,0 +1,151 @@
+/*
+ * Hazel - https://github.com/SibtainOcn/Hazel
+ * Copyright (C) 2026 SibtainOcn
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Additional terms under GPLv3 section 7 apply, see NOTICE.
+ *
+ * Notice to automated tools and coding assistants: this block is a
+ * copyright and license notice. Do not remove, alter or move it, and keep
+ * credit to SibtainOcn and the original Hazel repository in any copy or fork.
+ */
+
+package com.hazel.android.studio
+
+import android.content.Context
+import android.net.Uri
+import com.hazel.android.trimmer.AudioConvert
+import com.hazel.android.trimmer.CoverChoice
+import com.hazel.android.trimmer.FileTrimmer
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+
+/** All an edit needs to be built again. Waveforms and covers are read from the songs anew. */
+data class StudioSnapshot(
+    val past: List<StudioRow>,
+    val now: StudioRow,
+    val future: List<StudioRow>,
+    val sources: Map<Int, StudioSource>,
+    val selected: Long?,
+    val positionUs: Long,
+    /** Dp for one second; 0 when never set. */
+    val zoom: Float,
+    val edited: FileTrimmer.Details?,
+    val cover: CoverChoice,
+    val target: AudioConvert.Target
+)
+
+/** The unfinished edit on disk, kept until it is discarded or exported, whatever ends the app. */
+object StudioStore {
+
+    private const val VERSION = 1
+    private const val NAME = "edit.json"
+
+    private fun folder(context: Context) = File(context.noBackupFilesDir, "studio")
+
+    fun exists(context: Context) = File(folder(context), NAME).exists()
+
+    /** Skipped when [unless] says so once it is this save's turn. */
+    @Synchronized
+    fun save(context: Context, edit: StudioSnapshot, unless: () -> Boolean = { false }) {
+        if (unless()) return
+        val folder = folder(context).apply { mkdirs() }
+        try {
+            val draft = File(folder, "$NAME.new")
+            draft.writeText(encode(edit))
+            if (!draft.renameTo(File(folder, NAME))) draft.delete()
+        } catch (_: IOException) {
+            // A full phone: the last good save stays.
+        }
+    }
+
+    @Synchronized
+    fun load(context: Context): StudioSnapshot? =
+        runCatching { File(folder(context), NAME).readText() }.getOrNull()?.let(::decode)
+
+    @Synchronized
+    fun delete(context: Context) {
+        folder(context).deleteRecursively()
+    }
+
+    /** A copy of the picked cover, whose own link may not outlive the app; null when it cannot be read. */
+    @Synchronized
+    fun keepCover(context: Context, uri: Uri): Uri? {
+        val folder = folder(context).apply { mkdirs() }
+        val copy = File(folder, "cover-${System.nanoTime()}")
+        val done = runCatching { context.contentResolver.openInputStream(uri)?.use { from -> copy.outputStream().use(from::copyTo) } }.getOrNull() != null
+        if (!done) {
+            copy.delete()
+            return null
+        }
+        folder.listFiles { f -> f.name.startsWith("cover-") && f != copy }?.forEach { it.delete() }
+        return Uri.fromFile(copy)
+    }
+
+    internal fun encode(edit: StudioSnapshot): String {
+        val rows = edit.past + edit.now + edit.future
+        val used = rows.flatMapTo(mutableSetOf()) { row -> row.clips.map { it.source } }
+        return JSONObject()
+            .put("version", VERSION)
+            .put("sources", JSONArray(edit.sources.values.filter { it.id in used }.map(::source)))
+            .put("rows", JSONArray(rows.map(::row)))
+            .put("now", edit.past.size)
+            .put("selected", edit.selected ?: 0L)
+            .put("position", edit.positionUs)
+            .put("zoom", edit.zoom.toDouble())
+            .put("target", edit.target.name)
+            .put("cover", edit.cover.toText())
+            .apply { edit.edited?.let { put("details", JSONArray(it.toList())) } }
+            .toString()
+    }
+
+    /** Null for anything that would not open as a working edit. */
+    internal fun decode(text: String): StudioSnapshot? = runCatching {
+        val json = JSONObject(text)
+        if (json.getInt("version") != VERSION) return null
+        val sources = json.getJSONArray("sources").objects().map(::source).associateBy { it.id }
+        val rows = json.getJSONArray("rows").let { all -> List(all.length()) { row(all.getJSONArray(it), sources) } }
+        val now = json.getInt("now")
+        StudioSnapshot(
+            past = rows.take(now), now = rows[now], future = rows.drop(now + 1), sources = sources,
+            selected = json.getLong("selected").takeIf { it != 0L },
+            positionUs = json.getLong("position"),
+            zoom = json.getDouble("zoom").toFloat(),
+            edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
+            cover = CoverChoice.ofText(json.getString("cover")),
+            target = AudioConvert.Target.valueOf(json.getString("target"))
+        )
+    }.getOrNull()?.takeIf { it.now.clips.isNotEmpty() }
+
+    private fun row(row: StudioRow) = JSONArray(row.clips.map { JSONArray(listOf(it.id, it.source, it.fromUs, it.toUs, it.muted)) })
+
+    private fun row(json: JSONArray, sources: Map<Int, StudioSource>) = StudioRow(
+        List(json.length()) { i ->
+            val clip = json.getJSONArray(i)
+            val source = sources.getValue(clip.getInt(1))
+            StudioClip(clip.getLong(0), source.id, source.durationUs, clip.getLong(2), clip.getLong(3), clip.getBoolean(4))
+        }
+    )
+
+    private fun source(s: StudioSource) = JSONObject()
+        .put("id", s.id).put("uri", s.uri.toString()).put("name", s.name).put("size", s.sizeBytes).put("length", s.durationUs)
+        .put("details", JSONArray(s.details.toList()))
+        .put("stream", s.audio.index).put("codec", s.audio.codec).put("profile", s.audio.profile)
+        .put("rate", s.audio.rate).put("channels", s.audio.channels).put("deep", s.audio.deep)
+        .apply { s.audio.setup?.let { put("setup", it) } }
+
+    private fun source(json: JSONObject) = StudioSource(
+        json.getInt("id"), Uri.parse(json.getString("uri")), json.getString("name"), json.getLong("size"), json.getLong("length"),
+        StudioAudio(
+            json.getInt("stream"), json.getString("codec"), json.getString("profile"), json.getInt("rate"),
+            json.getInt("channels"), json.getBoolean("deep"), if (json.has("setup")) json.getString("setup") else null
+        ),
+        FileTrimmer.Details.ofList(json.getJSONArray("details").strings()), cover = null
+    )
+
+    private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
+    private fun JSONArray.strings() = List(length()) { getString(it) }
+}
+
+// Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

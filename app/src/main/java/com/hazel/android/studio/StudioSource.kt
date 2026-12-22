@@ -35,6 +35,14 @@ data class StudioSource(
     val title: String get() = details.title.ifBlank { name.substringBeforeLast('.').ifBlank { name } }
 }
 
+/** What came of reading a picked file. */
+internal sealed interface StudioRead {
+    data class Song(val source: StudioSource) : StudioRead
+    data object Unreadable : StudioRead
+    /** No room for the copy it needs. */
+    data object Full : StudioRead
+}
+
 /** Reads what a picked file is, in place. Blocking; call off the main thread. */
 internal class StudioSourceReader(private val context: Context, private val work: File) {
 
@@ -45,11 +53,12 @@ internal class StudioSourceReader(private val context: Context, private val work
 
     fun stop() = engine.stop()
 
-    /** Null when the file has no sound ffmpeg can read. */
-    fun read(id: Int, uri: Uri): StudioSource? = try {
-        reader.use(uri) { input -> read(id, uri, input) }
+    fun read(id: Int, uri: Uri): StudioRead = try {
+        reader.use(uri) { input -> read(id, uri, input) }?.let(StudioRead::Song) ?: StudioRead.Unreadable
+    } catch (_: StudioFull) {
+        StudioRead.Full
     } catch (_: IOException) {
-        null
+        StudioRead.Unreadable
     }
 
     private fun read(id: Int, uri: Uri, input: StudioInput): StudioSource? {

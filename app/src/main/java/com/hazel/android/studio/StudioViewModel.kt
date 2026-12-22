@@ -13,18 +13,25 @@ package com.hazel.android.studio
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.hazel.android.R
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -35,6 +42,9 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/** A message, and the song it names when it is about one. */
+data class StudioNotice(@StringRes val text: Int, val name: String? = null)
+
 data class StudioState(
     val row: StudioRow = StudioRow(),
     val sources: Map<Int, StudioSource> = emptyMap(),
@@ -44,8 +54,10 @@ data class StudioState(
     val canRedo: Boolean = false,
     /** Picked files are being read. */
     val reading: Boolean = false,
-    /** How many of the last pick could not be read. */
-    val unreadable: Int = 0,
+    /** The kept edit is being looked for. */
+    val opening: Boolean = true,
+    /** Something to tell once. */
+    val notice: StudioNotice? = null,
     /** The file's details once edited; until then the first song's. */
     val edited: FileTrimmer.Details? = null,
     val cover: CoverChoice = CoverChoice.Keep,
@@ -64,76 +76,166 @@ data class StudioState(
 /** One editing session: the row, its files and their waveforms, and the player. */
 class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
-    private val work: File = StudioFiles.openEditor()
-    private val history: StudioHistory
+    private val work: File by lazy { StudioFiles.folder("edit") }
+    private var history = StudioHistory()
     private var nextClip = 1L
     private var nextSource = 1
     private val readers = mutableSetOf<StudioSourceReader>()
 
-    private val _state: MutableStateFlow<StudioState>
-    val state: StateFlow<StudioState> get() = _state.asStateFlow()
+    private val _state = MutableStateFlow(StudioState())
+    val state: StateFlow<StudioState> = _state.asStateFlow()
 
     private val _peaks = MutableStateFlow<Map<Int, StudioPeaks>>(emptyMap())
     val peaks: StateFlow<Map<Int, StudioPeaks>> = _peaks.asStateFlow()
+    private val peakJobs = mutableMapOf<Int, Job>()
     private val onePeak = Mutex()
 
     val preview = StudioPreview(app, viewModelScope) { _state.value.sources.getValue(it).uri }
 
+    /** Dp for one second; 0 until the timeline has been sized. */
+    var zoom = 0f
+        private set
+
+    private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    @Volatile private var closed = false
+    private var discarded = false
+
     init {
-        // Opened again while its export runs: the same edit is here, should the export be stopped.
-        val again = StudioExport.project?.takeIf { StudioExport.running }
-        history = StudioHistory(again?.row ?: StudioRow())
-        _state = MutableStateFlow(StudioState(row = history.now, sources = again?.sources.orEmpty()))
-        if (again != null) {
-            nextClip = again.row.clips.maxOf { it.id } + 1
-            nextSource = again.sources.keys.max() + 1
-            preview.setRow(history.now)
-            again.sources.values.forEach(::readPeaks)
+        StudioFiles.openEditor()
+    }
+
+    private val opened = viewModelScope.launch {
+        val kept = withContext(Dispatchers.IO) { StudioStore.load(app) }
+        if (kept != null) reopen(kept)
+        _state.update { it.copy(opening = false) }
+        launch {
+            changes.collectLatest {
+                delay(SAVE_AFTER_MS)
+                write()
+            }
         }
+        if (kept != null) refresh(kept.sources.values)
+    }
+
+    private fun reopen(kept: StudioSnapshot) {
+        history = StudioHistory(kept.now, kept.past, kept.future)
+        nextClip = (kept.past + kept.now + kept.future).maxOf { row -> row.clips.maxOfOrNull { it.id } ?: 0 } + 1
+        nextSource = kept.sources.keys.max() + 1
+        zoom = kept.zoom
+        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target) }
+        show(kept.selected, kept.positionUs)
+    }
+
+    /** Covers are read again, and a song gone since is said once; its clips stay. */
+    private suspend fun refresh(sources: Collection<StudioSource>) {
+        val read = readAll(sources.map { it.id to it.uri })
+        val found = read.filterIsInstance<StudioRead.Song>().associate { it.source.id to it.source }
+        val missing = sources.firstOrNull { it.id !in found }
+        _state.update {
+            it.copy(
+                sources = it.sources + found,
+                notice = missing?.let { song -> StudioNotice(R.string.studio_error_read, song.name) }
+            )
+        }
+    }
+
+    /** Writes the edit down now, for a screen going away. */
+    fun keep() {
+        if (_state.value.opening) return
+        viewModelScope.launch { write() }
+    }
+
+    private suspend fun write() {
+        val edit = snapshot() ?: return
+        withContext(Dispatchers.IO) { StudioStore.save(app, edit, unless = { closed }) }
+    }
+
+    private fun snapshot(): StudioSnapshot? {
+        val s = _state.value
+        if (s.opening || s.row.clips.isEmpty()) return null
+        return StudioSnapshot(
+            history.undoable, history.now, history.redoable, s.sources, s.selected,
+            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target
+        )
+    }
+
+    private fun changed() {
+        changes.tryEmit(Unit)
+    }
+
+    fun zoomed(to: Float) {
+        zoom = to
+        changed()
+    }
+
+    /** Forgets the edit once the editor closes. */
+    fun discard() {
+        discarded = true
     }
 
     fun add(uris: List<Uri>) {
         if (uris.isEmpty() || _state.value.reading) return
-        _state.update { it.copy(reading = true, unreadable = 0) }
-        val first = nextSource
-        nextSource += uris.size
+        _state.update { it.copy(reading = true, notice = null) }
         viewModelScope.launch {
-            val reader = StudioSourceReader(app, work)
-            readers += reader
-            val read = coroutineScope {
+            // Android may have ended the app behind the file picker, whose answer then comes first.
+            opened.join()
+            val first = nextSource
+            nextSource += uris.size
+            val read = readAll(uris.mapIndexed { i, uri -> first + i to uri })
+            val found = read.filterIsInstance<StudioRead.Song>().map { it.source }
+            val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs) }
+            _state.update {
+                it.copy(
+                    reading = false, sources = it.sources + found.associateBy { s -> s.id },
+                    notice = when {
+                        StudioRead.Full in read -> StudioNotice(R.string.studio_error_space)
+                        StudioRead.Unreadable in read -> StudioNotice(R.string.studio_unreadable)
+                        else -> null
+                    }
+                )
+            }
+            if (clips.isNotEmpty()) push(history.now.add(clips), select = clips.first().id, atUs = history.now.lengthUs)
+        }
+    }
+
+    private suspend fun readAll(songs: List<Pair<Int, Uri>>): List<StudioRead> {
+        val reader = withContext(Dispatchers.IO) { StudioSourceReader(app, work) }
+        readers += reader
+        return try {
+            coroutineScope {
                 val room = Semaphore(READ_AT_ONCE)
-                uris.mapIndexed { i, uri ->
+                songs.map { (id, uri) ->
                     async(Dispatchers.IO) {
                         room.withPermit {
                             StudioFiles.hold(app, uri)
-                            reader.read(first + i, uri)
+                            reader.read(id, uri)
                         }
                     }
                 }.awaitAll()
             }
+        } finally {
             readers -= reader
-            val found = read.filterNotNull()
-            val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs) }
-            _state.update { it.copy(reading = false, unreadable = read.size - found.size, sources = it.sources + found.associateBy { s -> s.id }) }
-            if (clips.isEmpty()) return@launch
-            val at = history.now.lengthUs
-            push(history.now.add(clips), select = clips.first().id, atUs = at)
-            found.forEach(::readPeaks)
         }
     }
 
-    /** One song at a time, so many picked at once never crowd the phone. */
-    private fun readPeaks(source: StudioSource) {
-        viewModelScope.launch {
-            onePeak.withLock {
-                withContext(Dispatchers.IO) {
-                    val libraries = app.applicationInfo.nativeLibraryDir
-                    val ffmpeg = File(libraries, "libffmpeg.so").absolutePath
-                    // The song still plays and exports without its waveform.
-                    runCatching {
-                        StudioReader(app, work) { source.uri }.use(source.uri) { input ->
-                            StudioPeaks.of(source, ffmpeg, libraries, input, wanted = { isActive }) { read ->
-                                _peaks.update { it + (source.id to read) }
+    /** Reads the waveforms the row is missing, one at a time, and stops those of songs no longer in it. */
+    private fun readPeaks(row: StudioRow) {
+        val wanted = row.clips.mapTo(linkedSetOf()) { it.source }
+        peakJobs.entries.removeAll { (id, job) -> (id !in wanted).also { if (it) job.cancel() } }
+        for (id in wanted) {
+            if (id in peakJobs) continue
+            val source = _state.value.sources[id] ?: continue
+            peakJobs[id] = viewModelScope.launch {
+                onePeak.withLock {
+                    withContext(Dispatchers.IO) {
+                        val libraries = app.applicationInfo.nativeLibraryDir
+                        val ffmpeg = File(libraries, "libffmpeg.so").absolutePath
+                        // The song still plays and exports without its waveform.
+                        runCatching {
+                            StudioReader(app, work) { source.uri }.use(source.uri) { input ->
+                                StudioPeaks.of(source, ffmpeg, libraries, input, wanted = { isActive }) { read ->
+                                    _peaks.update { it + (id to read) }
+                                }
                             }
                         }
                     }
@@ -142,7 +244,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun select(id: Long?) = _state.update { it.copy(selected = id) }
+    fun select(id: Long?) {
+        _state.update { it.copy(selected = id) }
+        changed()
+    }
 
     /** False when the line is too close to an edge of its clip. */
     fun split(): Boolean {
@@ -212,14 +317,28 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun show(select: Long?, atUs: Long?) {
         _state.update { it.copy(row = history.now, selected = select, canUndo = history.canUndo, canRedo = history.canRedo) }
         preview.setRow(history.now, atUs)
+        readPeaks(history.now)
+        changed()
     }
 
-    fun setDetails(details: FileTrimmer.Details, cover: CoverChoice) =
+    fun setDetails(details: FileTrimmer.Details, cover: CoverChoice) {
+        val old = _state.value.cover
         _state.update { it.copy(edited = details.takeIf { d -> d != it.details } ?: it.edited, cover = cover) }
+        changed()
+        if (cover !is CoverChoice.Replace || cover == old) return
+        viewModelScope.launch {
+            val copy = withContext(Dispatchers.IO) { StudioStore.keepCover(app, cover.uri) } ?: return@launch
+            _state.update { if (it.cover == cover) it.copy(cover = CoverChoice.Replace(copy)) else it }
+            changed()
+        }
+    }
 
-    fun setTarget(target: AudioConvert.Target) = _state.update { it.copy(target = target) }
+    fun setTarget(target: AudioConvert.Target) {
+        _state.update { it.copy(target = target) }
+        changed()
+    }
 
-    fun unreadableShown() = _state.update { it.copy(unreadable = 0) }
+    fun noticeShown() = _state.update { it.copy(notice = null) }
 
     fun export() {
         val s = _state.value
@@ -229,14 +348,21 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        closed = true
         readers.forEach { it.stop() }
+        val edit = snapshot()
+        val forget = discarded
         preview.release()
-        // Reads still ending write into the folder, so it is cleared off this thread.
-        Thread({ StudioFiles.closeEditor(app) }, "studio-close").start()
+        // Off this thread: files are written and cleared.
+        Thread({
+            if (forget) StudioStore.delete(app) else if (edit != null) StudioStore.save(app, edit)
+            StudioFiles.closeEditor(app)
+        }, "studio-close").start()
     }
 
     private companion object {
         const val READ_AT_ONCE = 3
+        const val SAVE_AFTER_MS = 500L
     }
 }
 

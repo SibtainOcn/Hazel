@@ -132,6 +132,7 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
         onStopOrDispose {
             StudioExport.watched = false
             vm.preview.rest()
+            vm.keep()
         }
     }
 
@@ -198,11 +199,11 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         delay(HINT_MS)
         hint = null
     }
-    LaunchedEffect(state.unreadable) {
-        if (state.unreadable == 0) return@LaunchedEffect
+    LaunchedEffect(state.notice) {
+        val notice = state.notice ?: return@LaunchedEffect
         haptics.reject()
-        DownloadToasts.say(context, context.getString(R.string.studio_unreadable))
-        vm.unreadableShown()
+        DownloadToasts.say(context, notice.name?.let { context.getString(notice.text, it) } ?: context.getString(notice.text))
+        vm.noticeShown()
     }
 
     val back = { if (filled && !busy) leaving = true else onBack() }
@@ -220,7 +221,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         )
         LeftToRight {
             StudioTimeline(
-                timeline, state, vm.peaks, vm.preview,
+                timeline, state, vm.peaks, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move, onAdd = ::pick
             )
         }
@@ -294,7 +295,8 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
                 }
             )
         }
-        if (!filled) Empty(state.reading, onAdd = ::pick)
+        if (state.opening) Unit
+        else if (!filled) Empty(state.reading, onAdd = ::pick)
         else BoxWithConstraints(modifier = Modifier.weight(1f)) {
             if (maxHeight < SHORT && maxWidth > maxHeight) Row(modifier = Modifier.fillMaxSize()) {
                 Preview(state, timeline, Modifier.weight(0.4f).fillMaxHeight().padding(start = 16.dp, bottom = 14.dp))
@@ -344,6 +346,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         confirmButton = {
             TextButton(onClick = {
                 leaving = false
+                vm.discard()
                 onBack()
             }) { Text(stringResource(R.string.studio_discard)) }
         }

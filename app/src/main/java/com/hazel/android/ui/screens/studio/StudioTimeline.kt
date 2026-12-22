@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +104,7 @@ import com.hazel.android.ui.components.Haptics
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.LocalDarkTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
@@ -146,10 +148,12 @@ internal class TimelineState {
     var held = false
     var fling: Job? = null
 
-    /** The first clip on a good part of the screen. */
-    fun fit(row: StudioRow, max: Float) {
+    /** At [kept] when there is one, else the first clip on a good part of the screen. */
+    fun fit(row: StudioRow, max: Float, kept: Float) {
         val first = row.clips.firstOrNull() ?: return
-        if (scale == 0f && width > 0f) scale = (width * 0.6f / seconds(first.lengthUs)).coerceIn(least(row.lengthUs), max)
+        if (scale > 0f || width <= 0f) return
+        val least = least(row.lengthUs)
+        scale = (if (kept > 0f) kept else width * 0.6f / seconds(first.lengthUs)).coerceIn(least, max(least, max))
     }
 
     /** Zoomed out as far as it goes, the whole row takes about a third of the screen. */
@@ -184,6 +188,9 @@ internal fun StudioTimeline(
     state: StudioState,
     peaks: StateFlow<Map<Int, StudioPeaks>>,
     preview: StudioPreview,
+    /** Dp for one second as last kept, 0 for none. */
+    zoom: Float,
+    onZoom: (Float) -> Unit,
     onSelect: (Long?) -> Unit,
     onTrim: (index: Int, start: Boolean, sourceUs: Long) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
@@ -204,7 +211,10 @@ internal fun StudioTimeline(
     val add by rememberUpdatedState(onAdd)
 
     FollowPlayer(timeline, preview, state.row.lengthUs)
-    LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale) }
+    LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale, zoom * density.density) }
+    LaunchedEffect(timeline, density) {
+        snapshotFlow { timeline.scale }.collect { if (it > 0f) onZoom(it / density.density) }
+    }
 
     val label = stringResource(R.string.studio_timeline)
     // What is read out changes by the second, not by the frame.
@@ -235,20 +245,29 @@ internal fun StudioTimeline(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     gesture.down(down)
                     var ups = down.uptimeMillis
-                    while (true) {
-                        val left = viewConfiguration.longPressTimeoutMillis - (ups - down.uptimeMillis)
-                        val event = if (gesture.mayHold) withTimeoutOrNull(left.coerceAtLeast(1)) { awaitPointerEvent() } else awaitPointerEvent()
-                        if (event == null) {
-                            if (gesture.hold()) held.performHapticFeedback(HapticFeedbackType.LongPress)
-                            continue
-                        }
-                        val pressed = event.changes.filter { it.pressed }
-                        if (pressed.isEmpty()) break
-                        ups = pressed.first().uptimeMillis
-                        gesture.moved(pressed, down)
-                        if (gesture.active) event.changes.forEach { it.consume() }
+                    val finish = { cut: Boolean ->
+                        gesture.up(scope, decay, cut, select = { select(it) }, trim = { i, s, us -> trim(i, s, us) }, move = { f, t -> move(f, t) }, add = { add() })
                     }
-                    gesture.up(scope, decay, select = { select(it) }, trim = { i, s, us -> trim(i, s, us) }, move = { f, t -> move(f, t) }, add = { add() })
+                    try {
+                        while (true) {
+                            val left = viewConfiguration.longPressTimeoutMillis - (ups - down.uptimeMillis)
+                            val event = if (gesture.mayHold) withTimeoutOrNull(left.coerceAtLeast(1)) { awaitPointerEvent() } else awaitPointerEvent()
+                            if (event == null) {
+                                if (gesture.hold()) held.performHapticFeedback(HapticFeedbackType.LongPress)
+                                continue
+                            }
+                            val pressed = event.changes.filter { it.pressed }
+                            if (pressed.isEmpty()) break
+                            ups = pressed.first().uptimeMillis
+                            gesture.moved(pressed, down)
+                            if (gesture.active) event.changes.forEach { it.consume() }
+                        }
+                    } catch (e: CancellationException) {
+                        // The screen changed under the finger: what it was moving stays where it is.
+                        if (gesture.active) finish(true)
+                        throw e
+                    }
+                    finish(false)
                 }
             }
     ) {
@@ -420,6 +439,7 @@ private class TimelineGesture(
     fun up(
         scope: CoroutineScope,
         decay: DecayAnimationSpec<Float>,
+        cut: Boolean,
         select: (Long?) -> Unit,
         trim: (Int, Boolean, Long) -> Unit,
         move: (Int, Int) -> Unit,
@@ -432,7 +452,10 @@ private class TimelineGesture(
                 if (onPlus && start.y in metrics.laneTop..(metrics.laneTop + metrics.laneHeight)) add()
                 else select(row.clips.getOrNull(clipAt(start))?.id)
             }
-            Mode.PAN -> fling(scope, decay)
+            Mode.PAN -> if (cut) {
+                timeline.held = false
+                preview.seek(timeline.lineUs)
+            } else fling(scope, decay)
             Mode.TRIM -> {
                 timeline.held = false
                 if (trimming) trim(selected, timeline.trimsStart, timeline.edgeUs)

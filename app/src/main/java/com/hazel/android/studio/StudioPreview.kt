@@ -152,10 +152,10 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         report(_state.value.playing, at)
     }
 
-    /** Lets the decoder and the file go while the screen is away; Play takes them up again. */
+    /** Lets the player go while the screen is away; Play makes it again. */
     fun rest() {
         report(false, now())
-        disarm()
+        release()
     }
 
     fun release() {
