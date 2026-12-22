@@ -70,6 +70,9 @@ object TempStorage {
     /** The trimmer's working copies; kept while an export runs. */
     const val TRIMS = "trims"
 
+    /** Clean copies being written, before they are saved; kept while the tool works. */
+    const val CLEANED = "cleaned"
+
     /** Copies of saved songs while their lyrics are changed; kept while one is in use. */
     const val LYRICS = "lyrics_edits"
 
@@ -139,6 +142,12 @@ object TempStorage {
                 labelRes = R.string.cleanup_category_trims_label,
                 descriptionRes = R.string.cleanup_category_trims_description,
                 bytes = sizeOf(StoragePaths.tempTrims)
+            ),
+            TempCategory(
+                id = CLEANED,
+                labelRes = R.string.clean_cleanup_label,
+                descriptionRes = R.string.clean_cleanup_description,
+                bytes = sizeOf(StoragePaths.tempCleaned)
             ),
             TempCategory(
                 id = LYRICS,
@@ -230,6 +239,7 @@ object TempStorage {
             KEPT -> return@withContext false
             "converted" -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempConverted)
             TRIMS -> if (com.hazel.android.trimmer.FileTrimmer.inUse) return@withContext false else wipe(StoragePaths.tempTrims)
+            CLEANED -> if (com.hazel.android.metadata.MetadataCleaner.busy) return@withContext false else wipe(StoragePaths.tempCleaned)
             LYRICS -> if (com.hazel.android.ui.screens.lyrics.LyricsFiles.inUse) return@withContext false
                 else wipe(com.hazel.android.ui.screens.lyrics.LyricsFiles.workDir(context))
             "other_cache" -> {

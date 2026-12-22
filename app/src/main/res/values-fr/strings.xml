@@ -489,6 +489,75 @@
     <string name="lyrics_tool_failed_body">La chanson n\'a pas pu être enregistrée avec ses paroles. Réessayez ou choisissez un autre fichier.</string>
     <string name="lyrics_tool_unreadable_title">Lecture du fichier impossible</string>
     <string name="lyrics_tool_unreadable_body">Ce fichier n\'est pas une chanson que Hazel peut lire. Choisissez-en un autre.</string>
+    <string name="clean_title">Nettoyer les métadonnées</string>
+    <string name="clean_row_summary">Photos, vidéos et chansons</string>
+    <string name="clean_description">Choisissez ce qu\'il faut retirer de vos photos, vidéos et chansons, puis enregistrez des copies propres. Les fichiers choisis ne sont jamais modifiés.</string>
+    <string name="clean_pick">Choisir des fichiers</string>
+    <string name="clean_pick_summary">Photos JPEG, PNG et WebP, vidéos et chansons. Les photos HEIC et RAW ne sont pas prises en charge.</string>
+    <string name="clean_saved_photos">Photos enregistrées dans</string>
+    <string name="clean_save">Enregistrer</string>
+    <string name="clean_save_count">Enregistrer %1$d</string>
+    <string name="clean_reading">Lecture</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d détail dans 1 fichier</item>
+        <item quantity="many">%d de détails dans 1 fichier</item>
+        <item quantity="other">%d détails dans 1 fichier</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d détail dans %2$d fichiers</item>
+        <item quantity="many">%1$d de détails dans %2$d fichiers</item>
+        <item quantity="other">%1$d détails dans %2$d fichiers</item>
+    </plurals>
+    <string name="clean_clear_all">Tout retirer</string>
+    <string name="clean_restore_all">Tout rétablir</string>
+    <string name="clean_removed_count">%1$d sur %2$d retirés</string>
+    <string name="clean_remove_one">Retirer %1$s</string>
+    <string name="clean_restore_one">Rétablir %1$s</string>
+    <string name="clean_removed_too">Retiré aussi, car cela peut répéter ce que vous avez retiré</string>
+    <string name="clean_removed_whole">Ce format ne peut être nettoyé qu\'en entier</string>
+    <string name="clean_progress">Nettoyage %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d information trouvée</item>
+        <item quantity="many">%d d\'informations trouvées</item>
+        <item quantity="other">%d informations trouvées</item>
+    </plurals>
+    <string name="clean_nothing_found">Aucune information trouvée</string>
+    <string name="clean_location_hidden">Android la cache à Hazel.</string>
+    <string name="clean_location_maybe">Android la cache peut-être à Hazel. Une copie enregistrée n\'en contient pas.</string>
+    <string name="clean_detail_location">Position</string>
+    <string name="clean_detail_sensor">Piste de mouvement et de position</string>
+    <string name="clean_detail_taken">Prise le</string>
+    <string name="clean_detail_edited">Modifiée le</string>
+    <string name="clean_detail_camera">Appareil photo</string>
+    <string name="clean_detail_lens">Objectif</string>
+    <string name="clean_detail_serial">Numéro de série</string>
+    <string name="clean_detail_author">Auteur</string>
+    <string name="clean_detail_copyright">Droits d\'auteur</string>
+    <string name="clean_detail_chapters">Chapitres</string>
+    <string name="clean_detail_software">Logiciel</string>
+    <string name="clean_detail_preview">Petite image d\'aperçu</string>
+    <string name="clean_detail_extra">Autre image ou vidéo incluse</string>
+    <string name="clean_detail_data_track">Piste de données supplémentaire</string>
+    <string name="clean_detail_camera_values">Autres valeurs de l\'appareil photo</string>
+    <string name="clean_detail_hidden">Données cachées de l\'appareil photo ou d\'une appli</string>
+    <string name="clean_problem_unsupported">Ce format n\'est pas pris en charge</string>
+    <string name="clean_problem_unreadable">Lecture impossible</string>
+    <string name="clean_problem_access">Déplacé, supprimé ou inaccessible à Hazel. Choisissez-le à nouveau.</string>
+    <string name="clean_problem_damaged">Le fichier est endommagé</string>
+    <string name="clean_problem_space">Espace libre insuffisant</string>
+    <string name="clean_problem_not_cleaned">Nettoyage impossible, aucune copie n\'a été enregistrée</string>
+    <string name="clean_problem_not_saved">Enregistrement impossible dans le dossier</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">%d copie nettoyée enregistrée</item>
+        <item quantity="many">%d de copies nettoyées enregistrées</item>
+        <item quantity="other">%d copies nettoyées enregistrées</item>
+    </plurals>
+    <string name="clean_result_none">Aucune copie enregistrée</string>
+    <string name="clean_result_body">Enregistré dans %1$s. Les fichiers choisis n\'ont pas été modifiés.</string>
+    <string name="clean_result_stopped">Arrêté avant de nettoyer le reste.</string>
+    <string name="clean_result_failed">Non enregistrés</string>
+    <string name="clean_cleanup_label">Copies nettoyées inachevées</string>
+    <string name="clean_cleanup_description">Restes de Nettoyer les métadonnées.</string>
     <string name="trimmer_description">Gardez la partie voulue d\'une vidéo ou d\'un audio. Les fichiers enregistrés figurent dans Tous les téléchargements.</string>
     <string name="trimmer_pick">Choisir un fichier</string>
     <string name="trimmer_pick_summary">Vidéo ou audio du téléphone</string>
@@ -1243,6 +1312,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Outils</string>
+    <string name="tools_section_create">Créer</string>
+    <string name="tools_section_original">Qualité d\'origine</string>
+    <string name="tools_section_original_hint">Le son et l\'image restent tels quels</string>
 
     <string name="direct_share_audio_language_default">Celle de la source</string>
 

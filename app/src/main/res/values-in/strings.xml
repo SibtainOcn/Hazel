@@ -471,6 +471,67 @@
     <string name="lyrics_tool_failed_body">Lagu tidak bisa disimpan dengan liriknya. Coba lagi atau pilih file lain.</string>
     <string name="lyrics_tool_unreadable_title">Tidak bisa membaca file</string>
     <string name="lyrics_tool_unreadable_body">File itu bukan lagu yang bisa dibaca Hazel. Pilih yang lain.</string>
+    <string name="clean_title">Bersihkan metadata</string>
+    <string name="clean_row_summary">Foto, video, dan lagu</string>
+    <string name="clean_description">Pilih apa yang dihapus dari foto, video, dan lagu, lalu simpan salinan bersih. File yang Anda pilih tidak pernah diubah.</string>
+    <string name="clean_pick">Pilih file</string>
+    <string name="clean_pick_summary">Foto JPEG, PNG, dan WebP, video, dan lagu. Foto HEIC dan RAW tidak didukung.</string>
+    <string name="clean_saved_photos">Foto disimpan ke</string>
+    <string name="clean_save">Simpan</string>
+    <string name="clean_save_count">Simpan %1$d</string>
+    <string name="clean_reading">Membaca</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="other">%d detail dalam 1 file</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="other">%1$d detail dalam %2$d file</item>
+    </plurals>
+    <string name="clean_clear_all">Hapus semua</string>
+    <string name="clean_restore_all">Pulihkan semua</string>
+    <string name="clean_removed_count">%1$d dari %2$d dihapus</string>
+    <string name="clean_remove_one">Hapus %1$s</string>
+    <string name="clean_restore_one">Pulihkan %1$s</string>
+    <string name="clean_removed_too">Ikut dihapus karena bisa mengulang yang Anda hapus</string>
+    <string name="clean_removed_whole">Format ini hanya bisa dibersihkan seluruhnya</string>
+    <string name="clean_progress">Membersihkan %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="other">%d detail ditemukan</item>
+    </plurals>
+    <string name="clean_nothing_found">Tidak ada detail ditemukan</string>
+    <string name="clean_location_hidden">Android menyembunyikannya dari Hazel.</string>
+    <string name="clean_location_maybe">Android mungkin menyembunyikannya dari Hazel. Salinan yang disimpan tidak memuatnya.</string>
+    <string name="clean_detail_location">Lokasi</string>
+    <string name="clean_detail_sensor">Trek gerakan dan lokasi</string>
+    <string name="clean_detail_taken">Diambil</string>
+    <string name="clean_detail_edited">Diedit</string>
+    <string name="clean_detail_camera">Kamera</string>
+    <string name="clean_detail_lens">Lensa</string>
+    <string name="clean_detail_serial">Nomor seri</string>
+    <string name="clean_detail_author">Pembuat</string>
+    <string name="clean_detail_copyright">Hak cipta</string>
+    <string name="clean_detail_chapters">Bab</string>
+    <string name="clean_detail_software">Perangkat lunak</string>
+    <string name="clean_detail_preview">Gambar pratinjau kecil</string>
+    <string name="clean_detail_extra">Gambar atau video lain di dalamnya</string>
+    <string name="clean_detail_data_track">Trek data tambahan</string>
+    <string name="clean_detail_camera_values">Nilai kamera lainnya</string>
+    <string name="clean_detail_hidden">Data tersembunyi kamera atau aplikasi</string>
+    <string name="clean_problem_unsupported">Format ini tidak didukung</string>
+    <string name="clean_problem_unreadable">Tidak dapat dibaca</string>
+    <string name="clean_problem_access">Dipindahkan, dihapus, atau tidak lagi bisa dibuka Hazel. Pilih lagi.</string>
+    <string name="clean_problem_damaged">File rusak</string>
+    <string name="clean_problem_space">Ruang kosong tidak cukup</string>
+    <string name="clean_problem_not_cleaned">Tidak dapat dibersihkan, jadi salinan tidak disimpan</string>
+    <string name="clean_problem_not_saved">Tidak dapat disimpan ke foldernya</string>
+    <plurals name="clean_result_saved">
+        <item quantity="other">%d salinan bersih disimpan</item>
+    </plurals>
+    <string name="clean_result_none">Tidak ada salinan yang disimpan</string>
+    <string name="clean_result_body">Disimpan ke %1$s. File yang kamu pilih tidak diubah.</string>
+    <string name="clean_result_stopped">Dihentikan sebelum sisanya dibersihkan.</string>
+    <string name="clean_result_failed">Tidak disimpan</string>
+    <string name="clean_cleanup_label">Salinan bersih yang belum selesai</string>
+    <string name="clean_cleanup_description">Sisa dari Bersihkan metadata.</string>
     <string name="trimmer_description">Simpan bagian yang Anda inginkan dari video atau audio. File tersimpan ada di Semua Unduhan.</string>
     <string name="trimmer_pick">Pilih file</string>
     <string name="trimmer_pick_summary">Video atau audio dari ponsel</string>
@@ -1169,6 +1230,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Alat</string>
+    <string name="tools_section_create">Buat</string>
+    <string name="tools_section_original">Kualitas asli</string>
+    <string name="tools_section_original_hint">Suara dan gambar tetap apa adanya</string>
 
     <string name="direct_share_audio_language_default">Default sumber</string>
 

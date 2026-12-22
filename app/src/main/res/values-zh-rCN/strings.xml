@@ -471,6 +471,67 @@
     <string name="lyrics_tool_failed_body">无法连同歌词保存这首歌曲。请重试或选择其他文件。</string>
     <string name="lyrics_tool_unreadable_title">无法读取文件</string>
     <string name="lyrics_tool_unreadable_body">该文件不是 Hazel 能读取的歌曲。请选择其他文件。</string>
+    <string name="clean_title">清除元数据</string>
+    <string name="clean_row_summary">照片、视频和歌曲</string>
+    <string name="clean_description">选择要从照片、视频和歌曲中移除的信息，然后保存干净的副本。所选文件不会被更改。</string>
+    <string name="clean_pick">选择文件</string>
+    <string name="clean_pick_summary">JPEG、PNG 和 WebP 照片、视频和歌曲。不支持 HEIC 和 RAW 照片。</string>
+    <string name="clean_saved_photos">照片保存到</string>
+    <string name="clean_save">保存</string>
+    <string name="clean_save_count">保存 %1$d 个</string>
+    <string name="clean_reading">正在读取</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="other">1 个文件中有 %d 项信息</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="other">%2$d 个文件中有 %1$d 项信息</item>
+    </plurals>
+    <string name="clean_clear_all">全部移除</string>
+    <string name="clean_restore_all">全部恢复</string>
+    <string name="clean_removed_count">已移除 %1$d/%2$d 项</string>
+    <string name="clean_remove_one">移除%1$s</string>
+    <string name="clean_restore_one">恢复%1$s</string>
+    <string name="clean_removed_too">一并移除，因为其中可能重复了您移除的信息</string>
+    <string name="clean_removed_whole">此格式只能整体清除</string>
+    <string name="clean_progress">正在清除 %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="other">找到 %d 项信息</item>
+    </plurals>
+    <string name="clean_nothing_found">未找到信息</string>
+    <string name="clean_location_hidden">Android 对 Hazel 隐藏了此信息。</string>
+    <string name="clean_location_maybe">Android 可能对 Hazel 隐藏了此信息。保存的副本中没有。</string>
+    <string name="clean_detail_location">位置</string>
+    <string name="clean_detail_sensor">运动和位置轨道</string>
+    <string name="clean_detail_taken">拍摄时间</string>
+    <string name="clean_detail_edited">编辑时间</string>
+    <string name="clean_detail_camera">相机</string>
+    <string name="clean_detail_lens">镜头</string>
+    <string name="clean_detail_serial">序列号</string>
+    <string name="clean_detail_author">作者</string>
+    <string name="clean_detail_copyright">版权</string>
+    <string name="clean_detail_chapters">章节</string>
+    <string name="clean_detail_software">软件</string>
+    <string name="clean_detail_preview">小预览图</string>
+    <string name="clean_detail_extra">内含的其他图片或视频</string>
+    <string name="clean_detail_data_track">额外数据轨道</string>
+    <string name="clean_detail_camera_values">其他相机参数</string>
+    <string name="clean_detail_hidden">隐藏的相机或应用数据</string>
+    <string name="clean_problem_unsupported">不支持此格式</string>
+    <string name="clean_problem_unreadable">无法读取</string>
+    <string name="clean_problem_access">文件已移动、删除或 Hazel 无法再打开。请重新选择。</string>
+    <string name="clean_problem_damaged">文件已损坏</string>
+    <string name="clean_problem_space">可用空间不足</string>
+    <string name="clean_problem_not_cleaned">无法清除，因此未保存副本</string>
+    <string name="clean_problem_not_saved">无法保存到文件夹</string>
+    <plurals name="clean_result_saved">
+        <item quantity="other">已保存 %d 个副本</item>
+    </plurals>
+    <string name="clean_result_none">未保存任何副本</string>
+    <string name="clean_result_body">已保存到 %1$s。所选文件未被更改。</string>
+    <string name="clean_result_stopped">在清除其余文件之前已停止。</string>
+    <string name="clean_result_failed">未保存</string>
+    <string name="clean_cleanup_label">未完成的副本</string>
+    <string name="clean_cleanup_description">清除元数据的残留文件。</string>
     <string name="trimmer_description">保留视频或音频中需要的部分。保存的文件会列在所有下载中。</string>
     <string name="trimmer_pick">选择文件</string>
     <string name="trimmer_pick_summary">手机上的视频或音频</string>
@@ -1169,6 +1230,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">工具</string>
+    <string name="tools_section_create">创建</string>
+    <string name="tools_section_original">原始质量</string>
+    <string name="tools_section_original_hint">声音和画面保持不变</string>
 
     <string name="direct_share_audio_language_default">来源默认</string>
 

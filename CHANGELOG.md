@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
 - A Lyrics tool in Preferences › Tools edits any song's lyrics and details and saves it to its own folder.
+- A Clean metadata tool in Preferences › Tools shows what photos, videos and songs reveal, such as location, and saves copies without the details you pick, or without any, in original quality.
 - Word by word lyrics fill as the song plays, on the Lyrics screen and in the player.
 - Getting started has a Tools step listing Converter, Trimmer and Lyrics.
 - Guide, FAQ, wiki and store text cover lyrics.
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A 2×2 quick actions widget with Media, Gallery and Downloads.
 
 ### Fixed
+- Buttons and other controls that showed a stock purple now use the accent colour.
 - The Converter keeps the video's own file name, plays the video with a seek bar and full screen, and shows its save folder before a file is picked.
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 - Sheets, dialogs and screens open more smoothly with Glass on.

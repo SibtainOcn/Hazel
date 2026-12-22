@@ -46,7 +46,12 @@ class ToolDirsTest {
         SettingsRepository.setSaveDir(context, SaveKind.AUDIO, "content://dl-audio", "DL audio")
         tools().forEach { (tool, dir) ->
             assertEquals(SaveDir(), dir, "$tool picked up a download folder")
-            assertEquals(if (tool.isVideo) "Download/Hazel/Video" else "Download/Hazel/Audio", tool.labelOf(dir))
+            val folder = when (tool) {
+                ToolDir.TRIMMER_VIDEO, ToolDir.CLEAN_VIDEO -> "Video"
+                ToolDir.CLEAN_PHOTO -> "Gallery"
+                else -> "Audio"
+            }
+            assertEquals("Download/Hazel/$folder", tool.labelOf(dir))
         }
 
         SettingsRepository.setToolDir(context, ToolDir.TRIMMER_VIDEO, "content://tv", "Trim video")
