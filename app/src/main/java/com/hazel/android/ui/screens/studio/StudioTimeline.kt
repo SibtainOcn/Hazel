@@ -241,8 +241,9 @@ internal fun StudioTimeline(
             .onSizeChanged { timeline.width = it.width.toFloat() }
             .pointerInput(metrics) {
                 awaitEachGesture {
-                    val gesture = TimelineGesture(timeline, metrics, row, selected, preview, haptics, viewConfiguration.touchSlop)
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    // After the finger is down: before it, this would hold the row and selection of the touch before.
+                    val gesture = TimelineGesture(timeline, metrics, row, selected, preview, haptics, viewConfiguration.touchSlop)
                     gesture.down(down)
                     var ups = down.uptimeMillis
                     val finish = { cut: Boolean ->
