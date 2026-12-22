@@ -74,6 +74,7 @@ internal class StudioShelf<K : Any, V : Any>(
         return null
     }
 
+    /** One larger than [atMost] said and without room counts as failed, else it would be made again for ever. */
     @Synchronized
     fun put(key: K, value: V) {
         drop(key)
@@ -83,7 +84,10 @@ internal class StudioShelf<K : Any, V : Any>(
             val order = kept.keys.filter { it !in ranks } + wanted.asReversed().filter { it in kept && ranks.getValue(it) > rank }
             for (other in order) if (bytes + size > room) drop(other)
         }
-        if (bytes + size > room) return
+        if (bytes + size > room) {
+            if (size > atMost(key)) failed += key
+            return
+        }
         kept[key] = value
         bytes += size
     }
@@ -242,7 +246,7 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
         val from = retriever ?: return null
         val how = if (thumb.exact) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            return from.getScaledFrameAtTime(thumb.us, how, w, h)
+            return from.getScaledFrameAtTime(thumb.us, how, w, h)?.let(StudioPictures::plain)
         }
         val whole = from.getFrameAtTime(thumb.us, how) ?: return null
         return Bitmap.createScaledBitmap(whole, w, h, true).also { if (it !== whole) whole.recycle() }

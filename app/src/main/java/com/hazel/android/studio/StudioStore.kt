@@ -94,7 +94,8 @@ object StudioStore {
         } catch (_: OutOfMemoryError) {
             false
         }
-        if (!done) draft.delete()
+        // The one aside is only opened while there is no other, and keeps its copies from being cleared.
+        if (done) File(folder, ASIDE).delete() else draft.delete()
         return done
     }
 

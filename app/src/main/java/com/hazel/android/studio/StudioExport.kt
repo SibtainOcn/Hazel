@@ -130,14 +130,14 @@ object StudioExport {
                     .also { if (it is State.Saved && !StudioFiles.editing) StudioStore.delete(app) }
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
-                val name = e.clip?.let { sources[it.source]?.name }
+                val source = e.clip?.let { sources[it.source] }
                 val reason = when {
                     outOfSpace(e) -> Reason.SPACE
                     e.starved && canvas != null -> Reason.HEAVY
-                    name != null -> Reason.READ
+                    source != null && !StudioFiles.opens(app, source.uriNow(app)) -> Reason.READ
                     else -> Reason.OTHER
                 }
-                State.Failed(reason, title, name)
+                State.Failed(reason, title, source?.name)
             } catch (e: Exception) {
                 Log.w(TAG, "Export failed: ${e.javaClass.simpleName}")
                 State.Failed(if (outOfSpace(e)) Reason.SPACE else Reason.OTHER, title)

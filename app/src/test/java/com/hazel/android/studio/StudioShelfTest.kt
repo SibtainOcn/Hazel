@@ -44,6 +44,16 @@ class StudioShelfTest {
         assertNotNull(shelf[69])
         assertNull("what is wanted less went", shelf[0])
     }
+
+    @Test
+    fun `pictures larger than said come to an end too`() {
+        val shelf = StudioShelf<Int, String>(100, { 10 }, { it.length })
+        shelf.want((0 until 20).toList())
+        var made = 0
+        while (made < 1000) shelf.put(shelf.next() ?: break, "x".repeat(30)).also { made++ }
+        assertEquals("each is tried once", 20, made)
+        assertEquals(listOf(0, 1, 2), (0 until 20).filter { shelf[it] != null })
+    }
 }
 
 // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.

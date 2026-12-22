@@ -160,7 +160,13 @@ internal object StudioPictures {
             if (scale < 1f) decoder.setTargetSize(
                 (info.size.width * scale).roundToInt().coerceAtLeast(1), (info.size.height * scale).roundToInt().coerceAtLeast(1)
             )
-        }
+        }.let(::plain)
+
+    /** With 4 bytes a pixel: pictures of 16 bits and HDR frames come with twice as many. */
+    fun plain(bitmap: Bitmap): Bitmap {
+        if (bitmap.config == Bitmap.Config.ARGB_8888) return bitmap
+        return (bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: throw OutOfMemoryError()).also { bitmap.recycle() }
+    }
 
     private fun decodeOld(context: Context, uri: Uri, side: Int): Bitmap? {
         val resolver = context.contentResolver

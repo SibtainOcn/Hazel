@@ -55,6 +55,10 @@ object StudioFiles {
         editors++
     }
 
+    /** False when the file is gone or no longer lent to Hazel. */
+    fun opens(context: Context, uri: Uri): Boolean =
+        runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { true } }.getOrNull() ?: false
+
     @Synchronized
     fun openExport() {
         exports++
