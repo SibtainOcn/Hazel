@@ -56,7 +56,7 @@ data class PreviewState(
  * Plays the row as the export will sound: one ExoPlayer with a clipped item for each part, so it
  * goes from one to the next without a gap. Main thread only.
  */
-class StudioPreview(private val context: Context, private val scope: CoroutineScope, private val uriOf: (Int) -> Uri) {
+class StudioPreview(private val context: Context, private val scope: CoroutineScope, private val isVideo: (Int) -> Boolean, private val uriOf: (Int) -> Uri) {
 
     private var player: ExoPlayer? = null
     private var ticker: Job? = null
@@ -99,10 +99,11 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
     }
 
     private val drawn = object : AnalyticsListener {
-        // Knows which item the picture is of, which the player itself may already have left.
         override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) {
-            val clip = row.clips.getOrNull(eventTime.windowIndex) ?: return
-            _state.value = _state.value.copy(rendered = clip.source)
+            val now = row.clips.getOrNull(player?.currentMediaItemIndex ?: return)?.source ?: return
+            // Near a clip's end this is told as of the next one, which is right only when the one now is already seen.
+            val waited = isVideo(now) && _state.value.rendered != now
+            _state.value = _state.value.copy(rendered = if (waited) now else row.clips.getOrNull(eventTime.windowIndex)?.source ?: now)
         }
     }
 

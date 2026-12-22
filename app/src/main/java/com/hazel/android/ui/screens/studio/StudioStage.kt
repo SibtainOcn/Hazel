@@ -55,7 +55,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -234,7 +234,7 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
             if (cropping) drawCrop(sheet, spot, touch.crop ?: seen.place.crop)
             else if (!played.playing && state.selected == seen.id) {
                 val at = StudioFrame.spot(touch.placeOf(seen), picture.aspect, sheet.width, sheet.height)
-                drawFrame(sheet, at, handle, margin, touch, accent)
+                drawFrame(sheet, at, seen.place.quarters, handle, margin, touch, accent)
             }
         }
     }
@@ -310,7 +310,7 @@ private class StageMove(
 
     override fun begin(at: Offset) {
         val s = spot
-        grip = now.state.selected == now.clip.id && !now.playing && (at - handleOf(sheet, s, view, margin)).getDistance() <= reach
+        grip = now.state.selected == now.clip.id && !now.playing && (at - handleOf(sheet, s, place.quarters, view, margin)).getDistance() <= reach
         inside = grip || s.holds(at.x - sheet.left, at.y - sheet.top)
     }
 
@@ -404,8 +404,8 @@ private fun cornersOf(sheet: Sheet, whole: StudioSpot, crop: StudioCrop): List<O
     sheet.on(whole, crop.left, 1 - crop.bottom), sheet.on(whole, 1 - crop.right, 1 - crop.bottom)
 )
 
-/** The round handle sits on the clip's last corner, or as near to it as the stage goes. */
-private fun handleOf(sheet: Sheet, spot: StudioSpot, view: Size, margin: Float): Offset = sheet.on(spot, 1f, 1f).let {
+/** The round handle sits on the lower right corner, however often the clip was rotated, or as near to it as the stage goes. */
+private fun handleOf(sheet: Sheet, spot: StudioSpot, quarters: Int, view: Size, margin: Float): Offset = sheet.on(spot, if (quarters < 2) 1f else 0f, if (quarters % 3 == 0) 1f else 0f).let {
     Offset(it.x.coerceIn(margin, (view.width - margin).coerceAtLeast(margin)), it.y.coerceIn(margin, (view.height - margin).coerceAtLeast(margin)))
 }
 
@@ -417,17 +417,20 @@ private fun outline(a: Offset, b: Offset, c: Offset, d: Offset) = Path().apply {
     close()
 }
 
-private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, handle: Painter, margin: Float, touch: Touch, accent: Color) {
+private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, handle: Painter, margin: Float, touch: Touch, accent: Color) {
     val line = 1.5.dp.toPx()
     val middle = Offset(sheet.left + sheet.width / 2, sheet.top + sheet.height / 2)
     if (touch.centredX) drawLine(accent, Offset(middle.x, sheet.top), Offset(middle.x, sheet.top + sheet.height), line)
     if (touch.centredY) drawLine(accent, Offset(sheet.left, middle.y), Offset(sheet.left + sheet.width, middle.y), line)
     drawPath(outline(sheet.on(spot, 0f, 0f), sheet.on(spot, 1f, 0f), sheet.on(spot, 1f, 1f), sheet.on(spot, 0f, 1f)), Color.White, style = Stroke(2.dp.toPx()))
-    val at = handleOf(sheet, spot, size, margin)
+    val at = handleOf(sheet, spot, quarters, size, margin)
     drawCircle(Color.White, 14.dp.toPx(), at)
     val icon = 16.dp.toPx()
-    // The arrow points away from the middle of the clip, upright or not.
-    translate(at.x - icon / 2, at.y - icon / 2) { with(handle) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(Color.Black)) } }
+    // Turned to point out of the corner it sits on.
+    withTransform({
+        rotate(90f, at)
+        translate(at.x - icon / 2, at.y - icon / 2)
+    }) { with(handle) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(Color.Black)) } }
 }
 
 private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop) {

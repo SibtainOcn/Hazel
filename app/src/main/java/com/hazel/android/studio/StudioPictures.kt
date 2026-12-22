@@ -39,6 +39,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.exp
 import kotlin.math.max
@@ -204,7 +205,7 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
         override fun sizeOf(key: StudioThumb, value: Bitmap) = value.allocationByteCount
     }
     private val large = LruCache<Int, Bitmap>(LARGE_COUNT)
-    private val unreadable = mutableSetOf<StudioThumb>()
+    private val unreadable: MutableSet<StudioThumb> = ConcurrentHashMap.newKeySet()
     @Volatile private var wanted: List<StudioThumb> = emptyList()
     @Volatile private var shown: List<Int> = emptyList()
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -233,6 +234,13 @@ class StudioThumbs(private val context: Context, scope: CoroutineScope, private 
 
     fun want(thumbs: List<StudioThumb>) {
         wanted = thumbs
+        wake.trySend(Unit)
+    }
+
+    /** Makes them again for files that were read anew: a cover may only be there now. */
+    fun renew(sources: Collection<Int>) {
+        sources.forEach(large::remove)
+        unreadable.removeAll { it.source in sources }
         wake.trySend(Unit)
     }
 

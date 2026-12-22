@@ -120,9 +120,9 @@ internal object StudioVideoCommands {
         if (canvas.blurred) {
             val side = BLUR_SIDE
             val (sw, sh) = if (picture.aspect >= 1) side to even(side / picture.aspect) else even(side * picture.aspect) to side
-            parts += "[a]${scale(picture, sw, sh, "area")},gblur=sigma=$BLUR_SIGMA," +
-                "scale=$w:$h:force_original_aspect_ratio=increase:flags=bicubic,crop=$w:$h,setsar=1," +
-                "lutyuv=y='(val-16)*$DIM+16':u='(val-128)*$DIM+128':v='(val-128)*$DIM+128'[blur]"
+            parts += "[a]${scale(picture, sw, sh, "area", "yuv444p")},gblur=sigma=$BLUR_SIGMA:steps=4," +
+                "lutyuv=y='(val-16)*$DIM+16':u='(val-128)*$DIM+128':v='(val-128)*$DIM+128'," +
+                "scale=$w:$h:force_original_aspect_ratio=increase:flags=bicubic,crop=$w:$h,setsar=1,format=yuv420p[blur]"
             parts += "[ground][blur]overlay=0:0:eof_action=repeat${if (seen == null) "[out]" else "[under]"}"
             under = "[under]"
         }
@@ -139,7 +139,7 @@ internal object StudioVideoCommands {
         return buildList {
             if (spot.mirrored) add("hflip")
             if (c != StudioCrop()) add("crop=w='max(2,iw*${n(c.width)})':h='max(2,ih*${n(c.height)})':x='iw*${n(c.left)}':y='ih*${n(c.top)}':exact=1")
-            add(scale(picture, w, h, "bicubic", alpha = true))
+            add(scale(picture, w, h, "bicubic", "yuva420p"))
             add("setsar=1")
             when {
                 spot.degrees.mod(360f) == 0f -> Unit
@@ -157,12 +157,12 @@ internal object StudioVideoCommands {
     }
 
     /** Sized and in the colours of the file, brighter pictures toned down once they are small. */
-    private fun scale(picture: StudioPicture, w: Int, h: Int, how: String, alpha: Boolean = false): String {
+    private fun scale(picture: StudioPicture, w: Int, h: Int, how: String, format: String): String {
         if (picture.hdr) return "scale=$w:$h:flags=$how,zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0," +
-            "zscale=t=bt709:m=bt709:r=tv,format=${if (alpha) "yuva420p" else "yuv420p"}"
+            "zscale=t=bt709:m=bt709:r=tv,format=$format"
         // What says nothing about its colours is read the way players do, by its size.
         val from = if (picture.coloured || picture.rate <= 0f || picture.height < 720 && picture.width < 1280) "" else ":in_color_matrix=bt709"
-        return "scale=$w:$h:flags=$how$from:out_color_matrix=bt709:out_range=tv,format=${if (alpha) "yuva420p" else "yuv420p"}"
+        return "scale=$w:$h:flags=$how$from:out_color_matrix=bt709:out_range=tv,format=$format"
     }
 
     /** Whole pixels, with both sides rounded where they are so that a full clip leaves no line at the edge. */

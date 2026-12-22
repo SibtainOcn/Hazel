@@ -125,7 +125,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private val peakJobs = mutableMapOf<Int, Job>()
     private val onePeak = Mutex()
 
-    val preview = StudioPreview(app, viewModelScope) { _state.value.sources.getValue(it).uri }
+    val preview = StudioPreview(app, viewModelScope, { _state.value.sources[it]?.run { picture != null && !still } == true }) { _state.value.sources.getValue(it).uri }
 
     val thumbs = StudioThumbs(app, viewModelScope) { _state.value.sources[it] }
 
@@ -175,6 +175,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
                 notice = missing?.let { song -> StudioNotice(R.string.studio_error_read, song.name) }
             )
         }
+        thumbs.renew(found.keys)
     }
 
     /** Writes the edit down now, for a screen going away. */
