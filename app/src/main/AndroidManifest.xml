@@ -39,7 +39,27 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
-        <!-- Music apps that hand out a song from their library, offered beside the file picker. -->
+        <!-- File explorers, galleries and music apps, to pick a file from. -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="audio/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:scheme="content" android:mimeType="vnd.android.cursor.dir/video" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:scheme="content" android:mimeType="vnd.android.cursor.dir/image" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PICK" />
             <data android:scheme="content" android:mimeType="vnd.android.cursor.dir/audio" />
@@ -430,6 +450,11 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <service
+            android:name=".studio.StudioService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!--
              Hazel in the system's "Open with" list for audio and video files: sound in the
              music sheet over the app it came from, a video full screen.
@@ -476,7 +501,7 @@
             android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widgets: Media, Gallery and Downloads, as a row and as a 2x2 square; Trimmer, Converter and Lyrics. -->
+        <!-- Home-screen widgets: Media, Gallery and Downloads, as a row and as a 2x2 square; Trimmer, Converter and Lyrics; Studio and Clean. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
             android:exported="true"
@@ -511,6 +536,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tools_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.StudioWidget"
+            android:exported="true"
+            android:label="@string/widget_studio_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/studio_widget_info" />
         </receiver>
 
         <!-- Reads the copied link for the widget's Media and Gallery, then gets out of the way. -->

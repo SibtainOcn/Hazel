@@ -60,6 +60,12 @@ object StoragePaths {
             File(appContext.getExternalFilesDir(null), "Trim")
         )
 
+    /** Hazel Studio's work: Android/data/com.hazel.android/files/Studio/, outside the download roots. */
+    val tempStudio: File
+        get() = ensureDir(
+            File(appContext.getExternalFilesDir(null), "Studio")
+        )
+
     /** Clean metadata work: Android/data/com.hazel.android/files/Clean/, outside the download roots. */
     val tempCleaned: File
         get() = ensureDir(

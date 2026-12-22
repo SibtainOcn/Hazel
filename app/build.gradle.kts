@@ -264,13 +264,19 @@ android {
             checkOnly += setOf(
                 "ForegroundServiceType", "ForegroundServicePermission", "MissingPermission",
                 "NewApi", "MissingClass", "Instantiatable", "WrongConstant",
-                "UnspecifiedRegisterReceiverFlag", "LaunchActivityFromNotification"
+                "UnspecifiedRegisterReceiverFlag", "UnspecifiedImmutableFlag",
+                "LaunchActivityFromNotification"
             )
             abortOnError = true
             warningsAsErrors = true
             checkDependencies = false
             checkReleaseBuilds = false
         }
+    }
+
+    // Checks that need a real ffmpeg, run by hand: see tools/tests/live/README.md.
+    if (project.hasProperty("liveTests")) {
+        sourceSets.getByName("test").kotlin.srcDir("../tools/tests/live/studio")
     }
 
     compileOptions {

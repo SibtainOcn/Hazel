@@ -42,7 +42,8 @@ enum class SaveKind(val folderName: String, val relativePath: String, val displa
  */
 enum class ToolDir(val kind: SaveKind) {
     TRIMMER_VIDEO(SaveKind.VIDEO), TRIMMER_AUDIO(SaveKind.AUDIO), CONVERTER(SaveKind.AUDIO), LYRICS(SaveKind.AUDIO),
-    CLEAN_PHOTO(SaveKind.GALLERY), CLEAN_VIDEO(SaveKind.VIDEO), CLEAN_AUDIO(SaveKind.AUDIO);
+    CLEAN_PHOTO(SaveKind.GALLERY), CLEAN_VIDEO(SaveKind.VIDEO), CLEAN_AUDIO(SaveKind.AUDIO),
+    STUDIO_AUDIO(SaveKind.AUDIO), STUDIO_VIDEO(SaveKind.VIDEO);
 
     val isVideo: Boolean get() = kind == SaveKind.VIDEO
 

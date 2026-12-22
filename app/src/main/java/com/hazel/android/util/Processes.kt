@@ -23,6 +23,11 @@ import kotlin.concurrent.thread
 object Processes {
     private val modern get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
+    /** Put before a command, it yields the CPU to the screen and to downloads: full speed when idle, no stutter when not. */
+    val NICE: List<String> by lazy {
+        File("/system/bin/nice").takeIf { it.canExecute() }?.let { listOf(it.path, "-n", "10") }.orEmpty()
+    }
+
     fun kill(p: Process) {
         if (modern) p.destroyForcibly() else p.destroy()
     }
@@ -34,9 +39,9 @@ object Processes {
         com.hazel.android.download.LocalTrim.waitFor(p, unit.toMillis(timeout))
 
     /** Starts [builder] with its stderr written to [file]; below Android 8 a small thread copies it. */
-    fun startWithErrorTo(builder: ProcessBuilder, file: File): Process {
-        if (modern) return builder.redirectError(file).start()
-        val process = builder.start()
+    fun startWithErrorTo(builder: ProcessBuilder, file: File, start: (ProcessBuilder) -> Process = { it.start() }): Process {
+        if (modern) return start(builder.redirectError(file))
+        val process = start(builder)
         thread(isDaemon = true, name = "stderr-copy") {
             runCatching { process.errorStream.use { input -> file.outputStream().use { input.copyTo(it) } } }
         }

@@ -42,6 +42,10 @@ fun Modifier.pressScale(interaction: InteractionSource, pressed: Float = 0.94f):
     }
 }
 
+/** How large something drawn by hand is while [held], on the same spring; read it while drawing. */
+@Composable
+fun heldScale(held: Boolean, to: Float): State<Float> = animateFloatAsState(if (held) to else 1f, PressSpring, label = "held")
+
 /** A corner radius that tightens while [interaction] is pressed, so the shape morphs too. */
 @Composable
 fun pressCorner(interaction: InteractionSource, resting: Dp, pressed: Dp): State<Dp> {

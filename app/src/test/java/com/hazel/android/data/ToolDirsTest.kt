@@ -47,7 +47,7 @@ class ToolDirsTest {
         tools().forEach { (tool, dir) ->
             assertEquals(SaveDir(), dir, "$tool picked up a download folder")
             val folder = when (tool) {
-                ToolDir.TRIMMER_VIDEO, ToolDir.CLEAN_VIDEO -> "Video"
+                ToolDir.TRIMMER_VIDEO, ToolDir.CLEAN_VIDEO, ToolDir.STUDIO_VIDEO -> "Video"
                 ToolDir.CLEAN_PHOTO -> "Gallery"
                 else -> "Audio"
             }

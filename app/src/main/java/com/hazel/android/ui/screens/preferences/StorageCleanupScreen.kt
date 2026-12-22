@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.ui.text.style.TextDirection
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.outlined.Collections
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Downloading
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -413,7 +415,7 @@ private fun SummaryCard(categories: List<TempCategory>, total: Long) {
         ) {
             Text(
                 formatFileSize(total).ifBlank { "0 KB" },
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displaySmall.copy(textDirection = TextDirection.Ltr),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -607,7 +609,7 @@ private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) 
     if (!hasFiles) {
         Text(
             formatFileSize(bytes).ifBlank { "0 KB" },
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -619,7 +621,7 @@ private fun SizeChip(bytes: Long, accent: Color, modifier: Modifier = Modifier) 
     Surface(modifier = modifier, shape = CircleShape, color = accent.copy(alpha = 0.16f)) {
         Text(
             formatFileSize(bytes),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
             fontWeight = FontWeight.Bold,
             color = accent,
             maxLines = 1,
@@ -759,6 +761,7 @@ private fun categoryColor(id: String): Color = hueColor(
         "converted" -> Hue.Green
         TempStorage.GALLERY -> Hue.Crimson
         TempStorage.KEPT -> Hue.Cream
+        TempStorage.STUDIO -> Hue.Pink
         else -> Hue.Violet
     },
     always = true
@@ -772,6 +775,7 @@ private fun categoryIcon(id: String): ImageVector = when (id) {
     "converted" -> Icons.Outlined.GraphicEq
     TempStorage.GALLERY -> Icons.Outlined.Collections
     TempStorage.KEPT -> Icons.Outlined.SaveAlt
+    TempStorage.STUDIO -> Icons.Outlined.ContentCut
     "other_cache" -> Icons.Outlined.Image
     else -> Icons.Outlined.FolderOpen
 }

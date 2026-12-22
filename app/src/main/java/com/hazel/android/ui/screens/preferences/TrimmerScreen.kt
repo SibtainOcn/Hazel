@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import com.hazel.android.studio.StudioPick
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,6 +55,7 @@ object ToolLaunch {
     @Volatile var convert: Uri? = null
     /** A song for the Lyrics tool, with the page it was downloaded from. */
     @Volatile var lyrics: Pair<Uri, String>? = null
+    @Volatile var studio: List<StudioPick>? = null
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

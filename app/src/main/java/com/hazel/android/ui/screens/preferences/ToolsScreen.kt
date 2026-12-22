@@ -17,13 +17,16 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import com.hazel.android.R
 
 /** Standalone utilities that work on files already on the phone. */
 @Composable
 fun ToolsScreen(
     onBack: () -> Unit,
+    onNavigateToStudio: () -> Unit,
     onNavigateToConverter: () -> Unit,
     onNavigateToTrimmer: () -> Unit,
     onNavigateToLyricsTool: () -> Unit,
@@ -34,6 +37,15 @@ fun ToolsScreen(
             {
                 ActionSettingRow(
                     Icons.Filled.GraphicEq,
+                    stringResource(R.string.studio_row_title),
+                    onNavigateToStudio,
+                    summary = stringResource(R.string.studio_row_hint),
+                    trailing = { PreferencesChevron() }
+                )
+            },
+            {
+                ActionSettingRow(
+                    ImageVector.vectorResource(R.drawable.music),
                     stringResource(R.string.preferences_converter),
                     onNavigateToConverter,
                     trailing = { PreferencesChevron() }

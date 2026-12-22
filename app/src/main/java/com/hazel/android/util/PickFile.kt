@@ -15,6 +15,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.MediaStore
 import androidx.activity.result.contract.ActivityResultContract
 
 /**
@@ -49,23 +50,45 @@ class PickFiles : ActivityResultContract<Array<String>, List<Uri>>() {
     }
 }
 
+/** What an app from [FileApps] handed over; empty when nothing was picked. */
+class HandedFiles : ActivityResultContract<Intent, List<Uri>>() {
+
+    override fun createIntent(context: Context, input: Intent): Intent = input
+
+    override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> = PickFiles().parseResult(resultCode, intent)
+}
+
+/** An app that hands over files, and how it is asked to. */
+class FileApp(val packageName: String, val label: String, val intent: Intent)
+
 /**
- * A song from the file picker or from a music app. The picker's sheet lists file apps only, so
- * this asks with a chooser that also offers the music apps that hand out a song from their own
- * library; [title] heads it.
+ * The apps to pick a file from: the system's Files first, then every file explorer, and the
+ * galleries or music apps with a library of their own. Android's chooser shows only two of those.
  */
-class PickSong(private val title: String) : ActivityResultContract<Unit, Uri?>() {
+object FileApps {
 
-    override fun createIntent(context: Context, input: Unit): Intent {
-        val files = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
-        val library = Intent(Intent.ACTION_PICK, android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)
-        val players = context.packageManager.queryIntentActivities(library, 0)
-            .filter { it.activityInfo.packageName != context.packageName }
-            .map { Intent(library).setClassName(it.activityInfo.packageName, it.activityInfo.name) }
-        if (players.isEmpty()) return files
-        return Intent.createChooser(files, title).putExtra(Intent.EXTRA_INITIAL_INTENTS, players.toTypedArray())
+    /** For files of all [types], which are of one [kind]. Call off the main thread. */
+    fun of(context: Context, kind: DefaultPlayers.Kind, types: Array<String>, many: Boolean): List<FileApp> {
+        val pm = context.packageManager
+        fun Intent.lent() = putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        fun asked(intent: Intent) = runCatching { pm.queryIntentActivities(intent, 0) }.getOrDefault(emptyList()).map { it.activityInfo }
+        // Android's photo sheet answers for pictures and videos like an app would.
+        val sheets = asked(Intent("android.provider.action.PICK_IMAGES")).mapTo(mutableSetOf()) { it.packageName }
+        fun answering(intent: Intent) = asked(intent)
+            .filter { it.exported && it.permission == null && it.packageName != context.packageName }
+            .filterNot { it.packageName in sheets }
+            .map { FileApp(it.packageName, it.applicationInfo.loadLabel(pm).toString(), Intent(intent).setClassName(it.packageName, it.name).lent()) }
+
+        // Unlike the others it gives lasting access.
+        val documents = PickFile().createIntent(context, types).setAction(Intent.ACTION_OPEN_DOCUMENT)
+        val files = answering(documents).take(1)
+        val library = when (kind) {
+            DefaultPlayers.Kind.VIDEO -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            DefaultPlayers.Kind.IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            DefaultPlayers.Kind.AUDIO -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        }
+        val others = answering(PickFile().createIntent(context, arrayOf(kind.wildcard))) +
+            answering(Intent(Intent.ACTION_PICK, library)) + answering(Intent(Intent.ACTION_PICK).setType(kind.wildcard))
+        return (files + others.sortedBy { it.label.lowercase() }.distinctBy { it.packageName }).distinctBy { it.packageName }
     }
-
-    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
-        intent?.data.takeIf { resultCode == Activity.RESULT_OK }
 }

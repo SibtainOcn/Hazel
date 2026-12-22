@@ -57,8 +57,11 @@ object AudioConvert {
     private val WAV_PCM = setOf("pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_u8")
     private const val FRAME_SIDE = 1280
 
-    internal fun source(prepared: FileTrimmer.Prepared): Source? {
-        val line = prepared.audioLine ?: return null
+    internal fun source(prepared: FileTrimmer.Prepared): Source? = sourceOf(prepared.audioLine)
+
+    /** [line] is a file's audio stream as `ffmpeg -i` lists it. */
+    internal fun sourceOf(line: String?): Source? {
+        if (line == null) return null
         val m = AUDIO_LINE.find(line) ?: return null
         val codec = m.groupValues[2].lowercase()
         val layout = line.substringAfter(" Hz, ", "").substringBefore(',').trim()

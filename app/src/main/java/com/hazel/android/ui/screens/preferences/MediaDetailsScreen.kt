@@ -47,6 +47,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,6 +68,9 @@ import com.hazel.android.ui.screens.download.EditableField
 import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.util.PickFile
+
+private val DETAILS = listSaver<FileTrimmer.Details, String>({ it.toList() }, FileTrimmer.Details::ofList)
+private val COVER = Saver<CoverChoice, String>({ it.toText() }, CoverChoice::ofText)
 
 /** The picture a cover choice shows: the new one, none, or the file's own [artwork]. */
 internal fun coverShown(cover: CoverChoice, artwork: String?): String? = when (cover) {
@@ -88,8 +94,8 @@ internal fun MediaDetailsScreen(
     onDone: (FileTrimmer.Details, CoverChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var details by remember { mutableStateOf(initial) }
-    var choice by remember { mutableStateOf(cover) }
+    var details by rememberSaveable(stateSaver = DETAILS) { mutableStateOf(initial) }
+    var choice by rememberSaveable(stateSaver = COVER) { mutableStateOf(cover) }
     val picker = rememberLauncherForActivityResult(PickFile()) { uri -> if (uri != null) choice = CoverChoice.Replace(uri) }
     Dialog(
         onDismissRequest = onDismiss,

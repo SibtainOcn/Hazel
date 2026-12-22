@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.components
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,8 @@ fun CardTag(
     Surface(shape = RoundedCornerShape(4.dp), color = background, modifier = modifier) {
         Text(
             text,
-            style = MaterialTheme.typography.labelSmall,
+            // By its own letters, so that a size reads "1.7 MB" in Urdu too.
+            style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Content),
             fontWeight = FontWeight.SemiBold,
             color = foreground,
             // A tag is always one line; one wider than its room is cut short, never wrapped

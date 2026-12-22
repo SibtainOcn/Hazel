@@ -74,6 +74,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
             // Back on screen: a read usually follows, so yt-dlp is loaded ahead of it.
             override fun onStart(owner: LifecycleOwner) {
                 if (libraryInitStarted.get()) EngineRuntime.warm(this@HazelApp)
+                com.hazel.android.download.DownloadNotificationHelper.cancelTimeLimit(this@HazelApp)
             }
             override fun onStop(owner: LifecycleOwner) = EngineSpares.onBackground()
         })
@@ -98,6 +99,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
         com.hazel.android.util.NotificationSwitches.watch(this, applicationScope)
         com.hazel.android.util.HapticSwitch.watch(this, applicationScope)
         applicationScope.launch { com.hazel.android.data.BackupRepository.onLaunch(this@HazelApp) }
+        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.hazel.android.studio.StudioFiles.tidy(this@HazelApp) }
 
         // Unpacking yt-dlp and FFmpeg is the heaviest thing the app ever does at launch,
         // and starting it here put it in competition with the work that gets the first

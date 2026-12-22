@@ -11,8 +11,6 @@
 
 package com.hazel.android.ui.screens.preferences
 
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Lyrics
@@ -48,7 +46,8 @@ import com.hazel.android.ui.screens.lyrics.LyricsChoice
 import com.hazel.android.ui.screens.lyrics.LyricsEditor
 import com.hazel.android.ui.screens.lyrics.LyricsToolViewModel
 import com.hazel.android.ui.screens.lyrics.rememberLyricsSettings
-import com.hazel.android.util.PickSong
+import com.hazel.android.ui.components.rememberFilePicker
+import com.hazel.android.util.DefaultPlayers
 
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
@@ -62,11 +61,9 @@ fun LyricsToolScreen(onBack: () -> Unit) {
     val settings = rememberLyricsSettings()
     var editing by remember { mutableStateOf(false) }
 
-    val picker = rememberLauncherForActivityResult(PickSong(stringResource(R.string.lyrics_tool_pick))) { uri ->
-        if (uri != null) vm.pick(context, uri)
-    }
-    fun pick() = runCatching { picker.launch(Unit) }
-        .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+    val picker = rememberFilePicker { files -> files.firstOrNull()?.let { vm.pick(context, it) } }
+    val pickTitle = stringResource(R.string.lyrics_tool_pick)
+    fun pick() = picker.open(pickTitle, DefaultPlayers.Kind.AUDIO, many = false)
 
     LaunchedEffect(Unit) {
         val handed = ToolLaunch.lyrics

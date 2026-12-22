@@ -55,6 +55,7 @@ object DownloadNotificationHelper {
      * state under the same id would be posting something on its way out.
      */
     private const val PAUSED_NOTIFICATION_ID = 1003
+    private const val TIME_LIMIT_NOTIFICATION_ID = 1004
 
     private const val REQUEST_PAUSE = 2001
     private const val REQUEST_RESUME = 2002
@@ -433,12 +434,15 @@ object DownloadNotificationHelper {
             if (progress in 1..100) add("$progress%")
             if (totalBytes > 0) add("${formatSize(doneBytes)} / ${formatSize(totalBytes)}")
         }.joinToString("  ·  ")
+        // Resuming from the shade would be refused: only opening the app gives the time back.
+        val openToResume = DownloadService.outOfTime
+        val note = context.getString(R.string.notification_time_limit_text)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(shortTitle(mediaTitle).ifBlank { "Hazel" })
-            .setContentText(detail)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
+            .setContentText(if (openToResume) note else detail)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (openToResume) "$detail\n$note" else detail))
             .setSubText(if (progress in 1..100) "$progress%" else null)
             .setProgress(100, progress.coerceIn(0, 100), false)
             // Held in the shade rather than swept away with the run that stopped. A paused
@@ -450,11 +454,13 @@ object DownloadNotificationHelper {
             .setContentIntent(launchPendingIntent(context, ROUTE_RUNNING))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .addAction(
-                R.drawable.ic_notification_resume,
-                context.getString(R.string.notification_action_resume),
-                actionIntent(context, DownloadActionReceiver.ACTION_RESUME, REQUEST_RESUME)
-            )
+            .apply {
+                if (!openToResume) addAction(
+                    R.drawable.ic_notification_resume,
+                    context.getString(R.string.notification_action_resume),
+                    actionIntent(context, DownloadActionReceiver.ACTION_RESUME, REQUEST_RESUME)
+                )
+            }
             .addAction(
                 R.drawable.ic_notification_cancel,
                 context.getString(R.string.notification_action_cancel),
@@ -462,6 +468,26 @@ object DownloadNotificationHelper {
             )
 
         mgr.notify(PAUSED_NOTIFICATION_ID, builder.build())
+    }
+
+    /** Says a gallery download needs the app open to go on, once Android's background time is used up. */
+    fun showTimeLimit(context: Context) {
+        cancelProgress(context)
+        if (!NotificationSwitches.on(NotificationSwitches.Kind.PROGRESS)) return
+        createChannels(context)
+        val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notification_time_limit_title))
+            .setContentText(context.getString(R.string.notification_time_limit_text))
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setContentIntent(launchPendingIntent(context, ROUTE_RUNNING))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+        context.getSystemService(NotificationManager::class.java).notify(TIME_LIMIT_NOTIFICATION_ID, builder.build())
+    }
+
+    fun cancelTimeLimit(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(TIME_LIMIT_NOTIFICATION_ID)
     }
 
     /** Takes the held notification down, for a download that is running again. */

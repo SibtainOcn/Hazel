@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
+- Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
+- A home-screen widget with Studio and Clean, which are in the app icon's shortcuts too in place of Preferences.
+- Hazel Studio puts text, drawings, and videos or pictures in front of your video, each with its own time and place.
+- Hazel Studio and the Lyrics tool pick files from any file explorer, gallery or music app, and Studio keeps a copy of files other apps only lend.
+- Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.
+- Hazel Studio fills empty space behind clips with a color, a picture or a blur of any strength.
+- Hazel Studio shows the edit in full screen, with the text, layers and background on it.
+- Hazel Studio exports long clips piece by piece with less memory, says when Android stopped an export, and warns when an edit is too heavy for the phone right now.
+- Hazel Studio's rows show when there are more of them, go on after a flick, and take a layer dropped in front of the first one.
+- Going back while Hazel Studio exports asks before stopping it.
+- Hazel Studio's header has one small menu with the file's details and New edit.
+- Hazel Studio fills in the file's details from your downloads and from pictures, and the link field only takes real links, in the trimmer and converter too.
+- Leaving Hazel Studio asks whether to save the edit, and an edit Android closed comes back with the open tool as it was.
+- Holding a download offers Hazel Studio, which adds the file to your edit; selected downloads go there together.
+- Hazel Studio plays videos and music clips from 0.25x to 4x, with the pitch kept or changed along.
+- Hazel Studio adjusts brightness, contrast, saturation, warmth, hue and fade, for one clip or the whole video.
+- Hazel Studio's preview can be shown lighter while you edit, without changing the exported video.
+- Hazel Studio's timeline zooms in to single frames, and cuts in videos and pictures land on one.
+- Hazel Studio picks videos, pictures and music from your Hazel downloads too, hidden and archived ones included.
+- Hazel Studio in Preferences › Tools cuts, orders and joins music on a timeline and saves them as one file, without encoding when they share a format.
+- Hazel Studio takes videos and pictures too, moved, cropped and turned on the preview, and saves everything as one MP4. Music can play under them in audio rows, each clip with its own volume.
 - A Lyrics tool in Preferences › Tools edits any song's lyrics and details and saves it to its own folder.
 - A Clean metadata tool in Preferences › Tools shows what photos, videos and songs reveal, such as location, and saves copies without the details you pick, or without any, in original quality.
 - Word by word lyrics fill as the song plays, on the Lyrics screen and in the player.
@@ -22,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Background downloads card in Preferences is redesigned, with an Allow button.
 
 ### Fixed
+- The app name on the opening screen reads the right way round in right-to-left languages.
+- The GitHub star count in Preferences shimmers while it loads.
+- File sizes in Preferences read the right way round in Urdu, and after changing the language.
+- Downloads running in the background for six hours on Android 15 pause and can be resumed instead of closing the app.
 - Buttons and other controls that showed a stock purple now use the accent colour.
 - The Converter keeps the video's own file name, plays the video with a seek bar and full screen, and shows its save folder before a file is picked.
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.

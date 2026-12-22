@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -92,7 +93,6 @@ import com.hazel.android.data.SavedItem
 import com.hazel.android.data.SavedRepository
 import com.hazel.android.download.SavedDownloads
 import com.hazel.android.download.SavedReader
-import androidx.compose.material.icons.filled.ContentCopy
 import com.hazel.android.R
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.data.FailedDownload
@@ -513,7 +513,7 @@ fun DownloadActivityScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.saved_copy_all)) },
-                                icon = Icons.Filled.ContentCopy,
+                                icon = ImageVector.vectorResource(R.drawable.ic_copy),
                                 tone = MenuTone.Neutral,
                                 enabled = savedList.isNotEmpty(),
                                 onClick = {

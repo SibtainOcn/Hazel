@@ -11,6 +11,15 @@
 
 package com.hazel.android.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.AnimatedContent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -138,7 +147,12 @@ private fun shortCount(n: Int): String = when {
 fun GitHubStarButton(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val context = LocalContext.current
     var stars by remember { mutableStateOf(GitHubStars.cached()) }
-    LaunchedEffect(Unit) { stars = GitHubStars.load(context.applicationContext) }
+    var loading by remember { mutableStateOf(stars == null) }
+    LaunchedEffect(Unit) {
+        stars = GitHubStars.load(context.applicationContext)
+        loading = false
+    }
+    val moving = rememberAnimationsOn()
     val label = stars?.let { pluralStringResource(R.plurals.github_stars_desc, it, it) }
         ?: stringResource(R.string.github_open_desc)
     Row(
@@ -149,19 +163,32 @@ fun GitHubStarButton(modifier: Modifier = Modifier, onClick: (() -> Unit)? = nul
             .clickable(role = Role.Button) { onClick?.invoke() ?: openRepo(context) }
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         val ink = MaterialTheme.colorScheme.onSurface
         Icon(painterResource(R.drawable.ic_github), null, tint = ink, modifier = Modifier.size(20.dp))
-        stars?.let {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        AnimatedContent(
+            targetState = stars to (loading && stars == null),
+            transitionSpec = {
+                if (!moving) EnterTransition.None togetherWith ExitTransition.None
+                else fadeIn(tween(320)) togetherWith fadeOut(tween(220)) using SizeTransform(clip = false)
+            },
+            contentAlignment = Alignment.CenterStart,
+            label = "stars"
+        ) { (count, waiting) ->
+            val row = Modifier.padding(start = 9.dp)
+            if (count != null) Row(row, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(
                     painterResource(R.drawable.ic_star_outline), null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(15.dp)
                 )
-                Text(shortCount(it), color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                Text(shortCount(count), color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+            } else if (waiting) ShimmerHost(row) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(Modifier.size(15.dp).shimmerBlock(CircleShape))
+                    Box(Modifier.size(width = 26.dp, height = 13.dp).shimmerBlock())
+                }
             }
         }
     }

@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
@@ -181,6 +182,7 @@ fun HistoryScreen(
     onDownloadAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    onStudio: (List<com.hazel.android.data.HistoryEntry>) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onLyrics: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
@@ -410,6 +412,7 @@ fun HistoryScreen(
             hidden = entry.hidden,
             noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
+            onStudio = { onStudio(listOf(entry)) }.takeIf { present && entry.fileUri.isNotBlank() },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
             onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
@@ -430,6 +433,15 @@ fun HistoryScreen(
                 archiveIcon = archiveIcon,
                 archiveLabel = archiveLabel,
                 onArchive = { HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let(archive) },
+                onStudio = {
+                    // In the order they were picked, which is the order they get in the edit.
+                    val shown = visible.associateBy { it.id }
+                    val picked = selected.mapNotNull(shown::get).filter { it.fileUri.isNotBlank() }
+                    if (picked.isNotEmpty()) {
+                        exitSelection()
+                        onStudio(picked)
+                    }
+                },
                 onAct = {
                     HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let { actionFor = it }
                 }
@@ -1047,6 +1059,7 @@ private fun SelectionHeader(
     archiveIcon: ImageVector,
     @androidx.annotation.StringRes archiveLabel: Int,
     onArchive: () -> Unit,
+    onStudio: () -> Unit,
     onAct: () -> Unit
 ) {
     Row(
@@ -1081,6 +1094,9 @@ private fun SelectionHeader(
         }
         IconButton(onClick = onArchive, enabled = count > 0) {
             Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
+        }
+        IconButton(onClick = onStudio, enabled = count > 0) {
+            Icon(Icons.Filled.GraphicEq, contentDescription = stringResource(R.string.studio_row_title))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.history_menu_action))
@@ -1219,6 +1235,8 @@ internal class EntryActions(
     /** Gone only because Hazel lost access to its folder; the folder card asks for it again. */
     val noAccess: Boolean = false,
     val onTags: () -> Unit = {},
+    /** Null when the entry's file is gone. */
+    val onStudio: (() -> Unit)? = null,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null,
@@ -1251,7 +1269,7 @@ enum class HistoryView(
 
 /** The screen's title, which opens the other views. */
 @Composable
-private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+internal fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
     val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
     Box {

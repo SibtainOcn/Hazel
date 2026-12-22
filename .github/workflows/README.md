@@ -46,12 +46,18 @@ still saves a cache with missing jars.
   [scripts/test_summary.py](../scripts/test_summary.py) writes the counts to the job summary
   and posts them as the **Test results** status, e.g. `230/230 passed · 10s`, with each failing
   test flagged on its file.
+- **Crash checks:** `:app:lintGithubDebug -PcrashLint`, only the lint rules whose finding is a crash
+  or a refused service on a phone. The list is `crashLint` in `app/build.gradle.kts`; there is no
+  baseline, so a new rule goes in only when the current code passes it.
 - **Build APK:** debug on pull requests (unsigned, universal). Release on a push to `main`
   (signed, arm64-v8a uploaded for 3 days).
 
 CI checks the real code and the resources, nothing else. Layouts, colours and text are checked
 on a device, not in tests. `tools/tests/live/` holds network checks run by hand; CI never runs
 them. Behaviour worth guarding in CI gets one short Kotlin unit test.
+
+The tests marked "Permanent" in `app/src/test/java/com/hazel/android/studio/` and those in
+`.../metadata/` guard Hazel Studio and Clean metadata: keep them while those tools exist.
 
 Test results is informational. Do not make it a required check: pull requests from forks
 cannot post it, so it would block them.

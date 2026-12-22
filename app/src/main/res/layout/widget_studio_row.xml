@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/Widget.Hazel.Root">
+
+    <LinearLayout
+        android:id="@+id/action_studio"
+        android:contentDescription="@string/studio_title"
+        style="@style/Widget.Hazel.Pill.Row">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_studio" />
+        <TextView android:id="@+id/label_studio" style="@style/Widget.Hazel.PillLabel.Row" android:text="@string/studio_title" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_clean"
+        android:contentDescription="@string/nav_clean"
+        style="@style/Widget.Hazel.Pill.Row"
+        android:layout_marginStart="6dp">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_widget_clean" />
+        <TextView android:id="@+id/label_clean" style="@style/Widget.Hazel.PillLabel.Row" android:text="@string/nav_clean" />
+    </LinearLayout>
+</LinearLayout>

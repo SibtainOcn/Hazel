@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -312,7 +313,7 @@ internal fun PreferenceRow(
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (trailingText != null) {
-                    Text(trailingText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    Text(trailingText, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr), color = MaterialTheme.colorScheme.primary, maxLines = 1)
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 PreferencesChevron()

@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens
 
+import com.hazel.android.ui.components.LeftToRight
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -193,17 +194,20 @@ fun SplashScreen(
                 }
             }
             Spacer(Modifier.height(18.dp))
-            Row {
-                word.forEachIndexed { i, ch ->
-                    BasicText(
-                        text = ch.toString(),
-                        style = wordStyle,
-                        modifier = Modifier.graphicsLayer {
-                            val v = SplashTimeline.letter(i, clock.floatValue)
-                            alpha = v
-                            translationY = (1f - v) * rise
-                        }
-                    )
+            // Letter by letter, so a right-to-left language would turn the name around.
+            LeftToRight {
+                Row {
+                    word.forEachIndexed { i, ch ->
+                        BasicText(
+                            text = ch.toString(),
+                            style = wordStyle,
+                            modifier = Modifier.graphicsLayer {
+                                val v = SplashTimeline.letter(i, clock.floatValue)
+                                alpha = v
+                                translationY = (1f - v) * rise
+                            }
+                        )
+                    }
                 }
             }
         }

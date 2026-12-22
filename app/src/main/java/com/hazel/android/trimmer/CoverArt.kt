@@ -25,6 +25,20 @@ sealed interface CoverChoice {
     data object Keep : CoverChoice
     data object Remove : CoverChoice
     data class Replace(val uri: Uri) : CoverChoice
+
+    fun toText(): String = when (this) {
+        Keep -> "keep"
+        Remove -> "remove"
+        is Replace -> uri.toString()
+    }
+
+    companion object {
+        fun ofText(text: String): CoverChoice = when (text) {
+            "keep" -> Keep
+            "remove" -> Remove
+            else -> Replace(Uri.parse(text))
+        }
+    }
 }
 
 /** Covers for audio files: picked pictures made into JPEG, then attached the way each container takes them. */

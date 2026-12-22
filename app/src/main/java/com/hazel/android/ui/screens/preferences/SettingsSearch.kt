@@ -121,6 +121,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(prefs, "storage_locations", R.string.preferences_downloads to null)
     on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
     on(prefs, "tools", R.string.tools_title to null)
+    on(R.string.tools_title, "studio", R.string.studio_row_title to R.string.studio_row_hint)
     on(R.string.tools_title, "converter", R.string.preferences_converter to null)
     on(R.string.tools_title, "trimmer", R.string.trimmer_row_title to null)
     on(R.string.tools_title, "lyrics_tool", R.string.lyrics_tool_row to null)
