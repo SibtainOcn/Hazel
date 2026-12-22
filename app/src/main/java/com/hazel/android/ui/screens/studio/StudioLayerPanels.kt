@@ -79,17 +79,17 @@ import com.hazel.android.ui.components.rememberHaptics
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val COLORS = listOf(
+internal val COLORS = listOf(
     0xFFFFFFFF, 0xFF111111, 0xFFFFD54A, 0xFFFF8A4C, 0xFFEF5350, 0xFFF48FB1, 0xFF9575CD, 0xFF4FC3F7, 0xFF4FD1C4, 0xFF81C784
 ).map { it.toInt() }
 
 /** Colours to choose from, with none at all in front where that [canBeNone]. */
 @Composable
-private fun Colors(chosen: Int?, canBeNone: Boolean = false, onPick: (Int?) -> Unit) {
+internal fun Colors(chosen: Int?, canBeNone: Boolean = false, colors: List<Int> = COLORS, onPick: (Int?) -> Unit) {
     val haptics = rememberHaptics()
     val scheme = MaterialTheme.colorScheme
-    StudioChoices(if (canBeNone) listOf(null) + COLORS else COLORS, chosen = { it == chosen }) { color, placed ->
-        val name = if (color == null) stringResource(R.string.processing_none) else stringResource(R.string.studio_color, COLORS.indexOf(color) + 1)
+    StudioChoices(if (canBeNone) listOf(null) + colors else colors, chosen = { it == chosen }) { color, placed ->
+        val name = if (color == null) stringResource(R.string.processing_none) else stringResource(R.string.studio_color, colors.indexOf(color) + 1)
         val interaction = remember { MutableInteractionSource() }
         val on = color == chosen
         val corner = pressCorner(interaction, resting = if (on) 12.dp else 20.dp, pressed = 9.dp)
@@ -117,7 +117,7 @@ private fun Colors(chosen: Int?, canBeNone: Boolean = false, onPick: (Int?) -> U
 
 /** A name with its value, and the slider under them. It catches on [rest]. */
 @Composable
-private fun Amount(label: String, value: Int, range: IntRange, rest: Int?, shown: String = "$value", onChange: (Int) -> Unit) {
+internal fun Amount(label: String, value: Int, range: IntRange, rest: Int?, shown: String = "$value", onChange: (Int) -> Unit) {
     val haptics = rememberHaptics()
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

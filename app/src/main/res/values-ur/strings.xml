@@ -511,9 +511,9 @@
     <string name="studio_preview">پیش نظارہ</string>
     <string name="studio_whole_video">پوری ویڈیو</string>
     <string name="studio_ratio_original">اصل</string>
-    <string name="studio_space">خالی جگہ</string>
-    <string name="studio_space_black">سیاہ</string>
-    <string name="studio_space_blurred">دھندلی ویڈیو</string>
+    <string name="studio_back_blur">دھندلاہٹ</string>
+    <string name="studio_back_strength">شدت</string>
+    <string name="studio_back_full">آپ کے کلپس پوری ویڈیو بھر رہے ہیں۔ پس منظر دیکھنے کے لیے کسی کلپ کو چھوٹا کریں یا تناسب بدلیں۔</string>
     <string name="studio_crop_free">آزاد</string>
     <string name="studio_crop_square">مربع</string>
     <string name="studio_rotate">گھمائیں</string>

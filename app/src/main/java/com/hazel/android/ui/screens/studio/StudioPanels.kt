@@ -112,7 +112,11 @@ internal enum class StudioAsk(val title: Int) {
     ADD(R.string.studio_import),
     AUDIO(R.string.studio_tool_audio),
     REPLACE(R.string.studio_tool_replace),
-    OVERLAY(R.string.studio_tool_overlay)
+    OVERLAY(R.string.studio_tool_overlay),
+    BACKGROUND(R.string.subtitles_background);
+
+    /** Takes one file only. */
+    val single: Boolean get() = this == REPLACE || this == BACKGROUND
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -202,7 +206,7 @@ internal fun StudioRatioPanel(vm: StudioViewModel, state: StudioState, modifier:
     val scheme = MaterialTheme.colorScheme
     Panel(
         vm, stringResource(R.string.studio_tool_ratio), stringResource(R.string.studio_whole_video), modifier,
-        onReset = { vm.draft { it.copy(ratio = 0f, blurred = false) } }
+        onReset = { vm.draft { it.copy(ratio = 0f) } }
     ) {
         StudioChoices(RATIOS, chosen = { state.shown.ratio == it.second }) { (name, ratio), placed ->
             val chosen = state.shown.ratio == ratio
@@ -235,20 +239,6 @@ internal fun StudioRatioPanel(vm: StudioViewModel, state: StudioState, modifier:
                     style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
                     color = if (chosen) scheme.onPrimary else scheme.onSurface
                 )
-            }
-        }
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            Faint(stringResource(R.string.studio_space), Modifier.padding(start = 4.dp, bottom = 6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(false to R.string.studio_space_black, true to R.string.studio_space_blurred).forEachIndexed { i, (blurred, label) ->
-                    val chosen = state.shown.blurred == blurred
-                    Half(stringResource(label), null, chosen, first = i == 0) { interaction ->
-                        Modifier.selectable(selected = chosen, interactionSource = interaction, indication = ripple(), role = Role.RadioButton) {
-                            if (!chosen) haptics.pick()
-                            vm.draft { it.copy(blurred = blurred) }
-                        }
-                    }
-                }
             }
         }
     }

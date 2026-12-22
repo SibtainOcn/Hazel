@@ -151,8 +151,8 @@ data class StudioProject(
     val rows: List<StudioRow> = listOf(StudioRow()),
     /** Width by height of the video; 0 takes the shape of its first video or picture. */
     val ratio: Float = 0f,
-    /** Empty space shows a blurred copy of the clip instead of black. */
-    val blurred: Boolean = false,
+    /** What is seen where the clips leave space. */
+    val back: StudioBack = StudioBack(),
     /** Every clip is silent, whatever its own setting. */
     val muted: Boolean = false,
     /** The colours of the whole video, on top of those of its clips. */
@@ -161,6 +161,8 @@ data class StudioProject(
 
     val main: StudioRow = rows.first { it.kind == RowKind.MAIN }
     val clips: List<StudioClip> get() = rows.flatMap { it.clips }
+    /** Every file it is made of. */
+    val sources: Set<Int> get() = clips.mapTo(linkedSetOf()) { it.source }.also { all -> back.image?.let(all::add) }
 
     /** With [row] as the main row; what sounds beside it moves along. */
     fun withMain(row: StudioRow): StudioProject =

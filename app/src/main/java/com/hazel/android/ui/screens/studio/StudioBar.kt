@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.material.icons.filled.Wallpaper
 import kotlin.math.roundToInt
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.snap
@@ -94,17 +95,17 @@ import kotlinx.coroutines.delay
 
 internal enum class StudioTool {
     ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN,
-    TEXT, DRAW, OVERLAY, ADJUST, EDIT, FORWARD, BACKWARD, TO_OVER;
+    TEXT, DRAW, OVERLAY, ADJUST, EDIT, FORWARD, BACKWARD, TO_OVER, BACKGROUND;
 
     /** Opens a sheet or panel, which covers the bar and has a title of its own. */
     val opens: Boolean get() = this in OPENING
 
     companion object {
-        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME, TEXT, DRAW, OVERLAY, ADJUST, EDIT)
+        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME, TEXT, DRAW, OVERLAY, ADJUST, EDIT, BACKGROUND)
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
-        fun whole(visual: Boolean) = if (visual) listOf(ADD, AUDIO, TEXT, DRAW, OVERLAY, RATIO, ADJUST, MUTE_ALL) else listOf(ADD, AUDIO, MUTE_ALL)
+        fun whole(visual: Boolean) = if (visual) listOf(ADD, AUDIO, TEXT, DRAW, OVERLAY, RATIO, BACKGROUND, ADJUST, MUTE_ALL) else listOf(ADD, AUDIO, MUTE_ALL)
         /** The tools of a clip in an audio row. */
         val LAYER = CUT + listOf(MUTE, VOLUME, DUPLICATE, REPLACE, TO_MAIN)
         /** Those of words and drawings. */
@@ -224,6 +225,7 @@ internal fun StudioBar(
                                 StudioTool.TO_AUDIO -> Icons.Filled.VerticalAlignBottom
                                 StudioTool.TO_MAIN -> if (StudioTool.FORWARD in shown) Icons.Filled.VerticalAlignBottom else Icons.Filled.VerticalAlignTop
                                 StudioTool.TO_OVER -> Icons.Filled.VerticalAlignTop
+                                StudioTool.BACKGROUND -> Icons.Filled.Wallpaper
                                 StudioTool.TEXT -> StudioIcons.Text
                                 StudioTool.DRAW -> StudioIcons.Draw
                                 StudioTool.OVERLAY -> StudioIcons.Overlay
@@ -272,6 +274,7 @@ private fun nameOf(tool: StudioTool, muted: Boolean, allMuted: Boolean): Int = w
     StudioTool.TO_AUDIO -> R.string.studio_tool_to_audio
     StudioTool.TO_MAIN -> R.string.studio_tool_to_main
     StudioTool.TO_OVER -> R.string.studio_tool_to_over
+    StudioTool.BACKGROUND -> R.string.subtitles_background
     StudioTool.TEXT -> R.string.studio_tool_text
     StudioTool.DRAW -> R.string.studio_tool_draw
     StudioTool.OVERLAY -> R.string.studio_tool_overlay

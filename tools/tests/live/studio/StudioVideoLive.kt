@@ -157,7 +157,7 @@ class StudioVideoLive {
         val flat = video("flat.mp4", sheet("flat.png", 1280, 720), 2)
         val upright = File(folder, "upright.mp4").also { ffmpeg("-display_rotation", "90", "-i", flat.path, "-c", "copy", it.path) }
         val picture = sheet("photo.png", 900, 700)
-        for (canvas in listOf(StudioCanvas(1080, 1920, 30, false), StudioCanvas(1270, 540, 30, false))) {
+        for (canvas in listOf(StudioCanvas(1080, 1920, 30), StudioCanvas(1270, 540, 30))) {
             for ((name, place) in places) {
                 for (file in listOf(wide, picture)) {
                     val item = item(file, 1.0, place)
@@ -167,7 +167,7 @@ class StudioVideoLive {
         }
         val turned = item(upright, 1.0)
         assertEquals(720 to 1280, turned.picture.width to turned.picture.height)
-        val shown = frame(export(listOf(turned), StudioCanvas(720, 1280, 30, false)), 0.5)
+        val shown = frame(export(listOf(turned), StudioCanvas(720, 1280, 30)), 0.5)
         val upCorners = listOf(shown.getRGB(100, 100), shown.getRGB(620, 100), shown.getRGB(100, 1180), shown.getRGB(620, 1180)).map(::Color)
         // Turned a quarter back, as a player shows it.
         listOf(1, 3, 0, 2).forEachIndexed { i, c -> assertTrue("$i ${upCorners[i]}", near(upCorners[i], corners[c])) }
@@ -176,11 +176,11 @@ class StudioVideoLive {
     @Test
     fun `clear pictures and blurred space keep what is behind`() {
         val clear = item(sheet("clear.png", 800, 800, clear = true), 1.0)
-        val canvas = StudioCanvas(1080, 1920, 30, false)
+        val canvas = StudioCanvas(1080, 1920, 30)
         check("clear", frame(export(listOf(clear), canvas), 0.5), clear, canvas, clear = true)
 
         val wide = item(video("wide.mp4", sheet("wide.png", 1280, 720), 2), 1.0)
-        val shown = frame(export(listOf(wide), canvas.copy(blurred = true)), 0.5)
+        val shown = frame(export(listOf(wide), canvas.copy(back = StudioBack(BackKind.BLUR))), 0.5)
         check("blurred", shown, wide, canvas)
         val above = Color(shown.getRGB(200, 200))
         assertTrue("$above", above.red in 60..160 && above.green < 60 && above.blue < 60)
@@ -197,7 +197,7 @@ class StudioVideoLive {
         }
         val item = item(hdr, 0.8, StudioPlace(turn = 10f))
         assertTrue(item.picture.hdr)
-        val shown = Color(frame(export(listOf(item), StudioCanvas(1280, 720, 30, true)), 0.4).getRGB(640, 360))
+        val shown = Color(frame(export(listOf(item), StudioCanvas(1280, 720, 30, StudioBack(BackKind.BLUR))), 0.4).getRGB(640, 360))
         println("    LIVE hdr grey: $shown")
         assertTrue("$shown", shown.red in 105..150 && abs(shown.red - shown.blue) < 12)
     }
@@ -223,7 +223,7 @@ class StudioVideoLive {
             StudioClip(4, 3, 8 * second, 6 * second, 9 * second, startUs = 2 * second, volume = 200)
         )
         val film = File(folder, "film.mp4")
-        assertTrue(engine.runVideo(main, StudioCanvas(640, 360, 30, false), ::audio, { StudioPicture.parse(told.getValue(1))!! }, { null }, film, emptyList(), layers) { _, _ -> })
+        assertTrue(engine.runVideo(main, StudioCanvas(640, 360, 30), ::audio, { StudioPicture.parse(told.getValue(1))!! }, { null }, film, emptyList(), layers) { _, _ -> })
         val songs = File(folder, "songs.m4a")
         val plan = StudioPlan.of(main, AudioConvert.Target.AAC, layers, ::audio)
         assertTrue(plan is StudioPlan.Encode)
@@ -252,7 +252,7 @@ class StudioVideoLive {
         val art = sheet("art.png", 500, 500)
         val items = listOf(item(wide, 2.3, from = 1.1), item(silent, 1.7), item(art, 3.0), item(uneven, 2.5), item(wide, 1.01, muted = true)) +
             StudioClip(99, 99, 5_000_000, 0, 1_500_000).let { Item(song, it, true, ffmpeg("-i", song.path) + "\n" + ffmpeg("-i", art.path)) }
-        val canvas = StudioCanvas(1280, 720, 25, false)
+        val canvas = StudioCanvas(1280, 720, 25)
         val out = File(folder, "out.mp4")
         val done = StudioEngine("ffmpeg", null, work, object : StudioInputs {
             override fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T =
@@ -304,7 +304,7 @@ class StudioVideoLive {
             }
             val mark = StudioOver(StudioClip.ofWords(77, StudioWords("x")).copy(startUs = second, toUs = second), png, 40, 20)
             val items = main + over
-            val canvas = StudioCanvas(720, 900, 30, blurred)
+            val canvas = StudioCanvas(720, 900, 30, StudioBack(if (blurred) BackKind.BLUR else BackKind.COLOR))
             val out = File(folder, "out.mp4")
             fun of(c: StudioClip) = items.first { it.clip.id == c.id }
             val done = StudioEngine("ffmpeg", null, work, object : StudioInputs {

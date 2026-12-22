@@ -525,9 +525,9 @@
     <string name="studio_preview">Preview</string>
     <string name="studio_whole_video">Whole video</string>
     <string name="studio_ratio_original">Original</string>
-    <string name="studio_space">Empty space</string>
-    <string name="studio_space_black">Black</string>
-    <string name="studio_space_blurred">Blurred video</string>
+    <string name="studio_back_blur">Blur</string>
+    <string name="studio_back_strength">Strength</string>
+    <string name="studio_back_full">Your clips fill the whole video. Zoom one out or change the ratio to see the background.</string>
     <string name="studio_crop_free">Free</string>
     <string name="studio_crop_square">Square</string>
     <string name="studio_rotate">Rotate</string>

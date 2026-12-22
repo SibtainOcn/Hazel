@@ -100,6 +100,8 @@ class StudioEngine(
         /** What is in front of the main row, the backmost first. */
         overs: List<StudioOver> = emptyList(),
         look: StudioLook = StudioLook(),
+        /** The finished picture behind the clips, as large as [canvas]. */
+        behind: File? = null,
         onProgress: (Float, Int) -> Unit
     ): Boolean {
         val sound = File(work, "sound.m4a")
@@ -146,7 +148,7 @@ class StudioEngine(
                     made += frames
                 }
                 val bare = StudioLook.of(look)
-                val empty = bare?.let { "0x" + StudioLook.apply(it, 0f, 0f, 0f).joinToString("") { v -> "%02X".format(Locale.ROOT, (v * 255).roundToInt()) } } ?: "black"
+                val empty = canvas.back.ground(bare)
                 var startUs = 0L
                 parts.forEachIndexed { i, clip ->
                     if (stopped) return@whole
@@ -163,9 +165,9 @@ class StudioEngine(
                     val colours = StudioColours(
                         table(seen),
                         // Darkened between the clip's own colours and those of the whole video.
-                        if (seen == null || !canvas.blurred) null
+                        if (seen == null || !canvas.back.blurred) null
                         else table(listOfNotNull(StudioLook.of(clip.look), StudioLook.DIMMED, bare).reduce(StudioLook::then)),
-                        empty
+                        empty, behind
                     )
                     val laid = overs.mapNotNull { over ->
                         val from = canvas.frames(over.clip.startUs)

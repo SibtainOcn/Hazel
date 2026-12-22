@@ -115,6 +115,12 @@ data class StudioSpot(
         return abs(inX) <= width / 2 && abs(inY) <= height / 2
     }
 
+    /** Leaves nothing of a video of [w] by [h] empty; a hair at the edge is no matter. */
+    fun fills(w: Float, h: Float): Boolean {
+        val near = 0.004f
+        return listOf(near, 1 - near).all { u -> listOf(near, 1 - near).all { v -> holds(w * u, h * v) } }
+    }
+
     /** From the box's own middle and direction to the video's pixels, and [into] back. */
     private fun out(x: Float, y: Float) = centerX + x * cos - y * sin to centerY + x * sin + y * cos
 

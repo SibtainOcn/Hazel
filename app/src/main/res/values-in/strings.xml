@@ -502,9 +502,9 @@
     <string name="studio_preview">Pratinjau</string>
     <string name="studio_whole_video">Seluruh video</string>
     <string name="studio_ratio_original">Asli</string>
-    <string name="studio_space">Ruang kosong</string>
-    <string name="studio_space_black">Hitam</string>
-    <string name="studio_space_blurred">Video buram</string>
+    <string name="studio_back_blur">Buram</string>
+    <string name="studio_back_strength">Kekuatan</string>
+    <string name="studio_back_full">Klip memenuhi seluruh video. Perkecil salah satu atau ubah rasio untuk melihat latar.</string>
     <string name="studio_crop_free">Bebas</string>
     <string name="studio_crop_square">Persegi</string>
     <string name="studio_rotate">Putar</string>

@@ -186,7 +186,7 @@ object StudioExport {
         app: Context, picked: Map<Int, StudioSource>, project: StudioProject, parts: List<StudioClip>, layers: List<StudioClip>, work: File, title: String,
         target: AudioConvert.Target, details: FileTrimmer.Details, cover: CoverChoice, artwork: File?, canvas: StudioCanvas?
     ): State {
-        val used = project.clips.mapTo(mutableSetOf()) { it.source }
+        val used = project.sources
         val sources = StudioCopies.settled(picked.filterKeys { it in used }) { stopped }
         if (stopped) return State.Idle
         fun source(clip: StudioClip) = sources.getValue(clip.source)
@@ -236,11 +236,12 @@ object StudioExport {
         ) else {
             val stills = stills(app, sources, parts, canvas, work)
             val overs = overs(app, sources, project, canvas, work)
+            val behind = project.back.picture?.let { behind(app, sources.getValue(it), canvas, StudioLook.of(project.look), work) }
             if (stopped) return State.Idle
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, layers, overs, project.look, tell
+                output, metadata, layers, overs, project.look, behind, tell
             )
         }
         if (!done) return State.Idle
@@ -252,6 +253,18 @@ object StudioExport {
         DownloadHistoryRepository.record(app, entry)
         // Read back: the user's tag rules may have moved the file as it was recorded.
         return State.Saved(DownloadHistoryRepository.getHistory(app).first().firstOrNull { it.id == entry.id } ?: entry)
+    }
+
+    /** The picture of the background, finished and as large as the video. */
+    private fun behind(app: Context, source: StudioSource, canvas: StudioCanvas, look: FloatArray?, work: File): File {
+        val side = StudioBack.side(source.picture?.aspect ?: 1f, canvas.width.toFloat(), canvas.height.toFloat()).coerceAtMost(STILL_SIDE)
+        val picture = StudioPictures.load(app, source.uriNow(app), side) ?: throw StudioEngine.Failure(null, "picture not readable")
+        val full = StudioPictures.filling(picture, canvas.width, canvas.height, look)
+        picture.recycle()
+        return File(work, "behind").also {
+            StudioPictures.write(full, it)
+            full.recycle()
+        }
     }
 
     /** The pictures and the covers of songs as upright files, no larger than the video can show. */

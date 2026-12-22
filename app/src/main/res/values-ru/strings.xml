@@ -529,9 +529,9 @@
     <string name="studio_preview">Предпросмотр</string>
     <string name="studio_whole_video">Всё видео</string>
     <string name="studio_ratio_original">Исходный</string>
-    <string name="studio_space">Пустое место</string>
-    <string name="studio_space_black">Чёрный</string>
-    <string name="studio_space_blurred">Размытое видео</string>
+    <string name="studio_back_blur">Размытие</string>
+    <string name="studio_back_strength">Сила</string>
+    <string name="studio_back_full">Клипы заполняют всё видео. Уменьшите клип или смените формат, чтобы увидеть фон.</string>
     <string name="studio_crop_free">Свободно</string>
     <string name="studio_crop_square">Квадрат</string>
     <string name="studio_rotate">Повернуть</string>

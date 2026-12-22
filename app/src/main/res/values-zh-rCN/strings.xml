@@ -502,9 +502,9 @@
     <string name="studio_preview">预览</string>
     <string name="studio_whole_video">整个视频</string>
     <string name="studio_ratio_original">原始</string>
-    <string name="studio_space">空白区域</string>
-    <string name="studio_space_black">黑色</string>
-    <string name="studio_space_blurred">模糊视频</string>
+    <string name="studio_back_blur">模糊</string>
+    <string name="studio_back_strength">强度</string>
+    <string name="studio_back_full">片段已填满整个视频。缩小片段或更改比例即可看到背景。</string>
     <string name="studio_crop_free">自由</string>
     <string name="studio_crop_square">方形</string>
     <string name="studio_rotate">旋转</string>

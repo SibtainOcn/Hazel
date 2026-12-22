@@ -11,6 +11,9 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.ui.platform.LocalContext
+import com.hazel.android.studio.StudioSource
+import com.hazel.android.studio.StudioBack
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.core.Animatable
@@ -264,9 +267,12 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
             ) {
                 val bare = StudioLook.of(state.shown.look)
                 val look = StudioLook.of(seen.look, state.shown.look)
-                val ground = if (bare == null || cropping) Color.Black else StudioLook.apply(bare, 0f, 0f, 0f).let { Color(it[0], it[1], it[2]) }
+                val back = state.shown.back
+                val ground = if (cropping) Color.Black else Color(back.ground(bare))
                 Box(Modifier.fillMaxSize().drawBehind { drawRect(ground) })
-                if (state.shown.blurred && !cropping) Blurred(texture, still, picture.aspect, listOfNotNull(StudioLook.of(seen.look), StudioLook.DIMMED, bare).reduce(StudioLook::then))
+                val behind = state.sources[back.picture]
+                if (behind != null && !cropping) with(this@BoxWithConstraints.constraints) { Behind(behind, maxWidth, maxHeight, bare) }
+                if (back.blurred && !cropping) Blurred(texture, still, picture.aspect, back.blurSide, listOfNotNull(StudioLook.of(seen.look), StudioLook.DIMMED, bare).reduce(StudioLook::then))
                 Placed(spot, seen.place, w, h, at = { if (cropping) null else touch.placeOf(seen) }) {
                     AndroidView(
                         factory = { context -> TextureView(context).also(texture::attach) },
@@ -704,19 +710,36 @@ private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop
     listOf(a, b, c, d).forEachIndexed { i, corner -> drawKnob(10.dp.toPx() * if (i == grip) size else 1f, corner) }
 }
 
+/** The empty space filled with a picture, read once for a stage of [width] by [height]. */
+@Composable
+private fun Behind(source: StudioSource, width: Int, height: Int, look: FloatArray?) {
+    val context = LocalContext.current
+    var shown by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(source.uri, width, height) {
+        val side = StudioBack.side(source.picture?.aspect ?: 1f, width.toFloat(), height.toFloat())
+        shown = withContext(Dispatchers.IO) { StudioPictures.load(context, source.uri, side.coerceAtMost(BEHIND_SIDE)) }?.asImageBitmap()
+    }
+    shown?.let {
+        Image(
+            it, contentDescription = null, contentScale = ContentScale.Crop, colorFilter = look?.let { of -> ColorFilter.colorMatrix(ColorMatrix(of)) },
+            modifier = Modifier.fillMaxSize().drawBehind { drawRect(Color.Black) }
+        )
+    }
+}
+
 /** The empty space filled with the clip itself, made the way the export makes it. */
 @Composable
-private fun Blurred(texture: VideoTexture, still: Bitmap?, aspect: Float, look: FloatArray) {
+private fun Blurred(texture: VideoTexture, still: Bitmap?, aspect: Float, side: Int, look: FloatArray) {
     var ground by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(texture, still, aspect) {
+    LaunchedEffect(texture, still, aspect, side) {
         if (still != null) {
-            ground = withContext(Dispatchers.Default) { StudioPictures.blurred(still, aspect).asImageBitmap() }
+            ground = withContext(Dispatchers.Default) { StudioPictures.blurred(still, aspect, side).asImageBitmap() }
             return@LaunchedEffect
         }
         texture.drawn.trySend(Unit)
         for (picture in texture.drawn) {
-            val small = StudioPictures.blurSize(aspect).let { (w, h) -> texture.plain(w, h) }
-            if (small != null) ground = withContext(Dispatchers.Default) { StudioPictures.blurred(small, aspect).asImageBitmap() }
+            val small = StudioPictures.blurSize(aspect, side).let { (w, h) -> texture.plain(w, h) }
+            if (small != null) ground = withContext(Dispatchers.Default) { StudioPictures.blurred(small, aspect, side).asImageBitmap() }
             delay(BLUR_EVERY_MS)
         }
     }
@@ -780,6 +803,8 @@ private class VideoTexture(private val show: (Surface) -> Unit, private val hide
 }
 
 private val CROP_ROOM = 18.dp
+/** The most of a background picture that is kept for the preview. */
+private const val BEHIND_SIDE = 2560
 /** How near a finger has to be to a round handle. */
 private val REACH = 28.dp
 private val MARGIN = 20.dp

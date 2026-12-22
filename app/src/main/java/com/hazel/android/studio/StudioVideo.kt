@@ -81,7 +81,7 @@ data class StudioCanvas(
     val width: Int,
     val height: Int,
     val rate: Int,
-    val blurred: Boolean,
+    val back: StudioBack = StudioBack(),
     /** Megabits a second to aim for; 0 for whatever this quality takes. */
     val mbps: Int = 0
 ) {
@@ -110,8 +110,8 @@ data class StudioCanvas(
     }
 }
 
-/** Colour tables for a part: of the clip, of the blurred copy behind it, and the colour of what is empty. */
-class StudioColours(val clip: String? = null, val blur: String? = null, val ground: String = "black")
+/** Colour tables for a part: of the clip and of the blurred copy behind it. What is empty has the colour [ground], or the finished picture [behind]. */
+class StudioColours(val clip: String? = null, val blur: String? = null, val ground: Int = StudioBack.BLACK, val behind: File? = null)
 
 /** Something in front of a part, from picture [from] up to [until] of it. */
 class StudioLaid(val input: List<String>, val chain: String, val position: String, val from: Int, val until: Int)
@@ -139,6 +139,7 @@ internal object StudioVideoCommands {
         if (!still) addAll(listOf("-t", StudioCommands.seconds(clip.lengthUs + 200_000)))
         addAll(input)
         over.forEach { addAll(it.input) }
+        colours.behind?.let { addAll(listOf("-i", it.absolutePath)) }
         addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over)))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
         addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-pix_fmt", "yuv420p"))
@@ -191,27 +192,34 @@ internal object StudioVideoCommands {
     fun graph(
         picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList()
     ): String {
-        val base = graph(picture, spot, canvas, still, colours, if (over.isEmpty()) "[out]" else "[l0]")
+        val base = graph(picture, spot, canvas, still, colours, over.size + 1, if (over.isEmpty()) "[out]" else "[l0]")
         return over.foldIndexed(base) { i, before, layer ->
             "$before;[${i + 1}:v]${layer.chain}[o$i];" +
                 "[l$i][o$i]overlay=${layer.position}:eof_action=repeat:enable='between(n,${layer.from},${layer.until - 1})'${if (i == over.lastIndex) "[out]" else "[l${i + 1}]"}"
         }
     }
 
-    private fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours, out: String): String {
+    private fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours, behind: Int, out: String): String {
         val (w, h) = canvas.width to canvas.height
-        val ground = "color=c=${colours.ground}:s=${w}x$h:r=${canvas.rate},format=yuv420p," +
+        // Made once and repeated: a colour is only right after the slow way into the file's own.
+        val ground = "color=c=0x${"%06X".format(Locale.ROOT, colours.ground and 0xFFFFFF)}:s=${w}x$h:r=${canvas.rate},trim=end_frame=1,format=gbrp," +
+            "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,loop=loop=-1:size=1,setpts=N/(${canvas.rate}*TB)," +
             "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[ground]"
         val steady = if (still) "" else "fps=${canvas.rate}:start_time=0,"
         val seen = spot?.visible(w, h)
-        if (seen == null && !canvas.blurred) return "$ground;[ground]null$out"
+        val blurred = canvas.back.blurred
         val parts = mutableListOf(ground)
-        val split = canvas.blurred && seen != null
+        var under = "[ground]"
+        if (colours.behind != null) {
+            parts += "[$behind:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1[behind];[ground][behind]overlay=0:0:eof_action=repeat[filled]"
+            under = "[filled]"
+        }
+        if (seen == null && !blurred) return (parts + "${under}null$out").joinToString(";")
+        val split = blurred && seen != null
         val source = "[0:${picture.index}]$steady${if (split) "split[a][b]" else "null[a]"}"
         parts += source
-        var under = "[ground]"
-        if (canvas.blurred) {
-            val side = BLUR_SIDE
+        if (blurred) {
+            val side = canvas.back.blurSide
             val (sw, sh) = if (picture.aspect >= 1) side to even(side / picture.aspect) else even(side * picture.aspect) to side
             parts += "[a]${scale(picture, sw, sh, "area", "yuv444p")},gblur=sigma=$BLUR_SIGMA:steps=4," +
                 "${if (colours.blur == null) "lutyuv=y='(val-16)*$DIM+16':u='(val-128)*$DIM+128':v='(val-128)*$DIM+128'" else coloured(colours.blur, "yuv444p")}," +
@@ -295,7 +303,7 @@ internal object StudioVideoCommands {
 
     private fun n(value: Float) = "%.6f".format(Locale.ROOT, value)
 
-    /** The blurred copy: this small, softened by this much, and this dark. The preview does the same. */
+    /** The blurred copy at its middle strength: this small, softened by this much, and this dark. The preview does the same. */
     const val BLUR_SIDE = 64
     const val BLUR_SIGMA = 3
     const val DIM = 0.55f

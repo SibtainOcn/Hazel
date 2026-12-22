@@ -502,9 +502,9 @@
     <string name="studio_preview">プレビュー</string>
     <string name="studio_whole_video">動画全体</string>
     <string name="studio_ratio_original">オリジナル</string>
-    <string name="studio_space">余白</string>
-    <string name="studio_space_black">黒</string>
-    <string name="studio_space_blurred">ぼかした動画</string>
+    <string name="studio_back_blur">ぼかし</string>
+    <string name="studio_back_strength">強さ</string>
+    <string name="studio_back_full">クリップが動画全体を覆っています。クリップを縮小するか比率を変えると背景が見えます。</string>
     <string name="studio_crop_free">自由</string>
     <string name="studio_crop_square">正方形</string>
     <string name="studio_rotate">回転</string>

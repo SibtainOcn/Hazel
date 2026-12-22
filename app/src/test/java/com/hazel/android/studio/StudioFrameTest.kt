@@ -63,8 +63,8 @@ class StudioFrameTest {
         assertEquals(listOf(0, 1080, 720, 480), StudioQuality.sidesFor(1080))
         assertEquals(1080, StudioQuality().sideFor(2160))
         assertEquals("smaller clips keep their own size", 0, StudioQuality().sideFor(800))
-        assertNull("a size only the pictures decide is not guessed", StudioCanvas(1920, 1080, 30, false).estimateBytes(1_000_000))
-        assertEquals(1_282_000L, StudioCanvas(1920, 1080, 30, false, mbps = 10).estimateBytes(1_000_000))
+        assertNull("a size only the pictures decide is not guessed", StudioCanvas(1920, 1080, 30).estimateBytes(1_000_000))
+        assertEquals(1_282_000L, StudioCanvas(1920, 1080, 30, mbps = 10).estimateBytes(1_000_000))
     }
 
     @Test

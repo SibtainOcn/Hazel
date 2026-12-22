@@ -511,9 +511,9 @@
     <string name="studio_preview">प्रीव्यू</string>
     <string name="studio_whole_video">पूरा वीडियो</string>
     <string name="studio_ratio_original">मूल</string>
-    <string name="studio_space">खाली जगह</string>
-    <string name="studio_space_black">काला</string>
-    <string name="studio_space_blurred">धुंधला वीडियो</string>
+    <string name="studio_back_blur">ब्लर</string>
+    <string name="studio_back_strength">तीव्रता</string>
+    <string name="studio_back_full">आपकी क्लिप पूरा वीडियो भरती हैं। बैकग्राउंड देखने के लिए किसी क्लिप को छोटा करें या अनुपात बदलें।</string>
     <string name="studio_crop_free">मुक्त</string>
     <string name="studio_crop_square">चौकोर</string>
     <string name="studio_rotate">घुमाएं</string>

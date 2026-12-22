@@ -520,9 +520,9 @@
     <string name="studio_preview">Aperçu</string>
     <string name="studio_whole_video">Vidéo entière</string>
     <string name="studio_ratio_original">Original</string>
-    <string name="studio_space">Espace vide</string>
-    <string name="studio_space_black">Noir</string>
-    <string name="studio_space_blurred">Vidéo floue</string>
+    <string name="studio_back_blur">Flou</string>
+    <string name="studio_back_strength">Intensité</string>
+    <string name="studio_back_full">Vos clips remplissent toute la vidéo. Réduisez-en un ou changez le format pour voir l’arrière-plan.</string>
     <string name="studio_crop_free">Libre</string>
     <string name="studio_crop_square">Carré</string>
     <string name="studio_rotate">Pivoter</string>

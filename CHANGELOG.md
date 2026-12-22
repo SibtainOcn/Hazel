@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel Studio puts text, drawings, and videos or pictures in front of your video, each with its own time and place.
 - Hazel Studio and the Lyrics tool pick files from any file explorer, gallery or music app, and Studio keeps a copy of files other apps only lend.
 - Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.
+- Hazel Studio fills empty space behind clips with a color, a picture or a blur of any strength.
 - Hazel Studio adjusts brightness, contrast, saturation, warmth, hue and fade, for one clip or the whole video.
 - Hazel Studio's preview can be shown lighter while you edit, without changing the exported video.
 - Hazel Studio's timeline zooms in to single frames, and cuts in videos and pictures land on one.

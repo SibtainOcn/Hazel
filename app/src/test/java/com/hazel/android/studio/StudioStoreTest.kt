@@ -69,8 +69,8 @@ class StudioStoreTest {
             StudioClip(8, 6, StudioClip.ENDLESS, -2_000_000, StudioClip.STILL_US)
         )
         val mixed = edit.copy(
-            past = emptyList(), future = emptyList(), now = StudioProject(listOf(StudioRow(clips)), 2.35f, blurred = true, muted = true),
-            sources = mapOf(5 to video, 6 to picture), selected = 8
+            past = emptyList(), future = emptyList(), now = StudioProject(listOf(StudioRow(clips)), 2.35f, StudioBack(BackKind.IMAGE, 0xFF4FC3F7.toInt(), 9, 70), muted = true),
+            sources = mapOf(5 to video, 6 to picture, 9 to picture.copy(id = 9)), selected = 8
         )
         assertEquals(mixed, StudioStore.decode(StudioStore.encode(mixed)))
 
@@ -84,6 +84,16 @@ class StudioStoreTest {
             now = mixed.now.copy(rows = mixed.now.rows + StudioRow(fronts, RowKind.OVER), look = StudioLook(fade = 40)), previewSide = 480
         )
         assertEquals(layered, StudioStore.decode(StudioStore.encode(layered)))
+    }
+
+    @Test
+    fun `an edit from before the background tool keeps its blur`() {
+        val old = org.json.JSONObject(StudioStore.encode(edit))
+        val steps = old.getJSONArray("steps")
+        for (i in 0 until steps.length()) steps.getJSONObject(i).put("blurred", true)
+        val back = StudioStore.decode(old.toString())!!.now.back
+        assertEquals(StudioBack(BackKind.BLUR), back)
+        assertEquals("as strong as it was", StudioVideoCommands.BLUR_SIDE, back.blurSide)
     }
 
     @Test

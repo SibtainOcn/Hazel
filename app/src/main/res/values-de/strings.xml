@@ -511,9 +511,9 @@
     <string name="studio_preview">Vorschau</string>
     <string name="studio_whole_video">Ganzes Video</string>
     <string name="studio_ratio_original">Original</string>
-    <string name="studio_space">Leerer Raum</string>
-    <string name="studio_space_black">Schwarz</string>
-    <string name="studio_space_blurred">Unscharfes Video</string>
+    <string name="studio_back_blur">Unschärfe</string>
+    <string name="studio_back_strength">Stärke</string>
+    <string name="studio_back_full">Deine Clips füllen das ganze Video. Verkleinere einen oder ändere das Format, um den Hintergrund zu sehen.</string>
     <string name="studio_crop_free">Frei</string>
     <string name="studio_crop_square">Quadrat</string>
     <string name="studio_rotate">Drehen</string>

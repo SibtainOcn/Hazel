@@ -502,9 +502,9 @@
     <string name="studio_preview">미리보기</string>
     <string name="studio_whole_video">전체 동영상</string>
     <string name="studio_ratio_original">원본</string>
-    <string name="studio_space">빈 공간</string>
-    <string name="studio_space_black">검정</string>
-    <string name="studio_space_blurred">흐린 동영상</string>
+    <string name="studio_back_blur">흐림</string>
+    <string name="studio_back_strength">강도</string>
+    <string name="studio_back_full">클립이 동영상 전체를 채우고 있습니다. 클립을 축소하거나 비율을 바꾸면 배경이 보입니다.</string>
     <string name="studio_crop_free">자유</string>
     <string name="studio_crop_square">정사각형</string>
     <string name="studio_rotate">회전</string>

@@ -101,7 +101,7 @@ object StudioStore {
 
     internal fun encode(edit: StudioSnapshot): String {
         val steps = edit.past + edit.now + edit.future
-        val used = steps.flatMapTo(mutableSetOf()) { step -> step.clips.map { it.source } }
+        val used = steps.flatMapTo(mutableSetOf()) { step -> step.sources }
         return JSONObject()
             .put("version", VERSION)
             .put("sources", JSONArray(edit.sources.values.filter { it.id in used }.map(::source)))
@@ -139,13 +139,26 @@ object StudioStore {
     }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
 
     private fun project(project: StudioProject) = JSONObject().put("rows", JSONArray(project.rows.map(::row)))
-        .put("ratio", project.ratio.toDouble()).put("blurred", project.blurred).put("muted", project.muted)
-        .apply { if (!project.look.plain) put("look", look(project.look)) }
+        .put("ratio", project.ratio.toDouble()).put("muted", project.muted)
+        .apply {
+            if (!project.look.plain) put("look", look(project.look))
+            if (project.back != StudioBack()) project.back.let {
+                put("back", JSONObject().put("kind", it.kind.name).put("color", it.color).put("image", it.image ?: JSONObject.NULL).put("blur", it.blur))
+            }
+        }
+
+    private fun back(json: JSONObject, sources: Map<Int, StudioSource>) = StudioBack(
+        BackKind.valueOf(json.getString("kind")), json.getInt("color"),
+        json.optInt("image", StudioClip.NO_FILE).takeIf { it in sources }, json.getInt("blur")
+    )
 
     private fun project(json: JSONObject, sources: Map<Int, StudioSource>) =
         StudioProject(
             json.getJSONArray("rows").objects().map { row(it, sources) },
-            json.optDouble("ratio", 0.0).toFloat(), json.optBoolean("blurred"), json.optBoolean("muted"),
+            json.optDouble("ratio", 0.0).toFloat(), 
+            // Edits from before the background had its own tool only say whether it is blurred.
+            json.optJSONObject("back")?.let { back(it, sources) } ?: StudioBack(if (json.optBoolean("blurred")) BackKind.BLUR else BackKind.COLOR),
+            json.optBoolean("muted"),
             json.optJSONArray("look")?.let(::look) ?: StudioLook()
         )
 

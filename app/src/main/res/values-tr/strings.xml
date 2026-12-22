@@ -511,9 +511,9 @@
     <string name="studio_preview">Önizleme</string>
     <string name="studio_whole_video">Tüm video</string>
     <string name="studio_ratio_original">Orijinal</string>
-    <string name="studio_space">Boş alan</string>
-    <string name="studio_space_black">Siyah</string>
-    <string name="studio_space_blurred">Bulanık video</string>
+    <string name="studio_back_blur">Bulanıklık</string>
+    <string name="studio_back_strength">Güç</string>
+    <string name="studio_back_full">Klipler tüm videoyu kaplıyor. Arka planı görmek için bir klibi küçült veya oranı değiştir.</string>
     <string name="studio_crop_free">Serbest</string>
     <string name="studio_crop_square">Kare</string>
     <string name="studio_rotate">Döndür</string>

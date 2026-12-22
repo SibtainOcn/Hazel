@@ -56,7 +56,7 @@ import kotlin.math.sin
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW }
+enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW, BACKGROUND }
 
 /** What the finger draws with. [width] is of 160 parts of the video's short side. */
 data class StudioPen(val color: Int = 0xFFFFD54A.toInt(), val width: Int = 6, val erases: Boolean = false)
@@ -135,7 +135,12 @@ data class StudioState(
         if (pictures.isEmpty() && !visual) return null
         val q = shownQuality
         val (w, h) = StudioFrame.size(aspect(), q.sideFor(largest).takeIf { it > 0 } ?: largest)
-        return StudioCanvas(w, h, q.rate.takeIf { it > 0 } ?: StudioCanvas.rateOf(pictures), shown.blurred, q.mbps)
+        return StudioCanvas(w, h, q.rate.takeIf { it > 0 } ?: StudioCanvas.rateOf(pictures), shown.back, q.mbps)
+    }
+
+    /** Some clip leaves a part of the video empty, where the background is seen. */
+    val roomy: Boolean get() = aspect().let { wide ->
+        shown.main.clips.any { !StudioFrame.spot(it.place, pictureOf(it).aspect, wide, 1f).fills(wide, 1f) }
     }
 
     fun plan(): StudioPlan = StudioPlan.of(project.parts(), target, project.layers()) { sourceOf(it).audio }
@@ -323,6 +328,17 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         push(next, select = first)
     }
 
+    /** Behind the clips of the whole video. */
+    fun addBehind(file: StudioPick) = bring(listOf(file)) { found ->
+        val still = found.firstOrNull() ?: return@bring
+        if (!still.still) return@bring _state.update { it.copy(notice = StudioNotice(R.string.studio_unreadable)) }
+        fun behind(project: StudioProject) = project.copy(back = project.back.copy(kind = BackKind.IMAGE, image = still.id))
+        // The panel is gone when Android ended the app behind the file picker.
+        if (_state.value.panel == StudioPanel.BACKGROUND) draft(::behind) else push(behind(history.now), select = _state.value.selected)
+    }
+
+    fun back(change: (StudioBack) -> StudioBack) = draft { it.copy(back = change(it.back)) }
+
     fun add(files: List<StudioPick>) = bring(files) { found ->
         val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
         if (found.any { it.still }) _state.update { it.copy(tip = R.string.studio_picture_hint) }
@@ -391,7 +407,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Copies the files in use that go away with the activity, and stops for those no longer in use. */
     private fun copyLent() {
         val all = _state.value.sources
-        val used = history.now.clips.mapTo(mutableSetOf()) { it.source }
+        val used = history.now.sources
         copying.entries.removeAll { (id, job) ->
             val gone = id !in used
             if (gone) {

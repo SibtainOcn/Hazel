@@ -11,6 +11,8 @@
 
 package com.hazel.android.studio
 
+import android.graphics.RectF
+import android.graphics.ColorMatrixColorFilter
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -91,15 +93,30 @@ internal object StudioPictures {
         return art
     }
 
-    /** The size of the small copy that is blurred for the empty space, for a picture of [aspect]. */
-    fun blurSize(aspect: Float): Pair<Int, Int> {
-        val side = StudioVideoCommands.BLUR_SIDE
+    /** [picture] filling [w] by [h], the rest of it cut off all round, in the colours of [look]. */
+    fun filling(picture: Bitmap, w: Int, h: Int, look: FloatArray?): Bitmap {
+        val full = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val scale = max(w.toFloat() / picture.width, h.toFloat() / picture.height)
+        val (across, down) = picture.width * scale / 2 to picture.height * scale / 2
+        Canvas(full).apply {
+            // What is clear in it shows black, as on the preview.
+            drawColor(StudioBack.BLACK)
+            drawBitmap(picture, null, RectF(w / 2f - across, h / 2f - down, w / 2f + across, h / 2f + down), Paint(Paint.FILTER_BITMAP_FLAG).apply {
+                colorFilter = look?.let { ColorMatrixColorFilter(it) }
+            })
+        }
+        full.setHasAlpha(false)
+        return full
+    }
+
+    /** The size of the small copy, at most [side], that is blurred for the empty space, for a picture of [aspect]. */
+    fun blurSize(aspect: Float, side: Int): Pair<Int, Int> {
         return if (aspect >= 1) side to (side / aspect).roundToInt().coerceAtLeast(2) else (side * aspect).roundToInt().coerceAtLeast(2) to side
     }
 
     /** A small soft copy of [picture], on black. */
-    fun blurred(picture: Bitmap, aspect: Float): Bitmap {
-        val (w, h) = blurSize(aspect)
+    fun blurred(picture: Bitmap, aspect: Float, side: Int): Bitmap {
+        val (w, h) = blurSize(aspect, side)
         val small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         Canvas(small).apply {
             drawColor(0xFF000000.toInt())
