@@ -11,13 +11,17 @@
 
 package com.hazel.android.studio
 
+import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.os.Looper
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.util.StoragePaths
+import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 
@@ -65,6 +70,25 @@ class StudioStoreTest {
 
         assertNull("a cut-off file is no edit", StudioStore.decode(StudioStore.encode(edit).dropLast(9)))
         assertEquals("a song no row uses is left out", setOf(1, 2), StudioStore.decode(StudioStore.encode(edit.copy(sources = edit.sources + (3 to song(3)))))!!.sources.keys)
+    }
+
+    @Test
+    fun `picked songs are read whether or not an edit was kept`() {
+        for (kept in listOf(null, edit)) {
+            if (kept != null) StudioStore.save(context, kept)
+            val editor = StudioViewModel(context as Application)
+            editor.add(listOf(Uri.parse("content://songs/none")))
+            val end = System.currentTimeMillis() + 10_000
+            while (editor.state.value.reading && System.currentTimeMillis() < end) {
+                Thread.sleep(20)
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+            assertFalse(editor.state.value.reading)
+            assertEquals(kept?.now ?: StudioRow(), editor.state.value.row)
+            editor.viewModelScope.cancel()
+            StudioFiles.closeEditor(context)
+        }
+        StudioStore.delete(context)
     }
 
     @Test

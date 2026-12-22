@@ -108,13 +108,14 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         val kept = withContext(Dispatchers.IO) { StudioStore.load(app) }
         if (kept != null) reopen(kept)
         _state.update { it.copy(opening = false) }
-        launch {
+        // Not children of this job, which add waits for.
+        if (kept != null) viewModelScope.launch { refresh(kept.sources.values) }
+        viewModelScope.launch {
             changes.collectLatest {
                 delay(SAVE_AFTER_MS)
                 write()
             }
         }
-        if (kept != null) refresh(kept.sources.values)
     }
 
     private fun reopen(kept: StudioSnapshot) {
