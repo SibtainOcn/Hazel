@@ -1158,6 +1158,8 @@
     <string name="widget_quick_actions_description">Cole um link copiado ou abra seus downloads</string>
     <string name="widget_tools_label">Ferramentas do Hazel</string>
     <string name="widget_tools_description">Corte ou converta um arquivo, ou adicione letra a uma música</string>
+    <string name="notification_time_limit_title">Limite em segundo plano atingido</string>
+    <string name="notification_time_limit_text">Abra o Hazel para continuar seus downloads.</string>
     <string name="notification_wifi_title">Aguardando o Wi-Fi</string>
     <string name="notification_wifi_text">Os downloads estão limitados ao Wi-Fi. Eles começam quando você voltar para o Wi-Fi.</string>
     <string name="notification_run_cancelled_title">Downloads cancelados</string>

@@ -74,6 +74,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
             // Back on screen: a read usually follows, so yt-dlp is loaded ahead of it.
             override fun onStart(owner: LifecycleOwner) {
                 if (libraryInitStarted.get()) EngineRuntime.warm(this@HazelApp)
+                com.hazel.android.download.DownloadNotificationHelper.cancelTimeLimit(this@HazelApp)
             }
             override fun onStop(owner: LifecycleOwner) = EngineSpares.onBackground()
         })

@@ -1145,6 +1145,8 @@
     <string name="widget_quick_actions_description">Kopyalanan bir bağlantıyı yapıştırın veya indirmelerinizi açın</string>
     <string name="widget_tools_label">Hazel araçları</string>
     <string name="widget_tools_description">Bir dosyayı kırpın ya da dönüştürün veya bir şarkıya söz ekleyin</string>
+    <string name="notification_time_limit_title">Arka plan sınırına ulaşıldı</string>
+    <string name="notification_time_limit_text">İndirmelere devam etmek için Hazel\'i açın.</string>
     <string name="notification_wifi_title">Wi-Fi bekleniyor</string>
     <string name="notification_wifi_text">İndirmeler yalnızca Wi-Fi olarak ayarlandı. Tekrar Wi-Fi\'ye bağlandığınızda başlayacaklar.</string>
     <string name="notification_run_cancelled_title">İndirmeler iptal edildi</string>

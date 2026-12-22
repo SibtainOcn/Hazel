@@ -1195,6 +1195,8 @@
     <string name="widget_quick_actions_description">Вставьте скопированную ссылку или откройте загрузки</string>
     <string name="widget_tools_label">Инструменты Hazel</string>
     <string name="widget_tools_description">Обрежьте или конвертируйте файл либо добавьте текст к песне</string>
+    <string name="notification_time_limit_title">Достигнут фоновый лимит</string>
+    <string name="notification_time_limit_text">Откройте Hazel, чтобы продолжить загрузки.</string>
     <string name="notification_wifi_title">Ожидание Wi-Fi</string>
     <string name="notification_wifi_text">Загрузки настроены только по Wi-Fi. Они начнутся при подключении к Wi-Fi.</string>
     <string name="notification_run_cancelled_title">Загрузки отменены</string>

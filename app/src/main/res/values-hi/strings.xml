@@ -1121,6 +1121,8 @@
     <string name="widget_quick_actions_description">कॉपी किया लिंक पेस्ट करें या अपने डाउनलोड खोलें</string>
     <string name="widget_tools_label">Hazel टूल</string>
     <string name="widget_tools_description">फ़ाइल ट्रिम या कन्वर्ट करें, या गाने में लिरिक्स जोड़ें</string>
+    <string name="notification_time_limit_title">बैकग्राउंड की सीमा पूरी हुई</string>
+    <string name="notification_time_limit_text">डाउनलोड जारी रखने के लिए Hazel खोलें।</string>
     <string name="notification_wifi_title">वाई-फ़ाई का इंतज़ार</string>
     <string name="notification_wifi_text">डाउनलोड सिर्फ़ वाई-फ़ाई पर सेट हैं। वाई-फ़ाई पर लौटते ही वे शुरू हो जाएँगे।</string>
     <string name="notification_run_cancelled_title">डाउनलोड रद्द किए गए</string>

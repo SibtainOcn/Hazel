@@ -1192,6 +1192,8 @@
     <string name="widget_quick_actions_description">Paste a copied link or open your downloads</string>
     <string name="widget_tools_label">Hazel tools</string>
     <string name="widget_tools_description">Trim or convert a file, or add lyrics to a song</string>
+    <string name="notification_time_limit_title">Background limit reached</string>
+    <string name="notification_time_limit_text">Open Hazel to continue your downloads.</string>
     <string name="notification_wifi_title">Waiting for Wi-Fi</string>
     <string name="notification_wifi_text">Downloads are set to Wi-Fi only. They start when you are back on Wi-Fi.</string>
     <string name="notification_run_cancelled_title">Downloads cancelled</string>

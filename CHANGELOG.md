@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A 2×2 quick actions widget with Media, Gallery and Downloads.
 
 ### Fixed
+- Downloads running in the background for six hours on Android 15 pause and can be resumed instead of closing the app.
 - The Converter keeps the video's own file name, plays the video with a seek bar and full screen, and shows its save folder before a file is picked.
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 - Sheets, dialogs and screens open more smoothly with Glass on.

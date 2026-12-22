@@ -11,6 +11,7 @@
 
 package com.hazel.android.download
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.hazel.android.gallery.queue.GalleryQueue
 
 /**
  * Keeps a running download alive once the app is no longer on screen.
@@ -47,11 +49,13 @@ class DownloadService : Service() {
         // before the intent is so much as read. Calling startForegroundService puts the
         // process under a promise the system enforces by killing it, even when the download
         // has ended by the time the start arrives.
-        enterForeground(intent?.getStringExtra(EXTRA_TITLE).orEmpty())
+        val timeLeft = enterForeground(intent?.getStringExtra(EXTRA_TITLE).orEmpty())
 
         // A start that arrives after its download already ended stops here, since the stop
         // left it alone to keep that promise.
-        if (!wish.arrived()) {
+        val wanted = wish.arrived()
+        if (wanted && !timeLeft) holdForTime()
+        if (!wanted || !timeLeft) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
@@ -60,6 +64,27 @@ class DownloadService : Service() {
         // and a service that came back with nothing to do would post a notification for a
         // download that is not running.
         return START_NOT_STICKY
+    }
+
+    /**
+     * Android 15 allows six hours of background transfer a day, then ends the app unless the
+     * service stops within seconds. Stopped by [startId], so a start still on its way is
+     * answered by [onStartCommand] instead of being dropped, which is fatal too.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        holdForTime()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
+    }
+
+    /**
+     * Pauses the queue with its part files kept. A gallery download has no pause and taking it
+     * again would save its files twice, so it is left to carry on once the app is open.
+     */
+    private fun holdForTime() {
+        outOfTime = true
+        DownloadCommands.current()?.pauseAll()
+        if (GalleryQueue.isRunning) DownloadNotificationHelper.showTimeLimit(this)
     }
 
     override fun onDestroy() {
@@ -73,7 +98,8 @@ class DownloadService : Service() {
         super.onDestroy()
     }
 
-    private fun enterForeground(title: String) {
+    /** False when Android refuses because the background time is used up. */
+    private fun enterForeground(title: String): Boolean {
         val notification = DownloadNotificationHelper.buildProgressNotification(
             context = this,
             // Negative until the engine reports its first line, which draws the bar as
@@ -86,7 +112,7 @@ class DownloadService : Service() {
         // Failing to go foreground is worth surviving. The promise is then already broken
         // and there is nothing further this can do about it, but throwing here would take
         // the download down as well as the service.
-        runCatching {
+        val entered = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(
                     DownloadNotificationHelper.PROGRESS_NOTIFICATION_ID,
@@ -97,6 +123,9 @@ class DownloadService : Service() {
                 startForeground(DownloadNotificationHelper.PROGRESS_NOTIFICATION_ID, notification)
             }
         }
+        if (entered.isSuccess) outOfTime = false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM ||
+            entered.exceptionOrNull() !is ForegroundServiceStartNotAllowedException
     }
 
     // Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel
@@ -105,6 +134,11 @@ class DownloadService : Service() {
         private const val EXTRA_TITLE = "hazel.download.title"
 
         private val wish = ServiceWish()
+
+        /** The background time ran out and no download has gone to the foreground since. */
+        @Volatile
+        var outOfTime = false
+            private set
 
         /**
          * Asks the system to keep the process alive for a download.
