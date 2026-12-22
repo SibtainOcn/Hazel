@@ -159,7 +159,7 @@ private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotificat
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "share_menu", "lyrics_settings",
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "clean_metadata", "share_menu", "lyrics_settings",
     "tags_settings", STUDIO_ROUTE
 )
 
@@ -745,8 +745,12 @@ fun AppNavigation(
                     onNavigateToStudio = { navController.navigate(StudioNotifications.ROUTE) },
                     onNavigateToConverter = { navController.navigate("converter") },
                     onNavigateToTrimmer = { navController.navigate("trimmer") },
-                    onNavigateToLyricsTool = { navController.navigate("lyrics_tool") }
+                    onNavigateToLyricsTool = { navController.navigate("lyrics_tool") },
+                    onNavigateToCleanMetadata = { navController.navigate("clean_metadata") }
                 )
+            }
+            screen("clean_metadata") {
+                com.hazel.android.ui.screens.preferences.CleanMetadataScreen(onBack = { navController.popBackStack() })
             }
             screen("lyrics_tool") {
                 com.hazel.android.ui.screens.preferences.LyricsToolScreen(onBack = { navController.popBackStack() })

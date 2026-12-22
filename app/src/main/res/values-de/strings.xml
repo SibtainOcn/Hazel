@@ -568,6 +568,71 @@
     <string name="studio_error_other">Beim Export ist etwas schiefgegangen. Versuche es erneut oder wähle ein anderes Format.</string>
     <string name="studio_error_time">Das Hintergrund-Zeitlimit von Android wurde erreicht. Deine Bearbeitung bleibt erhalten: Öffne Hazel und exportiere sie erneut.</string>
     <string name="studio_cleanup_description">Videos, Bilder und Songs in Bearbeitung. Wird geleert, wenn Studio schließt.</string>
+    <string name="clean_title">Metadaten entfernen</string>
+    <string name="clean_row_summary">Fotos, Videos und Songs</string>
+    <string name="clean_description">Wähle, was aus Fotos, Videos und Songs entfernt wird, und speichere saubere Kopien. Die gewählten Dateien werden nie verändert.</string>
+    <string name="clean_pick">Dateien wählen</string>
+    <string name="clean_pick_summary">JPEG-, PNG- und WebP-Fotos, Videos und Songs. HEIC- und RAW-Fotos werden nicht unterstützt.</string>
+    <string name="clean_saved_photos">Fotos gespeichert in</string>
+    <string name="clean_save">Speichern</string>
+    <string name="clean_save_count">%1$d speichern</string>
+    <string name="clean_reading">Wird gelesen</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d Angabe in 1 Datei</item>
+        <item quantity="other">%d Angaben in 1 Datei</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d Angabe in %2$d Dateien</item>
+        <item quantity="other">%1$d Angaben in %2$d Dateien</item>
+    </plurals>
+    <string name="clean_clear_all">Alles entfernen</string>
+    <string name="clean_restore_all">Alles behalten</string>
+    <string name="clean_removed_count">%1$d von %2$d entfernt</string>
+    <string name="clean_remove_one">%1$s entfernen</string>
+    <string name="clean_restore_one">%1$s behalten</string>
+    <string name="clean_removed_too">Ebenfalls entfernt, da es das Entfernte wiederholen kann</string>
+    <string name="clean_removed_whole">Dieses Format lässt sich nur vollständig bereinigen</string>
+    <string name="clean_progress">Wird bereinigt %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d Angabe gefunden</item>
+        <item quantity="other">%d Angaben gefunden</item>
+    </plurals>
+    <string name="clean_nothing_found">Keine Angaben gefunden</string>
+    <string name="clean_location_hidden">Android verbirgt ihn vor Hazel.</string>
+    <string name="clean_location_maybe">Android verbirgt ihn möglicherweise vor Hazel. Eine gespeicherte Kopie enthält keinen.</string>
+    <string name="clean_detail_location">Standort</string>
+    <string name="clean_detail_sensor">Bewegungs- und Standortspur</string>
+    <string name="clean_detail_taken">Aufgenommen</string>
+    <string name="clean_detail_edited">Bearbeitet</string>
+    <string name="clean_detail_camera">Kamera</string>
+    <string name="clean_detail_lens">Objektiv</string>
+    <string name="clean_detail_serial">Seriennummer</string>
+    <string name="clean_detail_author">Urheber</string>
+    <string name="clean_detail_copyright">Copyright</string>
+    <string name="clean_detail_chapters">Kapitel</string>
+    <string name="clean_detail_software">Software</string>
+    <string name="clean_detail_preview">Kleines Vorschaubild</string>
+    <string name="clean_detail_extra">Weiteres Bild oder Video enthalten</string>
+    <string name="clean_detail_data_track">Zusätzliche Datenspur</string>
+    <string name="clean_detail_camera_values">Weitere Kamerawerte</string>
+    <string name="clean_detail_hidden">Versteckte Kamera- oder App-Daten</string>
+    <string name="clean_problem_unsupported">Dieses Format wird nicht unterstützt</string>
+    <string name="clean_problem_unreadable">Konnte nicht gelesen werden</string>
+    <string name="clean_problem_access">Verschoben, gelöscht oder für Hazel nicht mehr zugänglich. Wähle die Datei erneut.</string>
+    <string name="clean_problem_damaged">Die Datei ist beschädigt</string>
+    <string name="clean_problem_space">Nicht genug freier Speicher</string>
+    <string name="clean_problem_not_cleaned">Konnte nicht bereinigt werden, daher wurde keine Kopie gespeichert</string>
+    <string name="clean_problem_not_saved">Konnte nicht im Ordner gespeichert werden</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">%d bereinigte Kopie gespeichert</item>
+        <item quantity="other">%d bereinigte Kopien gespeichert</item>
+    </plurals>
+    <string name="clean_result_none">Keine Kopien gespeichert</string>
+    <string name="clean_result_body">Gespeichert in %1$s. Die gewählten Dateien wurden nicht verändert.</string>
+    <string name="clean_result_stopped">Gestoppt, bevor der Rest bereinigt wurde.</string>
+    <string name="clean_result_failed">Nicht gespeichert</string>
+    <string name="clean_cleanup_label">Unfertige bereinigte Kopien</string>
+    <string name="clean_cleanup_description">Reste von Metadaten entfernen.</string>
     <string name="trimmer_description">Behalte den gewünschten Teil einer Video- oder Audiodatei. Gespeicherte Dateien stehen unter Alle Downloads.</string>
     <string name="trimmer_pick">Datei wählen</string>
     <string name="trimmer_pick_summary">Video oder Audio vom Gerät</string>
@@ -1296,6 +1361,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Werkzeuge</string>
+    <string name="tools_section_create">Erstellen</string>
+    <string name="tools_section_original">Originalqualität</string>
+    <string name="tools_section_original_hint">Ton und Bild bleiben, wie sie sind</string>
 
     <string name="direct_share_audio_language_default">Die der Quelle</string>
 

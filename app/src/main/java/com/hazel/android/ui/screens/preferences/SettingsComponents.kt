@@ -150,21 +150,27 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
  * parts. A row never has to know whether it is first or last.
  */
 @Composable
-internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) {
-    SettingsSectionTitle(title)
+internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>, hint: String? = null) {
+    SettingsSectionTitle(title, hint)
     ConnectedRows(rows)
     Spacer(modifier = Modifier.height(16.dp))
 }
 
 /** A section's title, for a section that draws its own group. */
 @Composable
-internal fun SettingsSectionTitle(title: String) {
+internal fun SettingsSectionTitle(title: String, hint: String? = null) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 4.dp)
+        modifier = Modifier.padding(top = 8.dp, bottom = if (hint == null) 8.dp else 0.dp, start = 4.dp)
+    )
+    if (hint != null) Text(
+        hint,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
     )
 }
 

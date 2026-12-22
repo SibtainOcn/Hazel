@@ -68,7 +68,10 @@ internal fun ToolFolderPicker(tool: ToolDir, open: Boolean, onClose: () -> Unit)
                 scope.launch { SettingsRepository.setToolDir(context, tool, "", "") }
             },
             onUseRecent = { SettingsRepository.setToolDir(context, tool, it.uri, it.label) },
-            onDismiss = onClose
+            onDismiss = onClose,
+            internalPath = tool.kind.display,
+            internalFolder = tool.kind::builtInFolder,
+            cardFolder = "Hazel/" + tool.kind.folderName
         )
     }
 }

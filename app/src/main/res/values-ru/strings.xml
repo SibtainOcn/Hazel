@@ -588,6 +588,79 @@
     <string name="studio_error_other">При экспорте что-то пошло не так. Попробуйте снова или выберите другой формат.</string>
     <string name="studio_error_time">Достигнут лимит фоновой работы Android. Монтаж сохранён: откройте Hazel и экспортируйте его снова.</string>
     <string name="studio_cleanup_description">Видео, картинки и песни в работе. Очищается при закрытии Studio.</string>
+    <string name="clean_title">Очистить метаданные</string>
+    <string name="clean_row_summary">Фото, видео и песни</string>
+    <string name="clean_description">Выберите, что удалить из фото, видео и песен, и сохраните чистые копии. Выбранные файлы не изменяются.</string>
+    <string name="clean_pick">Выбрать файлы</string>
+    <string name="clean_pick_summary">Фото JPEG, PNG и WebP, видео и песни. Фото HEIC и RAW не поддерживаются.</string>
+    <string name="clean_saved_photos">Папка для фото</string>
+    <string name="clean_save">Сохранить</string>
+    <string name="clean_save_count">Сохранить %1$d</string>
+    <string name="clean_reading">Чтение</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d сведение в 1 файле</item>
+        <item quantity="few">%d сведения в 1 файле</item>
+        <item quantity="many">%d сведений в 1 файле</item>
+        <item quantity="other">%d сведения в 1 файле</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d сведение, файлов: %2$d</item>
+        <item quantity="few">%1$d сведения, файлов: %2$d</item>
+        <item quantity="many">%1$d сведений, файлов: %2$d</item>
+        <item quantity="other">%1$d сведения, файлов: %2$d</item>
+    </plurals>
+    <string name="clean_clear_all">Удалить всё</string>
+    <string name="clean_restore_all">Вернуть всё</string>
+    <string name="clean_removed_count">Удалено %1$d из %2$d</string>
+    <string name="clean_remove_one">Удалить: %1$s</string>
+    <string name="clean_restore_one">Вернуть: %1$s</string>
+    <string name="clean_removed_too">Тоже удалено: здесь может повторяться то, что вы удалили</string>
+    <string name="clean_removed_whole">Этот формат можно очистить только целиком</string>
+    <string name="clean_progress">Очистка %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">Найдена %d запись</item>
+        <item quantity="few">Найдено %d записи</item>
+        <item quantity="many">Найдено %d записей</item>
+        <item quantity="other">Найдено %d записи</item>
+    </plurals>
+    <string name="clean_nothing_found">Данные не найдены</string>
+    <string name="clean_location_hidden">Android скрывает его от Hazel.</string>
+    <string name="clean_location_maybe">Возможно, Android скрывает его от Hazel. В сохранённой копии его нет.</string>
+    <string name="clean_detail_location">Местоположение</string>
+    <string name="clean_detail_sensor">Дорожка движения и местоположения</string>
+    <string name="clean_detail_taken">Снято</string>
+    <string name="clean_detail_edited">Изменено</string>
+    <string name="clean_detail_camera">Камера</string>
+    <string name="clean_detail_lens">Объектив</string>
+    <string name="clean_detail_serial">Серийный номер</string>
+    <string name="clean_detail_author">Автор</string>
+    <string name="clean_detail_copyright">Авторские права</string>
+    <string name="clean_detail_chapters">Главы</string>
+    <string name="clean_detail_software">Программа</string>
+    <string name="clean_detail_preview">Маленькая картинка предпросмотра</string>
+    <string name="clean_detail_extra">Ещё одно фото или видео внутри</string>
+    <string name="clean_detail_data_track">Дополнительная дорожка данных</string>
+    <string name="clean_detail_camera_values">Другие данные камеры</string>
+    <string name="clean_detail_hidden">Скрытые данные камеры или приложения</string>
+    <string name="clean_problem_unsupported">Этот формат не поддерживается</string>
+    <string name="clean_problem_unreadable">Не удалось прочитать</string>
+    <string name="clean_problem_access">Файл перемещён, удалён или больше не доступен Hazel. Выберите его снова.</string>
+    <string name="clean_problem_damaged">Файл повреждён</string>
+    <string name="clean_problem_space">Недостаточно свободного места</string>
+    <string name="clean_problem_not_cleaned">Не удалось очистить, поэтому копия не сохранена</string>
+    <string name="clean_problem_not_saved">Не удалось сохранить в папку</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">Сохранена %d чистая копия</item>
+        <item quantity="few">Сохранено %d чистые копии</item>
+        <item quantity="many">Сохранено %d чистых копий</item>
+        <item quantity="other">Сохранено %d чистой копии</item>
+    </plurals>
+    <string name="clean_result_none">Копии не сохранены</string>
+    <string name="clean_result_body">Сохранено в %1$s. Выбранные файлы не изменены.</string>
+    <string name="clean_result_stopped">Остановлено до очистки остальных файлов.</string>
+    <string name="clean_result_failed">Не сохранено</string>
+    <string name="clean_cleanup_label">Незавершённые чистые копии</string>
+    <string name="clean_cleanup_description">Остатки очистки метаданных.</string>
     <string name="trimmer_description">Оставьте нужную часть видео или аудио. Сохранённые файлы есть во всех загрузках.</string>
     <string name="trimmer_pick">Выбрать файл</string>
     <string name="trimmer_pick_summary">Видео или аудио с телефона</string>
@@ -1372,6 +1445,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Инструменты</string>
+    <string name="tools_section_create">Создание</string>
+    <string name="tools_section_original">Исходное качество</string>
+    <string name="tools_section_original_hint">Звук и изображение остаются прежними</string>
 
     <string name="direct_share_audio_language_default">Как в источнике</string>
 

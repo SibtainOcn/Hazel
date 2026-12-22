@@ -582,6 +582,71 @@
     <string name="studio_error_other">Something went wrong while exporting. Try again or pick another format.</string>
     <string name="studio_error_time">Android’s background time limit was reached. Your edit is kept: open Hazel and export it again.</string>
     <string name="studio_cleanup_description">Videos, pictures and songs being edited. Emptied when Studio closes.</string>
+    <string name="clean_title">Clean metadata</string>
+    <string name="clean_row_summary">Photos, videos and songs</string>
+    <string name="clean_description">Choose what to remove from your photos, videos and songs, then save clean copies. The files you pick are never changed.</string>
+    <string name="clean_pick">Choose files</string>
+    <string name="clean_pick_summary">JPEG, PNG and WebP photos, videos and songs. HEIC and RAW photos are not supported.</string>
+    <string name="clean_saved_photos">Photos saved to</string>
+    <string name="clean_save">Save</string>
+    <string name="clean_save_count">Save %1$d</string>
+    <string name="clean_reading">Reading</string>
+    <plurals name="clean_summary_one_file">
+        <item quantity="one">%d detail in 1 file</item>
+        <item quantity="other">%d details in 1 file</item>
+    </plurals>
+    <plurals name="clean_summary_files">
+        <item quantity="one">%1$d detail in %2$d files</item>
+        <item quantity="other">%1$d details in %2$d files</item>
+    </plurals>
+    <string name="clean_clear_all">Clear all</string>
+    <string name="clean_restore_all">Restore all</string>
+    <string name="clean_removed_count">%1$d of %2$d removed</string>
+    <string name="clean_remove_one">Remove %1$s</string>
+    <string name="clean_restore_one">Restore %1$s</string>
+    <string name="clean_removed_too">Removed too, as it can repeat what you removed</string>
+    <string name="clean_removed_whole">This format can only be cleaned as a whole</string>
+    <string name="clean_progress">Cleaning %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d detail found</item>
+        <item quantity="other">%d details found</item>
+    </plurals>
+    <string name="clean_nothing_found">No details found</string>
+    <string name="clean_location_hidden">Android hides it from Hazel.</string>
+    <string name="clean_location_maybe">Android may be hiding it from Hazel. A saved copy has none.</string>
+    <string name="clean_detail_location">Location</string>
+    <string name="clean_detail_sensor">Motion and location track</string>
+    <string name="clean_detail_taken">Taken</string>
+    <string name="clean_detail_edited">Edited</string>
+    <string name="clean_detail_camera">Camera</string>
+    <string name="clean_detail_lens">Lens</string>
+    <string name="clean_detail_serial">Serial number</string>
+    <string name="clean_detail_author">Author</string>
+    <string name="clean_detail_copyright">Copyright</string>
+    <string name="clean_detail_chapters">Chapters</string>
+    <string name="clean_detail_software">Software</string>
+    <string name="clean_detail_preview">Small preview picture</string>
+    <string name="clean_detail_extra">Extra picture or video inside</string>
+    <string name="clean_detail_data_track">Extra data track</string>
+    <string name="clean_detail_camera_values">Other camera values</string>
+    <string name="clean_detail_hidden">Hidden camera or app data</string>
+    <string name="clean_problem_unsupported">This format is not supported</string>
+    <string name="clean_problem_unreadable">Could not be read</string>
+    <string name="clean_problem_access">Moved, deleted or no longer open to Hazel. Choose it again.</string>
+    <string name="clean_problem_damaged">The file is damaged</string>
+    <string name="clean_problem_space">Not enough free space</string>
+    <string name="clean_problem_not_cleaned">Could not be cleaned, so no copy was saved</string>
+    <string name="clean_problem_not_saved">Could not be saved to its folder</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">Saved %d clean copy</item>
+        <item quantity="other">Saved %d clean copies</item>
+    </plurals>
+    <string name="clean_result_none">No copies were saved</string>
+    <string name="clean_result_body">Saved to %1$s. The files you picked were not changed.</string>
+    <string name="clean_result_stopped">Stopped before the rest were cleaned.</string>
+    <string name="clean_result_failed">Not saved</string>
+    <string name="clean_cleanup_label">Unfinished clean copies</string>
+    <string name="clean_cleanup_description">Clean metadata leftovers.</string>
     <string name="trimmer_description">Keep the part you want from a video or audio file. Saved files are listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>
     <string name="trimmer_pick_summary">Video or audio from the phone</string>
@@ -1374,6 +1439,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Tools</string>
+    <string name="tools_section_create">Create</string>
+    <string name="tools_section_original">Original quality</string>
+    <string name="tools_section_original_hint">Sound and picture are kept as they are</string>
 
     <string name="direct_share_audio_language_default">Source default</string>
     <!-- How many SponsorBlock categories are being cut. %1$d is the number of them. -->
