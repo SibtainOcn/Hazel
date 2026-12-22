@@ -90,7 +90,11 @@ import kotlinx.coroutines.delay
 internal enum class StudioTool {
     ADD, RATIO, MUTE_ALL, SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE, MUTE, DUPLICATE, REPLACE, CROP, AUDIO, VOLUME, TO_AUDIO, TO_MAIN;
 
+    /** Opens a sheet or panel, which covers the bar and has a title of its own. */
+    val opens: Boolean get() = this in OPENING
+
     companion object {
+        private val OPENING = setOf(ADD, AUDIO, REPLACE, RATIO, CROP, VOLUME)
         private val CUT = listOf(SPLIT, SPLIT_LEFT, SPLIT_RIGHT, DELETE)
         /** With everything muted while there was a video, the way back is still there without it. */
         fun songs(allMuted: Boolean) = listOf(ADD) + CUT + if (allMuted) MUTE_ALL else MUTE
@@ -105,7 +109,7 @@ internal enum class StudioTool {
     }
 }
 
-/** The tools as one floating pill. The one last tapped widens to show its name for a moment. */
+/** The tools as one floating pill. The one last tapped widens to show its name for a moment, unless it opens something. */
 @Composable
 internal fun StudioBar(
     tools: List<StudioTool>,
@@ -192,9 +196,12 @@ internal fun StudioBar(
                             lit = tool == StudioTool.MUTE && muted || tool == StudioTool.MUTE_ALL && allMuted,
                             enabled = enabled(tool),
                             onClick = {
-                                open = tool
-                                taps++
-                                if (!fits) onName(name)
+                                if (tool.opens) open = null
+                                else {
+                                    open = tool
+                                    taps++
+                                    if (!fits) onName(name)
+                                }
                                 onTool(tool)
                             }
                         )
