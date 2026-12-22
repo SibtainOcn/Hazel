@@ -471,6 +471,50 @@
     <string name="lyrics_tool_failed_body">노래를 가사와 함께 저장하지 못했어요. 다시 시도하거나 다른 파일을 고르세요.</string>
     <string name="lyrics_tool_unreadable_title">파일을 읽을 수 없음</string>
     <string name="lyrics_tool_unreadable_body">Hazel이 읽을 수 있는 노래 파일이 아니에요. 다른 파일을 고르세요.</string>
+    <string name="clean_title">메타데이터 지우기</string>
+    <string name="clean_row_summary">사진, 동영상, 노래</string>
+    <string name="clean_description">위치, 카메라 정보, 태그가 없는 사본을 저장합니다. 선택한 파일은 절대 바뀌지 않습니다.</string>
+    <string name="clean_pick">파일 선택</string>
+    <string name="clean_pick_summary">JPEG, PNG, WebP 사진과 동영상, 노래. HEIC와 RAW 사진은 지원하지 않습니다.</string>
+    <string name="clean_saved_photos">사진 저장 위치</string>
+    <string name="clean_action">%1$d개 지우기</string>
+    <string name="clean_progress">지우는 중 %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="other">정보 %d개 찾음</item>
+    </plurals>
+    <string name="clean_nothing_found">찾은 정보 없음</string>
+    <string name="clean_location_hidden">Android가 Hazel에 숨깁니다. 저장되는 사본에는 없습니다.</string>
+    <string name="clean_location_maybe">Android가 Hazel에 숨기고 있을 수 있습니다. 저장되는 사본에는 없습니다.</string>
+    <string name="clean_detail_location">위치</string>
+    <string name="clean_detail_sensor">움직임 및 위치 트랙</string>
+    <string name="clean_detail_taken">촬영</string>
+    <string name="clean_detail_edited">편집</string>
+    <string name="clean_detail_camera">카메라</string>
+    <string name="clean_detail_lens">렌즈</string>
+    <string name="clean_detail_serial">일련번호</string>
+    <string name="clean_detail_author">만든 사람</string>
+    <string name="clean_detail_copyright">저작권</string>
+    <string name="clean_detail_chapters">챕터</string>
+    <string name="clean_detail_software">소프트웨어</string>
+    <string name="clean_detail_preview">작은 미리보기 사진</string>
+    <string name="clean_detail_extra">안에 든 다른 사진 또는 동영상</string>
+    <string name="clean_detail_data_track">추가 데이터 트랙</string>
+    <string name="clean_detail_camera_values">기타 카메라 값</string>
+    <string name="clean_problem_unsupported">지원하지 않는 형식입니다</string>
+    <string name="clean_problem_unreadable">읽을 수 없습니다</string>
+    <string name="clean_problem_damaged">파일이 손상되었습니다</string>
+    <string name="clean_problem_space">여유 공간이 부족합니다</string>
+    <string name="clean_problem_not_cleaned">지울 수 없어 사본을 저장하지 않았습니다</string>
+    <string name="clean_problem_not_saved">폴더에 저장할 수 없습니다</string>
+    <plurals name="clean_result_saved">
+        <item quantity="other">사본 %d개 저장됨</item>
+    </plurals>
+    <string name="clean_result_none">저장된 사본 없음</string>
+    <string name="clean_result_body">%1$s에 저장했습니다. 선택한 파일은 바뀌지 않았습니다.</string>
+    <string name="clean_result_stopped">나머지를 지우기 전에 중지했습니다.</string>
+    <string name="clean_result_failed">저장 안 됨</string>
+    <string name="clean_cleanup_label">끝나지 않은 사본</string>
+    <string name="clean_cleanup_description">메타데이터 지우기의 남은 파일.</string>
     <string name="trimmer_description">동영상이나 오디오 파일에서 원하는 구간만 남기세요. 저장된 파일은 모든 다운로드에 표시돼요.</string>
     <string name="trimmer_pick">파일 선택</string>
     <string name="trimmer_pick_summary">휴대전화의 동영상 또는 오디오</string>
@@ -1192,6 +1236,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">도구</string>
+    <string name="tools_section_create">만들기</string>
+    <string name="tools_section_original">원본 품질</string>
+    <string name="tools_section_original_hint">소리와 화면이 그대로 유지됩니다</string>
     <string name="direct_share_audio_language_default">소스 기본값</string>
 
     <!-- StorageLocationsScreen -->

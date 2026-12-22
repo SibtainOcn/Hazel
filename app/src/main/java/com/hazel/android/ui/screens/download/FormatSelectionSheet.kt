@@ -1270,11 +1270,16 @@ internal fun FormatRowFrame(
 
 /**
  * A picker's confirm action: the accent pill led by a six-sided cookie with the tick cut into
- * it, the way "Download all" is led. Without a choice it stays flat and muted.
+ * it, the way "Download all" is led. Without a choice it stays flat and muted. A null [icon] leaves the text alone.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SheetConfirmPill(enabled: Boolean, onClick: () -> Unit) {
+internal fun SheetConfirmPill(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    text: String = stringResource(R.string.format_selection_confirm),
+    icon: ImageVector? = Icons.Filled.Check
+) {
     val okFill = if (enabled) MaterialTheme.colorScheme.primary else tonalFill(0.55f)
     val okInk = if (enabled) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
@@ -1287,26 +1292,28 @@ internal fun SheetConfirmPill(enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier.height(44.dp)
     ) {
         Row(
-            modifier = Modifier.padding(start = 5.dp, top = 5.dp, bottom = 5.dp, end = 18.dp),
+            modifier = Modifier.padding(start = if (icon != null) 5.dp else 18.dp, top = 5.dp, bottom = 5.dp, end = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(MaterialShapes.Cookie6Sided.toShape())
-                    .background(if (enabled) okInk else okInk.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = if (enabled) okFill else okInk
-                )
+            if (icon != null) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(MaterialShapes.Cookie6Sided.toShape())
+                        .background(if (enabled) okInk else okInk.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = if (enabled) okFill else okInk
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
             }
-            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                stringResource(R.string.format_selection_confirm),
+                text,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold
             )

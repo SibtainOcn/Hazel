@@ -480,6 +480,52 @@
     <string name="lyrics_tool_failed_body">گانا اس کے بولوں کے ساتھ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں یا کوئی اور فائل منتخب کریں۔</string>
     <string name="lyrics_tool_unreadable_title">فائل پڑھی نہیں جا سکی</string>
     <string name="lyrics_tool_unreadable_body">یہ فائل ایسا گانا نہیں جسے Hazel پڑھ سکے۔ کوئی اور منتخب کریں۔</string>
+    <string name="clean_title">میٹا ڈیٹا صاف کریں</string>
+    <string name="clean_row_summary">تصاویر، ویڈیوز اور گانے</string>
+    <string name="clean_description">مقام، کیمرے کی تفصیلات اور ٹیگز کے بغیر کاپیاں محفوظ کرتا ہے۔ آپ کی چنی ہوئی فائلیں کبھی نہیں بدلتیں۔</string>
+    <string name="clean_pick">فائلیں چنیں</string>
+    <string name="clean_pick_summary">JPEG، PNG اور WebP تصاویر، ویڈیوز اور گانے۔ HEIC اور RAW تصاویر معاون نہیں۔</string>
+    <string name="clean_saved_photos">تصاویر یہاں محفوظ ہوئیں</string>
+    <string name="clean_action">%1$d صاف کریں</string>
+    <string name="clean_progress">صاف ہو رہا ہے %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d تفصیل ملی</item>
+        <item quantity="other">%d تفصیلات ملیں</item>
+    </plurals>
+    <string name="clean_nothing_found">کوئی تفصیل نہیں ملی</string>
+    <string name="clean_location_hidden">Android اسے Hazel سے چھپاتا ہے۔ صاف کاپی میں یہ نہیں ہے۔</string>
+    <string name="clean_location_maybe">ممکن ہے Android اسے Hazel سے چھپا رہا ہو۔ صاف کاپی میں یہ نہیں ہوتا۔</string>
+    <string name="clean_detail_location">مقام</string>
+    <string name="clean_detail_sensor">حرکت اور مقام کا ٹریک</string>
+    <string name="clean_detail_taken">کب لی گئی</string>
+    <string name="clean_detail_edited">کب بدلی گئی</string>
+    <string name="clean_detail_camera">کیمرا</string>
+    <string name="clean_detail_lens">لینس</string>
+    <string name="clean_detail_serial">سیریل نمبر</string>
+    <string name="clean_detail_author">مصنف</string>
+    <string name="clean_detail_copyright">کاپی رائٹ</string>
+    <string name="clean_detail_chapters">ابواب</string>
+    <string name="clean_detail_software">سافٹ ویئر</string>
+    <string name="clean_detail_preview">چھوٹی پیش نظارہ تصویر</string>
+    <string name="clean_detail_extra">اندر ایک اور تصویر یا ویڈیو</string>
+    <string name="clean_detail_data_track">اضافی ڈیٹا ٹریک</string>
+    <string name="clean_detail_camera_values">کیمرے کی دیگر تفصیلات</string>
+    <string name="clean_problem_unsupported">یہ فارمیٹ معاون نہیں</string>
+    <string name="clean_problem_unreadable">پڑھی نہیں جا سکی</string>
+    <string name="clean_problem_damaged">فائل خراب ہے</string>
+    <string name="clean_problem_space">خالی جگہ کافی نہیں</string>
+    <string name="clean_problem_not_cleaned">صاف نہیں ہو سکی، اس لیے کاپی محفوظ نہیں کی گئی</string>
+    <string name="clean_problem_not_saved">فولڈر میں محفوظ نہیں ہو سکی</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">%d صاف کاپی محفوظ ہوئی</item>
+        <item quantity="other">%d صاف کاپیاں محفوظ ہوئیں</item>
+    </plurals>
+    <string name="clean_result_none">کوئی کاپی محفوظ نہیں ہوئی</string>
+    <string name="clean_result_body">%1$s میں محفوظ ہوئی۔ آپ کی چنی ہوئی فائلیں نہیں بدلیں۔</string>
+    <string name="clean_result_stopped">باقی فائلیں صاف ہونے سے پہلے روک دیا گیا۔</string>
+    <string name="clean_result_failed">محفوظ نہیں ہوئیں</string>
+    <string name="clean_cleanup_label">نامکمل صاف کاپیاں</string>
+    <string name="clean_cleanup_description">میٹا ڈیٹا صاف کرنے کی بقایا فائلیں۔</string>
     <string name="trimmer_description">ویڈیو یا آڈیو فائل کا وہی حصہ رکھیں جو آپ چاہتے ہیں۔ محفوظ کردہ فائلیں تمام ڈاؤن لوڈز میں درج ہوتی ہیں۔</string>
     <string name="trimmer_pick">فائل منتخب کریں</string>
     <string name="trimmer_pick_summary">فون سے ویڈیو یا آڈیو</string>
@@ -1230,6 +1276,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">ٹولز</string>
+    <string name="tools_section_create">بنائیں</string>
+    <string name="tools_section_original">اصل معیار</string>
+    <string name="tools_section_original_hint">آواز اور تصویر ویسی ہی رہتی ہے</string>
     <string name="direct_share_audio_language_default">ذریعے کا ڈیفالٹ</string>
 
     <!-- StorageLocationsScreen -->

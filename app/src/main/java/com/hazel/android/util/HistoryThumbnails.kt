@@ -173,20 +173,22 @@ object HistoryThumbnails {
         }
     }
 
+    /** A small picture of any image, video or song, read fresh and not kept; null when it has none. */
+    internal fun picture(context: Context, uri: Uri, isVideo: Boolean): Bitmap? = if (isImage(context, uri)) {
+        attempt { platformThumbnail(context, uri, isVideo = false).takeIf { uri.scheme == ContentResolver.SCHEME_CONTENT } }
+            ?: attempt { decodeImage(context, uri) }
+    } else {
+        attempt { platformThumbnail(context, uri, isVideo) }
+            ?: attempt { readOffFile(context, uri, isVideo) }
+    }
+
     private fun readFile(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? = attempt {
         readFileOrThrow(context, id, fileUri, isVideo)
     }
 
     private fun readFileOrThrow(context: Context, id: Long, fileUri: String, isVideo: Boolean): File? {
         val uri = runCatching { Uri.parse(fileUri) }.getOrNull() ?: return null
-        val bitmap = if (isImage(context, uri)) {
-            attempt { platformThumbnail(context, uri, isVideo = false).takeIf { uri.scheme == ContentResolver.SCHEME_CONTENT } }
-                ?: attempt { decodeImage(context, uri) }
-        } else {
-            attempt { platformThumbnail(context, uri, isVideo) }
-                ?: attempt { readOffFile(context, uri, isVideo) }
-        }
-
+        val bitmap = picture(context, uri, isVideo)
         if (bitmap == null) {
             markNothingFound(context, id)
             return null

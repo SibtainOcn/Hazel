@@ -471,6 +471,50 @@
     <string name="lyrics_tool_failed_body">曲を歌詞付きで保存できませんでした。もう一度試すか、別のファイルを選んでください。</string>
     <string name="lyrics_tool_unreadable_title">ファイルを読み込めませんでした</string>
     <string name="lyrics_tool_unreadable_body">Hazel が読み込める曲ではありません。別のファイルを選んでください。</string>
+    <string name="clean_title">メタデータを削除</string>
+    <string name="clean_row_summary">写真、動画、曲</string>
+    <string name="clean_description">位置情報、カメラの情報、タグを除いたコピーを保存します。選んだファイルは変更されません。</string>
+    <string name="clean_pick">ファイルを選択</string>
+    <string name="clean_pick_summary">JPEG、PNG、WebP の写真、動画、曲。HEIC と RAW の写真には対応していません。</string>
+    <string name="clean_saved_photos">写真の保存先</string>
+    <string name="clean_action">%1$d 件を削除処理</string>
+    <string name="clean_progress">処理中 %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="other">%d 件の情報</item>
+    </plurals>
+    <string name="clean_nothing_found">情報は見つかりませんでした</string>
+    <string name="clean_location_hidden">Android が Hazel に対して隠しています。保存されるコピーには含まれません。</string>
+    <string name="clean_location_maybe">Android が Hazel に対して隠している可能性があります。保存されるコピーには含まれません。</string>
+    <string name="clean_detail_location">位置情報</string>
+    <string name="clean_detail_sensor">動きと位置情報のトラック</string>
+    <string name="clean_detail_taken">撮影日時</string>
+    <string name="clean_detail_edited">編集日時</string>
+    <string name="clean_detail_camera">カメラ</string>
+    <string name="clean_detail_lens">レンズ</string>
+    <string name="clean_detail_serial">シリアル番号</string>
+    <string name="clean_detail_author">作成者</string>
+    <string name="clean_detail_copyright">著作権</string>
+    <string name="clean_detail_chapters">チャプター</string>
+    <string name="clean_detail_software">ソフトウェア</string>
+    <string name="clean_detail_preview">小さなプレビュー画像</string>
+    <string name="clean_detail_extra">内部の別の画像や動画</string>
+    <string name="clean_detail_data_track">追加のデータトラック</string>
+    <string name="clean_detail_camera_values">その他のカメラの値</string>
+    <string name="clean_problem_unsupported">この形式には対応していません</string>
+    <string name="clean_problem_unreadable">読み取れませんでした</string>
+    <string name="clean_problem_damaged">ファイルが壊れています</string>
+    <string name="clean_problem_space">空き容量が足りません</string>
+    <string name="clean_problem_not_cleaned">削除できなかったため、コピーは保存されませんでした</string>
+    <string name="clean_problem_not_saved">フォルダに保存できませんでした</string>
+    <plurals name="clean_result_saved">
+        <item quantity="other">%d 件のコピーを保存しました</item>
+    </plurals>
+    <string name="clean_result_none">コピーは保存されませんでした</string>
+    <string name="clean_result_body">%1$s に保存しました。選んだファイルは変更されていません。</string>
+    <string name="clean_result_stopped">残りを処理する前に停止しました。</string>
+    <string name="clean_result_failed">保存されなかったファイル</string>
+    <string name="clean_cleanup_label">未完了のコピー</string>
+    <string name="clean_cleanup_description">メタデータ削除の残りファイル。</string>
     <string name="trimmer_description">動画や音声ファイルから必要な部分だけを残します。保存したファイルはすべてのダウンロードに表示されます。</string>
     <string name="trimmer_pick">ファイルを選択</string>
     <string name="trimmer_pick_summary">端末の動画または音声</string>
@@ -1169,6 +1213,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">ツール</string>
+    <string name="tools_section_create">作成</string>
+    <string name="tools_section_original">元の品質</string>
+    <string name="tools_section_original_hint">音と映像はそのまま保たれます</string>
 
     <string name="direct_share_audio_language_default">ソースのデフォルト</string>
 

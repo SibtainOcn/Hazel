@@ -480,6 +480,52 @@
     <string name="lyrics_tool_failed_body">गाना उसके बोल के साथ सेव नहीं हो सका। फिर कोशिश करें या कोई दूसरी फ़ाइल चुनें।</string>
     <string name="lyrics_tool_unreadable_title">फ़ाइल पढ़ी नहीं जा सकी</string>
     <string name="lyrics_tool_unreadable_body">यह फ़ाइल ऐसा गाना नहीं है जिसे Hazel पढ़ सके। कोई दूसरी चुनें।</string>
+    <string name="clean_title">मेटाडेटा हटाएँ</string>
+    <string name="clean_row_summary">फ़ोटो, वीडियो और गाने</string>
+    <string name="clean_description">लोकेशन, कैमरे की जानकारी और टैग के बिना कॉपी सेव करता है। चुनी गई फ़ाइलें कभी नहीं बदलतीं।</string>
+    <string name="clean_pick">फ़ाइलें चुनें</string>
+    <string name="clean_pick_summary">JPEG, PNG और WebP फ़ोटो, वीडियो और गाने। HEIC और RAW फ़ोटो काम नहीं करतीं।</string>
+    <string name="clean_saved_photos">फ़ोटो यहाँ सेव होंगी</string>
+    <string name="clean_action">%1$d साफ़ करें</string>
+    <string name="clean_progress">साफ़ हो रहा है %1$d%%</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d जानकारी मिली</item>
+        <item quantity="other">%d जानकारियाँ मिलीं</item>
+    </plurals>
+    <string name="clean_nothing_found">कोई जानकारी नहीं मिली</string>
+    <string name="clean_location_hidden">Android इसे Hazel से छिपाता है। साफ़ कॉपी में यह नहीं है।</string>
+    <string name="clean_location_maybe">हो सकता है Android इसे Hazel से छिपा रहा हो। साफ़ कॉपी में यह नहीं होती।</string>
+    <string name="clean_detail_location">लोकेशन</string>
+    <string name="clean_detail_sensor">गति और लोकेशन ट्रैक</string>
+    <string name="clean_detail_taken">कब ली गई</string>
+    <string name="clean_detail_edited">कब बदली गई</string>
+    <string name="clean_detail_camera">कैमरा</string>
+    <string name="clean_detail_lens">लेंस</string>
+    <string name="clean_detail_serial">सीरियल नंबर</string>
+    <string name="clean_detail_author">लेखक</string>
+    <string name="clean_detail_copyright">कॉपीराइट</string>
+    <string name="clean_detail_chapters">चैप्टर</string>
+    <string name="clean_detail_software">सॉफ़्टवेयर</string>
+    <string name="clean_detail_preview">छोटी प्रीव्यू तस्वीर</string>
+    <string name="clean_detail_extra">अंदर एक और तस्वीर या वीडियो</string>
+    <string name="clean_detail_data_track">अतिरिक्त डेटा ट्रैक</string>
+    <string name="clean_detail_camera_values">कैमरे की अन्य जानकारी</string>
+    <string name="clean_problem_unsupported">यह फ़ॉर्मैट काम नहीं करता</string>
+    <string name="clean_problem_unreadable">पढ़ी नहीं जा सकी</string>
+    <string name="clean_problem_damaged">फ़ाइल खराब है</string>
+    <string name="clean_problem_space">पर्याप्त खाली जगह नहीं है</string>
+    <string name="clean_problem_not_cleaned">साफ़ नहीं हो सकी, इसलिए कॉपी सेव नहीं की गई</string>
+    <string name="clean_problem_not_saved">फ़ोल्डर में सेव नहीं हो सकी</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">%d साफ़ कॉपी सेव हुई</item>
+        <item quantity="other">%d साफ़ कॉपियाँ सेव हुईं</item>
+    </plurals>
+    <string name="clean_result_none">कोई कॉपी सेव नहीं हुई</string>
+    <string name="clean_result_body">%1$s में सेव हुई। चुनी गई फ़ाइलें नहीं बदली गईं।</string>
+    <string name="clean_result_stopped">बाकी फ़ाइलें साफ़ होने से पहले रोका गया।</string>
+    <string name="clean_result_failed">सेव नहीं हुईं</string>
+    <string name="clean_cleanup_label">अधूरी साफ़ कॉपियाँ</string>
+    <string name="clean_cleanup_description">मेटाडेटा हटाने के बचे हिस्से।</string>
     <string name="trimmer_description">वीडियो या ऑडियो फ़ाइल का मनचाहा हिस्सा रखें। सहेजी गई फ़ाइलें सभी डाउनलोड में दिखती हैं।</string>
     <string name="trimmer_pick">फ़ाइल चुनें</string>
     <string name="trimmer_pick_summary">फ़ोन से वीडियो या ऑडियो</string>
@@ -1206,6 +1252,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">उपकरण</string>
+    <string name="tools_section_create">बनाएँ</string>
+    <string name="tools_section_original">मूल क्वालिटी</string>
+    <string name="tools_section_original_hint">आवाज़ और तस्वीर वैसी ही रहती है</string>
 
     <string name="direct_share_audio_language_default">स्रोत की अपनी</string>
 

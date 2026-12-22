@@ -36,6 +36,19 @@ class PickFile : ActivityResultContract<Array<String>, Uri?>() {
         intent?.data.takeIf { resultCode == Activity.RESULT_OK }
 }
 
+/** [PickFile] for one or many files; empty when nothing was picked. */
+class PickFiles : ActivityResultContract<Array<String>, List<Uri>>() {
+
+    override fun createIntent(context: Context, input: Array<String>): Intent =
+        PickFile().createIntent(context, input).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> {
+        if (resultCode != Activity.RESULT_OK) return emptyList()
+        val clip = intent?.clipData ?: return listOfNotNull(intent?.data)
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+}
+
 /**
  * A song from the file picker or from a music app. The picker's sheet lists file apps only, so
  * this asks with a chooser that also offers the music apps that hand out a song from their own

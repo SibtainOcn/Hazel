@@ -480,6 +480,52 @@
     <string name="lyrics_tool_failed_body">Şarkı sözleriyle birlikte kaydedilemedi. Tekrar deneyin veya başka bir dosya seçin.</string>
     <string name="lyrics_tool_unreadable_title">Dosya okunamadı</string>
     <string name="lyrics_tool_unreadable_body">Bu dosya Hazel\'in okuyabildiği bir şarkı değil. Başka birini seçin.</string>
+    <string name="clean_title">Meta verileri temizle</string>
+    <string name="clean_row_summary">Fotoğraflar, videolar ve şarkılar</string>
+    <string name="clean_description">Konum, kamera bilgileri ve etiketler olmadan kopya kaydeder. Seçtiğin dosyalar asla değiştirilmez.</string>
+    <string name="clean_pick">Dosya seç</string>
+    <string name="clean_pick_summary">JPEG, PNG ve WebP fotoğraflar, videolar ve şarkılar. HEIC ve RAW fotoğraflar desteklenmez.</string>
+    <string name="clean_saved_photos">Fotoğrafların kaydedildiği yer</string>
+    <string name="clean_action">%1$d dosyayı temizle</string>
+    <string name="clean_progress">Temizleniyor %%%1$d</string>
+    <plurals name="clean_details_found">
+        <item quantity="one">%d bilgi bulundu</item>
+        <item quantity="other">%d bilgi bulundu</item>
+    </plurals>
+    <string name="clean_nothing_found">Bilgi bulunamadı</string>
+    <string name="clean_location_hidden">Android bunu Hazel\'den gizliyor. Temiz kopyada yok.</string>
+    <string name="clean_location_maybe">Android bunu Hazel\'den gizliyor olabilir. Temiz kopyada yok.</string>
+    <string name="clean_detail_location">Konum</string>
+    <string name="clean_detail_sensor">Hareket ve konum parçası</string>
+    <string name="clean_detail_taken">Çekildi</string>
+    <string name="clean_detail_edited">Düzenlendi</string>
+    <string name="clean_detail_camera">Kamera</string>
+    <string name="clean_detail_lens">Lens</string>
+    <string name="clean_detail_serial">Seri numarası</string>
+    <string name="clean_detail_author">Yazar</string>
+    <string name="clean_detail_copyright">Telif hakkı</string>
+    <string name="clean_detail_chapters">Bölümler</string>
+    <string name="clean_detail_software">Yazılım</string>
+    <string name="clean_detail_preview">Küçük önizleme resmi</string>
+    <string name="clean_detail_extra">İçinde başka bir resim veya video</string>
+    <string name="clean_detail_data_track">Ek veri parçası</string>
+    <string name="clean_detail_camera_values">Diğer kamera değerleri</string>
+    <string name="clean_problem_unsupported">Bu biçim desteklenmiyor</string>
+    <string name="clean_problem_unreadable">Okunamadı</string>
+    <string name="clean_problem_damaged">Dosya bozuk</string>
+    <string name="clean_problem_space">Yeterli boş alan yok</string>
+    <string name="clean_problem_not_cleaned">Temizlenemedi, bu yüzden kopya kaydedilmedi</string>
+    <string name="clean_problem_not_saved">Klasörüne kaydedilemedi</string>
+    <plurals name="clean_result_saved">
+        <item quantity="one">%d temiz kopya kaydedildi</item>
+        <item quantity="other">%d temiz kopya kaydedildi</item>
+    </plurals>
+    <string name="clean_result_none">Hiçbir kopya kaydedilmedi</string>
+    <string name="clean_result_body">%1$s konumuna kaydedildi. Seçtiğin dosyalar değiştirilmedi.</string>
+    <string name="clean_result_stopped">Kalanlar temizlenmeden durduruldu.</string>
+    <string name="clean_result_failed">Kaydedilmedi</string>
+    <string name="clean_cleanup_label">Yarım kalan temiz kopyalar</string>
+    <string name="clean_cleanup_description">Meta veri temizlemeden kalanlar.</string>
     <string name="trimmer_description">Bir video veya ses dosyasının istediğiniz kısmını saklayın. Kaydedilen dosyalar Tüm indirilenler\'de listelenir.</string>
     <string name="trimmer_pick">Bir dosya seçin</string>
     <string name="trimmer_pick_summary">Telefondan video veya ses</string>
@@ -1230,6 +1276,9 @@
 
     <!-- ToolsScreen -->
     <string name="tools_title">Araçlar</string>
+    <string name="tools_section_create">Oluştur</string>
+    <string name="tools_section_original">Özgün kalite</string>
+    <string name="tools_section_original_hint">Ses ve görüntü olduğu gibi kalır</string>
     <string name="direct_share_audio_language_default">Kaynak varsayılanı</string>
 
     <!-- StorageLocationsScreen -->

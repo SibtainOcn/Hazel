@@ -56,7 +56,10 @@ internal fun ToolFolderRow(tool: ToolDir, title: String, icon: ImageVector = Ico
                 scope.launch { SettingsRepository.setToolDir(context, tool, "", "") }
             },
             onUseRecent = { SettingsRepository.setToolDir(context, tool, it.uri, it.label) },
-            onDismiss = { open = false }
+            onDismiss = { open = false },
+            internalPath = tool.kind.display,
+            internalFolder = tool.kind::builtInFolder,
+            cardFolder = "Hazel/" + tool.kind.folderName
         )
     }
 }

@@ -17,6 +17,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.data.SaveKind
 import com.hazel.android.data.ToolDir
 import com.hazel.android.download.LocalTrim
 import com.hazel.android.util.MediaStoreHelper
@@ -496,7 +497,7 @@ object FileTrimmer {
 
     /** Saves [out]'s file to [tool]'s own folder; null when it could not be published. */
     internal suspend fun publish(context: Context, out: File, tool: ToolDir): Pair<String, Uri?>? {
-        val isVideo = tool.isVideo
+        val kind = tool.kind
         val tree = SettingsRepository.getToolDir(context, tool).first().uri.takeIf { it.isNotBlank() }?.let { SdCards.ensureFolder(context, Uri.parse(it)) }
         var saved: Uri? = null
         if (tree != null && runCatching { MediaStoreHelper.moveToTree(context, out, tree) { saved = it } }.getOrDefault(false)) {
@@ -505,10 +506,10 @@ object FileTrimmer {
         saved = null
         val final = runCatching {
             MediaStoreHelper.moveToPublicStorage(
-                context, out, StoragePaths.downloadRelativePath(isAudio = !isVideo), isMusic = !isVideo
+                context, out, kind.relativePath, isMusic = kind == SaveKind.AUDIO
             ) { saved = it }
         }.getOrDefault(out)
-        return if (final != out && saved != null) StoragePaths.downloadsDisplay(isAudio = !isVideo) to saved else null
+        return if (final != out && saved != null) kind.display to saved else null
     }
 }
 
