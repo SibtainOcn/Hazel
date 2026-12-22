@@ -1395,23 +1395,16 @@
     <string name="glass_style_sand">Sand</string>
     <string name="guide_step_appearance_title">Mach es zu deinem</string>
     <string name="whats_new_tag">Neu</string>
-    <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_done">Verstanden</string>
-    <string name="whats_new_glass_title">Der neue Glas-Look</string>
-    <string name="whats_new_glass_desc">Glaseffekt, neue Stile und Akzentfarben.</string>
-    <string name="whats_new_highlights_title">In diesem Update</string>
-    <string name="whats_new_lyrics_title">Songtexte für Songs</string>
-    <string name="whats_new_lyrics_desc">Songtexte für Audio-Downloads, eingebettet oder als .lrc gespeichert, mit Wörtern, die sich beim Abspielen füllen.</string>
-    <string name="whats_new_tools_title">Songtexte in Werkzeuge</string>
-    <string name="whats_new_tools_desc">Songtexte und Details jedes Songs unter Einstellungen &gt; Werkzeuge hinzufügen oder ändern.</string>
-    <string name="whats_new_widgets_title">Neu gestaltete Widgets</string>
-    <string name="whats_new_widgets_desc">Tasten für Medien und Galerie, eine neue 2×2-Größe und ein durchsichtiger Hintergrund, auf Samsung ab One UI 7 mit Unschärfe.</string>
-    <string name="whats_new_tag_screen_title">Nach Autor und Website taggen</string>
-    <string name="whats_new_tag_screen_desc">Öffnet sich als Vollbild, damit das Feld über der Tastatur bleibt und lange Namen ganz zu sehen sind.</string>
-    <string name="whats_new_glass_smooth_title">Flüssigeres Glas</string>
-    <string name="whats_new_glass_smooth_desc">Blätter, Dialoge und Bildschirme öffnen sich mit Glas flüssiger.</string>
-    <string name="whats_new_light_glass_title">Klareres Glas im hellen Design</string>
-    <string name="whats_new_light_glass_desc">Karten, Zeilen und Text sind mit Glas im hellen Design besser zu sehen.</string>
+    <string name="whats_new_thanks_title">Danke für über 300 Sterne</string>
+    <string name="whats_new_thanks_body">Ich entwickle Hazel ganz allein und hätte nie gedacht, dass es so viel Liebe bekommt. Jeder kleine Stern da oben ist von euch.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, Entwickler von Hazel</string>
+    <string name="whats_new_studio_title">Das ist Hazel Studio</string>
+    <string name="whats_new_studio_desc">Ein schlanker Editor für Videos, Songs und Bilder, direkt in Hazel.</string>
+    <string name="whats_new_join_videos">Videos verbinden</string>
+    <string name="whats_new_join_songs">Songs verbinden</string>
+    <string name="whats_new_logo_title">Werkzeuge mit einem Tipp</string>
+    <string name="whats_new_logo_desc">Tippe auf dem Start auf Hazel.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>

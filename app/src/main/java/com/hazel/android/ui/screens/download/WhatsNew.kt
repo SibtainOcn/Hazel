@@ -12,73 +12,55 @@
 package com.hazel.android.ui.screens.download
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Handyman
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Lyrics
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.annotation.StringRes
-import com.hazel.android.ui.screens.preferences.ShapedIcon
-import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
-import com.hazel.android.ui.motion.M3Motion
+import com.hazel.android.ui.components.Dialog
+import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.glassBackdrop
+import kotlinx.coroutines.delay
 
-enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
+enum class WhatsNewCard { THANKS, STUDIO }
 
 /**
  * What's new, shown once to people who update into a release that has something to tell.
@@ -88,8 +70,8 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.4.21-nightly.3"
-    val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
+    const val RELEASE_ID = "2.4.21-studio"
+    val cards: List<WhatsNewCard> = listOf(WhatsNewCard.THANKS, WhatsNewCard.STUDIO)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
     fun shouldShow(guideSeen: Boolean?, seenId: String?): Boolean? {
@@ -99,179 +81,71 @@ object WhatsNew {
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
-
 @Composable
 fun WhatsNewDialog(onDismiss: () -> Unit) {
-    val cards = WhatsNew.cards
-    if (cards.isEmpty()) return
-    val total = cards.size
-    var current by rememberSaveable { mutableIntStateOf(1) }
+    var studio by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
     val glass = LocalGlass.current
-    val colors = MaterialTheme.colorScheme
+    val moving = rememberAnimationsOn()
+    val scroll = rememberScrollState()
     val shape = RoundedCornerShape(32.dp)
-    val slidePx = with(LocalDensity.current) { StepSlide.roundToPx() }
-    val appearance = rememberAppearanceState()
-
+    fun show(next: Boolean) {
+        studio = next
+        toolsOpen = false
+    }
+    LaunchedEffect(studio) { scroll.scrollTo(0) }
+    LaunchedEffect(toolsOpen) {
+        if (!toolsOpen) return@LaunchedEffect
+        // Once the tiles have made room for themselves.
+        delay(if (moving) 350L else 50L)
+        scroll.animateScrollTo(scroll.maxValue)
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .glassBackdrop(shape),
-            shape = shape,
-            color = colors.surfaceContainerHigh,
-            shadowElevation = if (glass) 0.dp else 6.dp
+        // The window keeps its size while the card grows inside it: resizing a window on every frame stutters.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } }
         ) {
-            Column(
+            Surface(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .widthIn(max = 460.dp)
+                    .fillMaxWidth()
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .glassBackdrop(shape),
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = if (glass) 0.dp else 6.dp
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Surface(shape = CircleShape, color = colors.primary) {
-                        Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Outlined.AutoAwesome,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = colors.onPrimary
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.whats_new_tag),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
-                                color = colors.onPrimary
-                            )
+                Column(modifier = Modifier.verticalScroll(scroll).padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp)) {
+                        Text(
+                            stringResource(R.string.whats_new_tag), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f)
+                        )
+                        Button(onClick = { if (studio) onDismiss() else show(true) }) {
+                            Text(stringResource(if (studio) R.string.whats_new_done else R.string.guide_next), fontWeight = FontWeight.Bold)
                         }
                     }
-                    val last = current >= total
-                    Button(
-                        onClick = { if (last) onDismiss() else current++ },
-                        modifier = Modifier.padding(start = 12.dp).height(32.dp),
-                        contentPadding = ActionPadding
-                    ) {
-                        Text(
-                            text = stringResource(if (last) R.string.whats_new_done else R.string.guide_next),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                AnimatedContent(
-                    targetState = current,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                    transitionSpec = {
-                        val dir = if (targetState > initialState) 1 else -1
-                        (slideInHorizontally(M3Motion.emphasized(StepMillis)) { dir * slidePx } +
-                            fadeIn(tween(FadeInMillis, delayMillis = FadeOutMillis, easing = LinearOutSlowInEasing))) togetherWith
-                            (slideOutHorizontally(M3Motion.emphasized(StepMillis)) { -dir * slidePx } +
-                                fadeOut(tween(FadeOutMillis, easing = FastOutLinearInEasing))) using
-                            SizeTransform(clip = false) { _, _ -> snap() }
-                    },
-                    label = "whatsNewCard"
-                ) { index ->
-                    when (cards[(index - 1).coerceIn(0, total - 1)]) {
-                        WhatsNewCard.APPEARANCE -> AppearanceStep(
-                            state = appearance,
-                            title = stringResource(R.string.whats_new_glass_title),
-                            description = stringResource(R.string.whats_new_glass_desc)
-                        )
-                        WhatsNewCard.HIGHLIGHTS -> HighlightsStep(stringResource(R.string.whats_new_version, WhatsNew.RELEASE_ID))
-                    }
-                }
-
-                if (total > 1) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    // layout-safe: a fixed back button beside the dots, which take the rest of the row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledTonalIconButton(
-                            onClick = { if (current > 1) current-- },
-                            enabled = current > 1,
-                            modifier = Modifier.size(40.dp),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = colors.surfaceContainerHighest,
-                                contentColor = colors.onSurface
-                            )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.back),
-                                contentDescription = stringResource(R.string.guide_back),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Box(modifier = Modifier.weight(1f)) { StepDots(total = total, current = current) }
-                        Spacer(modifier = Modifier.width(40.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
-private class Highlight(val icon: ImageVector, val shape: Shape, @StringRes val title: Int, @StringRes val desc: Int)
-
-/** The release's main features and fixes, one short row each. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun HighlightsStep(version: String) {
-    val items = listOf(
-        Highlight(Icons.Outlined.Lyrics, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_lyrics_title, R.string.whats_new_lyrics_desc),
-        Highlight(Icons.Outlined.Handyman, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_tools_title, R.string.whats_new_tools_desc),
-        Highlight(Icons.Outlined.Widgets, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_widgets_title, R.string.whats_new_widgets_desc),
-        Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tag_screen_title, R.string.whats_new_tag_screen_desc),
-        Highlight(Icons.Outlined.Speed, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_glass_smooth_title, R.string.whats_new_glass_smooth_desc),
-        Highlight(Icons.Outlined.LightMode, MaterialShapes.Sunny.toShape(), R.string.whats_new_light_glass_title, R.string.whats_new_light_glass_desc)
-    )
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // layout-safe: the version keeps its width and the title wraps in the rest of the row
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.weight(1f)) { StepTitle(stringResource(R.string.whats_new_highlights_title)) }
-            Text(
-                text = version,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.End,
-                modifier = Modifier.padding(start = 12.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(18.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            items.forEach { item ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ShapedIcon(item.icon, item.shape, 40.dp)
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(item.title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            stringResource(item.desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    val back = stringResource(if (studio) R.string.guide_back else R.string.guide_next)
+                    StarBanner(
+                        studio,
+                        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = back, role = Role.Button) { show(!studio) }
+                    )
+                    AnimatedContent(
+                        targetState = studio,
+                        contentAlignment = Alignment.TopCenter,
+                        transitionSpec = {
+                            // What comes in springs in by itself, piece by piece.
+                            if (moving) fadeIn(tween(60)) togetherWith fadeOut(tween(90)) using SizeTransform(clip = false) { _, _ -> spring(0.78f, 260f) }
+                            else EnterTransition.None togetherWith ExitTransition.None using SizeTransform(clip = false) { _, _ -> snap() }
+                        },
+                        label = "whatsNewStep"
+                    ) { second ->
+                        if (second) StudioStep(toolsOpen) { toolsOpen = it } else ThanksStep()
                     }
                 }
             }

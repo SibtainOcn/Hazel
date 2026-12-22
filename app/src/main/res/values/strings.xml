@@ -1469,23 +1469,16 @@
     <string name="glass_style_sand">Sand</string>
     <string name="guide_step_appearance_title">Make it yours</string>
     <string name="whats_new_tag">What\'s new</string>
-    <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_done">Got it</string>
-    <string name="whats_new_glass_title">A new glass look</string>
-    <string name="whats_new_glass_desc">Glass effect, new styles and accents.</string>
-    <string name="whats_new_highlights_title">In this update</string>
-    <string name="whats_new_lyrics_title">Lyrics for songs</string>
-    <string name="whats_new_lyrics_desc">Lyrics for audio downloads, embedded or saved as .lrc, with words that fill as the song plays.</string>
-    <string name="whats_new_tools_title">Lyrics in Tools</string>
-    <string name="whats_new_tools_desc">Add or change any song\'s lyrics and details from Preferences &gt; Tools.</string>
-    <string name="whats_new_widgets_title">Redesigned widgets</string>
-    <string name="whats_new_widgets_desc">Media and Gallery buttons, a new 2×2 size, and a see-through background, blurred on Samsung with One UI 7 or later.</string>
-    <string name="whats_new_tag_screen_title">Tag by author and site</string>
-    <string name="whats_new_tag_screen_desc">Open as a full screen, so the field stays above the keyboard and long names show in full.</string>
-    <string name="whats_new_glass_smooth_title">Smoother Glass</string>
-    <string name="whats_new_glass_smooth_desc">Sheets, dialogs and screens open more smoothly with Glass on.</string>
-    <string name="whats_new_light_glass_title">Clearer Glass in light theme</string>
-    <string name="whats_new_light_glass_desc">Cards, rows and text are easier to see with Glass on in light theme.</string>
+    <string name="whats_new_thanks_title">Thank you for 300+ stars</string>
+    <string name="whats_new_thanks_body">I build Hazel on my own and never thought people would give it this much love. Every little star up there is one of yours.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, developer of Hazel</string>
+    <string name="whats_new_studio_title">Meet Hazel Studio</string>
+    <string name="whats_new_studio_desc">A light editor for videos, songs and pictures, right inside Hazel.</string>
+    <string name="whats_new_join_videos">Join videos</string>
+    <string name="whats_new_join_songs">Join songs</string>
+    <string name="whats_new_logo_title">Tools, one tap away</string>
+    <string name="whats_new_logo_desc">Tap Hazel on Home.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>

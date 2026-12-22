@@ -1419,23 +1419,16 @@
     <string name="glass_style_sand">Kum</string>
     <string name="guide_step_appearance_title">Kendinize göre uyarlayın</string>
     <string name="whats_new_tag">Yenilikler</string>
-    <string name="whats_new_version">Sürüm %1$s</string>
     <string name="whats_new_done">Anladım</string>
-    <string name="whats_new_glass_title">Yeni bir cam görünümü</string>
-    <string name="whats_new_glass_desc">Cam efekti, yeni stiller ve vurgu renkleri.</string>
-    <string name="whats_new_highlights_title">Bu güncellemede</string>
-    <string name="whats_new_lyrics_title">Şarkı sözleri</string>
-    <string name="whats_new_lyrics_desc">Ses indirmeleri için sözler; dosyaya gömülü ya da .lrc olarak kaydedilir, kelimeler şarkıyla dolar.</string>
-    <string name="whats_new_tools_title">Araçlar\'da sözler</string>
-    <string name="whats_new_tools_desc">Tercihler &gt; Araçlar\'dan herhangi bir şarkının sözlerini ve bilgilerini ekleyin ya da değiştirin.</string>
-    <string name="whats_new_widgets_title">Yenilenen widget\'lar</string>
-    <string name="whats_new_widgets_desc">Medya ve Galeri düğmeleri, yeni 2×2 boyutu ve yarı saydam arka plan; One UI 7 veya üzeri Samsung\'larda bulanık.</string>
-    <string name="whats_new_tag_screen_title">Yazara ve siteye göre etiket</string>
-    <string name="whats_new_tag_screen_desc">Tam ekran açılır; alan klavyenin üstünde kalır ve uzun adlar tamamen görünür.</string>
-    <string name="whats_new_glass_smooth_title">Daha akıcı Cam</string>
-    <string name="whats_new_glass_smooth_desc">Cam açıkken sayfalar, iletişim kutuları ve ekranlar daha akıcı açılır.</string>
-    <string name="whats_new_light_glass_title">Açık temada daha net Cam</string>
-    <string name="whats_new_light_glass_desc">Açık temada Cam açıkken kartlar, satırlar ve yazılar daha kolay görünür.</string>
+    <string name="whats_new_thanks_title">300\'den fazla yıldız için teşekkürler</string>
+    <string name="whats_new_thanks_body">Hazel\'ı tek başıma geliştiriyorum ve bu kadar sevileceğini hiç düşünmemiştim. Yukarıdaki her küçük yıldız sizden biri.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, Hazel geliştiricisi</string>
+    <string name="whats_new_studio_title">Karşınızda Hazel Studio</string>
+    <string name="whats_new_studio_desc">Videolar, şarkılar ve resimler için Hazel\'ın içinde hafif bir düzenleyici.</string>
+    <string name="whats_new_join_videos">Video birleştirme</string>
+    <string name="whats_new_join_songs">Şarkı birleştirme</string>
+    <string name="whats_new_logo_title">Araçlar bir dokunuş uzakta</string>
+    <string name="whats_new_logo_desc">Ana sayfada Hazel\'a dokunun.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>

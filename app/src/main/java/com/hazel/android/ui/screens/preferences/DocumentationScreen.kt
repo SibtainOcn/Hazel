@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Copyright
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,7 +60,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.hazel.android.ui.screens.download.WhatsNewDialog
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,7 +155,6 @@ fun DocumentationScreen(
     onOpenShareMenu: () -> Unit,
     onOpenNotifications: () -> Unit
 ) {
-    var whatsNewVisible by rememberSaveable { mutableStateOf(false) }
     var guideOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -170,19 +167,16 @@ fun DocumentationScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(R.string.preferences_getting_started, Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.flatMap { page ->
-                val row: @Composable () -> Unit = {
+            ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(R.string.preferences_getting_started, Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.map { page ->
+                {
                     val summary = if (page == DocPage.LICENSE) stringResource(R.string.docs_license_notice) else null
                     DocRow(page.labelRes, page.icon, summary) { onOpen(page) }
                 }
-                if (page != DocPage.CHANGELOG) listOf(row)
-                else listOf(row, { DocRow(R.string.docs_whats_new, Icons.Filled.NewReleases) { whatsNewVisible = true } })
             })
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
-    if (whatsNewVisible) WhatsNewDialog(onDismiss = { whatsNewVisible = false })
     if (guideOpen) {
         com.hazel.android.ui.screens.download.GettingStartedDialog(
             onOpenBatterySettings = onOpenBatterySettings,

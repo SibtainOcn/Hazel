@@ -1436,23 +1436,16 @@
     <string name="glass_style_sand">Arena</string>
     <string name="guide_step_appearance_title">Hazlo tuyo</string>
     <string name="whats_new_tag">Novedades</string>
-    <string name="whats_new_version">Versión %1$s</string>
     <string name="whats_new_done">Entendido</string>
-    <string name="whats_new_glass_title">Un nuevo aspecto de cristal</string>
-    <string name="whats_new_glass_desc">Efecto cristal, nuevos estilos y colores de acento.</string>
-    <string name="whats_new_highlights_title">En esta actualización</string>
-    <string name="whats_new_lyrics_title">Letras para canciones</string>
-    <string name="whats_new_lyrics_desc">Letras para descargas de audio, incrustadas o guardadas como .lrc, con palabras que se llenan al sonar.</string>
-    <string name="whats_new_tools_title">Letras en Herramientas</string>
-    <string name="whats_new_tools_desc">Añade o cambia la letra y los datos de cualquier canción en Preferencias &gt; Herramientas.</string>
-    <string name="whats_new_widgets_title">Widgets rediseñados</string>
-    <string name="whats_new_widgets_desc">Botones de Multimedia y Galería, un nuevo tamaño 2×2 y un fondo translúcido, con desenfoque en Samsung con One UI 7 o posterior.</string>
-    <string name="whats_new_tag_screen_title">Etiquetar por autor y sitio</string>
-    <string name="whats_new_tag_screen_desc">Se abre a pantalla completa, así el campo queda sobre el teclado y los nombres largos se ven completos.</string>
-    <string name="whats_new_glass_smooth_title">Cristal más fluido</string>
-    <string name="whats_new_glass_smooth_desc">Hojas, diálogos y pantallas se abren con más fluidez con Cristal activado.</string>
-    <string name="whats_new_light_glass_title">Cristal más claro en tema claro</string>
-    <string name="whats_new_light_glass_desc">Tarjetas, filas y texto se ven mejor con Cristal en el tema claro.</string>
+    <string name="whats_new_thanks_title">Gracias por más de 300 estrellas</string>
+    <string name="whats_new_thanks_body">Hago Hazel yo solo y nunca pensé que recibiría tanto cariño. Cada estrellita de ahí arriba es una de las vuestras.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, desarrollador de Hazel</string>
+    <string name="whats_new_studio_title">Te presento Hazel Studio</string>
+    <string name="whats_new_studio_desc">Un editor ligero para vídeos, canciones e imágenes, dentro de Hazel.</string>
+    <string name="whats_new_join_videos">Unir vídeos</string>
+    <string name="whats_new_join_songs">Unir canciones</string>
+    <string name="whats_new_logo_title">Herramientas a un toque</string>
+    <string name="whats_new_logo_desc">Toca Hazel en Inicio.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Color de acento</string>

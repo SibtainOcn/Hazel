@@ -1354,23 +1354,16 @@
     <string name="glass_style_sand">沙丘</string>
     <string name="guide_step_appearance_title">按你的喜好</string>
     <string name="whats_new_tag">新功能</string>
-    <string name="whats_new_version">版本 %1$s</string>
     <string name="whats_new_done">知道了</string>
-    <string name="whats_new_glass_title">全新玻璃效果</string>
-    <string name="whats_new_glass_desc">玻璃效果、新样式和强调色。</string>
-    <string name="whats_new_highlights_title">本次更新</string>
-    <string name="whats_new_lyrics_title">歌曲歌词</string>
-    <string name="whats_new_lyrics_desc">为音频下载添加歌词，可嵌入文件或保存为 .lrc，播放时逐字点亮。</string>
-    <string name="whats_new_tools_title">工具中的歌词</string>
-    <string name="whats_new_tools_desc">在 偏好设置 &gt; 工具 中为任意歌曲添加或修改歌词和信息。</string>
-    <string name="whats_new_widgets_title">全新设计的小组件</string>
-    <string name="whats_new_widgets_desc">新增媒体和图库按钮、2×2 尺寸和半透明背景，在 One UI 7 及更高版本的三星手机上带有模糊效果。</string>
-    <string name="whats_new_tag_screen_title">按作者和网站加标签</string>
-    <string name="whats_new_tag_screen_desc">以全屏打开，输入框留在键盘上方，长名称也能完整显示。</string>
-    <string name="whats_new_glass_smooth_title">更流畅的玻璃效果</string>
-    <string name="whats_new_glass_smooth_desc">开启玻璃效果时，面板、对话框和页面打开更流畅。</string>
-    <string name="whats_new_light_glass_title">浅色主题下更清晰的玻璃效果</string>
-    <string name="whats_new_light_glass_desc">浅色主题开启玻璃效果时，卡片、行和文字更容易看清。</string>
+    <string name="whats_new_thanks_title">感谢 300 多颗星标</string>
+    <string name="whats_new_thanks_body">Hazel 由我独自开发，从没想过会得到这么多喜爱。上面的每一颗小星星，都是你们点亮的。</string>
+    <string name="whats_new_thanks_by">SibtainOcn，Hazel 开发者</string>
+    <string name="whats_new_studio_title">认识 Hazel Studio</string>
+    <string name="whats_new_studio_desc">轻量编辑器，可编辑视频、歌曲和图片，就在 Hazel 里。</string>
+    <string name="whats_new_join_videos">拼接视频</string>
+    <string name="whats_new_join_songs">拼接歌曲</string>
+    <string name="whats_new_logo_title">工具，一触即达</string>
+    <string name="whats_new_logo_desc">在首页点按 Hazel。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>
