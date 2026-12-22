@@ -56,15 +56,46 @@ data class StudioPicture(
     }
 }
 
+/** How the video is saved. 0 leaves it to the clips: their own size, their own rate, the encoder's own quality. */
+data class StudioQuality(
+    /** The short side. */
+    val side: Int = 1080,
+    val rate: Int = 0,
+    val mbps: Int = 0
+) {
+    /** [side] for a project whose largest clip has this short side; a clip is never made larger. */
+    fun sideFor(largest: Int): Int = if (side in sidesFor(largest)) side else 0
+
+    companion object {
+        val SIDES = listOf(0, 2160, 1440, 1080, 720, 480)
+        val RATES = listOf(0, 24, 25, 30, 50, 60)
+        val BITRATES = listOf(0, 5, 10, 20, 50)
+
+        fun sidesFor(largest: Int): List<Int> = SIDES.filter { it <= largest }
+    }
+}
+
 /** The video a project becomes. */
-data class StudioCanvas(val width: Int, val height: Int, val rate: Int, val blurred: Boolean) {
+data class StudioCanvas(
+    val width: Int,
+    val height: Int,
+    val rate: Int,
+    val blurred: Boolean,
+    /** Megabits a second to aim for; 0 for whatever this quality takes. */
+    val mbps: Int = 0
+) {
 
     /** Pictures from the start of the video to [us]; differences of it never drift. */
     fun frames(us: Long): Int = StudioCommands.frames(us, rate).toInt()
 
-    /** About how big it gets: what the encoder needs for each pixel at this quality, and the sound. */
-    fun estimateBytes(lengthUs: Long): Long =
-        (lengthUs / 1_000_000.0 * (width.toDouble() * height * rate * BITS_PER_PIXEL / 8 + SOUND_BYTES)).toLong()
+    /** About how big the file gets; null when only the pictures themselves decide. */
+    fun estimateBytes(lengthUs: Long): Long? = if (mbps > 0) bytes(lengthUs, mbps * 1_000_000.0) else null
+
+    /** Room the export needs: the clips' own videos and the joined one stand side by side. */
+    fun spaceNeeded(lengthUs: Long): Long =
+        (estimateBytes(lengthUs)?.times(2) ?: (bytes(lengthUs, width.toDouble() * height * rate * BITS_PER_PIXEL) * 3)) + SPARE_BYTES
+
+    private fun bytes(lengthUs: Long, bits: Double): Long = (lengthUs / 1_000_000.0 * (bits / 8 + SOUND_BYTES)).toLong()
 
     companion object {
         private const val BITS_PER_PIXEL = 0.09
@@ -99,7 +130,9 @@ internal object StudioVideoCommands {
         addAll(input)
         addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still)))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
-        addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-profile:v", "high", "-pix_fmt", "yuv420p"))
+        addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-pix_fmt", "yuv420p"))
+        val aim = canvas.mbps * 1000
+        addAll(if (aim > 0) listOf("-b:v", "${aim}k", "-maxrate", "${aim * 3 / 2}k", "-bufsize", "${aim * 2}k") else listOf("-crf", "21"))
         addAll(listOf("-g", "${canvas.rate * 2}", "-threads", "$threads", "-video_track_timescale", "90000"))
         addAll(listOf("-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"))
         add(output)

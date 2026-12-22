@@ -16,10 +16,8 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,10 +37,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Pause
@@ -71,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -103,7 +99,8 @@ import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.LeftToRight
-import com.hazel.android.ui.components.rememberAnimationsOn
+import com.hazel.android.ui.components.pressCorner
+import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
@@ -317,22 +314,24 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, onBac
         when (state.panel) {
             StudioPanel.RATIO -> StudioRatioPanel(vm, state, modifier)
             StudioPanel.CROP -> StudioCropPanel(vm, state, modifier)
+            StudioPanel.QUALITY -> StudioQualityPanel(vm, state, modifier)
             null -> Unit
         }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        StudioHeader(
-            title = stringResource(R.string.studio_title), onBack = back,
-            label = stringResource(R.string.trimmer_export), icon = Icons.Filled.Check,
+        StudioEditorHeader(
+            onBack = back,
+            quality = if (state.visual) qualityName(state) else null,
             enabled = filled && !busy && !state.reading && timeline.carried < 0 && state.panel == null,
-            onClick = {
-                vm.preview.pause()
-                exporting = true
-            },
+            onQuality = { vm.open(StudioPanel.QUALITY) },
             onDetails = {
                 vm.preview.pause()
                 naming = true
+            },
+            onExport = {
+                vm.preview.pause()
+                exporting = true
             }
         )
         if (state.opening) Unit
@@ -485,13 +484,15 @@ private fun Transport(
         modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 6.dp, bottom = 2.dp)
     ) {
         Box(modifier = Modifier.weight(1f)) { Clock(timeline, state.row.lengthUs) }
-        val corner by animateDpAsState(if (playing) 26.dp else 18.dp, if (rememberAnimationsOn()) spring() else snap(), label = "play")
+        val press = remember { MutableInteractionSource() }
+        val corner by pressCorner(press, resting = if (playing) 26.dp else 18.dp, pressed = 14.dp)
         Surface(
             onClick = onPlay,
+            interactionSource = press,
             shape = RoundedCornerShape(corner),
             color = scheme.primary,
             contentColor = scheme.onPrimary,
-            modifier = Modifier.size(52.dp)
+            modifier = Modifier.pressScale(press, pressed = 0.94f).size(52.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -502,13 +503,17 @@ private fun Transport(
             }
         }
         Row(horizontalArrangement = Arrangement.End, modifier = Modifier.weight(1f)) {
-            IconButton(onClick = onUndo, enabled = state.canUndo) {
-                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.studio_undo))
-            }
-            IconButton(onClick = onRedo, enabled = state.canRedo) {
-                Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = stringResource(R.string.studio_redo))
-            }
+            Step(StudioIcons.Undo, stringResource(R.string.studio_undo), state.canUndo, onUndo)
+            Step(StudioIcons.Redo, stringResource(R.string.studio_redo), state.canRedo, onRedo)
         }
+    }
+}
+
+@Composable
+private fun Step(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    IconButton(onClick = onClick, enabled = enabled, interactionSource = press, modifier = Modifier.pressScale(press, pressed = 0.9f)) {
+        Icon(icon, contentDescription = label)
     }
 }
 

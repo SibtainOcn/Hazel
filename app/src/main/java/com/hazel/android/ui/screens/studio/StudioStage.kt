@@ -34,6 +34,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -41,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -84,6 +85,7 @@ import com.hazel.android.studio.StudioThumb
 import com.hazel.android.studio.StudioVideoCommands
 import com.hazel.android.studio.StudioViewModel
 import com.hazel.android.ui.components.Haptics
+import com.hazel.android.ui.components.heldScale
 import com.hazel.android.ui.components.rememberHaptics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +105,8 @@ private class Touch {
     var crop by mutableStateOf<StudioCrop?>(null)
     var centredX by mutableStateOf(false)
     var centredY by mutableStateOf(false)
+    /** The round handle under the finger: the frame's one, or a corner of the crop; -1 for none. */
+    var grip by mutableIntStateOf(-1)
 
     fun placeOf(c: StudioClip): StudioPlace = place?.takeIf { clip == c.id } ?: c.place
 
@@ -165,27 +169,42 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
         val height = width / aspect
         val sheet = Sheet((constraints.maxWidth - width) / 2, (constraints.maxHeight - height) / 2, width, height)
         val whole = StudioPlace(quarters = seen.place.quarters, mirrored = seen.place.mirrored)
-        val spot = StudioFrame.spot(
-            if (cropping) whole else seen.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f), picture.aspect, width, height
-        )
+        val resting = if (cropping) whole else seen.place.copy(x = 0f, y = 0f, zoom = 1f, turn = 0f)
 
-        Box(modifier = with(density) { Modifier.size(width.toDp(), height.toDp()) }.clipToBounds()) {
+        // Laid out in as many pixels as the file has and then enlarged, so it shows what the file will.
+        val sharp = min(1f, (state.canvas()?.let { min(it.width, it.height) } ?: 0).coerceAtLeast(1) / min(width, height))
+        val w = width * sharp
+        val h = height * sharp
+        val spot = StudioFrame.spot(resting, picture.aspect, w, h)
+        Box(
+            modifier = Modifier
+                .layout { measurable, _ ->
+                    val placeable = measurable.measure(Constraints.fixed(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)))
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                }
+                .graphicsLayer {
+                    this.clip = true
+                    scaleX = width / size.width
+                    scaleY = height / size.height
+                    if (sharp < 1f) compositingStrategy = CompositingStrategy.Offscreen
+                }
+        ) {
             if (state.shown.blurred && !cropping) Blurred(texture, still, picture.aspect)
             Box(
                 Modifier
                     .layout { measurable, limits ->
-                        val w = spot.width.roundToInt().coerceAtLeast(1)
-                        val h = spot.height.roundToInt().coerceAtLeast(1)
-                        val placeable = measurable.measure(Constraints.fixed(w, h))
-                        layout(limits.maxWidth, limits.maxHeight) { placeable.place((limits.maxWidth - w) / 2, (limits.maxHeight - h) / 2) }
+                        val placeable = measurable.measure(Constraints.fixed(spot.width.roundToInt().coerceAtLeast(1), spot.height.roundToInt().coerceAtLeast(1)))
+                        layout(limits.maxWidth, limits.maxHeight) {
+                            placeable.place((limits.maxWidth - placeable.width) / 2, (limits.maxHeight - placeable.height) / 2)
+                        }
                     }
                     .graphicsLayer {
                         this.clip = true
                         rotationZ = 90f * seen.place.quarters
                         if (!cropping) {
                             val at = touch.placeOf(seen)
-                            translationX = at.x * width
-                            translationY = at.y * height
+                            translationX = at.x * w
+                            translationY = at.y * h
                             scaleX = at.zoom
                             scaleY = at.zoom
                             rotationZ += at.turn
@@ -195,11 +214,11 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
                 Box(
                     Modifier
                         .layout { measurable, limits ->
-                            val w = limits.maxWidth / spot.crop.width
-                            val h = limits.maxHeight / spot.crop.height
-                            val placeable = measurable.measure(Constraints.fixed(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)))
+                            val wide = limits.maxWidth / spot.crop.width
+                            val tall = limits.maxHeight / spot.crop.height
+                            val placeable = measurable.measure(Constraints.fixed(wide.roundToInt().coerceAtLeast(1), tall.roundToInt().coerceAtLeast(1)))
                             layout(limits.maxWidth, limits.maxHeight) {
-                                placeable.place(-(spot.crop.left * w).roundToInt(), -(spot.crop.top * h).roundToInt())
+                                placeable.place(-(spot.crop.left * wide).roundToInt(), -(spot.crop.top * tall).roundToInt())
                             }
                         }
                         .graphicsLayer { scaleX = if (seen.place.mirrored) -1f else 1f }
@@ -216,7 +235,9 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
             }
         }
 
-        val now by rememberUpdatedState(Now(state, seen, sheet, spot, picture.aspect, cropping, played.playing))
+        val seenWhole = StudioFrame.spot(resting, picture.aspect, width, height)
+        val held = heldScale(touch.grip >= 0, 1.18f)
+        val now by rememberUpdatedState(Now(state, seen, sheet, seenWhole, picture.aspect, cropping, played.playing))
         val reach = with(density) { REACH.toPx() }
         val margin = with(density) { MARGIN.toPx() }
         Canvas(
@@ -227,14 +248,18 @@ internal fun StudioStage(vm: StudioViewModel, state: StudioState, timeline: Time
                     val view = Size(size.width.toFloat(), size.height.toFloat())
                     val on = if (at.cropping) StageCrop(at, touch, haptics, vm, reach) else StageMove(at, touch, haptics, vm, reach, margin, view)
                     on.begin(down.position)
-                    with(on) { follow(down.position) }
+                    try {
+                        with(on) { follow(down.position) }
+                    } finally {
+                        touch.grip = -1
+                    }
                 }
             }
         ) {
-            if (cropping) drawCrop(sheet, spot, touch.crop ?: seen.place.crop)
+            if (cropping) drawCrop(sheet, seenWhole, touch.crop ?: seen.place.crop, touch.grip, held.value)
             else if (!played.playing && state.selected == seen.id) {
                 val at = StudioFrame.spot(touch.placeOf(seen), picture.aspect, sheet.width, sheet.height)
-                drawFrame(sheet, at, seen.place.quarters, handle, margin, touch, accent)
+                drawFrame(sheet, at, seen.place.quarters, handle, held.value, margin, touch, accent)
             }
         }
     }
@@ -311,6 +336,7 @@ private class StageMove(
     override fun begin(at: Offset) {
         val s = spot
         grip = now.state.selected == now.clip.id && !now.playing && (at - handleOf(sheet, s, place.quarters, view, margin)).getDistance() <= reach
+        if (grip) touch.grip = 0
         inside = grip || s.holds(at.x - sheet.left, at.y - sheet.top)
     }
 
@@ -374,6 +400,7 @@ private class StageCrop(now: Now, touch: Touch, haptics: Haptics, vm: StudioView
     override fun begin(at: Offset) {
         val near = cornersOf(sheet, now.whole, crop).map { (it - at).getDistance() }
         corner = near.indices.minBy { near[it] }.takeIf { near[it] <= reach } ?: -1
+        touch.grip = corner
     }
 
     override fun rest(at: List<Offset>) {
@@ -417,15 +444,15 @@ private fun outline(a: Offset, b: Offset, c: Offset, d: Offset) = Path().apply {
     close()
 }
 
-private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, handle: Painter, margin: Float, touch: Touch, accent: Color) {
+private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, handle: Painter, size: Float, margin: Float, touch: Touch, accent: Color) {
     val line = 1.5.dp.toPx()
     val middle = Offset(sheet.left + sheet.width / 2, sheet.top + sheet.height / 2)
     if (touch.centredX) drawLine(accent, Offset(middle.x, sheet.top), Offset(middle.x, sheet.top + sheet.height), line)
     if (touch.centredY) drawLine(accent, Offset(sheet.left, middle.y), Offset(sheet.left + sheet.width, middle.y), line)
     drawPath(outline(sheet.on(spot, 0f, 0f), sheet.on(spot, 1f, 0f), sheet.on(spot, 1f, 1f), sheet.on(spot, 0f, 1f)), Color.White, style = Stroke(2.dp.toPx()))
-    val at = handleOf(sheet, spot, quarters, size, margin)
-    drawCircle(Color.White, 14.dp.toPx(), at)
-    val icon = 16.dp.toPx()
+    val at = handleOf(sheet, spot, quarters, this.size, margin)
+    drawCircle(Color.White, 14.dp.toPx() * size, at)
+    val icon = 16.dp.toPx() * size
     // Turned to point out of the corner it sits on.
     withTransform({
         rotate(90f, at)
@@ -433,7 +460,7 @@ private fun DrawScope.drawFrame(sheet: Sheet, spot: StudioSpot, quarters: Int, h
     }) { with(handle) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(Color.Black)) } }
 }
 
-private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop) {
+private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop, grip: Int, size: Float) {
     val (a, b, c, d) = cornersOf(sheet, whole, crop)
     val box = outline(a, b, d, c)
     clipPath(box, ClipOp.Difference) { drawRect(Color.Black.copy(alpha = 0.62f)) }
@@ -444,7 +471,7 @@ private fun DrawScope.drawCrop(sheet: Sheet, whole: StudioSpot, crop: StudioCrop
         drawLine(faint, a + (b - a) * share, c + (d - c) * share, thin)
         drawLine(faint, a + (c - a) * share, b + (d - b) * share, thin)
     }
-    for (corner in listOf(a, b, c, d)) drawCircle(Color.White, 10.dp.toPx(), corner)
+    listOf(a, b, c, d).forEachIndexed { i, corner -> drawCircle(Color.White, 10.dp.toPx() * if (i == grip) size else 1f, corner) }
 }
 
 /** The empty space filled with the clip itself, made the way the export makes it. */

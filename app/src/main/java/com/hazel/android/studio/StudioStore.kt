@@ -33,7 +33,8 @@ data class StudioSnapshot(
     val zoom: Float,
     val edited: FileTrimmer.Details?,
     val cover: CoverChoice,
-    val target: AudioConvert.Target
+    val target: AudioConvert.Target,
+    val quality: StudioQuality = StudioQuality()
 )
 
 /** The unfinished edit on disk, kept until it is discarded or exported, whatever ends the app. */
@@ -96,6 +97,7 @@ object StudioStore {
             .put("zoom", edit.zoom.toDouble())
             .put("target", edit.target.name)
             .put("cover", edit.cover.toText())
+            .put("quality", JSONArray(listOf(edit.quality.side, edit.quality.rate, edit.quality.mbps)))
             .apply { edit.edited?.let { put("details", JSONArray(it.toList())) } }
             .toString()
     }
@@ -114,7 +116,8 @@ object StudioStore {
             zoom = json.optDouble("zoom", 0.0).toFloat(),
             edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
             cover = CoverChoice.ofText(json.optString("cover", CoverChoice.Keep.toText())),
-            target = if (json.has("target")) AudioConvert.Target.valueOf(json.getString("target")) else StudioPlan.OFFERED.first()
+            target = if (json.has("target")) AudioConvert.Target.valueOf(json.getString("target")) else StudioPlan.OFFERED.first(),
+            quality = json.optJSONArray("quality")?.let { StudioQuality(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: StudioQuality()
         )
     }.getOrNull()?.takeIf { it.now.main.clips.isNotEmpty() }
 

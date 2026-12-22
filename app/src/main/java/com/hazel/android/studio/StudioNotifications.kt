@@ -122,6 +122,7 @@ internal object StudioNotifications {
         StudioExport.Reason.READ -> context.getString(R.string.studio_error_read, end.name.orEmpty())
         StudioExport.Reason.SAVE -> context.getString(R.string.studio_error_save)
         StudioExport.Reason.TIME -> context.getString(R.string.studio_error_time)
+        StudioExport.Reason.HEAVY -> context.getString(R.string.studio_error_heavy)
         StudioExport.Reason.OTHER -> context.getString(R.string.studio_error_other)
     }
 

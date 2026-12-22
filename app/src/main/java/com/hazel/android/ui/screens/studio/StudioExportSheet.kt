@@ -21,13 +21,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -54,7 +52,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,7 +94,8 @@ internal fun StudioExportSheet(
     val parts = remember(state.project) { state.project.parts() }
     val kept = remember(parts, state.sources) { StudioPlan.keeping(parts) { state.sourceOf(it).audio } }
     val plan = kept ?: state.plan()
-    val bytes = canvas?.estimateBytes(state.row.lengthUs) ?: plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }
+    // How large a video gets is only told where a bitrate was chosen; otherwise its pictures decide.
+    val bytes = if (canvas != null) canvas.estimateBytes(state.row.lengthUs) else plan.estimateBytes(parts) { state.sourceOf(it).sizeBytes }
     val artwork = state.first?.cover?.absolutePath
     val pictured = canvas == null && CoverArt.kind(plan.extension) != CoverArt.Kind.NONE
     val clips = state.row.clips.size
@@ -114,13 +112,11 @@ internal fun StudioExportSheet(
             SheetHeaderLayout(modifier = Modifier.padding(start = 4.dp, bottom = 14.dp)) {
                 Column {
                     Text(stringResource(R.string.trimmer_export), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    val count = pluralStringResource(R.plurals.studio_clips, clips, clips)
+                    val length = formatTimestamp((state.row.lengthUs / 1_000_000).toDouble())
                     Hint(
-                        stringResource(
-                            R.string.studio_summary,
-                            pluralStringResource(R.plurals.studio_clips, clips, clips),
-                            formatTimestamp((state.row.lengthUs / 1_000_000).toDouble()),
-                            Formatter.formatShortFileSize(context, bytes)
-                        )
+                        if (bytes == null) stringResource(R.string.studio_saved_line, count, length)
+                        else stringResource(R.string.studio_summary, count, length, Formatter.formatShortFileSize(context, bytes))
                     )
                 }
                 SheetDownloadPill(stringResource(R.string.trimmer_export), Icons.Filled.Check, enabled = true, onClick = {
@@ -145,17 +141,19 @@ internal fun StudioExportSheet(
                 {
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Heading(stringResource(R.string.format_selection_title))
+                        val format = stringResource(
+                            when {
+                                canvas != null -> R.string.studio_format_video
+                                kept is StudioPlan.Copy -> R.string.studio_format_joined
+                                kept != null -> R.string.studio_format_lossless
+                                parts.any { it.muted } -> R.string.studio_format_muted
+                                else -> R.string.studio_format_mixed
+                            },
+                            *(canvas?.let { arrayOf<Any>(it.width, it.height, it.rate) } ?: emptyArray())
+                        )
                         Hint(
-                            stringResource(
-                                when {
-                                    canvas != null -> R.string.studio_format_video
-                                    kept is StudioPlan.Copy -> R.string.studio_format_joined
-                                    kept != null -> R.string.studio_format_lossless
-                                    parts.any { it.muted } -> R.string.studio_format_muted
-                                    else -> R.string.studio_format_mixed
-                                },
-                                *(canvas?.let { arrayOf<Any>(it.width, it.height, it.rate) } ?: emptyArray())
-                            )
+                            if (canvas == null || canvas.mbps == 0) format
+                            else stringResource(R.string.studio_saved_line, format, stringResource(R.string.studio_mbps, canvas.mbps))
                         )
                         if (kept == null && canvas == null) FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -207,22 +205,6 @@ private fun Heading(text: String) {
 @Composable
 private fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-}
-
-@Composable
-internal fun StudioChip(label: String, chosen: Boolean, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.1f))
-            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 14.dp)
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = if (chosen) scheme.onPrimary else scheme.onSurface)
-    }
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

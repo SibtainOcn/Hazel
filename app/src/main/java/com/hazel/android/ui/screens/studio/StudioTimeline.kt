@@ -92,7 +92,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -239,6 +241,8 @@ internal fun StudioTimeline(
     }
 
     val label = stringResource(R.string.studio_timeline)
+    val earlier = stringResource(R.string.studio_move_earlier)
+    val later = stringResource(R.string.studio_move_later)
     // What is read out changes by the second, not by the frame.
     val second by remember(timeline) { derivedStateOf { timeline.lineUs / 1_000_000 } }
     Box(
@@ -252,6 +256,10 @@ internal fun StudioTimeline(
                 val at = second.toFloat()
                 progressBarRangeInfo = ProgressBarRangeInfo(at.coerceAtMost(whole), 0f..whole.coerceAtLeast(0.1f))
                 stateDescription = formatTimestamp(at.toDouble())
+                customActions = listOfNotNull(
+                    CustomAccessibilityAction(earlier) { move(selected, selected - 1); true }.takeIf { selected > 0 },
+                    CustomAccessibilityAction(later) { move(selected, selected + 1); true }.takeIf { selected in 0 until row.clips.lastIndex }
+                )
                 setProgress { to ->
                     preview.pause()
                     val us = (to * 1e6).toLong().coerceIn(0, row.lengthUs)
@@ -339,6 +347,8 @@ private class TimelineGesture(
     private var exact = 0.0
     private var trimming = false
     private var atStop = false
+    /** The edge sits on the line, where it was drawn to. */
+    private var caught = false
 
     val active get() = mode != Mode.PENDING
     val mayHold get() = mode == Mode.PENDING && travelled <= slop && !stoppedFling && row.clips.size > 1 && clipAt(start) >= 0
@@ -438,24 +448,25 @@ private class TimelineGesture(
 
     private fun trim(by: Float) {
         if (travelled <= slop && !trimming) return
+        val clip = row.clips[selected]
+        val line = clip.fromUs + (timeline.lineUs - row.startOf(selected))
+        fun near(edge: Long) = abs(edge - line) / 1e6f * timeline.scale < metrics.snap
         if (!trimming) {
             trimming = true
+            caught = near(timeline.edgeUs)
             preview.pause()
         }
-        val clip = row.clips[selected]
         exact += by.toDouble() / timeline.scale * 1e6
         val from = if (timeline.trimsStart) clip.floorUs else min(clip.fromUs + StudioRow.MIN_US, clip.sourceUs)
         val to = if (timeline.trimsStart) max(clip.toUs - StudioRow.MIN_US, clip.floorUs) else clip.sourceUs
         var edge = exact.roundToLong().coerceIn(from, to)
-        var stop = edge.toDouble() != exact && (edge == from || edge == to)
+        val stop = edge.toDouble() != exact && (edge == from || edge == to)
         // The edge takes to the line when it comes near, wherever the clip can be cut there.
-        val line = clip.fromUs + (timeline.lineUs - row.startOf(selected))
-        if (line in from..to && abs(edge - line) / 1e6f * timeline.scale < metrics.snap) {
-            edge = line
-            stop = true
-        }
-        if (stop && !atStop) haptics.threshold()
+        val catches = line in from..to && near(edge)
+        if (catches) edge = line
+        if (stop && !atStop) haptics.threshold() else if (catches && !caught) haptics.pick()
         atStop = stop
+        caught = catches
         timeline.edgeUs = edge
     }
 
@@ -492,7 +503,8 @@ private class TimelineGesture(
                 timeline.held = false
                 val from = timeline.carried
                 timeline.carried = -1
-                if (from != timeline.slot) move(from, timeline.slot)
+                // A touch the system takes away puts the clip back.
+                if (!cut && from != timeline.slot) move(from, timeline.slot)
             }
         }
     }

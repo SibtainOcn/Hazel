@@ -48,13 +48,23 @@ class StudioFrameTest {
     }
 
     @Test
-    fun `a video is as large as its largest clip, up to a limit, in even sides`() {
-        assertEquals(1080 to 1920, StudioFrame.size(9f / 16, 2160))
+    fun `a video keeps to its limits, in even sides`() {
+        assertEquals(2160 to 3840, StudioFrame.size(9f / 16, 3000))
+        assertEquals(4096 to 1742, StudioFrame.size(2.35f, 2160))
         assertEquals(1280 to 720, StudioFrame.size(16f / 9, 720))
         for (aspect in listOf(2.35f, 1.85f, 0.8f, 0.4621f)) StudioFrame.size(aspect, 1013).let { (w, h) ->
             assertEquals(0, w % 2 + h % 2)
             assertEquals(aspect, w.toFloat() / h, 0.01f)
         }
+    }
+
+    @Test
+    fun `no size larger than the largest clip is offered or used`() {
+        assertEquals(listOf(0, 1080, 720, 480), StudioQuality.sidesFor(1080))
+        assertEquals(1080, StudioQuality().sideFor(2160))
+        assertEquals("smaller clips keep their own size", 0, StudioQuality().sideFor(800))
+        assertNull("a size only the pictures decide is not guessed", StudioCanvas(1920, 1080, 30, false).estimateBytes(1_000_000))
+        assertEquals(1_282_000L, StudioCanvas(1920, 1080, 30, false, mbps = 10).estimateBytes(1_000_000))
     }
 
     @Test

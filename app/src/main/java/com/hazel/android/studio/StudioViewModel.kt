@@ -46,7 +46,7 @@ import java.io.File
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP }
+enum class StudioPanel { RATIO, CROP, QUALITY }
 
 data class StudioState(
     val project: StudioProject = StudioProject(),
@@ -66,6 +66,9 @@ data class StudioState(
     val panel: StudioPanel? = null,
     /** The project as the open panel has it, which becomes the edit or is dropped. */
     val draft: StudioProject? = null,
+    /** How the video is saved, and that as the open panel has it. Kept with the edit, but no step to undo. */
+    val quality: StudioQuality = StudioQuality(),
+    val qualityDraft: StudioQuality? = null,
     /** The shape the crop is held to; 0 for any. */
     val lock: Float = 0f,
     /** The file's details once edited; until then the first song's. */
@@ -90,12 +93,19 @@ data class StudioState(
     fun aspect(ratio: Float = shown.ratio): Float =
         if (ratio > 0f) ratio else row.clips.firstNotNullOfOrNull { sources[it.source]?.picture }?.aspect ?: 1f
 
-    /** The video this becomes, as large as its largest clip. Null for songs alone. */
+    private val pictures: List<StudioPicture> get() = row.clips.mapNotNull { sources[it.source]?.picture }
+
+    /** The short side of the largest clip. */
+    val largest: Int get() = pictures.maxOfOrNull { minOf(it.width, it.height) } ?: 0
+    val shownQuality: StudioQuality get() = qualityDraft ?: quality
+
+    /** The video this becomes. Null for songs alone. */
     fun canvas(): StudioCanvas? {
-        val pictures = row.clips.mapNotNull { sources[it.source]?.picture }
+        val pictures = pictures
         if (pictures.isEmpty()) return null
-        val (w, h) = StudioFrame.size(aspect(), pictures.maxOf { minOf(it.width, it.height) })
-        return StudioCanvas(w, h, StudioCanvas.rateOf(pictures), shown.blurred)
+        val q = shownQuality
+        val (w, h) = StudioFrame.size(aspect(), q.sideFor(largest).takeIf { it > 0 } ?: largest)
+        return StudioCanvas(w, h, q.rate.takeIf { it > 0 } ?: StudioCanvas.rateOf(pictures), shown.blurred, q.mbps)
     }
 
     fun plan(): StudioPlan = StudioPlan.of(project.parts(), target) { sourceOf(it).audio }
@@ -160,7 +170,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         nextClip = (kept.past + kept.now + kept.future).maxOf { step -> step.clips.maxOfOrNull { it.id } ?: 0 } + 1
         nextSource = kept.sources.keys.max() + 1
         zoom = kept.zoom
-        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target) }
+        _state.update { it.copy(sources = kept.sources, edited = kept.edited, cover = kept.cover, target = kept.target, quality = kept.quality) }
         show(kept.selected, kept.positionUs)
     }
 
@@ -194,7 +204,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (s.opening || s.row.clips.isEmpty()) return null
         return StudioSnapshot(
             history.undoable, history.now, history.redoable, s.sources, s.selected,
-            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target
+            preview.state.value.positionUs, zoom, s.edited, s.cover, s.target, s.quality
         )
     }
 
@@ -320,18 +330,21 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun open(panel: StudioPanel) {
         preview.pause()
         if (panel == StudioPanel.CROP) reach(_state.value.selected)
-        _state.update { it.copy(panel = panel, draft = it.project, lock = 0f) }
+        _state.update { it.copy(panel = panel, draft = it.project, qualityDraft = it.quality, lock = 0f) }
     }
 
     fun draft(change: (StudioProject) -> StudioProject?) =
         _state.update { s -> s.copy(draft = s.draft?.let { change(it) ?: it }) }
+
+    fun draftQuality(change: (StudioQuality) -> StudioQuality) = _state.update { s -> s.copy(qualityDraft = s.qualityDraft?.let(change)) }
 
     fun lock(shape: Float) = _state.update { it.copy(lock = shape) }
 
     /** Everything done in the panel is one step back. */
     fun closePanel(keep: Boolean) {
         val s = _state.value
-        _state.update { it.copy(panel = null, draft = null) }
+        _state.update { it.copy(panel = null, draft = null, qualityDraft = null, quality = s.qualityDraft?.takeIf { keep } ?: it.quality) }
+        if (keep) changed()
         if (keep && s.draft != null) push(s.draft, select = s.selected)
     }
 

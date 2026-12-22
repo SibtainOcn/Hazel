@@ -27,8 +27,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import com.hazel.android.ui.components.ShapeIconButton
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.hazel.android.R
+import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
@@ -138,9 +140,7 @@ internal fun StudioBar(
             val scrolls = TOUCH * shown.size > room
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (back != null) {
-                    ShapeIconButton(onClick = back, size = BACK, shape = CircleShape) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.studio_tool_back), modifier = Modifier.size(22.dp))
-                    }
+                    StudioRoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.studio_tool_back), onClick = back)
                     Spacer(Modifier.width(8.dp))
                 }
                 Row(
@@ -219,6 +219,7 @@ private fun BarTool(
     onClick: () -> Unit
 ) {
     val moving = rememberAnimationsOn()
+    val interaction = remember { MutableInteractionSource() }
     val tone by animateColorAsState(
         if (open || lit) accentInk() else MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.75f else 0.28f),
         label = "tool"
@@ -230,12 +231,12 @@ private fun BarTool(
             .height(50.dp)
             .clip(CircleShape)
             .background(ground)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label }
             .then(if (moving) Modifier.animateContentSize(spring(dampingRatio = 0.85f, stiffness = 700f)) else Modifier)
             .padding(horizontal = 13.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.pressScale(interaction, pressed = 0.82f).size(22.dp))
         if (named) {
             Spacer(Modifier.width(6.dp))
             Text(

@@ -43,7 +43,7 @@ import kotlin.math.roundToInt
  */
 object StudioExport {
 
-    enum class Reason { SPACE, READ, SAVE, TIME, OTHER }
+    enum class Reason { SPACE, READ, SAVE, TIME, HEAVY, OTHER }
 
     sealed interface State {
         data object Idle : State
@@ -126,7 +126,13 @@ object StudioExport {
             } catch (e: StudioEngine.Failure) {
                 Log.w(TAG, "Export failed: ${e.message}")
                 val name = parts.getOrNull(e.clip)?.let { sources[it.source]?.name }
-                State.Failed(if (outOfSpace(e)) Reason.SPACE else if (name != null) Reason.READ else Reason.OTHER, title, name)
+                val reason = when {
+                    outOfSpace(e) -> Reason.SPACE
+                    e.starved && canvas != null -> Reason.HEAVY
+                    name != null -> Reason.READ
+                    else -> Reason.OTHER
+                }
+                State.Failed(reason, title, name)
             } catch (e: Exception) {
                 Log.w(TAG, "Export failed: ${e.javaClass.simpleName}")
                 State.Failed(if (outOfSpace(e)) Reason.SPACE else Reason.OTHER, title)
@@ -181,8 +187,7 @@ object StudioExport {
         fun source(clip: StudioClip) = sources.getValue(clip.source)
         val plan = if (canvas != null) StudioPlan.ofVideo() else StudioPlan.of(parts, target) { source(it).audio }
         val extension = if (canvas != null) "mp4" else plan.extension
-        // The clips' own videos stand beside the joined one for a moment.
-        val needed = canvas?.let { it.estimateBytes(parts.sumOf { p -> p.lengthUs }) * 3 } ?: plan.spaceNeeded(parts) { source(it).sizeBytes }
+        val needed = canvas?.spaceNeeded(parts.sumOf { it.lengthUs }) ?: plan.spaceNeeded(parts) { source(it).sizeBytes }
         val free = StorageSpace.of(work)?.freeBytes
         if (free != null && free < needed) return State.Failed(Reason.SPACE, title)
 

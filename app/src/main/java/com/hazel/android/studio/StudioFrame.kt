@@ -155,9 +155,9 @@ data class StudioSpot(
 /** The shape of the video and where its clips go. The preview and the export both ask here. */
 object StudioFrame {
 
-    /** The most pixels on the short and on the long side. */
-    const val SHORT_SIDE = 1080
-    private const val LONG_SIDE = 2560
+    /** The most pixels on the short and on the long side: the largest frame H.264 has a level for, which phones play. */
+    const val SHORT_SIDE = 2160
+    private const val LONG_SIDE = 4096
     private const val LEAST_SIDE = 240
 
     /** [place] for a picture of [aspect], in a video of [width] by [height]: the largest box that fits, then zoomed. */
@@ -171,7 +171,7 @@ object StudioFrame {
         )
     }
 
-    /** The video's size for [aspect] and the short side of its largest clip, in even numbers. */
+    /** The video's size for [aspect] and a short side, in even numbers. */
     fun size(aspect: Float, shortSide: Int): Pair<Int, Int> {
         val long = max(aspect, 1 / aspect)
         val short = shortSide.coerceIn(LEAST_SIDE, SHORT_SIDE).toFloat().coerceAtMost(LONG_SIDE / long)

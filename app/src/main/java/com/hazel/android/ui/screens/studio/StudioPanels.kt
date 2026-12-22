@@ -11,13 +11,17 @@
 
 package com.hazel.android.ui.screens.studio
 
+import android.text.format.Formatter
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,11 +34,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
@@ -48,26 +50,35 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.studio.StudioCrop
+import com.hazel.android.studio.StudioFrame
 import com.hazel.android.studio.StudioPlace
+import com.hazel.android.studio.StudioQuality
 import com.hazel.android.studio.StudioState
 import com.hazel.android.studio.StudioViewModel
 import com.hazel.android.ui.components.ModalBottomSheet
-import com.hazel.android.ui.components.ShapeIconButton
+import com.hazel.android.ui.components.pressCorner
+import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.download.SheetDownloadPill
 
@@ -104,18 +115,20 @@ internal fun StudioAddSheet(onPick: (StudioKind) -> Unit, onDismiss: () -> Unit)
             Faint(stringResource(R.string.studio_add_where), Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
                 StudioKind.entries.forEach { kind ->
+                    val interaction = remember { MutableInteractionSource() }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable(role = Role.Button) { onPick(kind) }
+                            .springy(interaction, pressCorner(interaction, resting = 20.dp, pressed = 28.dp), scale = 0.96f)
+                            .clickable(interaction, ripple(), role = Role.Button) { onPick(kind) }
                             .padding(vertical = 10.dp, horizontal = 4.dp)
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .size(64.dp)
+                                .pressScale(interaction, pressed = 0.92f)
                                 .clip(MaterialShapes.Cookie9Sided.toShape())
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
                         ) { Icon(kind.icon, contentDescription = null, modifier = Modifier.size(28.dp)) }
@@ -142,40 +155,37 @@ internal fun StudioRatioPanel(vm: StudioViewModel, state: StudioState, modifier:
         vm, stringResource(R.string.studio_tool_ratio), stringResource(R.string.studio_whole_video), modifier,
         onReset = { vm.draft { it.copy(ratio = 0f, blurred = false) } }
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)
-        ) {
-            RATIOS.forEach { (name, ratio) ->
-                val chosen = state.shown.ratio == ratio
-                val shape = state.aspect(ratio)
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.08f))
-                        .selectable(selected = chosen, role = Role.RadioButton) {
-                            if (!chosen) haptics.pick()
-                            vm.draft { it.copy(ratio = ratio) }
-                        }
-                        .widthIn(min = 66.dp)
-                        .padding(horizontal = 8.dp, vertical = 9.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp)) {
-                        Box(
-                            Modifier
-                                .size(if (shape >= 1) 34.dp else 34.dp * shape, if (shape >= 1) 34.dp / shape else 34.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(if (chosen) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.5f))
-                        )
+        StudioChoices(RATIOS, chosen = { state.shown.ratio == it.second }) { (name, ratio), placed ->
+            val chosen = state.shown.ratio == ratio
+            val shape = state.aspect(ratio)
+            val interaction = remember { MutableInteractionSource() }
+            val ground by animateColorAsState(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.08f), label = "ratio")
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = placed
+                    .springy(interaction, pressCorner(interaction, resting = if (chosen) 22.dp else 16.dp, pressed = 10.dp))
+                    .background(ground)
+                    .selectable(selected = chosen, interactionSource = interaction, indication = ripple(), role = Role.RadioButton) {
+                        if (!chosen) haptics.pick()
+                        vm.draft { it.copy(ratio = ratio) }
                     }
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        name.ifEmpty { stringResource(R.string.studio_ratio_original) },
-                        style = MaterialTheme.typography.labelMedium, maxLines = 1,
-                        color = if (chosen) scheme.onPrimary else scheme.onSurface
+                    .widthIn(min = 66.dp)
+                    .padding(horizontal = 8.dp, vertical = 9.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp)) {
+                    Box(
+                        Modifier
+                            .size(if (shape >= 1) 34.dp else 34.dp * shape, if (shape >= 1) 34.dp / shape else 34.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(if (chosen) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.5f))
                     )
                 }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    name.ifEmpty { stringResource(R.string.studio_ratio_original) },
+                    style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
+                    color = if (chosen) scheme.onPrimary else scheme.onSurface
+                )
             }
         }
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -183,20 +193,24 @@ internal fun StudioRatioPanel(vm: StudioViewModel, state: StudioState, modifier:
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(false to R.string.studio_space_black, true to R.string.studio_space_blurred).forEachIndexed { i, (blurred, label) ->
                     val chosen = state.shown.blurred == blurred
-                    Half(stringResource(label), null, chosen, SIDES[i], Modifier.weight(1f).selectable(selected = chosen, role = Role.RadioButton) {
-                        if (!chosen) haptics.pick()
-                        vm.draft { it.copy(blurred = blurred) }
-                    })
+                    Half(stringResource(label), null, chosen, first = i == 0) { interaction ->
+                        Modifier.selectable(selected = chosen, interactionSource = interaction, indication = ripple(), role = Role.RadioButton) {
+                            if (!chosen) haptics.pick()
+                            vm.draft { it.copy(blurred = blurred) }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+private class Lock(val shape: Float, val name: String, val label: Int? = null)
+
 private val LOCKS = listOf(
-    R.string.studio_crop_free to 0f, R.string.studio_crop_square to 1f, null to 9f / 16, null to 16f / 9, null to 4f / 3, null to 3f / 4
+    Lock(0f, "", R.string.studio_crop_free), Lock(1f, "", R.string.studio_crop_square),
+    Lock(9f / 16, "9:16"), Lock(16f / 9, "16:9"), Lock(4f / 3, "4:3"), Lock(3f / 4, "3:4")
 )
-private val LOCK_NAMES = listOf("", "", "9:16", "16:9", "4:3", "3:4")
 
 @Composable
 internal fun StudioCropPanel(vm: StudioViewModel, state: StudioState, modifier: Modifier = Modifier) {
@@ -214,76 +228,161 @@ internal fun StudioCropPanel(vm: StudioViewModel, state: StudioState, modifier: 
             change { it.copy(crop = StudioCrop(), quarters = 0, mirrored = false) }
         }
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)
-        ) {
-            LOCKS.forEachIndexed { i, (label, shape) ->
-                StudioChip(label?.let { stringResource(it) } ?: LOCK_NAMES[i], chosen = state.lock == shape) {
-                    if (state.lock != shape) haptics.pick()
-                    vm.lock(shape)
-                    if (shape > 0f) change { it.copy(crop = shaped(shape, it.quarters)) }
-                }
+        StudioChoices(LOCKS, chosen = { state.lock == it.shape }) { lock, placed ->
+            StudioChip(lock.label?.let { stringResource(it) } ?: lock.name, chosen = state.lock == lock.shape, placed) {
+                if (state.lock != lock.shape) haptics.pick()
+                vm.lock(lock.shape)
+                if (lock.shape > 0f) change { it.copy(crop = shaped(lock.shape, it.quarters)) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Half(stringResource(R.string.studio_rotate), StudioIcons.Rotate, false, SIDES[0], Modifier.weight(1f).clickable(role = Role.Button) {
-                change {
-                    val quarters = (it.quarters + 1) % 4
-                    it.copy(quarters = quarters, crop = if (state.lock > 0f) shaped(state.lock, quarters) else it.crop)
+            Half(stringResource(R.string.studio_rotate), StudioIcons.Rotate, false, first = true) { interaction ->
+                Modifier.clickable(interaction, ripple(), role = Role.Button) {
+                    change {
+                        val quarters = (it.quarters + 1) % 4
+                        it.copy(quarters = quarters, crop = if (state.lock > 0f) shaped(state.lock, quarters) else it.crop)
+                    }
                 }
-            })
-            Half(
-                stringResource(R.string.studio_mirror), StudioIcons.Mirror, clip.place.mirrored, SIDES[1],
-                Modifier.weight(1f).toggleable(value = clip.place.mirrored, role = Role.Switch) { on ->
+            }
+            Half(stringResource(R.string.studio_mirror), StudioIcons.Mirror, clip.place.mirrored, first = false) { interaction ->
+                Modifier.toggleable(value = clip.place.mirrored, interactionSource = interaction, indication = ripple(), role = Role.Switch) { on ->
                     haptics.toggle(on)
                     // The same part of the picture stays, seen the other way round.
                     change { it.copy(mirrored = on, quarters = (4 - it.quarters) % 4, crop = it.crop.copy(left = it.crop.right, right = it.crop.left)) }
                 }
+            }
+        }
+    }
+}
+
+private fun nameOfSide(side: Int): String? = when (side) {
+    0 -> null
+    2160 -> "4K"
+    1440 -> "2K"
+    else -> "${side}p"
+}
+
+/** What the header calls the size the video is saved at. */
+@Composable
+internal fun qualityName(state: StudioState): String =
+    nameOfSide(state.shownQuality.sideFor(state.largest)) ?: stringResource(R.string.studio_ratio_original)
+
+@Composable
+internal fun StudioQualityPanel(vm: StudioViewModel, state: StudioState, modifier: Modifier = Modifier) {
+    val haptics = rememberHaptics()
+    val context = LocalContext.current
+    val quality = state.shownQuality
+    val canvas = state.canvas() ?: return
+    val side = quality.sideFor(state.largest)
+    val auto = stringResource(R.string.studio_auto)
+    fun set(next: StudioQuality) {
+        if (next == quality) return
+        haptics.pick()
+        vm.draftQuality { next }
+    }
+    Panel(
+        vm, stringResource(R.string.properties_quality), stringResource(R.string.studio_quality_hint), modifier,
+        onReset = { vm.draftQuality { StudioQuality() } }
+    ) {
+        Choice(
+            stringResource(R.string.properties_resolution),
+            when {
+                side != 0 -> ""
+                state.largest <= StudioFrame.SHORT_SIDE -> stringResource(R.string.studio_quality_original)
+                else -> LeftToRightMark + "${canvas.width} × ${canvas.height}"
+            },
+            StudioQuality.sidesFor(state.largest), side, { nameOfSide(it) ?: stringResource(R.string.studio_ratio_original) }
+        ) { if (it != side) set(quality.copy(side = it)) }
+        Choice(
+            stringResource(R.string.studio_quality_rate), if (quality.rate == 0) stringResource(R.string.studio_quality_rate_auto) else "",
+            StudioQuality.RATES, quality.rate, { if (it == 0) auto else "$it" }
+        ) { set(quality.copy(rate = it)) }
+        Choice(
+            stringResource(R.string.studio_quality_bitrate),
+            if (quality.mbps == 0) stringResource(R.string.studio_quality_bitrate_auto) else stringResource(R.string.studio_mbps, quality.mbps),
+            StudioQuality.BITRATES, quality.mbps, { if (it == 0) auto else "$it" }
+        ) { set(quality.copy(mbps = it)) }
+        // Its line stays when there is nothing to tell, so the preview does not jump.
+        Text(
+            canvas.estimateBytes(state.row.lengthUs)?.let { stringResource(R.string.studio_quality_size, Formatter.formatShortFileSize(context, it)) }.orEmpty(),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        )
+    }
+}
+
+/** A setting's name and what is chosen, above its choices. */
+@Composable
+private fun Choice(title: String, note: String, choices: List<Int>, chosen: Int, name: @Composable (Int) -> String, onPick: (Int) -> Unit) {
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            if (note.isNotEmpty()) Text(
+                note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                textAlign = TextAlign.End, modifier = Modifier.weight(1f)
             )
         }
+        Spacer(Modifier.height(4.dp))
+        StudioChoices(choices, chosen = { it == chosen }) { value, placed ->
+            StudioChip(name(value), chosen = value == chosen, placed) { onPick(value) }
+        }
     }
 }
 
+/** The buttons stay in sight; what is below them scrolls where there is little height. */
 @Composable
 private fun Panel(vm: StudioViewModel, title: String, subtitle: String, modifier: Modifier, onReset: () -> Unit, content: @Composable () -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 20.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        ) {
-            ShapeIconButton(onClick = { vm.closePanel(keep = false) }, size = 48.dp, shape = CircleShape) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.download_cancel), modifier = Modifier.size(20.dp))
+    val done = stringResource(R.string.batch_menu_done)
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+    val density = LocalDensity.current
+    fun wide(text: String, style: TextStyle) = with(density) { measurer.measure(text, style, maxLines = 1).size.width.toDp() }
+    Column(modifier = modifier.fillMaxWidth().rising()) {
+        BoxWithConstraints {
+            val room = maxWidth - BUTTONS
+            val words = wide(title, style) + wide(done, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)
+            ) {
+                StudioRoundButton(Icons.Filled.Close, stringResource(R.string.download_cancel), onClick = { vm.closePanel(keep = false) })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Faint(subtitle)
+                }
+                StudioRoundButton(StudioIcons.Undo, stringResource(R.string.studio_reset), onClick = onReset)
+                SheetDownloadPill(
+                    done, Icons.Filled.Check, enabled = true, iconOnly = words > room, onClick = { vm.closePanel(keep = true) }
+                )
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Faint(subtitle)
-            }
-            ShapeIconButton(onClick = onReset, size = 48.dp, shape = CircleShape) {
-                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.studio_reset), modifier = Modifier.size(20.dp))
-            }
-            SheetDownloadPill(stringResource(R.string.batch_menu_done), Icons.Filled.Check, enabled = true, onClick = { vm.closePanel(keep = true) })
         }
-        content()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 2.dp, bottom = 20.dp)
+        ) { content() }
     }
 }
 
-/** One of two buttons side by side. */
+/** One of two buttons side by side, [first] being the one the row starts with. */
 @Composable
-private fun Half(label: String, icon: ImageVector?, chosen: Boolean, shape: Shape, click: Modifier) {
+private fun RowScope.Half(label: String, icon: ImageVector?, chosen: Boolean, first: Boolean, click: @Composable (MutableInteractionSource) -> Modifier) {
     val scheme = MaterialTheme.colorScheme
     val ink = if (chosen) scheme.onPrimary else scheme.onSurface
+    val interaction = remember { MutableInteractionSource() }
+    val ground by animateColorAsState(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.08f), label = "half")
+    val inner = pressCorner(interaction, resting = 5.dp, pressed = 14.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier
-            .clip(shape)
-            .background(if (chosen) scheme.primary else scheme.onSurface.copy(alpha = 0.08f))
-            .then(click)
+            .weight(1f)
+            .springy(interaction, inner, scale = 0.96f) {
+                if (first) RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp, topEnd = it, bottomEnd = it)
+                else RoundedCornerShape(topStart = it, bottomStart = it, topEnd = 18.dp, bottomEnd = 18.dp)
+            }
+            .background(ground)
+            .then(click(interaction))
             .heightIn(min = 48.dp)
             .padding(horizontal = 10.dp)
     ) {
@@ -303,9 +402,9 @@ private fun Faint(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-private val SIDES = listOf(
-    RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp, topEnd = 5.dp, bottomEnd = 5.dp),
-    RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 18.dp, bottomEnd = 18.dp)
-)
+/** A panel's margins, gaps and buttons without the words of Done. */
+private val BUTTONS = 225.dp
+/** Keeps a size in its order where text runs the other way. */
+private const val LeftToRightMark = "\u200E"
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

@@ -56,7 +56,8 @@ class StudioStoreTest {
         sources = listOf(song(1, "30:0xab"), song(2)).associateBy { it.id },
         selected = 3, positionUs = 21_500_000, zoom = 12.5f,
         edited = FileTrimmer.Details(title = "Mine", link = "https://example.org"),
-        cover = CoverChoice.Replace(Uri.parse("file:///cover-1")), target = AudioConvert.Target.FLAC
+        cover = CoverChoice.Replace(Uri.parse("file:///cover-1")), target = AudioConvert.Target.FLAC,
+        quality = StudioQuality(0, 50, 20)
     )
 
     @Test
@@ -85,7 +86,7 @@ class StudioStoreTest {
         history.undo()
         assertEquals(start, history.now)
 
-        val bare = JSONObject(StudioStore.encode(edit)).apply { listOf("selected", "position", "zoom", "cover", "target", "details").forEach(::remove) }
+        val bare = JSONObject(StudioStore.encode(edit)).apply { listOf("selected", "position", "zoom", "cover", "target", "details", "quality").forEach(::remove) }
         assertEquals(
             "missing settings take their defaults",
             StudioSnapshot(edit.past, edit.now, edit.future, edit.sources, null, 0, 0f, null, CoverChoice.Keep, StudioPlan.OFFERED.first()),
