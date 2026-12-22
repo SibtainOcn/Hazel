@@ -192,6 +192,38 @@ class StudioArt(private val context: Context) {
         canvas.restoreToCount(saved)
     }
 
+    private var sheet: Bitmap? = null
+    private var sheetOf: Any? = null
+
+    /** The drawing [clip] with [line] being drawn on it. What is finished is drawn once for all of the line. */
+    @Synchronized
+    fun draw(canvas: Canvas, clip: StudioClip, place: StudioPlace, line: StudioStroke, width: Float, height: Float, look: FloatArray?) {
+        val drawing = clip.drawing ?: return
+        val of = listOf(System.identityHashCode(drawing), drawing.strokes.size, place, width, height)
+        if (sheetOf != of) {
+            forget()
+            sheet = ifRoom { Bitmap.createBitmap(ceil(width).toInt().coerceAtLeast(1), ceil(height).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888) }
+                ?.also { draw(Canvas(it), clip, place, null, width, height, null) }
+            sheetOf = of
+        }
+        val done = sheet ?: return draw(canvas, clip.copy(drawing = StudioDrawing(drawing.strokes + line)), place, null, width, height, look)
+        val saved = canvas.saveLayer(null, Paint().apply { colorFilter = look?.let(::ColorMatrixColorFilter) })
+        canvas.drawBitmap(done, 0f, 0f, null)
+        val short = min(width, height)
+        canvas.translate(width * (0.5f + place.x), height * (0.5f + place.y))
+        canvas.rotate(place.turn)
+        canvas.scale(short * place.zoom, short * place.zoom)
+        stroke(canvas, line)
+        canvas.restoreToCount(saved)
+    }
+
+    /** Lets go of the drawing kept for a line. */
+    @Synchronized
+    fun forget() {
+        sheet = null
+        sheetOf = null
+    }
+
     private fun stroke(canvas: Canvas, s: StudioStroke) {
         val p = s.points
         if (p.size < 2) return

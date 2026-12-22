@@ -49,24 +49,33 @@ internal class StudioLift(
     /** Counted from the top; one past the last for a new row. */
     var lane by mutableIntStateOf(project.of(project.kindOf(clip.id)).indexOfFirst { it.indexOf(clip.id) >= 0 })
         private set
-    /** There is room for it in [lane]; otherwise it gets a row of its own right below. */
+    /** The row of its own is above [lane]. */
+    var above by mutableStateOf(false)
+        private set
+    /** There is room for it in [lane]; otherwise it gets a row of its own right below, or [above]. */
     var free by mutableStateOf(true)
+        private set
+    /** Let go before the first row. */
+    var first = false
         private set
     /** Its place in the main row, or -1 while it is not over it. */
     var slot by mutableIntStateOf(-1)
         private set
+
+    /** In half rows, so that both sides of one tell. */
+    private val target get() = lane * 2 + if (above) -1 else 0
 
     private val anchors = project.edges(except = clip.id)
     private var caught = NONE
     /** Where the clip was picked up is no news. */
     private var aimed = false
 
-    /** Follows the finger to [us] in [row], where -1 is the main one. True when that is worth a tick. */
-    fun aim(us: Long, row: Int, lineUs: Long, nearUs: Long): Boolean {
-        val oldLane = lane
+    /** Follows the finger to [us] in [row], where -1 is the main one, or before the [first] row. True when that is worth a tick. */
+    fun aim(us: Long, row: Int, upper: Boolean, first: Boolean, lineUs: Long, nearUs: Long): Boolean {
+        val oldLane = target
         val oldSlot = slot
         val old = caught
-        val first = !aimed
+        val new = !aimed
         aimed = true
         if (row < 0) {
             val at = us + clip.lengthUs / 2
@@ -76,6 +85,7 @@ internal class StudioLift(
             return slot != oldSlot
         }
         slot = -1
+        this.first = first
         lane = row.coerceAtMost(project.of(kind).size)
         val last = (project.main.lengthUs - clip.lengthUs).coerceAtLeast(0)
         val head = nearest(anchors, lineUs, us, nearUs)
@@ -85,8 +95,9 @@ internal class StudioLift(
         startUs = to.coerceIn(0, last)
         // Where the row ends there is nothing to catch, it just goes no further.
         caught = if (to != startUs) NONE else if (byHead) head else tail
-        free = project.landsIn(clip.id, lane, startUs)
-        return !first && (oldSlot >= 0 || lane != oldLane || caught != NONE && caught != old)
+        free = !first && project.landsIn(clip.id, lane, startUs)
+        above = !free && (first || upper)
+        return !new && (oldSlot >= 0 || target != oldLane || caught != NONE && caught != old)
     }
 }
 

@@ -796,8 +796,8 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** A clip of an audio row to [startUs] in the row [lane], counted from the top. */
-    fun moveLayer(id: Long, lane: Int, startUs: Long) {
-        history.now.moveLayer(id, lane, startUs)?.let { push(it, select = id) }
+    fun moveLayer(id: Long, lane: Int, startUs: Long, above: Boolean) {
+        history.now.moveLayer(id, lane, startUs, above)?.let { push(it, select = id) }
     }
 
     /** Into the main row before the clip at [index], or last. */

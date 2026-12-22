@@ -42,6 +42,17 @@ class StudioLayersTest {
     }
 
     @Test
+    fun `a layer is dropped in front of the first or between two`() {
+        val start = listOf(20L, 21L, 22L).fold(StudioProject(listOf(StudioRow(listOf(clip(1, 10.0)))))) { p, id -> p.addLayer(clip(id, 4.0), 0, RowKind.OVER) }
+        fun StudioProject.order() = overs.map { row -> row.clips.single().id }
+        assertEquals(listOf(22L, 21L, 20L), start.order())
+        assertEquals(listOf(20L, 22L, 21L), start.moveLayer(20, 0, 0, above = true)!!.order())
+        assertEquals("before the first, though it has room there", listOf(20L, 22L, 21L), start.moveLayer(20, -1, s(5.0))!!.order())
+        assertEquals(listOf(22L, 20L, 21L), start.moveLayer(20, 1, 0, above = true)!!.order())
+        assertEquals(listOf(21L, 22L, 20L), start.moveLayer(22, 1, 0)!!.order())
+    }
+
+    @Test
     fun `nothing goes on after the main row`() {
         assertEquals(listOf("12@28.0+2.0"), project.addLayer(clip(12, 9.0), s(28.0)).told()[0].takeLast(1))
         assertEquals(listOf("12@21.0+9.0"), project.addLayer(clip(12, 9.0), s(30.0)).told()[0].takeLast(1))

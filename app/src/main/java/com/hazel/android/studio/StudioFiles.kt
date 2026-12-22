@@ -40,6 +40,9 @@ object StudioFiles {
 
     private const val PREFS = "studio"
     private const val GRANTS = "grants"
+    /** A little below the 512 and 128 lasting permissions Android keeps for an app. */
+    private const val MOST_HELD = 480
+    private const val MOST_HELD_BEFORE = 112
 
     private var editors = 0
     private var exports = 0
@@ -94,13 +97,18 @@ object StudioFiles {
     fun hold(context: Context, uri: Uri): Boolean {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return true
         val resolver = context.contentResolver
-        if (resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }) return true
+        val kept = resolver.persistedUriPermissions
+        if (kept.any { it.uri == uri && it.isReadPermission }) return true
+        // Android drops the oldest beyond its limit, which may be the edit's own or a folder of the user's.
+        if (kept.size >= if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) MOST_HELD else MOST_HELD_BEFORE) return readable(context, uri)
         // Noted first: a kill in between leaves a note to clean up, never a hold nobody knows of.
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.edit().putStringSet(GRANTS, prefs.getStringSet(GRANTS, null).orEmpty() + uri.toString()).commit()
-        return runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess ||
-            uri.authority == MediaStore.AUTHORITY && context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        return runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess || readable(context, uri)
     }
+
+    private fun readable(context: Context, uri: Uri) =
+        uri.authority == MediaStore.AUTHORITY && context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 }
 
 /**

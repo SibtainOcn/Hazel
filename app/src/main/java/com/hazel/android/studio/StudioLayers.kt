@@ -56,7 +56,8 @@ fun StudioProject.landsIn(id: Long, lane: Int, startUs: Long): Boolean {
     return beside(id).getOrNull(lane)?.without(id)?.hasRoom(clip.fitted(startUs, main.lengthUs)) == true
 }
 
-fun StudioProject.moveLayer(id: Long, lane: Int, startUs: Long): StudioProject? {
+/** The clip called [id] to where [landsIn] says; its own row is just below [lane], or [above] it. Lane -1 is a row before the first. */
+fun StudioProject.moveLayer(id: Long, lane: Int, startUs: Long, above: Boolean = false): StudioProject? {
     val clip = layer(id) ?: return null
     val kind = kindOf(id)
     val placed = clip.copy(startUs = startUs.coerceIn(0, (main.lengthUs - clip.lengthUs).coerceAtLeast(0)))
@@ -64,8 +65,8 @@ fun StudioProject.moveLayer(id: Long, lane: Int, startUs: Long): StudioProject? 
     val to = lane.coerceIn(0, left.size)
     return withLanes(
         kind,
-        if (left.getOrNull(to)?.hasRoom(placed) == true) left.with(to) { it + placed }
-        else left.toMutableList().apply { add((to + 1).coerceAtMost(size), StudioRow(listOf(placed), kind)) }
+        if (lane >= 0 && left.getOrNull(to)?.hasRoom(placed) == true) left.with(to) { it + placed }
+        else left.toMutableList().apply { add(if (above || lane < 0) to else (to + 1).coerceAtMost(size), StudioRow(listOf(placed), kind)) }
     )
 }
 

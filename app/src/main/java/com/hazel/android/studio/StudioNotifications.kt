@@ -104,7 +104,7 @@ internal object StudioNotifications {
                 .setContentTitle(context.getString(R.string.studio_notice_saved, end.entry.title))
                 .setContentText(savedLine(context, end.entry.savedPath, end.entry.sizeBytes))
                 .setContentIntent(open(context, end.entry.id))
-                .apply { if (end.entry.fileUri.isNotBlank()) actions(context, Uri.parse(end.entry.fileUri)) }
+                .apply { if (end.entry.fileUri.isNotBlank()) actions(context, Uri.parse(end.entry.fileUri), if (end.entry.isVideo) "video/*" else "audio/*") }
             is StudioExport.State.Failed -> builder(context)
                 .setContentTitle(context.getString(R.string.studio_notice_failed, end.title))
                 .setContentText(reason(context, end))
@@ -128,13 +128,13 @@ internal object StudioNotifications {
         StudioExport.Reason.OTHER -> context.getString(R.string.studio_error_other)
     }
 
-    private fun NotificationCompat.Builder.actions(context: Context, file: Uri) {
+    private fun NotificationCompat.Builder.actions(context: Context, file: Uri, type: String) {
         val play = Intent(Intent.ACTION_VIEW)
             .setClass(context, PlayerActivity::class.java)
-            .setDataAndType(file, "audio/*")
+            .setDataAndType(file, type)
             .putExtra(PlayerActivity.EXTRA_DOWNLOAD, true)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        val send = Intent(Intent.ACTION_SEND).setType("audio/*")
+        val send = Intent(Intent.ACTION_SEND).setType(type)
             .putExtra(Intent.EXTRA_STREAM, file)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         addAction(R.drawable.ic_notification_resume, context.getString(R.string.player_play), activity(context, REQUEST_PLAY, play))

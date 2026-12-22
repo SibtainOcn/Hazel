@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.animateDecay
@@ -191,6 +192,8 @@ internal class TimelineState {
 
     /** The clip of an audio row in the hand. */
     var lift by mutableStateOf<StudioLift?>(null)
+    /** The rows going on by themselves after a flick. */
+    var rowsFling: Job? = null
     /** How far the audio rows are scrolled, and those in front. */
     var rows by mutableFloatStateOf(0f)
     var fronts by mutableFloatStateOf(0f)
@@ -242,7 +245,7 @@ internal class TimelineState {
 private class Metrics(density: Density, private val overs: Int, private val lanes: Int) {
     /** The rows in front are above the main one. */
     val overTop = with(density) { 34.dp.toPx() }
-    private val laneAt = 36.dp + ROW_PITCH * min(overs, FRONTS_SHOWN)
+    private val laneAt = 36.dp + ROW_PITCH * min(overs.toFloat(), FRONTS_SHOWN)
     val laneTop = with(density) { laneAt.toPx() }
     val below = laneAt + 62.dp
     private val audioShown = if (overs > 0) 2 else ROWS_SHOWN
@@ -266,10 +269,10 @@ private class Metrics(density: Density, private val overs: Int, private val lane
     /** Below this a carried song is over the audio rows. */
     val sink = with(density) { below.toPx() }
 
-    fun shown(kind: RowKind) = if (kind == RowKind.OVER) FRONTS_SHOWN else audioShown
+    fun shown(kind: RowKind): Float = if (kind == RowKind.OVER) FRONTS_SHOWN else audioShown.toFloat()
     fun rows(kind: RowKind) = if (kind == RowKind.OVER) overs else lanes
     fun top(kind: RowKind) = if (kind == RowKind.OVER) overTop else rowTop
-    fun overflow(kind: RowKind) = (rows(kind) - shown(kind)).coerceAtLeast(0) * rowPitch
+    fun overflow(kind: RowKind) = (rows(kind) - shown(kind)).coerceAtLeast(0f) * rowPitch
     fun scrolled(timeline: TimelineState, kind: RowKind) = min(if (kind == RowKind.OVER) timeline.fronts else timeline.rows, overflow(kind))
     fun scroll(timeline: TimelineState, kind: RowKind, to: Float) = to.coerceIn(0f, overflow(kind)).let { if (kind == RowKind.OVER) timeline.fronts = it else timeline.rows = it }
 
@@ -280,10 +283,14 @@ private class Metrics(density: Density, private val overs: Int, private val lane
         val scrolled = scrolled(timeline, lift.kind)
         val row = if (lift.kind == RowKind.OVER) {
             // Words and drawings have no place in the main row.
-            if (lift.fingerY > laneTop && !lift.clip.made) -1 else rowAt(lift.fingerY.coerceIn(top, laneTop - 1), top, rowPitch, scrolled).coerceIn(0, overs - 1)
+            // While there are more rows to come up, the edge of the main one still calls for them.
+            val end = laneTop + if (scrolled < overflow(RowKind.OVER)) reach else 0f
+            if (lift.fingerY > end && !lift.clip.made) -1 else rowAt(lift.fingerY.coerceIn(top, laneTop - 1), top, rowPitch, scrolled).coerceIn(0, overs - 1)
         } else if (lift.fingerY < laneTop + laneHeight) -1
         else rowAt(max(lift.fingerY, top), top, rowPitch, scrolled)
-        return lift.aim(timeline.usAt(lift.fingerX - lift.grabX), row, timeline.lineUs, (snap / timeline.scale * 1e6).toLong())
+        val inFront = lift.kind == RowKind.OVER
+        val upper = inFront && (lift.fingerY - top + scrolled).mod(rowPitch) < rowPitch / 2
+        return lift.aim(timeline.usAt(lift.fingerX - lift.grabX), row, upper, inFront && scrolled <= 0f && lift.fingerY < top, timeline.lineUs, (snap / timeline.scale * 1e6).toLong())
     }
     /** Two fingers closer than this say little about how far they were moved. */
     val near = with(density) { 24.dp.toPx() }
@@ -313,7 +320,7 @@ internal fun StudioTimeline(
     onSelect: (Long?) -> Unit,
     onTrim: (id: Long, start: Boolean, sourceUs: Long) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
-    onLayer: (id: Long, lane: Int, startUs: Long) -> Unit,
+    onLayer: (id: Long, lane: Int, startUs: Long, above: Boolean) -> Unit,
     onToMain: (id: Long, index: Int) -> Unit,
     onToAudio: (id: Long) -> Unit,
     onAdd: () -> Unit,
@@ -351,7 +358,7 @@ internal fun StudioTimeline(
         for (kind in listOf(RowKind.OVER, RowKind.AUDIO)) {
             val at = metrics.scrolled(timeline, kind)
             val lane = state.project.of(kind).indexOfFirst { it.indexOf(state.selected) >= 0 }
-            metrics.scroll(timeline, kind, if (lane < 0) at else at.coerceIn((lane + 1 - metrics.shown(kind)).coerceAtLeast(0) * metrics.rowPitch, lane * metrics.rowPitch))
+            metrics.scroll(timeline, kind, if (lane < 0) at else at.coerceIn((lane + 1 - metrics.shown(kind)).coerceAtLeast(0f) * metrics.rowPitch, lane * metrics.rowPitch))
         }
     }
     if (timeline.lift != null) LaunchedEffect(Unit) {
@@ -364,8 +371,10 @@ internal fun StudioTimeline(
             if (frame.overflow(lift.kind) > 0f && lift.slot < 0) {
                 val top = frame.top(lift.kind)
                 val low = top + frame.shown(lift.kind) * frame.rowPitch
-                val by = if (lift.fingerY > low - frame.rowHeight / 2) 1 else if (lift.fingerY < top + frame.rowHeight / 2) -1 else 0
-                frame.scroll(timeline, lift.kind, frame.scrolled(timeline, lift.kind) + by * frame.run / 3)
+                val edge = frame.rowHeight * 0.9f
+                // From slow where the strip begins to fast at the edge.
+                val by = ((lift.fingerY - low + edge) / edge).coerceIn(0f, 1f) - ((top + edge - lift.fingerY) / edge).coerceIn(0f, 1f)
+                if (by != 0f) frame.scroll(timeline, lift.kind, frame.scrolled(timeline, lift.kind) + (if (by > 0) 0.15f + by * 0.85f else -0.15f + by * 0.85f) * frame.run)
             }
             if (frame.aim(timeline)) haptics.pick()
         }
@@ -395,10 +404,10 @@ internal fun StudioTimeline(
                 val beside = now.project.of(now.project.kindOf(chosen?.id))
                 val lane = beside.indexOfFirst { it.indexOf(chosen?.id) >= 0 }
                 customActions = if (chosen != null) listOfNotNull(
-                    CustomAccessibilityAction(earlier) { toLayer(chosen.id, lane, chosen.startUs - NUDGE_US); true }.takeIf { chosen.startUs > 0 },
-                    CustomAccessibilityAction(later) { toLayer(chosen.id, lane, chosen.startUs + NUDGE_US); true }.takeIf { chosen.endUs < row.lengthUs },
-                    CustomAccessibilityAction(above) { toLayer(chosen.id, lane - 1, chosen.startUs); true }.takeIf { lane > 0 },
-                    CustomAccessibilityAction(below) { toLayer(chosen.id, lane + 1, chosen.startUs); true }.takeIf { lane < beside.lastIndex },
+                    CustomAccessibilityAction(earlier) { toLayer(chosen.id, lane, chosen.startUs - NUDGE_US, false); true }.takeIf { chosen.startUs > 0 },
+                    CustomAccessibilityAction(later) { toLayer(chosen.id, lane, chosen.startUs + NUDGE_US, false); true }.takeIf { chosen.endUs < row.lengthUs },
+                    CustomAccessibilityAction(above) { toLayer(chosen.id, lane - 1, chosen.startUs, true); true }.takeIf { lane > 0 },
+                    CustomAccessibilityAction(below) { toLayer(chosen.id, lane + 1, chosen.startUs, false); true }.takeIf { lane < beside.lastIndex },
                     CustomAccessibilityAction(main) { toMain(chosen.id, row.clips.size); true }.takeUnless { chosen.made },
                     CustomAccessibilityAction(next) { select(after(now.project, now.selected)); true }
                 ) else listOfNotNull(
@@ -427,7 +436,7 @@ internal fun StudioTimeline(
                     val finish = { cut: Boolean ->
                         gesture.up(
                             scope, decay, cut, select = { select(it) }, trim = { id, s, us -> trim(id, s, us) }, move = { f, t -> move(f, t) }, add = { add() },
-                            toLayer = { id, to, us -> toLayer(id, to, us) }, toMain = { id, i -> toMain(id, i) }, toAudio = { toAudio(it) }
+                            toLayer = { id, to, us, above -> toLayer(id, to, us, above) }, toMain = { id, i -> toMain(id, i) }, toAudio = { toAudio(it) }
                         )
                     }
                     var cut = false
@@ -567,6 +576,8 @@ private class TimelineGesture(
             settle()
             stoppedFling = true
         }
+        if (timeline.rowsFling?.isActive == true) stoppedFling = true
+        timeline.rowsFling?.cancel()
         val clip = project.clip(selected) ?: return
         val height = heightOf(clip.id)
         // A little more above and below, but not into another row's clips.
@@ -628,6 +639,8 @@ private class TimelineGesture(
         val by = change.positionChange().x
         travelled += abs(by)
         sunk += change.positionChange().y
+        // A flick can be over in very few moves.
+        if (mode == Mode.PENDING) velocity.addPosition(change.uptimeMillis, change.position)
         when (mode) {
             Mode.PENDING -> if (abs(sunk) > slop && abs(sunk) > travelled && kindAt(start.y)?.let { metrics.overflow(it) > 0f } == true) {
                 kind = kindAt(start.y)!!
@@ -652,7 +665,10 @@ private class TimelineGesture(
                 it.fingerX = change.position.x
                 it.fingerY = change.position.y
             }
-            Mode.ROWS -> metrics.scroll(timeline, kind, metrics.scrolled(timeline, kind) - change.positionChange().y)
+            Mode.ROWS -> {
+                velocity.addPosition(change.uptimeMillis, change.position)
+                metrics.scroll(timeline, kind, metrics.scrolled(timeline, kind) - change.positionChange().y)
+            }
             Mode.ZOOM -> Unit
         }
     }
@@ -716,7 +732,7 @@ private class TimelineGesture(
         trim: (Long, Boolean, Long) -> Unit,
         move: (Int, Int) -> Unit,
         add: () -> Unit,
-        toLayer: (Long, Int, Long) -> Unit,
+        toLayer: (Long, Int, Long, Boolean) -> Unit,
         toMain: (Long, Int) -> Unit,
         toAudio: (Long) -> Unit
     ) {
@@ -751,13 +767,26 @@ private class TimelineGesture(
                 // The timeline may have run on under the finger.
                 settle()
                 if (cut || lift == null) return
-                if (lift.slot >= 0) toMain(lift.clip.id, lift.slot) else toLayer(lift.clip.id, lift.lane, lift.startUs)
+                if (lift.slot >= 0) toMain(lift.clip.id, lift.slot) else toLayer(lift.clip.id, if (lift.first) -1 else lift.lane, lift.startUs, lift.above)
             }
-            Mode.ROWS -> Unit
+            Mode.ROWS -> if (!cut) flingRows(scope, decay)
         }
     }
 
     private fun settle() = timeline.letGo(state, preview)
+
+    private fun flingRows(scope: CoroutineScope, decay: DecayAnimationSpec<Float>) {
+        val speed = velocity.calculateVelocity().y
+        if (abs(speed) <= 50f) return
+        val from = metrics.scrolled(timeline, kind)
+        timeline.rowsFling = scope.launch {
+            AnimationState(initialValue = 0f, initialVelocity = -speed).animateDecay(decay) {
+                val to = from + value
+                metrics.scroll(timeline, kind, to)
+                if (to < 0f || to > metrics.overflow(kind)) cancelAnimation()
+            }
+        }
+    }
 
     private fun fling(scope: CoroutineScope, decay: DecayAnimationSpec<Float>) {
         val speed = velocity.calculateVelocity().x
@@ -801,6 +830,7 @@ private fun Clips(
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = ink.copy(alpha = 0.55f)
+    val paper = MaterialTheme.colorScheme.background
     val ground = if (LocalDarkTheme.current) Color.Black else Color.White
     val light = !LocalDarkTheme.current
     val density = LocalDensity.current
@@ -1056,6 +1086,11 @@ private fun Clips(
                 }
                 framed?.let { (left, right) -> drawFrame(metrics, left, right, top, metrics.rowHeight, rim) }
             }
+            // Rows go on where they fade.
+            val fade = FADE.toPx()
+            val high = metrics.top(kind) - 3.dp.toPx()
+            if (scrolled > 1f) drawRect(Brush.verticalGradient(listOf(paper, paper.copy(alpha = 0f)), high, high + fade), Offset(0f, high), Size(size.width, fade))
+            if (scrolled < metrics.overflow(kind) - 1f) drawRect(Brush.verticalGradient(listOf(paper.copy(alpha = 0f), paper), low - fade, low), Offset(0f, low - fade), Size(size.width, fade + 1.dp.toPx()))
         }
         if (lift != null) {
             val mark = 3.dp.toPx()
@@ -1064,19 +1099,21 @@ private fun Clips(
             val low = lowOf(lift.kind)
             val first = metrics.top(lift.kind) - metrics.scrolled(timeline, lift.kind)
             val top = first + lift.lane * metrics.rowPitch
+            if (lift.slot < 0 && lift.free) drawRoundRect(ink.copy(alpha = 0.18f), Offset(left, top), Size(wide, metrics.rowHeight), CornerRadius(7.dp.toPx()))
+            // Under the line, which it would hide.
+            val x = lift.fingerX - lift.grabX
+            song(lift.clip, lift.clip.fromUs, x.toDouble(), x + wide, lift.fingerY - lift.grabY - 4.dp.toPx(), chosen = false)
             when {
                 lift.slot >= 0 -> drawRoundRect(
                     ink, Offset(xOf(row.startOf(lift.slot)) - mark / 2, metrics.laneTop - mark), Size(mark, metrics.laneHeight + 2 * mark), CornerRadius(mark / 2)
                 )
-                lift.free -> drawRoundRect(ink.copy(alpha = 0.18f), Offset(left, top), Size(wide, metrics.rowHeight), CornerRadius(7.dp.toPx()))
+                lift.free -> Unit
                 // A row of its own opens here.
                 else -> drawRoundRect(
-                    ink, Offset(left, (first + min(lift.lane + 1, metrics.rows(lift.kind)) * metrics.rowPitch - mark).coerceAtMost(low - mark)),
+                    ink, Offset(left, (first + min(if (lift.above) lift.lane else lift.lane + 1, metrics.rows(lift.kind)) * metrics.rowPitch - mark).coerceAtMost(low - mark)),
                     Size(wide, mark), CornerRadius(mark / 2)
                 )
             }
-            val x = lift.fingerX - lift.grabX
-            song(lift.clip, lift.clip.fromUs, x.toDouble(), x + wide, lift.fingerY - lift.grabY - 4.dp.toPx(), chosen = false)
         }
 
         if (still && listen != unheard[0]) {
@@ -1274,6 +1311,7 @@ private class Wish(val thumb: StudioThumb, val away: Float)
 
 /** A narrower clip shows no picture. */
 private val PICTURED = 6.dp
+private val FADE = 14.dp
 /** Behind words that stand on a picture. */
 private val SHADE = Color.Black.copy(alpha = 0.5f)
 private const val THUMB_STEP_US = 250_000L
@@ -1285,7 +1323,8 @@ private val DRAWING = Color(0xFF5C3F63)
 private val ROW_PITCH = 34.dp
 /** More audio rows than this are scrolled. */
 private const val ROWS_SHOWN = 3
-private const val FRONTS_SHOWN = 2
+/** Of the rows in front; the part of one tells that there are more. */
+private const val FRONTS_SHOWN = 2.4f
 /** How far a clip goes with one step of a screen reader's action. */
 private const val NUDGE_US = 1_000_000L
 

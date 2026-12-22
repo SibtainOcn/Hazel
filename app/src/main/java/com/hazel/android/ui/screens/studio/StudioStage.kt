@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.runtime.referentialEqualityPolicy
 import com.hazel.android.studio.ifRoom
 import com.hazel.android.studio.StudioRow
 import androidx.compose.ui.platform.LocalContext
@@ -133,7 +134,7 @@ private class Touch {
     var place by mutableStateOf<StudioPlace?>(null)
     var crop by mutableStateOf<StudioCrop?>(null)
     /** The line being drawn. */
-    var stroke by mutableStateOf<StudioStroke?>(null)
+    var stroke by mutableStateOf<StudioStroke?>(null, referentialEqualityPolicy())
     var centredX by mutableStateOf(false)
     var centredY by mutableStateOf(false)
     /** The round handle under the finger: the frame's one, or a corner of the crop; -1 for none. */
@@ -314,8 +315,10 @@ internal fun StudioStage(
                         val drawn = if (front.words?.text?.isBlank() == true) front.copy(words = front.words.copy(text = hint)) else front
                         Canvas(Modifier.fillMaxSize()) {
                             val line = touch.stroke?.takeIf { front.id == state.selected }
-                            val shown = if (line == null || front.drawing == null) drawn else front.copy(drawing = front.drawing.copy(strokes = front.drawing.strokes + line))
-                            drawIntoCanvas { vm.art.draw(it.nativeCanvas, shown, touch.placeOf(front), bitmap, size.width, size.height, colours) }
+                            drawIntoCanvas {
+                                if (line == null || front.drawing == null) vm.art.draw(it.nativeCanvas, drawn, touch.placeOf(front), bitmap, size.width, size.height, colours)
+                                else vm.art.draw(it.nativeCanvas, front, touch.placeOf(front), line, size.width, size.height, colours)
+                            }
                         }
                     }
                 }
@@ -575,6 +578,11 @@ private class StageMove(
 }
 
 /** Lines drawn on the video, kept in the drawing's own measure. */
+/** The first [size] of a list that grows. */
+private class FirstOf(private val all: List<Float>, override val size: Int) : AbstractList<Float>() {
+    override fun get(index: Int) = all[index]
+}
+
 private class StageDraw(now: Now, touch: Touch, haptics: Haptics, vm: StudioViewModel) : StageTouch(now, touch, haptics, vm) {
     private val sheet = now.sheet
     private val clip = now.chosen
@@ -597,7 +605,7 @@ private class StageDraw(now: Now, touch: Touch, haptics: Haptics, vm: StudioView
         last = at
     }
 
-    private fun line() = StudioStroke(points.toList(), now.state.pen.color, now.state.pen.width / 160f / (clip?.place?.zoom ?: 1f), now.state.pen.erases)
+    private fun line(points: List<Float>) = StudioStroke(points, now.state.pen.color, now.state.pen.width / 160f / (clip?.place?.zoom ?: 1f), now.state.pen.erases)
 
     override fun rest(at: List<Offset>) {
         // A second finger was no part of the line.
@@ -607,14 +615,16 @@ private class StageDraw(now: Now, touch: Touch, haptics: Haptics, vm: StudioView
     override fun move(at: List<Offset>) {
         if (pinched || (at[0] - last).getDistance() < 2f) return
         add(at[0])
-        touch.stroke = line()
+        // Points are only ever added, so what is drawn needs no copy of them.
+        touch.stroke = line(FirstOf(points, points.size))
     }
 
     override fun tap() = done()
 
     override fun done() {
         if (clip == null || pinched && points.size < 4) return touch.clear()
-        val line = line()
+        val line = line(points.toList())
+        vm.art.forget()
         touch.stroke = line
         vm.drawing { it.copy(strokes = it.strokes + line) }
     }
