@@ -544,6 +544,7 @@
     <string name="studio_move_earlier">Move earlier</string>
     <string name="studio_move_later">Move later</string>
     <string name="studio_error_heavy">The phone ran out of memory while exporting. Pick a lower resolution under Quality and try again.</string>
+    <string name="studio_kind_overlays">Overlays</string>
     <string name="studio_tool_audio">Audio</string>
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">To audio row</string>

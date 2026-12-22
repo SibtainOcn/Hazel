@@ -521,6 +521,7 @@
     <string name="studio_move_earlier">Pindahkan lebih awal</string>
     <string name="studio_move_later">Pindahkan lebih akhir</string>
     <string name="studio_error_heavy">Memori ponsel habis saat mengekspor. Pilih resolusi lebih rendah di Kualitas, lalu coba lagi.</string>
+    <string name="studio_kind_overlays">Overlay</string>
     <string name="studio_tool_audio">Audio</string>
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Ke baris audio</string>

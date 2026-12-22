@@ -35,28 +35,17 @@ class StudioLayersTest {
         assertEquals(listOf(listOf("10@2.0+4.0", "11@12.0+4.0")), project.told())
         assertEquals(listOf(listOf("10@2.0+4.0", "11@12.0+4.0"), listOf("12@3.0+4.0")), project.addLayer(clip(12, 4.0), s(3.0)).told())
         // Dragged onto a taken spot it gets a row just below, onto a free one it joins.
-        assertEquals(listOf(listOf("11@12.0+4.0"), listOf("10@11.0+4.0")), project.moveLayer(10, 0, s(11.0))!!.told())
-        assertEquals(listOf(listOf("11@12.0+4.0", "10@20.0+4.0")), project.moveLayer(10, 0, s(20.0))!!.told())
+        assertEquals(listOf(listOf("11@12.0+4.0"), listOf("10@11.0+4.0")), project.dropLayer(10, 0, s(11.0))!!.told())
+        assertEquals(listOf(listOf("11@12.0+4.0", "10@20.0+4.0")), project.dropLayer(10, 0, s(20.0))!!.told())
         // Its row is gone once nothing is left in it.
-        assertEquals(1, project.moveLayer(10, 1, 0)!!.moveLayer(10, 0, 0)!!.lanes.size)
-    }
-
-    @Test
-    fun `a layer is dropped in front of the first or between two`() {
-        val start = listOf(20L, 21L, 22L).fold(StudioProject(listOf(StudioRow(listOf(clip(1, 10.0)))))) { p, id -> p.addLayer(clip(id, 4.0), 0, RowKind.OVER) }
-        fun StudioProject.order() = overs.map { row -> row.clips.single().id }
-        assertEquals(listOf(22L, 21L, 20L), start.order())
-        assertEquals(listOf(20L, 22L, 21L), start.moveLayer(20, 0, 0, above = true)!!.order())
-        assertEquals("before the first, though it has room there", listOf(20L, 22L, 21L), start.moveLayer(20, -1, s(5.0))!!.order())
-        assertEquals(listOf(22L, 20L, 21L), start.moveLayer(20, 1, 0, above = true)!!.order())
-        assertEquals(listOf(21L, 22L, 20L), start.moveLayer(22, 1, 0)!!.order())
+        assertEquals(1, project.dropLayer(10, 1, 0)!!.dropLayer(10, 0, 0)!!.lanes.size)
     }
 
     @Test
     fun `nothing goes on after the main row`() {
         assertEquals(listOf("12@28.0+2.0"), project.addLayer(clip(12, 9.0), s(28.0)).told()[0].takeLast(1))
         assertEquals(listOf("12@21.0+9.0"), project.addLayer(clip(12, 9.0), s(30.0)).told()[0].takeLast(1))
-        assertEquals(listOf(listOf("10@2.0+4.0", "11@26.0+4.0")), project.moveLayer(11, 0, s(99.0))!!.told())
+        assertEquals(listOf(listOf("10@2.0+4.0", "11@26.0+4.0")), project.dropLayer(11, 0, s(99.0))!!.told())
     }
 
     @Test
@@ -72,7 +61,7 @@ class StudioLayersTest {
 
     @Test
     fun `an end stops at its neighbour, the file and the main row`() {
-        val near = project.moveLayer(11, 0, s(8.0))!!
+        val near = project.dropLayer(11, 0, s(8.0))!!
         val long = near.replace(10, 30, s(60.0))!!
         assertEquals(s(6.0), long.reachOf(10, start = false)!!.last)
         assertEquals(s(4.0), near.reachOf(10, start = false)!!.last)

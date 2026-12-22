@@ -548,6 +548,7 @@
     <string name="studio_move_earlier">Переместить раньше</string>
     <string name="studio_move_later">Переместить позже</string>
     <string name="studio_error_heavy">Во время экспорта на телефоне закончилась память. Выберите меньшее разрешение в разделе «Качество» и попробуйте снова.</string>
+    <string name="studio_kind_overlays">Наложения</string>
     <string name="studio_tool_audio">Аудио</string>
     <string name="studio_tool_volume">Громкость</string>
     <string name="studio_tool_to_audio">На аудиодорожку</string>

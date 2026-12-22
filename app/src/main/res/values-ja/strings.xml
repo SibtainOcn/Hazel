@@ -521,6 +521,7 @@
     <string name="studio_move_earlier">前に移動</string>
     <string name="studio_move_later">後ろに移動</string>
     <string name="studio_error_heavy">書き出し中にスマートフォンのメモリが不足しました。品質で低い解像度を選んで、もう一度お試しください。</string>
+    <string name="studio_kind_overlays">オーバーレイ</string>
     <string name="studio_tool_audio">オーディオ</string>
     <string name="studio_tool_volume">音量</string>
     <string name="studio_tool_to_audio">オーディオ列へ</string>

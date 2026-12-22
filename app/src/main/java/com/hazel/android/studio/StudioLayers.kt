@@ -50,26 +50,6 @@ fun StudioProject.addLayer(clip: StudioClip, atUs: Long, kind: RowKind = RowKind
     return withLanes(kind, if (free >= 0) lanes.with(free) { it + placed } else lanes + StudioRow(listOf(placed), kind))
 }
 
-/** Where a clip dragged to [lane] at [startUs] lands: it joins the row where there is room, else gets a row of its own just below. */
-fun StudioProject.landsIn(id: Long, lane: Int, startUs: Long): Boolean {
-    val clip = layer(id) ?: return false
-    return beside(id).getOrNull(lane)?.without(id)?.hasRoom(clip.fitted(startUs, main.lengthUs)) == true
-}
-
-/** The clip called [id] to where [landsIn] says; its own row is just below [lane], or [above] it. Lane -1 is a row before the first. */
-fun StudioProject.moveLayer(id: Long, lane: Int, startUs: Long, above: Boolean = false): StudioProject? {
-    val clip = layer(id) ?: return null
-    val kind = kindOf(id)
-    val placed = clip.copy(startUs = startUs.coerceIn(0, (main.lengthUs - clip.lengthUs).coerceAtLeast(0)))
-    val left = of(kind).map { it.without(id) }
-    val to = lane.coerceIn(0, left.size)
-    return withLanes(
-        kind,
-        if (lane >= 0 && left.getOrNull(to)?.hasRoom(placed) == true) left.with(to) { it + placed }
-        else left.toMutableList().apply { add(if (above || lane < 0) to else (to + 1).coerceAtMost(size), StudioRow(listOf(placed), kind)) }
-    )
-}
-
 /** The clip called [id] in front of the next one that covers it, or [behind] the next one it covers. Null when there is none. */
 fun StudioProject.stepLayer(id: Long, behind: Boolean): StudioProject? {
     val clip = layer(id)?.takeIf { kindOf(id) == RowKind.OVER } ?: return null

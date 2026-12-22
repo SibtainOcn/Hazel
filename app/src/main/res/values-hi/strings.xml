@@ -530,6 +530,7 @@
     <string name="studio_move_earlier">पहले ले जाएँ</string>
     <string name="studio_move_later">बाद में ले जाएँ</string>
     <string name="studio_error_heavy">एक्सपोर्ट करते समय फ़ोन की मेमोरी कम पड़ गई। क्वालिटी में कम रिज़ॉल्यूशन चुनें और फिर कोशिश करें।</string>
+    <string name="studio_kind_overlays">ओवरले</string>
     <string name="studio_tool_audio">ऑडियो</string>
     <string name="studio_tool_volume">वॉल्यूम</string>
     <string name="studio_tool_to_audio">ऑडियो पंक्ति में</string>

@@ -530,6 +530,7 @@
     <string name="studio_move_earlier">Öne taşı</string>
     <string name="studio_move_later">Sona doğru taşı</string>
     <string name="studio_error_heavy">Dışa aktarırken telefonun belleği yetmedi. Kalite bölümünden daha düşük bir çözünürlük seçip yeniden deneyin.</string>
+    <string name="studio_kind_overlays">Bindirmeler</string>
     <string name="studio_tool_audio">Ses</string>
     <string name="studio_tool_volume">Ses düzeyi</string>
     <string name="studio_tool_to_audio">Ses satırına</string>

@@ -539,6 +539,7 @@
     <string name="studio_move_earlier">Mover para antes</string>
     <string name="studio_move_later">Mover para depois</string>
     <string name="studio_error_heavy">O celular ficou sem memória ao exportar. Escolha uma resolução menor em Qualidade e tente de novo.</string>
+    <string name="studio_kind_overlays">Sobreposições</string>
     <string name="studio_tool_audio">Áudio</string>
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Para a faixa de áudio</string>

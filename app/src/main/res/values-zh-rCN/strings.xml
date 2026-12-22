@@ -521,6 +521,7 @@
     <string name="studio_move_earlier">向前移动</string>
     <string name="studio_move_later">向后移动</string>
     <string name="studio_error_heavy">导出时手机内存不足。请在“画质”中选择较低的分辨率后重试。</string>
+    <string name="studio_kind_overlays">画中画</string>
     <string name="studio_tool_audio">音频</string>
     <string name="studio_tool_volume">音量</string>
     <string name="studio_tool_to_audio">移到音频行</string>

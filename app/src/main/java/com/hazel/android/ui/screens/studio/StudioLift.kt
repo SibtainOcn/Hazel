@@ -22,12 +22,12 @@ import com.hazel.android.studio.StudioClip
 import com.hazel.android.studio.StudioProject
 import com.hazel.android.studio.lanes
 import com.hazel.android.studio.overs
-import com.hazel.android.studio.of
-import com.hazel.android.studio.kindOf
-import com.hazel.android.studio.RowKind
-import com.hazel.android.studio.landsIn
+import com.hazel.android.studio.LayerKind
+import com.hazel.android.studio.StudioDrop
+import com.hazel.android.studio.dropOf
+import com.hazel.android.studio.layerKindOf
+import com.hazel.android.studio.shown
 import kotlin.math.abs
-import kotlin.math.floor
 
 /** Where the clip in the hand would land if let go now. Plain state read while drawing. */
 @Stable
@@ -39,54 +39,50 @@ internal class StudioLift(
     val grabY: Float
 ) {
     /** The rows it is one of. */
-    val kind: RowKind = project.kindOf(clip.id)
+    val kind: LayerKind = project.layerKindOf(clip.id)!!
+    /** The finger has gone somewhere. Until then letting go changes nothing. */
+    var moved = false
+    /** It has left the height it was picked up at. Until then no row comes up under it. */
+    var strayed = false
 
     var fingerX by mutableFloatStateOf(0f)
     var fingerY by mutableFloatStateOf(0f)
 
     var startUs by mutableLongStateOf(clip.startUs)
         private set
-    /** Counted from the top; one past the last for a new row. */
-    var lane by mutableIntStateOf(project.of(project.kindOf(clip.id)).indexOfFirst { it.indexOf(clip.id) >= 0 })
+    /** The shown row the finger is in; -1 above the first and one past the last below it. */
+    var lane = project.shown(kind).indexOfFirst { row -> row.clips.any { it.id == clip.id } }
         private set
-    /** The row of its own is above [lane]. */
-    var above by mutableStateOf(false)
-        private set
-    /** There is room for it in [lane]; otherwise it gets a row of its own right below, or [above]. */
-    var free by mutableStateOf(true)
-        private set
-    /** Let go before the first row. */
-    var first = false
+    var drop by mutableStateOf(StudioDrop(lane, joins = true, above = false))
         private set
     /** Its place in the main row, or -1 while it is not over it. */
     var slot by mutableIntStateOf(-1)
         private set
 
     /** In half rows, so that both sides of one tell. */
-    private val target get() = lane * 2 + if (above) -1 else 0
+    private val target get() = if (drop.joins) drop.lane * 2 else drop.gap * 2 - 1
 
     private val anchors = project.edges(except = clip.id)
     private var caught = NONE
     /** Where the clip was picked up is no news. */
     private var aimed = false
 
-    /** Follows the finger to [us] in [row], where -1 is the main one, or before the [first] row. True when that is worth a tick. */
-    fun aim(us: Long, row: Int, upper: Boolean, first: Boolean, lineUs: Long, nearUs: Long): Boolean {
+    /** Follows the finger to [us] in [row] of its kind, or in the [main] one. True when that is worth a tick. */
+    fun aim(us: Long, row: Int, main: Boolean, lineUs: Long, nearUs: Long): Boolean {
         val oldLane = target
         val oldSlot = slot
         val old = caught
         val new = !aimed
         aimed = true
-        if (row < 0) {
+        if (main) {
             val at = us + clip.lengthUs / 2
-            val main = project.main
-            slot = main.clips.indices.firstOrNull { at < main.startOf(it) + main.clips[it].lengthUs / 2 } ?: main.clips.size
+            val line = project.main
+            slot = line.clips.indices.firstOrNull { at < line.startOf(it) + line.clips[it].lengthUs / 2 } ?: line.clips.size
             caught = NONE
             return slot != oldSlot
         }
         slot = -1
-        this.first = first
-        lane = row.coerceAtMost(project.of(kind).size)
+        lane = row
         val last = (project.main.lengthUs - clip.lengthUs).coerceAtLeast(0)
         val head = nearest(anchors, lineUs, us, nearUs)
         val tail = nearest(anchors, lineUs, us + clip.lengthUs, nearUs)
@@ -95,8 +91,7 @@ internal class StudioLift(
         startUs = to.coerceIn(0, last)
         // Where the row ends there is nothing to catch, it just goes no further.
         caught = if (to != startUs) NONE else if (byHead) head else tail
-        free = !first && project.landsIn(clip.id, lane, startUs)
-        above = !free && (first || upper)
+        drop = project.dropOf(clip.id, lane, startUs)!!
         return !new && (oldSlot >= 0 || target != oldLane || caught != NONE && caught != old)
     }
 }
@@ -123,9 +118,5 @@ internal fun nearest(anchors: LongArray, lineUs: Long, us: Long, nearUs: Long): 
     }
     return best
 }
-
-/** Which row [y] is in, counted from the top; -1 for the main one. */
-internal fun rowAt(y: Float, top: Float, pitch: Float, scrolled: Float): Int =
-    if (y < top) -1 else floor((y - top + scrolled) / pitch).toInt()
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
