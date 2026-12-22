@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import com.hazel.android.data.HistoryEntry
 import android.content.res.Configuration
 import android.content.ComponentCallbacks2
 import android.app.Application
@@ -513,6 +514,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun detailsOf(source: StudioSource, file: StudioPick, history: List<HistoryEntry>): FileTrimmer.Details {
+        val entry = StudioFill.entryOf(app, history, file.uri, file.entry, source.name) ?: return source.details
+        return StudioFill.filled(source.details, entry)
+    }
+
     private suspend fun readAll(files: List<Pair<Int, StudioPick>>): List<StudioRead> {
         val reader = withContext(Dispatchers.IO) { StudioSourceReader(app, work) }
         readers += reader
@@ -523,6 +529,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         _readPercent.value = 0
         return try {
+            val history = withContext(Dispatchers.IO) { DownloadHistoryRepository.getHistory(app).first() }
             coroutineScope {
                 val room = Semaphore(READ_AT_ONCE)
                 files.mapIndexed { i, (id, file) ->
@@ -531,7 +538,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
                             val held = file.entry != null || StudioFiles.hold(app, file.uri)
                             val read = reader.read(id, file.uri) { report(i, it * COPY_SHARE) }
                             report(i, 1f)
-                            if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry, lent = !held)) else read
+                            if (read is StudioRead.Found) StudioRead.Found(read.source.copy(entry = file.entry, lent = !held, details = detailsOf(read.source, file, history))) else read
                         }
                     }
                 }.awaitAll()

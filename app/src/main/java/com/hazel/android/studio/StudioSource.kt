@@ -101,7 +101,7 @@ internal class StudioSourceReader(private val context: Context, private val work
         val (w, h) = StudioPictures.measure(context, uri) ?: return null
         val (name, size) = named(uri)
         return StudioSource(
-            id, uri, name, size, StudioClip.ENDLESS, null, FileTrimmer.Details(), null, StudioPicture(0, w, h)
+            id, uri, name, size, StudioClip.ENDLESS, null, StudioFill.ofPicture(context, uri), null, StudioPicture(0, w, h)
         )
     }
 

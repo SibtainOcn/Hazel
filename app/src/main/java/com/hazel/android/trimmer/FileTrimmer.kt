@@ -83,18 +83,26 @@ object FileTrimmer {
                 date = tags["date"] ?: tags["year"] ?: "",
                 genre = tags["genre"].orEmpty(),
                 description = tags["comment"] ?: tags["description"] ?: "",
-                link = tags["purl"].orEmpty()
+                link = tags["purl"]?.takeIf(::isLink).orEmpty()
             ) else Details(
                 title = tags["title"].orEmpty(),
                 artist = tags["artist"] ?: tags["album_artist"] ?: tags["author"] ?: "",
                 album = tags["album"].orEmpty(),
                 date = tags["date"] ?: tags["year"] ?: "",
                 genre = tags["genre"].orEmpty(),
-                description = tags["description"] ?: tags["synopsis"] ?: "",
-                link = tags["purl"] ?: tags["comment"] ?: ""
+                description = tags["description"] ?: tags["synopsis"] ?: remark(tags) ?: "",
+                link = listOfNotNull(tags["purl"], tags["comment"]).firstOrNull(::isLink).orEmpty()
             )
         }
     }
+
+    /** The comment when it is words: downloads keep their link in it, other apps write any text there. */
+    private fun remark(tags: Map<String, String>) = tags["comment"]?.takeIf { it.isNotBlank() && !isLink(it) }
+
+    /** A whole http(s) address and nothing else. */
+    internal fun isLink(text: String): Boolean = LINK.matches(text.trim())
+
+    private val LINK = Regex("""(?i)https?://[^\s/]+\S*""")
 
     sealed interface Result {
         class Saved(val fileName: String, val savedPath: String, val uri: Uri?, val isVideo: Boolean, val sizeBytes: Long, val seconds: Double) : Result
@@ -302,6 +310,9 @@ object FileTrimmer {
         val option = if (ext in STREAM_TAGS) "-metadata:s:a:0" else "-metadata"
         val original = Details.of(tags, vorbis)
         fun keys(vararg names: String) = names.filter { it in tags }.ifEmpty { listOf(names.first()) }
+        // A comment of words was read as the description, which moves to its own key before anything is written over it.
+        val moves = !vorbis && remark(tags) != null && "description" !in tags && "synopsis" !in tags && Field.DESCRIPTION in fields &&
+            (edited.description.trim() != original.description || edited.link.trim() != original.link)
         return buildList {
             fun put(changed: Boolean, value: String, keys: List<String>) {
                 if (changed) keys.forEach { addAll(listOf(option, "$it=${value.trim()}")) }
@@ -312,9 +323,10 @@ object FileTrimmer {
             put(edited.album.trim() != original.album, edited.album, listOf("album"))
             put(edited.date.trim() != original.date, edited.date, listOf("date"))
             put(edited.genre.trim() != original.genre, edited.genre, listOf("genre"))
-            put(edited.description.trim() != original.description && Field.DESCRIPTION in fields, edited.description,
+            put(moves, if (Field.LINK in fields) edited.link else "", listOf("comment"))
+            put((moves || edited.description.trim() != original.description) && Field.DESCRIPTION in fields, edited.description,
                 if (vorbis) listOf("comment") else keys("description", "synopsis"))
-            put(edited.link.trim() != original.link && Field.LINK in fields, edited.link,
+            put(!moves && edited.link.trim() != original.link && Field.LINK in fields, edited.link,
                 if (vorbis) listOf("purl") else keys("purl", "comment"))
         }
     }
