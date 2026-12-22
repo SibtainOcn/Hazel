@@ -607,7 +607,9 @@
     <string name="studio_clip_of">第 %1$d 个，共 %2$d 个</string>
     <string name="studio_time_left">剩余时间</string>
     <string name="studio_time_unknown">正在计算</string>
-    <string name="studio_leave_hint">你可以离开 Hazel，导出会继续。</string>
+    <string name="studio_stop_title">停止此次导出？</string>
+    <string name="studio_stop_body">返回会停止导出。你的编辑会保留。</string>
+    <string name="studio_stop_stay">继续导出</string>
     <string name="studio_failed_title">无法导出</string>
     <string name="studio_notice_exporting">正在导出 %1$s</string>
     <string name="studio_notice_progress">%1$d%%，第 %2$d 个片段，共 %3$d 个</string>

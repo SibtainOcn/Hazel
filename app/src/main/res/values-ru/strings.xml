@@ -637,7 +637,9 @@
     <string name="studio_clip_of">%1$d из %2$d</string>
     <string name="studio_time_left">Осталось</string>
     <string name="studio_time_unknown">Подсчёт</string>
-    <string name="studio_leave_hint">Можно выйти из Hazel, экспорт продолжится.</string>
+    <string name="studio_stop_title">Остановить экспорт?</string>
+    <string name="studio_stop_body">Возврат назад остановит его. Ваш монтаж сохранится.</string>
+    <string name="studio_stop_stay">Продолжить экспорт</string>
     <string name="studio_failed_title">Не удалось экспортировать</string>
     <string name="studio_notice_exporting">Экспорт: %1$s</string>
     <string name="studio_notice_progress">%1$d %%, клип %2$d из %3$d</string>

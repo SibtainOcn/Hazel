@@ -617,7 +617,9 @@
     <string name="studio_clip_of">%2$d میں سے %1$d</string>
     <string name="studio_time_left">باقی وقت</string>
     <string name="studio_time_unknown">حساب لگایا جا رہا ہے</string>
-    <string name="studio_leave_hint">آپ Hazel سے باہر جا سکتے ہیں، کام جاری رہے گا۔</string>
+    <string name="studio_stop_title">یہ ایکسپورٹ روکیں؟</string>
+    <string name="studio_stop_body">واپس جانے سے یہ رک جائے گا۔ آپ کی ایڈٹ محفوظ رہے گی۔</string>
+    <string name="studio_stop_stay">ایکسپورٹ جاری رکھیں</string>
     <string name="studio_failed_title">ایکسپورٹ نہیں ہو سکا</string>
     <string name="studio_notice_exporting">%1$s ایکسپورٹ ہو رہا ہے</string>
     <string name="studio_notice_progress">%1$d%%، %3$d میں سے کلپ %2$d</string>

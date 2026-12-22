@@ -627,7 +627,9 @@
     <string name="studio_clip_of">%1$d de %2$d</string>
     <string name="studio_time_left">Tempo restante</string>
     <string name="studio_time_unknown">Calculando</string>
-    <string name="studio_leave_hint">Você pode sair do Hazel, ele continua.</string>
+    <string name="studio_stop_title">Parar esta exportação?</string>
+    <string name="studio_stop_body">Voltar interrompe a exportação. Sua edição é mantida.</string>
+    <string name="studio_stop_stay">Continuar exportando</string>
     <string name="studio_failed_title">Não foi possível exportar</string>
     <string name="studio_notice_exporting">Exportando %1$s</string>
     <string name="studio_notice_progress">%1$d%%, clipe %2$d de %3$d</string>

@@ -617,7 +617,9 @@
     <string name="studio_clip_of">%2$d में से %1$d</string>
     <string name="studio_time_left">बचा समय</string>
     <string name="studio_time_unknown">हिसाब लगाया जा रहा है</string>
-    <string name="studio_leave_hint">आप Hazel से बाहर जा सकते हैं, काम चलता रहेगा।</string>
+    <string name="studio_stop_title">यह एक्सपोर्ट रोकें?</string>
+    <string name="studio_stop_body">वापस जाने से यह रुक जाएगा। आपका एडिट सुरक्षित रहेगा।</string>
+    <string name="studio_stop_stay">एक्सपोर्ट जारी रखें</string>
     <string name="studio_failed_title">एक्सपोर्ट नहीं हो सका</string>
     <string name="studio_notice_exporting">%1$s एक्सपोर्ट हो रहा है</string>
     <string name="studio_notice_progress">%1$d%%, %3$d में से क्लिप %2$d</string>

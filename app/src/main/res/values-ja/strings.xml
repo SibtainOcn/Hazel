@@ -607,7 +607,9 @@
     <string name="studio_clip_of">%1$d / %2$d</string>
     <string name="studio_time_left">残り時間</string>
     <string name="studio_time_unknown">計算中</string>
-    <string name="studio_leave_hint">Hazel を離れても続行します。</string>
+    <string name="studio_stop_title">このエクスポートを停止しますか？</string>
+    <string name="studio_stop_body">戻ると停止します。編集内容は保存されています。</string>
+    <string name="studio_stop_stay">エクスポートを続ける</string>
     <string name="studio_failed_title">書き出せませんでした</string>
     <string name="studio_notice_exporting">%1$s を書き出し中</string>
     <string name="studio_notice_progress">%1$d%%、クリップ %2$d / %3$d</string>

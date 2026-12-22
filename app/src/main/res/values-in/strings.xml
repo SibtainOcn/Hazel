@@ -607,7 +607,9 @@
     <string name="studio_clip_of">%1$d dari %2$d</string>
     <string name="studio_time_left">Sisa waktu</string>
     <string name="studio_time_unknown">Menghitung</string>
-    <string name="studio_leave_hint">Anda bisa keluar dari Hazel, proses tetap berjalan.</string>
+    <string name="studio_stop_title">Hentikan ekspor ini?</string>
+    <string name="studio_stop_body">Kembali akan menghentikannya. Editan Anda tetap disimpan.</string>
+    <string name="studio_stop_stay">Lanjutkan ekspor</string>
     <string name="studio_failed_title">Tidak bisa mengekspor</string>
     <string name="studio_notice_exporting">Mengekspor %1$s</string>
     <string name="studio_notice_progress">%1$d%%, klip %2$d dari %3$d</string>

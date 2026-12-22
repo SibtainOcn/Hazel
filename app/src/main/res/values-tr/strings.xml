@@ -617,7 +617,9 @@
     <string name="studio_clip_of">%1$d / %2$d</string>
     <string name="studio_time_left">Kalan süre</string>
     <string name="studio_time_unknown">Hesaplanıyor</string>
-    <string name="studio_leave_hint">Hazel\'dan çıkabilirsiniz, işlem sürer.</string>
+    <string name="studio_stop_title">Bu dışa aktarma durdurulsun mu?</string>
+    <string name="studio_stop_body">Geri dönmek onu durdurur. Düzenlemeniz korunur.</string>
+    <string name="studio_stop_stay">Dışa aktarmaya devam et</string>
     <string name="studio_failed_title">Dışa aktarılamadı</string>
     <string name="studio_notice_exporting">%1$s dışa aktarılıyor</string>
     <string name="studio_notice_progress">%%%1$d, klip %2$d / %3$d</string>

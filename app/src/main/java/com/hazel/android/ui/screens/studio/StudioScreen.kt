@@ -158,7 +158,7 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     }
 
     when (val now = export) {
-        is StudioExport.State.Running if now.worthShowing -> StudioExporting(now, onBack)
+        is StudioExport.State.Running if now.worthShowing -> StudioExporting(now)
         is StudioExport.State.Saved -> {
             val done = {
                 StudioExport.dismiss(context)

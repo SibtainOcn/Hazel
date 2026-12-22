@@ -607,7 +607,9 @@
     <string name="studio_clip_of">%1$d/%2$d</string>
     <string name="studio_time_left">남은 시간</string>
     <string name="studio_time_unknown">계산 중</string>
-    <string name="studio_leave_hint">Hazel을 나가도 계속 진행됩니다.</string>
+    <string name="studio_stop_title">이 내보내기를 중지할까요?</string>
+    <string name="studio_stop_body">뒤로 가면 중지됩니다. 편집 내용은 유지됩니다.</string>
+    <string name="studio_stop_stay">계속 내보내기</string>
     <string name="studio_failed_title">내보낼 수 없음</string>
     <string name="studio_notice_exporting">%1$s 내보내는 중</string>
     <string name="studio_notice_progress">%1$d%%, 클립 %2$d/%3$d</string>

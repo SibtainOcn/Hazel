@@ -11,9 +11,10 @@
 
 package com.hazel.android.ui.screens.studio
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +40,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,7 +74,7 @@ import com.hazel.android.studio.StudioExport
 import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.OfflinePlayback
-import com.hazel.android.ui.components.rememberAnimationsOn
+import com.hazel.android.update.UpdateWavyProgress
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import com.hazel.android.util.MediaOpener
 import kotlinx.coroutines.launch
@@ -82,10 +82,25 @@ import kotlinx.coroutines.launch
 /** The screen while the export runs: the clip being worked on, how far it is and what is left. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun StudioExporting(state: StudioExport.State.Running, onBack: () -> Unit) {
+internal fun StudioExporting(state: StudioExport.State.Running) {
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    BackHandler { leaving = true }
+    if (leaving) AlertDialog(
+        onDismissRequest = { leaving = false },
+        title = { Text(stringResource(R.string.studio_stop_title), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.studio_stop_body)) },
+        confirmButton = { Button(onClick = { leaving = false }) { Text(stringResource(R.string.studio_stop_stay)) } },
+        // Studio shows the edit again once it has stopped.
+        dismissButton = {
+            TextButton(onClick = {
+                leaving = false
+                StudioExport.stop()
+            }) { Text(stringResource(R.string.trimmer_stop)) }
+        }
+    )
     Page(
         title = stringResource(R.string.studio_exporting),
-        onBack = onBack,
+        onBack = { leaving = true },
         label = stringResource(R.string.trimmer_stop), icon = Icons.Filled.Close,
         onAction = StudioExport::stop, tonal = true
     ) {
@@ -104,8 +119,7 @@ internal fun StudioExporting(state: StudioExport.State.Running, onBack: () -> Un
         Spacer(Modifier.height(26.dp))
         Name(state.title)
         Spacer(Modifier.height(26.dp))
-        val fraction by animateFloatAsState(state.fraction, if (rememberAnimationsOn()) tween(300) else snap(), label = "export")
-        LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+        UpdateWavyProgress(state.fraction, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
             Stat(
@@ -118,8 +132,6 @@ internal fun StudioExporting(state: StudioExport.State.Running, onBack: () -> Un
                 RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 20.dp, bottomEnd = 20.dp), Modifier.weight(1f)
             )
         }
-        Spacer(Modifier.height(18.dp))
-        Faint(stringResource(R.string.studio_leave_hint))
     }
 }
 
