@@ -136,12 +136,13 @@ fun rememberPlaybackController(
     url: String,
     startAtMs: Long = 0L,
     background: Boolean = false,
+    playWhenReady: Boolean = true,
     metadata: () -> androidx.media3.common.MediaMetadata? = { null }
 ): PlaybackController {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = remember(url) {
-        PlaybackController(context, scope, url, metadata()).also { it.start(startAtMs) }
+        PlaybackController(context, scope, url, metadata()).also { it.start(startAtMs, playWhenReady) }
     }
     DisposableEffect(controller) {
         onDispose { controller.release() }
