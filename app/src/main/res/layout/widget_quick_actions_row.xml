@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/Widget.Hazel.Root">
+
+    <LinearLayout
+        android:id="@+id/action_media"
+        style="@style/Widget.Hazel.Pill.Row"
+        android:background="@drawable/widget_pill_start">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_media_settings" />
+        <TextView android:id="@+id/label_media" style="@style/Widget.Hazel.PillLabel.Row" android:text="@string/search_mode_media" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_gallery"
+        style="@style/Widget.Hazel.Pill.Row"
+        android:layout_marginStart="3dp"
+        android:background="@drawable/widget_pill_end">
+        <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_gallery_settings" />
+        <TextView android:id="@+id/label_gallery" style="@style/Widget.Hazel.PillLabel.Row" android:text="@string/nav_gallery" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/action_history"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/nav_history"
+        android:maxWidth="72dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_downloads_circle" />
+</LinearLayout>

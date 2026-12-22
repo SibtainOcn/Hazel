@@ -682,7 +682,7 @@ class ShareOverlayActivity : ComponentActivity() {
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
         /** Asks for the Hazel Gallery sheet without its share entry, which the user may have hidden. */
-        private const val EXTRA_GALLERY = "hazel.gallery"
+        internal const val EXTRA_GALLERY = "hazel.gallery"
 
         private const val EXTRA_SAVED_PICKS = "hazel.saved_picks"
         /** A saved playlist's sheet with more to follow from the same bulk download. */
