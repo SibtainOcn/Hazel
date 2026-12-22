@@ -165,7 +165,10 @@ fun HomeHeader(
                 layout(placed.width, placed.height) { placed.placeRelative(0, 0) }
             }
         ) {
-            Tools(incognito, ::incognito) {
+            Tools(incognito, {
+                incognito(it)
+                onOpen(false)
+            }) {
                 onOpen(false)
                 onTool(it)
             }
