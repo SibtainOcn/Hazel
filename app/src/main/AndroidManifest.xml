@@ -471,7 +471,7 @@
             android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widgets: Media, Gallery and Downloads; Trimmer, Converter and Lyrics. -->
+        <!-- Home-screen widgets: Media, Gallery and Downloads, as a row and as a 2x2 square; Trimmer, Converter and Lyrics. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
             android:exported="true"
@@ -482,6 +482,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/quick_actions_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QuickActionsSquareWidget"
+            android:exported="true"
+            android:label="@string/widget_quick_actions_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_actions_square_widget_info" />
         </receiver>
 
                 <receiver

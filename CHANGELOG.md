@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guide, FAQ, wiki and store text cover lyrics.
 - Release and nightly pages on GitHub start with a banner and share one layout.
 - Sites that read only with an API key or app password, such as Danbooru, Gelbooru and Bluesky accounts, ask for it in a sheet when a link needs it; saved keys are listed under Cookies (#506).
+- A 2×2 quick actions widget with Media, Gallery and Downloads.
 
 ### Fixed
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
