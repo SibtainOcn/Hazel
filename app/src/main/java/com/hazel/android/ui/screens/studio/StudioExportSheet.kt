@@ -147,6 +147,7 @@ internal fun StudioExportSheet(
                                 canvas != null -> R.string.studio_format_video
                                 kept is StudioPlan.Copy -> R.string.studio_format_joined
                                 kept != null -> R.string.studio_format_lossless
+                                parts.any { it.speed != 100 } -> R.string.studio_format_speed
                                 parts.any { it.muted } -> R.string.studio_format_muted
                                 else -> R.string.studio_format_mixed
                             },

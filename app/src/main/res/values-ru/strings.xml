@@ -553,6 +553,8 @@
     <string name="studio_tool_volume">Громкость</string>
     <string name="studio_tool_to_audio">На аудиодорожку</string>
     <string name="studio_tool_text">Текст</string>
+    <string name="studio_tool_speed">Скорость</string>
+    <string name="studio_speed_pitch">Менять высоту звука</string>
     <string name="studio_tool_draw">Рисунок</string>
     <string name="studio_tool_overlay">Наложение</string>
     <string name="studio_tool_adjust">Коррекция</string>
@@ -619,6 +621,7 @@
     <string name="studio_format_joined">Один формат, склейка без кодирования</string>
     <string name="studio_format_lossless">Один формат, повторное кодирование без потерь</string>
     <string name="studio_format_mixed">Музыкальные файлы различаются, поэтому кодируются один раз</string>
+    <string name="studio_format_speed">Скорость клипа изменена, поэтому файл кодируется один раз</string>
     <string name="studio_format_muted">Есть клип без звука, поэтому файл кодируется один раз</string>
     <string name="studio_exporting">Экспорт</string>
     <string name="studio_percent">%1$d %%</string>

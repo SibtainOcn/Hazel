@@ -11,6 +11,7 @@
 
 package com.hazel.android.studio
 
+import androidx.media3.common.PlaybackParameters
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -45,8 +46,22 @@ import java.nio.ByteBuffer
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** What an item of a player stands for: a clip, silence as long as [silenceUs], or both for a picture. */
-private class Played(val clip: Long, val silenceUs: Long = 0)
+/** What an item of a player stands for: a clip, silence as long as [silenceUs], or both for a picture. It plays at [pace]. */
+private class Played(val clip: Long, val silenceUs: Long = 0, val pace: PlaybackParameters = PlaybackParameters.DEFAULT)
+
+private val MediaItem.played: Played? get() = localConfiguration?.tag as? Played
+
+/**
+ * Keeps each clip at its own pace. Where there is sound the renderer does so itself, from the first
+ * sample on; this is for what has only a picture, and is of no effect else.
+ */
+internal fun ExoPlayer.pacing(): ExoPlayer = apply {
+    addListener(object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            playbackParameters = mediaItem?.played?.pace ?: return
+        }
+    })
+}
 
 /** A player whose clips are each as loud as [gainOf] says for their id, from their first sample to their last. */
 @UnstableApi
@@ -63,7 +78,7 @@ internal val MUSIC: AudioAttributes =
 internal fun StudioClip.item(uriOf: (Int) -> Uri): MediaItem =
     if (still) silence(lengthUs, id) else MediaItem.Builder()
         .setUri(uriOf(source))
-        .setTag(Played(id))
+        .setTag(Played(id, pace = PlaybackParameters(speed / 100f, if (pitched) speed / 100f else 1f)))
         .setClippingConfiguration(
             MediaItem.ClippingConfiguration.Builder()
                 .setStartPositionMs(fromUs / 1000)
@@ -79,7 +94,7 @@ private fun silence(lengthUs: Long, clip: Long = 0): MediaItem = MediaItem.Build
 @UnstableApi
 private class Sources(private val files: DefaultMediaSourceFactory) : MediaSource.Factory by files {
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-        val lengthUs = (mediaItem.localConfiguration?.tag as? Played)?.silenceUs ?: 0
+        val lengthUs = mediaItem.played?.silenceUs ?: 0
         return if (lengthUs <= 0) files.createMediaSource(mediaItem)
         else SilenceMediaSource.Factory().setDurationUs(lengthUs).createMediaSource()
     }
@@ -105,11 +120,11 @@ private class Renderers(context: Context, private val gainOf: (Long) -> Float) :
             context, codecAdapterFactory, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink
         ) {
             /** Clips being read whose samples have not come out yet. */
-            private val next = ArrayDeque<Long>()
+            private val next = ArrayDeque<Played?>()
             private var known = false
 
             override fun onStreamChanged(formats: Array<out Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaSource.MediaPeriodId) {
-                next += clipOf(timeline, mediaPeriodId)
+                next.addLast(playedOf(timeline, mediaPeriodId))
                 super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
                 if (!known) turn()
             }
@@ -131,17 +146,25 @@ private class Renderers(context: Context, private val gainOf: (Long) -> Float) :
             }
 
             private fun turn() {
-                clip = next.removeFirstOrNull() ?: return
+                if (next.isEmpty()) return
+                val now = next.removeFirst()
+                clip = now?.clip ?: 0
                 known = true
+                // The sink changes pace between two samples, after what it already has.
+                val pace = now?.pace ?: PlaybackParameters.DEFAULT
+                if (audioSink.playbackParameters != pace) audioSink.playbackParameters = pace
             }
+
+            /** The pace is each clip's own; the player and its clock are told of it instead. */
+            override fun setPlaybackParameters(playbackParameters: PlaybackParameters) = Unit
         }
     }
 
-    private fun clipOf(timeline: Timeline, id: MediaSource.MediaPeriodId): Long {
+    private fun playedOf(timeline: Timeline, id: MediaSource.MediaPeriodId): Played? {
         val period = timeline.getIndexOfPeriod(id.periodUid)
-        if (period == C.INDEX_UNSET) return 0
+        if (period == C.INDEX_UNSET) return null
         val window = timeline.getPeriod(period, Timeline.Period()).windowIndex
-        return (timeline.getWindow(window, Timeline.Window()).mediaItem.localConfiguration?.tag as? Played)?.clip ?: 0
+        return timeline.getWindow(window, Timeline.Window()).mediaItem.played
     }
 }
 
@@ -173,6 +196,7 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
         // A few seconds are plenty for a file on the phone.
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(BUFFER_MS, BUFFER_MS, 250, 500).build())
         .build()
+        .pacing()
         .apply {
             trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !films).build()
             addListener(object : Player.Listener {
@@ -180,8 +204,9 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
             })
         }
     private var clips = emptyList<StudioClip>()
-    /** Where each item starts. */
+    /** Where each item starts, and its clip where it is not silence. */
     private var starts = longArrayOf()
+    private var items = emptyList<StudioClip?>()
 
     /** [next] from [atUs] on; the same clips go on untouched. */
     fun set(next: List<StudioClip>, atUs: Long) {
@@ -190,17 +215,21 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
         if (same) return
         val items = mutableListOf<MediaItem>()
         val begins = mutableListOf<Long>()
+        val whose = mutableListOf<StudioClip?>()
         var end = 0L
         for (clip in next) {
             if (clip.startUs > end) {
                 items += silence(clip.startUs - end)
                 begins += end
+                whose += null
             }
             items += clip.item(uriOf)
             begins += clip.startUs
+            whose += clip
             end = clip.endUs
         }
         starts = begins.toLongArray()
+        this.items = whose
         player.setMediaItems(items, false)
         seek(atUs)
     }
@@ -208,7 +237,7 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
     fun seek(us: Long) {
         if (starts.isEmpty()) return
         val i = starts.indexOfLast { it <= us }.coerceAtLeast(0)
-        player.seekTo(i, (us - starts[i]) / 1000)
+        player.seekTo(i, (us - starts[i]).let { items[i]?.filed(it) ?: it } / 1000)
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
     }
 
@@ -229,7 +258,8 @@ internal class StudioLane(context: Context, private val uriOf: (Int) -> Uri, gai
     /** Back to the main row's time where the two have come apart. */
     fun follow(us: Long) {
         if (player.playbackState != Player.STATE_READY) return
-        val at = starts.getOrElse(player.currentMediaItemIndex) { return } + player.currentPosition * 1000
+        val i = player.currentMediaItemIndex
+        val at = starts.getOrElse(i) { return } + (player.currentPosition * 1000).let { items[i]?.played(it) ?: it }
         if (abs(at - us) > APART_US) seek(us)
     }
 

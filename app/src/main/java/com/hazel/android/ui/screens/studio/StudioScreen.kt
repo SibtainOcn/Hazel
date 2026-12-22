@@ -270,6 +270,9 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     if (state.panel == null) behind[0] = state
     val resting = behind[0]
 
+    // Above the timeline, which rests under a panel while the line goes on with what the panel has.
+    FollowPlayer(timeline, vm.preview, remember(state) { state.copy(project = state.shown) })
+
     val song: @Composable () -> Unit = {
         if (!resting.visual) NowPlaying(resting, timeline)
         Transport(
@@ -354,6 +357,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                         StudioTool.MUTE -> vm.toggleMute()?.let { haptics.toggle(it) }
                         StudioTool.MUTE_ALL -> haptics.toggle(vm.toggleMuteAll())
                         StudioTool.RATIO -> vm.open(StudioPanel.RATIO)
+                        StudioTool.SPEED -> vm.open(StudioPanel.SPEED)
                         StudioTool.BACKGROUND -> vm.open(StudioPanel.BACKGROUND)
                         StudioTool.CROP -> vm.open(StudioPanel.CROP)
                         StudioTool.DUPLICATE -> vm.duplicate()
@@ -390,6 +394,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             StudioPanel.DRAW -> StudioDrawPanel(vm, state, modifier)
             StudioPanel.ADJUST -> StudioAdjustPanel(vm, state, modifier)
             StudioPanel.PREVIEW -> StudioPreviewPanel(vm, state, modifier)
+            StudioPanel.SPEED -> StudioSpeedPanel(vm, state, played.playing, modifier)
             StudioPanel.BACKGROUND -> StudioBackPanel(vm, state, onPick = { if (!state.reading) asking = StudioAsk.BACKGROUND }, modifier)
             null -> Unit
         }

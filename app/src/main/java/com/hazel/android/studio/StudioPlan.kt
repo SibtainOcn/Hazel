@@ -79,7 +79,7 @@ sealed interface StudioPlan {
 
         /** The plan that keeps the songs' own format; null when a format has to be chosen. */
         fun keeping(parts: List<StudioClip>, layers: List<StudioClip> = emptyList(), audio: (StudioClip) -> StudioAudio?): StudioPlan? {
-            if (parts.isEmpty() || layers.isNotEmpty() || parts.any { it.muted || it.volume != 100 }) return null
+            if (parts.isEmpty() || layers.isNotEmpty() || parts.any { it.muted || it.volume != 100 || it.speed != 100 }) return null
             val all = parts.map { audio(it) ?: return null }
             val first = all.first()
             if (all.any { it.codec != first.codec || it.rate != first.rate || it.channels != first.channels || it.profile != first.profile }) return null
@@ -175,12 +175,27 @@ internal object StudioCommands {
         addAll(head(ffmpeg))
         addAll(listOf("-threads", "$threads"))
         if (clip.fromUs > 0) addAll(listOf("-ss", seconds(clip.fromUs)))
+        // Of the file, not of what the change of pace makes of it.
+        if (!clip.toFileEnd && clip.speed != 100) addAll(listOf("-t", seconds(clip.toUs - clip.fromUs)))
         addAll(input)
-        if (!clip.toFileEnd) addAll(listOf("-t", seconds(clip.lengthUs)))
+        if (!clip.toFileEnd && clip.speed == 100) addAll(listOf("-t", seconds(clip.lengthUs)))
         // Beside a picture, sound that starts late or has holes keeps its time.
-        if (timed) addAll(listOf("-af", "aresample=async=1:first_pts=0"))
+        val filters = (if (timed) listOf("aresample=async=1:first_pts=0") else emptyList()) + paced(clip, rate)
+        if (filters.isNotEmpty()) addAll(listOf("-af", filters.joinToString(",")))
         addAll(listOf("-map", "0:${audio.index}", "-ar", "$rate", "-ac", "$channels", "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"))
     }
+
+    /** The sound of [clip] at its pace, higher or lower along with it or as it was. */
+    private fun paced(clip: StudioClip, rate: Int): List<String> = when {
+        clip.speed == 100 -> emptyList()
+        clip.pitched -> listOf("aresample=$rate", "asetrate=${(rate.toLong() * clip.speed / 100).coerceAtLeast(1)}", "aresample=$rate")
+        // In steps of at most two, past which it leaves out sound instead of putting it closer together.
+        clip.speed < 50 -> listOf("atempo=0.5", "atempo=${pace(clip.speed * 2)}")
+        clip.speed > 200 -> listOf("atempo=2", "atempo=${pace(clip.speed / 2.0)}")
+        else -> listOf("atempo=${pace(clip.speed)}")
+    }
+
+    private fun pace(percent: Number) = "%.4f".format(Locale.ROOT, percent.toDouble() / 100)
 
     /** Encodes the raw samples arriving on stdin. */
     fun encode(ffmpeg: String, plan: StudioPlan.Encode, output: String, metadata: List<String>, picture: String?, threads: Int): List<String> =

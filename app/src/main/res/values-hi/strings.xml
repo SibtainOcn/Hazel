@@ -535,6 +535,8 @@
     <string name="studio_tool_volume">वॉल्यूम</string>
     <string name="studio_tool_to_audio">ऑडियो पंक्ति में</string>
     <string name="studio_tool_text">टेक्स्ट</string>
+    <string name="studio_tool_speed">गति</string>
+    <string name="studio_speed_pitch">ऑडियो का पिच बदलें</string>
     <string name="studio_tool_draw">ड्रॉ करें</string>
     <string name="studio_tool_overlay">ओवरले</string>
     <string name="studio_tool_adjust">एडजस्ट करें</string>
@@ -599,6 +601,7 @@
     <string name="studio_format_joined">एक ही फ़ॉर्मैट, बिना एन्कोड किए जोड़े गए</string>
     <string name="studio_format_lossless">एक ही फ़ॉर्मैट, बिना नुकसान फिर से एन्कोड</string>
     <string name="studio_format_mixed">संगीत फ़ाइलें अलग-अलग हैं, इसलिए एक बार एन्कोड होंगी</string>
+    <string name="studio_format_speed">एक क्लिप की गति बदली गई है, इसलिए फ़ाइल एक बार एन्कोड होगी</string>
     <string name="studio_format_muted">एक क्लिप म्यूट है, इसलिए फ़ाइल एक बार एन्कोड होगी</string>
     <string name="studio_exporting">एक्सपोर्ट हो रहा है</string>
     <string name="studio_percent">%1$d%%</string>

@@ -108,7 +108,8 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
 
     private val drawn = object : AnalyticsListener {
         override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
-            if (!_state.value.playing) return
+            // A clip played faster has more pictures than there is time for, however small they are.
+            if (!_state.value.playing || (row.clips.getOrNull(player?.currentMediaItemIndex ?: 0)?.speed ?: 100) > 100) return
             dropped += droppedFrames
             if (dropped < MANY_DROPPED) return
             dropped = 0
@@ -140,6 +141,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         .setAudioAttributes(MUSIC, true)
         .setHandleAudioBecomingNoisy(true)
         .build()
+        .pacing()
         .also {
             it.addListener(listener)
             it.addAnalyticsListener(drawn)
@@ -177,7 +179,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
                 if (i > 0) p.removeMediaItems(0, i)
                 p.addMediaItems(0, items.take(i))
             } else {
-                p.setMediaItems(items(), i, (at - parts.startOf(i)) / 1000)
+                p.setMediaItems(items(), i, into(i, at))
             }
         } else if (armed && atUs != null) seek(at)
         else if (armed && p != null && gains.any { (id, gain) -> before[id].let { it != null && it != gain } }) {
@@ -210,7 +212,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         if (armed || row.clips.isEmpty()) return
         val p = player()
         val i = row.clipAt(at)
-        p.setMediaItems(items(), i, (at - row.startOf(i)) / 1000)
+        p.setMediaItems(items(), i, into(i, at))
         p.prepare()
         armed = true
         _state.value = _state.value.copy(failed = false)
@@ -258,7 +260,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         asked = null
         seeking = true
         val i = row.clipAt(at)
-        player?.seekTo(i, (at - row.startOf(i)) / 1000)
+        player?.seekTo(i, into(i, at))
         if (films > 0) lanes.takeLast(films).forEach { it.scrub(at) }
     }
 
@@ -277,7 +279,7 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
         val p = player
         if (armed && p != null && row.clips.isNotEmpty()) {
             val i = row.clipAt(at)
-            p.seekTo(i, (at - row.startOf(i)) / 1000)
+            p.seekTo(i, into(i, at))
             lanes.forEach { it.seek(at) }
         }
         report(_state.value.playing, at)
@@ -325,12 +327,15 @@ class StudioPreview(private val context: Context, private val scope: CoroutineSc
 
     private fun items(): List<MediaItem> = row.clips.map { it.item(uriOf) }
 
-    private fun now(): Long {
+    /** Where in the item of the clip at [i] the time [at] of the row is. */
+    private fun into(i: Int, at: Long): Long = row.clips[i].filed(at - row.startOf(i)) / 1000
+
+    fun now(): Long {
         val p = player
         if (!armed || p == null || p.mediaItemCount == 0) return _state.value.positionUs
         val i = p.currentMediaItemIndex
         val clip = row.clips.getOrNull(i) ?: return _state.value.positionUs
-        return row.startOf(i) + (p.currentPosition * 1000).coerceIn(0, clip.lengthUs)
+        return row.startOf(i) + clip.played(p.currentPosition * 1000).coerceIn(0, clip.lengthUs)
     }
 
     private fun report(playing: Boolean, positionUs: Long) {

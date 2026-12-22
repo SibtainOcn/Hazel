@@ -549,6 +549,8 @@
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">To audio row</string>
     <string name="studio_tool_text">Text</string>
+    <string name="studio_tool_speed">Speed</string>
+    <string name="studio_speed_pitch">Change audio pitch</string>
     <string name="studio_tool_draw">Draw</string>
     <string name="studio_tool_overlay">Overlay</string>
     <string name="studio_tool_adjust">Adjust</string>
@@ -613,6 +615,7 @@
     <string name="studio_format_joined">Same format, joined without encoding</string>
     <string name="studio_format_lossless">Same format, encoded again without loss</string>
     <string name="studio_format_mixed">The music files differ, so they are encoded once</string>
+    <string name="studio_format_speed">A clip’s speed is changed, so the file is encoded once</string>
     <string name="studio_format_muted">A clip is muted, so the file is encoded once</string>
     <string name="studio_exporting">Exporting</string>
     <string name="studio_percent">%1$d%%</string>

@@ -56,7 +56,7 @@ import kotlin.math.sin
 data class StudioNotice(@StringRes val text: Int, val name: String? = null)
 
 /** What takes the timeline's place while it is open. */
-enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW, BACKGROUND }
+enum class StudioPanel { RATIO, CROP, QUALITY, VOLUME, TEXT, DRAW, ADJUST, PREVIEW, BACKGROUND, SPEED }
 
 /** What the finger draws with. [width] is of 160 parts of the video's short side. */
 data class StudioPen(val color: Int = 0xFFFFD54A.toInt(), val width: Int = 6, val erases: Boolean = false)
@@ -517,6 +517,19 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         d.look(id, change(d.clip(id)?.look ?: d.look))
     }
 
+    /** Another pace for the chosen clip, heard at once. The line stays on the moment it is at. */
+    fun speed(percent: Int? = null, pitched: Boolean? = null) {
+        val s = _state.value
+        val id = s.selected ?: return
+        val now = s.shown.clip(id) ?: return
+        // From the edit itself: what was cut for lack of room comes back once there is room.
+        val next = s.project.speed(id, percent ?: now.speed, pitched ?: now.pitched) ?: return
+        _state.update { it.copy(draft = next) }
+        paced(s, next)
+    }
+
+    private fun paced(from: StudioState, to: StudioProject) = preview.show(to, from.visual, followed(preview.now(), from.shown.main, to.main))
+
     /** Null while there is nothing in front of it, or [behind] it. */
     fun step(behind: Boolean): StudioProject? = _state.value.selected?.let { history.now.stepLayer(it, behind) }
 
@@ -562,7 +575,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         if (s.panel == StudioPanel.PREVIEW && !keep) previewAt(sideBefore)
         if (s.panel == StudioPanel.TEXT || s.panel == StudioPanel.DRAW) return closeMade(s, keep)
         _state.update { it.copy(panel = null, draft = null, qualityDraft = null, quality = s.qualityDraft?.takeIf { keep } ?: it.quality) }
-        if (keep) changed() else if (s.panel == StudioPanel.VOLUME) hear()
+        if (keep) changed() else if (s.panel == StudioPanel.VOLUME) hear() else if (s.panel == StudioPanel.SPEED && s.shown != s.project) paced(s, s.project)
         if (keep && s.draft != null) push(s.draft, select = s.selected)
     }
 

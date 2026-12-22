@@ -171,6 +171,8 @@ object StudioStore {
         .put("id", clip.id).put("source", clip.source).put("from", clip.fromUs).put("to", clip.toUs)
         .apply {
             if (clip.muted) put("muted", true)
+            if (clip.speed != 100) put("speed", clip.speed)
+            if (clip.pitched) put("pitched", true)
             if (clip.startUs != 0L) put("start", clip.startUs)
             if (clip.volume != 100) put("volume", clip.volume)
             if (clip.place != StudioPlace()) put("place", place(clip.place))
@@ -205,7 +207,8 @@ object StudioStore {
             json.getLong("id"), source?.id ?: StudioClip.NO_FILE, source?.durationUs ?: StudioClip.ENDLESS, json.getLong("from"), json.getLong("to"),
             muted = json.optBoolean("muted"), startUs = json.optLong("start"),
             place = json.optJSONObject("place")?.let(::place) ?: StudioPlace(), volume = json.optInt("volume", 100),
-            look = json.optJSONArray("look")?.let(::look) ?: StudioLook(), words = words, drawing = drawing
+            look = json.optJSONArray("look")?.let(::look) ?: StudioLook(), words = words, drawing = drawing,
+            speed = json.optInt("speed", 100), pitched = json.optBoolean("pitched")
         )
     }
 

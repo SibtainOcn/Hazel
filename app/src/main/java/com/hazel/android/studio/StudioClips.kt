@@ -29,10 +29,15 @@ data class StudioClip(
     val look: StudioLook = StudioLook(),
     /** Words or a drawing, which come from no file. */
     val words: StudioWords? = null,
-    val drawing: StudioDrawing? = null
+    val drawing: StudioDrawing? = null,
+    /** Percent of the file's own pace, from [SLOWEST] to [FASTEST]. */
+    val speed: Int = 100,
+    /** The sound gets higher or lower along with the [speed]. */
+    val pitched: Boolean = false
 ) {
     val made: Boolean get() = words != null || drawing != null
-    val lengthUs: Long get() = toUs - fromUs
+    /** How long it plays. [fromUs] and [toUs] are times of the file; [played] and [filed] lead from one to the other. */
+    val lengthUs: Long get() = played(toUs - fromUs)
     val endUs: Long get() = startUs + lengthUs
     val toFileEnd: Boolean get() = toUs >= sourceUs
     /** A picture, which has no time of its own and can be shown for any. */
@@ -40,11 +45,24 @@ data class StudioClip(
     /** The furthest [fromUs] can go back. */
     val floorUs: Long get() = if (still) -ENDLESS else 0
 
+    /** How long this much of the file plays. Never more than it does, so that parts are never longer than their whole. */
+    fun played(fileUs: Long): Long = if (speed == 100) fileUs else Math.floorDiv(fileUs * 100, speed.toLong())
+
+    /** How much of the file is played in this long. */
+    fun filed(playedUs: Long): Long = if (speed == 100) playedUs else Math.floorDiv(playedUs * speed, 100L)
+
+    /** At [percent] of the file's pace, or as near to it as leaves something to see. */
+    fun at(percent: Int, pitched: Boolean): StudioClip =
+        if (still) this
+        else copy(speed = percent.coerceAtMost(((toUs - fromUs) * 100 / StudioRow.MIN_US).coerceAtMost(FASTEST.toLong()).toInt()).coerceAtLeast(SLOWEST), pitched = pitched)
+
     companion object {
         const val ENDLESS = 1L shl 50
         /** How long a picture is shown when it is added. */
         const val STILL_US = 5_000_000L
         const val LOUDEST = 200
+        const val SLOWEST = 25
+        const val FASTEST = 400
         /** Stands for the file of what is [made] here. */
         const val NO_FILE = 0
 
@@ -100,8 +118,8 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
     private fun cutPoint(us: Long): Pair<Int, Long>? {
         val i = clipAt(us)
         val c = clips.getOrNull(i) ?: return null
-        val at = c.fromUs + (us - startOf(i))
-        return if (at - c.fromUs < MIN_US || c.toUs - at < MIN_US) null else i to at
+        val at = c.fromUs + c.filed(us - startOf(i))
+        return if (c.played(at - c.fromUs) < MIN_US || c.played(c.toUs - at) < MIN_US) null else i to at
     }
 
     /** Null for the only clip of the main row, so that one never ends up empty. */
@@ -119,11 +137,11 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
         clips.getOrNull(index)?.let { c -> edit { add(index + 1, c.copy(id = newId)) } }
 
     fun trimStart(index: Int, fromUs: Long): StudioRow = clips[index].let { c ->
-        edit { set(index, c.copy(fromUs = fromUs.coerceIn(c.floorUs, (c.toUs - MIN_US).coerceAtLeast(c.floorUs)))) }
+        edit { set(index, c.copy(fromUs = fromUs.coerceIn(c.floorUs, (c.toUs - c.filed(MIN_US)).coerceAtLeast(c.floorUs)))) }
     }
 
     fun trimEnd(index: Int, toUs: Long): StudioRow = clips[index].let { c ->
-        edit { set(index, c.copy(toUs = toUs.coerceIn((c.fromUs + MIN_US).coerceAtMost(c.sourceUs), c.sourceUs))) }
+        edit { set(index, c.copy(toUs = toUs.coerceIn((c.fromUs + c.filed(MIN_US)).coerceAtMost(c.sourceUs), c.sourceUs))) }
     }
 
     fun add(more: List<StudioClip>): StudioRow = copy(clips = clips + more)
@@ -132,7 +150,9 @@ data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKin
     fun parts(): List<StudioClip> = buildList {
         for (c in clips) {
             val last = lastOrNull()
-            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted && last.place == c.place && last.volume == c.volume && last.look == c.look) {
+            if (last != null && last.source == c.source && last.toUs == c.fromUs && last.muted == c.muted && last.place == c.place && last.volume == c.volume && last.look == c.look &&
+                last.speed == c.speed && last.pitched == c.pitched
+            ) {
                 set(lastIndex, last.copy(toUs = c.toUs))
             } else add(c)
         }
@@ -190,9 +210,10 @@ data class StudioProject(
 
     /** Another file in the clip's place, as long as it was or as long as the file is; the crop was for the old picture. */
     fun replace(id: Long?, source: Int, sourceUs: Long): StudioProject? = changeClip(id) {
+        val timed = !it.still && sourceUs != StudioClip.ENDLESS
         it.copy(
-            source = source, sourceUs = sourceUs, fromUs = 0, toUs = it.lengthUs.coerceAtMost(sourceUs),
-            place = it.place.copy(crop = StudioCrop())
+            source = source, sourceUs = sourceUs, fromUs = 0, toUs = (if (timed) it.toUs - it.fromUs else it.lengthUs).coerceAtMost(sourceUs),
+            place = it.place.copy(crop = StudioCrop()), speed = if (timed) it.speed else 100, pitched = timed && it.pitched
         )
     }
 

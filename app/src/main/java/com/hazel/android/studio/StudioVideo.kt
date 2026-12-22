@@ -136,11 +136,11 @@ internal object StudioVideoCommands {
         addAll(listOf("-threads", "$threads"))
         if (!still && clip.fromUs > 0) addAll(listOf("-ss", StudioCommands.seconds(clip.fromUs)))
         // A little more than asked for: the last picture has to be there whole.
-        if (!still) addAll(listOf("-t", StudioCommands.seconds(clip.lengthUs + 200_000)))
+        if (!still) addAll(listOf("-t", StudioCommands.seconds(clip.filed(clip.lengthUs + 200_000))))
         addAll(input)
         over.forEach { addAll(it.input) }
         colours.behind?.let { addAll(listOf("-i", it.absolutePath)) }
-        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over)))
+        addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", graph(picture, spot, canvas, still, colours, over, clip.speed)))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
         addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-pix_fmt", "yuv420p"))
         val aim = canvas.mbps * 1000
@@ -158,10 +158,10 @@ internal object StudioVideoCommands {
         addAll(listOf(ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-stats_period", "0.5"))
         addAll(listOf("-threads", "$threads"))
         if (clip.fromUs > 0) addAll(listOf("-ss", StudioCommands.seconds(clip.fromUs)))
-        addAll(listOf("-t", StudioCommands.seconds(clip.lengthUs + 200_000)))
+        addAll(listOf("-t", StudioCommands.seconds(clip.filed(clip.lengthUs + 200_000))))
         addAll(input)
         val (w, h) = pixels(spot).let { (w, h) -> even(w.toFloat()) to even(h.toFloat()) }
-        val chain = listOfNotNull("fps=$rate:start_time=0", *shown(picture, spot, w, h, "yuv420p").toTypedArray(), table?.let { coloured(it, "yuv420p") }, "tpad=stop=-1:stop_mode=clone")
+        val chain = listOfNotNull("${paced(clip.speed)}fps=$rate:start_time=0", *shown(picture, spot, w, h, "yuv420p").toTypedArray(), table?.let { coloured(it, "yuv420p") }, "tpad=stop=-1:stop_mode=clone")
         addAll(listOf("-filter_complex_threads", "$threads", "-filter_complex", "[0:${picture.index}]${chain.joinToString(",")}[out]"))
         addAll(listOf("-map", "[out]", "-frames:v", "$frames"))
         addAll(listOf("-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-g", "$rate", "-threads", "$threads", "-video_track_timescale", "90000"))
@@ -184,28 +184,30 @@ internal object StudioVideoCommands {
     fun laid(picture: String, x: Int, y: Int, from: Int, until: Int, start: Int) =
         StudioLaid(listOf("-i", picture), "scale=out_color_matrix=bt709:out_range=tv,format=yuva420p", "x=$x:y=$y:eval=init", from - start, until - start)
 
+    /** Each picture at its time of the pace, finely enough that none share one. */
+    private fun paced(speed: Int) = if (speed == 100) "" else "settb=AVTB,setpts=PTS*100/$speed,"
+
     /** Through the colour table in the file [table]. */
     private fun coloured(table: String, format: String): String =
         "scale=in_color_matrix=bt709:in_range=tv,format=${if (format == "yuva420p") "gbrap" else "gbrp"},lut3d=file='${table.replace('\\', '/').replace(":", "\\:")}':interp=tetrahedral," +
             "scale=out_color_matrix=bt709:out_range=tv,format=$format"
 
     fun graph(
-        picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList()
+        picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours = StudioColours(), over: List<StudioLaid> = emptyList(), speed: Int = 100
     ): String {
-        val base = graph(picture, spot, canvas, still, colours, over.size + 1, if (over.isEmpty()) "[out]" else "[l0]")
+        val base = graph(picture, spot, canvas, if (still) "" else "${paced(speed)}fps=${canvas.rate}:start_time=0,", colours, over.size + 1, if (over.isEmpty()) "[out]" else "[l0]")
         return over.foldIndexed(base) { i, before, layer ->
             "$before;[${i + 1}:v]${layer.chain}[o$i];" +
                 "[l$i][o$i]overlay=${layer.position}:eof_action=repeat:enable='between(n,${layer.from},${layer.until - 1})'${if (i == over.lastIndex) "[out]" else "[l${i + 1}]"}"
         }
     }
 
-    private fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, still: Boolean, colours: StudioColours, behind: Int, out: String): String {
+    private fun graph(picture: StudioPicture, spot: StudioSpot?, canvas: StudioCanvas, steady: String, colours: StudioColours, behind: Int, out: String): String {
         val (w, h) = canvas.width to canvas.height
         // Made once and repeated: a colour is only right after the slow way into the file's own.
         val ground = "color=c=0x${"%06X".format(Locale.ROOT, colours.ground and 0xFFFFFF)}:s=${w}x$h:r=${canvas.rate},trim=end_frame=1,format=gbrp," +
             "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,loop=loop=-1:size=1,setpts=N/(${canvas.rate}*TB)," +
             "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[ground]"
-        val steady = if (still) "" else "fps=${canvas.rate}:start_time=0,"
         val seen = spot?.visible(w, h)
         val blurred = canvas.back.blurred
         val parts = mutableListOf(ground)

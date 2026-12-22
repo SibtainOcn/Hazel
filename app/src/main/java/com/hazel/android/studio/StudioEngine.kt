@@ -360,13 +360,15 @@ class StudioEngine(
         input: StudioInput, clip: StudioClip, audio: StudioAudio, plan: StudioPlan.Encode,
         sound: OutputStream, asked: Long, timed: Boolean, report: (Long) -> Unit
     ): Long {
+        // A change of pace is only about as long as it should be.
+        val exact = timed || clip.speed != 100
         val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels, threads(), timed), input.start)
         try {
-            val limit = if (clip.toFileEnd && !timed) Long.MAX_VALUE else asked
+            val limit = if (clip.toFileEnd && !exact) Long.MAX_VALUE else asked
             val poured = decoder.process.inputStream.use { pump(it, sound, limit, report) }
             // Past the limit nothing more is wanted, and a closed pipe is no fault of the file.
             if (poured < limit) finish(decoder, clip)
-            if (timed) return poured + silence(sound, asked - poured) { }
+            if (exact) return poured + silence(sound, asked - poured) { }
             if (poured <= 0L) throw Failure(clip, "nothing was decoded")
             return poured
         } finally {

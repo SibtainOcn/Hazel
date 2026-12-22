@@ -535,6 +535,8 @@
     <string name="studio_tool_volume">Ses düzeyi</string>
     <string name="studio_tool_to_audio">Ses satırına</string>
     <string name="studio_tool_text">Metin</string>
+    <string name="studio_tool_speed">Hız</string>
+    <string name="studio_speed_pitch">Ses perdesini değiştir</string>
     <string name="studio_tool_draw">Çiz</string>
     <string name="studio_tool_overlay">Bindirme</string>
     <string name="studio_tool_adjust">Ayarla</string>
@@ -599,6 +601,7 @@
     <string name="studio_format_joined">Aynı biçim, kodlanmadan birleştirilir</string>
     <string name="studio_format_lossless">Aynı biçim, kayıpsız yeniden kodlanır</string>
     <string name="studio_format_mixed">Müzik dosyaları farklı, bu yüzden bir kez kodlanır</string>
+    <string name="studio_format_speed">Bir klibin hızı değişti, bu yüzden dosya bir kez kodlanır</string>
     <string name="studio_format_muted">Bir klip sessizde, bu yüzden dosya bir kez kodlanır</string>
     <string name="studio_exporting">Dışa aktarılıyor</string>
     <string name="studio_percent">%%%1$d</string>

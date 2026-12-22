@@ -92,10 +92,11 @@ fun StudioProject.reachOf(id: Long?, start: Boolean): LongRange? {
     var last = clip.sourceUs
     if (layer(id) != null) {
         val others = beside(id).first { it.indexOf(id) >= 0 }.clips.filter { it.id != id }
-        first = maxOf(first, clip.fromUs - (clip.startUs - (others.filter { it.startUs < clip.startUs }.maxOfOrNull { it.endUs } ?: 0)))
-        last = minOf(last, clip.fromUs + (others.filter { it.startUs > clip.startUs }.minOfOrNull { it.startUs } ?: main.lengthUs) - clip.startUs)
+        first = maxOf(first, clip.fromUs - clip.filed(clip.startUs - (others.filter { it.startUs < clip.startUs }.maxOfOrNull { it.endUs } ?: 0)))
+        last = minOf(last, clip.fromUs + clip.filed((others.filter { it.startUs > clip.startUs }.minOfOrNull { it.startUs } ?: main.lengthUs) - clip.startUs))
     }
-    return if (start) first..(clip.toUs - StudioRow.MIN_US).coerceAtLeast(first) else (clip.fromUs + StudioRow.MIN_US).coerceAtMost(last)..last
+    val least = clip.filed(StudioRow.MIN_US)
+    return if (start) first..(clip.toUs - least).coerceAtLeast(first) else (clip.fromUs + least).coerceAtMost(last)..last
 }
 
 fun StudioProject.trim(id: Long, start: Boolean, us: Long): StudioProject? {
@@ -104,7 +105,7 @@ fun StudioProject.trim(id: Long, start: Boolean, us: Long): StudioProject? {
         val i = main.indexOf(id)
         return withMain(if (start) main.trimStart(i, at) else main.trimEnd(i, at))
     }
-    return changeClip(id) { if (start) it.copy(fromUs = at, startUs = it.startUs + at - it.fromUs) else it.copy(toUs = at) }
+    return changeClip(id) { if (start) it.copy(fromUs = at).endingAt(it.endUs) else it.copy(toUs = at) }
 }
 
 /** The clip of an audio row in two at [atUs], the right part as [newId]. */
@@ -112,7 +113,7 @@ fun StudioProject.splitLayer(id: Long, atUs: Long, newId: Long): StudioProject? 
     val cut = cutOf(id, atUs) ?: return null
     return withLanes(kindOf(id), beside(id).map { row ->
         if (row.indexOf(id) < 0) row
-        else row.copy(clips = row.clips.flatMap { if (it.id == id) listOf(it.copy(toUs = cut), it.copy(id = newId, fromUs = cut, startUs = atUs)) else listOf(it) })
+        else row.copy(clips = row.clips.flatMap { if (it.id == id) listOf(it.copy(toUs = cut), it.copy(id = newId, fromUs = cut).endingAt(it.endUs)) else listOf(it) })
     })
 }
 
@@ -122,7 +123,21 @@ fun StudioProject.splitLayerRight(id: Long, atUs: Long): StudioProject? = cutOf(
 
 private fun StudioProject.cutOf(id: Long, atUs: Long): Long? {
     val clip = layer(id) ?: return null
-    return (clip.fromUs + atUs - clip.startUs).takeIf { it - clip.fromUs >= StudioRow.MIN_US && clip.toUs - it >= StudioRow.MIN_US }
+    return (clip.fromUs + clip.filed(atUs - clip.startUs)).takeIf { clip.played(it - clip.fromUs) >= StudioRow.MIN_US && clip.played(clip.toUs - it) >= StudioRow.MIN_US }
+}
+
+private fun StudioClip.endingAt(us: Long) = copy(startUs = us - lengthUs)
+
+/** The clip called [id] at [percent] of its file's pace. One beside the main row keeps its start, in a row of its own where it no longer fits. */
+fun StudioProject.speed(id: Long, percent: Int, pitched: Boolean): StudioProject? {
+    val clip = layer(id) ?: return changeClip(id) { it.at(percent, pitched) }
+    val placed = clip.at(percent, pitched).fitted(clip.startUs, main.lengthUs)
+    val kind = kindOf(id)
+    val lane = beside(id).indexOfFirst { it.indexOf(id) >= 0 }
+    val left = beside(id).map { it.without(id) }
+    return withLanes(
+        kind, if (left[lane].hasRoom(placed)) left.with(lane) { it + placed } else left.toMutableList().apply { add(lane + 1, StudioRow(listOf(placed), kind)) }
+    )
 }
 
 /** Once more right behind itself, or beside itself in a new row where nothing fits behind. */
@@ -186,13 +201,14 @@ private fun pack(own: List<StudioClip>, others: List<StudioClip>): Pair<List<Stu
 }
 
 /** Where the moment [us] of [before] is in [now]: a layer stays with the picture or sound it started over. */
-private fun followed(us: Long, before: StudioRow, now: StudioRow): Long {
+internal fun followed(us: Long, before: StudioRow, now: StudioRow): Long {
     val i = before.clipAt(us)
     val clip = before.clips.getOrNull(i) ?: return us
     var at = now.indexOf(clip.id)
     if (at < 0) return us
-    val moment = clip.fromUs + us - before.startOf(i)
-    if (now.clips[at].source != clip.source) return now.startOf(at) + (us - before.startOf(i)).coerceAtMost(now.clips[at].lengthUs)
+    val into = us - before.startOf(i)
+    val moment = clip.fromUs + clip.filed(into)
+    if (now.clips[at].source != clip.source) return now.startOf(at) + into.coerceAtMost(now.clips[at].lengthUs)
     // Its clip may have been split, and the moment be in the right part now.
     while (moment >= now.clips[at].toUs) {
         val next = now.clips.getOrNull(at + 1) ?: break
@@ -200,17 +216,22 @@ private fun followed(us: Long, before: StudioRow, now: StudioRow): Long {
         at++
     }
     val there = now.clips[at]
-    return now.startOf(at) + moment.coerceIn(there.fromUs, there.toUs) - there.fromUs
+    // Not by way of the file where the pace is the same, so that what stands end to end stays so to the microsecond.
+    val within = if (there.speed == clip.speed) into + there.played(clip.fromUs - there.fromUs) else there.played(moment - there.fromUs)
+    return now.startOf(at) + within.coerceIn(0, there.lengthUs)
 }
 
 /** At [atUs] and cut where the main row ends; earlier than asked only where nothing of it would be left. */
 private fun StudioClip.fitted(atUs: Long, wholeUs: Long): StudioClip {
     val room = wholeUs - atUs
     val length = lengthUs.coerceAtMost(if (room >= StudioRow.MIN_US) room else wholeUs)
-    return copy(startUs = if (room >= StudioRow.MIN_US) atUs.coerceAtLeast(0) else wholeUs - length, toUs = fromUs + length)
+    return copy(startUs = if (room >= StudioRow.MIN_US) atUs.coerceAtLeast(0) else wholeUs - length, toUs = if (length == lengthUs) toUs else fromUs + filed(length))
 }
 
-private fun StudioRow.hasRoom(clip: StudioClip) = clips.none { it.startUs < clip.endUs && clip.startUs < it.endUs }
+private fun StudioRow.hasRoom(clip: StudioClip) = clips.none { it.startUs < clip.endUs - LOOSE_US && clip.startUs < it.endUs - LOOSE_US }
+
+/** What a change of pace may round by. */
+private const val LOOSE_US = 10
 
 private fun StudioRow.without(id: Long) = copy(clips = clips.filter { it.id != id })
 

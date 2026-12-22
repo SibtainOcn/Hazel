@@ -544,6 +544,8 @@
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Para a faixa de áudio</string>
     <string name="studio_tool_text">Texto</string>
+    <string name="studio_tool_speed">Velocidade</string>
+    <string name="studio_speed_pitch">Mudar o tom do áudio</string>
     <string name="studio_tool_draw">Desenhar</string>
     <string name="studio_tool_overlay">Sobreposição</string>
     <string name="studio_tool_adjust">Ajustar</string>
@@ -609,6 +611,7 @@
     <string name="studio_format_joined">Mesmo formato, unidas sem codificar</string>
     <string name="studio_format_lossless">Mesmo formato, codificado de novo sem perda</string>
     <string name="studio_format_mixed">Os arquivos de música são diferentes, então são codificados uma vez</string>
+    <string name="studio_format_speed">A velocidade de um clipe foi alterada, então o arquivo é codificado uma vez</string>
     <string name="studio_format_muted">Há um clipe silenciado, então o arquivo é codificado uma vez</string>
     <string name="studio_exporting">Exportando</string>
     <string name="studio_percent">%1$d%%</string>

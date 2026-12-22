@@ -338,7 +338,6 @@ internal fun StudioTimeline(
     val move by rememberUpdatedState(onMove)
     val add by rememberUpdatedState(onAdd)
 
-    FollowPlayer(timeline, preview, state)
     LaunchedEffect(timeline.width, state.row.clips.isEmpty()) { timeline.fit(state.row, metrics.maxScale(timeline.width), zoom * density.density) }
     LaunchedEffect(timeline, density) {
         snapshotFlow { timeline.scale }.collect { if (it > 0f) onZoom(it / density.density) }
@@ -478,7 +477,7 @@ private fun push(x: Float, width: Float, edge: Float): Float = when {
 
 /** Keeps the line on the player's time, by the frame only while it plays. */
 @Composable
-private fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
+internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
     val shown by rememberUpdatedState(state)
     val length by rememberUpdatedState(state.row.lengthUs)
     val latest = remember { arrayOf(PreviewState()) }
@@ -685,21 +684,23 @@ private class TimelineGesture(
         if (travelled <= slop && !trimming) return
         val clip = project.clip(selected) ?: return
         val reach = project.reachOf(selected, timeline.trimsStart) ?: return
-        // From the time in the clip's file to that of the project.
-        val shift = (project.startOf(selected) ?: return) - clip.fromUs
-        fun near(edge: Long) = nearest(anchors, timeline.lineUs, edge + shift, (metrics.snap / timeline.scale * 1e6).toLong())
+        // Between the time in the clip's file and that of the project.
+        val begin = project.startOf(selected) ?: return
+        fun shown(edge: Long) = begin + clip.played(edge - clip.fromUs)
+        fun filed(us: Long) = clip.fromUs + clip.filed(us - begin)
+        fun near(edge: Long) = nearest(anchors, timeline.lineUs, shown(edge), (metrics.snap / timeline.scale * 1e6).toLong())
         if (!trimming) {
             trimming = true
             caught = near(timeline.edgeUs)
             preview.pause()
         }
-        exact += by.toDouble() / timeline.scale * 1e6
+        exact += by.toDouble() / timeline.scale * 1e6 * clip.speed / 100
         var edge = exact.roundToLong().coerceIn(reach)
         val stop = edge.toDouble() != exact && (edge == reach.first || edge == reach.last)
         // The edge takes to the line or another clip's end when it comes near, wherever the clip can be cut there.
-        val catches = near(edge).takeIf { it != NONE && it - shift in reach } ?: NONE
-        if (catches != NONE) edge = catches - shift
-        else if (clip.made || state.sourceOf(clip).picture != null) edge = (StudioFrames.snap(edge + shift, state.rate) - shift).coerceIn(reach)
+        val catches = near(edge).takeIf { it != NONE && filed(it) in reach } ?: NONE
+        if (catches != NONE) edge = filed(catches)
+        else if (clip.made || state.sourceOf(clip).picture != null) edge = filed(StudioFrames.snap(shown(edge), state.rate)).coerceIn(reach)
         if (stop && !atStop) haptics.threshold() else if (catches != NONE && catches != caught) haptics.pick()
         atStop = stop
         caught = catches
@@ -873,16 +874,16 @@ private fun Clips(
             if (clip.id == timeline.trimmed) {
                 // The rest of the row stays put while the start is dragged and closes up on letting go.
                 if (timeline.trimsStart) {
-                    begin += timeline.edgeUs - from
+                    begin += clip.played(timeline.edgeUs - from)
                     from = timeline.edgeUs
                 } else {
-                    pushed = timeline.edgeUs - to
+                    pushed = clip.played(timeline.edgeUs - to)
                     to = timeline.edgeUs
                 }
             }
             before += clip.lengthUs
             var left = xOf(begin)
-            var right = xOf(begin + (to - from))
+            var right = xOf(begin + clip.played(to - from))
             if (i == selected) {
                 // On whole pixels, so no hairline shows where the clip, its rails and its handles meet.
                 left = left.roundToInt().toFloat()
@@ -895,6 +896,8 @@ private fun Clips(
             val l = max(left + gap, -out)
             val r = max(min(right - gap, size.width + out), l + 1f)
             val source = state.sourceOf(clip)
+            // Pixels for one second of its file.
+            val paced = scale * 100 / clip.speed
             drawRoundRect(
                 clipColor(source), Offset(l, metrics.laneTop), Size(r - l, metrics.laneHeight),
                 if (i == selected) CornerRadius.Zero else CornerRadius(8.dp.toPx())
@@ -905,16 +908,16 @@ private fun Clips(
                 }
                 clipPath(shape) {
                     val wide = metrics.slot
-                    val every = (wide / scale * 1e6).toLong().coerceAtLeast(1)
+                    val every = (wide / paced * 1e6).toLong().coerceAtLeast(1)
                     // A video's pictures stand at fixed times of it, so they move with it; a still one repeats from its start.
                     val start = if (source.still) from else 0L
-                    var n = floor((from - start + max(0f, -left) / scale * 1e6) / every).toLong()
+                    var n = floor((from - start + max(0f, -left) / paced * 1e6) / every).toLong()
                     // Closer than this a picture from nearby will not do; making the right one takes longer, so that waits for rest.
                     val fine = every < THUMB_STEP_US && !source.still
                     fun thumb(n: Long) = StudioThumb(source.id, if (source.still) 0 else thumbTime(n * every, if (fine && !still) THUMB_STEP_US else every), fine && still)
                     if (fine && still && n > 0) margin += thumb(n - 1)
                     while (true) {
-                        val x = at(begin + n * every + start - from).toFloat()
+                        val x = (at(begin) + (n * every + start - from) / 1e6 * paced).toFloat()
                         val thumb = thumb(n)
                         if (x >= min(r, size.width)) {
                             if (fine && still && (n * every) < to) margin += thumb
@@ -927,14 +930,14 @@ private fun Clips(
                 }
             } else clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val tall = 44.dp.toPx()
-                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, at(begin), l, r, scale, bottom - 4.dp.toPx() - tall / 2f, tall)
+                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, at(begin), l, r, paced, bottom - 4.dp.toPx() - tall / 2f, tall)
             }
             clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
                 val inner = max(l, 0f) + 8.dp.toPx()
                 val pictured = source.picture != null
                 val silent = clip.muted || state.project.muted
                 val pad = 4.dp.toPx()
-                val length = if (visual && i == selected) lengths.tenths(to - from) else null
+                val length = if (visual && i == selected) lengths.tenths(clip.played(to - from)) else null
                 val lengthAt = min(r, size.width) - (length?.size?.width ?: 0) - 8.dp.toPx()
                 names[clip.source]?.let {
                     if (r - inner > 24.dp.toPx()) {
@@ -1010,7 +1013,7 @@ private fun Clips(
                 if (name != null && r - inner > 14.dp.toPx()) drawText(name, topLeft = Offset(inner, top + (metrics.rowHeight - name.size.height) / 2))
             }
             clipRect(max(l, 0f), top, min(r, size.width), top + metrics.rowHeight) {
-                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, exact, l, r, scale, top + metrics.rowHeight / 2, metrics.rowHeight - 6.dp.toPx(), 0.4f)
+                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, exact, l, r, scale * 100 / clip.speed, top + metrics.rowHeight / 2, metrics.rowHeight - 6.dp.toPx(), 0.4f)
                 val inner = max(l, 0f) + 7.dp.toPx()
                 val icon = 16.dp.toPx()
                 val silent = clip.muted || clip.volume == 0 || state.project.muted
@@ -1034,9 +1037,9 @@ private fun Clips(
                     val trimmed = clip.id == timeline.trimmed
                     val from = if (trimmed && timeline.trimsStart) timeline.edgeUs else clip.fromUs
                     val to = if (trimmed && !timeline.trimsStart) timeline.edgeUs else clip.toUs
-                    val begin = clip.startUs + from - clip.fromUs
+                    val begin = clip.startUs + clip.played(from - clip.fromUs)
                     var left = xOf(begin)
-                    var right = xOf(begin + to - from)
+                    var right = xOf(begin + clip.played(to - from))
                     val chosen = clip.id == state.selected && lift == null
                     if (chosen) {
                         left = left.roundToInt().toFloat()

@@ -535,6 +535,8 @@
     <string name="studio_tool_volume">Lautstärke</string>
     <string name="studio_tool_to_audio">In die Audiospur</string>
     <string name="studio_tool_text">Text</string>
+    <string name="studio_tool_speed">Tempo</string>
+    <string name="studio_speed_pitch">Tonhöhe ändern</string>
     <string name="studio_tool_draw">Zeichnen</string>
     <string name="studio_tool_overlay">Überlagerung</string>
     <string name="studio_tool_adjust">Anpassen</string>
@@ -599,6 +601,7 @@
     <string name="studio_format_joined">Gleiches Format, ohne Kodieren verbunden</string>
     <string name="studio_format_lossless">Gleiches Format, verlustfrei neu kodiert</string>
     <string name="studio_format_mixed">Die Musikdateien unterscheiden sich, daher werden sie einmal kodiert</string>
+    <string name="studio_format_speed">Das Tempo eines Clips ist geändert, daher wird die Datei einmal kodiert</string>
     <string name="studio_format_muted">Ein Clip ist stumm, daher wird die Datei einmal kodiert</string>
     <string name="studio_exporting">Export läuft</string>
     <string name="studio_percent">%1$d %%</string>

@@ -526,6 +526,8 @@
     <string name="studio_tool_volume">Volume</string>
     <string name="studio_tool_to_audio">Ke baris audio</string>
     <string name="studio_tool_text">Teks</string>
+    <string name="studio_tool_speed">Kecepatan</string>
+    <string name="studio_speed_pitch">Ubah nada audio</string>
     <string name="studio_tool_draw">Gambar</string>
     <string name="studio_tool_overlay">Overlay</string>
     <string name="studio_tool_adjust">Sesuaikan</string>
@@ -589,6 +591,7 @@
     <string name="studio_format_joined">Format sama, digabung tanpa enkode</string>
     <string name="studio_format_lossless">Format sama, dienkode ulang tanpa penurunan mutu</string>
     <string name="studio_format_mixed">File musik berbeda format, jadi dienkode sekali</string>
+    <string name="studio_format_speed">Kecepatan sebuah klip diubah, jadi file dienkode sekali</string>
     <string name="studio_format_muted">Ada klip yang dibisukan, jadi file dienkode sekali</string>
     <string name="studio_exporting">Mengekspor</string>
     <string name="studio_percent">%1$d%%</string>

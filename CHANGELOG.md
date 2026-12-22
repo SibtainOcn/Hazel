@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.
 - Hazel Studio fills empty space behind clips with a color, a picture or a blur of any strength.
 - Hazel Studio shows the edit in full screen, with the text, layers and background on it.
+- Hazel Studio plays videos and music clips from 0.25x to 4x, with the pitch kept or changed along.
 - Hazel Studio adjusts brightness, contrast, saturation, warmth, hue and fade, for one clip or the whole video.
 - Hazel Studio's preview can be shown lighter while you edit, without changing the exported video.
 - Hazel Studio's timeline zooms in to single frames, and cuts in videos and pictures land on one.

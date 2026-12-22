@@ -526,6 +526,8 @@
     <string name="studio_tool_volume">音量</string>
     <string name="studio_tool_to_audio">オーディオ列へ</string>
     <string name="studio_tool_text">テキスト</string>
+    <string name="studio_tool_speed">速度</string>
+    <string name="studio_speed_pitch">音の高さも変える</string>
     <string name="studio_tool_draw">描画</string>
     <string name="studio_tool_overlay">オーバーレイ</string>
     <string name="studio_tool_adjust">調整</string>
@@ -589,6 +591,7 @@
     <string name="studio_format_joined">同じ形式なので、エンコードせずにつなぎます</string>
     <string name="studio_format_lossless">同じ形式で、劣化なしで再エンコードします</string>
     <string name="studio_format_mixed">音楽ファイルの形式が異なるため、一度エンコードします</string>
+    <string name="studio_format_speed">速度を変えたクリップがあるため、1 回だけエンコードします</string>
     <string name="studio_format_muted">ミュートしたクリップがあるため、1 回だけエンコードします</string>
     <string name="studio_exporting">書き出し中</string>
     <string name="studio_percent">%1$d%%</string>

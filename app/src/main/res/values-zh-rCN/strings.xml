@@ -526,6 +526,8 @@
     <string name="studio_tool_volume">音量</string>
     <string name="studio_tool_to_audio">移到音频行</string>
     <string name="studio_tool_text">文字</string>
+    <string name="studio_tool_speed">速度</string>
+    <string name="studio_speed_pitch">改变音调</string>
     <string name="studio_tool_draw">绘画</string>
     <string name="studio_tool_overlay">画中画</string>
     <string name="studio_tool_adjust">调整</string>
@@ -589,6 +591,7 @@
     <string name="studio_format_joined">格式相同，无需编码直接拼接</string>
     <string name="studio_format_lossless">格式相同，无损重新编码</string>
     <string name="studio_format_mixed">音乐文件格式不同，因此会编码一次</string>
+    <string name="studio_format_speed">有片段更改了速度，因此文件会编码一次</string>
     <string name="studio_format_muted">有片段已静音，因此文件会编码一次</string>
     <string name="studio_exporting">正在导出</string>
     <string name="studio_percent">%1$d%%</string>

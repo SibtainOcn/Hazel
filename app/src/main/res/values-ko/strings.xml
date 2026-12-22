@@ -526,6 +526,8 @@
     <string name="studio_tool_volume">볼륨</string>
     <string name="studio_tool_to_audio">오디오 줄로</string>
     <string name="studio_tool_text">텍스트</string>
+    <string name="studio_tool_speed">속도</string>
+    <string name="studio_speed_pitch">오디오 음높이 변경</string>
     <string name="studio_tool_draw">그리기</string>
     <string name="studio_tool_overlay">오버레이</string>
     <string name="studio_tool_adjust">조정</string>
@@ -589,6 +591,7 @@
     <string name="studio_format_joined">같은 형식이라 인코딩 없이 이어 붙입니다</string>
     <string name="studio_format_lossless">같은 형식이며 손실 없이 다시 인코딩합니다</string>
     <string name="studio_format_mixed">음악 파일 형식이 달라 한 번 인코딩합니다</string>
+    <string name="studio_format_speed">속도를 바꾼 클립이 있어 한 번 인코딩합니다</string>
     <string name="studio_format_muted">음소거된 클립이 있어 한 번 인코딩합니다</string>
     <string name="studio_exporting">내보내는 중</string>
     <string name="studio_percent">%1$d%%</string>

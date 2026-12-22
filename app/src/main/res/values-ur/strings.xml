@@ -535,6 +535,8 @@
     <string name="studio_tool_volume">والیوم</string>
     <string name="studio_tool_to_audio">آڈیو قطار میں</string>
     <string name="studio_tool_text">متن</string>
+    <string name="studio_tool_speed">رفتار</string>
+    <string name="studio_speed_pitch">آڈیو کی پچ بدلیں</string>
     <string name="studio_tool_draw">ڈرا کریں</string>
     <string name="studio_tool_overlay">اوورلے</string>
     <string name="studio_tool_adjust">ایڈجسٹ کریں</string>
@@ -599,6 +601,7 @@
     <string name="studio_format_joined">ایک ہی فارمیٹ، انکوڈ کیے بغیر جوڑے گئے</string>
     <string name="studio_format_lossless">ایک ہی فارمیٹ، بغیر نقصان دوبارہ انکوڈ</string>
     <string name="studio_format_mixed">موسیقی کی فائلیں مختلف ہیں، اس لیے ایک بار انکوڈ ہوں گی</string>
+    <string name="studio_format_speed">ایک کلپ کی رفتار بدلی گئی ہے، اس لیے فائل ایک بار انکوڈ ہوگی</string>
     <string name="studio_format_muted">ایک کلپ خاموش ہے، اس لیے فائل ایک بار انکوڈ ہوگی</string>
     <string name="studio_exporting">ایکسپورٹ ہو رہا ہے</string>
     <string name="studio_percent">%1$d%%</string>
