@@ -458,7 +458,7 @@
     <string name="settings_search_hint">کسی ترتیب کو اس کے نام یا کام سے تلاش کریں</string>
     <string name="settings_search_none">%1$s کے لیے کوئی ترتیب نہیں ملی</string>
     <string name="preferences_battery_title">بیک گراؤنڈ ڈاؤن لوڈز</string>
-    <string name="preferences_battery_body">کچھ فون بیٹری بچانے کے لیے بیک گراؤنڈ ڈاؤن لوڈز روک دیتے ہیں۔ غیر محدود استعمال اسے روکتا ہے۔</string>
+    <string name="preferences_battery_body">اسکرین بند ہونے پر یہ رک سکتے ہیں۔ انہیں جاری رکھنے کے لیے ایک بار اجازت دیں۔</string>
     <string name="preferences_downloads">ڈاؤن لوڈز</string>
     <string name="preferences_appearance">ظاہری شکل</string>
     <string name="preferences_language">زبان</string>

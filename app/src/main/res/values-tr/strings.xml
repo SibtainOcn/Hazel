@@ -458,7 +458,7 @@
     <string name="settings_search_hint">Bir ayarı adına veya işlevine göre bulun</string>
     <string name="settings_search_none">%1$s için ayar bulunamadı</string>
     <string name="preferences_battery_title">Arka plan indirmeleri</string>
-    <string name="preferences_battery_body">Bazı telefonlar pil tasarrufu için arka plan indirmelerini durdurur. Kısıtlanmamış kullanım bunu önler.</string>
+    <string name="preferences_battery_body">Ekran kapalıyken durabilirler. Sürmeleri için bir kez izin ver.</string>
     <string name="preferences_downloads">İndirmeler</string>
     <string name="preferences_appearance">Görünüm</string>
     <string name="preferences_language">Dil</string>
