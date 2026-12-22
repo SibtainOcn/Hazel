@@ -551,6 +551,7 @@
     <string name="studio_error_read">Не удалось прочитать файл %1$s. Возможно, он перемещён или удалён.</string>
     <string name="studio_error_save">Не удалось сохранить файл в выбранную папку. Выберите другую папку и попробуйте снова.</string>
     <string name="studio_error_other">При экспорте что-то пошло не так. Попробуйте снова или выберите другой формат.</string>
+    <string name="studio_error_time">Достигнут лимит фоновой работы Android. Монтаж сохранён: откройте Hazel и экспортируйте его снова.</string>
     <string name="studio_cleanup_description">Песни, которые сейчас обрезаются и склеиваются. Очищается при закрытии Studio.</string>
     <string name="trimmer_description">Оставьте нужную часть видео или аудио. Сохранённые файлы есть во всех загрузках.</string>
     <string name="trimmer_pick">Выбрать файл</string>

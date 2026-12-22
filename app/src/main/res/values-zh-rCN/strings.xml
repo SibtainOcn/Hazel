@@ -521,6 +521,7 @@
     <string name="studio_error_read">无法读取 %1$s。它可能已被移动或删除。</string>
     <string name="studio_error_save">无法将文件保存到所选文件夹。请选择其他文件夹后重试。</string>
     <string name="studio_error_other">导出时出了点问题。请重试或选择其他格式。</string>
+    <string name="studio_error_time">已达到 Android 的后台时间上限。你的编辑已保留：打开 Hazel 重新导出即可。</string>
     <string name="studio_cleanup_description">正在剪切和拼接的歌曲。关闭 Studio 时会清空。</string>
     <string name="trimmer_description">保留视频或音频中需要的部分。保存的文件会列在所有下载中。</string>
     <string name="trimmer_pick">选择文件</string>

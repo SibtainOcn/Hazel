@@ -35,7 +35,7 @@ class StudioService : Service() {
         if (intent?.action == ACTION_STOP) {
             StudioExport.stop()
             // A Stop tapped after the app was killed starts the service only for this.
-            if (!StudioExport.running) stopSelf()
+            if (!StudioExport.running) stopSelf(startId)
             return START_NOT_STICKY
         }
         // First, whatever the export did since: the system kills a start that never goes foreground.
@@ -48,16 +48,20 @@ class StudioService : Service() {
         // Refused, for one after Android's daily limit: the export goes on without the service.
         if (!wish.arrived() || !up) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            stopSelf(startId)
         }
         return START_NOT_STICKY
     }
 
-    /** Android 15 ends this kind of service after some hours, and the app with it unless it stops at once. */
+    /**
+     * Android 15 ends the app unless the service stops within seconds of its daily limit, which
+     * downloads share. Stopped by [startId], so a start still on its way is not dropped, fatal too.
+     */
     override fun onTimeout(startId: Int, fgsType: Int) {
         up = false
+        StudioExport.timeUp()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        stopSelf(startId)
     }
 
     override fun onDestroy() {

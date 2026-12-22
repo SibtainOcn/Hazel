@@ -545,6 +545,7 @@
     <string name="studio_error_read">%1$s could not be read. It may have been moved or deleted.</string>
     <string name="studio_error_save">The file could not be saved to the chosen folder. Pick another folder and try again.</string>
     <string name="studio_error_other">Something went wrong while exporting. Try again or pick another format.</string>
+    <string name="studio_error_time">Android’s background time limit was reached. Your edit is kept: open Hazel and export it again.</string>
     <string name="studio_cleanup_description">Songs being cut and joined. Emptied when Studio closes.</string>
     <string name="trimmer_description">Keep the part you want from a video or audio file. Saved files are listed in All Downloads.</string>
     <string name="trimmer_pick">Pick a file</string>

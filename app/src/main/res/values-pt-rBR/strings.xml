@@ -541,6 +541,7 @@
     <string name="studio_error_read">Não foi possível ler %1$s. O arquivo pode ter sido movido ou excluído.</string>
     <string name="studio_error_save">Não foi possível salvar o arquivo na pasta escolhida. Escolha outra pasta e tente de novo.</string>
     <string name="studio_error_other">Algo deu errado ao exportar. Tente de novo ou escolha outro formato.</string>
+    <string name="studio_error_time">O limite de tempo em segundo plano do Android foi atingido. Sua edição foi mantida: abra o Hazel e exporte de novo.</string>
     <string name="studio_cleanup_description">Músicas sendo cortadas e unidas. Esvaziado quando o Studio fecha.</string>
     <string name="trimmer_description">Mantenha a parte que quiser de um vídeo ou áudio. Os arquivos salvos aparecem em Todos os downloads.</string>
     <string name="trimmer_pick">Escolher arquivo</string>

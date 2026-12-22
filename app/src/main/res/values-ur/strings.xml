@@ -531,6 +531,7 @@
     <string name="studio_error_read">%1$s کو پڑھا نہیں جا سکا۔ شاید اسے منتقل یا حذف کر دیا گیا ہو۔</string>
     <string name="studio_error_save">فائل منتخب فولڈر میں محفوظ نہیں ہو سکی۔ دوسرا فولڈر منتخب کریں اور دوبارہ کوشش کریں۔</string>
     <string name="studio_error_other">ایکسپورٹ کے دوران کچھ غلط ہو گیا۔ دوبارہ کوشش کریں یا دوسرا فارمیٹ منتخب کریں۔</string>
+    <string name="studio_error_time">اینڈرائیڈ کی پس منظر وقت کی حد پوری ہو گئی۔ آپ کی ترمیم محفوظ ہے: Hazel کھولیں اور دوبارہ ایکسپورٹ کریں۔</string>
     <string name="studio_cleanup_description">کاٹے اور جوڑے جانے والے گانے۔ Studio بند ہونے پر خالی ہو جاتا ہے۔</string>
     <string name="trimmer_description">ویڈیو یا آڈیو فائل کا وہی حصہ رکھیں جو آپ چاہتے ہیں۔ محفوظ کردہ فائلیں تمام ڈاؤن لوڈز میں درج ہوتی ہیں۔</string>
     <string name="trimmer_pick">فائل منتخب کریں</string>

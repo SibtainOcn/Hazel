@@ -521,6 +521,7 @@
     <string name="studio_error_read">%1$s tidak bisa dibaca. Mungkin sudah dipindahkan atau dihapus.</string>
     <string name="studio_error_save">File tidak bisa disimpan ke folder yang dipilih. Pilih folder lain lalu coba lagi.</string>
     <string name="studio_error_other">Terjadi masalah saat mengekspor. Coba lagi atau pilih format lain.</string>
+    <string name="studio_error_time">Batas waktu latar belakang Android tercapai. Hasil editmu tetap tersimpan: buka Hazel dan ekspor lagi.</string>
     <string name="studio_cleanup_description">Lagu yang sedang dipotong dan digabung. Dikosongkan saat Studio ditutup.</string>
     <string name="trimmer_description">Simpan bagian yang Anda inginkan dari video atau audio. File tersimpan ada di Semua Unduhan.</string>
     <string name="trimmer_pick">Pilih file</string>

@@ -531,6 +531,7 @@
     <string name="studio_error_read">%1$s okunamadı. Taşınmış veya silinmiş olabilir.</string>
     <string name="studio_error_save">Dosya seçilen klasöre kaydedilemedi. Başka bir klasör seçip yeniden deneyin.</string>
     <string name="studio_error_other">Dışa aktarırken bir sorun oluştu. Yeniden deneyin veya başka bir biçim seçin.</string>
+    <string name="studio_error_time">Android’in arka plan süre sınırına ulaşıldı. Düzenlemen duruyor: Hazel’i aç ve yeniden dışa aktar.</string>
     <string name="studio_cleanup_description">Kesilen ve birleştirilen şarkılar. Studio kapanınca boşaltılır.</string>
     <string name="trimmer_description">Bir video veya ses dosyasının istediğiniz kısmını saklayın. Kaydedilen dosyalar Tüm indirilenler\'de listelenir.</string>
     <string name="trimmer_pick">Bir dosya seçin</string>

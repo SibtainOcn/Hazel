@@ -531,6 +531,7 @@
     <string name="studio_error_read">%1$s konnte nicht gelesen werden. Die Datei wurde vielleicht verschoben oder gelöscht.</string>
     <string name="studio_error_save">Die Datei konnte nicht im gewählten Ordner gespeichert werden. Wähle einen anderen Ordner und versuche es erneut.</string>
     <string name="studio_error_other">Beim Export ist etwas schiefgegangen. Versuche es erneut oder wähle ein anderes Format.</string>
+    <string name="studio_error_time">Das Hintergrund-Zeitlimit von Android wurde erreicht. Deine Bearbeitung bleibt erhalten: Öffne Hazel und exportiere sie erneut.</string>
     <string name="studio_cleanup_description">Songs, die gerade geschnitten und verbunden werden. Wird geleert, wenn Studio schließt.</string>
     <string name="trimmer_description">Behalte den gewünschten Teil einer Video- oder Audiodatei. Gespeicherte Dateien stehen unter Alle Downloads.</string>
     <string name="trimmer_pick">Datei wählen</string>

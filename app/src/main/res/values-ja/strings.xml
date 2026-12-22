@@ -521,6 +521,7 @@
     <string name="studio_error_read">%1$s を読み込めませんでした。移動または削除された可能性があります。</string>
     <string name="studio_error_save">選んだフォルダに保存できませんでした。別のフォルダを選んでもう一度お試しください。</string>
     <string name="studio_error_other">書き出し中に問題が発生しました。もう一度試すか、別の形式を選んでください。</string>
+    <string name="studio_error_time">Android のバックグラウンド制限時間に達しました。編集内容は残っています。Hazel を開いてもう一度書き出してください。</string>
     <string name="studio_cleanup_description">編集中の曲のファイルです。Studio を閉じると空になります。</string>
     <string name="trimmer_description">動画や音声ファイルから必要な部分だけを残します。保存したファイルはすべてのダウンロードに表示されます。</string>
     <string name="trimmer_pick">ファイルを選択</string>

@@ -46,7 +46,7 @@ class StudioProject(val row: StudioRow, val sources: Map<Int, StudioSource>)
  */
 object StudioExport {
 
-    enum class Reason { SPACE, READ, SAVE, OTHER }
+    enum class Reason { SPACE, READ, SAVE, TIME, OTHER }
 
     sealed interface State {
         data object Idle : State
@@ -87,6 +87,7 @@ object StudioExport {
 
     @Volatile private var engine: StudioEngine? = null
     @Volatile private var stopped = false
+    @Volatile private var outOfTime = false
 
     val running: Boolean get() = _state.value is State.Running
 
@@ -105,6 +106,7 @@ object StudioExport {
         val parts = project.row.parts()
         val title = details.title.trim().ifBlank { project.sources.getValue(parts.first().source).title }
         stopped = false
+        outOfTime = false
         _state.value = State.Running(title, coverOf(project, parts.first()), 0f, 1, parts.size, null, false)
         StudioFiles.openExport()
         StudioService.start(app)
@@ -132,15 +134,23 @@ object StudioExport {
                 engine = null
                 StudioFiles.closeExport(app, work)
             }
-            _state.value = end
+            val shown = if (outOfTime && end == State.Idle) State.Failed(Reason.TIME, title) else end
+            _state.value = shown
             StudioService.stop(app)
-            if (!watched) StudioNotifications.showEnd(app, end)
+            if (!watched) StudioNotifications.showEnd(app, shown)
         }
     }
 
     fun stop() {
         stopped = true
         engine?.stop()
+    }
+
+    /** Android ends the service: with no screen open the app would be frozen midway, so the export stops and says so. */
+    fun timeUp() {
+        if (watched || !running) return
+        outOfTime = true
+        stop()
     }
 
     /** Leaves the result or the failure behind. */
