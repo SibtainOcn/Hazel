@@ -104,8 +104,9 @@ sealed interface StudioPlan {
 
         private fun encode(target: AudioConvert.Target, all: List<StudioAudio>, lossless: Boolean): Encode {
             val exact = target == AudioConvert.Target.FLAC || target == AudioConvert.Target.ALAC || target == AudioConvert.Target.WAV
-            val rate = all.maxOf { it.rate }.let { if (exact) it else lossyRate(target, it) }
-            val most = all.maxOf { it.channels }
+            // Pictures and silent videos alone bring no sound.
+            val rate = (all.maxOfOrNull { it.rate } ?: StudioVideoCommands.SOUND_RATE).let { if (exact) it else lossyRate(target, it) }
+            val most = all.maxOfOrNull { it.channels } ?: 2
             val channels = if (exact && all.all { it.channels == most }) most else most.coerceAtMost(2)
             val plan = AudioConvert.plan(target, AudioConvert.Source(0, "", channels > 2, all.any { it.deep }))
             return Encode(plan.extension, plan.codecArgs, rate, channels, lossless)
