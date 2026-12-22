@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel Studio exports long clips piece by piece with less memory, says when Android stopped an export, and warns when an edit is too heavy for the phone right now.
 - Hazel Studio's rows show when there are more of them, go on after a flick, and take a layer dropped in front of the first one.
 - Going back while Hazel Studio exports asks before stopping it.
+- Hazel Studio's header has one small menu with the file's details and New edit.
 - Leaving Hazel Studio keeps the edit or discards it, as you pick, and an edit Android closed comes back with the open tool as it was.
 - Holding a download offers Hazel Studio, which adds the file to your edit; selected downloads go there together.
 - Hazel Studio plays videos and music clips from 0.25x to 4x, with the pitch kept or changed along.

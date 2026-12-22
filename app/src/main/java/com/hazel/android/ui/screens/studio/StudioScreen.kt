@@ -198,7 +198,10 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     val played by vm.preview.state.collectAsState()
     var exporting by rememberSaveable { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
+    /** The details were opened from the export sheet, which comes back after them. */
+    var named by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf(false) }
+    var renewing by rememberSaveable { mutableStateOf(false) }
     /** The preview has the whole screen. */
     var full by rememberSaveable { mutableStateOf(false) }
     var hint by remember { mutableStateOf<Int?>(null) }
@@ -432,6 +435,10 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 vm.preview.pause()
                 naming = true
             },
+            onNew = {
+                vm.preview.pause()
+                renewing = true
+            },
             onExport = {
                 vm.preview.pause()
                 exporting = true
@@ -538,9 +545,19 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
         state = state,
         onTarget = vm::setTarget,
         onExport = ::export,
+        onDetails = {
+            exporting = false
+            naming = true
+            named = true
+        },
         onDismiss = { exporting = false }
     )
 
+    fun unnamed() {
+        naming = false
+        exporting = named
+        named = false
+    }
     if (naming && filled) {
         val extension = remember(state.row, state.sources, state.target) { if (state.visual) "mp4" else state.plan().extension }
         MediaDetailsScreen(
@@ -552,13 +569,13 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             keepLabel = stringResource(R.string.studio_cover_first),
             onDone = { details, cover ->
                 vm.setDetails(details, cover)
-                naming = false
+                unnamed()
             },
-            onDismiss = { naming = false }
+            onDismiss = ::unnamed
         )
     }
 
-    if (state.heavy && !leaving) AlertDialog(
+    if (state.heavy && !leaving && !renewing) AlertDialog(
         onDismissRequest = vm::heavySeen,
         title = { Text(stringResource(R.string.studio_heavy_title), fontWeight = FontWeight.Bold) },
         text = { Text(stringResource(if (remember { DownloadToasts.anythingInHand() }) R.string.studio_heavy_downloads else R.string.studio_heavy_alone)) },
@@ -569,6 +586,20 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             }) { Text(stringResource(R.string.studio_heavy_close)) }
         },
         confirmButton = { Button(onClick = vm::heavySeen) { Text(stringResource(R.string.studio_heavy_stay)) } }
+    )
+
+    if (renewing) AlertDialog(
+        onDismissRequest = { renewing = false },
+        title = { Text(stringResource(R.string.studio_new_title), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.studio_new_body)) },
+        confirmButton = {
+            Button(onClick = {
+                renewing = false
+                vm.startNew()
+                pick()
+            }) { Text(stringResource(R.string.studio_new_start)) }
+        },
+        dismissButton = { TextButton(onClick = { renewing = false }) { Text(stringResource(R.string.download_cancel)) } }
     )
 
     if (leaving) AlertDialog(

@@ -11,6 +11,16 @@
 
 package com.hazel.android.ui.screens.studio
 
+import com.hazel.android.ui.components.MenuItemSize
+import com.hazel.android.ui.components.DropdownMenuItem
+import com.hazel.android.ui.components.DropdownMenu
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -35,7 +45,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -100,9 +109,9 @@ internal fun StudioHeader(
 }
 
 /**
- * The editor's top bar. [quality] is there once the project is a video, joined to the details button.
- * Where it gets narrow the gaps go first, then the quality's arrow, then the title is cut short, and
- * only when even that is not enough do the buttons' words get smaller; they are never cut.
+ * The editor's top bar. [quality] is there once the project is a video, joined to the button of the menu.
+ * Where it gets narrow the gaps go first, then the title is cut short, and only when even that is not
+ * enough do the buttons' words get smaller; they are never cut.
  */
 @Composable
 internal fun StudioEditorHeader(
@@ -111,6 +120,7 @@ internal fun StudioEditorHeader(
     enabled: Boolean,
     onQuality: () -> Unit,
     onDetails: () -> Unit,
+    onNew: () -> Unit,
     onExport: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -126,18 +136,17 @@ internal fun StudioEditorHeader(
     if (quality != null) words = quality
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         fun labels(style: TextStyle) = wide(export, style) + if (quality != null) wide(quality, style) else 0.dp
-        fun rest(tight: Boolean, arrow: Boolean, style: TextStyle): Dp {
+        fun rest(tight: Boolean, style: TextStyle): Dp {
             val sides = if (tight) TIGHT_SIDE * 2 + TIGHT_PAD * 2 else SIDE * 2 + PAD * 2 + 8.dp
-            val part = if (quality == null) 0.dp else 2.dp + (if (tight) TIGHT_PAD else PAD) + (if (arrow) ARROW + 4.dp else if (tight) TIGHT_PAD else PAD)
+            val part = if (quality == null) 0.dp else 2.dp + (if (tight) TIGHT_PAD else PAD) * 2
             return maxWidth - 48.dp - 48.dp - sides - part - labels(style)
         }
         val titleWide = wide(title, titleStyle)
-        val tight = rest(tight = false, arrow = true, style) < titleWide
-        val arrow = !tight || rest(tight = true, arrow = true, style) >= titleWide
+        val tight = rest(tight = false, style) < titleWide
         // Measured again at each size: large fonts do not grow evenly.
         val small = remember(maxWidth, quality, export, style, density) {
             generateSequence(style) { it.copy(fontSize = it.fontSize * 0.94f) }.take(12).let { sizes ->
-                sizes.firstOrNull { rest(tight, arrow, it) >= min(titleWide, TITLE_LEAST) } ?: sizes.last()
+                sizes.firstOrNull { rest(tight, it) >= min(titleWide, TITLE_LEAST) } ?: sizes.last()
             }
         }
         val pad = if (tight) TIGHT_PAD else PAD
@@ -168,24 +177,44 @@ internal fun StudioEditorHeader(
                         stateDescription = words
                     }
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = pad, end = if (arrow) 4.dp else pad).clearAndSetSemantics { }) {
-                        Text(words, style = small, maxLines = 1, softWrap = false)
-                        if (arrow) Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-                            tint = scheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.size(ARROW)
-                        )
-                    }
+                    Text(words, style = small, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = pad).clearAndSetSemantics { })
                 }
             }
-            val pencil = remember { MutableInteractionSource() }
-            val start = pressCorner(pencil, resting = if (quality != null) JOINED else HALF, pressed = 14.dp)
-            // The gap before Export belongs to it, so it can be tapped as wide as it is tall.
-            HeaderButton(
-                pencil, enabled, onDetails,
-                Modifier.springy(pencil, start, scale = 0.94f) { RoundedCornerShape(topStart = it, bottomStart = it, topEnd = HALF, bottomEnd = HALF) }
-                    .background(sheetButtonColor).width(40.dp),
-                Modifier.width(48.dp)
-            ) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.trimmer_details), modifier = Modifier.size(18.dp)) }
+            var open by remember { mutableStateOf(false) }
+            val more = remember { MutableInteractionSource() }
+            val start = pressCorner(more, resting = if (quality != null && !open) JOINED else HALF, pressed = 14.dp)
+            val turned by animateFloatAsState(if (open) 180f else 0f, if (moving) spring(stiffness = Spring.StiffnessMediumLow) else snap(), label = "menu")
+            Box {
+                // The gap before Export belongs to it, so it can be tapped as wide as it is tall.
+                HeaderButton(
+                    more, enabled, { open = true },
+                    Modifier.springy(more, start, scale = 0.94f) { RoundedCornerShape(topStart = it, bottomStart = it, topEnd = HALF, bottomEnd = HALF) }
+                        .background(if (open) scheme.primary else sheetButtonColor).width(40.dp),
+                    Modifier.width(48.dp),
+                    ink = if (open) scheme.onPrimary else scheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f)
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.player_more_options),
+                        modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turned }
+                    )
+                }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.studio_menu_details)) }, icon = Icons.Filled.Edit, size = MenuItemSize.Compact,
+                        onClick = {
+                            open = false
+                            onDetails()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.studio_new)) }, icon = Icons.Filled.Add, size = MenuItemSize.Compact,
+                        onClick = {
+                            open = false
+                            onNew()
+                        }
+                    )
+                }
+            }
             val main = remember { MutableInteractionSource() }
             HeaderButton(
                 main, enabled, onExport,
@@ -215,7 +244,6 @@ private fun HeaderButton(
 
 private val HALF = 20.dp
 private val JOINED = 6.dp
-private val ARROW = 16.dp
 private val SIDE = 20.dp
 private val TIGHT_SIDE = 12.dp
 private val PAD = 14.dp

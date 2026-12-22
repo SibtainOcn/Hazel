@@ -593,6 +593,11 @@
     <string name="studio_heavy_stay">ایڈٹ جاری رکھیں</string>
     <string name="studio_error_stopped">ایکسپورٹ رک گیا۔ آپ کا ایڈٹ محفوظ ہے۔</string>
     <string name="studio_export_again">دوبارہ ایکسپورٹ کریں</string>
+    <string name="studio_menu_details">تفصیلات میں ترمیم</string>
+    <string name="studio_new">نئی ایڈٹ</string>
+    <string name="studio_new_title">نئی ایڈٹ شروع کریں؟</string>
+    <string name="studio_new_body">یہ ایڈٹ ہٹا دی جائے گی۔ آپ کی فائلیں ویسی ہی رہیں گی۔</string>
+    <string name="studio_new_start">نئی شروع کریں</string>
     <string name="studio_leave_title">اس ایڈٹ سے باہر جائیں؟</string>
     <string name="studio_leave_body">اسے رکھیں اور اگلی بار یہیں سے آگے بڑھیں، یا ختم کریں۔ آپ کی فائلیں جوں کی توں رہیں گی۔</string>
     <string name="studio_keep">ایڈٹ رکھیں</string>

@@ -593,6 +593,11 @@
     <string name="studio_heavy_stay">एडिट जारी रखें</string>
     <string name="studio_error_stopped">एक्सपोर्ट रुक गया। आपका एडिट सुरक्षित है।</string>
     <string name="studio_export_again">फिर एक्सपोर्ट करें</string>
+    <string name="studio_menu_details">विवरण बदलें</string>
+    <string name="studio_new">नया एडिट</string>
+    <string name="studio_new_title">नया एडिट शुरू करें?</string>
+    <string name="studio_new_body">यह एडिट हटा दिया जाएगा। आपकी फ़ाइलें वैसी ही रहेंगी।</string>
+    <string name="studio_new_start">नया शुरू करें</string>
     <string name="studio_leave_title">इस एडिट से बाहर जाएं?</string>
     <string name="studio_leave_body">इसे रखें और अगली बार यहीं से आगे बढ़ें, या हटा दें। आपकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
     <string name="studio_keep">एडिट रखें</string>

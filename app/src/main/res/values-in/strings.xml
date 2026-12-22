@@ -584,6 +584,11 @@
     <string name="studio_heavy_stay">Lanjut mengedit</string>
     <string name="studio_error_stopped">Ekspor dihentikan. Editan Anda tetap tersimpan.</string>
     <string name="studio_export_again">Ekspor lagi</string>
+    <string name="studio_menu_details">Edit detail</string>
+    <string name="studio_new">Editan baru</string>
+    <string name="studio_new_title">Mulai editan baru?</string>
+    <string name="studio_new_body">Yang ini akan dihapus. File Anda tetap seperti semula.</string>
+    <string name="studio_new_start">Mulai baru</string>
     <string name="studio_leave_title">Tinggalkan editan ini?</string>
     <string name="studio_leave_body">Simpan dan lanjutkan dari sini lain kali, atau buang. File Anda tetap seperti semula.</string>
     <string name="studio_keep">Simpan editan</string>

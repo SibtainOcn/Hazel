@@ -602,6 +602,11 @@
     <string name="studio_heavy_stay">Seguir editando</string>
     <string name="studio_error_stopped">La exportación se detuvo. Tu edición se conserva.</string>
     <string name="studio_export_again">Exportar de nuevo</string>
+    <string name="studio_menu_details">Editar detalles</string>
+    <string name="studio_new">Nueva edición</string>
+    <string name="studio_new_title">¿Empezar una nueva edición?</string>
+    <string name="studio_new_body">Esta se eliminará. Tus archivos quedan como están.</string>
+    <string name="studio_new_start">Empezar de nuevo</string>
     <string name="studio_leave_title">¿Salir de esta edición?</string>
     <string name="studio_leave_body">Guárdala y sigue desde aquí la próxima vez, o descártala. Tus archivos quedan como están.</string>
     <string name="studio_keep">Conservar</string>

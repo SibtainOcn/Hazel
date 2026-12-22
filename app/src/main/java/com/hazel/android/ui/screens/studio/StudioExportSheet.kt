@@ -11,6 +11,9 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +86,7 @@ internal fun StudioExportSheet(
     state: StudioState,
     onTarget: (AudioConvert.Target) -> Unit,
     onExport: () -> Unit,
+    onDetails: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -129,7 +133,7 @@ internal fun StudioExportSheet(
                 {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onDetails).padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         Cover(coverShown(state.cover, artwork).takeIf { pictured }, state.first, video = canvas != null)
                         Spacer(Modifier.width(14.dp))
@@ -137,6 +141,7 @@ internal fun StudioExportSheet(
                             Heading(state.details.title.ifBlank { state.first?.title.orEmpty() })
                             Hint(stringResource(if (pictured) R.string.studio_details_hint else R.string.studio_details_hint_plain))
                         }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                     }
                 },
                 {

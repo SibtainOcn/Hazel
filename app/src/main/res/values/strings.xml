@@ -607,6 +607,11 @@
     <string name="studio_heavy_stay">Keep editing</string>
     <string name="studio_error_stopped">The export was stopped. Your edit is kept.</string>
     <string name="studio_export_again">Export again</string>
+    <string name="studio_menu_details">Edit details</string>
+    <string name="studio_new">New edit</string>
+    <string name="studio_new_title">Start a new edit?</string>
+    <string name="studio_new_body">This one will be removed. Your files stay as they are.</string>
+    <string name="studio_new_start">Start new</string>
     <string name="studio_leave_title">Leave this edit?</string>
     <string name="studio_leave_body">Keep it and go on from here next time, or discard it. Your files stay as they are.</string>
     <string name="studio_keep">Keep edit</string>

@@ -584,6 +584,11 @@
     <string name="studio_heavy_stay">继续编辑</string>
     <string name="studio_error_stopped">导出已中断，编辑内容已保留。</string>
     <string name="studio_export_again">重新导出</string>
+    <string name="studio_menu_details">编辑详细信息</string>
+    <string name="studio_new">新建编辑</string>
+    <string name="studio_new_title">开始新的编辑？</string>
+    <string name="studio_new_body">当前编辑将被移除。你的文件保持不变。</string>
+    <string name="studio_new_start">重新开始</string>
     <string name="studio_leave_title">离开这次编辑？</string>
     <string name="studio_leave_body">保留它，下次从这里继续，或者放弃。原文件保持不变。</string>
     <string name="studio_keep">保留编辑</string>

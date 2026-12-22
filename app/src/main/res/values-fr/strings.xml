@@ -602,6 +602,11 @@
     <string name="studio_heavy_stay">Continuer</string>
     <string name="studio_error_stopped">L’export a été arrêté. Votre montage est conservé.</string>
     <string name="studio_export_again">Exporter à nouveau</string>
+    <string name="studio_menu_details">Modifier les détails</string>
+    <string name="studio_new">Nouveau montage</string>
+    <string name="studio_new_title">Commencer un nouveau montage ?</string>
+    <string name="studio_new_body">Celui-ci sera supprimé. Vos fichiers restent tels quels.</string>
+    <string name="studio_new_start">Commencer</string>
     <string name="studio_leave_title">Quitter ce montage ?</string>
     <string name="studio_leave_body">Gardez-le pour reprendre ici la prochaine fois, ou abandonnez-le. Vos fichiers restent tels quels.</string>
     <string name="studio_keep">Garder</string>

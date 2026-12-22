@@ -593,6 +593,11 @@
     <string name="studio_heavy_stay">Weiter bearbeiten</string>
     <string name="studio_error_stopped">Der Export wurde gestoppt. Deine Bearbeitung bleibt erhalten.</string>
     <string name="studio_export_again">Erneut exportieren</string>
+    <string name="studio_menu_details">Details bearbeiten</string>
+    <string name="studio_new">Neue Bearbeitung</string>
+    <string name="studio_new_title">Neue Bearbeitung beginnen?</string>
+    <string name="studio_new_body">Diese wird entfernt. Deine Dateien bleiben unverändert.</string>
+    <string name="studio_new_start">Neu beginnen</string>
     <string name="studio_leave_title">Bearbeitung verlassen?</string>
     <string name="studio_leave_body">Behalte sie und mach nächstes Mal hier weiter, oder verwirf sie. Deine Dateien bleiben, wie sie sind.</string>
     <string name="studio_keep">Behalten</string>

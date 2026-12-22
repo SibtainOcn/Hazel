@@ -584,6 +584,11 @@
     <string name="studio_heavy_stay">編集を続ける</string>
     <string name="studio_error_stopped">書き出しが中断されました。編集内容は残っています。</string>
     <string name="studio_export_again">もう一度書き出す</string>
+    <string name="studio_menu_details">詳細を編集</string>
+    <string name="studio_new">新しい編集</string>
+    <string name="studio_new_title">新しい編集を始めますか？</string>
+    <string name="studio_new_body">今の編集は削除されます。ファイルはそのまま残ります。</string>
+    <string name="studio_new_start">新しく始める</string>
     <string name="studio_leave_title">編集を終了しますか？</string>
     <string name="studio_leave_body">残しておけば次回ここから続けられます。破棄することもできます。元のファイルはそのままです。</string>
     <string name="studio_keep">編集を残す</string>

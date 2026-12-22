@@ -611,6 +611,11 @@
     <string name="studio_heavy_stay">Продолжить</string>
     <string name="studio_error_stopped">Экспорт был прерван. Монтаж сохранён.</string>
     <string name="studio_export_again">Экспортировать снова</string>
+    <string name="studio_menu_details">Изменить сведения</string>
+    <string name="studio_new">Новый монтаж</string>
+    <string name="studio_new_title">Начать новый монтаж?</string>
+    <string name="studio_new_body">Текущий будет удалён. Ваши файлы останутся без изменений.</string>
+    <string name="studio_new_start">Начать новый</string>
     <string name="studio_leave_title">Выйти из монтажа?</string>
     <string name="studio_leave_body">Сохраните его, чтобы продолжить отсюда в следующий раз, или удалите. Ваши файлы останутся как есть.</string>
     <string name="studio_keep">Сохранить</string>

@@ -218,6 +218,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     private var written: StudioSnapshot? = null
     @Volatile private var closed = false
     private var discarded = false
+    /** Which edit this is since the editor opened: nothing begun for an earlier one may be written any more. */
+    @Volatile private var era = 0
+    private var clearing: Job? = null
+    /** The edit started over is still on the disk. */
+    @Volatile private var emptied = false
 
     /** How the last session ended, read before this one is noted. */
     private val lastEnd = StudioSession.lastEnd(app)
@@ -344,7 +349,9 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Covers are read again, and a song gone since is said once; its clips stay. */
     private suspend fun refresh(sources: Collection<StudioSource>) {
+        val from = era
         val read = readAll(sources.map { it.id to StudioPick(it.uri, it.entry) })
+        if (from != era) return
         val before = sources.associateBy { it.id }
         val found = read.filterIsInstance<StudioRead.Found>().associate { (new) ->
             // A copy goes by the name of what it was made of.
@@ -368,9 +375,12 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun write() {
+        clearing?.join()
         val edit = snapshot()?.takeIf { it != written } ?: return
+        val from = era
         undone = false
-        val done = withContext(Dispatchers.IO) { StudioStore.save(app, edit, unless = { closed }) }
+        val done = withContext(Dispatchers.IO) { StudioStore.save(app, edit, unless = { closed || from != era }) }
+        if (from != era) return
         if (done) written = edit else undone = true
     }
 
@@ -397,6 +407,25 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     fun zoomed(to: Float) {
         zoom = to
         looked()
+    }
+
+    /** Forgets the edit for good, with its steps and copies, and goes on with an empty one. */
+    fun startNew() {
+        if (_state.value.reading || _state.value.opening) return
+        era++
+        emptied = true
+        copying.values.forEach { it.cancel() }
+        copying.clear()
+        StudioCopies.cancelAll()
+        written = null
+        history = StudioHistory()
+        zoom = 0f
+        _state.update { StudioState(opening = false, previewSide = it.previewSide) }
+        show(select = null, atUs = 0)
+        clearing = viewModelScope.launch {
+            withContext(Dispatchers.IO) { StudioStore.delete(app) }
+            emptied = false
+        }
     }
 
     /** Forgets the edit once the editor closes. */
@@ -447,6 +476,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Android may have ended the app behind the file picker, whose answer then comes first.
             opened.join()
+            clearing?.join()
             val first = nextSource
             nextSource += files.size
             val read = readAll(files.mapIndexed { i, file -> first + i to file })
@@ -875,7 +905,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
         app.unregisterComponentCallbacks(watcher)
         readers.forEach { it.stop() }
         val edit = snapshot()
-        val forget = discarded
+        val forget = discarded || emptied && edit == null
         preview.release()
         // Off this thread: files are written and cleared.
         Thread({
