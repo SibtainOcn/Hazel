@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lyrics
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -87,7 +88,7 @@ enum class WhatsNewCard { APPEARANCE, HIGHLIGHTS }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.4.21-nightly.2"
+    const val RELEASE_ID = "2.4.21-nightly.3"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.HIGHLIGHTS)
 
     /** Null while either stored value is still loading, so nothing is decided early. */
@@ -236,6 +237,7 @@ private fun HighlightsStep(version: String) {
     val items = listOf(
         Highlight(Icons.Outlined.Lyrics, MaterialShapes.Cookie9Sided.toShape(), R.string.whats_new_lyrics_title, R.string.whats_new_lyrics_desc),
         Highlight(Icons.Outlined.Handyman, MaterialShapes.Cookie7Sided.toShape(), R.string.whats_new_tools_title, R.string.whats_new_tools_desc),
+        Highlight(Icons.Outlined.Widgets, MaterialShapes.Cookie12Sided.toShape(), R.string.whats_new_widgets_title, R.string.whats_new_widgets_desc),
         Highlight(Icons.Outlined.Sell, MaterialShapes.Cookie6Sided.toShape(), R.string.whats_new_tag_screen_title, R.string.whats_new_tag_screen_desc),
         Highlight(Icons.Outlined.Speed, MaterialShapes.Cookie4Sided.toShape(), R.string.whats_new_glass_smooth_title, R.string.whats_new_glass_smooth_desc),
         Highlight(Icons.Outlined.LightMode, MaterialShapes.Sunny.toShape(), R.string.whats_new_light_glass_title, R.string.whats_new_light_glass_desc)
