@@ -59,6 +59,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -319,7 +320,7 @@ private class TimelineGesture(
             stoppedFling = true
         }
         val clip = row.clips.getOrNull(selected) ?: return
-        if (start.y !in (metrics.laneTop - metrics.reach)..(metrics.laneTop + metrics.laneHeight + metrics.reach)) return
+        if (start.y !in (metrics.laneTop - metrics.reach * 2)..(metrics.laneTop + metrics.laneHeight + metrics.reach * 2)) return
         val left = xOf(row.startOf(selected))
         val right = xOf(row.startOf(selected) + clip.lengthUs)
         // Wider on the outside, where the handle is drawn.
@@ -487,6 +488,7 @@ private fun Clips(
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = ink.copy(alpha = 0.55f)
     val ground = if (LocalDarkTheme.current) Color.Black else Color.White
+    val light = !LocalDarkTheme.current
     val density = LocalDensity.current
     val nameStyle = remember { TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
     val names = remember(state.sources, density) {
@@ -538,9 +540,12 @@ private fun Clips(
                 }
             }
             at += clip.lengthUs
-            val left = xOf(begin)
-            val right = xOf(begin + (to - from))
+            var left = xOf(begin)
+            var right = xOf(begin + (to - from))
             if (i == selected) {
+                // On whole pixels, so no hairline shows where the clip, its rails and its handles meet.
+                left = left.roundToInt().toFloat()
+                right = right.roundToInt().toFloat()
                 chosenLeft = left
                 chosenRight = right
             }
@@ -589,26 +594,36 @@ private fun Clips(
 
         if (selected >= 0) {
             val rail = 2.dp.toPx()
-            drawRect(ink, Offset(chosenLeft, metrics.laneTop), Size(chosenRight - chosenLeft, rail))
-            drawRect(ink, Offset(chosenLeft, bottom - rail), Size(chosenRight - chosenLeft, rail))
+            drawRect(Color.White, Offset(chosenLeft, metrics.laneTop), Size(chosenRight - chosenLeft, rail))
+            drawRect(Color.White, Offset(chosenLeft, bottom - rail), Size(chosenRight - chosenLeft, rail))
             val round = CornerRadius(6.dp.toPx())
             for (side in 0..1) {
                 val x = if (side == 0) chosenLeft - metrics.handle else chosenRight
-                drawRoundRect(ink, Offset(x, metrics.laneTop), Size(metrics.handle, metrics.laneHeight), round)
+                drawRoundRect(Color.White, Offset(x, metrics.laneTop), Size(metrics.handle, metrics.laneHeight), round)
                 // Square where it meets the clip.
-                drawRect(ink, Offset(if (side == 0) x + metrics.handle / 2 else x, metrics.laneTop), Size(metrics.handle / 2, metrics.laneHeight))
+                drawRect(Color.White, Offset(if (side == 0) x + metrics.handle / 2 else x, metrics.laneTop), Size(metrics.handle / 2, metrics.laneHeight))
                 val grip = Size(3.dp.toPx(), 18.dp.toPx())
                 drawRoundRect(
-                    ground.copy(alpha = 0.5f),
+                    Color.Black.copy(alpha = 0.5f),
                     Offset(x + (metrics.handle - grip.width) / 2, metrics.laneTop + (metrics.laneHeight - grip.height) / 2),
                     grip, CornerRadius(grip.width / 2)
+                )
+            }
+            // A light page would swallow the white frame.
+            if (light) {
+                val thin = 1.dp.toPx()
+                drawRoundRect(
+                    ink.copy(alpha = 0.45f),
+                    Offset(chosenLeft - metrics.handle - thin / 2, metrics.laneTop - thin / 2),
+                    Size(chosenRight - chosenLeft + 2 * metrics.handle + thin, metrics.laneHeight + thin),
+                    CornerRadius(6.dp.toPx() + thin / 2), Stroke(thin)
                 )
             }
         }
 
         val pin = 2.dp.toPx()
         if (row.clips.isNotEmpty()) drawRoundRect(
-            ink, Offset(middle - pin / 2, 26.dp.toPx()), Size(pin, size.height - 34.dp.toPx()), CornerRadius(pin / 2)
+            if (light) ink else Color.White, Offset(middle - pin / 2, 26.dp.toPx()), Size(pin, size.height - 34.dp.toPx()), CornerRadius(pin / 2)
         )
     }
 }
