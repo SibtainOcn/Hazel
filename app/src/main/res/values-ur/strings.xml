@@ -1416,23 +1416,16 @@
     <string name="glass_style_sand">ریت</string>
     <string name="guide_step_appearance_title">اسے اپنے مطابق بنائیں</string>
     <string name="whats_new_tag">نیا کیا ہے</string>
-    <string name="whats_new_version">ورژن %1$s</string>
     <string name="whats_new_done">سمجھ گیا</string>
-    <string name="whats_new_glass_title">نیا گلاس لُک</string>
-    <string name="whats_new_glass_desc">گلاس ایفیکٹ، نئے اسٹائلز اور ایکسینٹ رنگ۔</string>
-    <string name="whats_new_highlights_title">اس اپ ڈیٹ میں</string>
-    <string name="whats_new_lyrics_title">گانوں کے بول</string>
-    <string name="whats_new_lyrics_desc">آڈیو ڈاؤن لوڈز کے لیے بول، فائل میں یا .lrc کے طور پر، گانا چلنے پر الفاظ بھرتے ہیں۔</string>
-    <string name="whats_new_tools_title">ٹولز میں بول</string>
-    <string name="whats_new_tools_desc">ترجیحات &gt; ٹولز سے کسی بھی گانے کے بول اور تفصیلات شامل کریں یا بدلیں۔</string>
-    <string name="whats_new_widgets_title">نئے انداز کے ویجٹس</string>
-    <string name="whats_new_widgets_desc">میڈیا اور گیلری کے بٹن، نیا 2×2 سائز، اور شفاف پس منظر، جو One UI 7 یا بعد والے Samsung پر دھندلا ہوتا ہے۔</string>
-    <string name="whats_new_tag_screen_title">مصنف اور سائٹ سے ٹیگ</string>
-    <string name="whats_new_tag_screen_desc">پوری اسکرین پر کھلتا ہے، تاکہ خانہ کی بورڈ کے اوپر رہے اور لمبے نام پورے دکھیں۔</string>
-    <string name="whats_new_glass_smooth_title">زیادہ ہموار گلاس</string>
-    <string name="whats_new_glass_smooth_desc">گلاس آن ہونے پر شیٹس، ڈائیلاگ اور اسکرینیں زیادہ ہموار کھلتی ہیں۔</string>
-    <string name="whats_new_light_glass_title">لائٹ تھیم میں صاف گلاس</string>
-    <string name="whats_new_light_glass_desc">لائٹ تھیم میں گلاس آن ہونے پر کارڈ، قطاریں اور متن صاف دکھتے ہیں۔</string>
+    <string name="whats_new_thanks_title">300+ ستاروں کا شکریہ</string>
+    <string name="whats_new_thanks_body">میں Hazel اکیلے بناتا ہوں اور کبھی نہیں سوچا تھا کہ اسے اتنا پیار ملے گا۔ اوپر کا ہر چھوٹا ستارہ آپ میں سے کسی کا ہے۔</string>
+    <string name="whats_new_thanks_by">SibtainOcn، Hazel کے ڈیولپر</string>
+    <string name="whats_new_studio_title">ملیے Hazel Studio سے</string>
+    <string name="whats_new_studio_desc">ویڈیوز، گانوں اور تصویروں کے لیے ہلکا ایڈیٹر، Hazel کے اندر ہی۔</string>
+    <string name="whats_new_join_videos">ویڈیوز جوڑیں</string>
+    <string name="whats_new_join_songs">گانے جوڑیں</string>
+    <string name="whats_new_logo_title">ٹولز ایک ٹیپ پر</string>
+    <string name="whats_new_logo_desc">ہوم پر Hazel پر ٹیپ کریں۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

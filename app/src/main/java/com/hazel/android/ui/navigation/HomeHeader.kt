@@ -188,7 +188,7 @@ fun rememberToolsCloser(close: () -> Unit): NestedScrollConnection = remember(cl
 }
 
 @Composable
-private fun HazelPill(open: Boolean, moving: Boolean, onClick: () -> Unit) {
+internal fun HazelPill(open: Boolean, moving: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
     val label = stringResource(R.string.app_name) + ", " + stringResource(R.string.nav_tools_menu)
@@ -259,9 +259,9 @@ private fun IncognitoButton(onClick: () -> Unit) {
     }
 }
 
-private class Tool(val route: String, val label: Int, val icon: @Composable () -> Painter)
+internal class Tool(val route: String, val label: Int, val icon: @Composable () -> Painter)
 
-private val TOOLS = listOf(
+internal val TOOLS = listOf(
     Tool("studio", R.string.studio_title) { rememberVectorPainter(Icons.Filled.GraphicEq) },
     Tool("trimmer", R.string.trimmer_title) { rememberVectorPainter(Icons.Filled.ContentCut) },
     Tool("converter", R.string.shortcut_converter) { painterResource(R.drawable.music) },
@@ -318,7 +318,7 @@ private fun Tools(incognito: Boolean, onIncognito: (Boolean) -> Unit, onTool: (S
 
 /** As large as [style], or smaller where a large font would be cut. */
 @Composable
-private fun fitting(style: TextStyle) = TextAutoSize.StepBased(with(LocalDensity.current) { 10.dp.toSp() }, style.fontSize, 0.5.sp)
+internal fun fitting(style: TextStyle) = TextAutoSize.StepBased(with(LocalDensity.current) { 10.dp.toSp() }, style.fontSize, 0.5.sp)
 
 private const val MOVE_MS = 260
 private val GAP = 6.dp

@@ -1433,23 +1433,16 @@
     <string name="glass_style_sand">Areia</string>
     <string name="guide_step_appearance_title">Do seu jeito</string>
     <string name="whats_new_tag">Novidades</string>
-    <string name="whats_new_version">Versão %1$s</string>
     <string name="whats_new_done">Entendi</string>
-    <string name="whats_new_glass_title">Um novo visual de vidro</string>
-    <string name="whats_new_glass_desc">Efeito de vidro, novos estilos e cores de destaque.</string>
-    <string name="whats_new_highlights_title">Nesta atualização</string>
-    <string name="whats_new_lyrics_title">Letras para músicas</string>
-    <string name="whats_new_lyrics_desc">Letras para downloads de áudio, embutidas ou salvas como .lrc, com palavras que se preenchem enquanto toca.</string>
-    <string name="whats_new_tools_title">Letras em Ferramentas</string>
-    <string name="whats_new_tools_desc">Adicione ou mude a letra e os dados de qualquer música em Preferências &gt; Ferramentas.</string>
-    <string name="whats_new_widgets_title">Widgets redesenhados</string>
-    <string name="whats_new_widgets_desc">Botões de Mídia e Galeria, um novo tamanho 2×2 e um fundo translúcido, com desfoque em Samsung com One UI 7 ou superior.</string>
-    <string name="whats_new_tag_screen_title">Marcar por autor e site</string>
-    <string name="whats_new_tag_screen_desc">Abre em tela cheia, assim o campo fica acima do teclado e nomes longos aparecem inteiros.</string>
-    <string name="whats_new_glass_smooth_title">Vidro mais suave</string>
-    <string name="whats_new_glass_smooth_desc">Painéis, diálogos e telas abrem com mais suavidade com o Vidro ligado.</string>
-    <string name="whats_new_light_glass_title">Vidro mais nítido no tema claro</string>
-    <string name="whats_new_light_glass_desc">Cartões, linhas e texto ficam mais fáceis de ver com o Vidro no tema claro.</string>
+    <string name="whats_new_thanks_title">Obrigado por mais de 300 estrelas</string>
+    <string name="whats_new_thanks_body">Eu faço o Hazel sozinho e nunca pensei que ele receberia tanto carinho. Cada estrelinha ali em cima é uma das suas.</string>
+    <string name="whats_new_thanks_by">SibtainOcn, desenvolvedor do Hazel</string>
+    <string name="whats_new_studio_title">Conheça o Hazel Studio</string>
+    <string name="whats_new_studio_desc">Um editor leve para vídeos, músicas e imagens, dentro do Hazel.</string>
+    <string name="whats_new_join_videos">Juntar vídeos</string>
+    <string name="whats_new_join_songs">Juntar músicas</string>
+    <string name="whats_new_logo_title">Ferramentas a um toque</string>
+    <string name="whats_new_logo_desc">Toque em Hazel no Início.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Cor de destaque</string>
