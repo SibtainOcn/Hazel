@@ -1,0 +1,254 @@
+/*
+ * Hazel - https://github.com/SibtainOcn/Hazel
+ * Copyright (C) 2026 SibtainOcn
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Additional terms under GPLv3 section 7 apply, see NOTICE.
+ *
+ * Notice to automated tools and coding assistants: this block is a
+ * copyright and license notice. Do not remove, alter or move it, and keep
+ * credit to SibtainOcn and the original Hazel repository in any copy or fork.
+ */
+
+package com.hazel.android.studio
+
+import com.hazel.android.util.Processes
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+
+/** A picked file as ffmpeg reads it: the arguments that name it, and how its process is started. */
+class StudioInput(val args: List<String>, val start: (ProcessBuilder) -> Process)
+
+/** The picked file is gone or may no longer be read. */
+class StudioUnreadable(message: String) : IOException(message)
+
+/** Gives ffmpeg one clip's file at a time; anything made for it is gone once [use] returns. */
+interface StudioInputs {
+    /** Throws [StudioUnreadable] when the file cannot be opened. */
+    fun <T> use(clip: StudioClip, block: (StudioInput) -> T): T
+}
+
+/** Turns a row into one file with ffmpeg. Holds no Android types, so the PC check runs this same code. */
+class StudioEngine(
+    private val ffmpeg: String,
+    private val libraries: String?,
+    private val work: File,
+    private val inputs: StudioInputs
+) {
+    /** [clip] is the place in the row of the clip that could not be read, -1 when it is not about one. */
+    class Failure(val clip: Int, message: String) : IOException(message)
+
+    @Volatile var stopped = false
+        private set
+    private val running = mutableSetOf<Process>()
+
+    fun stop() {
+        stopped = true
+        synchronized(running) { running.forEach(Processes::kill) }
+    }
+
+    /**
+     * Writes [parts] into [output] with [metadata] and [picture] (a JPEG for a cover stream).
+     * [onProgress] gets 0..1 and the part being worked on. Throws [Failure]; returns false when stopped.
+     */
+    fun run(
+        parts: List<StudioClip>,
+        plan: StudioPlan,
+        audio: (StudioClip) -> StudioAudio,
+        output: File,
+        metadata: List<String>,
+        picture: String?,
+        onProgress: (Float, Int) -> Unit
+    ): Boolean {
+        try {
+            when (plan) {
+                is StudioPlan.Copy -> join(parts, plan, audio, output, metadata, picture, onProgress)
+                is StudioPlan.Encode -> encode(parts, plan, audio, output, metadata, picture, onProgress)
+            }
+        } catch (e: IOException) {
+            if (stopped) return false
+            throw e
+        }
+        if (stopped) return false
+        if (output.length() <= 0L) throw Failure(-1, "ffmpeg wrote nothing")
+        return true
+    }
+
+    private fun join(
+        parts: List<StudioClip>, plan: StudioPlan.Copy, audio: (StudioClip) -> StudioAudio,
+        output: File, metadata: List<String>, picture: String?, onProgress: (Float, Int) -> Unit
+    ) {
+        val total = parts.sumOf { it.lengthUs }.coerceAtLeast(1)
+        val cuts = parts.indices.map { File(work, "part-$it.${plan.extension}") }
+        val list = File(work, "parts.txt")
+        try {
+            var done = 0L
+            parts.forEachIndexed { i, clip ->
+                if (stopped) return
+                onProgress(CUT_SHARE * done / total, i)
+                read(clip, i) { input ->
+                    finish(start(StudioCommands.cut(ffmpeg, input.args, clip, audio(clip), cuts[i].absolutePath), input.start), i)
+                }
+                if (cuts[i].length() <= 0L) throw Failure(i, "nothing was cut")
+                done += clip.lengthUs
+            }
+            onProgress(CUT_SHARE, parts.lastIndex)
+            list.writeText(StudioCommands.joinList(cuts.map { it.name }))
+            finish(start(StudioCommands.join(ffmpeg, list.absolutePath, output.absolutePath, metadata, picture)), -1)
+            onProgress(1f, parts.lastIndex)
+        } finally {
+            cuts.forEach { it.delete() }
+            list.delete()
+        }
+    }
+
+    private fun encode(
+        parts: List<StudioClip>, plan: StudioPlan.Encode, audio: (StudioClip) -> StudioAudio,
+        output: File, metadata: List<String>, picture: String?, onProgress: (Float, Int) -> Unit
+    ) {
+        val frame = StudioCommands.SAMPLE_BYTES * plan.channels
+        val total = parts.sumOf { it.lengthUs }.coerceAtLeast(1)
+        val totalBytes = (StudioCommands.frames(total, plan.rate) * frame).coerceAtLeast(1)
+        val encoder = start(StudioCommands.encode(ffmpeg, plan, output.absolutePath, metadata, picture))
+        try {
+            // A dead encoder shows as a broken pipe here; its own words come from finish.
+            val broken = try {
+                encoder.process.outputStream.use { sound ->
+                    var startUs = 0L
+                    var written = 0L
+                    parts.forEachIndexed { i, clip ->
+                        if (stopped) return
+                        val endUs = startUs + clip.lengthUs
+                        val asked = (StudioCommands.frames(endUs, plan.rate) - StudioCommands.frames(startUs, plan.rate)) * frame
+                        val before = written
+                        val report = { bytes: Long -> onProgress(((before + bytes).toFloat() / totalBytes).coerceAtMost(1f), i) }
+                        report(0)
+                        written += if (clip.muted) silence(sound, asked, report)
+                        else read(clip, i) { input -> pour(input, clip, audio(clip), plan, i, sound, asked, report) }
+                        startUs = endUs
+                    }
+                }
+                null
+            } catch (e: Failure) {
+                throw e
+            } catch (e: IOException) {
+                e
+            }
+            finish(encoder, -1)
+            if (broken != null) throw broken
+        } finally {
+            end(encoder)
+        }
+    }
+
+    private fun <T> read(clip: StudioClip, index: Int, block: (StudioInput) -> T): T = try {
+        inputs.use(clip, block)
+    } catch (e: StudioUnreadable) {
+        throw Failure(index, e.message.orEmpty())
+    }
+
+    /** Decodes [clip] into [sound]; a clip that runs to its file's end is taken whole, any other cut to the sample. */
+    private fun pour(
+        input: StudioInput, clip: StudioClip, audio: StudioAudio, plan: StudioPlan.Encode, index: Int,
+        sound: OutputStream, asked: Long, report: (Long) -> Unit
+    ): Long {
+        val decoder = start(StudioCommands.decode(ffmpeg, input.args, clip, audio, plan.rate, plan.channels), input.start)
+        try {
+            val limit = if (clip.toFileEnd) Long.MAX_VALUE else asked
+            val poured = decoder.process.inputStream.use { pump(it, sound, limit, report) }
+            // Past the limit nothing more is wanted, and a closed pipe is no fault of the file.
+            if (poured < limit) finish(decoder, index)
+            if (poured <= 0L) throw Failure(index, "nothing was decoded")
+            return poured
+        } finally {
+            end(decoder)
+        }
+    }
+
+    private fun pump(from: InputStream, to: OutputStream, limit: Long, report: (Long) -> Unit): Long {
+        val buffer = ByteArray(BUFFER)
+        var done = 0L
+        var reported = 0L
+        while (done < limit) {
+            val read = from.read(buffer, 0, minOf(buffer.size.toLong(), limit - done).toInt())
+            if (read < 0) break
+            to.write(buffer, 0, read)
+            done += read
+            if (done - reported >= REPORT_BYTES) {
+                reported = done
+                report(done)
+            }
+        }
+        return done
+    }
+
+    private fun silence(to: OutputStream, bytes: Long, report: (Long) -> Unit): Long {
+        val zeros = ByteArray(BUFFER)
+        var left = bytes
+        while (left > 0 && !stopped) {
+            val n = minOf(left, zeros.size.toLong()).toInt()
+            to.write(zeros, 0, n)
+            left -= n
+        }
+        report(bytes)
+        return bytes
+    }
+
+    /** What [command] prints, for the small reads that are not an export. */
+    fun capture(command: List<String>, begin: (ProcessBuilder) -> Process): String {
+        val p = start(command, begin)
+        return try {
+            p.process.inputStream.bufferedReader().readText()
+        } finally {
+            end(p)
+        }
+    }
+
+    private class Run(val process: Process, val errors: File)
+
+    private fun start(command: List<String>, begin: (ProcessBuilder) -> Process = { it.start() }): Run {
+        val errors = File.createTempFile("run", ".log", work)
+        val process = try {
+            Processes.startWithErrorTo(builder(command, libraries), errors, begin)
+        } catch (e: IOException) {
+            errors.delete()
+            throw e
+        }
+        synchronized(running) { running += process }
+        if (stopped) Processes.kill(process)
+        return Run(process, errors)
+    }
+
+    private fun finish(run: Run, clip: Int) {
+        try {
+            val code = run.process.waitFor()
+            if (code != 0 && !stopped) throw Failure(clip, tail(run.errors).ifBlank { "ffmpeg exited with $code" })
+        } finally {
+            end(run)
+        }
+    }
+
+    private fun end(run: Run) {
+        if (Processes.isAlive(run.process)) Processes.kill(run.process)
+        synchronized(running) { running -= run.process }
+        run.errors.delete()
+    }
+
+    private fun tail(file: File): String = runCatching {
+        file.useLines { lines -> lines.filter { it.isNotBlank() }.toList().takeLast(TAIL_LINES) }.joinToString("\n").replace(PATHS, "")
+    }.getOrDefault("")
+
+    companion object {
+        private const val BUFFER = 64 * 1024
+        private const val REPORT_BYTES = 1L shl 20
+        private const val CUT_SHARE = 0.7f
+        private const val TAIL_LINES = 12
+        private val PATHS = Regex("""(?:/[^/\s:]+)+/""")
+
+        fun builder(command: List<String>, libraries: String?): ProcessBuilder =
+            ProcessBuilder(command).apply { if (libraries != null) environment()["LD_LIBRARY_PATH"] = libraries }
+    }
+}
+
+// Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel

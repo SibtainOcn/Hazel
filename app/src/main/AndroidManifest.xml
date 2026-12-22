@@ -430,6 +430,11 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <service
+            android:name=".studio.StudioService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!--
              Hazel in the system's "Open with" list for audio and video files: sound in the
              music sheet over the app it came from, a video full screen.

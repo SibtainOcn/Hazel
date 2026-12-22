@@ -60,6 +60,12 @@ object StoragePaths {
             File(appContext.getExternalFilesDir(null), "Trim")
         )
 
+    /** Hazel Studio's work: Android/data/com.hazel.android/files/Studio/, outside the download roots. */
+    val tempStudio: File
+        get() = ensureDir(
+            File(appContext.getExternalFilesDir(null), "Studio")
+        )
+
     // ── FINAL paths (public shared storage, where files end up after MediaStore move) ──
 
     /** Final download dir: /storage/emulated/0/Download/Hazel/ */

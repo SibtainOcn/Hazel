@@ -34,9 +34,9 @@ object Processes {
         com.hazel.android.download.LocalTrim.waitFor(p, unit.toMillis(timeout))
 
     /** Starts [builder] with its stderr written to [file]; below Android 8 a small thread copies it. */
-    fun startWithErrorTo(builder: ProcessBuilder, file: File): Process {
-        if (modern) return builder.redirectError(file).start()
-        val process = builder.start()
+    fun startWithErrorTo(builder: ProcessBuilder, file: File, start: (ProcessBuilder) -> Process = { it.start() }): Process {
+        if (modern) return start(builder.redirectError(file))
+        val process = start(builder)
         thread(isDaemon = true, name = "stderr-copy") {
             runCatching { process.errorStream.use { input -> file.outputStream().use { input.copyTo(it) } } }
         }
