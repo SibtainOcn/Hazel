@@ -247,22 +247,21 @@ private class Metrics(density: Density, private val overs: Int, private val lane
     val overTop = with(density) { 34.dp.toPx() }
     private val laneAt = 36.dp + ROW_PITCH * min(overs.toFloat(), FRONTS_SHOWN)
     val laneTop = with(density) { laneAt.toPx() }
-    /** Under the tiles, which are taller than the row. */
-    val below = laneAt + 48.dp
+    val below = laneAt + TILE + 4.dp
     private val audioShown = if (overs > 0) 2 else ROWS_SHOWN
-    val height = laneAt + maxOf(80.dp, 36.dp + ROW_PITCH * min(lanes, audioShown) + 8.dp)
-    val laneHeight = with(density) { 30.dp.toPx() }
+    val height = laneAt + if (lanes == 0) 88.dp else 66.dp + ROW_PITCH * min(lanes, audioShown) + 8.dp
+    val laneHeight = with(density) { 60.dp.toPx() }
     val handle = with(density) { 16.dp.toPx() }
     val reach = with(density) { 14.dp.toPx() }
     val snap = with(density) { 10.dp.toPx() }
-    val plus = with(density) { 30.dp.toPx() }
+    val plus = with(density) { 44.dp.toPx() }
     val plusGap = with(density) { 22.dp.toPx() }
     val tile = with(density) { TILE.toPx() }
     /** One small picture on a video or picture clip. */
-    val slot = with(density) { 54.dp.toPx() }
+    val slot = with(density) { 62.dp.toPx() }
     val pitch = with(density) { (TILE + 8.dp).toPx() }
     val edge = with(density) { 48.dp.toPx() }
-    val rowTop = with(density) { (laneAt + 36.dp).toPx() }
+    val rowTop = with(density) { (laneAt + 66.dp).toPx() }
     val rowHeight = with(density) { 30.dp.toPx() }
     val rowPitch = with(density) { ROW_PITCH.toPx() }
     /** The most the row runs on by in one frame, under a finger at the side. */
@@ -740,7 +739,7 @@ private class TimelineGesture(
         when (mode) {
             Mode.PENDING -> if (!cut && !stoppedFling) {
                 val x = start.x - xOf(row.lengthUs)
-                val onPlus = x in (metrics.plusGap - metrics.reach)..(metrics.plusGap + metrics.plus + metrics.reach)
+                val onPlus = x in metrics.plusGap..(metrics.plusGap + metrics.plus)
                 if (onPlus && start.y in metrics.laneTop..(metrics.laneTop + metrics.laneHeight)) add()
                 else select(clipAt(start)?.id)
             }
@@ -960,23 +959,19 @@ private fun Clips(
                     }
                 }
             } else clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
-                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, at(begin), l, r, paced, metrics.laneTop + metrics.laneHeight / 2, metrics.laneHeight - 6.dp.toPx(), 0.4f)
+                val tall = 35.dp.toPx()
+                drawWave(waves[clip.source], close, listen, clip, state.project.muted, from, at(begin), l, r, paced, bottom - 4.dp.toPx() - tall / 2f, tall)
             }
             clipRect(max(l, 0f), metrics.laneTop, min(r, size.width), bottom) {
-                var inner = max(l, 0f) + 8.dp.toPx()
+                val inner = max(l, 0f) + 8.dp.toPx()
                 val pictured = source.picture != null
                 val silent = clip.muted || state.project.muted
                 val pad = 4.dp.toPx()
                 val length = if (visual && i == selected) lengths.tenths(clip.played(to - from)) else null
                 val lengthAt = min(r, size.width) - (length?.size?.width ?: 0) - 8.dp.toPx()
-                if (silent && !clip.still) {
-                    val icon = 16.dp.toPx()
-                    translate(inner, metrics.laneTop + (metrics.laneHeight - icon) / 2) { with(muted) { draw(Size(icon, icon), colorFilter = white) } }
-                    inner += icon + 6.dp.toPx()
-                }
                 names[clip.source]?.let {
                     if (r - inner > 24.dp.toPx()) {
-                        val top = metrics.laneTop + (metrics.laneHeight - it.size.height) / 2
+                        val top = metrics.laneTop + 5.dp.toPx()
                         clipRect(right = if (length != null) max(inner, lengthAt - 2 * pad) else size.width) {
                             if (pictured) drawRoundRect(SHADE, Offset(inner - pad, top - 1.dp.toPx()), Size(it.size.width + 2 * pad, it.size.height + 2.dp.toPx()), CornerRadius(pad))
                             drawText(it, topLeft = Offset(inner, top))
@@ -984,9 +979,12 @@ private fun Clips(
                     }
                 }
                 if (length != null && lengthAt >= inner) {
-                    val top = metrics.laneTop + (metrics.laneHeight - length.size.height) / 2
+                    val top = metrics.laneTop + 5.dp.toPx()
                     drawRoundRect(SHADE, Offset(lengthAt - pad, top - 1.dp.toPx()), Size(length.size.width + 2 * pad, length.size.height + 2.dp.toPx()), CornerRadius(pad))
                     drawText(length, topLeft = Offset(lengthAt, top))
+                }
+                if (silent && !clip.still) translate(inner - 2.dp.toPx(), bottom - 23.dp.toPx()) {
+                    with(muted) { draw(Size(18.dp.toPx(), 18.dp.toPx()), colorFilter = white) }
                 }
             }
         }
@@ -1010,8 +1008,8 @@ private fun Clips(
         val end = xOf(row.lengthUs + pushed) + metrics.plusGap
         if (end < size.width) {
             val top = metrics.laneTop + (metrics.laneHeight - metrics.plus) / 2f
-            drawRoundRect(ink.copy(alpha = 0.88f), Offset(end, top), Size(metrics.plus, metrics.plus), CornerRadius(10.dp.toPx()))
-            val inset = 6.dp.toPx()
+            drawRoundRect(ink.copy(alpha = 0.88f), Offset(end, top), Size(metrics.plus, metrics.plus), CornerRadius(16.dp.toPx()))
+            val inset = 11.dp.toPx()
             translate(end + inset, top + inset) { with(plus) { draw(Size(metrics.plus - 2 * inset, metrics.plus - 2 * inset), colorFilter = plusInk) } }
         }
 
@@ -1243,7 +1241,7 @@ private fun Tiles(timeline: TimelineState, metrics: Metrics, state: StudioState,
 
     Box(modifier = Modifier.fillMaxSize()) {
         val top = metrics.laneTop
-        val round = RoundedCornerShape(12.dp)
+        val round = RoundedCornerShape(14.dp)
         if (timeline.sinks) Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -1324,7 +1322,7 @@ private val WORDS = Color(0xFF6B5526)
 private val DRAWING = Color(0xFF5C3F63)
 private val ROW_PITCH = 34.dp
 /** A clip while they are put in order. */
-private val TILE = 44.dp
+private val TILE = 54.dp
 /** More audio rows than this are scrolled. */
 private const val ROWS_SHOWN = 3
 /** Of the rows in front; the part of one tells that there are more. */
