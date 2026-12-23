@@ -1851,6 +1851,9 @@
     <string name="backup_entries_label">Entries</string>
     <string name="backup_categories_label">Categories</string>
     <string name="search_no_results">No results for %1$s</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_next">Next</string>
+    <string name="player_previous">Previous</string>
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_close">Close player</string>

@@ -1791,6 +1791,9 @@
     <string name="backup_entries_label">Girişler</string>
     <string name="backup_categories_label">Kategoriler</string>
     <string name="search_no_results">%1$s için sonuç yok</string>
+    <string name="player_up_next">Sıradaki</string>
+    <string name="player_next">Sonraki</string>
+    <string name="player_previous">Önceki</string>
     <string name="player_play">Oynat</string>
     <string name="player_pause">Duraklat</string>
     <string name="player_close">Oynatıcıyı kapat</string>

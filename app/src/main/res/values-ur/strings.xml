@@ -1791,6 +1791,9 @@
     <string name="backup_entries_label">اندراجات</string>
     <string name="backup_categories_label">زمرے</string>
     <string name="search_no_results">%1$s کے لیے کوئی نتائج نہیں</string>
+    <string name="player_up_next">اس کے بعد</string>
+    <string name="player_next">اگلا</string>
+    <string name="player_previous">پچھلا</string>
     <string name="player_play">چلائیں</string>
     <string name="player_pause">روکیں</string>
     <string name="player_close">پلیئر بند کریں</string>

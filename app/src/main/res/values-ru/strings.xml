@@ -1858,6 +1858,9 @@
     <string name="backup_entries_label">Записи</string>
     <string name="backup_categories_label">Категории</string>
     <string name="search_no_results">Нет результатов для %1$s</string>
+    <string name="player_up_next">Далее</string>
+    <string name="player_next">Следующая</string>
+    <string name="player_previous">Предыдущая</string>
     <string name="player_play">Воспроизвести</string>
     <string name="player_pause">Пауза</string>
     <string name="player_close">Закрыть плеер</string>

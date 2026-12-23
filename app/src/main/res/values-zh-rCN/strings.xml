@@ -1724,6 +1724,9 @@
     <string name="backup_entries_label">条目</string>
     <string name="backup_categories_label">类别</string>
     <string name="search_no_results">没有找到 %1$s 的结果</string>
+    <string name="player_up_next">接下来播放</string>
+    <string name="player_next">下一首</string>
+    <string name="player_previous">上一首</string>
     <string name="player_play">播放</string>
     <string name="player_pause">暂停</string>
     <string name="player_close">关闭播放器</string>

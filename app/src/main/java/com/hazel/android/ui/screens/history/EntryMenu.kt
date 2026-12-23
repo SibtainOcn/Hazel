@@ -55,8 +55,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * All Downloads' item sheet over the picture viewer, with the dialogs its actions open. [entry] is
- * the picture on screen; [onLeave] closes the viewer when an action goes on in the app.
+ * All Downloads' item sheet over the picture viewer and the music player, with the dialogs its actions
+ * open. [entry] is the file it is for; [onLeave] closes what is under it when an action goes on in the app.
  */
 @Composable
 internal fun EntryMenu(
@@ -104,6 +104,15 @@ internal fun EntryMenu(
         onLeave()
     }
 
+    val openTool: (String) -> Unit = { route ->
+        context.startActivity(
+            Intent(context, HazelActivity::class.java)
+                .putExtra(HazelActivity.EXTRA_NAVIGATE_TO, route)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        )
+        onLeave()
+    }
+
     HeldItemSheet(
         held = held,
         history = history,
@@ -146,13 +155,16 @@ internal fun EntryMenu(
                 onTags = { editTags = one },
                 onStudio = {
                     ToolLaunch.studio = listOf(StudioPick(Uri.parse(one.fileUri), one.id))
-                    context.startActivity(
-                        Intent(context, HazelActivity::class.java)
-                            .putExtra(HazelActivity.EXTRA_NAVIGATE_TO, StudioNotifications.ROUTE)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    )
-                    onLeave()
-                }.takeIf { present && one.fileUri.isNotBlank() }
+                    openTool(StudioNotifications.ROUTE)
+                }.takeIf { present && one.fileUri.isNotBlank() },
+                onTrim = {
+                    ToolLaunch.trim = Uri.parse(one.fileUri)
+                    openTool("trimmer")
+                }.takeIf { canTrim(one, present) },
+                onLyrics = {
+                    ToolLaunch.lyrics = Uri.parse(one.fileUri) to one.url
+                    openTool("lyrics_tool")
+                }.takeIf { canEditLyrics(one, present) }
             )
         },
         onSelect = null

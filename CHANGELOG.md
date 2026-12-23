@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What's new thanks you for 300+ stars and introduces Hazel Studio in two animated steps; it opens from Preferences › App settings and is in the settings search.
 - Brown, Caramel and Chestnut accent colors.
 - The Background downloads card in Preferences is redesigned, with an Allow button.
+- The music player is full screen with its controls in thumb reach, Next and Previous (also in the notification and on the lock screen), and Up next and Lyrics tabs; songs play on through the list they were opened from, and holding one, or the 3 dots, opens its options.
+- Empty All Downloads, Hidden and Archived screens have the same look as an empty Saved tab.
+- A download's options sheet stops at 85% of the screen, so what it was opened from stays in sight.
 - The tools menu on Home and Gallery has a coffee card that opens Buy Me a Coffee.
 
 ### Fixed

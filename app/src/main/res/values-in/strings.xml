@@ -1724,6 +1724,9 @@
     <string name="backup_entries_label">Entri</string>
     <string name="backup_categories_label">Kategori</string>
     <string name="search_no_results">Tidak ada hasil untuk %1$s</string>
+    <string name="player_up_next">Berikutnya</string>
+    <string name="player_next">Selanjutnya</string>
+    <string name="player_previous">Sebelumnya</string>
     <string name="player_play">Putar</string>
     <string name="player_pause">Jeda</string>
     <string name="player_close">Tutup pemutar</string>

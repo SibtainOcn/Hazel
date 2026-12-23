@@ -1724,6 +1724,9 @@
     <string name="backup_entries_label">件数</string>
     <string name="backup_categories_label">カテゴリ</string>
     <string name="search_no_results">%1$s の結果はありません</string>
+    <string name="player_up_next">次に再生</string>
+    <string name="player_next">次へ</string>
+    <string name="player_previous">前へ</string>
     <string name="player_play">再生</string>
     <string name="player_pause">一時停止</string>
     <string name="player_close">プレーヤーを閉じる</string>

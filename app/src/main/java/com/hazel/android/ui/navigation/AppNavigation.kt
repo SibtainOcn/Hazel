@@ -742,7 +742,8 @@ fun AppNavigation(
         androidx.compose.runtime.key(media.uri) {
             com.hazel.android.ui.components.player.OfflinePlayer(
                 media = media,
-                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close
+                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close,
+                songs = com.hazel.android.ui.components.player.OfflinePlayback.songs
             )
         }
     }

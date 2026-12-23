@@ -1814,6 +1814,9 @@
     <string name="backup_entries_label">Itens</string>
     <string name="backup_categories_label">Categorias</string>
     <string name="search_no_results">Nenhum resultado para %1$s</string>
+    <string name="player_up_next">A seguir</string>
+    <string name="player_next">Próxima</string>
+    <string name="player_previous">Anterior</string>
     <string name="player_play">Reproduzir</string>
     <string name="player_pause">Pausar</string>
     <string name="player_close">Fechar player</string>

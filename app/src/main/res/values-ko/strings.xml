@@ -1746,6 +1746,9 @@
     <string name="backup_entries_label">항목</string>
     <string name="backup_categories_label">카테고리</string>
     <string name="search_no_results">%1$s에 대한 결과가 없어요</string>
+    <string name="player_up_next">다음 재생</string>
+    <string name="player_next">다음</string>
+    <string name="player_previous">이전</string>
     <string name="player_play">재생</string>
     <string name="player_pause">일시정지</string>
     <string name="player_close">플레이어 닫기</string>

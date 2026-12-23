@@ -1769,6 +1769,9 @@
     <string name="backup_entries_label">प्रविष्टियाँ</string>
     <string name="backup_categories_label">श्रेणियाँ</string>
     <string name="search_no_results">%1$s के लिए कोई नतीजा नहीं</string>
+    <string name="player_up_next">आगे</string>
+    <string name="player_next">अगला</string>
+    <string name="player_previous">पिछला</string>
     <string name="player_play">चलाएं</string>
     <string name="player_pause">रोकें</string>
     <string name="player_close">प्लेयर बंद करें</string>

@@ -163,6 +163,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.pluralStringResource
 import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.theme.glassBackdrop
@@ -348,12 +349,15 @@ fun HistoryScreen(
     }
 
     val haptics = rememberHaptics()
-    fun actionsFor(entry: HistoryEntry): EntryActions {
+    /** [songs]: the list a song opened from here plays on through. */
+    fun actionsFor(entry: HistoryEntry, songs: List<HistoryEntry> = visible): EntryActions {
         val present = presence[entry.id] ?: true
         val open: () -> Unit = {
             scope.launch {
                 if (MediaPresence.refresh(context, entry.fileUri)) {
-                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry, visible)
+                    com.hazel.android.ui.components.player.OfflinePlayback.play(
+                        context, entry, if (entry.isImage) visible else songs.filter { presence[it.id] != false }
+                    )
                 } else {
                     presence[entry.id] = false
                     if (entry.id in unreachable) {
@@ -675,29 +679,11 @@ fun HistoryScreen(
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (visible.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    Icons.Filled.Download,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    stringResource(
-                        if (history.isEmpty()) view.emptyRes
-                        else R.string.history_empty_filtered
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            com.hazel.android.ui.components.EmptyState(
+                icon = rememberVectorPainter(view.icon),
+                title = stringResource(if (history.isEmpty()) view.emptyRes else R.string.history_empty_filtered),
+                modifier = Modifier.fillMaxSize()
+            )
         } else {
             val listState = rememberLazyListState()
             val newestId = history.maxOfOrNull { it.id }
@@ -769,7 +755,7 @@ fun HistoryScreen(
                         group = line.group,
                         present = { presence[it.id] ?: true },
                         onOpenGroup = { tagFilter = line.group.tag },
-                        onOpen = { actionsFor(it).onOpen() },
+                        onOpen = { actionsFor(it, line.group.entries).onOpen() },
                         onHold = { actionsFor(it).onHold() },
                         modifier = modifier.scrollShrink(shrink),
                         picked = if (selecting) { entry -> entry.id in selected } else null,
@@ -1215,11 +1201,12 @@ internal class EntryActions(
 /** Which downloads the screen lists: the main list, the files hidden from gallery apps, or the archive. */
 enum class HistoryView(
     @param:androidx.annotation.StringRes val titleRes: Int,
-    @param:androidx.annotation.StringRes val emptyRes: Int
+    @param:androidx.annotation.StringRes val emptyRes: Int,
+    val icon: ImageVector
 ) {
-    ALL(R.string.history_title, R.string.history_empty_initial),
-    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty),
-    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty);
+    ALL(R.string.history_title, R.string.history_empty_initial, Icons.Filled.Download),
+    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty, Icons.Filled.HideImage),
+    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty, Icons.Filled.Archive);
 
     /** Hidden files stay in the main list too, since they are hidden from gallery apps, not from Hazel. */
     fun lists(entry: HistoryEntry): Boolean = when (this) {
@@ -1283,11 +1270,11 @@ internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary e
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
 /** Audio or video whose file is still there. */
-private fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
+internal fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
 
 private fun canConvert(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && entry.isVideo
 
-private fun canEditLyrics(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && !entry.isVideo
+internal fun canEditLyrics(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && !entry.isVideo
 
 @Composable
 private fun KindChip(

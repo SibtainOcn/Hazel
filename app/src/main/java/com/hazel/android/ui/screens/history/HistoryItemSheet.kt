@@ -15,6 +15,11 @@ import androidx.compose.material.icons.filled.GraphicEq
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.LaunchedEffect
@@ -213,10 +218,15 @@ internal fun HistoryItemSheetBody(
     val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
     val onSurface = MaterialTheme.colorScheme.onSurface
     val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    // What the sheet was opened from stays in sight above it. The body is held, not the sheet, which
+    // would leave the bottom of the screen.
+    val tallest = (LocalConfiguration.current.screenHeightDp * SHEET_MAX_SHARE).dp - DRAG_HANDLE_HEIGHT -
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(max = tallest)
             .keepFlingInSheet()
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
@@ -259,6 +269,10 @@ internal fun HistoryItemSheetBody(
         }
     }
 }
+
+/** The most of the screen's height the sheet takes. */
+private const val SHEET_MAX_SHARE = 0.85f
+private val DRAG_HANDLE_HEIGHT = 48.dp
 
 /** Where the file is, for the Show file row; null for a file kept inside Hazel. */
 @StringRes
