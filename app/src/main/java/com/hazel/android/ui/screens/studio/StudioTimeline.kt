@@ -589,7 +589,8 @@ internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state
     val length by rememberUpdatedState(state.row.lengthUs)
     val latest = remember { arrayOf(PreviewState()) }
     var playing by remember { mutableStateOf(false) }
-    LaunchedEffect(preview) {
+    // Read again once a kept edit has its clips: until then there is no length for its time to be in.
+    LaunchedEffect(preview, state.row.clips.isEmpty()) {
         preview.state.collect {
             latest[0] = it
             playing = it.playing
