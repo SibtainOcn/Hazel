@@ -1464,11 +1464,12 @@
     <string name="format_sort_file_size">Размер файла</string>
     <string name="format_sort_container">Контейнер</string>
     <string name="format_filter_title">Фильтр форматов</string>
+    <string name="format_filter_show">Показать</string>
     <string name="format_filter_all">Все</string>
     <string name="format_filter_suggested">Рекомендуемые</string>
-    <string name="format_filter_smallest">Наименьший формат (для каждого разрешения)</string>
+    <string name="format_filter_smallest">Наименьшие</string>
     <string name="format_filter_generic">Общие</string>
-    <string name="format_source_title">Источник форматов</string>
+    <string name="format_source_title">Читать через</string>
     <string name="format_source_signed_in_title">NewPipe не может использовать ваш вход</string>
     <string name="format_source_signed_in_body">Для этого сайта сохранён вход, и «Использовать cookie» включено. NewPipe не отправляет cookie, поэтому форматы читает yt-dlp. Выключите «Использовать cookie» в разделе «Файлы cookie», чтобы читать их через NewPipe.</string>
     <string name="format_sort_title">Сортировка</string>

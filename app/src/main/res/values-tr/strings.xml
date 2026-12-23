@@ -1406,11 +1406,12 @@
     <string name="format_sort_file_size">Dosya boyutu</string>
     <string name="format_sort_container">Kapsayıcı</string>
     <string name="format_filter_title">Biçim filtresi</string>
+    <string name="format_filter_show">Göster</string>
     <string name="format_filter_all">Tümü</string>
     <string name="format_filter_suggested">Önerilen</string>
-    <string name="format_filter_smallest">En küçük biçim (çözünürlük başına)</string>
+    <string name="format_filter_smallest">En küçük</string>
     <string name="format_filter_generic">Genel</string>
-    <string name="format_source_title">Biçim kaynağı</string>
+    <string name="format_source_title">Okuma aracı</string>
     <string name="format_source_signed_in_title">NewPipe oturumunuzu kullanamıyor</string>
     <string name="format_source_signed_in_body">Bu sitede kayıtlı bir oturum var ve Çerezleri kullan açık. NewPipe çerez göndermediği için biçimler yt-dlp ile okunur. NewPipe ile okumak için Çerezler\'den Çerezleri kullan seçeneğini kapatın.</string>
     <string name="format_sort_title">Sıralama ölçütü</string>

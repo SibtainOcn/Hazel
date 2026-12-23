@@ -1406,11 +1406,12 @@
     <string name="format_sort_file_size">فائل کا سائز</string>
     <string name="format_sort_container">کنٹینر</string>
     <string name="format_filter_title">فارمیٹ فلٹر</string>
+    <string name="format_filter_show">دکھائیں</string>
     <string name="format_filter_all">سب</string>
     <string name="format_filter_suggested">تجویز کردہ</string>
-    <string name="format_filter_smallest">سب سے چھوٹا فارمیٹ (فی ریزولوشن)</string>
+    <string name="format_filter_smallest">سب سے چھوٹے</string>
     <string name="format_filter_generic">عمومی</string>
-    <string name="format_source_title">فارمیٹس کا ذریعہ</string>
+    <string name="format_source_title">پڑھنے کا ذریعہ</string>
     <string name="format_source_signed_in_title">NewPipe آپ کا سائن ان استعمال نہیں کر سکتا</string>
     <string name="format_source_signed_in_body">اس سائٹ کا سائن ان محفوظ ہے اور کوکیز استعمال کریں آن ہے۔ NewPipe کوکیز نہیں بھیجتا، اس لیے اس کے فارمیٹس yt-dlp پڑھتا ہے۔ NewPipe سے پڑھنے کے لیے کوکیز میں کوکیز استعمال کریں بند کریں۔</string>
     <string name="format_sort_title">ترتیب دیں بذریعہ</string>

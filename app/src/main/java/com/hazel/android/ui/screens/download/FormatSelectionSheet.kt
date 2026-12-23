@@ -11,6 +11,11 @@
 
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.screens.studio.StudioChip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.FlowRow
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.ui.res.vectorResource
 import com.hazel.android.ui.theme.sheetBlackColor
@@ -43,10 +48,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -350,12 +351,23 @@ fun FormatSelectionSheet(
 
                 // layout-safe: the actions as one group; SheetHeaderLayout moves it under the heading
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    HeaderIconButton(
-                        icon = Icons.Outlined.Tune,
-                        shape = MaterialShapes.Pentagon.toShape(),
-                        description = stringResource(R.string.format_filter_title),
-                        onClick = { filterSheetOpen = true }
-                    )
+                    Box {
+                        HeaderIconButton(
+                            icon = Icons.Outlined.Tune,
+                            shape = MaterialShapes.Pentagon.toShape(),
+                            description = stringResource(R.string.format_filter_title),
+                            onClick = { filterSheetOpen = true }
+                        )
+                        // The list is not in its usual order, or holds back some formats.
+                        if (filter != FormatFilter.ALL || sort != FormatSort.QUALITY) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(10.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            )
+                        }
+                    }
 
                     if (onRefresh != null) {
                         Spacer(modifier = Modifier.width(8.dp))
@@ -547,19 +559,13 @@ fun FormatSelectionSheet(
             filter = filter,
             sort = sort,
             source = source.takeIf { canChooseSource && onRefresh != null },
-            onFilter = {
-                filter = it
-                filterSheetOpen = false
-            },
-            onSort = {
-                sort = it
-                filterSheetOpen = false
-            },
+            onFilter = { filter = it },
+            onSort = { sort = it },
             onSource = { picked ->
-                filterSheetOpen = false
                 if (picked == ListingSource.NEWPIPE && signedIn) {
+                    filterSheetOpen = false
                     signInNotice = true
-                } else if (picked != readSource || !info.hasResolvedFormats) {
+                } else if (picked != source || (!info.hasResolvedFormats && !isLoadingFormats)) {
                     chosenSource = picked
                     filter = FormatFilter.ALL
                     refresh(picked, false)
@@ -789,9 +795,9 @@ internal fun HeaderIconButton(
 /**
  * What the format list shows, how it is ordered, and which reader its formats come from.
  *
- * Each section is a short list with the current choice ticked, and a choice applies and
- * closes the sheet at once. [source] is null where the links cannot be read both ways, and
- * the section is then left out rather than offering a reader that would not work.
+ * A choice applies at once and the sheet stays open for the next one. [source] is null
+ * where the links cannot be read both ways, and the section is then left out rather than
+ * offering a reader that would not work.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -807,18 +813,18 @@ private fun FormatFilterSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = sheetBlackColor,
-        dragHandle = null
+        containerColor = sheetButtonColor
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .keepFlingInSheet()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             FilterGroup(
-                title = stringResource(R.string.format_filter_title),
+                title = stringResource(R.string.format_filter_show),
                 labels = FormatFilter.entries.map { stringResource(it.labelRes) },
                 selected = filter.ordinal,
                 onSelect = { onFilter(FormatFilter.entries[it]) }
@@ -845,58 +851,26 @@ private fun FormatFilterSheet(
     }
 }
 
-/**
- * One section as a segmented list: rows joined by small gaps, the outer corners round and
- * the inner ones tight, and a cookie marking the choice.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** One section: its name over a chip for each choice, wrapping onto more lines where they do not fit. */
 @Composable
 private fun FilterGroup(title: String, labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Text(
-        title,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp)
-    )
-    val outer = 20.dp
-    val inner = 6.dp
-    val mark = MaterialShapes.Cookie9Sided.toShape()
     val haptics = rememberHaptics()
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        labels.forEachIndexed { index, label ->
-            val on = index == selected
-            val top = if (index == 0) outer else inner
-            val bottom = if (index == labels.lastIndex) outer else inner
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-                    .background(
-                        if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
-                    )
-                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(index); if (!on) haptics.pick() })
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .then(
-                            if (on) Modifier.clip(mark).background(MaterialTheme.colorScheme.primary)
-                            else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        )
-                )
+    Column {
+        Text(
+            title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp).semantics { heading() }
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().selectableGroup()
+        ) {
+            labels.forEachIndexed { index, label ->
+                StudioChip(label, chosen = index == selected) {
+                    if (index != selected) haptics.pick()
+                    onSelect(index)
+                }
             }
         }
     }

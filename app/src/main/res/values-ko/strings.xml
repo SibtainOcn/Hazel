@@ -1364,11 +1364,12 @@
     <string name="format_sort_file_size">파일 크기</string>
     <string name="format_sort_container">컨테이너</string>
     <string name="format_filter_title">형식 필터</string>
+    <string name="format_filter_show">표시</string>
     <string name="format_filter_all">전체</string>
     <string name="format_filter_suggested">추천</string>
-    <string name="format_filter_smallest">가장 작은 형식 (해상도별)</string>
+    <string name="format_filter_smallest">가장 작은</string>
     <string name="format_filter_generic">일반</string>
-    <string name="format_source_title">형식 소스</string>
+    <string name="format_source_title">읽기 도구</string>
     <string name="format_source_signed_in_title">NewPipe는 로그인을 사용할 수 없어요</string>
     <string name="format_source_signed_in_body">이 사이트에 저장된 로그인이 있고 쿠키 사용이 켜져 있어요. NewPipe는 쿠키를 보내지 않으므로 yt-dlp로 형식을 읽어요. NewPipe로 읽으려면 쿠키에서 쿠키 사용을 꺼 주세요.</string>
     <string name="format_sort_title">정렬 기준</string>

@@ -1285,8 +1285,10 @@ class DownloadViewModel : ViewModel() {
      */
     fun refreshFormats(infos: List<MediaInfo>, source: ListingSource? = null, fresh: Boolean = true) {
         infos.forEach { info ->
-            // Nothing to do for a link already showing that reader's read, unless asked again.
-            if (!fresh && source != null && info.hasResolvedFormats && info.readBy == source) return@forEach
+            // Nothing to do for a link already showing that reader's read, unless asked again or
+            // another reader's read is on its way to replace it.
+            val shown = info.hasResolvedFormats && info.readBy == source && info.url !in _formatsReading.value
+            if (!fresh && source != null && shown) return@forEach
             readFormatsOf(info, fresh = fresh, source = source, queueIfRunning = true)
         }
     }
