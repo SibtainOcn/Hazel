@@ -97,7 +97,7 @@ internal fun HistoryItemSheet(
     entry: HistoryEntry,
     present: Boolean,
     actions: EntryActions,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     // Two stops, as every other full-height sheet: no half-open stop to fight a scrolling body.
@@ -137,7 +137,8 @@ internal fun HeldItemSheet(
     presence: Map<Long, Boolean>,
     selecting: Boolean,
     actionsFor: (HistoryEntry) -> EntryActions,
-    onSelect: (HistoryEntry) -> Unit
+    /** Null where there is no list to pick from. */
+    onSelect: ((HistoryEntry) -> Unit)?
 ) {
     val id = held.value ?: return
     val entry = remember(id, history) { history.firstOrNull { it.id == id } }
@@ -151,7 +152,7 @@ internal fun HeldItemSheet(
         entry = entry,
         present = present,
         actions = actions,
-        onSelect = { onSelect(entry) },
+        onSelect = onSelect?.let { pick -> { pick(entry) } },
         onDismiss = { held.value = null }
     )
 }
@@ -179,7 +180,7 @@ internal fun HistoryItemSheetBody(
     entry: HistoryEntry,
     present: Boolean,
     actions: EntryActions,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
     close: (() -> Unit) -> Unit
 ) {
     val context = LocalContext.current
@@ -189,7 +190,7 @@ internal fun HistoryItemSheetBody(
     val place = placeRes?.let { stringResource(it) }
     val tiles = buildList {
         actions.onFetchAgain?.let { add(SheetAction(R.string.history_card_fetch, Icons.Filled.Refresh, it)) }
-        add(SheetAction(R.string.history_menu_select, Icons.Filled.Checklist, onSelect))
+        onSelect?.let { add(SheetAction(R.string.history_menu_select, Icons.Filled.Checklist, it)) }
         add(SheetAction(R.string.history_card_properties, Icons.Filled.Info, actions.onProperties))
         if (present) add(SheetAction(R.string.properties_share, Icons.Filled.Share, actions.onShare))
     }

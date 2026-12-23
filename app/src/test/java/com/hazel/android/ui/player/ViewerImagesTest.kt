@@ -35,4 +35,14 @@ class ViewerImagesTest {
         assertEquals(listOf("a", "b"), viewerImages(history, null, "b").map { it.fileUri })
         assertTrue(viewerImages(history, longArrayOf(3), "a").isEmpty())
     }
+
+    @Test
+    fun `a hidden picture stays at its new place, a removed one leaves`() {
+        val shown = listOf(
+            ViewerImage("a", "image/jpeg", "", 1), ViewerImage("b", "image/jpeg", "", 2), ViewerImage("own", "image/jpeg", "")
+        )
+        val live = liveImages(shown, listOf(entry(1, "a2")))
+        assertEquals(listOf("a2", "own"), live.map { it.uri })
+        assertEquals(shown[0].key, live[0].key)
+    }
 }

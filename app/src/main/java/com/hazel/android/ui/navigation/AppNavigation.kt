@@ -396,16 +396,7 @@ fun AppNavigation(
                 },
                 onDownloadAgain = { entry ->
                     if (entry.isGallery) {
-                        // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
-                        context.startActivity(
-                            android.content.Intent(android.content.Intent.ACTION_SEND)
-                                .setComponent(
-                                    com.hazel.android.util.AppIcon.current(context)
-                                        .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
-                                )
-                                .setType("text/plain")
-                                .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
-                        )
+                        com.hazel.android.ui.screens.history.saveGalleryAgain(context, entry.url)
                     } else {
                         downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo, checkRepeats = false)
                         haptics.confirm()

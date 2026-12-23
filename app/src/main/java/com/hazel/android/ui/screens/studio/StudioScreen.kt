@@ -144,9 +144,10 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
 
     LaunchedEffect(saved) { if (saved != null) StudioExport.reopen(context, saved) }
     // Downloads sent here go after what is in the edit, once an export still running is done with it.
-    val handed = remember { ToolLaunch.studio != null }
-    LaunchedEffect(Unit) {
-        if (!handed) return@LaunchedEffect
+    var handed by remember { mutableStateOf(ToolLaunch.studio != null) }
+    var arrivals by remember { mutableIntStateOf(0) }
+    LaunchedEffect(arrivals) {
+        if (ToolLaunch.studio == null) return@LaunchedEffect
         StudioExport.dismiss(context)
         StudioExport.state.first { it !is StudioExport.State.Running && it !is StudioExport.State.Saved }
         val files = ToolLaunch.studio ?: return@LaunchedEffect
@@ -156,6 +157,11 @@ fun StudioScreen(saved: Long?, onBack: () -> Unit) {
     LifecycleStartEffect(vm) {
         StudioExport.watched = true
         vm.front(true)
+        // Sent from the picture viewer while Studio was already the screen behind it.
+        if (ToolLaunch.studio != null) {
+            handed = true
+            arrivals++
+        }
         onStopOrDispose {
             StudioExport.watched = false
             vm.front(false)

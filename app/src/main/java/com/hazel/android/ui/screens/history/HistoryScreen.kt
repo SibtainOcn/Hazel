@@ -321,36 +321,14 @@ fun HistoryScreen(
         exitSelection()
     }
 
-    val moveHidden: (Collection<HistoryEntry>, Boolean) -> Unit = { entries, hide ->
-        val targets = entries.filter {
-            it.hidden != hide && presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri)
-        }
+    val moveFiles: (Collection<HistoryEntry>, Boolean) -> Unit = { entries, hide ->
         exitSelection()
-        if (targets.isEmpty()) {
-            val count = entries.count { it.hidden != hide }.coerceAtLeast(1)
-            toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, count, count), ok = false)
-        } else scope.launch {
-            val moved = if (hide) HiddenFiles.hide(context, targets) else HiddenFiles.show(context, targets)
-            val oldUri = targets.associate { it.id to it.fileUri }
-            val sameFile = all.groupBy { it.fileUri }
-            val everyEntry = HashMap(moved)
-            moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
-            DownloadHistoryRepository.setHidden(context, everyEntry)
-            val failed = entries.count { it.hidden != hide } - moved.size
-            when {
-                failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed), ok = false)
-                else -> toast(
-                    resources.getQuantityString(
-                        if (hide) R.plurals.history_toast_hidden else R.plurals.history_toast_unhidden, moved.size, moved.size
-                    )
-                )
-            }
-        }
+        scope.launch { moveHidden(context, resources, entries, hide, all, { presence[it.id] != false }, ::toast) }
     }
     val hideOrShow: (Collection<HistoryEntry>) -> Unit = { entries ->
         when {
-            entries.all { it.hidden } -> moveHidden(entries, false)
-            hideHintSeen -> moveHidden(entries, true)
+            entries.all { it.hidden } -> moveFiles(entries, false)
+            hideHintSeen -> moveFiles(entries, true)
             else -> confirmHide = entries.toList()
         }
     }
@@ -1013,23 +991,11 @@ fun HistoryScreen(
     }
 
     confirmHide?.let { entries ->
-        AlertDialog(
-            onDismissRequest = { confirmHide = null },
-            title = { Text(stringResource(R.string.history_hide_dialog_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.history_hide_dialog_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmHide = null
-                    scope.launch { SettingsRepository.setHideHintSeen(context) }
-                    moveHidden(entries, true)
-                }) { Text(stringResource(R.string.history_hide_dialog_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmHide = null }) {
-                    Text(stringResource(R.string.history_clear_dialog_cancel))
-                }
-            }
-        )
+        HideFilesDialog(onDismiss = { confirmHide = null }) {
+            confirmHide = null
+            scope.launch { SettingsRepository.setHideHintSeen(context) }
+            moveFiles(entries, true)
+        }
     }
 
     confirmDelete?.let { entries ->
