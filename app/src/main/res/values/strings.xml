@@ -1126,6 +1126,7 @@
     <string name="toast_download_standby">Hazel is on standby.</string>
     <string name="toast_saved_incognito">Not saved while incognito is on</string>
     <string name="toast_files_kept">Some files were kept inside Hazel. Move them from Temporary Files.</string>
+    <string name="toast_subtitles_refused">The site refused some subtitles, so the video was saved without them.</string>
     <string name="save_to_hazel">Save to Hazel</string>
     <string name="guide_share_save">Keeps the link for later</string>
     <string name="saved_download_now">Download now</string>

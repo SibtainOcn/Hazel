@@ -1105,6 +1105,7 @@
     <string name="toast_download_standby">Hazel तैयार खड़ा है।</string>
     <string name="toast_saved_incognito">इनकॉग्निटो चालू होने पर सहेजा नहीं जाता</string>
     <string name="toast_files_kept">कुछ फ़ाइलें Hazel में ही रखी गईं। उन्हें अस्थायी फ़ाइलें से ले जाएँ।</string>
+    <string name="toast_subtitles_refused">साइट ने कुछ सबटाइटल नहीं दिए, इसलिए वीडियो उनके बिना सहेजा गया।</string>
     <string name="save_to_hazel">Hazel में सहेजें</string>
     <string name="guide_share_save">लिंक बाद के लिए रखता है</string>
     <string name="saved_download_now">अभी डाउनलोड करें</string>

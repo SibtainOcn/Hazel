@@ -502,6 +502,8 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
     // The track for the soundtrack that was chosen, not whichever the source listed
     // first. A queued item is rebuilt from these fields alone, so a language recorded
     // here and a track recorded from somewhere else would disagree at download time.
+    // A ladder row queued before the formats were read still has to carry the preferred language.
+    val language = audioLanguage ?: options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
     val mergeAudio =
         if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
     return QueuedDownload(
@@ -528,7 +530,7 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
         mediaKey = info.mediaKey,
-        audioLanguage = audioLanguage,
+        audioLanguage = language,
         options = (if (format.hasVideo) options.withBurnTrack(info) else options)
             .let { o -> lyrics?.let { o.copy(lyrics = it) } ?: o }
     )

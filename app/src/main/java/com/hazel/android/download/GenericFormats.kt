@@ -75,8 +75,18 @@ object GenericFormats {
      */
     fun nearestSort(format: MediaFormat, preferred: VideoCodec?): String? {
         val codec = (VideoCodec.of(format) ?: preferred)?.let { "vcodec:${it.sortKey}" }
-        val res = format.lines.takeIf { it > 0 }?.let { "res:$it" } ?: codec?.let { "res" }
+        val res = format.shortSide.takeIf { it > 0 }?.let { "res:$it" } ?: codec?.let { "res" }
         return listOfNotNull(res, codec).joinToString(",").ifEmpty { null }
+    }
+
+    /**
+     * [format]'s sort with [codec] added after what the row asks for first, so it decides between
+     * streams of that quality and never costs resolution or bitrate.
+     */
+    fun sortWith(format: MediaFormat, codec: String?): String? {
+        if (codec == null) return format.sort
+        val asked = (format.sort ?: if (format.hasVideo) "res" else "abr").split(',')
+        return (asked.take(1) + codec + asked.drop(1)).joinToString(",")
     }
 
     /** The video ladder, named with [bestLabel] and [worstLabel] in the user's language. */

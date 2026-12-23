@@ -54,6 +54,42 @@ class VideoPickTest {
         }
     }
 
+    private fun stream(id: String, w: Int, h: Int, codec: String = "avc1") = MediaFormat(
+        id, id, id, null, "mp4", codec, null, h, 30, 0.0, 0L, hasVideo = true, hasAudio = false, width = w
+    )
+
+    private fun of(vararg formats: MediaFormat) = MediaInfo("u", "t", "", null, 1, formats.toList(), emptyList())
+
+    @Test
+    fun `a cropped film stands on the step sites give it`() {
+        val film = of(stream("4k", 3840, 1600), stream("1440", 2560, 1066), stream("1080", 1920, 800), stream("720", 1280, 534))
+        assertEquals("1080", film.pick(1080))
+        assertEquals("1440", film.pick(1440))
+        assertEquals("720", film.pick(720))
+        assertEquals("res:800,vcodec:h264", GenericFormats.nearestSort(film.videoFormats[2], null))
+        // A phone's long screen keeps the step its shorter side is on.
+        assertEquals("720", of(stream("720", 1600, 720), stream("480", 1066, 480)).pick(720))
+        // An encoder's odd size is not another quality.
+        assertEquals("avc", of(stream("vp9", 1080, 1920, "vp9"), stream("avc", 1078, 1920)).pick(1080))
+    }
+
+    @Test
+    fun `a stream that reports no size is not taken for the smallest`() {
+        val read = of(stream("source", 0, 0), stream("720", 1280, 720), stream("360", 640, 360))
+        assertEquals("360", read.pick(WORST_HEIGHT))
+        assertEquals("360", read.pick(240))
+        assertEquals("source", of(stream("source", 0, 0)).pick(WORST_HEIGHT))
+    }
+
+    @Test
+    fun `the preferred codec is sorted right after what the row asks for`() {
+        assertEquals("+res,vcodec:h264,+br", GenericFormats.sortWith(WORST_VIDEO, "vcodec:h264"))
+        assertEquals("res:720,vcodec:h264", GenericFormats.sortWith(GenericFormats.heightCeiling(720), "vcodec:h264"))
+        assertEquals("res,vcodec:h264", GenericFormats.sortWith(MediaProbe.BEST_VIDEO, "vcodec:h264"))
+        assertEquals("abr,acodec:opus", GenericFormats.sortWith(MediaProbe.BEST_AUDIO, "acodec:opus"))
+        assertEquals(null, GenericFormats.sortWith(MediaProbe.BEST_VIDEO, null))
+    }
+
     @Test
     fun `each codec is kept at the chosen quality`() {
         for (vertical in listOf(false, true)) {

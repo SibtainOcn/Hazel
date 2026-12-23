@@ -38,6 +38,7 @@ import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.newpipe.NewPipeEngine
 import com.hazel.android.util.StoragePaths
 import com.hazel.android.runtime.EngineRuntime
+import com.hazel.android.runtime.YtDlpException
 import com.hazel.android.runtime.YtDlpRequest
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
@@ -670,8 +671,9 @@ class DownloadViewModel : ViewModel() {
             when {
                 results.size > 1 -> {
                     val plans = results.mapNotNull { info ->
-                        GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference)?.let {
-                            DownloadPlan(info, it, info.title, info.uploader, audioLanguage)
+                        val language = info.languageFor(audioLanguage, options.preferredAudioLanguage)
+                        GenericFormats.applyTo(info, format, language, options.videoCodecPreference, options.audioCodecPreference)?.let {
+                            DownloadPlan(info, it, info.title, info.uploader, language)
                         }
                     }
                     val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
@@ -683,8 +685,9 @@ class DownloadViewModel : ViewModel() {
 
                 results.size == 1 -> {
                     val info = results.first()
-                    val chosen = GenericFormats.applyTo(info, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
-                    if (checkRepeats && Repeats.withoutRepeats(app, listOf(DownloadPlan(info, chosen, title, author, audioLanguage)), options).isEmpty()) {
+                    val language = info.languageFor(audioLanguage, options.preferredAudioLanguage)
+                    val chosen = GenericFormats.applyTo(info, format, language, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                    if (checkRepeats && Repeats.withoutRepeats(app, listOf(DownloadPlan(info, chosen, title, author, language)), options).isEmpty()) {
                         return@launch
                     }
                     onQueued?.invoke()
@@ -694,7 +697,7 @@ class DownloadViewModel : ViewModel() {
                         options = options,
                         title = title.ifBlank { info.title },
                         author = author.ifBlank { info.uploader },
-                        audioLanguage = audioLanguage,
+                        audioLanguage = language,
                         treeUri = treeUri,
                         info = info
                     )
@@ -794,15 +797,15 @@ class DownloadViewModel : ViewModel() {
                         )
                     }
                 }.distinctBy { it.url }.let { readInFull(it) }
-                // Audio only takes the sound alone, in the preferred language and codec where
-                // the source has them. Best audio stands in for a link read without its
-                // formats, and is extracted from a combined file if need be.
-                val language = options.preferredAudioLanguage.ifBlank { null }.takeIf { audioOnly }
+                // The sound is in the preferred language where the source has it; audio only takes
+                // it alone, in the preferred codec. Best audio stands in for a link read without
+                // its formats, and is extracted from a combined file if need be.
                 val plans = items.map { info ->
+                    val language = info.languageFor(null, options.preferredAudioLanguage)
                     val format = if (audioOnly) {
                         info.autoPick(false, 0, language, options.audioCodecPreference) ?: BatchAudioFormats.BEST
                     } else {
-                        GenericFormats.applyTo(info, step, null, options.videoCodecPreference) ?: step
+                        GenericFormats.applyTo(info, step, language, options.videoCodecPreference) ?: step
                     }
                     DownloadPlan(info, format, info.title, info.uploader, language)
                 }
@@ -943,7 +946,8 @@ class DownloadViewModel : ViewModel() {
                     ?.takeIf { it.hasResolvedFormats }
                     ?: InfoCache.metadataFor(info.url)?.takeIf { it.hasResolvedFormats }
                     ?: info
-                val chosen = GenericFormats.applyTo(read, format, audioLanguage, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                val language = read.languageFor(audioLanguage, options.preferredAudioLanguage)
+                val chosen = GenericFormats.applyTo(read, format, language, options.videoCodecPreference, options.audioCodecPreference) ?: format
                 dropWaiting()
                 startDownload(
                     context = app,
@@ -951,7 +955,7 @@ class DownloadViewModel : ViewModel() {
                     options = options,
                     title = title.ifBlank { read.title },
                     author = author.ifBlank { read.uploader },
-                    audioLanguage = audioLanguage,
+                    audioLanguage = language,
                     info = read,
                     saveDirs = saveDirs,
                     announce = false
@@ -1932,7 +1936,7 @@ class DownloadViewModel : ViewModel() {
                         val replayed = InfoCache.infoJsonFor(plan.info.url) != null
                         val dropSignIn = planAccess.hasCookies && !plan.info.requiresSignIn
                         if ((!replayed && !dropSignIn) || isCancelled || isBatchCancelled || isPaused ||
-                            restartId == next.id) throw e
+                            restartId == next.id || RunFaults.onlySponsorBlock(e.message)) throw e
 
                         InfoCache.invalidate(plan.info.url)
                         purgeFragments()
@@ -2978,28 +2982,17 @@ class DownloadViewModel : ViewModel() {
         // because it is the container both streams are most likely to fit.
         var needsMerge = false
 
-        val languageFilter = audioLanguage
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "ba[language^=$it]" }
-
         when {
             // Generic rows carry a complete yt-dlp expression already.
             format.isGeneric -> {
-                addOption("-f", format.selector)
-                // A preferred codec is sorted after what the row itself asks for, so it
-                // decides between streams of that quality and never costs resolution or
-                // bitrate. yt-dlp reads "vcodec:h264" as h264 first, then anything plainer.
+                addOption("-f", LanguageSelector.prefer(format.selector, audioLanguage))
+                // yt-dlp reads "vcodec:h264" as h264 first, then anything plainer.
                 val codecSort = if (isVideo) {
                     options.videoCodecPreference?.let { "vcodec:${it.sortKey}" }
                 } else {
                     options.audioCodecPreference?.let { "acodec:${it.sortKey}" }
                 }
-                val sort = when {
-                    codecSort == null -> format.sort
-                    isVideo -> "${format.sort ?: "res"},$codecSort"
-                    else -> "${format.sort ?: "abr"},$codecSort"
-                }
-                sort?.let { addOption("-S", it) }
+                GenericFormats.sortWith(format, codecSort)?.let { addOption("-S", it) }
                 needsMerge = isVideo
             }
             // Video-only stream: pair it with the audio track the sheet named, so the
@@ -3012,9 +3005,9 @@ class DownloadViewModel : ViewModel() {
                     if (audioId != null) append("${format.selector}+$audioId/")
                     // The engine's own way of asking for a soundtrack by name, which is
                     // what still gets the right language when the id above has gone.
-                    languageFilter?.let { append("${format.selector}+$it/") }
-                    append("${format.selector}+bestaudio/${format.selector}/")
-                    append(NEAREST_VIDEO)
+                    append(LanguageSelector.prefer("${format.selector}+ba", audioLanguage))
+                    append("/${format.selector}/")
+                    append(LanguageSelector.prefer(NEAREST_VIDEO, audioLanguage))
                 }
                 GenericFormats.nearestSort(format, options.videoCodecPreference)?.let { addOption("-S", it) }
                 // The one line worth having in the log: what the download actually asked
@@ -3024,15 +3017,12 @@ class DownloadViewModel : ViewModel() {
                 addOption("-f", selector)
                 needsMerge = true
             }
-            // An audio download is already the soundtrack that was chosen, so the filter
+            // An audio download is already the soundtrack that was chosen, so the language
             // only stands in for it if that stream is no longer offered.
-            !isVideo && languageFilter != null ->
-                addOption("-f", "${format.selector}/$languageFilter/$NEAREST_AUDIO")
-
-            !isVideo -> addOption("-f", "${format.selector}/$NEAREST_AUDIO")
+            !isVideo -> addOption("-f", "${format.selector}/${LanguageSelector.prefer(NEAREST_AUDIO, audioLanguage)}")
 
             else -> {
-                addOption("-f", "${format.selector}/$NEAREST_VIDEO")
+                addOption("-f", "${format.selector}/${LanguageSelector.prefer(NEAREST_VIDEO, audioLanguage)}")
                 GenericFormats.nearestSort(format, options.videoCodecPreference)?.let { addOption("-S", it) }
                 needsMerge = true
             }
@@ -3052,6 +3042,8 @@ class DownloadViewModel : ViewModel() {
             val targetFormat = container.lowercase()
             if (targetFormat.isNotBlank() && targetFormat !in setOf("default", "webm")) {
                 addOption("--audio-format", targetFormat)
+                // yt-dlp names the .m4a for ALAC but leaves the encoder to ffmpeg, which takes AAC.
+                if (targetFormat == "alac") addOption("--ppa", "ExtractAudio+ffmpeg_o:-c:a alac -sample_fmt s16p")
             }
             if (options.audioQuality.isNotBlank()) {
                 addOption("--audio-quality", options.audioQuality)
@@ -3337,10 +3329,39 @@ class DownloadViewModel : ViewModel() {
         if (!YtDlpEngine.isBusy) YtDlpEngine.killStrayFfmpeg()
         val watcher = if (liveRun) startCutWatcher() else null
         try {
-            runYtDlp(request)
+            runWithoutRefused(request)
         } finally {
             watcher?.cancel()
         }
+    }
+
+    /** Runs [request], going on without the extras a site or service refuses while the media itself is there. */
+    private fun runWithoutRefused(request: YtDlpRequest) {
+        val refused = mutableListOf<String>()
+        var attempt = request
+        while (true) {
+            try {
+                runYtDlp(attempt)
+                break
+            } catch (e: YtDlpException) {
+                if (RunFaults.onlyMarksMissing(attempt, e.message)) {
+                    Log.w("Hazel", "SponsorBlock did not answer, saved without its marks")
+                    break
+                }
+                val language = RunFaults.refusedSubtitle(e.message)
+                // A burn has nothing to draw without its track, so it fails and says so.
+                if (language == null || refused.size > RunFaults.MAX_REFUSED || ProcessingStep.BURN in plannedSteps ||
+                    isPaused || isCancelled || isBatchCancelled) throw e
+                Log.w("Hazel", "Subtitles refused, going on without: $language")
+                refused += language
+                attempt = RunFaults.withoutSubtitles(request, refused)
+                // With no subtitles left to embed, the ones already fetched for it would be saved as files.
+                if (!attempt.hasOption("--embed-subs") && request.getArguments("--compat-options")?.any { "no-keep-subs" in it } == true) {
+                    downloadDir.listFiles()?.filter { SUBTITLE_FILE.containsMatchIn(it.name) }?.forEach { it.delete() }
+                }
+            }
+        }
+        if (refused.isNotEmpty()) DownloadToasts.show(HazelApp.instance, DownloadToasts.Kind.SUBTITLES_REFUSED)
     }
 
     private fun runYtDlp(request: YtDlpRequest) {
@@ -4062,6 +4083,12 @@ class DownloadViewModel : ViewModel() {
             "no space left" in lower
                 -> "Not enough storage space"
 
+            RunFaults.unknownOption(raw) != null
+                -> "Extra download arguments: ${RunFaults.unknownOption(raw)} is not a yt-dlp option"
+
+            RunFaults.onlySponsorBlock(raw)
+                -> "SponsorBlock did not answer, so its parts could not be cut out. Try again later"
+
             lower.startsWith("trim failed")
                 -> "Trimming failed. Try again, or turn off Trim after download"
 
@@ -4082,7 +4109,7 @@ class DownloadViewModel : ViewModel() {
                     "blocked" in lower
                 -> "This content is not available in your region"
 
-            "age" in lower && ("restricted" in lower || "gate" in lower || "verify" in lower)
+            RunFaults.isAgeLimit(lower)
                 -> "Age-restricted content, cannot download"
 
             "copyright" in lower || "taken down" in lower || "dmca" in lower
@@ -4182,6 +4209,7 @@ class DownloadViewModel : ViewModel() {
 
         const val CUT_POLL_INTERVAL_MS = 1000L
 
+        private val SUBTITLE_FILE = Regex("""\.(vtt|srt|ass|ssa|ttml|dfxp|lrc|json3|srv\d)$""")
         private val THUMBNAIL_FILE = Regex("""\.(webp|jpe?g|png)(\s|\(|$)""")
 
         /** Stages that run once the transfer itself has finished. */

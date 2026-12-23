@@ -40,6 +40,14 @@ class YtDlpRequest(private val urls: List<String>) {
 
     fun hasOption(option: String): Boolean = option in options
 
+    /** The same command without [dropped], and with one value of [option] when given. */
+    fun copyWith(dropped: Set<String>, option: Pair<String, String>? = null): YtDlpRequest {
+        val copy = YtDlpRequest(urls)
+        options.forEach { (name, arguments) -> if (name !in dropped && name != option?.first) copy.options[name] = arguments.toMutableList() }
+        option?.let { (name, argument) -> copy.addOption(name, argument) }
+        return copy.addCommands(commands)
+    }
+
     fun buildCommand(): List<String> = buildList {
         options.forEach { (option, arguments) ->
             arguments.forEach { argument ->

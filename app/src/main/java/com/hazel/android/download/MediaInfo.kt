@@ -124,6 +124,13 @@ data class MediaInfo(
         return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: bestAudio
     }
 
+    /**
+     * The soundtrack a download takes: [chosen], or without a choice the [preferred] one where
+     * this media has it. Before the formats are read the preference stands, for yt-dlp to match.
+     */
+    fun languageFor(chosen: String?, preferred: String): String? =
+        chosen ?: languageMatching(preferred) ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
+
     /** The track a muxed video download takes its sound from, in [language] where there is one. */
     fun mergeAudioFor(language: String?): MediaFormat? {
         if (language.isNullOrBlank()) return mergeAudio
@@ -164,7 +171,7 @@ data class MediaInfo(
 
     private fun pickVideo(concrete: List<MediaFormat>, maxHeight: Int): MediaFormat? {
         if (maxHeight == WORST_HEIGHT) {
-            return concrete.minByOrNull { it.lines } ?: WORST_VIDEO
+            return concrete.smallest() ?: WORST_VIDEO
         }
         if (maxHeight <= 0) return bestVideo
         if (concrete.isEmpty()) {
@@ -174,10 +181,14 @@ data class MediaInfo(
         }
 
         val first = concrete.filter { it.lines in 1..maxHeight }.maxByOrNull { it.lines }
-            ?: concrete.minByOrNull { it.lines }
+            ?: concrete.smallest()
             ?: return bestVideo
         return concrete.directFor(first)
     }
+
+    /** A stream that reports no size may be the largest there is, so it is taken only when none does. */
+    private fun List<MediaFormat>.smallest(): MediaFormat? =
+        filter { it.lines > 0 }.minByOrNull { it.lines } ?: firstOrNull()
 }
 
 /**
@@ -242,8 +253,11 @@ data class MediaFormat(
     /** 0 where the source gave none. */
     val width: Int = 0
 ) {
-    /** The quality in lines: the shorter side, so 1080x1920 is 1080p, as sites and yt-dlp's `res` count it. */
-    val lines: Int get() = if (width > 0 && height > 0) minOf(width, height) else height
+    /** The shorter side, so 1080x1920 counts 1080, as yt-dlp's `res` does. */
+    val shortSide: Int get() = if (width > 0 && height > 0) minOf(width, height) else height
+
+    /** The quality in lines, as sites name it: the shorter side, or the ladder's step for a cropped picture (2560x1066 is 1440p). */
+    val lines: Int get() = shortSide.let { if (it in LADDER) it else qualityRung() }
 
     /**
      * The headline without the measured resolution after it.
@@ -307,10 +321,14 @@ data class MediaFormat(
 /** The quality ceiling that asks for the smallest video a source has rather than a height. */
 const val WORST_HEIGHT = -1
 
-/** The engine's own smallest video with sound, for a link whose formats are not known yet. */
+/**
+ * The smallest video with sound, for a link whose formats are not known yet. By sort, since
+ * yt-dlp's own "worst" is a dubbed soundtrack where there is one; a stream of unknown size comes last.
+ */
 val WORST_VIDEO = MediaFormat(
     formatId = "worst",
-    selector = "wv*+wa/w",
+    selector = "bv*[height>0]+ba/b[height>0]/bv*+ba/b",
+    sort = "+res,+br",
     label = "Worst quality",
     ext = "",
     vcodec = null,
