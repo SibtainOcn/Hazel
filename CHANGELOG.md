@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ## [2.5.0] - 2026-12-23
 ### Added
