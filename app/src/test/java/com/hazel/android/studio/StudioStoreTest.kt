@@ -122,7 +122,7 @@ class StudioStoreTest {
         history.undo()
         assertEquals(start, history.now)
 
-        val bare = JSONObject(StudioStore.encode(edit)).apply { listOf("selected", "position", "zoom", "cover", "target", "details", "quality").forEach(::remove) }
+        val bare = JSONObject(StudioStore.encode(edit)).apply { listOf("selected", "position", "pace", "cover", "target", "details", "quality").forEach(::remove) }
         assertEquals(
             "missing settings take their defaults",
             StudioSnapshot(edit.past, edit.now, edit.future, edit.sources, null, 0, 0f, null, CoverChoice.Keep, StudioPlan.OFFERED.first()),
