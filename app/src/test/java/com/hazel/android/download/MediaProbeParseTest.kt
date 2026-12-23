@@ -290,7 +290,8 @@ class MediaProbeParseTest {
         assertNotNull(ceiling480)
         assertEquals(480, ceiling480.height)
         assertEquals("480p", ceiling480.shortLabel)
-        assertEquals("bv*[height<=480]+ba/b[height<=480]/bv*+ba/b", ceiling480.selector)
+        assertEquals("bv*+ba/b", ceiling480.selector)
+        assertEquals("res:480", ceiling480.sort)
         assertTrue(ceiling480.isGeneric)
 
         val autoBest = fallback.autoPick(isVideo = true, maxHeight = 0)

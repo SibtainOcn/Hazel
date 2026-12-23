@@ -73,11 +73,11 @@ enum class FormatFilter(@param:StringRes val labelRes: Int) {
         /** What makes two streams different choices rather than two sizes of one. */
         fun MediaFormat.kindKey(audio: Boolean): String =
             if (audio) "${AudioCodec.of(this)?.name ?: codecLabel.ifBlank { ext }}|$language"
-            else "$height|${if (fps > 30) "high" else "standard"}|$language"
+            else "$lines|${if (fps > 30) "high" else "standard"}|$language"
 
         /** The quality level a stream sits at: its resolution, or its note for audio. */
         fun MediaFormat.levelKey(audio: Boolean): String =
-            if (audio) "${shortLabel.lowercase()}|$language" else "$height|$language"
+            if (audio) "${shortLabel.lowercase()}|$language" else "$lines|$language"
     }
 }
 

@@ -604,6 +604,7 @@ object MediaProbe {
         val hasAudioKey = json.has("acodec")
 
         val height = json.optInt("height", 0)
+        val width = json.optInt("width", 0)
         val fps = json.optInt("fps", 0)
         val audioExt = json.optString("audio_ext").takeIf { it.isNotBlank() && it != "none" && it != "null" }
         val resolution = json.optString("resolution").lowercase()
@@ -653,7 +654,7 @@ object MediaProbe {
         return MediaFormat(
             formatId = id,
             selector = id,
-            label = buildLabel(json, note, height, fps, hasVideo, id),
+            label = buildLabel(json, note, if (width > 0 && height > 0) minOf(width, height) else height, fps, hasVideo, id),
             // Which dubbed track this is. Reported per format by sources that carry more
             // than one, and absent everywhere else, which is the ordinary case.
             language = json.optString("language")
@@ -670,7 +671,8 @@ object MediaProbe {
             hasAudio = hasAudio,
             hls = json.optString("protocol").startsWith("m3u8"),
             languagePreference = json.optInt("language_preference", -1),
-            sourceQuality = json.optDouble("quality", -1.0).takeIf { !it.isNaN() } ?: -1.0
+            sourceQuality = json.optDouble("quality", -1.0).takeIf { !it.isNaN() } ?: -1.0,
+            width = width
         )
     }
 
@@ -681,7 +683,7 @@ object MediaProbe {
     private fun buildLabel(
         json: JSONObject,
         note: String?,
-        height: Int,
+        lines: Int,
         fps: Int,
         hasVideo: Boolean,
         id: String
@@ -702,7 +704,7 @@ object MediaProbe {
             // The source's own note leads, because it names the step on the ladder the way
             // the site does. The height stands in where there is no note.
             !note.isNullOrBlank() -> note
-            height > 0 -> if (fps > 30) "${height}p$fps" else "${height}p"
+            lines > 0 -> if (fps > 30) "${lines}p$fps" else "${lines}p"
             resolution != null -> resolution
             else -> "Format $id"
         }

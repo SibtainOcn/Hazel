@@ -158,44 +158,30 @@ data class MediaInfo(
         // up resolution for it: a sharper picture in another codec is the better answer.
         val chosen = pickVideo(concrete, maxHeight) ?: return null
         if (videoCodec == null || chosen.isGeneric) return chosen
-        val inCodec = concrete.filter { it.height == chosen.height && videoCodec.matches(it) }
+        val inCodec = concrete.filter { it.lines == chosen.lines && videoCodec.matches(it) }
         return inCodec.firstOrNull { !it.hls } ?: inCodec.firstOrNull() ?: chosen
     }
 
     private fun pickVideo(concrete: List<MediaFormat>, maxHeight: Int): MediaFormat? {
         if (maxHeight == WORST_HEIGHT) {
-            return concrete.minByOrNull { it.height } ?: WORST_VIDEO
+            return concrete.minByOrNull { it.lines } ?: WORST_VIDEO
         }
         if (maxHeight <= 0) return bestVideo
         if (concrete.isEmpty()) {
             // Before the read, the ladder row for that height, so the sheet shows it chosen.
             videoFormats.firstOrNull { it.isGeneric && it.height == maxHeight }?.let { return it }
-            return MediaFormat(
-                formatId = "bv*[height<=$maxHeight]",
-                selector = "bv*[height<=$maxHeight]+ba/b[height<=$maxHeight]/bv*+ba/b",
-                label = "${maxHeight}p",
-                ext = "",
-                vcodec = null,
-                acodec = null,
-                height = maxHeight,
-                fps = 0,
-                bitrateKbps = 0.0,
-                fileSizeBytes = 0L,
-                hasVideo = true,
-                hasAudio = true,
-                isGeneric = true
-            )
+            return GenericFormats.heightCeiling(maxHeight).copy(label = "${maxHeight}p")
         }
 
-        val first = concrete.firstOrNull { it.height in 1..maxHeight }
-            ?: concrete.minByOrNull { it.height }
+        val first = concrete.filter { it.lines in 1..maxHeight }.maxByOrNull { it.lines }
+            ?: concrete.minByOrNull { it.lines }
             ?: return bestVideo
         return concrete.directFor(first)
     }
 }
 
 /**
- * [picked], or a direct stream of the same height in its place when [picked] is HLS: the
+ * [picked], or a direct stream of the same quality in its place when [picked] is HLS: the
  * same frame rate where there is one, so a faster download never costs smoothness.
  */
 internal inline fun List<MediaFormat>.firstDirect(match: (MediaFormat) -> Boolean): MediaFormat? =
@@ -203,7 +189,7 @@ internal inline fun List<MediaFormat>.firstDirect(match: (MediaFormat) -> Boolea
 
 internal fun List<MediaFormat>.directFor(picked: MediaFormat): MediaFormat {
     if (!picked.hls || picked.isGeneric) return picked
-    val direct = filter { !it.hls && !it.isGeneric && it.height == picked.height }
+    val direct = filter { !it.hls && !it.isGeneric && it.lines == picked.lines }
     return direct.firstOrNull { it.fps >= picked.fps } ?: direct.firstOrNull() ?: picked
 }
 
@@ -252,8 +238,13 @@ data class MediaFormat(
     /** yt-dlp's `language_preference`: the original soundtrack ranks above dubbed ones. */
     val languagePreference: Int = -1,
     /** yt-dlp's `quality`: ranks a DRC ("stable volume") track below the plain one. */
-    val sourceQuality: Double = -1.0
+    val sourceQuality: Double = -1.0,
+    /** 0 where the source gave none. */
+    val width: Int = 0
 ) {
+    /** The quality in lines: the shorter side, so 1080x1920 is 1080p, as sites and yt-dlp's `res` count it. */
+    val lines: Int get() = if (width > 0 && height > 0) minOf(width, height) else height
+
     /**
      * The headline without the measured resolution after it.
      *
@@ -356,6 +347,11 @@ enum class VideoCodec(val label: String, private val prefixes: List<String>, val
     fun matches(format: MediaFormat): Boolean {
         val codec = format.vcodec?.lowercase()?.takeIf { it.isNotBlank() && it != "none" } ?: return false
         return prefixes.any { codec.startsWith(it) }
+    }
+
+    companion object {
+        /** The codec [format] carries, or null when it is not one of these. */
+        fun of(format: MediaFormat): VideoCodec? = entries.firstOrNull { it.matches(format) }
     }
 }
 

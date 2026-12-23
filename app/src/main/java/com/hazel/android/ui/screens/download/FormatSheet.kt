@@ -281,7 +281,7 @@ fun FormatSheet(
                 ?: initialFormat?.takeIf { !it.isGeneric && it.hasVideo }
                 ?: info.autoPick(
                     true,
-                    initialFormat?.height ?: options.videoQuality,
+                    initialFormat?.takeIf { it.hasVideo }?.let(GenericFormats::ceilingOf) ?: options.videoQuality,
                     videoCodec = options.videoCodecPreference
                 )
                 ?: info.bestVideo
