@@ -486,7 +486,7 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
     // first. A queued item is rebuilt from these fields alone, so a language recorded
     // here and a track recorded from somewhere else would disagree at download time.
     val mergeAudio =
-        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
+        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage, options.videoContainer) else null
     return QueuedDownload(
         url = info.url,
         title = title,

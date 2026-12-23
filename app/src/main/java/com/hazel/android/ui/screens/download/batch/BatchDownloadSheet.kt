@@ -571,7 +571,7 @@ fun BatchDownloadSheet(
                     BatchDownloadCard(
                         info = info,
                         formatLabel = format?.shortLabel.orEmpty(),
-                        sizeLabel = format?.sizeLabelWith(info.mergeAudioFor(state.languageOf(info))).orEmpty(),
+                        sizeLabel = format?.sizeLabelWith(info.mergeAudioFor(state.languageOf(info), options.videoContainer)).orEmpty(),
                         isVideo = state.isVideo(info),
                         isAdjusted = state.isAdjusted(info),
                         selectionMode = state.selectionMode,

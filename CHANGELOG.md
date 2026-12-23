@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Videos saved as WEBM, MOV, AVI or FLV no longer fail when that format can't hold the codecs: the sound is picked to fit, and the file is saved as MKV where the picture can't.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ## [2.5.0] - 2026-12-23

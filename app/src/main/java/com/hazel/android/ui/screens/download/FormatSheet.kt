@@ -637,7 +637,7 @@ fun FormatSheet(
                 iconShape = MaterialShapes.Cookie7Sided,
                 title = if (videoTab) stringResource(R.string.format_sheet_video_quality)
                 else stringResource(R.string.format_sheet_audio_quality),
-                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage)) } ?: noStream,
+                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage, options.videoContainer)) } ?: noStream,
                 expanded = qualityOpen,
                 onToggle = { toggle(SECTION_QUALITY) }
             ) {
@@ -665,7 +665,7 @@ fun FormatSheet(
                         showChevron = true,
                         // A video-only stream is muxed with an audio track, so the track
                         // that will be used is named alongside it.
-                        mergeAudio = info.mergeAudioFor(audioLanguage)?.takeIf { videoTab },
+                        mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer)?.takeIf { videoTab },
                         showMergeId = true,
                         // The list's own pick is the pentagon; this row only says what is set.
                         pickedShape = false,
@@ -918,7 +918,7 @@ fun FormatSheet(
             canChooseSource = remember(info.url) { NewPipeEngine.handlesStream(info.url) },
             preferredHeight = options.videoQuality,
             readError = formatsError,
-            mergeAudio = info.mergeAudioFor(audioLanguage),
+            mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer),
             onConfirm = { format ->
                 if (format.hasVideo) {
                     pickedVideo = format
