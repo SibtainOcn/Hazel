@@ -369,7 +369,7 @@ fun DocumentationPageScreen(
                 )
             }
 
-            // Until the page has drawn, the shape loader stands over it, so the screen is
+            // Until the page has drawn, the wavy ring stands over it, so the screen is
             // never a blank sheet while the page or file is fetched.
             if (loading && !failed) {
                 Box(
@@ -378,7 +378,7 @@ fun DocumentationPageScreen(
                         .background(background),
                     contentAlignment = Alignment.Center
                 ) {
-                    com.hazel.android.ui.components.HazelLoadingIndicator(size = 56.dp)
+                    com.hazel.android.ui.components.HazelWavyIndicator(size = 48.dp)
                 }
             }
 

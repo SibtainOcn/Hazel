@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.Close
@@ -114,7 +113,7 @@ import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenuItem
-import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.theme.HazelTheme
@@ -295,7 +294,7 @@ class CookieWebViewActivity : ComponentActivity() {
                         modifier = Modifier.heightIn(min = 46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.widthIn(max = 112.dp).padding(horizontal = if (keySite != null) 12.dp else 16.dp)) {
-                            if (saving) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = scheme.onPrimary)
+                            if (saving) HazelWavyIndicator(size = 20.dp, color = scheme.onPrimary)
                             else Text(
                                 stringResource(if (keySite?.readsPage == true) R.string.site_key_use else R.string.cookie_webview_save),
                                 style = MaterialTheme.typography.labelLarge,
@@ -547,7 +546,7 @@ class CookieWebViewActivity : ComponentActivity() {
                     }
                 }
                 if (!firstPaint) {
-                    HazelLoadingIndicator(size = 48.dp, modifier = Modifier.align(Alignment.Center))
+                    HazelWavyIndicator(size = 48.dp, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }

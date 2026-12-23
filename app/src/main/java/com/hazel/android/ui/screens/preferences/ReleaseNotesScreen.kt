@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.HazelWavyIndicator
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -103,7 +103,7 @@ fun ReleaseNotesScreen(onBack: () -> Unit, onOpen: (version: String) -> Unit) {
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).fillMaxWidth().padding(32.dp)
         ) {
-            if (!failed) HazelLoadingIndicator(size = 56.dp)
+            if (!failed) HazelWavyIndicator(size = 48.dp)
             else {
                 Text(stringResource(R.string.docs_error_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))

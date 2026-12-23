@@ -129,7 +129,7 @@ import com.hazel.android.data.SignInCheck
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.ExpressiveTextField
-import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ToneBadge
 import com.hazel.android.ui.components.ModalBottomSheet
@@ -479,7 +479,7 @@ internal fun CookiesBody(
             val saved = entries
             if (saved == null) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
-                    HazelLoadingIndicator(size = 40.dp)
+                    HazelWavyIndicator()
                 }
             } else {
                 if (saved.isNotEmpty() || siteKeys.isNotEmpty()) {
@@ -563,7 +563,7 @@ private fun GroupButton(
         modifier = modifier.heightIn(min = 48.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            if (busy) HazelLoadingIndicator(size = 22.dp)
+            if (busy) HazelWavyIndicator(size = 22.dp, color = ink)
             else Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -889,7 +889,7 @@ private fun AccountSheet(
                             onClick = {},
                             trailing = {
                                 if (checking) {
-                                    HazelLoadingIndicator(size = 28.dp)
+                                    HazelWavyIndicator(size = 28.dp)
                                 } else {
                                     FilledTonalButton(colors = ButtonDefaults.filledTonalButtonColors(containerColor = sheetButtonColor, contentColor = MaterialTheme.colorScheme.onSurface), onClick = {
                                         checking = true
