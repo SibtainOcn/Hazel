@@ -165,6 +165,9 @@ jobs:
         with:
           cache-read-only: true
 
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
+
       # A nightly that fails its tests is not published; the last good one stays up.
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace
