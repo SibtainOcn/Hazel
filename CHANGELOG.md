@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
+### Fixed
+- Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
+- A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
+- Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
+- Waiting and saved downloads keep their quality step and preferred codec after a restart.
+- Gallery shows the right quality on vertical videos and stories, 1080P instead of 1920P.
+
 ## [2.5.0] - 2026-12-23
 ### Added
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.

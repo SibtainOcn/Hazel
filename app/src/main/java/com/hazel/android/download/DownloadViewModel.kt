@@ -777,9 +777,7 @@ class DownloadViewModel : ViewModel() {
                 }
                 val options = SettingsRepository.getDownloadOptions(app).first()
                 val dirs = SettingsRepository.getSaveDirs(app).first()
-                val step = options.videoQuality.takeIf { it > 0 }
-                    ?.let { GenericFormats.heightCeiling(it) }
-                    ?: MediaProbe.BEST_VIDEO
+                val step = GenericFormats.forCeiling(options.videoQuality)
 
                 // A few at a time: retrying every failure at once would otherwise start a
                 // read for each of them together. Apart from the sheets' format reads, so a
@@ -2582,12 +2580,16 @@ class DownloadViewModel : ViewModel() {
                 .firstOrNull { it.id == id }
             ?: return QueueAdjust.GONE
         val wanted = plan.toQueued(options, treeUri).copy(paused = current.paused, id = current.id)
-        // A list read again can report the same streams with other sizes or names; that alone
-        // is no change, and must not start a running link over.
+        // A list read again can report the same streams with other sizes or names, and an entry
+        // from an older version holds no picture size or codec; that alone is no change, and must
+        // not start a running link over.
         val sameChoice = wanted.copy(
             fileSizeBytes = current.fileSizeBytes,
             mergeAudioSizeBytes = current.mergeAudioSizeBytes,
-            formatLabel = current.formatLabel
+            formatLabel = current.formatLabel,
+            width = current.width,
+            height = current.height,
+            vcodec = current.vcodec
         ) == current
         if (sameChoice) return QueueAdjust.UNCHANGED
 
@@ -3014,7 +3016,7 @@ class DownloadViewModel : ViewModel() {
                     append("${format.selector}+bestaudio/${format.selector}/")
                     append(NEAREST_VIDEO)
                 }
-                nearestHeight(format)?.let { addOption("-S", it) }
+                GenericFormats.nearestSort(format, options.videoCodecPreference)?.let { addOption("-S", it) }
                 // The one line worth having in the log: what the download actually asked
                 // for. A soundtrack chosen in the sheet only means anything if it reaches
                 // this expression, and this is where that can be seen.
@@ -3031,7 +3033,7 @@ class DownloadViewModel : ViewModel() {
 
             else -> {
                 addOption("-f", "${format.selector}/$NEAREST_VIDEO")
-                nearestHeight(format)?.let { addOption("-S", it) }
+                GenericFormats.nearestSort(format, options.videoCodecPreference)?.let { addOption("-S", it) }
                 needsMerge = true
             }
         }
@@ -4212,10 +4214,6 @@ class DownloadViewModel : ViewModel() {
          */
         const val NEAREST_VIDEO = "bv*+ba/b"
         const val NEAREST_AUDIO = "ba/b"
-
-        /** The sort that keeps [NEAREST_VIDEO] at the chosen height, when one is known. */
-        fun nearestHeight(format: MediaFormat): String? =
-            format.height.takeIf { it > 0 }?.let { "res:$it" }
 
         /** Containers with no tag atom that can hold cover art. */
         val NO_ARTWORK_CONTAINERS = setOf("webm", "avi", "flv")

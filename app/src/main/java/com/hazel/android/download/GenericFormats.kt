@@ -62,6 +62,23 @@ object GenericFormats {
 
     // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.
 
+    /** The ladder row for a saved quality [ceiling]: the reverse of [ceilingOf]. */
+    fun forCeiling(ceiling: Int): MediaFormat = when {
+        ceiling == WORST_HEIGHT -> WORST_VIDEO
+        ceiling > 0 -> heightCeiling(ceiling)
+        else -> MediaProbe.BEST_VIDEO
+    }
+
+    /**
+     * The format sort that keeps a fallback at [format]'s quality and codec, [preferred] standing in
+     * for a stream whose codec is not known. The codec never costs resolution.
+     */
+    fun nearestSort(format: MediaFormat, preferred: VideoCodec?): String? {
+        val codec = (VideoCodec.of(format) ?: preferred)?.let { "vcodec:${it.sortKey}" }
+        val res = format.lines.takeIf { it > 0 }?.let { "res:$it" } ?: codec?.let { "res" }
+        return listOfNotNull(res, codec).joinToString(",").ifEmpty { null }
+    }
+
     /** The video ladder, named with [bestLabel] and [worstLabel] in the user's language. */
     fun videoLadder(bestLabel: String, worstLabel: String): List<MediaFormat> =
         listOf(MediaProbe.BEST_VIDEO.copy(label = bestLabel)) +
