@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What's new thanks you for 300+ stars and introduces Hazel Studio in two animated steps; it opens from Preferences › App settings and is in the settings search.
 - Brown, Caramel and Chestnut accent colors.
 - The Background downloads card in Preferences is redesigned, with an Allow button.
+- The tools menu on Home and Gallery has a coffee card that opens Buy Me a Coffee.
 
 ### Fixed
 - The app name on the opening screen reads the right way round in right-to-left languages.
@@ -68,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Home-screen widgets open at full width on five-column home screens, with every label at the same size.
 - Downloads in the default Hazel folder open again after a reinstall, once access to the folder is allowed.
 - The Developer card on Support and the language banner use the same fill as the rows instead of a solid accent block.
+- A gallery download you stop is no longer listed as failed.
 
 ### Changed
 - The quick actions widget has Media and Gallery buttons for a copied link, beside Downloads, and both widgets show labels under the icons.
@@ -76,6 +78,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance looks: Daylight turns on accent glass, Sand glass gives way to Teal glass, and the previews match the real colours.
 - A saved link's menu is a sheet like a download's: Download now, quick tiles for Select, Copy, Share and Open link, then Adjust and Remove.
 - Source files and site pages carry a copyright and license header; NOTICE lists the license's additional terms and CITATION.cff the author.
+- Getting started shows each step as a wall of tile cards.
+- The picture viewer's menu opens the same options as All Downloads.
+- The format list's filter is a short sheet of chips that stays open while you pick.
+- Carousels glide past many cards on a fast swipe; in Group by tag the big card shows its title, type and length, and narrow cards no longer show cut titles.
 
 ## [2.4.20] - 2026-12-17
 ### Added

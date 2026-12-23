@@ -13,7 +13,6 @@ package com.hazel.android.ui.screens.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +34,8 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.carousel.CarouselDefaults
+import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.toShape
@@ -44,16 +45,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
-import com.hazel.android.ui.screens.gallery.PageDots
+import com.hazel.android.download.formatDuration
+import com.hazel.android.ui.components.CardTag
+import com.hazel.android.ui.screens.gallery.CarouselPosition
 import com.hazel.android.ui.theme.tonalFill
 
 /** The downloads carrying one tag. */
@@ -191,17 +198,20 @@ internal fun HistoryGroupCard(
             val state = rememberCarouselState { count }
             HorizontalMultiBrowseCarousel(
                 state = state,
+                flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state),
                 preferredItemWidth = 186.dp,
                 itemSpacing = 8.dp,
                 modifier = Modifier.fillMaxWidth().height(200.dp)
             ) { i ->
                 val entry = group.entries[i]
+                val onBigCard = Modifier.fadeWithCard(carouselItemDrawInfo)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .maskClip(RoundedCornerShape(16.dp))
                         .background(colors.surfaceVariant)
                         .combinedClickable(onLongClick = { onHold(entry) }) { onOpen(entry) }
+                        .semantics { contentDescription = entry.title }
                 ) {
                     Artwork(entry, present(entry), Modifier.fillMaxSize())
                     Box(
@@ -216,8 +226,16 @@ internal fun HistoryGroupCard(
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
+                        modifier = Modifier.align(Alignment.BottomStart).then(onBigCard).padding(10.dp)
                     )
+                    Row(
+                        modifier = Modifier.align(Alignment.TopStart).then(onBigCard).padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CardKindMark(kindIcon(entry), mediaKind(entry))
+                        val length = if (entry.isImage) "" else formatDuration(entry.durationSeconds)
+                        if (length.isNotBlank()) CardTag(length, Modifier.padding(start = 6.dp))
+                    }
                     if (picked != null) {
                         val chosen = picked(entry)
                         if (chosen) Box(modifier = Modifier.fillMaxSize().background(colors.primary.copy(alpha = 0.22f)))
@@ -227,22 +245,27 @@ internal fun HistoryGroupCard(
             }
             if (count > 1) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "${state.currentItem + 1} / $count",
-                        style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    PageDots(count = count, current = state.currentItem)
-                }
+                CarouselPosition(state, count, Modifier.align(Alignment.End))
             }
         }
     }
 }
+
+/**
+ * Text on a carousel card: whole on the big card, gone before the card is narrow enough to cut it,
+ * and held to the card's visible edge between the two. Read only while drawing, so a swipe
+ * recomposes nothing.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Modifier.fadeWithCard(info: CarouselItemDrawInfo): Modifier {
+    val toEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    return graphicsLayer {
+        val shown = if (info.maxSize > 0f) info.size / info.maxSize else 0f
+        alpha = ((shown - TEXT_GONE_AT) / (1f - TEXT_GONE_AT)).coerceIn(0f, 1f)
+        translationX = info.maskRect.left.coerceAtLeast(0f) * toEnd
+    }
+}
+
+/** The share of the big card's width at which its text has faded out. */
+private const val TEXT_GONE_AT = 0.85f

@@ -43,6 +43,8 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.carousel.CarouselDefaults
+import androidx.compose.material3.carousel.CarouselState
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.toShape
@@ -138,6 +140,7 @@ internal fun GalleryPostCard(
             Box {
                 HorizontalMultiBrowseCarousel(
                     state = state,
+                    flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state),
                     preferredItemWidth = 186.dp,
                     itemSpacing = 8.dp,
                     modifier = Modifier.fillMaxWidth().height(200.dp)
@@ -188,17 +191,7 @@ internal fun GalleryPostCard(
                 PostDownloadAllChip(onClick = onDownloadAll, modifier = Modifier.weight(1f, fill = false))
                 Spacer(modifier = Modifier.width(12.dp))
                 // Under the carousel, not on the artwork, so it reads on any picture and follows the scroll.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${state.currentItem + 1} / $count",
-                        style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    PageDots(count = count, current = state.currentItem)
-                }
+                CarouselPosition(state, count)
             }
         }
     }
@@ -227,6 +220,23 @@ private fun PostDownloadAllChip(onClick: () -> Unit, modifier: Modifier = Modifi
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize)
         )
+    }
+}
+
+/** "3 / 19" and its dots. It alone reads the current item, so a swipe leaves the card around it be. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CarouselPosition(state: CarouselState, count: Int, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "${state.currentItem + 1} / $count",
+            style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        PageDots(count = count, current = state.currentItem)
     }
 }
 
