@@ -69,6 +69,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -109,6 +110,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -243,6 +246,12 @@ internal class TimelineState {
     var pinched by mutableStateOf(false)
     var fling: Job? = null
 
+    /** Follows a finger that came down, given where the timeline starts in what it touched. */
+    internal var touch: (suspend AwaitPointerEventScope.(down: PointerInputChange, origin: Offset) -> Unit)? = null
+    internal var place: LayoutCoordinates? = null
+    /** What is under it and has touches of its own. */
+    internal var floor: LayoutCoordinates? = null
+
     /** Held at [us] by a finger, which the picture follows. */
     fun hold(us: Long) {
         fling?.cancel()
@@ -288,6 +297,8 @@ private class Metrics(density: Density, project: StudioProject) {
     val laneTop = with(density) { 36.dp.toPx() }
     val below = 36.dp + TILE + 4.dp
     val height = 36.dp + if (most == 0) 88.dp else 66.dp + ROW_PITCH * shown + 8.dp
+    /** Below this nothing is shown, though rows may be scrolled to there. */
+    val bottom = with(density) { height.toPx() }
     val laneHeight = with(density) { 60.dp.toPx() }
     val handle = with(density) { 16.dp.toPx() }
     val reach = with(density) { 14.dp.toPx() }
@@ -494,50 +505,66 @@ internal fun StudioTimeline(
                 }
             }
             .onSizeChanged { timeline.width = it.width.toFloat() }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    // After the finger is down: before it, this would hold the row and selection of the touch before.
-                    val gesture = TimelineGesture(timeline, frame, now, preview, haptics, viewConfiguration.touchSlop) {
-                        now.rich && now.row.clips.size > 1 && now.sourceOf(it).picture == null
-                    }
-                    gesture.down(down)
-                    var ups = down.uptimeMillis
-                    val finish = { cut: Boolean ->
-                        gesture.up(
-                            scope, decay, cut, select = { select(it) }, trim = { id, s, us -> trim(id, s, us) }, move = { f, t -> move(f, t) }, add = { add() },
-                            toLayer = { id, to, us -> toLayer(id, to, us) }, toMain = { id, i -> toMain(id, i) }, toAudio = { toAudio(it) }, cover = dress
-                        )
-                    }
-                    var cut = false
-                    try {
-                        while (true) {
-                            val left = viewConfiguration.longPressTimeoutMillis - (ups - down.uptimeMillis)
-                            val event = if (gesture.mayHold) withTimeoutOrNull(left.coerceAtLeast(1)) { awaitPointerEvent() } else awaitPointerEvent()
-                            if (event == null) {
-                                if (gesture.hold()) held.performHapticFeedback(HapticFeedbackType.LongPress)
-                                continue
-                            }
-                            val pressed = event.changes.filter { it.pressed }
-                            if (pressed.isEmpty()) {
-                                // Taken away by the system, a touch ends as one that is used up already.
-                                cut = event.changes.all { it.isConsumed }
-                                break
-                            }
-                            ups = pressed.first().uptimeMillis
-                            gesture.moved(pressed, down)
-                            if (gesture.active) event.changes.forEach { it.consume() }
-                        }
-                    } catch (e: CancellationException) {
-                        finish(true)
-                        throw e
-                    }
-                    finish(cut)
-                }
-            }
+            .onPlaced { timeline.place = it }
     ) {
         if (timeline.carried >= 0) Tiles(timeline, metrics, state, thumbs)
         else Clips(timeline, metrics, state, peaks, thumbs, details, poster, Modifier.fillMaxSize())
+    }
+    DisposableEffect(timeline) {
+        timeline.touch = { down, origin ->
+            // After the finger is down: before it, this would hold the row and selection of the touch before.
+            val gesture = TimelineGesture(timeline, frame, now, preview, haptics, origin, viewConfiguration.touchSlop) {
+                now.rich && now.row.clips.size > 1 && now.sourceOf(it).picture == null
+            }
+            gesture.down(down)
+            var ups = down.uptimeMillis
+            val finish = { cut: Boolean ->
+                gesture.up(
+                    scope, decay, cut, select = { select(it) }, trim = { id, s, us -> trim(id, s, us) }, move = { f, t -> move(f, t) }, add = { add() },
+                    toLayer = { id, to, us -> toLayer(id, to, us) }, toMain = { id, i -> toMain(id, i) }, toAudio = { toAudio(it) }, cover = dress
+                )
+            }
+            var cut = false
+            try {
+                while (true) {
+                    val left = viewConfiguration.longPressTimeoutMillis - (ups - down.uptimeMillis)
+                    val event = if (gesture.mayHold) withTimeoutOrNull(left.coerceAtLeast(1)) { awaitPointerEvent() } else awaitPointerEvent()
+                    if (event == null) {
+                        if (gesture.hold()) held.performHapticFeedback(HapticFeedbackType.LongPress)
+                        continue
+                    }
+                    val pressed = event.changes.filter { it.pressed }
+                    if (pressed.isEmpty()) {
+                        // Taken away by the system, a touch ends as one that is used up already.
+                        cut = event.changes.all { it.isConsumed }
+                        break
+                    }
+                    ups = pressed.first().uptimeMillis
+                    gesture.moved(pressed, down)
+                    if (gesture.active) event.changes.forEach { it.consume() }
+                }
+            } catch (e: CancellationException) {
+                finish(true)
+                throw e
+            }
+            finish(cut)
+        }
+        onDispose { timeline.touch = null }
+    }
+}
+
+/** Moves the [timeline] by touches on it and on the empty space under it, down to its floor. */
+internal fun Modifier.movesTimeline(timeline: TimelineState): Modifier {
+    var ground: LayoutCoordinates? = null
+    return onPlaced { ground = it }.pointerInput(timeline) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val on = ground?.takeIf { it.isAttached } ?: return@awaitEachGesture
+            val origin = timeline.place?.takeIf { it.isAttached }?.let { on.localPositionOf(it, Offset.Zero) } ?: return@awaitEachGesture
+            val end = timeline.floor?.takeIf { it.isAttached }?.let { on.localPositionOf(it, Offset.Zero).y } ?: size.height.toFloat()
+            val touch = timeline.touch ?: return@awaitEachGesture
+            if (down.position.y >= origin.y && down.position.y < end) touch(down, origin)
+        }
     }
 }
 
@@ -581,6 +608,8 @@ private class TimelineGesture(
     private val state: StudioState,
     private val preview: StudioPreview,
     private val haptics: Haptics,
+    /** Where the timeline starts in what is touched. */
+    private val origin: Offset,
     private val slop: Float,
     /** Whether a clip of the main row may go to an audio row. */
     private val sinks: (StudioClip) -> Boolean
@@ -619,12 +648,12 @@ private class TimelineGesture(
 
     /** The kind whose single row [y] is in, while none is open. */
     private fun kindAt(y: Float): LayerKind? =
-        if (timeline.open != null || y < metrics.rowTop) null else metrics.kinds.keys.elementAtOrNull(metrics.laneAt(timeline, y))
+        if (timeline.open != null || y < metrics.rowTop || y >= metrics.bottom) null else metrics.kinds.keys.elementAtOrNull(metrics.laneAt(timeline, y))
 
     /** The kind whose icon is at [at]. */
     private fun iconAt(at: Offset): LayerKind? {
         if (abs(at.x - xOf(0) + metrics.before + metrics.rowHeight / 2) > metrics.edge / 2) return null
-        return kindAt(at.y) ?: timeline.open?.takeIf { at.y >= metrics.rowTop && metrics.laneAt(timeline, at.y) == 0 }
+        return kindAt(at.y) ?: timeline.open?.takeIf { at.y >= metrics.rowTop && at.y < metrics.bottom && metrics.laneAt(timeline, at.y) == 0 }
     }
 
     private fun clipAt(at: Offset): StudioClip? {
@@ -632,7 +661,7 @@ private class TimelineGesture(
         val us = timeline.usAt(at.x)
         if (at.y in metrics.laneTop..(metrics.laneTop + metrics.laneHeight)) return if (us in 0 until row.lengthUs) row.clips[row.clipAt(us)] else null
         val open = timeline.open ?: return metrics.merged[kindAt(at.y)]?.lastOrNull { us in it.clip.startUs until it.clip.endUs }?.clip
-        if (at.y < metrics.rowTop) return null
+        if (at.y < metrics.rowTop || at.y >= metrics.bottom) return null
         return metrics.kinds[open]?.getOrNull(metrics.laneAt(timeline, at.y))?.clips?.firstOrNull { us in it.startUs until it.endUs }
     }
 
@@ -645,7 +674,7 @@ private class TimelineGesture(
     }
 
     fun down(change: PointerInputChange) {
-        start = change.position
+        start = change.position - origin
         velocity.addPosition(change.uptimeMillis, change.position)
         timeline.fling?.let {
             timeline.fling = null
@@ -660,7 +689,7 @@ private class TimelineGesture(
         onPlus = metrics.onPlus(start, timeline.width)
         if (onPlus) return
         val clip = project.clip(selected)?.takeIf { it.lyrics?.follow != true } ?: return
-        val height = heightOf(clip.id) ?: return
+        val height = heightOf(clip.id)?.takeIf { start.y < metrics.bottom } ?: return
         // A little more above and below, but not into another row's clips.
         val more = if (metrics.kinds.isEmpty()) metrics.reach * 2 else metrics.rowPitch - metrics.rowHeight
         if (start.y !in (height.start - more)..(height.endInclusive + more)) return
@@ -724,6 +753,7 @@ private class TimelineGesture(
             velocity.resetTracking()
         }
         val change = pressed.firstOrNull { it.id == down.id } ?: pressed.first()
+        val at = change.position - origin
         val by = change.positionChange().x
         travelled += abs(by)
         sunk += change.positionChange().y
@@ -745,14 +775,14 @@ private class TimelineGesture(
             }
             Mode.TRIM -> trim(by)
             Mode.CARRY -> {
-                timeline.fingerX = change.position.x
-                timeline.fingerY = change.position.y
+                timeline.fingerX = at.x
+                timeline.fingerY = at.y
             }
             Mode.LIFT -> timeline.lift?.let {
-                it.fingerX = change.position.x
-                it.fingerY = change.position.y
-                if ((change.position - start).getDistance() > slop) it.moved = true
-                if (abs(change.position.y - start.y) > metrics.rowPitch / 2) it.strayed = true
+                it.fingerX = at.x
+                it.fingerY = at.y
+                if ((at - start).getDistance() > slop) it.moved = true
+                if (abs(at.y - start.y) > metrics.rowPitch / 2) it.strayed = true
             }
             Mode.ROWS -> {
                 velocity.addPosition(change.uptimeMillis, change.position)

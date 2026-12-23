@@ -34,7 +34,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,7 +85,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -371,8 +370,6 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                // Beside the clips, so a tap lets go of the chosen one here too.
-                .pointerInput(vm) { detectTapGestures { if (vm.state.value.rich) shut() } }
                 .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                 .heightIn(min = 22.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
@@ -387,7 +384,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
             vm.select(null)
             return true
         }
-        LeftToRight {
+        Box(Modifier.onPlaced { timeline.floor = it }) { LeftToRight {
             StudioBar(
                 tools = when {
                     !state.rich -> StudioTool.songs(state.project.muted)
@@ -466,7 +463,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                     }
                 }
             )
-        }
+        } }
         Spacer(Modifier.height(14.dp))
     }
 
@@ -532,6 +529,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 }
             }
             val tall = constraints.maxHeight
+            val ground = remember(timeline) { Modifier.movesTimeline(timeline) }
             // The words take the keyboard's height too; the others only what is under the preview.
             val place = if (state.panel == StudioPanel.TEXT) Modifier.fillMaxSize() else Modifier.inRoom(room).blocking()
             if (maxWidth > maxHeight && (maxHeight < SHORT || maxWidth >= TWO_PANE_MIN_WIDTH_DP.dp)) Row(modifier = Modifier.fillMaxSize()) {
@@ -542,7 +540,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 }
                 Box(modifier = Modifier.weight(0.55f).fillMaxHeight()) {
                     Under(open || full, Modifier.fillMaxSize()) {
-                        Column(verticalArrangement = Arrangement.Center, modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Column(verticalArrangement = Arrangement.Center, modifier = Modifier.verticalScroll(rememberScrollState()).then(ground)) {
                             strip()
                             tools()
                         }
@@ -553,13 +551,13 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
                 if (state.visual) Column(modifier = Modifier.fillMaxSize()) {
                     stage(room.preview(tall, Modifier.fillMaxWidth().weight(1f)).padding(horizontal = 16.dp))
                     Under(open || full) {
-                        Column {
+                        Column(ground) {
                             song()
                             strip()
                             tools()
                         }
                     }
-                } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
+                } else Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize().then(ground)) {
                     Column(modifier = Modifier.weight(1f, fill = false)) {
                         Preview(state, timeline, room.preview(tall, Modifier.fillMaxWidth().weight(1f, fill = false)).height(268.dp).padding(horizontal = 16.dp))
                         Under(open || full) {
@@ -709,7 +707,7 @@ private fun rememberCurrent(state: StudioState, timeline: TimelineState): Studio
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modifier, cover: Dp = 168.dp) {
+private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modifier, cover: Dp = 240.dp) {
     val source = rememberCurrent(state, timeline)
     Box(
         contentAlignment = Alignment.Center,
@@ -725,7 +723,7 @@ private fun Preview(state: StudioState, timeline: TimelineState, modifier: Modif
                 .background(clipColor(source))
         ) {
             if (source.cover != null) AsyncImage(source.cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(64.dp))
+            else Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.fillMaxSize(0.38f))
         }
     }
 }

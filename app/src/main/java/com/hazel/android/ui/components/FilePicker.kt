@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +27,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -114,10 +121,11 @@ private fun FileAppsSheet(title: String, apps: List<FileApp>, onPick: (FileApp) 
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxWidth().navigationBarsPadding()
-        ) { items(apps, key = { it.packageName }) { App(it) { onPick(it) } } }
+        ) { items(apps, key = { it.packageName to it.songs }) { App(it) { onPick(it) } } }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun App(app: FileApp, onClick: () -> Unit) {
     val context = LocalContext.current
@@ -134,7 +142,10 @@ private fun App(app: FileApp, onClick: () -> Unit) {
             .padding(vertical = 12.dp, horizontal = 4.dp)
     ) {
         Box(Modifier.size(ICON).pressScale(interaction, pressed = 0.92f)) {
-            icon?.let { Image(remember(it) { it.asImageBitmap() }, contentDescription = null, modifier = Modifier.size(ICON)) }
+            if (app.songs) Icon(
+                Icons.Filled.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(ICON).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), MaterialShapes.Cookie9Sided.toShape()).padding(12.dp)
+            ) else icon?.let { Image(remember(it) { it.asImageBitmap() }, contentDescription = null, modifier = Modifier.size(ICON)) }
         }
         Spacer(Modifier.height(8.dp))
         Text(

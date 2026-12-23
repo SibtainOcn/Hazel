@@ -15,8 +15,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import androidx.activity.result.contract.ActivityResultContract
+import com.hazel.android.R
 
 /**
  * Picks one file through ACTION_GET_CONTENT, so the system picker lists apps that hand over
@@ -58,12 +61,13 @@ class HandedFiles : ActivityResultContract<Intent, List<Uri>>() {
     override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> = PickFiles().parseResult(resultCode, intent)
 }
 
-/** An app that hands over files, and how it is asked to. */
-class FileApp(val packageName: String, val label: String, val intent: Intent)
+/** An app that hands over files, and how it is asked to. [songs] is Files too, open on the songs of the phone. */
+class FileApp(val packageName: String, val label: String, val intent: Intent, val songs: Boolean = false)
 
 /**
  * The apps to pick a file from: the system's Files first, then every file explorer, and the
  * galleries or music apps with a library of their own. Android's chooser shows only two of those.
+ * Most music apps hand nothing over, so for audio the phone's own library of songs is there as well.
  */
 object FileApps {
 
@@ -87,8 +91,15 @@ object FileApps {
             DefaultPlayers.Kind.IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             DefaultPlayers.Kind.AUDIO -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         }
+        val songs = if (kind != DefaultPlayers.Kind.AUDIO || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) emptyList()
+        else files.map { FileApp(it.packageName, context.getString(R.string.studio_music), Intent(it.intent).putExtra(DocumentsContract.EXTRA_INITIAL_URI, SONGS), songs = true) }
         val others = answering(PickFile().createIntent(context, arrayOf(kind.wildcard))) +
+            // Some apps do not say that what they give can be opened.
+            answering(Intent(Intent.ACTION_GET_CONTENT).setType(kind.wildcard)) +
             answering(Intent(Intent.ACTION_PICK, library)) + answering(Intent(Intent.ACTION_PICK).setType(kind.wildcard))
-        return (files + others.sortedBy { it.label.lowercase() }.distinctBy { it.packageName }).distinctBy { it.packageName }
+        val listed = others.distinctBy { it.packageName }.filter { app -> files.none { it.packageName == app.packageName } }
+        return files + songs + listed.sortedBy { it.label.lowercase() }
     }
+
+    private val SONGS: Uri = DocumentsContract.buildRootUri("com.android.providers.media.documents", "audio_root")
 }

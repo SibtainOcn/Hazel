@@ -64,6 +64,18 @@
             <action android:name="android.intent.action.PICK" />
             <data android:scheme="content" android:mimeType="vnd.android.cursor.dir/audio" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="audio/*" />
+        </intent>
         <!-- Players and viewers, so one can be picked for downloaded audio, video and pictures. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
