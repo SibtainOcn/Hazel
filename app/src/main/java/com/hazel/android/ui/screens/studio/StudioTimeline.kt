@@ -357,7 +357,7 @@ internal fun StudioTimeline(
     thumbs: StudioThumbs,
     details: StudioDetails,
     preview: StudioPreview,
-    /** Dp for one second as last kept, 0 for none. */
+    /** Dp for one second as last pinched, 0 for never. */
     zoom: () -> Float,
     onZoom: (Float) -> Unit,
     onSelect: (Long?) -> Unit,
@@ -389,6 +389,7 @@ internal fun StudioTimeline(
     val trim by rememberUpdatedState(onTrim)
     val move by rememberUpdatedState(onMove)
     val add by rememberUpdatedState(onAdd)
+    val zoomed by rememberUpdatedState(onZoom)
     val dress by rememberUpdatedState(onCover)
     val context = LocalContext.current
     val poster by produceState<ImageBitmap?>(null, state.film?.picture) {
@@ -396,9 +397,10 @@ internal fun StudioTimeline(
         value = state.film?.picture?.let { uri -> withContext(Dispatchers.IO) { StudioPictures.load(context, uri, POSTER_SIDE)?.asImageBitmap() } }
     }
 
-    LaunchedEffect(timeline.width, state.row.lengthUs) { timeline.fit(state.row, metrics.maxScale(timeline.width), zoom(), density.density) }
-    LaunchedEffect(timeline, density) {
-        snapshotFlow { timeline.scale }.collect { if (it > 0f) onZoom(it / density.density) }
+    // Before the next frame, so that none is drawn at the zoom of an edit or length that is gone.
+    DisposableEffect(timeline, density, timeline.width, state.row.lengthUs) {
+        timeline.fit(state.row, metrics.maxScale(timeline.width), zoom(), density.density)
+        onDispose { }
     }
 
     LaunchedEffect(timeline, preview) {
@@ -507,7 +509,7 @@ internal fun StudioTimeline(
     DisposableEffect(timeline) {
         timeline.touch = { down, origin ->
             // After the finger is down: before it, this would hold the row and selection of the touch before.
-            val gesture = TimelineGesture(timeline, frame, now, preview, haptics, origin, viewConfiguration.touchSlop) {
+            val gesture = TimelineGesture(timeline, frame, now, preview, haptics, origin, viewConfiguration.touchSlop, { zoomed(it / this.density) }) {
                 now.rich && now.row.clips.size > 1 && now.sourceOf(it).picture == null
             }
             gesture.down(down)
@@ -606,6 +608,7 @@ private class TimelineGesture(
     /** Where the timeline starts in what is touched. */
     private val origin: Offset,
     private val slop: Float,
+    private val onZoom: (Float) -> Unit,
     /** Whether a clip of the main row may go to an audio row. */
     private val sinks: (StudioClip) -> Boolean
 ) {
@@ -800,8 +803,12 @@ private class TimelineGesture(
         } else if (pair == fingers) {
             val least = metrics.least(timeline.width, row.lengthUs)
             val asked = timeline.scale * now / span
-            timeline.scale = asked.coerceIn(least, max(least, metrics.maxScale(timeline.width)))
-            val stop = asked != timeline.scale
+            val to = asked.coerceIn(least, max(least, metrics.maxScale(timeline.width)))
+            if (to != timeline.scale) {
+                timeline.scale = to
+                onZoom(to)
+            }
+            val stop = asked != to
             if (stop && !atStop) haptics.threshold()
             // Fingers are never quite still, so it takes a little to be off the limit again.
             if (stop) atStop = true else if (now != span) atStop = atStop && abs(now / span - 1f) < 0.004f

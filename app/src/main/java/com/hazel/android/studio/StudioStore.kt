@@ -39,7 +39,7 @@ data class StudioSnapshot(
     val sources: Map<Int, StudioSource>,
     val selected: Long?,
     val positionUs: Long,
-    /** Dp for one second; 0 when never set. */
+    /** Dp for one second; 0 when never pinched. */
     val zoom: Float,
     val edited: FileTrimmer.Details?,
     val cover: CoverChoice,
@@ -310,7 +310,7 @@ object StudioStore {
             past = steps.take(i), now = steps[i], future = steps.drop(i + 1), sources = sources,
             selected = json.optLong("selected").takeIf { it != 0L },
             positionUs = json.optLong("position"),
-            // Edits before 2.5.1 have a "zoom" that came from the length of their first clip.
+            // The "zoom" of older edits came from the length of their first clip.
             zoom = json.optDouble("pace", 0.0).toFloat(),
             edited = json.optJSONArray("details")?.let { FileTrimmer.Details.ofList(it.strings()) },
             cover = CoverChoice.ofText(json.optString("cover", CoverChoice.Keep.toText())),

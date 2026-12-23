@@ -51,9 +51,14 @@ object StudioZoom {
     const val NORMAL = 40f
     /** A short edit goes no further out than this. */
     private const val FAR = 10f
+    /** Room enough to see and hold an edit of a moment. */
+    private const val SEEN = 48f
 
     /** Zoomed out as far as it goes: a long edit just fits in [width]. */
-    fun least(width: Float, lengthUs: Long): Float = minOf(FAR, width * 0.9f / (lengthUs / 1e6f).coerceAtLeast(0.1f))
+    fun least(width: Float, lengthUs: Long): Float {
+        val seconds = (lengthUs / 1e6f).coerceAtLeast(0.01f)
+        return minOf(width * 0.9f / seconds, maxOf(FAR, SEEN / seconds))
+    }
 
     /** The zoom [kept], or the normal one where it is 0, within what [width] and the edit's length allow. */
     fun of(kept: Float, width: Float, lengthUs: Long, most: Float): Float {
