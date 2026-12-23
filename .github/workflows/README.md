@@ -24,9 +24,11 @@ feat/xyz  --(PR, merge commit)-->  nightly-core  --(PR, merge commit)-->  main  
 | [ci.yml](ci.yml) | Pull requests into `main`, `nightly-core`, `feat/**`; pushes to `main` and `nightly-core`; manual | String checks, Kotlin unit tests, APK build |
 | [release.yml](release.yml) | A `v*` tag pushed; manual with an existing tag | Tests, then builds every architecture signed and publishes the GitHub release |
 | [nightly.yml](nightly.yml) | Daily schedule (when enabled); manual on `nightly-core`, optional build number | Tests, builds every architecture signed and replaces the rolling `nightly` release |
+| [release-banner.yml](release-banner.yml) | Called by the two above; manual with a version | Draws the release banner as an artifact, in a job without secrets |
 | [pages.yml](pages.yml) | Pushes to `main` touching the website or its sources; pull requests touching the website | Builds and checks the website, checks outside links, deploys to GitHub Pages |
 | [labels.yml](labels.yml) | Pull requests opened, updated or merged | Adds `translation`, `documentation`, `github_actions`, `dependencies` and `Testing Required` from a pull request's files; `Awaiting Release` on a merge into `nightly-core` (and the issues it fixes); |
 | [labels-release.yml](labels-release.yml) | A finished Release run | Removes `Awaiting Release` after a stable release |
+| [labels-testing.yml](labels-testing.yml) | Pushes to `main` | Removes `Testing Required` from merged pull requests whose changes are in `main` |
 
 Pushes to `main` and `nightly-core` run CI too: those runs write the Gradle cache that pull
 requests read. They queue instead of cancelling each other, because a run cancelled mid-restore
@@ -36,20 +38,27 @@ still saves a cache with missing jars.
 
 - **String resources:** `tools/strings/check.py`. Translation coverage is reported in the job
   summary, not enforced.
-- **Unit tests:** `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`. They cover only
+- **Unit tests:** `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`, run once on the GitHub build
+  (the APK job compiles the F-Droid one). They cover only
   what breaks without showing on screen: arguments for yt-dlp and gallery-dl, parsing their
   output, queue and resume, saved data, file locations and cleanup, proxy, updates, sheet routing.
   On a pull request into `main` it also fails while `app/src/test/java/com/hazel/android/temp/`
   holds any file: temporary tests are deleted or moved into the core tests before a release.
   [scripts/test_summary.py](../scripts/test_summary.py) writes the counts to the job summary
-  and posts them as the **Test results** status, e.g. `230/230 passed · 10s`, with each failing
+  and posts them as the **Test results** status, e.g. `473/473 passed · 13s`, with each failing
   test flagged on its file.
+- **Crash checks:** `:app:lintGithubDebug -PcrashLint`, only the lint rules whose finding is a crash
+  or a refused service on a phone. The list is `crashLint` in `app/build.gradle.kts`; there is no
+  baseline, so a new rule goes in only when the current code passes it.
 - **Build APK:** debug on pull requests (unsigned, universal). Release on a push to `main`
   (signed, arm64-v8a uploaded for 3 days).
 
 CI checks the real code and the resources, nothing else. Layouts, colours and text are checked
 on a device, not in tests. `tools/tests/live/` holds network checks run by hand; CI never runs
 them. Behaviour worth guarding in CI gets one short Kotlin unit test.
+
+The tests marked "Permanent" in `app/src/test/java/com/hazel/android/studio/` and those in
+`.../metadata/` guard Hazel Studio and Clean metadata: keep them while those tools exist.
 
 Test results is informational. Do not make it a required check: pull requests from forks
 cannot post it, so it would block them.
@@ -63,6 +72,10 @@ first, and the release notes go in `docs/release-notes/v<version>.md`.
 
 `release.yml` stops if the tag disagrees with `versionName`, a store changelog is missing, or no
 keystore is configured. A tag with a suffix (`v1.2.0-beta.1`) is refused.
+
+The release body comes from [tools/release/release_body.md](../../tools/release/release_body.md),
+shared by stable and nightly releases: a stable links its release notes, a nightly lists its commits
+there. The banner is attached to the release; if it cannot be drawn, the release goes out without it.
 
 To undo a bad release, revert on `main` and ship a new version. Never move or reuse a tag that
 was published.

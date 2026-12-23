@@ -11,9 +11,15 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.material.icons.filled.GraphicEq
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.LaunchedEffect
@@ -96,7 +102,7 @@ internal fun HistoryItemSheet(
     entry: HistoryEntry,
     present: Boolean,
     actions: EntryActions,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     // Two stops, as every other full-height sheet: no half-open stop to fight a scrolling body.
@@ -136,7 +142,8 @@ internal fun HeldItemSheet(
     presence: Map<Long, Boolean>,
     selecting: Boolean,
     actionsFor: (HistoryEntry) -> EntryActions,
-    onSelect: (HistoryEntry) -> Unit
+    /** Null where there is no list to pick from. */
+    onSelect: ((HistoryEntry) -> Unit)?
 ) {
     val id = held.value ?: return
     val entry = remember(id, history) { history.firstOrNull { it.id == id } }
@@ -150,7 +157,7 @@ internal fun HeldItemSheet(
         entry = entry,
         present = present,
         actions = actions,
-        onSelect = { onSelect(entry) },
+        onSelect = onSelect?.let { pick -> { pick(entry) } },
         onDismiss = { held.value = null }
     )
 }
@@ -178,7 +185,7 @@ internal fun HistoryItemSheetBody(
     entry: HistoryEntry,
     present: Boolean,
     actions: EntryActions,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
     close: (() -> Unit) -> Unit
 ) {
     val context = LocalContext.current
@@ -188,12 +195,13 @@ internal fun HistoryItemSheetBody(
     val place = placeRes?.let { stringResource(it) }
     val tiles = buildList {
         actions.onFetchAgain?.let { add(SheetAction(R.string.history_card_fetch, Icons.Filled.Refresh, it)) }
-        add(SheetAction(R.string.history_menu_select, Icons.Filled.Checklist, onSelect))
+        onSelect?.let { add(SheetAction(R.string.history_menu_select, Icons.Filled.Checklist, it)) }
         add(SheetAction(R.string.history_card_properties, Icons.Filled.Info, actions.onProperties))
         if (present) add(SheetAction(R.string.properties_share, Icons.Filled.Share, actions.onShare))
     }
     val rows = buildList {
         add(SheetAction(R.string.properties_show_file, Icons.Filled.FolderOpen, actions.onShowFile, place, opens = true))
+        actions.onStudio?.let { add(SheetAction(R.string.studio_row_title, Icons.Filled.GraphicEq, it, opens = true)) }
         add(SheetAction(R.string.history_card_remove, Icons.Filled.RemoveCircleOutline, actions.onRemove))
         if (present) add(SheetAction(R.string.history_card_delete, Icons.Filled.DeleteForever, actions.onDeleteFile))
         add(SheetAction(R.string.history_card_tags, Icons.Filled.Sell, actions.onTags, entry.tags.size.takeIf { it > 0 }?.toString()))
@@ -210,10 +218,15 @@ internal fun HistoryItemSheetBody(
     val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
     val onSurface = MaterialTheme.colorScheme.onSurface
     val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    // What the sheet was opened from stays in sight above it. The body is held, not the sheet, which
+    // would leave the bottom of the screen.
+    val tallest = (LocalConfiguration.current.screenHeightDp * SHEET_MAX_SHARE).dp - DRAG_HANDLE_HEIGHT -
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(max = tallest)
             .keepFlingInSheet()
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
@@ -256,6 +269,10 @@ internal fun HistoryItemSheetBody(
         }
     }
 }
+
+/** The most of the screen's height the sheet takes. */
+private const val SHEET_MAX_SHARE = 0.85f
+private val DRAG_HANDLE_HEIGHT = 48.dp
 
 /** Where the file is, for the Show file row; null for a file kept inside Hazel. */
 @StringRes

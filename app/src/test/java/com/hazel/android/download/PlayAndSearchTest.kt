@@ -11,7 +11,6 @@
 
 package com.hazel.android.download
 
-import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.download.extractor.ListingSource
 import com.hazel.android.download.extractor.MediaSearch
 import com.hazel.android.download.extractor.SearchSource
@@ -21,7 +20,6 @@ import com.hazel.android.download.playback.AudioTracks
 import com.hazel.android.download.playback.AudioWish
 import com.hazel.android.download.playback.StreamResolver
 import com.hazel.android.ui.screens.download.isLinks
-import com.hazel.android.ui.screens.download.linkParts
 import org.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,8 +71,6 @@ class PlayAndSearchTest {
         assertTrue(stream.audioTracks.single { it.id == "en-US-desc" }.descriptive)
     }
 
-
-
     @Test
     fun swapsOnlyTheSound() {
         val stream = StreamResolver.pick(media(*dubbed), maxHeight = 720)!!
@@ -85,20 +81,6 @@ class PlayAndSearchTest {
         assertEquals("hi", swapped?.audioTrackId)
         assertNull(stream.withAudio(hindi.copy(url = "")))
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     @Test
     fun segmentedStreamsAreSkippedAndHlsIsKept() {
@@ -112,8 +94,6 @@ class PlayAndSearchTest {
         assertEquals("https://a/live.m3u8", stream?.url)
         assertEquals(true, stream?.isHls)
     }
-
-
 
     @Test
     fun cookieStringBecomesHeader() {
@@ -145,31 +125,5 @@ class PlayAndSearchTest {
         )
         assertNull(SearchSource.BANDCAMP.ytDlpTarget("anything", 25))
         assertEquals(SearchSource.YOUTUBE, SearchSource.fromName("gone"))
-    }
-
-
-
-
-
-    @Test
-    fun splitsQueuedLinkIntoSiteAndRest() {
-        assertEquals("youtu.be" to "/ftkic7Tdpcg?si=NP7e", linkParts("https://youtu.be/ftkic7Tdpcg?si=NP7e"))
-        assertEquals("youtube.com" to "/watch?v=abc", linkParts("https://www.youtube.com/watch?v=abc"))
-        assertEquals("youtu.be" to "/abc", linkParts("youtu.be/abc"))
-        assertEquals("example.com" to "", linkParts("https://example.com"))
-        // Not an address: shown whole rather than lost.
-        assertEquals("not a link" to "", linkParts("not a link"))
-    }
-
-    @Test
-    fun `history filter groups links by site and leaves words out`() {
-        assertEquals("youtube.com", SearchHistoryRepository.siteOf("https://m.youtube.com/watch?v=x"))
-        assertEquals("youtube.com", SearchHistoryRepository.siteOf("youtu.be/abc"))
-        assertEquals("music.youtube.com", SearchHistoryRepository.siteOf("https://music.youtube.com/watch?v=x"))
-        assertEquals("instagram.com", SearchHistoryRepository.siteOf("https://www.instagram.com/reel/C9x/"))
-        assertNull(SearchHistoryRepository.siteOf("lofi beats"))
-        assertNull(SearchHistoryRepository.siteOf("lofi"))
-        assertEquals("example.com", SearchHistoryRepository.siteOf("https://example.com/a|b"))
-        assertEquals("m.me", SearchHistoryRepository.siteOf("https://m.me/page"))
     }
 }

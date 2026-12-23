@@ -79,4 +79,19 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'source.mp4':
         )
         assertEquals(emptyList<String>(), FileTrimmer.metadataArgs(tags, edited, "ts"))
     }
+
+    @Test
+    fun `a comment is the link only when it is one`() {
+        assertEquals("https://a.b/c", FileTrimmer.Details.of(mapOf("comment" to "https://a.b/c")).link)
+        val words = mapOf("comment" to "Made with love, see https://a.b")
+        assertEquals(FileTrimmer.Details(description = "Made with love, see https://a.b"), FileTrimmer.Details.of(words))
+        val both = FileTrimmer.Details.of(mapOf("comment" to "words", "description" to "own", "purl" to "https://a.b/c"))
+        assertEquals("own" to "https://a.b/c", both.description to both.link)
+        assertEquals(emptyList<String>(), FileTrimmer.metadataArgs(words, FileTrimmer.Details.of(words)))
+        assertEquals(
+            "a link typed in keeps the words",
+            listOf("-metadata", "comment=https://x.y", "-metadata", "description=Made with love, see https://a.b"),
+            FileTrimmer.metadataArgs(words, FileTrimmer.Details.of(words).copy(link = "https://x.y"))
+        )
+    }
 }

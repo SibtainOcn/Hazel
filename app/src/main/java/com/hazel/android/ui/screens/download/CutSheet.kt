@@ -52,8 +52,6 @@ import androidx.compose.material.icons.filled.ClosedCaptionDisabled
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Pause
@@ -65,7 +63,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -109,17 +106,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import com.hazel.android.download.CutTime
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.material3.RangeSliderState
 
 /**
  * A full screen that keeps only part of the media: a range picked on a slider over its length, or typed
@@ -383,10 +369,7 @@ fun CutSheet(
                         onSelect = onModeChange
                     )
                 }
-                val exporting = export?.progress
-                if (export != null && exporting != null) {
-                    ExportProgress(exporting, export.onStop)
-                } else
+                val ready = valid && export?.busy != true
                 // Clear at the start, Cancel and Apply at the end; they move under Clear, and Apply
                 // under Cancel, only when they do not fit one line.
                 ActionsRow(
@@ -404,9 +387,9 @@ fun CutSheet(
                                 if (whole) onClear() else onApply(start, end)
                             }
                         },
-                        enabled = valid,
+                        enabled = ready,
                         shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (valid) 1f else 0.38f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (ready) 1f else 0.38f),
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
                         Row(
@@ -438,10 +421,9 @@ fun CutSheet(
     }
 }
 
-/** Export mode for a file already on the phone: [progress] is 0..1 while exporting, null before. */
+/** Export mode for a file already on the phone; [busy] while it is exported. */
 class CutExport(
-    val progress: Float?,
-    val onStop: () -> Unit,
+    val busy: Boolean,
     val title: String,
     val subtitle: String,
     /** Null when the file's format keeps no details. */
@@ -487,28 +469,6 @@ internal fun DetailsStrip(title: String, subtitle: String, onDetails: (() -> Uni
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             modifier = Modifier.padding(start = 12.dp).size(20.dp)
         )
-    }
-}
-
-/** The export's real percentage, with Stop. */
-@Composable
-internal fun ExportProgress(progress: Float, onStop: () -> Unit, label: Int = R.string.trimmer_exporting, horizontalPadding: androidx.compose.ui.unit.Dp = 20.dp) {
-    val animated by animateFloatAsState(targetValue = progress, label = "exportProgress")
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                stringResource(label, (progress * 100).toInt().coerceIn(0, 100)),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            LinearProgressIndicator(progress = { animated }, modifier = Modifier.fillMaxWidth())
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        TextButton(onClick = onStop) { Text(stringResource(R.string.trimmer_stop)) }
     }
 }
 

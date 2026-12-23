@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.CheckCircle
 import com.hazel.android.ui.components.ToneBadge
@@ -162,6 +163,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.pluralStringResource
 import com.hazel.android.ui.components.Dialog
 import com.hazel.android.ui.theme.glassBackdrop
@@ -181,6 +183,7 @@ fun HistoryScreen(
     onDownloadAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onFetchAgain: ((com.hazel.android.data.HistoryEntry) -> Unit)? = null,
     onTrim: (com.hazel.android.data.HistoryEntry) -> Unit = {},
+    onStudio: (List<com.hazel.android.data.HistoryEntry>) -> Unit = {},
     onConvert: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     onLyrics: (com.hazel.android.data.HistoryEntry) -> Unit = {},
     view: HistoryView = HistoryView.ALL,
@@ -238,6 +241,16 @@ fun HistoryScreen(
     val dragTipListSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = false) }.collectAsState(initial = true)
 
     val presence = rememberPresence(history)
+    val missing by remember(history) {
+        androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
+    }
+    val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
+        value = runCatching {
+            FolderAccess.reopen(context, history, missing)
+            FolderAccess.needs(context, history, missing)
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else emptyList() }
+    }
+    val unreachable by remember { androidx.compose.runtime.derivedStateOf { accessNeeds.flatMapTo(HashSet()) { it.ids } } }
 
     val dismissSearch = {
         query = ""
@@ -260,7 +273,7 @@ fun HistoryScreen(
                 when (status) {
                     HistoryStatus.ALL -> true
                     HistoryStatus.PRESENT -> presence[entry.id] != false
-                    HistoryStatus.DELETED -> presence[entry.id] == false
+                    HistoryStatus.DELETED -> presence[entry.id] == false && entry.id !in unreachable
                 }
             }
             .filter { entry -> tagFilter == null || entry.tags.any { it.equals(tagFilter, ignoreCase = true) } }
@@ -292,7 +305,7 @@ fun HistoryScreen(
     val statusToast = rememberStatusToastState()
     fun toast(text: String, ok: Boolean = true) = statusToast.show(text, ok)
 
-    val deleteFiles = rememberFileDeleter(presence) { text, ok -> toast(text, ok) }
+    val deleteFiles = rememberFileDeleter(presence, { unreachable }) { text, ok -> toast(text, ok) }
 
     val archiveLabel = if (archived) R.string.history_card_unarchive else R.string.history_card_archive
     val archiveIcon = if (archived) Icons.Filled.Unarchive else Icons.Filled.Archive
@@ -309,47 +322,18 @@ fun HistoryScreen(
         exitSelection()
     }
 
-    val moveHidden: (Collection<HistoryEntry>, Boolean) -> Unit = { entries, hide ->
-        val targets = entries.filter {
-            it.hidden != hide && presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri)
-        }
+    val moveFiles: (Collection<HistoryEntry>, Boolean) -> Unit = { entries, hide ->
         exitSelection()
-        if (targets.isEmpty()) {
-            val count = entries.count { it.hidden != hide }.coerceAtLeast(1)
-            toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, count, count), ok = false)
-        } else scope.launch {
-            val moved = if (hide) HiddenFiles.hide(context, targets) else HiddenFiles.show(context, targets)
-            val oldUri = targets.associate { it.id to it.fileUri }
-            val sameFile = all.groupBy { it.fileUri }
-            val everyEntry = HashMap(moved)
-            moved.forEach { (id, to) -> sameFile[oldUri[id]]?.forEach { everyEntry.putIfAbsent(it.id, to) } }
-            DownloadHistoryRepository.setHidden(context, everyEntry)
-            val failed = entries.count { it.hidden != hide } - moved.size
-            when {
-                failed > 0 -> toast(resources.getQuantityString(R.plurals.history_toast_hide_failed, failed, failed), ok = false)
-                else -> toast(
-                    resources.getQuantityString(
-                        if (hide) R.plurals.history_toast_hidden else R.plurals.history_toast_unhidden, moved.size, moved.size
-                    )
-                )
-            }
-        }
+        scope.launch { moveHidden(context, resources, entries, hide, all, { presence[it.id] != false }, ::toast) }
     }
     val hideOrShow: (Collection<HistoryEntry>) -> Unit = { entries ->
         when {
-            entries.all { it.hidden } -> moveHidden(entries, false)
-            hideHintSeen -> moveHidden(entries, true)
+            entries.all { it.hidden } -> moveFiles(entries, false)
+            hideHintSeen -> moveFiles(entries, true)
             else -> confirmHide = entries.toList()
         }
     }
 
-    val missing by remember(history) {
-        androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
-    }
-    val accessNeeds by androidx.compose.runtime.produceState(emptyList<FolderAccess.Need>(), missing) {
-        value = runCatching { FolderAccess.needs(context, history, missing) }.getOrDefault(emptyList())
-    }
-    val unreachable = remember(accessNeeds) { accessNeeds.flatMapTo(HashSet()) { it.ids } }
     var asking by remember { mutableStateOf<FolderAccess.Need?>(null) }
     val accessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         val need = asking
@@ -365,15 +349,21 @@ fun HistoryScreen(
     }
 
     val haptics = rememberHaptics()
-    fun actionsFor(entry: HistoryEntry): EntryActions {
+    /** [songs]: the list a song opened from here plays on through. */
+    fun actionsFor(entry: HistoryEntry, songs: List<HistoryEntry> = visible): EntryActions {
         val present = presence[entry.id] ?: true
         val open: () -> Unit = {
             scope.launch {
                 if (MediaPresence.refresh(context, entry.fileUri)) {
-                    com.hazel.android.ui.components.player.OfflinePlayback.play(context, entry, visible)
+                    com.hazel.android.ui.components.player.OfflinePlayback.play(
+                        context, entry, if (entry.isImage) visible else songs.filter { presence[it.id] != false }
+                    )
                 } else {
                     presence[entry.id] = false
-                    toast(resources.getString(R.string.history_toast_file_gone), ok = false)
+                    if (entry.id in unreachable) {
+                        accessDismissed = false
+                        toast(resources.getString(R.string.history_tag_no_access), ok = false)
+                    } else toast(resources.getString(R.string.history_toast_file_gone), ok = false)
                 }
             }
         }
@@ -402,7 +392,9 @@ fun HistoryScreen(
             inArchive = archived,
             onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
             hidden = entry.hidden,
+            noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
+            onStudio = { onStudio(listOf(entry)) }.takeIf { present && entry.fileUri.isNotBlank() },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
             onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
@@ -423,6 +415,15 @@ fun HistoryScreen(
                 archiveIcon = archiveIcon,
                 archiveLabel = archiveLabel,
                 onArchive = { HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let(archive) },
+                onStudio = {
+                    // In the order they were picked, which is the order they get in the edit.
+                    val shown = visible.associateBy { it.id }
+                    val picked = selected.mapNotNull(shown::get).filter { it.fileUri.isNotBlank() }
+                    if (picked.isNotEmpty()) {
+                        exitSelection()
+                        onStudio(picked)
+                    }
+                },
                 onAct = {
                     HistorySelection.targets(selected, visible).takeIf { it.isNotEmpty() }?.let { actionFor = it }
                 }
@@ -678,29 +679,11 @@ fun HistoryScreen(
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (visible.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    Icons.Filled.Download,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    stringResource(
-                        if (history.isEmpty()) view.emptyRes
-                        else R.string.history_empty_filtered
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            com.hazel.android.ui.components.EmptyState(
+                icon = rememberVectorPainter(view.icon),
+                title = stringResource(if (history.isEmpty()) view.emptyRes else R.string.history_empty_filtered),
+                modifier = Modifier.fillMaxSize()
+            )
         } else {
             val listState = rememberLazyListState()
             val newestId = history.maxOfOrNull { it.id }
@@ -772,7 +755,7 @@ fun HistoryScreen(
                         group = line.group,
                         present = { presence[it.id] ?: true },
                         onOpenGroup = { tagFilter = line.group.tag },
-                        onOpen = { actionsFor(it).onOpen() },
+                        onOpen = { actionsFor(it, line.group.entries).onOpen() },
                         onHold = { actionsFor(it).onHold() },
                         modifier = modifier.scrollShrink(shrink),
                         picked = if (selecting) { entry -> entry.id in selected } else null,
@@ -994,29 +977,18 @@ fun HistoryScreen(
     }
 
     confirmHide?.let { entries ->
-        AlertDialog(
-            onDismissRequest = { confirmHide = null },
-            title = { Text(stringResource(R.string.history_hide_dialog_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.history_hide_dialog_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmHide = null
-                    scope.launch { SettingsRepository.setHideHintSeen(context) }
-                    moveHidden(entries, true)
-                }) { Text(stringResource(R.string.history_hide_dialog_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmHide = null }) {
-                    Text(stringResource(R.string.history_clear_dialog_cancel))
-                }
-            }
-        )
+        HideFilesDialog(onDismiss = { confirmHide = null }) {
+            confirmHide = null
+            scope.launch { SettingsRepository.setHideHintSeen(context) }
+            moveFiles(entries, true)
+        }
     }
 
     confirmDelete?.let { entries ->
         DeleteFilesDialog(
             entries = entries,
             presence = presence,
+            noAccess = unreachable,
             onDismiss = { confirmDelete = null },
             onConfirm = {
                 confirmDelete = null
@@ -1039,6 +1011,7 @@ private fun SelectionHeader(
     archiveIcon: ImageVector,
     @androidx.annotation.StringRes archiveLabel: Int,
     onArchive: () -> Unit,
+    onStudio: () -> Unit,
     onAct: () -> Unit
 ) {
     Row(
@@ -1073,6 +1046,9 @@ private fun SelectionHeader(
         }
         IconButton(onClick = onArchive, enabled = count > 0) {
             Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
+        }
+        IconButton(onClick = onStudio, enabled = count > 0) {
+            Icon(Icons.Filled.GraphicEq, contentDescription = stringResource(R.string.studio_row_title))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.history_menu_action))
@@ -1208,7 +1184,11 @@ internal class EntryActions(
     /** Hides or shows the file; null when it cannot be moved (kept inside Hazel, or gone). */
     val onHide: (() -> Unit)? = null,
     val hidden: Boolean = false,
+    /** Gone only because Hazel lost access to its folder; the folder card asks for it again. */
+    val noAccess: Boolean = false,
     val onTags: () -> Unit = {},
+    /** Null when the entry's file is gone. */
+    val onStudio: (() -> Unit)? = null,
     /** Null when the entry's file cannot be trimmed or converted (an image, or gone). */
     val onTrim: (() -> Unit)? = null,
     val onConvert: (() -> Unit)? = null,
@@ -1221,11 +1201,12 @@ internal class EntryActions(
 /** Which downloads the screen lists: the main list, the files hidden from gallery apps, or the archive. */
 enum class HistoryView(
     @param:androidx.annotation.StringRes val titleRes: Int,
-    @param:androidx.annotation.StringRes val emptyRes: Int
+    @param:androidx.annotation.StringRes val emptyRes: Int,
+    val icon: ImageVector
 ) {
-    ALL(R.string.history_title, R.string.history_empty_initial),
-    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty),
-    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty);
+    ALL(R.string.history_title, R.string.history_empty_initial, Icons.Filled.Download),
+    HIDDEN(R.string.history_hidden_title, R.string.history_hidden_empty, Icons.Filled.HideImage),
+    ARCHIVED(R.string.history_archived_title, R.string.history_archived_empty, Icons.Filled.Archive);
 
     /** Hidden files stay in the main list too, since they are hidden from gallery apps, not from Hazel. */
     fun lists(entry: HistoryEntry): Boolean = when (this) {
@@ -1241,7 +1222,7 @@ enum class HistoryView(
 
 /** The screen's title, which opens the other views. */
 @Composable
-private fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
+internal fun ViewTitle(view: HistoryView, onPick: (HistoryView) -> Unit) {
     val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
     Box {
@@ -1289,11 +1270,11 @@ internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary e
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
 /** Audio or video whose file is still there. */
-private fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
+internal fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
 
 private fun canConvert(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && entry.isVideo
 
-private fun canEditLyrics(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && !entry.isVideo
+internal fun canEditLyrics(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && !entry.isVideo
 
 @Composable
 private fun KindChip(
@@ -1390,7 +1371,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
-                if (!present) DeletedTag()
+                if (!present) DeletedTag(actions.noAccess)
                 Text(
                     formatDateTime(entry.completedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -1462,7 +1443,7 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
                     }
                     CardTag(formatDateTime(entry.completedAt), background = chipColor, foreground = chipText)
                     if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden), background = chipColor, foreground = chipText)
-                    if (!present) DeletedTag()
+                    if (!present) DeletedTag(actions.noAccess)
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -1550,9 +1531,9 @@ internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) 
 }
 
 @Composable
-private fun DeletedTag() {
+private fun DeletedTag(noAccess: Boolean) {
     CardTag(
-        stringResource(R.string.history_tag_deleted),
+        stringResource(if (noAccess) R.string.history_tag_no_access else R.string.history_tag_deleted),
         background = MaterialTheme.colorScheme.error,
         foreground = MaterialTheme.colorScheme.onError
     )

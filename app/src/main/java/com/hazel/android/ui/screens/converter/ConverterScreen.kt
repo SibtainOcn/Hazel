@@ -11,10 +11,15 @@
 
 package com.hazel.android.ui.screens.converter
 
+import com.hazel.android.ui.screens.preferences.ExportingPage
+import com.hazel.android.ui.screens.preferences.SavedPage
+import com.hazel.android.ui.screens.preferences.rememberWorthShowing
+import com.hazel.android.ui.screens.preferences.timeLeft
 import android.Manifest
 import android.net.Uri
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -43,8 +48,8 @@ import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -76,15 +81,19 @@ import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
 import com.hazel.android.data.ToolDir
 import com.hazel.android.download.formatTimestamp
+import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.trimmer.FileTrimmer
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.ui.components.ModalBottomSheet
-import com.hazel.android.ui.components.player.OfflinePlayback
+import com.hazel.android.ui.components.player.FullscreenPlayer
+import com.hazel.android.ui.components.player.InlinePlayer
+import com.hazel.android.ui.components.player.PlayerMenuWindows
+import com.hazel.android.ui.components.player.rememberPlaybackController
+import com.hazel.android.ui.components.player.rememberPlayerMenus
 import com.hazel.android.ui.screens.download.DetailsStrip
-import com.hazel.android.ui.screens.download.ExportProgress
 import com.hazel.android.ui.screens.preferences.ActionSettingRow
 import com.hazel.android.ui.screens.preferences.ConnectedRows
 import com.hazel.android.ui.screens.preferences.MediaDetailsScreen
@@ -96,9 +105,10 @@ import com.hazel.android.ui.screens.preferences.ValueSettingRow
 import com.hazel.android.ui.screens.preferences.coverShown
 import com.hazel.android.util.PermissionHelper
 import com.hazel.android.util.PickFile
-import com.hazel.android.util.StoragePaths
+import java.io.File
 
-private val PICK_TYPES = arrayOf("video/*")
+// A request for video/* alone goes to Android's photo picker, which hands over an id in place of the file's name.
+private val PICK_TYPES = arrayOf("video/*", "application/vnd.rn-realmedia")
 
 /** Takes the audio out of a video file on the phone; the picker opens when a file is to be chosen. */
 @Composable
@@ -129,33 +139,44 @@ fun ConverterScreen(onBack: () -> Unit) {
 
     val prepared = state.prepared
     val busy = state.progress != null
-    SettingsScreen(title = stringResource(R.string.converter_title), onBack = onBack) {
+    val working = rememberWorthShowing(busy)
+    state.saved?.let { return SavedPage(it, onDone = vm::dismissMessages) }
+    if (working && prepared != null) {
+        val fraction = state.progress ?: 0f
+        return ExportingPage(
+            name = state.details.title.ifBlank { prepared.name },
+            cover = coverShown(state.cover, state.artwork?.toURI()?.toString()),
+            fraction = fraction,
+            doing = R.string.export_doing_convert,
+            stat = targetName(state.target) to stringResource(R.string.format_selection_title),
+            left = timeLeft(fraction),
+            onStop = vm::stop
+        )
+    }
+    BackHandler(enabled = prepared != null, onBack = vm::close)
+    SettingsScreen(title = stringResource(R.string.converter_title), onBack = if (prepared != null) vm::close else onBack) {
         val reading = state.reading
         if (prepared == null) {
-            ConnectedRows(listOf {
-                ActionSettingRow(
-                    Icons.Filled.VideoFile,
-                    stringResource(R.string.converter_choose_video),
-                    onClick = { if (reading == null) pick() else vm.stop() },
-                    summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
-                    else stringResource(R.string.converter_choose_video_hint),
-                    trailing = { PreferencesChevron() }
-                )
-            })
+            ConnectedRows(listOf(
+                {
+                    ActionSettingRow(
+                        Icons.Filled.VideoFile,
+                        stringResource(R.string.converter_choose_video),
+                        onClick = { if (reading == null) pick() else vm.stop() },
+                        summary = if (reading != null) stringResource(R.string.trimmer_reading, (reading * 100).toInt().coerceIn(0, 100))
+                        else stringResource(R.string.converter_choose_video_hint),
+                        trailing = { PreferencesChevron() }
+                    )
+                },
+                { ToolFolderRow(ToolDir.CONVERTER, stringResource(R.string.converter_label_saved_to), Icons.Filled.MusicNote) }
+            ))
             return@SettingsScreen
         }
-        val shown = coverShown(state.cover, state.artwork?.toURI()?.toString())
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black),
-            contentAlignment = Alignment.Center
-        ) {
-            if (shown != null) AsyncImage(model = shown, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
-        }
+        VideoPreview(
+            file = prepared.input,
+            cover = coverShown(state.cover, state.artwork?.toURI()?.toString()),
+            paused = busy || editing
+        )
         Spacer(modifier = Modifier.height(4.dp))
         DetailsStrip(
             title = state.details.title.ifBlank { prepared.name },
@@ -186,30 +207,25 @@ fun ConverterScreen(onBack: () -> Unit) {
                     enabled = !busy,
                     trailing = { PreferencesChevron() }
                 )
-            },
-            { ToolFolderRow(ToolDir.CONVERTER, stringResource(R.string.converter_label_saved_to), enabled = !busy) }
+            }
         ))
         Spacer(modifier = Modifier.height(16.dp))
-        val progress = state.progress
-        if (progress != null) {
-            ExportProgress(progress, vm::stop, label = R.string.converter_progress, horizontalPadding = 4.dp)
-        } else {
-            Surface(
-                onClick = ::convert,
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        Surface(
+            onClick = ::convert,
+            enabled = !busy,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = if (busy) 0.38f else 1f),
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.converter_convert), fontWeight = FontWeight.SemiBold)
-                }
+                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.converter_convert), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -235,22 +251,6 @@ fun ConverterScreen(onBack: () -> Unit) {
         onDismiss = { choosing = false }
     )
 
-    state.saved?.let { entry ->
-        AlertDialog(
-            onDismissRequest = vm::dismissMessages,
-            icon = { Icon(Icons.Filled.TaskAlt, null) },
-            title = { Text(stringResource(R.string.trimmer_saved_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.trimmer_saved_body, entry.fileName, entry.savedPath)) },
-            dismissButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.batch_menu_done)) } },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissMessages()
-                    if (entry.fileUri.isNotBlank()) OfflinePlayback.play(context, entry)
-                }) { Text(stringResource(R.string.player_play)) }
-            }
-        )
-    }
-
     if (state.failed || state.unreadable || state.notVideo) {
         AlertDialog(
             onDismissRequest = vm::dismissMessages,
@@ -275,6 +275,35 @@ fun ConverterScreen(onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.save_location_close)) } }
         )
     }
+}
+
+/** The picked video, waiting to be played; its cover when this phone cannot play it. */
+@Composable
+private fun VideoPreview(file: File, cover: String?, paused: Boolean) {
+    val controller = rememberPlaybackController(Uri.fromFile(file).toString(), playWhenReady = false)
+    val menus = rememberPlayerMenus()
+    var fullscreen by remember(controller) { mutableStateOf(false) }
+    LaunchedEffect(controller, paused) { if (paused) controller.pause() }
+
+    val shape = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+    if (controller.phase == PlaybackController.Phase.FAILED) {
+        Box(modifier = shape.background(Color.Black), contentAlignment = Alignment.Center) {
+            if (cover != null) AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            else NoArtBackdrop(Modifier.fillMaxSize(), markSize = 64.dp)
+        }
+        return
+    }
+    InlinePlayer(
+        controller = controller,
+        thumbnail = cover,
+        fullscreen = fullscreen,
+        onFullscreen = { fullscreen = true },
+        menus = menus,
+        onClose = null,
+        modifier = shape
+    )
+    PlayerMenuWindows(controller, menus)
+    if (fullscreen) FullscreenPlayer(controller = controller, thumbnail = cover, onExit = { fullscreen = false })
 }
 
 @Composable

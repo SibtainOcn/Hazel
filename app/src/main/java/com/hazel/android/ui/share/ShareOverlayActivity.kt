@@ -108,6 +108,10 @@ private fun overlayColorScheme(accentName: String): androidx.compose.material3.C
         secondaryContainer = accent.containerDark,
         onSecondaryContainer = accent.dark,
         tertiary = accent.dark,
+        tertiaryContainer = accent.containerDark,
+        onTertiaryContainer = accent.dark,
+        inversePrimary = accent.light,
+        surfaceTint = accent.dark,
         background = androidx.compose.ui.graphics.Color(0xFF0A0A0A),
         onBackground = androidx.compose.ui.graphics.Color(0xFFF2F2F0),
         surface = androidx.compose.ui.graphics.Color(0xFF141414),
@@ -682,7 +686,7 @@ class ShareOverlayActivity : ComponentActivity() {
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
         /** Asks for the Hazel Gallery sheet without its share entry, which the user may have hidden. */
-        private const val EXTRA_GALLERY = "hazel.gallery"
+        internal const val EXTRA_GALLERY = "hazel.gallery"
 
         private const val EXTRA_SAVED_PICKS = "hazel.saved_picks"
         /** A saved playlist's sheet with more to follow from the same bulk download. */

@@ -352,10 +352,10 @@ fun UpdateSegmentedButton(
     }
 }
 
-/** Calm wavy progress for update downloads; [progress] null (size unknown or done) shows full. */
+/** Calm wavy progress for update downloads and exports; [progress] null (size unknown or done) shows full. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun UpdateWavyProgress(progress: Float?, modifier: Modifier = Modifier) {
+fun UpdateWavyProgress(progress: Float?, modifier: Modifier = Modifier, color: Color = UpdateTokens.RunStrong) {
     val shown by animateFloatAsState(
         targetValue = progress ?: 1f,
         animationSpec = tween(durationMillis = 600),
@@ -364,7 +364,7 @@ fun UpdateWavyProgress(progress: Float?, modifier: Modifier = Modifier) {
     LinearWavyProgressIndicator(
         progress = { shown },
         modifier = modifier.fillMaxWidth(),
-        color = UpdateTokens.RunStrong,
+        color = color,
         trackColor = if (UpdateTokens.isDark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f),
         amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * 0.6f },
         wavelength = 48.dp,

@@ -94,7 +94,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(prefs, "app_settings", R.string.preferences_app_settings to null)
     on(app, "appearance", R.string.preferences_appearance to null)
     add(SettingEntry(R.string.preferences_language, null, app, action = SettingAction.LANGUAGE))
-    on(app, "app_settings", R.string.default_player_audio to null, R.string.default_player_video to null, R.string.default_player_image to null)
+    on(app, "app_settings", R.string.docs_whats_new to null, R.string.default_player_audio to null, R.string.default_player_video to null, R.string.default_player_image to null)
     on(app, "notifications", R.string.preferences_notifications to null)
     on(
         R.string.preferences_notifications, "notifications",
@@ -121,15 +121,16 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(prefs, "storage_locations", R.string.preferences_downloads to null)
     on(prefs, "cookies", R.string.preferences_cookies to R.string.cookies_description)
     on(prefs, "tools", R.string.tools_title to null)
+    on(R.string.tools_title, "studio", R.string.studio_row_title to R.string.studio_row_hint)
     on(R.string.tools_title, "converter", R.string.preferences_converter to null)
     on(R.string.tools_title, "trimmer", R.string.trimmer_row_title to null)
     on(R.string.tools_title, "lyrics_tool", R.string.lyrics_tool_row to null)
+    on(R.string.tools_title, "clean_metadata", R.string.clean_title to R.string.clean_row_summary)
     on(prefs, "storage_cleanup", R.string.preferences_temporary_files to R.string.cleanup_header_description)
     on(prefs, "share_menu", R.string.preferences_share_menu to R.string.share_menu_description)
     on(
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
-        R.string.processing_instant_save_as to null,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
         R.string.share_label_adaptive to R.string.guide_share_adaptive,
         R.string.save_to_hazel to R.string.guide_share_save
@@ -484,7 +485,6 @@ fun SettingsSearchScreen(
         com.hazel.android.ui.screens.download.GettingStartedDialog(
             onOpenBatterySettings = onOpenBatterySettings,
             onOpenShareMenu = { onOpen("share_menu") },
-            onOpenNotifications = { onOpen("notifications") },
             onDismiss = { guideOpen = false }
         )
     }

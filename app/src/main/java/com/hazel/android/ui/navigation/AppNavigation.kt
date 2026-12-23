@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.navigation
 
+import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.rememberCollapsingHeader
 import com.hazel.android.ui.components.rememberHaptics
@@ -22,23 +23,14 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,26 +39,15 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Surface
-import com.hazel.android.ui.components.pressScale
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -101,11 +82,12 @@ import com.hazel.android.ui.screens.activity.DownloadActivityScreen
 import com.hazel.android.ui.components.HazelBottomBar
 import com.hazel.android.ui.components.BottomBarItem
 import com.hazel.android.update.HazelUpdater
-import com.hazel.android.update.UpdateTokens
 import com.hazel.android.data.SettingsRepository
 import kotlinx.coroutines.launch
 import com.hazel.android.ui.motion.M3Motion
 import com.hazel.android.ui.screens.converter.ConverterScreen
+import com.hazel.android.ui.screens.studio.StudioScreen
+import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.screens.cookies.CookiesScreen
 import com.hazel.android.ui.screens.download.DownloadScreen
 import com.hazel.android.ui.screens.download.openBatterySettings
@@ -125,7 +107,6 @@ import com.hazel.android.ui.screens.preferences.SoftwareUpdateScreen
 import com.hazel.android.ui.screens.preferences.HazelUpdateScreen
 import com.hazel.android.update.GalleryDlUpdateScreen
 import com.hazel.android.update.YtDlpUpdateScreen
-import com.hazel.android.update.UpdateScreen
 
 sealed class Screen(
     val route: String,
@@ -150,12 +131,15 @@ private val bottomNavItems = listOf(
 
 private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 
+/** Studio, on the saved export a notice was about when there is one. */
+private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotifications.SAVED}={${StudioNotifications.SAVED}}"
+
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
     "storage_locations", "appearance", "tools", "converter", "update", "cookies", "fetch_settings", "search_playback", "storage_cleanup", "sponsor", "software_update", "hazel_update", "ytdlp_update", "gallery_dl_update", "runtimes",
-    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "share_menu", "lyrics_settings",
-    "tags_settings"
+    "processing", "advanced", "proxy", "gallery_settings", "app_settings", "media_settings", "trimmer", "lyrics_tool", "clean_metadata", "share_menu", "lyrics_settings",
+    "tags_settings", STUDIO_ROUTE
 )
 
 /**
@@ -223,7 +207,11 @@ fun AppNavigation(
             } else {
                 // The route comes from an intent extra any app can send: an unknown one is ignored.
                 try {
-                    navController.navigate(route)
+                    // Studio is reached from its notices and widget while it may already be open, under another
+                    // tool even. Its edit has one editor, so that one is gone back to.
+                    val studio = route.substringBefore('?') == StudioNotifications.ROUTE
+                    if (studio) navController.popBackStack(STUDIO_ROUTE, inclusive = false)
+                    navController.navigate(route) { launchSingleTop = studio || route == "clean_metadata" }
                 } catch (_: IllegalArgumentException) {
                 }
             }
@@ -281,9 +269,6 @@ fun AppNavigation(
         )
     }
 
-    // The home header is part of the home screen and moves with it. The other screens carry
-    // their own headings. The incognito switch goes with it: what it changes is what a
-    // download records, which is decided here and nowhere else.
     val openTab: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -292,119 +277,36 @@ fun AppNavigation(
         }
     }
 
-    val homeTopBar: @Composable () -> Unit = {
-        TopAppBar(
-            title = {
-                // One tonal pill holding the bolt and the name; a tap opens Support.
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button) {
-                            navController.navigate("sponsor") { launchSingleTop = true }
-                        }
-                        .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
-                        .padding(start = 12.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.update),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = com.hazel.android.ui.theme.accentInk()
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            },
-            actions = {
-                // For GitHub release builds only (not yt-dlp): when Hazel app update is available,
-                // display a theme-adaptive, accent-independent "Update" pill next to incognito icon
-                if (!HazelUpdater.isFdroid() && hazelUpdateAvailable) {
+    // The tab whose header has its tools open. Any other place closes them.
+    var toolsOn by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(currentRoute) { if (currentRoute != null && currentRoute != toolsOn) toolsOn = null }
+    val closeTools = remember { { toolsOn = null } }
+
+    // The header is part of the home and gallery screens and moves with them. The other screens carry
+    // their own headings. Incognito goes with it: what it changes is what a download records, which is
+    // decided there and nowhere else.
+    val withHeader: @Composable (String, @Composable (CollapsingHeaderState) -> Unit) -> Unit = { route, content ->
+        val header = rememberCollapsingHeader()
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.collapsingHeader(header, 0)) {
+                HomeHeader(
+                    header = header,
+                    open = toolsOn == route,
+                    onOpen = { toolsOn = if (it) route else null },
+                    incognito = incognito,
+                    onIncognito = { on -> scope.launch { SettingsRepository.setIncognito(context, on) } },
+                    update = !HazelUpdater.isFdroid() && hazelUpdateAvailable,
                     // The app's own theme, which can differ from the system's.
-                    val isDark = isDarkTheme
-                    val pillBg = if (isDark) UpdateTokens.UpdateContainer else Color(0xFFFFEECC)
-                    val pillFg = if (isDark) UpdateTokens.Update else Color(0xFF8F4D00)
-
-                    Row(
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .clip(CircleShape)
-                            .background(pillBg)
-                            .clickable {
-                                navController.navigate("hazel_update")
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Download,
-                            contentDescription = stringResource(R.string.home_update_available),
-                            tint = pillFg,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text(
-                            text = stringResource(R.string.home_update),
-                            color = pillFg,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-
-                // Reads as on or off at a glance: lit and on a filled ground while
-                // it is active, plain and muted while it is not. A mode that
-                // silently changes what the app records has to be visible from the
-                // screen it affects, not buried in settings.
-                // Always on the same soft tone as the logo pill, so the header is
-                // balanced; filled with the accent while it is on.
-                val incognitoPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                val incognitoFill by androidx.compose.animation.animateColorAsState(
-                    if (incognito) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
-                    label = "incognito"
+                    dark = isDarkTheme,
+                    onUpdate = { navController.navigate("hazel_update") },
+                    onTool = { navController.navigate(it) { launchSingleTop = true } }
                 )
-                Surface(
-                    onClick = {
-                        scope.launch {
-                            SettingsRepository.setIncognito(context, !incognito)
-                        }
-                    },
-                    interactionSource = incognitoPress,
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .pressScale(incognitoPress, pressed = 0.9f)
-                        .size(42.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        IncognitoFill(incognito, incognitoFill, Modifier.matchParentSize())
-                        Icon(
-                            painter = painterResource(R.drawable.incognito),
-                            contentDescription = if (incognito) {
-                                stringResource(R.string.nav_incognito_on)
-                            } else {
-                                stringResource(R.string.nav_incognito_off)
-                            },
-                            modifier = Modifier.size(24.dp),
-                            tint = if (incognito) MaterialTheme.colorScheme.onPrimary
-                            else MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                }
-            },
-            windowInsets = WindowInsets(0, 0, 0, 0),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                titleContentColor = MaterialTheme.colorScheme.primary
-            )
-        )
+            }
+            // On the content alone, so the tools' own scrolling moves nothing else.
+            Box(modifier = Modifier.weight(1f).nestedScroll(header).nestedScroll(rememberToolsCloser(closeTools))) { content(header) }
+            // Below the content and only now, so Back closes this before anything else.
+            if (toolsOn == route) BackHandler(onBack = closeTools)
+        }
     }
 
     Scaffold(
@@ -474,6 +376,12 @@ fun AppNavigation(
                     com.hazel.android.ui.screens.preferences.ToolLaunch.trim = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("trimmer")
                 },
+                onStudio = { entries ->
+                    com.hazel.android.ui.screens.preferences.ToolLaunch.studio =
+                        entries.map { com.hazel.android.studio.StudioPick(android.net.Uri.parse(it.fileUri), it.id) }
+                    navController.popBackStack(STUDIO_ROUTE, inclusive = false)
+                    navController.navigate(StudioNotifications.ROUTE) { launchSingleTop = true }
+                },
                 onConvert = { entry ->
                     com.hazel.android.ui.screens.preferences.ToolLaunch.convert = android.net.Uri.parse(entry.fileUri)
                     navController.navigate("converter")
@@ -488,16 +396,7 @@ fun AppNavigation(
                 },
                 onDownloadAgain = { entry ->
                     if (entry.isGallery) {
-                        // Saved by gallery-dl: saved again the way Instant Gallery saves the post.
-                        context.startActivity(
-                            android.content.Intent(android.content.Intent.ACTION_SEND)
-                                .setComponent(
-                                    com.hazel.android.util.AppIcon.current(context)
-                                        .shareComponent(context, com.hazel.android.util.AppIcon.INSTANT_GALLERY)
-                                )
-                                .setType("text/plain")
-                                .putExtra(android.content.Intent.EXTRA_TEXT, entry.url)
-                        )
+                        com.hazel.android.ui.screens.history.saveGalleryAgain(context, entry.url)
                     } else {
                         downloadViewModel.instantDownload(context, entry.url, audioOnlyOverride = !entry.isVideo, checkRepeats = false)
                         haptics.confirm()
@@ -535,31 +434,26 @@ fun AppNavigation(
             popExitTransition = { if (isTabSwitch()) M3Motion.tabExit() else M3Motion.backExit() }
         ) {
             screen(Screen.Download.route) {
-                val header = rememberCollapsingHeader()
-                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
-                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
-                    Box(modifier = Modifier.weight(1f)) {
-                        DownloadScreen(
-                            pendingShares = pendingShares,
-                            pendingFailure = pendingFailure,
-                            onPendingFailureConsumed = onPendingFailureConsumed,
-                            onSharesConsumed = onSharesConsumed,
-                            header = header,
-                            downloadViewModel = downloadViewModel,
-                            playerSession = playerSession,
-                            playback = playback,
-                            onOpenGallery = { openTab(Screen.Gallery.route) },
-                            onOpenShareMenu = { navController.navigate("share_menu") },
-                            onOpenNotifications = { navController.navigate("notifications") },
-                            onOpenQueue = {
-                                navController.navigate(Screen.DownloadActivity.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                withHeader(Screen.Download.route) { header ->
+                    DownloadScreen(
+                        pendingShares = pendingShares,
+                        pendingFailure = pendingFailure,
+                        onPendingFailureConsumed = onPendingFailureConsumed,
+                        onSharesConsumed = onSharesConsumed,
+                        header = header,
+                        downloadViewModel = downloadViewModel,
+                        playerSession = playerSession,
+                        playback = playback,
+                        onOpenGallery = { openTab(Screen.Gallery.route) },
+                        onOpenShareMenu = { navController.navigate("share_menu") },
+                        onOpenQueue = {
+                            navController.navigate(Screen.DownloadActivity.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                        )
-                    }
+                        }
+                    )
                 }
             }
             screen(Screen.History.route) {
@@ -572,23 +466,19 @@ fun AppNavigation(
                 }
             }
             screen(Screen.Gallery.route) {
-                val header = rememberCollapsingHeader()
-                Column(modifier = Modifier.fillMaxSize().nestedScroll(header)) {
-                    Box(modifier = Modifier.collapsingHeader(header, 0)) { homeTopBar() }
-                    Box(modifier = Modifier.weight(1f)) {
-                        com.hazel.android.ui.screens.gallery.GalleryScreen(
-                            header = header,
-                            onOpenImageSettings = { navController.navigate("gallery_settings") { launchSingleTop = true } },
-                            onVideoLinks = { links ->
-                                downloadViewModel.fetchAll(links)
-                                openTab(Screen.Download.route)
-                            },
-                            onVideoSearch = { query, source ->
-                                downloadViewModel.search(query, source)
-                                openTab(Screen.Download.route)
-                            }
-                        )
-                    }
+                withHeader(Screen.Gallery.route) { header ->
+                    com.hazel.android.ui.screens.gallery.GalleryScreen(
+                        header = header,
+                        onOpenImageSettings = { navController.navigate("gallery_settings") { launchSingleTop = true } },
+                        onVideoLinks = { links ->
+                            downloadViewModel.fetchAll(links)
+                            openTab(Screen.Download.route)
+                        },
+                        onVideoSearch = { query, source ->
+                            downloadViewModel.search(query, source)
+                            openTab(Screen.Download.route)
+                        }
+                    )
                 }
             }
             screen(Screen.DownloadActivity.route) {
@@ -656,18 +546,24 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() },
                     onOpen = { page -> navController.navigate("docs/${page.name}") },
                     onOpenBatterySettings = { openBatterySettings(context) },
-                    onOpenShareMenu = { navController.navigate("share_menu") },
-                    onOpenNotifications = { navController.navigate("notifications") }
+                    onOpenShareMenu = { navController.navigate("share_menu") }
                 )
             }
             screen(
                 "docs/{page}?version={version}",
                 arguments = listOf(navArgument("version") { type = NavType.StringType; nullable = true; defaultValue = null })
             ) { entry ->
-                com.hazel.android.ui.screens.preferences.DocumentationPageScreen(
-                    page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page")),
+                val page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page"))
+                val version = entry.arguments?.getString("version")
+                if (page == com.hazel.android.ui.screens.preferences.DocPage.RELEASES && version == null) {
+                    com.hazel.android.ui.screens.preferences.ReleaseNotesScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpen = { navController.navigate("docs/${page.name}?version=${android.net.Uri.encode(it)}") }
+                    )
+                } else com.hazel.android.ui.screens.preferences.DocumentationPageScreen(
+                    page = page,
                     onBack = { navController.popBackStack() },
-                    version = entry.arguments?.getString("version")
+                    version = version
                 )
             }
             screen("cookies") {
@@ -736,16 +632,30 @@ fun AppNavigation(
             screen("tools") {
                 ToolsScreen(
                     onBack = { navController.popBackStack() },
+                    onNavigateToStudio = { navController.navigate(StudioNotifications.ROUTE) },
                     onNavigateToConverter = { navController.navigate("converter") },
                     onNavigateToTrimmer = { navController.navigate("trimmer") },
-                    onNavigateToLyricsTool = { navController.navigate("lyrics_tool") }
+                    onNavigateToLyricsTool = { navController.navigate("lyrics_tool") },
+                    onNavigateToCleanMetadata = { navController.navigate("clean_metadata") }
                 )
+            }
+            screen("clean_metadata") {
+                com.hazel.android.ui.screens.preferences.CleanMetadataScreen(onBack = { navController.popBackStack() })
             }
             screen("lyrics_tool") {
                 com.hazel.android.ui.screens.preferences.LyricsToolScreen(onBack = { navController.popBackStack() })
             }
             screen("trimmer") {
                 com.hazel.android.ui.screens.preferences.TrimmerScreen(onBack = { navController.popBackStack() })
+            }
+            screen(
+                STUDIO_ROUTE,
+                arguments = listOf(navArgument(StudioNotifications.SAVED) { type = NavType.LongType; defaultValue = 0L })
+            ) { entry ->
+                StudioScreen(
+                    saved = entry.arguments?.getLong(StudioNotifications.SAVED)?.takeIf { it != 0L },
+                    onBack = { navController.popBackStack() }
+                )
             }
             screen("converter") {
                 ConverterScreen(onBack = { navController.popBackStack() })
@@ -832,7 +742,8 @@ fun AppNavigation(
         androidx.compose.runtime.key(media.uri) {
             com.hazel.android.ui.components.player.OfflinePlayer(
                 media = media,
-                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close
+                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close,
+                songs = com.hazel.android.ui.components.player.OfflinePlayback.songs
             )
         }
     }
@@ -860,30 +771,5 @@ private fun PlayerLayer(
             onDownload()
         },
         modifier = modifier
-    )
-}
-
-/** Incognito's fill: a circle while off, Material's ghost-ish shape while on. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun IncognitoFill(on: Boolean, color: Color, modifier: Modifier = Modifier) {
-    val morph = remember {
-        androidx.graphics.shapes.Morph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Ghostish)
-    }
-    val progress = androidx.compose.animation.core.animateFloatAsState(
-        if (on) 1f else 0f,
-        androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
-        ),
-        label = "incognitoShape"
-    )
-    Box(
-        modifier
-            .graphicsLayer {
-                shape = com.hazel.android.ui.components.player.MorphShape(morph, progress.value.coerceIn(0f, 1f))
-                clip = true
-            }
-            .background(color)
     )
 }

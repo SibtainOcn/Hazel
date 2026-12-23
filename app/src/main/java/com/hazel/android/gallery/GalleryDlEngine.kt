@@ -17,6 +17,8 @@ import android.util.Log
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.data.SiteKey
+import com.hazel.android.data.SiteKeyRepository
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.runtime.EngineRuntime
@@ -137,6 +139,7 @@ object GalleryDlEngine {
         val listing = withContext(Dispatchers.Default) { GalleryListing.parse(text) }
         val error = listing.error
         if (error != null && listing.isEmpty) throw readError(context, url, error)
+        if (!listing.isEmpty) noteKey(context, url, refused = false)
         Result.success(listing)
     } catch (e: GalleryDlException) {
         Result.failure(e)
@@ -150,11 +153,28 @@ object GalleryDlEngine {
      */
     private suspend fun readError(context: Context, url: String, error: Pair<String, String>): GalleryDlException {
         val (name, message) = error
-        val detail = "$name: $message"
-        val signedIn = CookieRepository.signsIn(context.applicationContext, listOf(url)).first()
-        val kind = GalleryDlException.withSignIn(GalleryDlException.classifyError(name, message), detail, signedIn)
+        val raw = "$name: $message"
+        val key = SiteKeyRepository.activeFor(context, url)
+        val detail = GalleryLogs.redact(raw, secretsOf(key))
+        val found = GalleryDlException.classifyError(name, message)
+        val kind = if (KeySite.of(url) != null) {
+            GalleryDlException.withKey(found, raw, sent = key != null)
+        } else {
+            val signedIn = CookieRepository.signsIn(context.applicationContext, listOf(url)).first()
+            GalleryDlException.withSignIn(found, raw, signedIn)
+        }
+        if (kind == GalleryDlException.Kind.KEY_REFUSED) noteKey(context, url, refused = true)
         return GalleryDlException(kind, detail, log = detail)
     }
+
+    /** Keeps whether the site of [url] took its saved key, for the key's sheet and row. */
+    private suspend fun noteKey(context: Context, url: String, refused: Boolean) {
+        SiteKeyRepository.activeFor(context, url)?.let { SiteKeyRepository.mark(context, it, refused) }
+    }
+
+    /** What must not reach a log: the values as sent, and as an address would carry them. */
+    private fun secretsOf(key: SiteKey?): List<String> =
+        key?.values?.values.orEmpty().flatMap { listOf(it, Uri.encode(it)) }.distinct()
 
     /**
      * Downloads the post at [url] into the gallery save folder: only the files at [indexes]
@@ -191,7 +211,10 @@ object GalleryDlEngine {
                 }
             }
             var fetched = 0
-            if (media) run(context, files?.takeIf { it.isNotEmpty() } ?: listOf(url), args) { onFetched(++fetched) }
+            if (media) {
+                run(context, files?.takeIf { it.isNotEmpty() } ?: listOf(url), args) { onFetched(++fetched) }
+                if (files.isNullOrEmpty() && fetched > 0) noteKey(context, url, refused = false)
+            }
             withContext(Dispatchers.IO) {
                 if (chosen.embedCaption && caption.isNotBlank()) {
                     work.walkTopDown().filter { it.isFile && CaptionMetadata.canEmbed(it) }.forEach { file ->
@@ -252,6 +275,7 @@ object GalleryDlEngine {
     private suspend fun run(context: Context, urls: List<String>, extra: List<String>, onLine: (String) -> Unit) {
         val app = context.applicationContext
         val access = CookieRepository.accessFor(app, urls.first())
+        val key = SiteKeyRepository.activeFor(app, urls.first())
         val preferences = preferenceOptions(app)
         coroutineScope {
             val running = AtomicReference<Process?>()
@@ -265,17 +289,22 @@ object GalleryDlEngine {
                     access.cookieFile?.let { add("--cookies"); add(it.absolutePath) }
                     access.userAgent.takeIf { access.hasCookies && it.isNotBlank() }?.let { add("--user-agent"); add(it) }
                     NetworkProxy.current()?.let { add("--proxy"); add(it.url) }
+                    key?.let { addAll(it.site.options(it.values)) }
                     addAll(preferences)
                     addAll(extra)
                     add("--")
                     addAll(urls)
                 }
-                val secrets = listOfNotNull(access.cookieFile?.absolutePath)
+                val secrets = listOfNotNull(access.cookieFile?.absolutePath) + secretsOf(key)
                 try {
                     YtDlpEngine.shared { EngineSpares.tracked { execute(app, runtime, command, running, job, secrets, onLine) } }
                 } catch (e: GalleryDlException) {
-                    if (!access.hasCookies) throw e
-                    val kind = GalleryDlException.withSignIn(e.kind, e.detail, signedIn = true)
+                    val kind = when {
+                        KeySite.of(urls.first()) != null -> GalleryDlException.withKey(e.kind, e.detail, sent = key != null)
+                        access.hasCookies -> GalleryDlException.withSignIn(e.kind, e.detail, signedIn = true)
+                        else -> e.kind
+                    }
+                    if (kind == GalleryDlException.Kind.KEY_REFUSED) noteKey(app, urls.first(), refused = true)
                     throw if (kind == e.kind) e else GalleryDlException(kind, e.detail, e, e.log)
                 } finally {
                     // A gallery-dl update fetched during this run goes live once nothing runs.
@@ -427,6 +456,8 @@ object GalleryDlEngine {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Stopping a run closes the output being read: that is a stop, not a failure.
+            if (job?.isActive == false) throw CancellationException()
             throw GalleryDlException(GalleryDlException.Kind.SETUP, e.message ?: e.javaClass.simpleName, e)
         } finally {
             temp?.deleteRecursively()
@@ -436,7 +467,7 @@ object GalleryDlEngine {
     }
 
     /** gallery-dl's last error line, without its `[site][error]` prefix. */
-    private fun lastError(text: String): String {
+    internal fun lastError(text: String): String {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val line = lines.lastOrNull { "error" in it.lowercase() } ?: lines.lastOrNull().orEmpty()
         return line.replace(ERROR_PREFIX, "").trim()

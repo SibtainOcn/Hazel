@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/Widget.Hazel.Root"
+    android:background="@drawable/widget_surface_square"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/action_media"
+            style="@style/Widget.Hazel.Pill.Tile"
+            android:background="@drawable/widget_tile_start"
+            android:contentDescription="@string/search_mode_media">
+            <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_media_settings" />
+            <TextView android:id="@+id/label_media" style="@style/Widget.Hazel.PillLabel" android:text="@string/search_mode_media" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_gallery"
+            style="@style/Widget.Hazel.Pill.Tile"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/widget_tile_end"
+            android:contentDescription="@string/nav_gallery">
+            <ImageView style="@style/Widget.Hazel.PillIcon" android:src="@drawable/ic_gallery_settings" />
+            <TextView android:id="@+id/label_gallery" style="@style/Widget.Hazel.PillLabel" android:text="@string/nav_gallery" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/action_history"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/widget_downloads_bar"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_downloads" />
+        <TextView
+            android:id="@+id/label_downloads"
+            style="@style/Widget.Hazel.PillLabel"
+            android:layout_width="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="0dp"
+            android:shadowColor="#00000000"
+            android:text="@string/nav_history"
+            android:textColor="#FF000000" />
+    </LinearLayout>
+</LinearLayout>

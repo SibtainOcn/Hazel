@@ -13,8 +13,9 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Lyrics
-
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -25,12 +26,23 @@ import com.hazel.android.R
 @Composable
 fun ToolsScreen(
     onBack: () -> Unit,
+    onNavigateToStudio: () -> Unit,
     onNavigateToConverter: () -> Unit,
     onNavigateToTrimmer: () -> Unit,
-    onNavigateToLyricsTool: () -> Unit
+    onNavigateToLyricsTool: () -> Unit,
+    onNavigateToCleanMetadata: () -> Unit
 ) {
     SettingsScreen(title = stringResource(R.string.tools_title), onBack = onBack) {
-        ConnectedRows(listOf(
+        SettingsSection(stringResource(R.string.tools_section_create), listOf(
+            {
+                ActionSettingRow(
+                    Icons.Filled.GraphicEq,
+                    stringResource(R.string.studio_row_title),
+                    onNavigateToStudio,
+                    summary = stringResource(R.string.studio_row_hint),
+                    trailing = { PreferencesChevron() }
+                )
+            },
             {
                 ActionSettingRow(
                     ImageVector.vectorResource(R.drawable.music),
@@ -38,24 +50,39 @@ fun ToolsScreen(
                     onNavigateToConverter,
                     trailing = { PreferencesChevron() }
                 )
-            },
-            {
-                ActionSettingRow(
-                    Icons.Filled.ContentCut,
-                    stringResource(R.string.trimmer_row_title),
-                    onNavigateToTrimmer,
-                    trailing = { PreferencesChevron() }
-                )
-            },
-            {
-                ActionSettingRow(
-                    Icons.Filled.Lyrics,
-                    stringResource(R.string.lyrics_tool_row),
-                    onNavigateToLyricsTool,
-                    trailing = { PreferencesChevron() }
-                )
             }
         ))
+        SettingsSection(
+            stringResource(R.string.tools_section_original),
+            listOf(
+                {
+                    ActionSettingRow(
+                        Icons.Filled.ContentCut,
+                        stringResource(R.string.trimmer_row_title),
+                        onNavigateToTrimmer,
+                        trailing = { PreferencesChevron() }
+                    )
+                },
+                {
+                    ActionSettingRow(
+                        Icons.Filled.Lyrics,
+                        stringResource(R.string.lyrics_tool_row),
+                        onNavigateToLyricsTool,
+                        trailing = { PreferencesChevron() }
+                    )
+                },
+                {
+                    ActionSettingRow(
+                        Icons.Filled.Shield,
+                        stringResource(R.string.clean_title),
+                        onNavigateToCleanMetadata,
+                        summary = stringResource(R.string.clean_row_summary),
+                        trailing = { PreferencesChevron() }
+                    )
+                }
+            ),
+            hint = stringResource(R.string.tools_section_original_hint)
+        )
     }
 }
 

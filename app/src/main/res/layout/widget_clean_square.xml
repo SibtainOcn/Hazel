@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/Widget.Hazel.Root"
+    android:background="@drawable/widget_surface_square"
+    android:orientation="vertical">
+
+    <!-- Shrinks with a short widget; the bar below says the same to a screen reader. -->
+    <ImageView
+        android:id="@+id/action_tool"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_tile"
+        android:importantForAccessibility="no"
+        android:padding="4dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/widget_clean_badge" />
+
+    <TextView
+        android:id="@+id/label_tool"
+        style="@style/Widget.Hazel.PillLabel"
+        android:layout_height="52dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/widget_downloads_bar"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:shadowColor="#00000000"
+        android:text="@string/nav_clean"
+        android:textColor="#FF000000" />
+</LinearLayout>

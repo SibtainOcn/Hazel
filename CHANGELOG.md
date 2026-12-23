@@ -6,23 +6,86 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.5.0] - 2026-12-23
 ### Added
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.
+- Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
+- 2×2 home-screen widgets for Studio and for Clean, which are in the app icon's shortcuts too in place of Preferences.
+- Hazel Studio's timeline has the main row on top and one row each for overlays, audio and text; tapping one opens all of its rows.
+- Hazel Studio puts lyrics on a video, one set for each audio or video, that follow their music and light up as they are sung. A song alone gets its lyrics first, then a picture or video for them.
+- A video made in Hazel Studio gets a cover, a moment of the video or a picture.
+- The empty space under Hazel Studio's timeline moves, zooms and scrolls it too.
+- Picking a song in Hazel Studio or the Lyrics tool offers the phone's music by artist and album, and more music apps.
+- The artwork of a song in Hazel Studio is larger.
+- Documentation has the release notes of every version, read in the app.
+- The add button on Hazel Studio's timeline stays in place while the clips move.
+- The tick of a finished Hazel Studio export springs in and draws itself.
+- While Hazel Studio exports, a line says what it is doing and the badge turns slowly.
+- The trimmer, the converter and Clean metadata show the same screen as Studio while they work, and with the Lyrics tool the same page and buttons once a file is saved.
+- Hazel Studio puts text, drawings, and videos or pictures in front of your video, each with its own time and place.
+- Hazel Studio and the Lyrics tool pick files from any file explorer, gallery or music app, and Studio keeps a copy of files other apps only lend.
+- Hazel Studio's preview keeps its size and place while a tool is open, and text is typed right above the keyboard.
+- Hazel Studio fills empty space behind clips with a color, a picture or a blur of any strength.
+- Hazel Studio shows the edit in full screen, with the text, layers and background on it.
+- Hazel Studio exports long clips piece by piece with less memory, says when Android stopped an export, and warns when an edit is too heavy for the phone right now.
+- Hazel Studio's rows show when there are more of them, go on after a flick, and take a layer dropped in front of the first one.
+- Going back while Hazel Studio exports asks before stopping it.
+- Hazel Studio's header has one small menu with the file's details and New edit.
+- Hazel Studio fills in the file's details from your downloads and from pictures, and the link field only takes real links, in the trimmer and converter too.
+- Leaving Hazel Studio asks whether to save the edit, and an edit Android closed comes back with the open tool as it was.
+- Holding a download offers Hazel Studio, which adds the file to your edit; selected downloads go there together.
+- Hazel Studio plays videos and music clips from 0.25x to 4x, with the pitch kept or changed along.
+- Hazel Studio adjusts brightness, contrast, saturation, warmth, hue and fade, for one clip or the whole video.
+- Hazel Studio's preview can be shown lighter while you edit, without changing the exported video.
+- Hazel Studio's timeline zooms in to single frames, and cuts in videos and pictures land on one.
+- Hazel Studio picks videos, pictures and music from your Hazel downloads too, hidden and archived ones included.
+- Hazel Studio in Preferences › Tools cuts, orders and joins music on a timeline and saves them as one file, without encoding when they share a format.
+- Hazel Studio takes videos and pictures too, moved, cropped and turned on the preview, and saves everything as one MP4. Music can play under them in audio rows, each clip with its own volume.
 - A Lyrics tool in Preferences › Tools edits any song's lyrics and details and saves it to its own folder.
+- A Clean metadata tool in Preferences › Tools shows what photos, videos and songs reveal, such as location, and saves copies without the details you pick, or without any, in original quality.
 - Word by word lyrics fill as the song plays, on the Lyrics screen and in the player.
 - Getting started has a Tools step listing Converter, Trimmer and Lyrics.
+- Guide, FAQ, wiki and store text cover lyrics.
+- Release and nightly pages on GitHub start with a banner and share one layout.
+- Sites that read only with an API key or app password, such as Danbooru, Gelbooru and Bluesky accounts, ask for it in a sheet when a link needs it; saved keys are listed under Cookies (#506).
+- Home-screen widgets are see-through, with the wallpaper blurred behind them on Samsung with One UI 7 and later (#510).
+- A 2×2 quick actions widget with Media, Gallery and Downloads.
+- What's new thanks you for 300+ stars and introduces Hazel Studio in two animated steps; it opens from Preferences › App settings and is in the settings search.
+- Brown, Caramel and Chestnut accent colors.
+- The Background downloads card in Preferences is redesigned, with an Allow button.
+- The music player is full screen with its controls in thumb reach, Next and Previous (also in the notification and on the lock screen), and Up next and Lyrics tabs; songs play on through the list they were opened from, and holding one, or the 3 dots, opens its options.
+- Empty All Downloads, Hidden and Archived screens have the same look as an empty Saved tab.
+- A download's options sheet stops at 85% of the screen, so what it was opened from stays in sight.
+- The tools menu on Home and Gallery has a coffee card that opens Buy Me a Coffee.
 
 ### Fixed
+- The app name on the opening screen reads the right way round in right-to-left languages.
+- The GitHub star count in Preferences shimmers while it loads.
+- File sizes in Preferences read the right way round in Urdu, and after changing the language.
+- Downloads running in the background for six hours on Android 15 pause and can be resumed instead of closing the app.
+- Buttons and other controls that showed a stock purple now use the accent colour.
+- The Converter keeps the video's own file name, plays the video with a seek bar and full screen, and shows its save folder before a file is picked.
 - Tag by author and Tag by site open as a full screen, so the field stays in view above the keyboard and long names are not cut off.
 - Sheets, dialogs and screens open more smoothly with Glass on.
+- Home-screen widgets open at full width on five-column home screens, with every label at the same size.
+- Downloads in the default Hazel folder open again after a reinstall, once access to the folder is allowed.
 - The Developer card on Support and the language banner use the same fill as the rows instead of a solid accent block.
+- A gallery download you stop is no longer listed as failed.
 
 ### Changed
+- The quick actions widget has Media and Gallery buttons for a copied link, beside Downloads, and both widgets show labels under the icons.
+- The app icon's long-press shortcuts have larger, clearer icons.
 - Light theme uses a warm cream ground, and Glass on light lets the glow show through cards and rows as it does on dark.
 - Appearance looks: Daylight turns on accent glass, Sand glass gives way to Teal glass, and the previews match the real colours.
 - A saved link's menu is a sheet like a download's: Download now, quick tiles for Select, Copy, Share and Open link, then Adjust and Remove.
 - Source files and site pages carry a copyright and license header; NOTICE lists the license's additional terms and CITATION.cff the author.
+- Getting started shows each step as a wall of tile cards.
+- The picture viewer's menu opens the same options as All Downloads.
+- The format list's filter is a short sheet of chips that stays open while you pick.
+- Carousels glide past many cards on a fast swipe; in Group by tag the big card shows its title, type and length, and narrow cards no longer show cut titles.
+- Share Menu is a tidy list in three groups with one short line each; Instant Video picks Video or Audio right under its switch.
 
 ## [2.4.20] - 2026-12-17
 ### Added

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Language
 import com.hazel.android.ui.components.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -462,7 +461,7 @@ private fun ImpersonateDialog(
         text = {
             if (list == null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    com.hazel.android.ui.components.HazelWavyIndicator(size = 22.dp)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(stringResource(R.string.advanced_impersonate_checking))
                 }

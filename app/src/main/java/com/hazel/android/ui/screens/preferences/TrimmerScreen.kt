@@ -11,6 +11,9 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.hazel.android.download.formatTimestamp
+import com.hazel.android.studio.StudioPick
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,7 +22,6 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +44,6 @@ import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.data.ToolDir
 import com.hazel.android.trimmer.TrimmerViewModel
 import com.hazel.android.ui.components.AlertDialog
-import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.screens.download.CutExport
 import com.hazel.android.ui.screens.download.CutSheet
 
@@ -54,6 +55,7 @@ object ToolLaunch {
     @Volatile var convert: Uri? = null
     /** A song for the Lyrics tool, with the page it was downloaded from. */
     @Volatile var lyrics: Pair<Uri, String>? = null
+    @Volatile var studio: List<StudioPick>? = null
 }
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
@@ -76,6 +78,23 @@ fun TrimmerScreen(onBack: () -> Unit) {
         val handed = ToolLaunch.trim
         ToolLaunch.trim = null
         if (handed != null) vm.pick(context, handed)
+    }
+
+    // Kept for when an export is stopped or fails.
+    var range by rememberSaveable(state.uri?.toString()) { mutableStateOf<DoubleArray?>(null) }
+    val working = rememberWorthShowing(state.progress != null)
+    state.saved?.let { return SavedPage(it, onDone = vm::dismissMessages) }
+    if (working) {
+        val fraction = state.progress ?: 0f
+        return ExportingPage(
+            name = state.details.title.ifBlank { state.prepared?.name.orEmpty() },
+            cover = coverShown(state.cover, state.artwork),
+            fraction = fraction,
+            doing = if (state.prepared?.hasVideo == true) R.string.export_doing_trim_video else R.string.export_doing_trim_song,
+            stat = formatTimestamp(range?.let { it[1] - it[0] } ?: 0.0) to stringResource(R.string.properties_length),
+            left = timeLeft(fraction),
+            onStop = vm::stop
+        )
     }
 
     SettingsScreen(
@@ -107,18 +126,20 @@ fun TrimmerScreen(onBack: () -> Unit) {
             url = uri.toString(),
             thumbnail = coverShown(state.cover, state.artwork),
             durationSeconds = prepared.durationSeconds.toInt(),
-            current = OneOffOptions(),
+            current = range?.let { OneOffOptions(sectionStart = it[0], sectionEnd = it[1]) } ?: OneOffOptions(),
             mode = CutMode.QUICK,
             onModeChange = {},
             export = CutExport(
-                progress = state.progress,
-                onStop = vm::stop,
+                busy = state.progress != null,
                 title = state.details.title.ifBlank { prepared.name },
                 subtitle = state.details.artist,
                 onDetails = { if (state.progress == null) editing = true }
                     .takeIf { prepared.fields.isNotEmpty() || prepared.coverKind != CoverArt.Kind.NONE }
             ),
-            onApply = { start, end -> vm.export(context, start, end) },
+            onApply = { start, end ->
+                range = doubleArrayOf(start, end)
+                vm.export(context, start, end)
+            },
             onClear = {},
             onDismiss = vm::close
         )
@@ -131,22 +152,6 @@ fun TrimmerScreen(onBack: () -> Unit) {
             keepLabel = stringResource(R.string.trimmer_cover_file),
             onDone = { details, cover -> vm.setDetails(details, cover); editing = false },
             onDismiss = { editing = false }
-        )
-    }
-
-    state.saved?.let { entry ->
-        AlertDialog(
-            onDismissRequest = vm::dismissMessages,
-            icon = { Icon(Icons.Filled.TaskAlt, null) },
-            title = { Text(stringResource(R.string.trimmer_saved_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.trimmer_saved_body, entry.fileName, entry.savedPath)) },
-            dismissButton = { TextButton(onClick = vm::dismissMessages) { Text(stringResource(R.string.batch_menu_done)) } },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissMessages()
-                    if (entry.fileUri.isNotBlank()) OfflinePlayback.play(context, entry)
-                }) { Text(stringResource(R.string.player_play)) }
-            }
         )
     }
 

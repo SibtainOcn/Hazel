@@ -26,6 +26,7 @@
       <nav class="faq-cats" aria-label="Topics">
         <a href="#general">The basics <span data-count="general"></span></a>
         <a href="#downloads">Downloading <span data-count="downloads"></span></a>
+        <a href="#studio">Studio and tools <span data-count="studio"></span></a>
         <a href="#storage">Files and storage <span data-count="storage"></span></a>
         <a href="#trouble">When something goes wrong <span data-count="trouble"></span></a>
         <a href="#safety">Privacy and safety <span data-count="safety"></span></a>
@@ -46,7 +47,7 @@
             <details class="q"><summary>Which phones does it work on?<span class="plus"></span></summary><div class="a">
               <p>Any Android phone or tablet running Android 7 or newer. On GitHub, the file with <span class="mono">arm64-v8a</span> in its name suits almost every phone. The other files are for older or unusual devices.</p></div></details>
             <details class="q"><summary>Which websites can I download from?<span class="plus"></span></summary><div class="a">
-              <p>More than a thousand, including YouTube, YouTube Music, Instagram, TikTok, X, Facebook, SoundCloud, Bandcamp, Vimeo and Twitch.</p></div></details>
+              <p>More than 1,700, including YouTube, YouTube Music, Instagram, TikTok, X, Facebook, SoundCloud, Bandcamp, Vimeo and Twitch.</p></div></details>
             <details class="q"><summary>Can I save stories, highlights and image posts?<span class="plus"></span></summary><div class="a">
               <p>Yes. The Gallery tab saves images, posts, stories, highlights and whole profile sections from Instagram, X, Pinterest and more, with their captions. For a single video or reel, paste it on Home or share it to Hazel Video. Stories and highlights need you signed in to Instagram. From another app, share to Hazel Gallery to choose what to save, or to Instant Gallery to save at once. It uses <a class="link" href="https://github.com/mikf/gallery-dl">gallery-dl</a>.</p></div></details>
             <details class="q"><summary>Is there an iPhone or computer version?<span class="plus"></span></summary><div class="a">
@@ -58,7 +59,7 @@
             <details class="q"><summary>How do I update Hazel?<span class="plus"></span></summary><div class="a">
               <p>Open Preferences, Software update, Hazel. Turn on Notify about new versions to hear about a release, and Download updates automatically to have it ready to install, on Wi-Fi only if you like. Stable suits most people; Nightly gets new versions sooner, and also moves on to a newer stable release by itself. Moving back to Stable happens with its next release. Install method picks how updates go in: the Android installer, Silent update, Shizuku or Sui, root, or another installer app; the ones that need no tap can install by themselves, and wait until nothing is downloading or playing. If you installed from F-Droid, updates come through the F-Droid app instead.</p></div></details>
             <details class="q"><summary>Does Hazel work without internet?<span class="plus"></span></summary><div class="a">
-              <p>Downloading needs a connection, but everything you have saved plays offline in any player. Converting a video you already have to audio works offline too.</p></div></details>
+              <p>Downloading needs a connection, but everything you have saved plays offline in any player. Hazel Studio, the trimmer, the converter and Clean metadata work offline too.</p></div></details>
           </div>
         </div>
 
@@ -83,12 +84,40 @@
               <p>Yes, from its very start. For a premiere that hasn't begun, Hazel can wait and download it as soon as it goes live.</p></div></details>
             <details class="q"><summary>Can I get subtitles?<span class="plus"></span></summary><div class="a">
               <p>Yes. Tap Subtitles in the download options and pick the languages. They can be added into the video, saved as separate files next to it, or both. Burn subtitles draws one track into the picture so it shows in any player, in the language and look you choose; the video is encoded again, so it takes a while. While watching in Hazel, pick captions from the player's menu.</p></div></details>
+            <details class="q"><summary>Can I get lyrics with my music?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Turn on <b>Automatic lyrics</b> in <span class="path"><span>Preferences</span><span>Media settings</span><span>Lyrics</span></span> and every audio download gets the best match, embedded in the file, saved as a .lrc file beside it, or both. For one song, open Lyrics in the audio download options. See <a class="link" href="guide.html#lyrics">Lyrics</a> in the guide.</p></div></details>
+            <details class="q"><summary>Can I add lyrics to a song I already have?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Open Lyrics from the song's menu in All Downloads, or the Lyrics tool in <span class="path"><span>Preferences</span><span>Tools</span></span> for any song on your phone. You can also paste your own, or import a .lrc, .txt or .ttml file. MP3, M4A, Opus, OGG and FLAC files can hold lyrics; for anything else, save them as a .lrc file.</p></div></details>
+            <details class="q"><summary>The lyrics are wrong or out of time. What can I do?<span class="plus"></span></summary><div class="a">
+              <p>On the Lyrics screen, search another source and pick a better match, or move the timing earlier or later until it fits. Some songs only have plain lyrics without timing, and some have none.</p></div></details>
             <details class="q"><summary>Hazel says a video is already downloaded. Why?<span class="plus"></span></summary><div class="a">
               <p>Hazel noticed you saved the same video or song before, even from another link to it. Choose Skip or Keep both. To stop being asked, set Ask, Skip or Keep both in <span class="path"><span>Preferences</span><span>Media settings</span><span>Synthesizing</span><span>Already downloaded</span></span>. Download all leaves repeats out, with a list to add them back.</p></div></details>
             <details class="q"><summary>It says Waiting for Wi-Fi. Why?<span class="plus"></span></summary><div class="a">
               <p>Wi-Fi only is turned on in Preferences, Downloads, and you are on mobile data. The download starts by itself as soon as you are back on Wi-Fi, or you can turn the setting off.</p></div></details>
             <details class="q"><summary>Can I turn a video I already have into music?<span class="plus"></span></summary><div class="a">
               <p>Yes. <span class="path"><span>Preferences</span><span>Tools</span><span>Convert video to audio</span></span> picks a video from your phone and saves the sound as MP3, AAC, Opus, FLAC and more, or exactly as it is. Nothing is uploaded; it all happens on your phone.</p></div></details>
+          </div>
+        </div>
+
+        <div class="faq-group" id="studio">
+          <h2>Studio and tools</h2>
+          <div class="items">
+            <details class="q"><summary>What is Hazel Studio?<span class="plus"></span></summary><div class="a">
+              <p>An editor for videos, pictures and songs, built into Hazel. Cut, join and order clips on a timeline, add text, drawings, overlays, music and lyrics, and save it all as one file. Open it from <span class="path"><span>Preferences</span><span>Tools</span><span>Hazel Studio</span></span>. See <a class="link" href="guide.html#studio">Hazel Studio</a> in the guide.</p></div></details>
+            <details class="q"><summary>Can I edit videos that I did not download with Hazel?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Studio opens videos, pictures and music from anywhere on your phone, and from your Hazel downloads. The files you pick are never changed; Studio saves a new one.</p></div></details>
+            <details class="q"><summary>Can I join several songs into one?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Add only songs to Studio, put them in order and export. When they share a format they are joined without encoding, so nothing is lost. Songs in different formats are encoded once.</p></div></details>
+            <details class="q"><summary>Can I put lyrics on a video?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Tap Lyrics in Studio, pick a match or use your own, and choose how they look. If you only added a song, Studio asks for a picture or video to show them on. They need times to follow the music; plain lyrics can be timed right there.</p></div></details>
+            <details class="q"><summary>Is my edit kept if I leave Studio?<span class="plus"></span></summary><div class="a">
+              <p>Yes, choose Save and leave when Studio asks. One edit is kept at a time, and it opens again the next time you go to Studio. If Android closes Hazel while you edit, the edit comes back too.</p></div></details>
+            <details class="q"><summary>Studio stutters, or an export stops. What can I do?<span class="plus"></span></summary><div class="a">
+              <p>Long videos, high resolutions and many layers are heavy work for a phone. Lower Preview while you edit, which does not change the exported video. For an export, pick a lower resolution under Quality, and let running downloads finish first. Your edit is kept if an export stops.</p></div></details>
+            <details class="q"><summary>Does Studio upload my files or add a watermark?<span class="plus"></span></summary><div class="a">
+              <p>No. Everything is made on your phone, without a watermark. Only looking for lyrics online needs a connection.</p></div></details>
+            <details class="q"><summary>How do I remove the location from a photo or video?<span class="plus"></span></summary><div class="a">
+              <p>Open <span class="path"><span>Preferences</span><span>Tools</span><span>Clean metadata</span></span> and pick your files. Hazel shows the details they carry, such as location, date and camera. Remove the ones you choose, or all of them, and save clean copies. HEIC and RAW photos are not supported.</p></div></details>
           </div>
         </div>
 
@@ -126,6 +155,8 @@
               <p>If it still fails, open the error and copy it into a <a class="link" href="https://github.com/SibtainOcn/Hazel/issues">report on GitHub</a>.</p></div></details>
             <details class="q"><summary>It says I need to sign in, or that the video is private.<span class="plus"></span></summary><div class="a">
               <p>Some videos are only visible when signed in. Open Preferences, Cookies, sign in to the site there, and try again. Your sign-in stays on your phone and is only used for that site.</p></div></details>
+            <details class="q"><summary>A site asks for an API key. Where do I get it?<span class="plus"></span></summary><div class="a">
+              <p>Some gallery sites let apps in only with a key from your own account there. In the sheet, tap <b>Get it from the site</b>, sign in, and copy the key or tap <b>Use key</b> where Hazel can read it for you. It stays on your phone and is sent only to that site.</p></div></details>
             <details class="q"><summary>Links take a long time to read.<span class="plus"></span></summary><div class="a">
               <p>On a weak connection, open Preferences, Link Reading and choose Thorough. It waits longer and retries more before giving up.</p></div></details>
             <details class="q"><summary>Downloads are slow.<span class="plus"></span></summary><div class="a">
@@ -142,7 +173,7 @@
               <p>No. There's no account, no analytics and no ads. Hazel has no servers of its own; your phone only talks to the sites you download from.</p>
               <p>One exception you control: search suggestions, which are off by default, send what you type to Google to suggest searches.</p></div></details>
             <details class="q"><summary>What does incognito do?<span class="plus"></span></summary><div class="a">
-              <p>Tap the ghost at the top right of the home screen. While it's on, downloads aren't added to your library and links and searches aren't remembered. The files still save as usual.</p></div></details>
+              <p>Tap Hazel at the top of the home screen, then Incognito. While it's on, downloads aren't added to your library and links and searches aren't remembered. The files still save as usual.</p></div></details>
             <details class="q"><summary>Can Hazel use a proxy?<span class="plus"></span></summary><div class="a">
               <p>Yes. Open <span class="path"><span>Preferences</span><span>Media settings</span><span>Advanced</span></span>, tap <b>Proxy</b>, enter the server your proxy provider gives you, and save. HTTP, HTTPS, SOCKS5 and SOCKS5h proxies work, with a user name and password if needed.</p>
               <p>Every connection Hazel makes goes through it, and if the proxy can't be reached Hazel shows an error rather than connecting without it. The switch beside <b>Proxy</b> turns it off and on without forgetting it. See the <a class="link" href="guide.html#proxy">guide</a> for more.</p></div></details>

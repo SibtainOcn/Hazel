@@ -33,20 +33,23 @@ env:
   GRADLE_OPTS: -Dorg.gradle.parallel=true -Dorg.gradle.caching=true
 
 jobs:
-  nightly:
-    name: Build and publish nightly
+  plan:
+    name: Decide the build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    permissions:
-      contents: write
+    timeout-minutes: 10
 
     env:
       GH_TOKEN: ${{ github.token }}
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+    outputs:
+      skip: ${{ steps.plan.outputs.skip }}
+      sha: ${{ steps.plan.outputs.sha }}
+      last_sha: ${{ steps.plan.outputs.last_sha }}
+      next: ${{ steps.plan.outputs.next }}
+      build: ${{ steps.plan.outputs.build }}
+      version: ${{ steps.plan.outputs.version }}
+      previous_build: ${{ steps.plan.outputs.previous_build }}
+      date: ${{ steps.plan.outputs.date }}
 
     steps:
       - uses: actions/checkout@v7
@@ -119,27 +122,55 @@ jobs:
             echo "date=$(date -u +%F)"
           } >> "$GITHUB_OUTPUT"
 
+  banner:
+    name: Banner
+    needs: plan
+    if: needs.plan.outputs.skip != 'true'
+    uses: ./.github/workflows/release-banner.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+
+  nightly:
+    name: Build and publish nightly
+    needs: [plan, banner]
+    # A missing banner never holds a nightly back.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: write
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+
       - name: Set up JDK 17
-        if: steps.plan.outputs.skip != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
-        if: steps.plan.outputs.skip != 'true'
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
 
       # A nightly that fails its tests is not published; the last good one stays up.
       - name: Run unit tests
-        if: steps.plan.outputs.skip != 'true'
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
       # The same key as the stable releases, so a nightly installs over a stable build.
       - name: Restore the signing keystore
-        if: steps.plan.outputs.skip != 'true'
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::No signing keystore is configured. Set the KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD repository secrets."
@@ -157,74 +188,73 @@ jobs:
 
       # GitHub builds only: F-Droid users stay on F-Droid's own stable updates.
       - name: Build every architecture
-        if: steps.plan.outputs.skip != 'true'
         run: >
           ./gradlew :app:assembleGithubRelease --stacktrace
           -PhazelChannel=nightly
-          -PhazelVersion=${{ steps.plan.outputs.next }}
-          -PhazelBuild=${{ steps.plan.outputs.build }}
-          -PhazelCommit=${{ steps.plan.outputs.sha }}
-          -PhazelBuildDate=${{ steps.plan.outputs.date }}
+          -PhazelVersion=${{ needs.plan.outputs.next }}
+          -PhazelBuild=${{ needs.plan.outputs.build }}
+          -PhazelCommit=${{ needs.plan.outputs.sha }}
+          -PhazelBuildDate=${{ needs.plan.outputs.date }}
 
       - name: Check the JavaScript runtimes in every APK
-        if: steps.plan.outputs.skip != 'true'
         run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk/github/release
 
       - name: Collect the APKs
-        if: steps.plan.outputs.skip != 'true'
         run: |
           mkdir -p artifacts
           find app/build/outputs/apk/github/release -name '*.apk' -exec cp {} artifacts/ \;
           for ABI in universal armeabi-v7a x86 x86_64 arm64-v8a; do
-            APK="artifacts/Hazel-v${{ steps.plan.outputs.version }}-$ABI-nightly.apk"
+            APK="artifacts/Hazel-v${{ needs.plan.outputs.version }}-$ABI-nightly.apk"
             if [ ! -f "$APK" ]; then
               echo "::error::The build did not produce $APK. It produced: $(ls artifacts | tr '\n' ' ')"
               exit 1
             fi
           done
 
-      # Newest build on top, then the earlier nightlies of the same version below it, so the
-      # rolling release keeps every change since the version moved on. A new version starts clean.
+      - name: Fetch the banner
+        if: needs.banner.outputs.made == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: release-banner
+          path: artifacts
+
+      # From this workflow's own commit, which may be ahead of nightly-core.
       - name: Write the release notes
-        if: steps.plan.outputs.skip != 'true'
         env:
-          PREVIOUS_BUILD: ${{ steps.plan.outputs.previous_build }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          LAST: ${{ needs.plan.outputs.last_sha }}
+          DATE: ${{ needs.plan.outputs.date }}
+          PREVIOUS_BUILD: ${{ needs.plan.outputs.previous_build }}
         run: |
-          SHA=${{ steps.plan.outputs.sha }}
-          LAST=${{ steps.plan.outputs.last_sha }}
-          {
-            echo "Daily build of the \`nightly\` branch at \`${SHA:0:7}\`, ${{ steps.plan.outputs.date }}. Not tested on devices; it can break."
-            echo
-            echo "Switch channels in Hazel: Preferences > Software update > Hazel. A nightly installs over a stable build and keeps your data. Going back to Stable happens with the next stable release."
-            echo
-            echo "### Nightly ${{ steps.plan.outputs.build }} changes"
-            if [ -n "$LAST" ] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then
-              git log --no-merges --format='- %s' "$LAST..$SHA" | head -n 40
-            else
-              git log --no-merges --format='- %s' -n 20 "$SHA"
-            fi
-            if [ -n "$PREVIOUS_BUILD" ] && gh release view nightly --json body --jq .body > previous-notes.md 2>/dev/null; then
-              echo
-              if grep -q '^### Nightly [0-9]* changes' previous-notes.md; then
-                sed -n '/^### Nightly [0-9]* changes/,$p' previous-notes.md
-              else
-                # Notes written before this format had a single "### Changes" section.
-                echo "### Nightly $PREVIOUS_BUILD changes"
-                sed -n '/^### Changes/,$p' previous-notes.md | tail -n +2
-              fi
-            fi
-          } | tr -d '\r' | awk '{ n += length($0) + 1; if (n > 120000) exit; print }' > nightly-notes.md
+          WORK="$RUNNER_TEMP/release"
+          mkdir -p "$WORK"
+          git archive "$GITHUB_SHA" tools/release/release_notes.py tools/release/release_body.md | tar -x -C "$WORK"
+          if [ -n "$LAST" ] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then
+            git log --no-merges --format=%s -n 40 "$LAST..$SHA" > "$WORK/changes.txt"
+          else
+            git log --no-merges --format=%s -n 20 "$SHA" > "$WORK/changes.txt"
+          fi
+          if [ -n "$PREVIOUS_BUILD" ]; then
+            gh release view nightly --json body --jq .body > "$WORK/previous.md"
+          fi
+          BANNER="hazel-banner-$VERSION.png"
+          URL=
+          if [ -f "artifacts/$BANNER" ]; then URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/nightly/$BANNER"; fi
+          python3 "$WORK/tools/release/release_notes.py" \
+            --version "$VERSION" --commit "$SHA" --date "$DATE" --banner-url "$URL" \
+            --changes "$WORK/changes.txt" --previous "$WORK/previous.md" --out nightly-notes.md
 
       # Replaced, not added: delete the old nightly and its tag, then publish this one at the
       # built commit. Never marked latest, so the stable stays GitHub's latest release.
       - name: Publish the nightly
-        if: steps.plan.outputs.skip != 'true'
         run: |
           gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
-          gh release create nightly artifacts/*.apk \
-            --target "${{ steps.plan.outputs.sha }}" \
+          gh release create nightly artifacts/* \
+            --target "${{ needs.plan.outputs.sha }}" \
             --prerelease --latest=false \
-            --title "🌙 Hazel ${{ steps.plan.outputs.version }}" \
+            --title "🌙 Hazel ${{ needs.plan.outputs.version }}" \
             --notes-file nightly-notes.md
 
       - name: Delete the keystore

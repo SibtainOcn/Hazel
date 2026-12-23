@@ -10,7 +10,7 @@
 .hero h1 {
   font: 800 clamp(60px, 9.4vw, 164px)/.94 "Plus Jakarta Sans", var(--display); letter-spacing: -.055em;
   background: linear-gradient(95deg, #fff 15%, #d5f3ff 50%, #7ee8f0 85%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em;
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .18em; margin-bottom: -.1em;
 }
 .hero h1 .soft { color: inherit; }
 :root[data-theme="light"] .hero h1 { background-image: linear-gradient(95deg, #0b0c12 20%, #0b4a6e 60%, #0891b2 90%); }

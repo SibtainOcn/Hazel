@@ -26,12 +26,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 /**
- * A wait shown as a wavy ring. While [finished] is false the wave runs round with no end;
+ * A wait of unknown length, shown as a wavy ring everywhere in the app. While [finished] is false the wave runs round with no end;
  * once it turns true the ring closes and its wave settles flat, the finish the store app shows.
  * [rememberWavyLoading] keeps it on screen for that finish after the work is done.
  */
@@ -45,7 +48,15 @@ fun HazelWavyIndicator(
 ) {
     val track = color.copy(alpha = 0.2f)
     if (!finished) {
-        CircularWavyProgressIndicator(modifier = modifier.size(size), color = color, trackColor = track)
+        if (size >= SMALL) CircularWavyProgressIndicator(modifier = modifier.size(size), color = color, trackColor = track)
+        else {
+            // The usual line is too thick for a ring this small.
+            val line = with(LocalDensity.current) { Stroke(2.5.dp.toPx(), cap = StrokeCap.Round) }
+            CircularWavyProgressIndicator(
+                modifier = modifier.size(size), color = color, trackColor = track,
+                stroke = line, trackStroke = line, gapSize = 2.dp, wavelength = 9.dp
+            )
+        }
         return
     }
     val close = remember { Animatable(0f) }
@@ -89,6 +100,7 @@ fun rememberWavyLoading(loading: Boolean): WavyLoading {
     return state
 }
 
+private val SMALL = 32.dp
 private const val START_SWEEP = 0.72f
 private const val WAVY_FINISH_MS = 320
 private const val WAVY_HOLD_MS = 80L

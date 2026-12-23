@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.Close
@@ -109,10 +108,12 @@ import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadNotificationHelper
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.WebViewProxy
+import com.hazel.android.gallery.KeyField
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenuItem
-import com.hazel.android.ui.components.HazelLoadingIndicator
+import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.theme.HazelTheme
@@ -123,7 +124,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Signs in to a site so its cookies can be handed to yt-dlp.
+ * Signs in to a site so its cookies can be handed to yt-dlp, or, opened with [keyIntent], so
+ * the key its account page shows can be read. A key is read only on the button's tap.
  *
  * The user logs in exactly as they would in a browser. Save sign-in reads the
  * cookies the session left behind, stores them under the site's address, and returns
@@ -156,6 +158,7 @@ class CookieWebViewActivity : ComponentActivity() {
         val url = intent.getStringExtra(EXTRA_URL)?.takeIf { it.isNotBlank() }
             ?: return finish()
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+        val keySite = intent.getStringExtra(EXTRA_KEY_SITE)?.let { name -> KeySite.entries.firstOrNull { it.name == name } }
         // Opened from a failure notification's Sign in: that notification is answered.
         if (intent.getBooleanExtra(EXTRA_FROM_FAILURE, false)) DownloadNotificationHelper.cancelFailure(this)
 
@@ -171,16 +174,17 @@ class CookieWebViewActivity : ComponentActivity() {
                 darkTheme = savedTheme ?: true,
                 accentName = accentName ?: return@setContent
             ) {
-                CookieWebViewScreen(url = url, title = title, clearFirst = clearFirst, openEntry = intent.getLongExtra(EXTRA_OPEN_ENTRY, 0L))
+                CookieWebViewScreen(url = url, title = title, keySite = keySite, clearFirst = clearFirst, openEntry = intent.getLongExtra(EXTRA_OPEN_ENTRY, 0L))
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
-    private fun CookieWebViewScreen(url: String, title: String, clearFirst: Boolean, openEntry: Long) {
+    private fun CookieWebViewScreen(url: String, title: String, keySite: KeySite?, clearFirst: Boolean, openEntry: Long) {
         // An account opened from the Cookies screen starts on its site with its saved cookies.
-        val firstPage = if (openEntry != 0L) url else SignInBrowser.startUrl(url)
+        val signInPage = if (keySite != null) url else SignInBrowser.startUrl(url)
+        val firstPage = if (openEntry != 0L) url else signInPage
         val siteKey = remember(url) { CookieRepository.siteOfUrl(url) }
         val siteName = title.ifBlank { SignInBrowser.nameOf(siteKey) ?: url }
         var currentUrl by remember { mutableStateOf(url) }
@@ -279,7 +283,8 @@ class CookieWebViewActivity : ComponentActivity() {
                         onClick = {
                             if (!saving) {
                                 saving = true
-                                saveCookies(url, title, siteName) { saving = false }
+                                if (keySite != null) useKey(keySite) { saving = false }
+                                else saveCookies(url, title, siteName) { saving = false }
                             }
                         },
                         enabled = !saving && !loadFailed,
@@ -288,9 +293,16 @@ class CookieWebViewActivity : ComponentActivity() {
                         contentColor = scheme.onPrimary,
                         modifier = Modifier.heightIn(min = 46.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
-                            if (saving) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = scheme.onPrimary)
-                            else Text(stringResource(R.string.cookie_webview_save), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.widthIn(max = 112.dp).padding(horizontal = if (keySite != null) 12.dp else 16.dp)) {
+                            if (saving) HazelWavyIndicator(size = 20.dp, color = scheme.onPrimary)
+                            else Text(
+                                stringResource(if (keySite?.readsPage == true) R.string.site_key_use else R.string.cookie_webview_save),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                     ShapeIconButton(onClick = { loadFailed = false; (popup ?: webView)?.reload() }, size = 46.dp, shape = MaterialShapes.Cookie6Sided.toShape()) {
@@ -326,7 +338,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                 webView?.settings?.textZoom = size
                                 popup?.settings?.textZoom = size
                             }
-                            DropdownMenuItem(
+                            if (keySite == null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.cookie_webview_help)) },
                                 icon = Icons.Outlined.Info,
                                 tone = MenuTone.Accent,
@@ -336,7 +348,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                 text = { Text(stringResource(R.string.cookie_webview_go_sign_in)) },
                                 icon = Icons.AutoMirrored.Filled.Login,
                                 tone = MenuTone.Neutral,
-                                onClick = { menuOpen = false; loadFailed = false; webView?.loadUrl(SignInBrowser.startUrl(url)) }
+                                onClick = { menuOpen = false; loadFailed = false; webView?.loadUrl(signInPage) }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.cookie_webview_clear_site)) },
@@ -347,7 +359,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                     CookieExtractor.clearSite(currentUrl)
                                     signedIn = false
                                     Toast.makeText(this@CookieWebViewActivity, R.string.cookie_webview_cleared, Toast.LENGTH_SHORT).show()
-                                    webView?.loadUrl(SignInBrowser.startUrl(url))
+                                    webView?.loadUrl(signInPage)
                                 }
                             )
                             DropdownMenuItem(
@@ -534,7 +546,7 @@ class CookieWebViewActivity : ComponentActivity() {
                     }
                 }
                 if (!firstPaint) {
-                    HazelLoadingIndicator(size = 48.dp, modifier = Modifier.align(Alignment.Center))
+                    HazelWavyIndicator(size = 48.dp, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }
@@ -736,6 +748,28 @@ class CookieWebViewActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** Hands back the key shown on [site]'s own page; a page that is only copied from just closes. */
+    private fun useKey(site: KeySite, onFailed: () -> Unit) {
+        val view = webView
+        if (!site.readsPage) {
+            finish()
+            return
+        }
+        if (view == null || KeySite.of(view.url.orEmpty()) != site) return keyNotFound(onFailed)
+        view.evaluateJavascript(PAGE_TEXT) { result ->
+            val text = runCatching { org.json.JSONArray("[$result]").optString(0) }.getOrDefault("")
+            val found = site.readNamed(text)
+            if (found.isEmpty()) return@evaluateJavascript keyNotFound(onFailed)
+            setResult(Activity.RESULT_OK, Intent().apply { found.forEach { (field, value) -> putExtra(KEY_VALUE + field.name, value) } })
+            finish()
+        }
+    }
+
+    private fun keyNotFound(onFailed: () -> Unit) {
+        Toast.makeText(this, R.string.site_key_not_on_page, Toast.LENGTH_LONG).show()
+        onFailed()
+    }
+
     private fun saveCookies(url: String, title: String, fallbackName: String, onFailed: () -> Unit) {
         lifecycleScope.launch {
             val result = CookieExtractor.extract(this@CookieWebViewActivity, url)
@@ -789,6 +823,14 @@ class CookieWebViewActivity : ComponentActivity() {
             "return s&&!/^(user-scalable|maximum-scale|minimum-scale)\\s*=/i.test(s);});" +
             "c.push('user-scalable=yes','maximum-scale=5');m.content=c.join(', ');})()"
 
+        /** What the page shows, with the text in its boxes, where a site puts the key to copy. */
+        private const val PAGE_TEXT = "(function(){var t=document.body?document.body.innerText:'';" +
+            "document.querySelectorAll('textarea,input:not([type=password])').forEach(function(e){t+='\\n'+e.value;});" +
+            "return t.slice(0,200000);})()"
+
+        private const val EXTRA_KEY_SITE = "key_site"
+        private const val KEY_VALUE = "key_value_"
+
         const val EXTRA_URL = "url"
         const val EXTRA_TITLE = "title"
         const val EXTRA_FROM_FAILURE = "from_failure"
@@ -819,6 +861,14 @@ class CookieWebViewActivity : ComponentActivity() {
         /** Intent that opens a saved account's site with its cookies, to browse or refresh it. */
         fun openIntent(context: Context, entry: CookieEntry): Intent =
             intent(context, entry.url, entry.title).putExtra(EXTRA_OPEN_ENTRY, entry.id)
+
+        /** Opens the page [site] shows its key on; [keyFrom] reads the result. */
+        fun keyIntent(context: Context, site: KeySite): Intent =
+            intent(context, site.keyPage ?: "https://${site.host}", site.label).putExtra(EXTRA_KEY_SITE, site.name)
+
+        fun keyFrom(data: Intent?): Map<KeyField, String> = KeyField.entries.mapNotNull { field ->
+            data?.getStringExtra(KEY_VALUE + field.name)?.let { field to it }
+        }.toMap()
 
         fun intent(context: Context, url: String, title: String = ""): Intent =
             Intent(context, CookieWebViewActivity::class.java)

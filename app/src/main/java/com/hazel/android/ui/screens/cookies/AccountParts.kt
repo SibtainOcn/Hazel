@@ -64,14 +64,14 @@ internal fun stateColors(state: AccountState): Pair<Color, Color> {
 }
 
 @Composable
-internal fun StatePill(state: AccountState, modifier: Modifier = Modifier) {
+internal fun StatePill(state: AccountState, modifier: Modifier = Modifier, label: String? = null) {
     val (fill, ink) = stateColors(state)
     val base = MaterialTheme.typography.labelSmall
     // A tag grows with the system font only up to 1.3x, so it stays whole beside the name.
     val fontScale = LocalDensity.current.fontScale
     val size = base.fontSize * (minOf(fontScale, MAX_TAG_SCALE) / fontScale)
     Text(
-        stringResource(
+        label ?: stringResource(
             when (state) {
                 AccountState.ACTIVE -> R.string.cookies_state_active
                 AccountState.EXPIRED -> R.string.cookies_expired
@@ -91,14 +91,14 @@ internal fun StatePill(state: AccountState, modifier: Modifier = Modifier) {
 /** The site name with its state pill right after it; the pill moves under a name that needs the room. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AccountTitle(name: String, state: AccountState, style: TextStyle) {
+internal fun AccountTitle(name: String, state: AccountState, style: TextStyle, stateLabel: String? = null) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Text(name, style = style, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        StatePill(state)
+        StatePill(state, label = stateLabel)
     }
 }
 

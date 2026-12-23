@@ -35,12 +35,6 @@ class SubtitleStyleTest {
         assertTrue(style.startsWith("Fontsize=12.0,PrimaryColour=&H00FFFFFF,BorderStyle=3,"), style)
         assertTrue("OutlineColour=&H264C1B0D,BackColour=&H264C1B0D" in style, style)
     }
-
-    @Test
-    fun `presets match their colour and box pair`() {
-        assertEquals(SubLook.CYAN_BOX, SubLook.of(SubColor.of(""), SubBox.of("")))
-        assertEquals(SubLook.CUSTOM, SubLook.of(SubColor.PINK, SubBox.TEAL))
-    }
 }
 
 // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.

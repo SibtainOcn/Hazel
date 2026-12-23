@@ -20,6 +20,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.hazel.android.HazelActivity
 import com.hazel.android.R
+import com.hazel.android.studio.StudioNotifications
 
 /** Launcher long-press shortcuts and share-sheet targets (categories match res/xml/shortcuts.xml). */
 object AppShortcuts {
@@ -33,7 +34,8 @@ object AppShortcuts {
         Jump("downloads", "history", R.string.nav_history, R.drawable.shortcut_downloads),
         // Download Activity; id and route stay "queue" so pinned shortcuts keep working.
         Jump("queue", "queue", R.string.nav_activity, R.drawable.shortcut_queue),
-        Jump("settings", "preferences", R.string.nav_preferences, R.drawable.shortcut_settings),
+        Jump("studio", StudioNotifications.ROUTE, R.string.studio_title, R.drawable.shortcut_studio),
+        Jump("clean", "clean_metadata", R.string.nav_clean, R.drawable.shortcut_clean),
         Jump("converter", "converter", R.string.shortcut_converter, R.drawable.shortcut_converter),
         Jump("trimmer", "trimmer", R.string.trimmer_title, R.drawable.shortcut_trimmer),
         Jump("lyrics", "lyrics_tool", R.string.lyrics_tool_title, R.drawable.shortcut_lyrics)

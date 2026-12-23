@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.SelectAll
@@ -32,8 +31,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.HazelApp
@@ -127,7 +128,7 @@ internal fun SavedSelectionBar(
             Icon(Icons.Filled.Download, stringResource(R.string.format_sheet_download))
         }
         IconButton(onClick = onCopy, enabled = picked.isNotEmpty()) {
-            Icon(Icons.Filled.ContentCopy, stringResource(R.string.saved_copy_links))
+            Icon(ImageVector.vectorResource(R.drawable.ic_copy), stringResource(R.string.saved_copy_links))
         }
         IconButton(onClick = onRemove, enabled = picked.isNotEmpty()) {
             Icon(Icons.Filled.Delete, stringResource(R.string.activity_failed_remove))

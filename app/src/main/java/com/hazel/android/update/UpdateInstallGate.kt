@@ -19,6 +19,8 @@ import com.hazel.android.download.LocalTrim
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.download.playback.BackgroundPlayback
 import com.hazel.android.gallery.queue.GalleryQueue
+import com.hazel.android.metadata.MetadataCleaner
+import com.hazel.android.studio.StudioExport
 import com.hazel.android.trimmer.FileTrimmer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -38,7 +40,7 @@ internal object UpdateInstallGate {
     private const val WANTED_EVERY = 20
 
     private fun working(): Boolean = DownloadTurn.busy || YtDlpEngine.isBusy || GalleryQueue.isRunning ||
-        FileTrimmer.exporting || LocalTrim.busy || BurnSubs.busy ||
+        FileTrimmer.exporting || StudioExport.running || MetadataCleaner.busy || LocalTrim.busy || BurnSubs.busy ||
         YtDlpUpdater.updating || GalleryDlUpdater.updating || HazelUpdater.downloading
 
     private suspend fun inUse(): Boolean = withContext(Dispatchers.Main.immediate) {

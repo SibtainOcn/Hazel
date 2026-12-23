@@ -150,21 +150,27 @@ internal fun SettingsHeader(title: String, onBack: () -> Unit, actions: @Composa
  * parts. A row never has to know whether it is first or last.
  */
 @Composable
-internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>) {
-    SettingsSectionTitle(title)
+internal fun SettingsSection(title: String, rows: List<@Composable () -> Unit>, hint: String? = null) {
+    SettingsSectionTitle(title, hint)
     ConnectedRows(rows)
     Spacer(modifier = Modifier.height(16.dp))
 }
 
 /** A section's title, for a section that draws its own group. */
 @Composable
-internal fun SettingsSectionTitle(title: String) {
+internal fun SettingsSectionTitle(title: String, hint: String? = null) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 4.dp)
+        modifier = Modifier.padding(top = 8.dp, bottom = if (hint == null) 8.dp else 0.dp, start = 4.dp)
+    )
+    if (hint != null) Text(
+        hint,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
     )
 }
 
@@ -203,18 +209,19 @@ internal fun SwitchSettingRow(
     onCheckedChange: (Boolean) -> Unit,
     summary: String? = null,
     enabled: Boolean = true,
-    /** A caution under the summary, on its own tinted fill so it reads apart from it. */
-    note: String? = null,
+    /** Set while the setting cannot be turned the other way: a tap calls this and nothing changes. */
+    onRefused: (() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null
 ) {
-    val toggle = rememberHaptics().toggled(onCheckedChange)
+    val haptics = rememberHaptics()
+    val toggle: (Boolean) -> Unit =
+        if (onRefused == null) haptics.toggled(onCheckedChange) else { _ -> haptics.reject(); onRefused() }
     SettingRow(
         icon = icon,
         title = title,
         summary = summary,
         enabled = enabled,
         onClick = { toggle(!checked) },
-        note = note,
         footer = footer
     ) {
         Switch(checked = checked, onCheckedChange = toggle, enabled = enabled)
@@ -329,7 +336,6 @@ private fun SettingRow(
     enabled: Boolean,
     onClick: (() -> Unit)?,
     valueStyle: Boolean = false,
-    note: String? = null,
     footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -360,18 +366,6 @@ private fun SettingRow(
                     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f * alpha),
                     maxLines = if (valueStyle) 2 else Int.MAX_VALUE,
                     overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (!note.isNullOrBlank()) {
-                Text(
-                    note,
-                    style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto),
-                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = alpha),
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f * alpha))
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
             footer?.invoke()

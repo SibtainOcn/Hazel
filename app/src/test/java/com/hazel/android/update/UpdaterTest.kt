@@ -12,7 +12,6 @@
 package com.hazel.android.update
 
 import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -23,8 +22,6 @@ import org.junit.Test
 class UpdaterTest {
 
     // ── 1. Semver & Version Comparison Tests ──
-
-
 
     @Test
     fun `HazelUpdater isNewer correctly identifies newer versions`() {
@@ -41,42 +38,15 @@ class UpdaterTest {
     // ── 2. Architecture & ABI Resolution for all APK types ──
 
     @Test
-    fun `HazelUpdater resolveBestApkForDevice resolves arm64-v8a correctly`() {
-        val (name, url) = HazelUpdater.resolveBestApkForDevice(
-            version = "1.0.8",
-            channel = HazelUpdater.Channel.STABLE,
-            supportedAbis = listOf("arm64-v8a", "armeabi-v7a")
-        )
-        assertEquals("Hazel-v1.0.8-arm64-v8a-stable.apk", name)
-        assertEquals("https://github.com/SibtainOcn/Hazel/releases/download/v1.0.8/Hazel-v1.0.8-arm64-v8a-stable.apk", url)
-    }
-
-
-
-
-
-
-
-    @Test
-    fun `HazelUpdater resolveBestApkForDevice falls back to universal when ABI unknown`() {
-        val (name, url) = HazelUpdater.resolveBestApkForDevice(
-            version = "1.0.8",
-            channel = HazelUpdater.Channel.STABLE,
-            supportedAbis = emptyList()
-        )
-        assertEquals("Hazel-v1.0.8-universal-stable.apk", name)
-        assertEquals("https://github.com/SibtainOcn/Hazel/releases/download/v1.0.8/Hazel-v1.0.8-universal-stable.apk", url)
-    }
-
-    @Test
-    fun `HazelUpdater resolveBestApkForDevice respects the Nightly channel`() {
-        val (nightlyName, nightlyUrl) = HazelUpdater.resolveBestApkForDevice(
-            version = "1.0.9",
-            channel = HazelUpdater.Channel.NIGHTLY,
-            supportedAbis = listOf("arm64-v8a")
-        )
-        assertEquals("Hazel-v1.0.9-arm64-v8a-nightly.apk", nightlyName)
-        assertEquals("https://github.com/SibtainOcn/Hazel/releases/download/v1.0.9/Hazel-v1.0.9-arm64-v8a-nightly.apk", nightlyUrl)
+    fun `HazelUpdater resolveBestApkForDevice names the APK for the device and channel`() {
+        fun check(want: String, version: String, channel: HazelUpdater.Channel, vararg abis: String) {
+            val (name, url) = HazelUpdater.resolveBestApkForDevice(version = version, channel = channel, supportedAbis = abis.toList())
+            assertEquals(want, name)
+            assertEquals("https://github.com/SibtainOcn/Hazel/releases/download/v$version/$want", url)
+        }
+        check("Hazel-v1.0.8-arm64-v8a-stable.apk", "1.0.8", HazelUpdater.Channel.STABLE, "arm64-v8a", "armeabi-v7a")
+        check("Hazel-v1.0.8-universal-stable.apk", "1.0.8", HazelUpdater.Channel.STABLE)
+        check("Hazel-v1.0.9-arm64-v8a-nightly.apk", "1.0.9", HazelUpdater.Channel.NIGHTLY, "arm64-v8a")
     }
 
     // ── 3. Atom Feed Resilience & Channel Filtering ──
@@ -102,8 +72,6 @@ class UpdaterTest {
         </feed>
     """.trimIndent()
 
-
-
     @Test
     fun `HazelUpdater parseReleasesAtom gives Nightly the stable when no nightly is newer`() {
         val rel = HazelUpdater.parseReleasesAtom(
@@ -113,8 +81,6 @@ class UpdaterTest {
         )
         assertEquals("1.0.8", rel?.version)
     }
-
-
 
     // ── 4. JSON Release Matching ──
 
@@ -160,59 +126,6 @@ class UpdaterTest {
         assertFalse(YtDlpUpdater.isNewer("2026.08.19", "2026.08.19"))
         assertFalse(YtDlpUpdater.isNewer("v2026.08.19", "2026.08.19"))
     }
-
-
-
-    // ── 6. F-Droid Payload Parsing ──
-
-    @Test
-    fun `F-Droid payload with packages array parses version correctly`() {
-        val fdroidJson = JSONObject("""
-            {
-              "packageName": "com.hazel.android",
-              "suggestedVersionCode": 504,
-              "packages": [
-                {
-                  "versionName": "1.0.9",
-                  "versionCode": 505,
-                  "added": 1724000000000
-                }
-              ]
-            }
-        """)
-
-        var suggested = fdroidJson.optString("suggestedVersionName", "").trim()
-        val packages = fdroidJson.optJSONArray("packages")
-        if (suggested.isBlank() && packages != null && packages.length() > 0) {
-            suggested = packages.getJSONObject(0).optString("versionName", "").trim()
-        }
-
-        assertEquals("1.0.9", suggested)
-    }
-
-    // 7. Live Resilient Resolution Tests (Rate-Limit Proof) 
-
-    @Test
-    fun `HazelUpdater latestReleaseResult succeeds for Stable channel even under GitHub API rate limit`() = kotlinx.coroutines.runBlocking {
-        val result = HazelUpdater.latestReleaseResult(HazelUpdater.Channel.STABLE)
-        assertTrue("Expected Success but got $result", result is HazelUpdater.CheckResult.Success)
-        val info = (result as HazelUpdater.CheckResult.Success).info
-        assertTrue("Version should match semver format", info.version.matches(Regex("""\d+\.\d+\.\d+.*""")))
-        if (HazelUpdater.isFdroid()) {
-            assertEquals(HazelUpdater.FDROID_PACKAGE_URL, info.downloadUrl)
-        } else {
-            assertTrue(info.downloadUrl.endsWith(".apk"))
-        }
-    }
-
-
-
-
-
-
-
-
-
 
     @Test
     fun `silent update check waits out its gap`() {

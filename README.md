@@ -17,7 +17,7 @@
 [![Nightly](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FSibtainOcn%2FHazel%2Freleases%2Fexpanded_assets%2Fnightly&search=v%28%5Cd%2B%5C.%5Cd%2B%5C.%5Cd%2B-nightly%5C.%5Cd%2B%29&replace=v%241&label=nightly&color=E11D48&style=flat-square&cacheSeconds=3600)](https://github.com/SibtainOcn/Hazel/releases/tag/nightly)
 [![Changelog](https://img.shields.io/badge/Changelog-orange?style=flat-square)](https://github.com/SibtainOcn/Hazel/blob/main/CHANGELOG.md)
 [![Downloads](https://img.shields.io/github/downloads/SibtainOcn/Hazel/total?style=flat-square)](https://github.com/SibtainOcn/Hazel/releases)
-[![Supported Sites](https://img.shields.io/badge/supported--sites-1500%2B-green?style=flat-square)](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
+[![Supported Sites](https://img.shields.io/badge/supported--sites-1%2C700%2B-green?style=flat-square)](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
 
 </div>
 
@@ -79,18 +79,28 @@ If Hazel has been useful to you, consider supporting its development. Your suppo
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/17.jpg" width="100%" /><br><b>Studio: Music Editor</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/18.jpg" width="100%" /><br><b>Studio: Video Editor</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/19.jpg" width="100%" /><br><b>Hazel Studio</b></td>
+    <td align="center" valign="top" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/20.jpg" width="100%" /><br><b>All Tools</b></td>
+  </tr>
+</table>
+
 ---
 ## ✨ Why Choose Hazel?
 
-Hazel is a free, open-source downloader for Android built on **yt-dlp** and **gallery-dl**. Save **stories, highlights, posts, reels**, videos, music, playlists and images from **1500+ sites** with zero ads, zero tracking and no account.
+Hazel is a free, open-source downloader for Android built on **yt-dlp** and **gallery-dl**. Save **stories, highlights, posts, reels**, videos, music, playlists and images from **1,700+ sites** with zero ads, zero tracking and no account.
 
 <table>
   <tr><th width="50%" align="left">📥 Downloading</th><th width="50%" align="left">🔍 Search & Play</th></tr>
-  <tr><td><b>1500+ sites:</b> YouTube, Instagram, TikTok, X, SoundCloud and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md">more</a>.</td><td><b>Search:</b> YouTube, YouTube Music, SoundCloud or Bandcamp, with optional suggestions.</td></tr>
+  <tr><td><b>1,700+ sites:</b> YouTube, Instagram, TikTok, X, SoundCloud and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md">more</a>.</td><td><b>Search:</b> YouTube, YouTube Music, SoundCloud or Bandcamp, with optional suggestions.</td></tr>
   <tr><td><b>Batch:</b> one link, many at once, or a whole playlist / channel.</td><td><b>Play first:</b> stream any result on its card with seek, double tap skip, full screen and captions in your language.</td></tr>
   <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Lyrics:</b> add synced lyrics to audio downloads from several sources, embedded in the file or saved as .lrc.<br><b>Cut:</b> save only the part you want, chosen on a live preview. <a href="#video-audio-downloads">Quick cut or trim after download</a>.</td></tr>
   <tr><td><b>Your format:</b> pick quality, container, audio track and bitrate. Edit title, metadata and filename.</td><td><b>Live streams:</b> record from the start, or wait for a premiere.</td></tr>
-  <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status.</td></tr>
+  <tr><td><b>Hazel Studio, video:</b> cut, split and join videos and pictures on a timeline. Add text, drawings, overlays, a cover and a background; crop, change speed and adjust colours.</td><td><b>Hazel Studio, music:</b> cut, order and join songs into one file, without encoding when they share a format. Put music under a video, and lyrics that light up as they are sung.</td></tr>
+  <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status, and a place for the API key some gallery sites ask for.</td></tr>
 </table>
 
 <table>
@@ -98,7 +108,7 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
   <tr><td><b>SponsorBlock:</b> cut sponsors, intros and other segments.</td><td><b>No tracking:</b> no accounts, no analytics. Incognito and HTTP / SOCKS5 proxy built in.</td></tr>
   <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles or burn them into the picture, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
   <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, installed by Android, silently, with Shizuku or root, or automatically. yt-dlp, gallery-dl updates on its own.</td></tr>
-  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline audio converter, scheduled backups, settings search.</td></tr>
+  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline trimmer, audio converter and metadata cleaner, scheduled backups, settings search.</td></tr>
 </table>
 
 

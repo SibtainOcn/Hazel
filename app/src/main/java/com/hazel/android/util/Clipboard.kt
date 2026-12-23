@@ -23,6 +23,12 @@ fun copyToClipboard(context: Context, text: String) {
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
 
+/** The text on the clipboard, or blank. */
+fun readClipboard(context: Context): String {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    return clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString().orEmpty()
+}
+
 /** The scheme and host of [url], which is the page a sign-in for it starts from. */
 fun siteRootOf(url: String): String = runCatching {
     val parsed = java.net.URL(url)

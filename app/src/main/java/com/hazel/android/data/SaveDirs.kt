@@ -40,10 +40,12 @@ enum class SaveKind(val folderName: String, val relativePath: String, val displa
  * Where the offline tools save, each set on its own and never shared with downloads.
  * Blank means the built-in Hazel folder of its kind.
  */
-enum class ToolDir(val isVideo: Boolean) {
-    TRIMMER_VIDEO(true), TRIMMER_AUDIO(false), CONVERTER(false), LYRICS(false);
+enum class ToolDir(val kind: SaveKind) {
+    TRIMMER_VIDEO(SaveKind.VIDEO), TRIMMER_AUDIO(SaveKind.AUDIO), CONVERTER(SaveKind.AUDIO), LYRICS(SaveKind.AUDIO),
+    CLEAN_PHOTO(SaveKind.GALLERY), CLEAN_VIDEO(SaveKind.VIDEO), CLEAN_AUDIO(SaveKind.AUDIO),
+    STUDIO_AUDIO(SaveKind.AUDIO), STUDIO_VIDEO(SaveKind.VIDEO);
 
-    val kind: SaveKind get() = SaveKind.of(isVideo)
+    val isVideo: Boolean get() = kind == SaveKind.VIDEO
 
     fun labelOf(dir: SaveDir): String = if (dir.isCustom) dir.label.ifBlank { dir.uri } else kind.display
 

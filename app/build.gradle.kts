@@ -199,8 +199,8 @@ android {
         // The release's own code, with the architecture digits left at zero. This is what
         // the universal APK keeps and what a build with the splits turned off reports;
         // every per-architecture output replaces it further down.
-        versionCode = 20420990
-        versionName = "2.4.20"
+        versionCode = 20500990
+        versionName = "2.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -264,13 +264,19 @@ android {
             checkOnly += setOf(
                 "ForegroundServiceType", "ForegroundServicePermission", "MissingPermission",
                 "NewApi", "MissingClass", "Instantiatable", "WrongConstant",
-                "UnspecifiedRegisterReceiverFlag", "LaunchActivityFromNotification"
+                "UnspecifiedRegisterReceiverFlag", "UnspecifiedImmutableFlag",
+                "LaunchActivityFromNotification"
             )
             abortOnError = true
             warningsAsErrors = true
             checkDependencies = false
             checkReleaseBuilds = false
         }
+    }
+
+    // Checks that need a real ffmpeg or the network, run by hand: see tools/tests/live/README.md.
+    if (project.hasProperty("liveTests")) {
+        sourceSets.getByName("test").kotlin.srcDirs("../tools/tests/live/studio", "../tools/tests/live/app")
     }
 
     compileOptions {
@@ -456,17 +462,18 @@ dependencies {
 
 }
 
-// Forward compatibility: map legacy testDebugUnitTest to flavor test tasks for CI and tooling
+// The unit tests once, on the GitHub flavor. No test depends on the flavor, and building the
+// APKs compiles F-Droid's code, so running them again for F-Droid would prove nothing more.
 tasks.register("testDebugUnitTest") {
-    dependsOn("testGithubDebugUnitTest", "testFdroidDebugUnitTest")
-    description = "Runs unit tests for all debug variants."
+    dependsOn("testGithubDebugUnitTest")
+    description = "Runs the unit tests once, on the GitHub debug build."
     group = "verification"
 }
 
 // ── Test progress ──
 //
 // A line per finished test with a running count, a bar, the share done and the time so far,
-// so a long run (the layout tests take minutes) shows where it is instead of sitting silent
+// so a long run shows where it is instead of sitting silent
 // until the end. Printed even with -q. Gradle cannot count the tests before they run, so the
 // total is the one the last run with the same filter found; the first run shows the count only.
 class TestProgress : TestListener {

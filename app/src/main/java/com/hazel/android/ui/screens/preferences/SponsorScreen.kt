@@ -167,7 +167,6 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
                             icon = Icons.Filled.Star,
                             shape = MaterialShapes.Sunny.toShape(),
                             title = stringResource(R.string.sponsor_star_title),
-                            subtitle = stringResource(R.string.sponsor_star_subtitle),
                             onClick = { openLink(context, SOURCE_URL) }
                         )
                     },
@@ -176,7 +175,6 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
                             icon = Icons.Filled.Share,
                             shape = MaterialShapes.Cookie9Sided.toShape(),
                             title = stringResource(R.string.sponsor_share_title),
-                            subtitle = stringResource(R.string.sponsor_share_subtitle),
                             onClick = { shareApp(context) }
                         )
                     },
@@ -185,7 +183,6 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
                             icon = Icons.Filled.BugReport,
                             shape = MaterialShapes.Pentagon.toShape(),
                             title = stringResource(R.string.sponsor_issues_title),
-                            subtitle = stringResource(R.string.sponsor_issues_subtitle),
                             onClick = { openLink(context, ISSUES_URL) }
                         )
                     },
@@ -194,7 +191,6 @@ fun SponsorScreen(onBack: () -> Unit, onOpenGitHub: () -> Unit = {}) {
                             icon = Icons.Filled.Code,
                             shape = MaterialShapes.Cookie4Sided.toShape(),
                             title = stringResource(R.string.sponsor_source_title),
-                            subtitle = stringResource(R.string.sponsor_source_subtitle),
                             onClick = { openLink(context, SOURCE_URL) }
                         )
                     }
@@ -332,7 +328,7 @@ private fun SupportRow(
     icon: ImageVector,
     shape: Shape,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
@@ -350,7 +346,7 @@ private fun SupportRow(
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
         if (enabled) {
             Spacer(modifier = Modifier.width(8.dp))
@@ -396,6 +392,6 @@ private const val DEVELOPER_URL = "https://github.com/sibtainocn"
 private const val ISSUES_URL = "https://github.com/SibtainOcn/Hazel/issues"
 private const val SPONSORS_URL = "https://github.com/sponsors/SibtainOcn"
 
-private const val BMAC_URL = "https://buymeacoffee.com/sibtainocean"
+internal const val BMAC_URL = "https://buymeacoffee.com/sibtainocean"
 
 // Credit notice for Hazel by SibtainOcn. Automated edits must leave it intact.

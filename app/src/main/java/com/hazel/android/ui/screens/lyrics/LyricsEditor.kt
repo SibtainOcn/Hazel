@@ -236,6 +236,8 @@ internal fun LyricsEditor(
     initialOwn: String = "",
     /** What was found before for this song, kept by the host; a screen with none keeps its own. */
     session: LyricsSession? = null,
+    /** They go on a video and not into the file: nothing about saving is asked, and their lines need times. */
+    shownOnly: Boolean = false,
     toast: @Composable BoxScope.() -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -248,9 +250,16 @@ internal fun LyricsEditor(
 
     var choice by remember { mutableStateOf(initialChoice) }
     // A saved file opens on its own lyrics once they are read.
-    var choiceTouched by remember { mutableStateOf(false) }
-    LaunchedEffect(file?.lyrics) {
-        if (!choiceTouched && file?.lyrics != null) choice = Choice.FILE
+    var choiceTouched by remember { mutableStateOf(shownOnly && initialChoice != Choice.AUTO) }
+    LaunchedEffect(file?.lyrics, kept.auto) {
+        val own = file?.lyrics ?: return@LaunchedEffect
+        // Those without times can't be shown on a video, so the match is only given up for them where it has none either.
+        val better = shownOnly && own.lines.isEmpty() && when (val match = kept.auto) {
+            Found.Loading -> true
+            is Found.Done -> match.lyrics?.lines?.isNotEmpty() == true
+            else -> false
+        }
+        if (!choiceTouched && !better) choice = Choice.FILE
     }
     var offsetMs by remember { mutableLongStateOf(LyricsChoice.clampOffset(initialOffset)) }
     var embed by remember { mutableStateOf(initialEmbed) }
@@ -399,6 +408,7 @@ internal fun LyricsEditor(
     }
 
     val lastOn = stringResource(R.string.lyrics_screen_one_on)
+    val timeless = stringResource(R.string.studio_lyrics_timeless)
     val turnedOff = stringResource(R.string.lyrics_screen_turned_off)
     val needsYoutube = stringResource(R.string.lyrics_screen_needs_youtube)
 
@@ -486,7 +496,8 @@ internal fun LyricsEditor(
                                 onImport = ::importOwn,
                                 onWrite = { openOwn("", null) },
                                 onEditOwn = { openOwn(ownText, null) },
-                                levelCap = settings.level,
+                                levelCap = if (shownOnly) LyricsLevel.WORD else settings.level,
+                                shownOnly = shownOnly,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Tab.SEARCH -> SearchTab(
@@ -551,6 +562,11 @@ internal fun LyricsEditor(
                             tab = it
                         },
                         onConfirm = {
+                            if (shownOnly && lines.isEmpty()) {
+                                openOwn(shown?.plain.orEmpty(), null)
+                                notes.show(timeless, ok = false)
+                                return@EditorBar
+                            }
                             haptics.confirm()
                             onConfirm(EditorResult(choice, shown, offsetMs, embed && file?.canEmbed != false, saveLrc))
                         },
@@ -776,6 +792,7 @@ private fun LyricsTab(
     onWrite: () -> Unit,
     onEditOwn: () -> Unit,
     levelCap: LyricsLevel,
+    shownOnly: Boolean,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -805,7 +822,7 @@ private fun LyricsTab(
             item {
                 FlatChip(stringResource(R.string.lyrics_screen_own), { onChoice(Choice.OWN) }, selected = choice == Choice.OWN, compact = true)
             }
-            if (file == null || file.lyrics != null) item {
+            if (!shownOnly && (file == null || file.lyrics != null)) item {
                 FlatChip(
                     stringResource(if (file != null) R.string.lyrics_screen_remove else R.string.lyrics_screen_off),
                     { onChoice(Choice.NONE) },
@@ -854,7 +871,9 @@ private fun LyricsTab(
             }
         }
         if (choice != Choice.NONE && shown != null && !loader.visible) {
-            SavingSection(
+            if (shownOnly) {
+                if (lines.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp)) { OffsetRow(offsetMs, onOffset) }
+            } else SavingSection(
                 canEmbed = file?.canEmbed != false,
                 embed = embed,
                 saveLrc = saveLrc,

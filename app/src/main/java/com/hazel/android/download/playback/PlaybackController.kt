@@ -57,9 +57,24 @@ class PlaybackController(
     private val scope: CoroutineScope,
     val url: String,
     /** Title, author and artwork for the media notification and lock screen; null when none is shown. */
-    private val metadata: androidx.media3.common.MediaMetadata? = null
+    private val metadata: androidx.media3.common.MediaMetadata? = null,
+    /** Files on the device to play through on this one player, [url] being the one at [startIndex]; empty plays [url] alone. */
+    playlist: List<Track> = emptyList(),
+    startIndex: Int = 0
 ) {
     enum class Phase { LOADING, READY, FAILED }
+
+    /** One file of a playlist, with what the media notification shows for it. */
+    class Track(val uri: String, val metadata: androidx.media3.common.MediaMetadata? = null)
+
+    private var tracks = playlist
+
+    /** The place in the playlist of the file playing. */
+    var index by mutableIntStateOf(startIndex)
+        private set
+    /** The file or link playing now. */
+    var playingUrl by mutableStateOf(url)
+        private set
 
     /** A file on the device (a download, or one another app opened in Hazel): played as it is, never read. */
     val isLocal: Boolean = url.startsWith("content:") || url.startsWith("file:")
@@ -140,7 +155,21 @@ class PlaybackController(
     /** Lines already fetched for this video, by track id, so a reload or a switch back fetches nothing. */
     private val fetchedCaptions = mutableMapOf<String, List<TimedLine>>()
 
+    /** Whether playback came to this file by itself, not by a tap. */
+    private var movedOn = false
+    private var skipping = false
+
     private val listener = object : Player.Listener {
+        override fun onMediaItemTransition(item: androidx.media3.common.MediaItem?, reason: Int) {
+            if (tracks.isEmpty()) return
+            movedOn = skipping || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
+            skipping = false
+            follow()
+            positionMs = player.currentPosition.coerceAtLeast(0L)
+            bufferedMs = 0L
+            durationMs = player.duration.coerceAtLeast(0L)
+        }
+
         override fun onIsPlayingChanged(playing: Boolean) {
             isPlaying = playing
         }
@@ -191,6 +220,10 @@ class PlaybackController(
             if (!isLocal && attempt < StreamResolver.LAST_ATTEMPT) {
                 attempt++
                 load(resumeAt = player.currentPosition)
+            } else if (movedOn && player.hasNextMediaItem()) {
+                // Nobody asked for this file: a missing or broken one never stops the rest.
+                skipping = true
+                next()
             } else {
                 phase = Phase.FAILED
             }
@@ -242,7 +275,8 @@ class PlaybackController(
             captionTrack = null
             caption = null
             runCatching {
-                player.setMediaSource(PlayerFactory.sourceFor(PlayableStream(url = url, engine = ListingSource.YT_DLP), metadata), resumeAt)
+                val sources = tracks.ifEmpty { listOf(Track(url, metadata)) }.map(::sourceOf)
+                player.setMediaSources(sources, index.coerceIn(sources.indices), resumeAt)
                 player.prepare()
             }.onFailure { phase = Phase.FAILED }
             return
@@ -396,6 +430,65 @@ class PlaybackController(
         player.seekTo(ms.coerceAtLeast(0L))
         positionMs = ms.coerceAtLeast(0L)
     }
+
+    /** The next file of the playlist, playing or paused as it is now. */
+    fun next() {
+        if (!player.hasNextMediaItem()) return
+        player.seekToNextMediaItem()
+        prepareAgain()
+    }
+
+    /** Back to this file's start, or to the file before when it has only just begun. */
+    fun previous() {
+        player.seekToPrevious()
+        positionMs = player.currentPosition.coerceAtLeast(0L)
+        prepareAgain()
+    }
+
+    /** Plays the playlist's file at [at]; the one already playing just plays on. */
+    fun playAt(at: Int) {
+        if (at !in tracks.indices) return
+        if (at != index) player.seekTo(at, 0L)
+        prepareAgain()
+        play()
+    }
+
+    /** Takes the file at [at] out of the playlist; playing it, playback goes on to the next. */
+    fun removeAt(at: Int) {
+        if (at !in tracks.indices || tracks.size == 1) return
+        tracks = tracks.filterIndexed { i, _ -> i != at }
+        player.removeMediaItem(at)
+        follow()
+        prepareAgain()
+    }
+
+    /** Puts [track] in place of the file at [at]; playing it, playback goes on from the same moment. */
+    fun replaceAt(at: Int, track: Track) {
+        if (at !in tracks.indices) return
+        val position = player.currentPosition
+        val playing = at == index
+        tracks = tracks.mapIndexed { i, old -> if (i == at) track else old }
+        player.addMediaSource(at + 1, sourceOf(track))
+        if (playing) player.seekTo(at + 1, position)
+        player.removeMediaItem(at)
+        follow()
+        prepareAgain()
+    }
+
+    private fun follow() {
+        index = player.currentMediaItemIndex.coerceIn(0, tracks.lastIndex)
+        playingUrl = tracks[index].uri
+    }
+
+    /** An error leaves the player idle; moving to another file has to prepare it again. */
+    private fun prepareAgain() {
+        if (player.playbackState != Player.STATE_IDLE) return
+        phase = Phase.LOADING
+        player.prepare()
+    }
+
+    private fun sourceOf(track: Track) =
+        PlayerFactory.sourceFor(PlayableStream(url = track.uri, engine = ListingSource.YT_DLP), track.metadata)
 
     /** Moves by [deltaMs], forwards or back, without leaving the media. */
     fun seekBy(deltaMs: Long) {

@@ -47,6 +47,7 @@ class WidgetClipActivity : Activity() {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, url)
                 .setClass(this, ShareOverlayActivity::class.java)
+                .putExtra(ShareOverlayActivity.EXTRA_GALLERY, intent.getBooleanExtra(ShareOverlayActivity.EXTRA_GALLERY, false))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { startActivity(target) }
                 .onFailure { Toast.makeText(this, R.string.search_nothing_to_paste, Toast.LENGTH_SHORT).show() }
@@ -57,8 +58,10 @@ class WidgetClipActivity : Activity() {
     }
 
     companion object {
-        fun intent(context: Context): Intent =
+        /** [gallery] opens the copied link in the gallery sheet instead of the media one. */
+        fun intent(context: Context, gallery: Boolean): Intent =
             Intent(context, WidgetClipActivity::class.java)
+                .putExtra(ShareOverlayActivity.EXTRA_GALLERY, gallery)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
     }
 }

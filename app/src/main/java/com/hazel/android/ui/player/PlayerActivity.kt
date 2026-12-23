@@ -176,21 +176,21 @@ class PlayerActivity : ComponentActivity() {
         )
         media = null
         picture = Pictures(listOf(ViewerImage(fileUri, type, "")), 0)
-        val post = withContext(Dispatchers.IO) {
-            runCatching { viewerImages(DownloadHistoryRepository.getHistory(this@PlayerActivity).first(), listed, fileUri) }
-                .getOrDefault(emptyList())
+        val (post, own) = withContext(Dispatchers.IO) {
+            val history = runCatching { DownloadHistoryRepository.getHistory(this@PlayerActivity).first() }.getOrDefault(emptyList())
+            viewerImages(history, listed, fileUri) to history.filter { it.fileUri == fileUri }.maxByOrNull { it.completedAt }?.id
         }
         if (picture?.images?.singleOrNull()?.uri != fileUri) return
         if (post.size > 1) {
             val images = post.map {
-                ViewerImage(it.fileUri, if (it.fileUri == fileUri) type else it.mimeType, it.fileName.substringBeforeLast('.').ifBlank { it.title })
+                ViewerImage(it.fileUri, if (it.fileUri == fileUri) type else it.mimeType, it.fileName.substringBeforeLast('.').ifBlank { it.title }, it.id)
             }
             picture = Pictures(images, images.indexOfFirst { it.uri == fileUri }.coerceAtLeast(0))
             return
         }
         val name = withContext(Dispatchers.IO) { displayName(uri) }
-        if (picture?.images?.singleOrNull()?.uri == fileUri && name.isNotBlank()) {
-            picture = Pictures(listOf(ViewerImage(fileUri, type, name)), 0)
+        if (picture?.images?.singleOrNull()?.uri == fileUri && (name.isNotBlank() || own != null)) {
+            picture = Pictures(listOf(ViewerImage(fileUri, type, name, own)), 0)
         }
     }
 
