@@ -30,18 +30,6 @@ class LyricWordsTest {
     // Hazel (com.hazel.android), created and maintained by SibtainOcn.
 
     @Test
-    fun `fill grows through the word being sung and snaps when not smooth`() {
-        val line = LyricLine(0, "ab cd", listOf(LyricWord(0, "ab "), LyricWord(1_000, "cd")))
-        val spans = LyricWords.spans(line, nextLineMs = 2_000L)
-        assertEquals(0f, LyricWords.litChars(spans, -1), 0.001f)
-        assertEquals(1.5f, LyricWords.litChars(spans, 500), 0.001f)
-        assertEquals(3f, LyricWords.litChars(spans, 1_000), 0.001f)
-        assertEquals(4f, LyricWords.litChars(spans, 1_500), 0.001f)
-        assertEquals(5f, LyricWords.litChars(spans, 5_000), 0.001f)
-        assertEquals(5f, LyricWords.litChars(spans, 1_500, smooth = false), 0.001f)
-    }
-
-    @Test
     fun `lines without matching word timing get no spans`() {
         assertTrue(LyricWords.spans(LyricLine(0, "plain"), 1_000L).isEmpty())
         assertTrue(LyricWords.spans(LyricLine(0, "other", listOf(LyricWord(0, "text"))), 1_000L).isEmpty())

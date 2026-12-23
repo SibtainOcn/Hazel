@@ -122,7 +122,7 @@ jobs:
           # own, so the caches stay small and one branch cannot poison another.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
-      # Both flavours compile at once in one Kotlin daemon, and the 2 GB in gradle.properties ran out.
+      # The app and its tests compile in one Kotlin daemon; the 2 GB in gradle.properties ran out here before.
       - name: Give the Kotlin compiler more memory
         run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
 

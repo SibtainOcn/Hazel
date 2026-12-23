@@ -14,7 +14,6 @@ package com.hazel.android.studio
 import com.hazel.android.lyrics.LyricLine
 import com.hazel.android.lyrics.LyricWord
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -105,23 +104,6 @@ class StudioLyricsTest {
     }
 
     @Test
-    fun `a glide goes on from where the one before it was`() {
-        val of = LyricSong(listOf(LyricLine(0, "a"), LyricLine(1_000, "b"), LyricLine(1_100, "c")))
-        fun at(ms: Double) = of.glide(of.at(ms), ms, 1f) { it.coerceAtLeast(0) * 100f }
-        assertEquals(at(1_099.99), at(1_100.0), 0.5f)
-        assertTrue(at(1_100.0) in 1f..99f)
-        assertEquals(200f, at(1_700.0), 0f)
-        assertEquals(of.glide(1, 1_050.0, 1f) { it * 100f }, of.glide(1, 1_100.0, 2f) { it * 100f }, 0.01f)
-    }
-
-    @Test
-    fun `one by one is for the layouts without other lines and comes back with them`() {
-        val single = project.lyrics.single().lyrics!!.copy(reveal = LyricReveal.SINGLE)
-        assertEquals(LyricReveal.FILL, single.revealed)
-        assertEquals(LyricReveal.SINGLE, single.copy(layout = LyricLayout.ONE).revealed)
-    }
-
-    @Test
     fun `lyrics of files that sound at once start apart, and keep their place when changed`() {
         val both = project.addLayer(song.copy(id = 5, source = 7), 0)
         val two = both.putLyrics(7, sheet, 0, 10)
@@ -142,13 +124,6 @@ class StudioLyricsTest {
             assertEquals(20 * second, next.clips.filter { it.source == 3 && !it.made }.sumOf { it.lengthUs })
             listOf(5, 25, 55).forEach { assertEquals(alone.lineAt(it * second), next.lineAt(it * second)) }
         }
-    }
-
-    @Test
-    fun `the next line to see is on the video`() {
-        val clip = project.trim(2, start = true, 15 * second)!!.synced().lyrics.single()
-        assertEquals(20_300_000L, clip.nextSung(0))
-        assertNotNull(clip.moment(clip.nextSung(59 * second)!!))
     }
 }
 

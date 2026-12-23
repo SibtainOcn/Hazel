@@ -38,13 +38,14 @@ still saves a cache with missing jars.
 
 - **String resources:** `tools/strings/check.py`. Translation coverage is reported in the job
   summary, not enforced.
-- **Unit tests:** `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`. They cover only
+- **Unit tests:** `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`, run once on the GitHub build
+  (the APK job compiles the F-Droid one). They cover only
   what breaks without showing on screen: arguments for yt-dlp and gallery-dl, parsing their
   output, queue and resume, saved data, file locations and cleanup, proxy, updates, sheet routing.
   On a pull request into `main` it also fails while `app/src/test/java/com/hazel/android/temp/`
   holds any file: temporary tests are deleted or moved into the core tests before a release.
   [scripts/test_summary.py](../scripts/test_summary.py) writes the counts to the job summary
-  and posts them as the **Test results** status, e.g. `230/230 passed · 10s`, with each failing
+  and posts them as the **Test results** status, e.g. `473/473 passed · 13s`, with each failing
   test flagged on its file.
 - **Crash checks:** `:app:lintGithubDebug -PcrashLint`, only the lint rules whose finding is a crash
   or a refused service on a phone. The list is `crashLint` in `app/build.gradle.kts`; there is no

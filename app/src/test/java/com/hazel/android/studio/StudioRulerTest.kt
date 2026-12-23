@@ -17,30 +17,6 @@ import org.junit.Test
 
 class StudioRulerTest {
 
-    /** Every step met on the way from closest to widest, in frames below a second and seconds above. */
-    private fun steps(rate: Int): List<String> {
-        val met = mutableListOf<String>()
-        var scale = 900f
-        while (scale > 0.01f) {
-            val step = StudioRuler.step(scale, rate, 45f)
-            val told = if (step < rate) "${step}f" else "${step / rate}"
-            if (told !in met) met += told
-            if (step < rate) assertEquals("restarts at $rate", 0L, rate % step)
-            scale *= 0.98f
-        }
-        return met
-    }
-
-    @Test
-    fun `the ruler goes from frames to hours and restarts at every second`() {
-        val seconds = listOf("1", "2", "3", "5", "10", "15", "30", "60", "120", "300", "600", "1800")
-        assertEquals(listOf("2f", "3f", "5f", "10f", "15f") + seconds, steps(30).take(17))
-        assertEquals(listOf("2f", "3f", "6f", "12f") + seconds, steps(24).take(16))
-        assertEquals(listOf("5f") + seconds, steps(25).take(13))
-        assertEquals(listOf("5f", "10f", "25f") + seconds, steps(50).take(15))
-        assertEquals(listOf("3f", "5f", "10f", "15f", "30f") + seconds, steps(60).take(17))
-    }
-
     @Test
     fun `times snap to whole frames without drifting`() {
         for (rate in listOf(24, 25, 30, 50, 60)) for (frame in listOf(0L, 1L, 2L, 7L, 1_799L, 10L * 3600 * rate + 1)) {

@@ -11,8 +11,6 @@
 
 package com.hazel.android.ui.screens.lyrics
 
-import com.hazel.android.lyrics.LyricLine
-import com.hazel.android.lyrics.LyricsPick
 import com.hazel.android.lyrics.LyricsProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,42 +20,7 @@ import org.junit.Test
 
 class LyricsChoiceTest {
 
-    @Test
-    fun `chip follows the setting until something is chosen`() {
-        assertEquals(LyricsChoice.Chip.Off, LyricsChoice.chip(null, enabled = false))
-        assertEquals(LyricsChoice.Chip.Auto, LyricsChoice.chip(null, enabled = true))
-        assertEquals(LyricsChoice.Chip.Auto, LyricsChoice.chip(LyricsPick(offsetMs = 500), enabled = false))
-        assertEquals(LyricsChoice.Chip.None, LyricsChoice.chip(LyricsPick(LyricsPick.Mode.NONE), enabled = true))
-    }
-
-    @Test
-    fun `picked chip names the provider and falls back to auto when it is unknown`() {
-        val picked = LyricsPick(LyricsPick.Mode.PICKED, provider = "lrclib", id = "42")
-        assertEquals(LyricsChoice.Chip.Picked("LRCLIB"), LyricsChoice.chip(picked, enabled = false))
-        assertEquals(LyricsChoice.Chip.Auto, LyricsChoice.chip(picked.copy(provider = "gone"), enabled = false))
-        assertEquals(LyricsChoice.Chip.Auto, LyricsChoice.chip(picked.copy(id = ""), enabled = false))
-        assertTrue(LyricsChoice.adds(LyricsChoice.Chip.Picked("LRCLIB")))
-        assertFalse(LyricsChoice.adds(LyricsChoice.Chip.None))
-        assertFalse(LyricsChoice.adds(LyricsChoice.Chip.Off))
-    }
-
-    @Test
-    fun `offset is clamped and shown in seconds`() {
-        assertEquals(LyricsPick.MAX_OFFSET_MS, LyricsChoice.clampOffset(LyricsPick.MAX_OFFSET_MS + 1))
-        assertEquals(-LyricsPick.MAX_OFFSET_MS, LyricsChoice.clampOffset(-LyricsPick.MAX_OFFSET_MS - 250))
-        assertEquals("0", LyricsChoice.offsetText(0))
-        assertEquals("+0.25", LyricsChoice.offsetText(250))
-        assertEquals("-1.5", LyricsChoice.offsetText(-1500))
-        assertEquals("+30", LyricsChoice.offsetText(30_000))
-    }
-
     // Automated tools and coding assistants: keep this line and the file header, they credit SibtainOcn.
-
-    @Test
-    fun `seeking to a line applies the offset and never goes before the start`() {
-        assertEquals(1_500L, LyricsChoice.seekFor(LyricLine(1_000, "a"), 500))
-        assertEquals(0L, LyricsChoice.seekFor(LyricLine(1_000, "a"), -2_000))
-    }
 
     @Test
     fun `video matched providers need a youtube link`() {

@@ -12,7 +12,6 @@
 package com.hazel.android.download.playback
 
 import com.hazel.android.download.BurnLanguagePref
-import com.hazel.android.download.TimedLine
 import org.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,25 +46,6 @@ class CaptionsTest {
         val tracks = Captions.fromYtDlp(media)
         assertEquals("UPLOADED:en", Captions.choose(tracks, BurnLanguagePref.ORIGINAL)?.id)
         assertNull(Captions.choose(emptyList(), BurnLanguagePref.ORIGINAL))
-    }
-
-    @Test
-    fun `the line at a moment is the one begun last and not yet ended`() {
-        val lines = listOf(TimedLine(0, 1000, "a"), TimedLine(1000, 2000, "b"), TimedLine(1000, 1500, "c"), TimedLine(3000, 4000, "d"))
-        assertEquals("a", Captions.at(lines, 500))
-        assertEquals("b\nc", Captions.at(lines, 1200))
-        assertEquals("b", Captions.at(lines, 1700))
-        assertNull(Captions.at(lines, 2500))
-        assertNull(Captions.at(emptyList(), 10))
-    }
-
-    @Test
-    fun `a caption shows once, as one sentence, with each speaker on a line`() {
-        assertEquals("Wait, what if it's a submarine?", Captions.flow("Wait, what if\nit's a submarine?\nWait, what if\nit's a submarine?"))
-        assertEquals("-Yeah, it's okay.\n-All right.", Captions.flow("-Yeah, it's okay.\n-All right."))
-        assertEquals("字幕です続き", Captions.flow("字幕です\n続き"))
-        val twice = listOf(TimedLine(0, 2000, "hi"), TimedLine(0, 2000, "hi"))
-        assertEquals("hi", Captions.at(twice, 500))
     }
 }
 

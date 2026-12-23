@@ -19,20 +19,20 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Checks the format picks against a real link, read by the installed yt-dlp. Skipped unless
- * HAZEL_HARNESS_JSON names a `yt-dlp -J <url>` dump, so CI never needs the network:
+ * Checks the format picks against a real link, read by the installed yt-dlp. By hand only, see
+ * the README; HAZEL_HARNESS_JSON names a `yt-dlp -J <url>` dump:
  *
  *   yt-dlp -J <url> > link.json
- *   HAZEL_HARNESS_JSON=link.json ./gradlew :app:testGithubDebugUnitTest --tests "*FormatPickHarnessTest" --rerun
+ *   HAZEL_HARNESS_JSON=link.json ./gradlew :app:testGithubDebugUnitTest -PliveTests --tests "*FormatPickLive" --rerun
  *
  * Every pick is written to `link.json.picks` (choice|codec|format id|vcodec or acodec|height),
  * ready to pass to `yt-dlp --simulate -f "<id>+bestaudio/<id>/bv*+ba/b" -S res:<height>`.
  */
-class FormatPickHarnessTest {
+class FormatPickLive {
 
     @Test
     fun `picks on a real link keep the chosen height and the preferred codec`() {
-        val path = System.getenv("HAZEL_HARNESS_JSON")?.takeIf { it.isNotBlank() } ?: return
+        val path = System.getenv("HAZEL_HARNESS_JSON")?.takeIf { it.isNotBlank() } ?: error("Set HAZEL_HARNESS_JSON to a yt-dlp -J dump")
         val root = JSONObject(File(path).readText())
         val info = MediaProbe.parse(root.optString("webpage_url", "https://example.com/x"), root)
         val concrete = info.videoFormats.filter { !it.isGeneric }

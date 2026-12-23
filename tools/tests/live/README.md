@@ -31,6 +31,10 @@ exports marked videos and pictures (on a color, a picture or a blur, at 0.25x to
 frames, no sound) and compares where they land with the maths the preview uses, and that sound and picture stay
 together. Both need ffmpeg on the PATH, no network.
 
+Two more run the app's own code the same way, with `-PliveTests` and their name after `--tests`:
+`app/FormatPickLive.kt` checks the format picks on a real link (its header has the commands), and
+`app/LatestReleaseLive.kt` asks GitHub for the latest release as the update check does.
+
 Each script also has a `--static` mode, which needs no network: it checks that the flags
 it tests are the ones the Kotlin passes, so the scripts and the app cannot drift apart.
 

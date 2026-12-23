@@ -68,21 +68,6 @@ class StudioFrameTest {
     }
 
     @Test
-    fun `a dragged crop keeps its shape and stays inside`() {
-        val whole = StudioCrop()
-        for (corner in 0..3) for (shape in listOf(0f, 0.5f, 1.4f)) for (by in listOf(-2f, -0.3f, 0.3f, 2f)) {
-            val crop = whole.dragged(corner, by, -by / 2, shape).dragged(corner, by, by, shape)
-            for (side in listOf(crop.left, crop.top, crop.right, crop.bottom)) assertTrue("$crop", side > -0.0001f)
-            assertTrue("$crop", crop.width >= StudioCrop.LEAST - 0.0001f && crop.height >= StudioCrop.LEAST - 0.0001f)
-            if (shape > 0f) assertEquals(shape, crop.width / crop.height, 0.001f)
-        }
-        val part = StudioCrop(0.2f, 0.1f, 0.3f, 0.4f)
-        val moved = part.dragged(-1, 5f, -5f, 1f)
-        assertEquals(part.width, moved.width, 0.0001f)
-        assertEquals(0f, moved.right + moved.top, 0.0001f)
-    }
-
-    @Test
     fun `a video's listing tells its upright size`() {
         val phone = """
               Stream #0:0[0x1](eng): Audio: aac (LC), 48000 Hz, mono

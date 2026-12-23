@@ -274,9 +274,9 @@ android {
         }
     }
 
-    // Checks that need a real ffmpeg, run by hand: see tools/tests/live/README.md.
+    // Checks that need a real ffmpeg or the network, run by hand: see tools/tests/live/README.md.
     if (project.hasProperty("liveTests")) {
-        sourceSets.getByName("test").kotlin.srcDir("../tools/tests/live/studio")
+        sourceSets.getByName("test").kotlin.srcDirs("../tools/tests/live/studio", "../tools/tests/live/app")
     }
 
     compileOptions {
@@ -462,17 +462,18 @@ dependencies {
 
 }
 
-// Forward compatibility: map legacy testDebugUnitTest to flavor test tasks for CI and tooling
+// The unit tests once, on the GitHub flavor. No test depends on the flavor, and building the
+// APKs compiles F-Droid's code, so running them again for F-Droid would prove nothing more.
 tasks.register("testDebugUnitTest") {
-    dependsOn("testGithubDebugUnitTest", "testFdroidDebugUnitTest")
-    description = "Runs unit tests for all debug variants."
+    dependsOn("testGithubDebugUnitTest")
+    description = "Runs the unit tests once, on the GitHub debug build."
     group = "verification"
 }
 
 // ── Test progress ──
 //
 // A line per finished test with a running count, a bar, the share done and the time so far,
-// so a long run (the layout tests take minutes) shows where it is instead of sitting silent
+// so a long run shows where it is instead of sitting silent
 // until the end. Printed even with -q. Gradle cannot count the tests before they run, so the
 // total is the one the last run with the same filter found; the first run shows the count only.
 class TestProgress : TestListener {
