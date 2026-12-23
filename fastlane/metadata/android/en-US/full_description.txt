@@ -4,7 +4,7 @@ No account is needed, nothing is tracked, and nothing about what you download is
 
 Downloading
 
-* Works with YouTube, Instagram, TikTok, X, Reddit, SoundCloud and over 1500 other sites
+* Works with YouTube, Instagram, TikTok, X, Reddit, SoundCloud and over 1,700 other sites
 * Paste one link, several at once, or a whole playlist or channel and queue them together
 * Hazel Instant: share a link from any other app and the download starts straight away, at a quality you set once
 * Downloads keep going in the background, and can be paused, resumed or cancelled from Download Activity or the notification
@@ -17,6 +17,13 @@ Images
 * Works with Instagram, X, Reddit, Pinterest, Tumblr and many more sites through gallery-dl
 * Add your own API key for sites that ask for one
 * Share a post to Hazel Gallery to choose what to save, or to Instant Gallery to save it at once
+
+Hazel Studio
+
+* Cut, split, join and order videos, pictures and songs on one timeline
+* Add text, drawings, overlays, background music, a cover and lyrics that follow the song
+* Crop, rotate, change the speed and adjust the colors of a clip or the whole video
+* Songs that share a format are joined without encoding; everything happens on your phone
 
 Your downloads
 
@@ -39,7 +46,7 @@ Processing
 * Subtitles: embed them, save them alongside, or burn one track into the picture in the style you choose
 * Lyrics for audio downloads: synced where available, embedded in the file or saved as .lrc, or add your own
 * Captions in the player, in the language and look you pick
-* An offline video to audio converter
+* Offline tools: a trimmer, a video to audio converter, a lyrics editor and Clean metadata, which removes location and other details from copies of your files
 
 Privacy
 

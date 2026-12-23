@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">इस फ़ाइल के लिए उपलब्ध नहीं</string>
     <string name="search_guide_title">Hazel क्या ढूँढ सकता है</string>
     <string name="search_guide_media_title">मीडिया · नतीजे होम पर</string>
-    <string name="search_guide_media_body">वीडियो और संगीत। YouTube, YouTube Music, SoundCloud या Bandcamp पर खोजें, या 1,500 से ज़्यादा साइटों का लिंक पेस्ट करें। वीडियो या ऑडियो के रूप में सेव करें: एक लिंक, कई लिंक, या पूरी प्लेलिस्ट या चैनल।</string>
+    <string name="search_guide_media_body">वीडियो और संगीत। YouTube, YouTube Music, SoundCloud या Bandcamp पर खोजें, या 1,700 से ज़्यादा साइटों का लिंक पेस्ट करें। वीडियो या ऑडियो के रूप में सेव करें: एक लिंक, कई लिंक, या पूरी प्लेलिस्ट या चैनल।</string>
     <string name="search_guide_gallery_title">गैलरी · नतीजे गैलरी टैब में</string>
     <string name="search_guide_gallery_body">इमेज, पोस्ट, स्टोरी, हाइलाइट और प्रोफ़ाइल। किसी पोस्ट, बोर्ड या प्रोफ़ाइल का लिंक पेस्ट करें, या Pinterest, Bluesky, Tumblr या DeviantArt पर शब्द खोजें। वीडियो के लिए मीडिया इस्तेमाल करें।</string>
     <string name="search_guide_profiles_title">प्रोफ़ाइल</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">सिर्फ़ वीडियो</string>
     <string name="gallery_skip_reposts">रीपोस्ट छोड़ें</string>
     <string name="gallery_empty_title">पोस्ट, स्टोरी और हाइलाइट सेव करें</string>
-    <string name="gallery_empty_hint">Instagram, X, Pinterest और 1,500 और साइटों का लिंक पेस्ट करें</string>
+    <string name="gallery_empty_hint">Instagram, X, Pinterest और 350 और साइटों का लिंक पेस्ट करें</string>
     <string name="gallery_view">देखें</string>
     <string name="gallery_close">बंद करें</string>
     <string name="gallery_under_maintenance">रखरखाव जारी है</string>

@@ -1,0 +1,8 @@
+* Hazel Studio: cut, join and edit videos, pictures and songs on a timeline
+* Text, drawings, overlays, crop, speed and color in Studio
+* Lyrics: synced for songs, in the player and on your Studio videos
+* Clean metadata: remove location and other details from your files
+* Studio, Clean and quick actions widgets, now see-through
+* API key sign-in for gallery sites
+* Release notes inside the app
+* Fixed: downloads open again after a reinstall, and many other fixes

@@ -26,6 +26,7 @@
       <nav class="faq-cats" aria-label="Topics">
         <a href="#general">The basics <span data-count="general"></span></a>
         <a href="#downloads">Downloading <span data-count="downloads"></span></a>
+        <a href="#studio">Studio and tools <span data-count="studio"></span></a>
         <a href="#storage">Files and storage <span data-count="storage"></span></a>
         <a href="#trouble">When something goes wrong <span data-count="trouble"></span></a>
         <a href="#safety">Privacy and safety <span data-count="safety"></span></a>
@@ -46,7 +47,7 @@
             <details class="q"><summary>Which phones does it work on?<span class="plus"></span></summary><div class="a">
               <p>Any Android phone or tablet running Android 7 or newer. On GitHub, the file with <span class="mono">arm64-v8a</span> in its name suits almost every phone. The other files are for older or unusual devices.</p></div></details>
             <details class="q"><summary>Which websites can I download from?<span class="plus"></span></summary><div class="a">
-              <p>More than a thousand, including YouTube, YouTube Music, Instagram, TikTok, X, Facebook, SoundCloud, Bandcamp, Vimeo and Twitch.</p></div></details>
+              <p>More than 1,700, including YouTube, YouTube Music, Instagram, TikTok, X, Facebook, SoundCloud, Bandcamp, Vimeo and Twitch.</p></div></details>
             <details class="q"><summary>Can I save stories, highlights and image posts?<span class="plus"></span></summary><div class="a">
               <p>Yes. The Gallery tab saves images, posts, stories, highlights and whole profile sections from Instagram, X, Pinterest and more, with their captions. For a single video or reel, paste it on Home or share it to Hazel Video. Stories and highlights need you signed in to Instagram. From another app, share to Hazel Gallery to choose what to save, or to Instant Gallery to save at once. It uses <a class="link" href="https://github.com/mikf/gallery-dl">gallery-dl</a>.</p></div></details>
             <details class="q"><summary>Is there an iPhone or computer version?<span class="plus"></span></summary><div class="a">
@@ -58,7 +59,7 @@
             <details class="q"><summary>How do I update Hazel?<span class="plus"></span></summary><div class="a">
               <p>Open Preferences, Software update, Hazel. Turn on Notify about new versions to hear about a release, and Download updates automatically to have it ready to install, on Wi-Fi only if you like. Stable suits most people; Nightly gets new versions sooner, and also moves on to a newer stable release by itself. Moving back to Stable happens with its next release. Install method picks how updates go in: the Android installer, Silent update, Shizuku or Sui, root, or another installer app; the ones that need no tap can install by themselves, and wait until nothing is downloading or playing. If you installed from F-Droid, updates come through the F-Droid app instead.</p></div></details>
             <details class="q"><summary>Does Hazel work without internet?<span class="plus"></span></summary><div class="a">
-              <p>Downloading needs a connection, but everything you have saved plays offline in any player. Converting a video you already have to audio works offline too.</p></div></details>
+              <p>Downloading needs a connection, but everything you have saved plays offline in any player. Hazel Studio, the trimmer, the converter and Clean metadata work offline too.</p></div></details>
           </div>
         </div>
 
@@ -95,6 +96,28 @@
               <p>Wi-Fi only is turned on in Preferences, Downloads, and you are on mobile data. The download starts by itself as soon as you are back on Wi-Fi, or you can turn the setting off.</p></div></details>
             <details class="q"><summary>Can I turn a video I already have into music?<span class="plus"></span></summary><div class="a">
               <p>Yes. <span class="path"><span>Preferences</span><span>Tools</span><span>Convert video to audio</span></span> picks a video from your phone and saves the sound as MP3, AAC, Opus, FLAC and more, or exactly as it is. Nothing is uploaded; it all happens on your phone.</p></div></details>
+          </div>
+        </div>
+
+        <div class="faq-group" id="studio">
+          <h2>Studio and tools</h2>
+          <div class="items">
+            <details class="q"><summary>What is Hazel Studio?<span class="plus"></span></summary><div class="a">
+              <p>An editor for videos, pictures and songs, built into Hazel. Cut, join and order clips on a timeline, add text, drawings, overlays, music and lyrics, and save it all as one file. Open it from <span class="path"><span>Preferences</span><span>Tools</span><span>Hazel Studio</span></span>. See <a class="link" href="guide.html#studio">Hazel Studio</a> in the guide.</p></div></details>
+            <details class="q"><summary>Can I edit videos that I did not download with Hazel?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Studio opens videos, pictures and music from anywhere on your phone, and from your Hazel downloads. The files you pick are never changed; Studio saves a new one.</p></div></details>
+            <details class="q"><summary>Can I join several songs into one?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Add only songs to Studio, put them in order and export. When they share a format they are joined without encoding, so nothing is lost. Songs in different formats are encoded once.</p></div></details>
+            <details class="q"><summary>Can I put lyrics on a video?<span class="plus"></span></summary><div class="a">
+              <p>Yes. Tap Lyrics in Studio, pick a match or use your own, and choose how they look. If you only added a song, Studio asks for a picture or video to show them on. They need times to follow the music; plain lyrics can be timed right there.</p></div></details>
+            <details class="q"><summary>Is my edit kept if I leave Studio?<span class="plus"></span></summary><div class="a">
+              <p>Yes, choose Save and leave when Studio asks. One edit is kept at a time, and it opens again the next time you go to Studio. If Android closes Hazel while you edit, the edit comes back too.</p></div></details>
+            <details class="q"><summary>Studio stutters, or an export stops. What can I do?<span class="plus"></span></summary><div class="a">
+              <p>Long videos, high resolutions and many layers are heavy work for a phone. Lower Preview while you edit, which does not change the exported video. For an export, pick a lower resolution under Quality, and let running downloads finish first. Your edit is kept if an export stops.</p></div></details>
+            <details class="q"><summary>Does Studio upload my files or add a watermark?<span class="plus"></span></summary><div class="a">
+              <p>No. Everything is made on your phone, without a watermark. Only looking for lyrics online needs a connection.</p></div></details>
+            <details class="q"><summary>How do I remove the location from a photo or video?<span class="plus"></span></summary><div class="a">
+              <p>Open <span class="path"><span>Preferences</span><span>Tools</span><span>Clean metadata</span></span> and pick your files. Hazel shows the details they carry, such as location, date and camera. Remove the ones you choose, or all of them, and save clean copies. HEIC and RAW photos are not supported.</p></div></details>
           </div>
         </div>
 

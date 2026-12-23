@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.5.0] - 2026-12-23
 ### Added
 - Documentation shows the copyright line under License and a Notice page with the license's additional terms.
 - Lyrics for audio downloads from seven providers: embedded in the file or saved as .lrc, picked and timed on a Lyrics screen, editable from All Downloads and shown in the player.

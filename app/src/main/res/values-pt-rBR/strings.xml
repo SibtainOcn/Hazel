@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">Indisponível para este arquivo</string>
     <string name="search_guide_title">O que o Hazel pode encontrar</string>
     <string name="search_guide_media_title">Mídia · resultados no Início</string>
-    <string name="search_guide_media_body">Vídeos e música. Pesquise no YouTube, YouTube Music, SoundCloud ou Bandcamp, ou cole um link de mais de 1.500 sites. Salve como vídeo ou áudio: um link, vários links, ou uma playlist ou um canal inteiro.</string>
+    <string name="search_guide_media_body">Vídeos e música. Pesquise no YouTube, YouTube Music, SoundCloud ou Bandcamp, ou cole um link de mais de 1.700 sites. Salve como vídeo ou áudio: um link, vários links, ou uma playlist ou um canal inteiro.</string>
     <string name="search_guide_gallery_title">Galeria · resultados na aba Galeria</string>
     <string name="search_guide_gallery_body">Imagens, posts, stories, destaques e perfis. Cole um link de um post, painel ou perfil, ou pesquise palavras no Pinterest, Bluesky, Tumblr ou DeviantArt. Para vídeos, use Mídia.</string>
     <string name="search_guide_profiles_title">Perfis</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">Só vídeos</string>
     <string name="gallery_skip_reposts">Pular reposts</string>
     <string name="gallery_empty_title">Salve posts, stories e destaques</string>
-    <string name="gallery_empty_hint">Cole um link do Instagram, X, Pinterest e mais 1.500 sites</string>
+    <string name="gallery_empty_hint">Cole um link do Instagram, X, Pinterest e mais 350 sites</string>
     <string name="gallery_view">Ver</string>
     <string name="gallery_close">Fechar</string>
     <string name="gallery_under_maintenance">Em manutenção</string>

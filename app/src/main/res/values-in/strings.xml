@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">Tidak tersedia untuk file ini</string>
     <string name="search_guide_title">Yang bisa ditemukan Hazel</string>
     <string name="search_guide_media_title">Media · hasil di Beranda</string>
-    <string name="search_guide_media_body">Video dan musik. Cari di YouTube, YouTube Music, SoundCloud, atau Bandcamp, atau tempel tautan dari lebih dari 1.500 situs. Simpan sebagai video atau audio: satu tautan, banyak tautan, atau seluruh playlist atau kanal.</string>
+    <string name="search_guide_media_body">Video dan musik. Cari di YouTube, YouTube Music, SoundCloud, atau Bandcamp, atau tempel tautan dari lebih dari 1.700 situs. Simpan sebagai video atau audio: satu tautan, banyak tautan, atau seluruh playlist atau kanal.</string>
     <string name="search_guide_gallery_title">Galeri · hasil di tab Galeri</string>
     <string name="search_guide_gallery_body">Gambar, postingan, story, sorotan, dan profil. Tempel tautan ke postingan, papan, atau profil, atau cari kata di Pinterest, Bluesky, Tumblr, atau DeviantArt. Untuk video, gunakan Media.</string>
     <string name="search_guide_profiles_title">Profil</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">Hanya video</string>
     <string name="gallery_skip_reposts">Lewati repost</string>
     <string name="gallery_empty_title">Simpan postingan, story, dan sorotan</string>
-    <string name="gallery_empty_hint">Tempel tautan dari Instagram, X, Pinterest, dan 1.500 situs lain</string>
+    <string name="gallery_empty_hint">Tempel tautan dari Instagram, X, Pinterest, dan 350 situs lain</string>
     <string name="gallery_view">Lihat</string>
     <string name="gallery_close">Tutup</string>
     <string name="gallery_under_maintenance">Sedang dalam perbaikan</string>

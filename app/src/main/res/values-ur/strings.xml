@@ -48,7 +48,7 @@
     <string name="search_mode_media">میڈیا</string>
     <string name="search_guide_title">Hazel کیا تلاش کر سکتا ہے</string>
     <string name="search_guide_media_title">میڈیا · نتائج ہوم پر</string>
-    <string name="search_guide_media_body">ویڈیوز اور موسیقی۔ YouTube، YouTube Music، SoundCloud یا Bandcamp پر تلاش کریں، یا 1,500 سے زیادہ سائٹس سے لنک پیسٹ کریں۔ ویڈیو یا آڈیو کے طور پر محفوظ کریں: ایک لنک، کئی لنکس، یا پوری پلے لسٹ یا چینل۔</string>
+    <string name="search_guide_media_body">ویڈیوز اور موسیقی۔ YouTube، YouTube Music، SoundCloud یا Bandcamp پر تلاش کریں، یا 1,700 سے زیادہ سائٹس سے لنک پیسٹ کریں۔ ویڈیو یا آڈیو کے طور پر محفوظ کریں: ایک لنک، کئی لنکس، یا پوری پلے لسٹ یا چینل۔</string>
     <string name="search_guide_gallery_title">گیلری · نتائج گیلری ٹیب پر</string>
     <string name="search_guide_gallery_body">تصاویر، پوسٹس، اسٹوریز، ہائی لائٹس اور پروفائلز۔ کسی پوسٹ، بورڈ یا پروفائل کا لنک پیسٹ کریں، یا Pinterest، Bluesky، Tumblr یا DeviantArt پر الفاظ تلاش کریں۔ ویڈیوز کے لیے میڈیا استعمال کریں۔</string>
     <string name="search_guide_profiles_title">پروفائلز</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">صرف ویڈیوز</string>
     <string name="gallery_skip_reposts">ری پوسٹس چھوڑ دیں</string>
     <string name="gallery_empty_title">پوسٹس، اسٹوریز اور ہائی لائٹس محفوظ کریں</string>
-    <string name="gallery_empty_hint">Instagram، X، Pinterest اور 1,500 سے زیادہ سائٹس سے لنک پیسٹ کریں</string>
+    <string name="gallery_empty_hint">Instagram، X، Pinterest اور 350 سے زیادہ سائٹس سے لنک پیسٹ کریں</string>
     <string name="gallery_view">دیکھیں</string>
     <string name="gallery_close">بند کریں</string>
     <string name="gallery_under_maintenance">زیرِ مرمت</string>

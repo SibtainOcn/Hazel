@@ -60,7 +60,7 @@
     <string name="search_mode_media">Media</string>
     <string name="search_guide_title">What Hazel can find</string>
     <string name="search_guide_media_title">Media · results on Home</string>
-    <string name="search_guide_media_body">Videos and music. Search YouTube, YouTube Music, SoundCloud or Bandcamp, or paste a link from over 1,500 sites. Save as video or audio: one link, many links, or a whole playlist or channel.</string>
+    <string name="search_guide_media_body">Videos and music. Search YouTube, YouTube Music, SoundCloud or Bandcamp, or paste a link from over 1,700 sites. Save as video or audio: one link, many links, or a whole playlist or channel.</string>
     <string name="search_guide_gallery_title">Gallery · results on the Gallery tab</string>
     <string name="search_guide_gallery_body">Images, posts, stories, highlights and profiles. Paste a link to a post, board or profile, or search words on Pinterest, Bluesky, Tumblr or DeviantArt. For videos, use Media.</string>
     <string name="search_guide_profiles_title">Profiles</string>
@@ -107,7 +107,7 @@
     <string name="gallery_show_videos">Videos only</string>
     <string name="gallery_skip_reposts">Skip reposts</string>
     <string name="gallery_empty_title">Save posts, stories and highlights</string>
-    <string name="gallery_empty_hint">Paste a link from Instagram, X, Pinterest and 1,500 more sites</string>
+    <string name="gallery_empty_hint">Paste a link from Instagram, X, Pinterest and 350 more sites</string>
     <string name="gallery_view">View</string>
     <string name="gallery_close">Close</string>
     <string name="gallery_under_maintenance">Under maintenance</string>

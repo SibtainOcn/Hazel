@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">このファイルでは使用できません</string>
     <string name="search_guide_title">Hazel で見つけられるもの</string>
     <string name="search_guide_media_title">メディア · 結果はホームに</string>
-    <string name="search_guide_media_body">動画と音楽。YouTube、YouTube Music、SoundCloud、Bandcamp で検索するか、1,500 以上のサイトのリンクを貼り付けます。動画または音声で保存：1 つのリンク、複数のリンク、プレイリストやチャンネル全体も。</string>
+    <string name="search_guide_media_body">動画と音楽。YouTube、YouTube Music、SoundCloud、Bandcamp で検索するか、1,700 以上のサイトのリンクを貼り付けます。動画または音声で保存：1 つのリンク、複数のリンク、プレイリストやチャンネル全体も。</string>
     <string name="search_guide_gallery_title">ギャラリー · 結果はギャラリータブに</string>
     <string name="search_guide_gallery_body">画像、投稿、ストーリーズ、ハイライト、プロフィール。投稿、ボード、プロフィールのリンクを貼るか、Pinterest、Bluesky、Tumblr、DeviantArt で語句を検索します。動画はメディアを使ってください。</string>
     <string name="search_guide_profiles_title">プロフィール</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">動画のみ</string>
     <string name="gallery_skip_reposts">リポストを除く</string>
     <string name="gallery_empty_title">投稿、ストーリーズ、ハイライトを保存</string>
-    <string name="gallery_empty_hint">Instagram、X、Pinterest など 1,500 以上のサイトのリンクを貼り付け</string>
+    <string name="gallery_empty_hint">Instagram、X、Pinterest など 350 以上のサイトのリンクを貼り付け</string>
     <string name="gallery_view">表示</string>
     <string name="gallery_close">閉じる</string>
     <string name="gallery_under_maintenance">メンテナンス中</string>

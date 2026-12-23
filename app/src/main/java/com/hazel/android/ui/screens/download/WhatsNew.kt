@@ -70,7 +70,7 @@ enum class WhatsNewCard { THANKS, STUDIO }
  * installs never see it: the getting-started guide records the id as seen when it closes.
  */
 object WhatsNew {
-    const val RELEASE_ID = "2.4.21-studio"
+    const val RELEASE_ID = "2.5.0"
     val cards: List<WhatsNewCard> = listOf(WhatsNewCard.THANKS, WhatsNewCard.STUDIO)
 
     /** Null while either stored value is still loading, so nothing is decided early. */

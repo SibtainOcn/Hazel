@@ -48,7 +48,7 @@
     <string name="search_mode_media">Medya</string>
     <string name="search_guide_title">Hazel neler bulabilir?</string>
     <string name="search_guide_media_title">Medya · sonuçlar Ana sayfada</string>
-    <string name="search_guide_media_body">Videolar ve müzikler. YouTube, YouTube Music, SoundCloud veya Bandcamp\'te arama yapın ya da 1.500\'den fazla siteden bağlantı yapıştırın. Video veya ses olarak kaydedin: tek bağlantı, birden fazla bağlantı ya da tüm oynatma listesi veya kanal.</string>
+    <string name="search_guide_media_body">Videolar ve müzikler. YouTube, YouTube Music, SoundCloud veya Bandcamp\'te arama yapın ya da 1.700\'den fazla siteden bağlantı yapıştırın. Video veya ses olarak kaydedin: tek bağlantı, birden fazla bağlantı ya da tüm oynatma listesi veya kanal.</string>
     <string name="search_guide_gallery_title">Galeri · sonuçlar Galeri sekmesinde</string>
     <string name="search_guide_gallery_body">Görseller, gönderiler, hikayeler, öne çıkanlar ve profiller. Bir gönderi, pano veya profil bağlantısı yapıştırın ya da Pinterest, Bluesky, Tumblr veya DeviantArt\'ta kelime arayın. Videolar için Medya\'yı kullanın.</string>
     <string name="search_guide_profiles_title">Profiller</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">Yalnızca videolar</string>
     <string name="gallery_skip_reposts">Yeniden paylaşımları atla</string>
     <string name="gallery_empty_title">Gönderileri, hikayeleri ve öne çıkanları kaydedin</string>
-    <string name="gallery_empty_hint">Instagram, X, Pinterest ve 1.500\'den fazla siteden bağlantı yapıştırın</string>
+    <string name="gallery_empty_hint">Instagram, X, Pinterest ve 350\'den fazla siteden bağlantı yapıştırın</string>
     <string name="gallery_view">Görüntüle</string>
     <string name="gallery_close">Kapat</string>
     <string name="gallery_under_maintenance">Bakımda</string>

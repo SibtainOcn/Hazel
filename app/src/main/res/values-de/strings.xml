@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">Für diese Datei nicht verfügbar</string>
     <string name="search_guide_title">Was Hazel finden kann</string>
     <string name="search_guide_media_title">Medien · Ergebnisse auf Start</string>
-    <string name="search_guide_media_body">Videos und Musik. Suche auf YouTube, YouTube Music, SoundCloud oder Bandcamp oder füge einen Link von über 1.500 Seiten ein. Als Video oder Audio speichern: ein Link, viele Links oder eine ganze Playlist oder ein Kanal.</string>
+    <string name="search_guide_media_body">Videos und Musik. Suche auf YouTube, YouTube Music, SoundCloud oder Bandcamp oder füge einen Link von über 1.700 Seiten ein. Als Video oder Audio speichern: ein Link, viele Links oder eine ganze Playlist oder ein Kanal.</string>
     <string name="search_guide_gallery_title">Galerie · Ergebnisse im Galerie-Tab</string>
     <string name="search_guide_gallery_body">Bilder, Beiträge, Storys, Highlights und Profile. Füge einen Link zu einem Beitrag, einer Pinnwand oder einem Profil ein oder suche Wörter auf Pinterest, Bluesky, Tumblr oder DeviantArt. Für Videos nimm Medien.</string>
     <string name="search_guide_profiles_title">Profile</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">Nur Videos</string>
     <string name="gallery_skip_reposts">Reposts überspringen</string>
     <string name="gallery_empty_title">Beiträge, Storys und Highlights speichern</string>
-    <string name="gallery_empty_hint">Füge einen Link von Instagram, X, Pinterest und 1.500 weiteren Seiten ein</string>
+    <string name="gallery_empty_hint">Füge einen Link von Instagram, X, Pinterest und 350 weiteren Seiten ein</string>
     <string name="gallery_view">Ansehen</string>
     <string name="gallery_close">Schließen</string>
     <string name="gallery_under_maintenance">In Wartung</string>

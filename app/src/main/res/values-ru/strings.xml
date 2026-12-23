@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">Недоступно для этого файла</string>
     <string name="search_guide_title">Что может найти Hazel</string>
     <string name="search_guide_media_title">Медиа · результаты на главной</string>
-    <string name="search_guide_media_body">Видео и музыка. Ищите на YouTube, YouTube Music, SoundCloud или Bandcamp или вставьте ссылку с более чем 1500 сайтов. Сохраняйте как видео или аудио: одну ссылку, несколько ссылок или целый плейлист или канал.</string>
+    <string name="search_guide_media_body">Видео и музыка. Ищите на YouTube, YouTube Music, SoundCloud или Bandcamp или вставьте ссылку с более чем 1700 сайтов. Сохраняйте как видео или аудио: одну ссылку, несколько ссылок или целый плейлист или канал.</string>
     <string name="search_guide_gallery_title">Галерея · результаты на вкладке «Галерея»</string>
     <string name="search_guide_gallery_body">Изображения, публикации, истории, актуальное и профили. Вставьте ссылку на публикацию, доску или профиль или ищите слова в Pinterest, Bluesky, Tumblr или DeviantArt. Для видео используйте Медиа.</string>
     <string name="search_guide_profiles_title">Профили</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">Только видео</string>
     <string name="gallery_skip_reposts">Пропускать репосты</string>
     <string name="gallery_empty_title">Сохраняйте посты, истории и актуальное</string>
-    <string name="gallery_empty_hint">Вставьте ссылку из Instagram, X, Pinterest и ещё 1500 сайтов</string>
+    <string name="gallery_empty_hint">Вставьте ссылку из Instagram, X, Pinterest и ещё 350 сайтов</string>
     <string name="gallery_view">Открыть</string>
     <string name="gallery_close">Закрыть</string>
     <string name="gallery_under_maintenance">На обслуживании</string>

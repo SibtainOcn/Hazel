@@ -47,7 +47,7 @@
     <string name="format_sheet_not_for_file">此文件不可用</string>
     <string name="search_guide_title">Hazel 能找到什么</string>
     <string name="search_guide_media_title">媒体 · 结果在首页</string>
-    <string name="search_guide_media_body">视频和音乐。在 YouTube、YouTube Music、SoundCloud 或 Bandcamp 上搜索，或粘贴来自 1,500 多个网站的链接。可存为视频或音频：一个链接、多个链接，或整个播放列表或频道。</string>
+    <string name="search_guide_media_body">视频和音乐。在 YouTube、YouTube Music、SoundCloud 或 Bandcamp 上搜索，或粘贴来自 1,700 多个网站的链接。可存为视频或音频：一个链接、多个链接，或整个播放列表或频道。</string>
     <string name="search_guide_gallery_title">图库 · 结果在图库标签页</string>
     <string name="search_guide_gallery_body">图片、帖子、快拍、精选和主页。粘贴帖子、图板或主页链接，或在 Pinterest、Bluesky、Tumblr、DeviantArt 上搜索关键词。视频请用媒体。</string>
     <string name="search_guide_profiles_title">主页</string>
@@ -95,7 +95,7 @@
     <string name="gallery_show_videos">仅视频</string>
     <string name="gallery_skip_reposts">跳过转发</string>
     <string name="gallery_empty_title">保存帖子、快拍和精选</string>
-    <string name="gallery_empty_hint">粘贴来自 Instagram、X、Pinterest 等 1,500 多个网站的链接</string>
+    <string name="gallery_empty_hint">粘贴来自 Instagram、X、Pinterest 等 350 多个网站的链接</string>
     <string name="gallery_view">查看</string>
     <string name="gallery_close">关闭</string>
     <string name="gallery_under_maintenance">维护中</string>
