@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- Remember sheet changes in Synthesizing: turned off, a change made in a download sheet is for that download only. On by default, as before.
+- Remember sheet changes at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.

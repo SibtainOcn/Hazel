@@ -334,7 +334,6 @@ object SettingsRepository {
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
         setInstantAudioOnly(context, false)
-        setRememberSheetChanges(context, true)
     }
 
     private val REMEMBER_SHEET_CHANGES_KEY = booleanPreferencesKey("remember_sheet_changes")
