@@ -456,6 +456,8 @@ object GalleryDlEngine {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Stopping a run closes the output being read: that is a stop, not a failure.
+            if (job?.isActive == false) throw CancellationException()
             throw GalleryDlException(GalleryDlException.Kind.SETUP, e.message ?: e.javaClass.simpleName, e)
         } finally {
             temp?.deleteRecursively()
