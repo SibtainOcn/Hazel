@@ -82,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The picture viewer's menu opens the same options as All Downloads.
 - The format list's filter is a short sheet of chips that stays open while you pick.
 - Carousels glide past many cards on a fast swipe; in Group by tag the big card shows its title, type and length, and narrow cards no longer show cut titles.
+- Share Menu is a tidy list in three groups with one short line each; Instant Video picks Video or Audio right under its switch.
 
 ## [2.4.20] - 2026-12-17
 ### Added
