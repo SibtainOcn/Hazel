@@ -11,7 +11,12 @@
 
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.data.DownloadQueueRepository
+import com.hazel.android.data.toQueued
 import com.hazel.android.download.DownloadOptions
+import com.hazel.android.download.DownloadPlan
+import com.hazel.android.download.MediaInfo
+import com.hazel.android.download.MediaProbe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,6 +36,15 @@ class SheetOptionsTest {
         assertEquals(changed, sheetOptionsOf(keeps = false, saved = saved, own = changed, start = before))
         assertEquals(before, sheetOptionsOf(keeps = false, saved = saved, own = null, start = before))
         assertEquals(saved, sheetOptionsOf(keeps = false, saved = saved, own = null, start = null))
+    }
+
+    @Test
+    fun `arguments typed for one download stay with it in the queue`() {
+        val info = MediaInfo("u", "t", "", null, 1, listOf(MediaProbe.BEST_VIDEO), emptyList())
+        for (args in listOf("--no-mtime", "", null)) {
+            val queued = DownloadPlan(info, MediaProbe.BEST_VIDEO, "t", "", null).toQueued(DownloadOptions(extraArgs = args), "")
+            assertEquals(args, DownloadQueueRepository.decodeItem(DownloadQueueRepository.encodeItem(queued))?.options?.extraArgs)
+        }
     }
 }
 

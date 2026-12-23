@@ -403,6 +403,7 @@
     <string name="format_sheet_change_audio_language">오디오 언어 변경</string>
     <string name="format_sheet_filename_template">파일 이름 템플릿</string>
     <string name="format_sheet_extra_args">추가 인수</string>
+    <string name="format_sheet_extra_args_hint">이 다운로드에만 쓰는 yt-dlp 인수예요. Hazel이 직접 설정하는 옵션은 건너뛰어요.</string>
     <string name="format_sheet_change_field">변경</string>
     <string name="format_sheet_save_dir">저장 폴더</string>
     <string name="format_sheet_save_location">저장 위치</string>
