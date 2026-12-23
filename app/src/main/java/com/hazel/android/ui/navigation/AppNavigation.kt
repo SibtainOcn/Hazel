@@ -564,10 +564,17 @@ fun AppNavigation(
                 "docs/{page}?version={version}",
                 arguments = listOf(navArgument("version") { type = NavType.StringType; nullable = true; defaultValue = null })
             ) { entry ->
-                com.hazel.android.ui.screens.preferences.DocumentationPageScreen(
-                    page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page")),
+                val page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page"))
+                val version = entry.arguments?.getString("version")
+                if (page == com.hazel.android.ui.screens.preferences.DocPage.RELEASES && version == null) {
+                    com.hazel.android.ui.screens.preferences.ReleaseNotesScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpen = { navController.navigate("docs/${page.name}?version=${android.net.Uri.encode(it)}") }
+                    )
+                } else com.hazel.android.ui.screens.preferences.DocumentationPageScreen(
+                    page = page,
                     onBack = { navController.popBackStack() },
-                    version = entry.arguments?.getString("version")
+                    version = version
                 )
             }
             screen("cookies") {

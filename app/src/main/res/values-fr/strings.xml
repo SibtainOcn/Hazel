@@ -782,6 +782,7 @@
     <string name="docs_features">Fonctionnalités</string>
     <string name="docs_faq">FAQ</string>
     <string name="docs_changelog">Journal des modifications</string>
+    <string name="docs_release_notes">Notes de version</string>
     <string name="docs_whats_new">Nouveautés</string>
     <string name="docs_license">Licence</string>
     <string name="docs_notice">Avis</string>

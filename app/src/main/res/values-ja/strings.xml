@@ -754,6 +754,7 @@
     <string name="docs_features">機能</string>
     <string name="docs_faq">よくある質問</string>
     <string name="docs_changelog">変更履歴</string>
+    <string name="docs_release_notes">リリースノート</string>
     <string name="docs_whats_new">新機能</string>
     <string name="docs_license">ライセンス</string>
     <string name="docs_notice">著作権表示</string>

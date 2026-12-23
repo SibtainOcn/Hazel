@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The empty space under Hazel Studio's timeline moves, zooms and scrolls it too.
 - Picking a song in Hazel Studio or the Lyrics tool offers the phone's music by artist and album, and more music apps.
 - The artwork of a song in Hazel Studio is larger.
+- Documentation has the release notes of every version, read in the app.
 - The add button on Hazel Studio's timeline stays in place while the clips move.
 - The tick of a finished Hazel Studio export springs in and draws itself.
 - While Hazel Studio exports, a line says what it is doing and the badge turns slowly.

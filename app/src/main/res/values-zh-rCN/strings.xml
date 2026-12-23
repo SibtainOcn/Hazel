@@ -754,6 +754,7 @@
     <string name="docs_features">功能</string>
     <string name="docs_faq">常见问题</string>
     <string name="docs_changelog">更新日志</string>
+    <string name="docs_release_notes">发行说明</string>
     <string name="docs_whats_new">新功能</string>
     <string name="docs_license">许可证</string>
     <string name="docs_notice">版权声明</string>

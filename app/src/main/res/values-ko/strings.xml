@@ -754,6 +754,7 @@
     <string name="docs_features">기능</string>
     <string name="docs_faq">자주 묻는 질문</string>
     <string name="docs_changelog">변경 사항</string>
+    <string name="docs_release_notes">릴리스 노트</string>
     <string name="docs_whats_new">새로운 기능</string>
     <string name="docs_license">라이선스</string>
     <string name="docs_notice">저작권 고지</string>

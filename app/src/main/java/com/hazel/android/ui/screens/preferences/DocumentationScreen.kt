@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Copyright
 import androidx.compose.material.icons.filled.QuestionAnswer
@@ -101,6 +102,8 @@ enum class DocPage(
     FEATURES(R.string.docs_features, Icons.Filled.AutoAwesome, "${SITE}index.html#features"),
     FAQ(R.string.docs_faq, Icons.Filled.QuestionAnswer, "${SITE}faq.html"),
     CHANGELOG(R.string.docs_changelog, Icons.Filled.History, "$REPO/blob/main/CHANGELOG.md", "$RAW/CHANGELOG.md"),
+    /** A list of its own; with a version, the notes of that release. */
+    RELEASES(R.string.docs_release_notes, Icons.Filled.NewReleases, "${SITE}whats-new.html", "$RAW/CHANGELOG.md"),
     LICENSE(R.string.docs_license, Icons.Filled.Gavel, "$REPO/blob/main/LICENSE", "$RAW/LICENSE", plain = true),
     NOTICE(R.string.docs_notice, Icons.Filled.Copyright, "$REPO/blob/main/NOTICE", "$RAW/NOTICE", plain = true),
 
@@ -117,7 +120,7 @@ enum class DocPage(
 
 private const val SITE = "https://sibtainocn.github.io/Hazel/hazel/"
 private const val REPO = "https://github.com/SibtainOcn/Hazel"
-private const val RAW = "https://raw.githubusercontent.com/SibtainOcn/Hazel/main"
+internal const val RAW = "https://raw.githubusercontent.com/SibtainOcn/Hazel/main"
 
 /** Through the proxy like every other connection, made the first time a page is opened. */
 private val docsClient by lazy {
@@ -134,7 +137,7 @@ private val docsClient by lazy {
 private val fetched = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 /** The text of [url], or null when it could not be read. */
-private suspend fun fetchText(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+internal suspend fun fetchText(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
     fetched[url]?.let { return@withContext it }
     runCatching {
         docsClient.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { response ->
@@ -167,10 +170,10 @@ fun DocumentationScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(R.string.preferences_getting_started, Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.map { page ->
+            ConnectedRows(listOf<@Composable () -> Unit>({ DocRow(stringResource(R.string.preferences_getting_started), Icons.Filled.Bolt) { guideOpen = true } }) + DocPage.entries.filter { it != DocPage.GITHUB }.map { page ->
                 {
                     val summary = if (page == DocPage.LICENSE) stringResource(R.string.docs_license_notice) else null
-                    DocRow(page.labelRes, page.icon, summary) { onOpen(page) }
+                    DocRow(stringResource(page.labelRes), page.icon, summary) { onOpen(page) }
                 }
             })
             Spacer(modifier = Modifier.height(24.dp))
@@ -188,14 +191,14 @@ fun DocumentationScreen(
 }
 
 @Composable
-private fun DocRow(
-    @androidx.annotation.StringRes label: Int,
+internal fun DocRow(
+    label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     summary: String? = null,
     onClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(stringResource(label)) },
+        headlineContent = { Text(label) },
         supportingContent = summary?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
         leadingContent = { SettingIcon(icon) },
         trailingContent = {
@@ -244,7 +247,8 @@ fun DocumentationPageScreen(
     fun load(view: WebView) {
         val raw = page.rawUrl ?: return view.loadUrl(page.url)
         scope.launch {
-            val tagged = tag?.let { fetchText(page.atTag(raw, it))?.let { text -> text to page.atTag(page.url, it) } }
+            val notes = version?.takeIf { page == DocPage.RELEASES }?.let { HazelReleases.page(it) to "${page.url}#v$it" }
+            val tagged = notes ?: tag?.let { fetchText(page.atTag(raw, it))?.let { text -> text to page.atTag(page.url, it) } }
             val (text, url) = tagged ?: (fetchText(raw) to page.url)
             if (text == null) {
                 view.loadUrl(url)
@@ -286,7 +290,7 @@ fun DocumentationPageScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(horizontal = 20.dp)) {
             DocsHeader(
-                title = stringResource(page.labelRes),
+                title = if (page == DocPage.RELEASES && version != null) "Hazel $version" else stringResource(page.labelRes),
                 onBack = { leave() },
                 trailing = {
                     IconButton(onClick = { openOutside(context, currentUrl) }) {
@@ -423,7 +427,7 @@ fun DocumentationPageScreen(
 
 /** The header every documentation screen shares, in the style of the other Preferences screens. */
 @Composable
-private fun DocsHeader(
+internal fun DocsHeader(
     title: String,
     onBack: () -> Unit,
     trailing: @Composable () -> Unit = {}
