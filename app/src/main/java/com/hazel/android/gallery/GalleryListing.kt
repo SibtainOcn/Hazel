@@ -32,7 +32,9 @@ data class GalleryItem(
     /** The post's full text as its author wrote it (caption, description); blank when there is none. */
     val caption: String = "",
     /** A web address a player can stream; null when the site gives none. */
-    val playUrl: String? = null
+    val playUrl: String? = null,
+    /** What the list this file is numbered in was read under; null when an older version read it. */
+    val view: GalleryView? = null
 ) {
     val isVideo: Boolean get() = extension.lowercase() in VIDEO_EXTENSIONS
 
@@ -79,7 +81,7 @@ data class GalleryListing(
         internal fun siteOf(category: String): String = if (category == DIRECT_LINK) "" else category
 
         /** Reads the output of `gallery-dl -j`. */
-        fun parse(output: String): GalleryListing {
+        fun parse(output: String, view: GalleryView? = null): GalleryListing {
             val messages = runCatching { JSONArray(output.trim()) }.getOrElse {
                 throw GalleryDlException(GalleryDlException.Kind.OTHER, "unreadable listing", it)
             }
@@ -89,7 +91,7 @@ data class GalleryListing(
             for (i in 0 until messages.length()) {
                 val message = messages.optJSONArray(i) ?: continue
                 when (message.optInt(0)) {
-                    MESSAGE_URL -> items += item(items.size + 1, message.optString(1), message.optJSONObject(2) ?: JSONObject())
+                    MESSAGE_URL -> items += item(items.size + 1, message.optString(1), message.optJSONObject(2) ?: JSONObject()).copy(view = view)
                     MESSAGE_QUEUE -> message.optString(1).takeIf { it.startsWith("http") }?.let(posts::add)
                     MESSAGE_ERROR -> message.optJSONObject(1)?.let { error = it.optString("error") to it.optString("message") }
                 }

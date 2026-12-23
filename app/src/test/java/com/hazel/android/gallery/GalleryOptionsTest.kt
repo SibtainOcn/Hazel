@@ -39,16 +39,24 @@ class GalleryOptionsTest {
         assertEquals("2", args[args.indexOf("--retries") + 1])
         assertTrue("extractor.twitter.size=large,medium,small" in args)
         assertTrue("extractor.instagram.videos=merged" in args)
-        assertEquals("{username}_{num}.{extension}", args[args.indexOf("--filename") + 1])
+        assertTrue(args[args.indexOf("--filename") + 1].let { it.startsWith("{username|") && it.endsWith("}_{num|filename|id}.{extension}") })
+        assertTrue("extractor.skip=enumerate" in args)
         assertTrue("--write-metadata" in args)
         assertTrue("--no-mtime" in args)
-        assertTrue("--zip" in args)
+        // Hazel packs the zip itself: gallery-dl's lands outside the work folder.
+        assertFalse("--zip" in args)
         assertTrue(args[args.indexOf("--download-archive") + 1].replace('\\', '/').endsWith("/data/archive.sqlite3"))
     }
 
     @Test
-    fun `no archive is kept without a file, as in incognito`() {
-        assertFalse("--download-archive" in GalleryOptions(skipDownloaded = true).toArgs(null))
+    fun `files fetched by their own addresses get names of their own`() {
+        fun name(template: String, author: String = "Bob") = GalleryOptions(filenameTemplate = template).directTemplate(author)
+        assertEquals("{username}_{filename}.{extension}", name("{username}_{num}.{extension}"))
+        assertEquals("{filename}.{extension}", name("{username}_{num}.{extension}", author = ""))
+        assertEquals("{filename}.{extension}", name("{id}_{num}.{extension}"))
+        assertEquals("{filename}.{extension}", name(""))
+        val args = GalleryOptions().toArgs(null, direct = true, author = "Bob \"B\"")
+        assertTrue(args.any { it.startsWith("extractor.directlink.keywords=") && "Bob \\\"B\\\"" in it })
     }
 
 
