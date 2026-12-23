@@ -104,6 +104,13 @@ data class MediaInfo(
     }
 
     /**
+     * The soundtrack a download takes: [chosen], or without a choice the [preferred] one where
+     * this media has it. Before the formats are read the preference stands, for yt-dlp to match.
+     */
+    fun languageFor(chosen: String?, preferred: String): String? =
+        chosen ?: languageMatching(preferred) ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
+
+    /**
      * The best audio in [language], falling back to the best of any when it has none.
      *
      * With a [codec] asked for, the best stream of that codec is preferred. A source that
@@ -123,13 +130,6 @@ data class MediaInfo(
         if (language.isNullOrBlank()) return bestAudio
         return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: bestAudio
     }
-
-    /**
-     * The soundtrack a download takes: [chosen], or without a choice the [preferred] one where
-     * this media has it. Before the formats are read the preference stands, for yt-dlp to match.
-     */
-    fun languageFor(chosen: String?, preferred: String): String? =
-        chosen ?: languageMatching(preferred) ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
 
     /** The track a muxed video download takes its sound from, in [language] where there is one. */
     fun mergeAudioFor(language: String?): MediaFormat? {

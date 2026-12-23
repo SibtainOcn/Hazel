@@ -30,6 +30,7 @@ import com.hazel.android.util.StoragePaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -262,7 +263,8 @@ object GalleryDlEngine {
             failure?.let { throw it }
             return saved
         } finally {
-            withContext(Dispatchers.IO) {
+            // A cancelled job would skip a cleanup that can be cancelled itself.
+            withContext(NonCancellable + Dispatchers.IO) {
                 work.deleteRecursively()
                 record.discard()
             }
@@ -294,7 +296,7 @@ object GalleryDlEngine {
             Log.w(TAG, "Caption text not saved", e)
             false
         } finally {
-            withContext(Dispatchers.IO) { work.deleteRecursively() }
+            withContext(NonCancellable + Dispatchers.IO) { work.deleteRecursively() }
         }
     }
 

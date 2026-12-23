@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
 - A gallery download that fails on one file keeps the files it already fetched, and Retry gets only the missing ones.
 - Skip already downloaded no longer skips files of a gallery download that was cancelled or failed before they were saved.
+- A cancelled gallery download no longer leaves its files behind in Hazel's temporary files.
 - Pack into a zip saves the zip, with captions written into its images; before, nothing was saved.
 - Gallery file name presets give every file its own name, on every site and for files without a post link.
 - A file picked in Gallery stays the one saved when the Gallery settings change before its download.

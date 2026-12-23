@@ -22,6 +22,9 @@ class YtDlpRequest(private val urls: List<String>) {
     private val options = LinkedHashMap<String, MutableList<String>>()
     private val commands = mutableListOf<String>()
 
+    /** The arguments the user typed, among the options: a mistake in one is theirs, not the app's. */
+    var typed: List<String> = emptyList()
+
     fun addOption(option: String, argument: String): YtDlpRequest = apply {
         options.getOrPut(option) { mutableListOf() }.add(argument)
     }
@@ -45,6 +48,7 @@ class YtDlpRequest(private val urls: List<String>) {
         val copy = YtDlpRequest(urls)
         options.forEach { (name, arguments) -> if (name !in dropped && name != option?.first) copy.options[name] = arguments.toMutableList() }
         option?.let { (name, argument) -> copy.addOption(name, argument) }
+        copy.typed = typed
         return copy.addCommands(commands)
     }
 
