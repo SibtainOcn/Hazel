@@ -497,6 +497,10 @@ fun QueuedDownload.toPlan(): DownloadPlan {
     return DownloadPlan(info, format, title, author, audioLanguage)
 }
 
+/** [options] with the burn set on this link's own sheet, or as they are without one. */
+private fun DownloadPlan.withOwnBurn(options: DownloadOptions): DownloadOptions =
+    if (burnSubs == null && burnPick.isEmpty()) options else options.withBurn(burnSubs, burnPick)
+
 /** What to write down for a link about to be queued. */
 fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDownload {
     // The track for the soundtrack that was chosen, not whichever the source listed
@@ -533,7 +537,7 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         pageUrl = info.pageUrl,
         mediaKey = info.mediaKey,
         audioLanguage = language,
-        options = (if (format.hasVideo) options.withBurnTrack(info) else options)
+        options = (if (format.hasVideo) withOwnBurn(options).withBurnTrack(info) else options)
             .let { o -> lyrics?.let { o.copy(lyrics = it) } ?: o }
     )
 }

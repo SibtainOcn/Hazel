@@ -71,6 +71,9 @@ class BatchDownloadState {
             if (lyricsFor.keys.any { it !in urls }) {
                 lyricsFor = lyricsFor.filterKeys { it in urls }
             }
+            if (burnFor.keys.any { it !in urls }) {
+                burnFor = burnFor.filterKeys { it in urls }
+            }
             if (selected.any { it !in shown }) {
                 selected = selected.filterTo(mutableSetOf()) { it in shown }
             }
@@ -114,6 +117,10 @@ class BatchDownloadState {
 
     /** Lyrics picked on a link's own sheet, keyed by url; a link with none follows the set. */
     var lyricsFor by mutableStateOf(emptyMap<String, com.hazel.android.lyrics.LyricsPick?>())
+        private set
+
+    /** Burn subtitles as set on a link's own sheet, keyed by url: the switch, null following the set, and the track. */
+    var burnFor by mutableStateOf(emptyMap<String, Pair<Boolean?, String>>())
         private set
 
     /** The soundtrack picked for the set, [SOURCE_LANGUAGE] included. Null until one is: the settings decide. */
@@ -227,7 +234,11 @@ class BatchDownloadState {
     private val plansState = derivedStateOf {
         targets.mapNotNull { info ->
             formatOf(info)?.let {
-                DownloadPlan(info, it, titleOf(info), authorOf(info), languageOf(info), lyricsFor[info.url])
+                val burn = burnFor[info.url]
+                DownloadPlan(
+                    info, it, titleOf(info), authorOf(info), languageOf(info), lyricsFor[info.url],
+                    burnSubs = burn?.first, burnPick = burn?.second.orEmpty()
+                )
             }
         }
     }
@@ -309,6 +320,11 @@ class BatchDownloadState {
         formatFor = next
     }
 
+    /** The burn switch of the set was changed, so each link follows it again and keeps its track. */
+    fun followSetBurn() {
+        burnFor = burnFor.mapValues { null to it.value.second }
+    }
+
     // ── Changes from one row ──
 
     fun setFormat(info: MediaInfo, format: MediaFormat) {
@@ -322,8 +338,11 @@ class BatchDownloadState {
         title: String,
         author: String,
         audioLanguage: String?,
-        lyrics: com.hazel.android.lyrics.LyricsPick? = null
+        lyrics: com.hazel.android.lyrics.LyricsPick? = null,
+        burnSubs: Boolean? = null,
+        burnPick: String = ""
     ) {
+        burnFor = if (burnSubs != null || burnPick.isNotEmpty()) burnFor + (info.url to (burnSubs to burnPick)) else burnFor - info.url
         lyricsFor = if (lyrics != null && !format.hasVideo) lyricsFor + (info.url to lyrics) else lyricsFor - info.url
         formatFor = formatFor + (info.url to format)
         titleFor = titleFor + (info.url to title.ifBlank { info.title })

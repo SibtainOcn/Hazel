@@ -104,7 +104,11 @@ data class DownloadPlan(
      */
     val audioLanguage: String? = null,
     /** Lyrics picked for this link alone; null follows the download's options. */
-    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null,
+    /** Burn subtitles for this link alone; null follows the download's options. */
+    val burnSubs: Boolean? = null,
+    /** The subtitle key this link burns; blank follows the download's options. */
+    val burnPick: String = ""
 )
 
 data class DownloadState(

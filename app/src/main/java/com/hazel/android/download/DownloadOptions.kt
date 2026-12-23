@@ -187,6 +187,13 @@ data class DownloadOptions(
     fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): DownloadOptions =
         copy(tags = picks.tags, hideFromGallery = picks.hide, burnSubs = picks.burn ?: burnSubs)
 
+    /** These options with a link's own burn over them: [on] null keeps the switch, [pick] blank the preferred track. */
+    fun withBurn(on: Boolean?, pick: String): DownloadOptions = copy(
+        burnSubs = on ?: burnSubs,
+        burnPick = pick,
+        burnUploaded = burnUploaded.takeIf { pick == burnPick }
+    )
+
     /** These options with a download's own choices laid over them. */
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(
         sectionStart = if (oneOff.hasSection) oneOff.sectionStart else -1.0,
