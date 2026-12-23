@@ -97,6 +97,8 @@ data class GalleryOptions(
             if (author.isNotBlank()) {
                 add("--option"); add("extractor.directlink.keywords=${org.json.JSONObject().put("username", author)}")
             }
+            // Two files can differ only after the "?". Across downloads that part is often a signature that changes.
+            if (!skipDownloaded) { add("--option"); add("extractor.directlink.archive-format=$DIRECT_MARK") }
         }
         // Every run has an empty folder, so a name already taken there is another file of the post.
         add("--option"); add("extractor.skip=enumerate")
@@ -113,6 +115,7 @@ data class GalleryOptions(
         val RETRY_CHOICES = listOf(0, 1, 2, 4, 6, 10)
 
         private const val DIRECT_NAME = "{filename}.{extension}"
+        private const val DIRECT_MARK = "{domain}/{path}/{filename}.{extension}?{query}"
 
         /** gallery-dl takes the first of the alternatives a site has. */
         private val SITE_FIELDS = mapOf(

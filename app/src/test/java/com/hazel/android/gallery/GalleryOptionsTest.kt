@@ -56,6 +56,9 @@ class GalleryOptionsTest {
         assertEquals("{filename}.{extension}", name("{id}_{num}.{extension}"))
         assertEquals("{filename}.{extension}", name(""))
         val args = GalleryOptions().toArgs(null, direct = true, author = "Bob \"B\"")
+        // Signed addresses change between downloads, so the lasting record goes without that part.
+        assertTrue(args.any { it.startsWith("extractor.directlink.archive-format=") && "{query}" in it })
+        assertFalse(GalleryOptions(skipDownloaded = true).toArgs(null, direct = true).any { "archive-format" in it })
         assertTrue(args.any { it.startsWith("extractor.directlink.keywords=") && "Bob \\\"B\\\"" in it })
     }
 
