@@ -110,7 +110,8 @@ data class MediaInfo(
      * this media has it. Before the formats are read the preference stands, for yt-dlp to match.
      */
     fun languageFor(chosen: String?, preferred: String): String? =
-        chosen ?: languageMatching(preferred) ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
+        chosen?.let { languageMatching(it) ?: it } ?: languageMatching(preferred)
+            ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
 
     /**
      * The best audio in [language], falling back to the best of any when it has none.
@@ -135,9 +136,13 @@ data class MediaInfo(
 
     /** The track a muxed video download takes its sound from, in [language] where there is one. */
     fun mergeAudioFor(language: String?): MediaFormat? {
-        val track = language?.let(::languageMatching) ?: return mergeAudio
-        return audioFormats.firstDirect { !it.isGeneric && it.language == track } ?: mergeAudio
+        if (language.isNullOrBlank()) return mergeAudio
+        return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: mergeAudio
     }
+
+    /** True once the source has reported at least one concrete format. */
+    val hasResolvedFormats: Boolean
+        get() = videoFormats.any { !it.isGeneric } || audioFormats.any { !it.isGeneric }
 
     /**
      * [format], picked before the soundtrack was changed to [language], as it goes on in it: an
@@ -161,10 +166,6 @@ data class MediaInfo(
         val codec = VideoCodec.of(format)
         return silent.firstDirect { codec != null && codec.matches(it) } ?: silent.firstDirect { true } ?: format
     }
-
-    /** True once the source has reported at least one concrete format. */
-    val hasResolvedFormats: Boolean
-        get() = videoFormats.any { !it.isGeneric } || audioFormats.any { !it.isGeneric }
 
     /**
      * The format a download with no one watching should take.

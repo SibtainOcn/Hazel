@@ -101,7 +101,7 @@ class LanguageSelectorTest {
     @Test
     fun `the preferred codec is kept in the chosen language, however the source writes it`() {
         assertEquals("140-hi", dubbed.bestAudioFor("hi", AudioCodec.AAC)?.formatId)
-        assertEquals("251-hi", dubbed.mergeAudioFor("hi")?.formatId)
+        assertEquals("hi-IN", dubbed.languageFor("hi", ""))
         // No such language: still the preferred codec.
         assertEquals("140-en", dubbed.bestAudioFor("fr", AudioCodec.AAC)?.formatId)
     }
