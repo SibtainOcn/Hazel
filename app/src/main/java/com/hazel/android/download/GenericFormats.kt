@@ -81,12 +81,19 @@ object GenericFormats {
 
     /**
      * [format]'s sort with [codec] added after what the row asks for first, so it decides between
-     * streams of that quality and never costs resolution or bitrate.
+     * streams of that quality and never costs resolution or bitrate. yt-dlp ranks a sort ahead of
+     * the original soundtrack, so the language goes before anything that tells one track from another.
      */
     fun sortWith(format: MediaFormat, codec: String?): String? {
-        if (codec == null) return format.sort
+        if (codec == null && format.sort == null) return null
         val asked = (format.sort ?: if (format.hasVideo) "res" else "abr").split(',')
-        return (asked.take(1) + codec + asked.drop(1)).joinToString(",")
+        val first = listOfNotNull(asked.first(), codec)
+        val rest = asked.drop(1)
+        return when {
+            !format.hasVideo -> listOf("lang") + first + rest
+            rest.isEmpty() -> first
+            else -> first + "lang" + rest
+        }.joinToString(",")
     }
 
     /** The video ladder, named with [bestLabel] and [worstLabel] in the user's language. */

@@ -503,7 +503,9 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
     // first. A queued item is rebuilt from these fields alone, so a language recorded
     // here and a track recorded from somewhere else would disagree at download time.
     // A ladder row queued before the formats were read still has to carry the preferred language.
-    val language = audioLanguage ?: options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
+    // Blank is "Source default" picked by the user, which the preference does not replace.
+    val language = if (audioLanguage != null) audioLanguage.ifBlank { null }
+    else options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
     val mergeAudio =
         if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
     return QueuedDownload(

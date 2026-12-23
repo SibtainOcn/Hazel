@@ -618,7 +618,7 @@ fun BatchDownloadSheet(
             val sponsorBlockLabel = stringResource(R.string.batch_bar_sponsorblock)
             val filenameLabel = stringResource(R.string.batch_bar_filename_template)
             val showAudioLanguage = state.audioLanguages.size > 1
-            val audioLanguageLabel = state.audioLanguage?.let(::languageLabel)
+            val audioLanguageLabel = state.shownLanguage?.let(::languageLabel)
                 ?: stringResource(R.string.direct_share_audio_language_default)
 
             val thumbnailOn = options.thumbnailBadge > 0
@@ -627,7 +627,7 @@ fun BatchDownloadSheet(
             val bitrateOn = !isVideo && options.audioQuality.isNotBlank()
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val filenameOn = options.filenameTemplate.isNotBlank()
-            val languageOn = showAudioLanguage && state.audioLanguage != null
+            val languageOn = showAudioLanguage && state.shownLanguage != null
             val cookiesLabel = stringResource(R.string.cookies_title)
             val cookiesOn = rememberUseCookies()
 
@@ -1021,7 +1021,7 @@ fun BatchDownloadSheet(
         // Every soundtrack the set offers, applied to whatever the buttons are aimed at.
         BatchSheet.AUDIO_LANGUAGE -> AudioLanguageSheet(
             languages = state.audioLanguages,
-            selected = state.audioLanguage,
+            selected = state.shownLanguage,
             onPick = {
                 state.applyAudioLanguage(it)
                 openSheet = BatchSheet.NONE

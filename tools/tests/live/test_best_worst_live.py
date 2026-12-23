@@ -8,7 +8,8 @@ is genuinely the best or the worst the link offers.
     the shortest, each with sound.
   * Audio: Best (`ba/b`) gets the highest audio bitrate, Worst (sorted `+abr`) the lowest.
     Worst never takes a dubbed soundtrack for being smaller, so it is not yt-dlp's own `w`.
-  * With a preferred codec, the app adds a sort (`res,vcodec:h264`, `abr,acodec:opus`):
+  * An audio row's sort leads with `lang`, since yt-dlp ranks `-S` ahead of the original track.
+  * With a preferred codec, the app adds a sort (`res,vcodec:h264`, `lang,abr,acodec:opus`):
     the codec only decides between streams of that quality and never costs resolution or
     bitrate, for Best and for Worst.
   * Both ways a download reads a link: replaying the read the sheet made (`--load-info-json`,
@@ -114,8 +115,9 @@ def app_expressions():
     }
 
 
-WORST_VIDEO_SORT = "+res,+br"
-WORST_AUDIO_SORT = "+abr,+br"
+# The rows' own sorts, and as the app sends them.
+WORST_VIDEO_ROW, WORST_VIDEO_SORT = "+res,+br", "+res,lang,+br"
+WORST_AUDIO_ROW, WORST_AUDIO_SORT = "+abr,+br", "lang,+abr,+br"
 
 
 def test_static():
@@ -125,7 +127,7 @@ def test_static():
     check("Worst video row asks for the smallest known size", ex["worst video"] == "bv*[height>0]+ba/b[height>0]/bv*+ba/b", repr(ex["worst video"]))
     check("Best audio row asks for ba/b", ex["best audio"] == "ba/b", repr(ex["best audio"]))
     check("Worst audio row asks for ba/b", ex["worst audio"] == "ba/b", repr(ex["worst audio"]))
-    check("Worst rows sort smallest first", f'sort = "{WORST_VIDEO_SORT}"' in read("MediaInfo.kt") and f'sort = "{WORST_AUDIO_SORT}"' in read("BatchAudioFormats.kt"))
+    check("Worst rows sort smallest first", f'sort = "{WORST_VIDEO_ROW}"' in read("MediaInfo.kt") and f'sort = "{WORST_AUDIO_ROW}"' in read("BatchAudioFormats.kt"))
 
     vm = read("DownloadViewModel.kt")
     generic = vm[vm.find("format.isGeneric -> {"):][:1400]
@@ -275,9 +277,9 @@ def test_live(ex):
             ]
             sorts = {
                 "best video": [None, "res,vcodec:h264", "res,vcodec:vp9"],
-                "worst video": [WORST_VIDEO_SORT, "+res,vcodec:h264,+br"],
-                "best audio": [None, "abr,acodec:opus", "abr,acodec:aac"],
-                "worst audio": [WORST_AUDIO_SORT, "+abr,acodec:aac,+br"],
+                "worst video": [WORST_VIDEO_SORT, "+res,vcodec:h264,lang,+br"],
+                "best audio": [None, "lang,abr,acodec:opus", "lang,abr,acodec:aac"],
+                "worst audio": [WORST_AUDIO_SORT, "lang,+abr,acodec:aac,+br"],
             }
             for way, source_args, cookie in ways:
                 for kind, selector in ex.items():

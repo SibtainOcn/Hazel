@@ -83,11 +83,20 @@ class VideoPickTest {
 
     @Test
     fun `the preferred codec is sorted right after what the row asks for`() {
-        assertEquals("+res,vcodec:h264,+br", GenericFormats.sortWith(WORST_VIDEO, "vcodec:h264"))
+        assertEquals("+res,vcodec:h264,lang,+br", GenericFormats.sortWith(WORST_VIDEO, "vcodec:h264"))
         assertEquals("res:720,vcodec:h264", GenericFormats.sortWith(GenericFormats.heightCeiling(720), "vcodec:h264"))
         assertEquals("res,vcodec:h264", GenericFormats.sortWith(MediaProbe.BEST_VIDEO, "vcodec:h264"))
-        assertEquals("abr,acodec:opus", GenericFormats.sortWith(MediaProbe.BEST_AUDIO, "acodec:opus"))
         assertEquals(null, GenericFormats.sortWith(MediaProbe.BEST_VIDEO, null))
+    }
+
+    @Test
+    fun `an audio step never takes a dubbed track for its bitrate`() {
+        assertEquals("lang,abr,acodec:opus", GenericFormats.sortWith(MediaProbe.BEST_AUDIO, "acodec:opus"))
+        assertEquals("lang,+abr,+br", GenericFormats.sortWith(BatchAudioFormats.WORST, null))
+        assertEquals("lang,+abr,acodec:opus,+br", GenericFormats.sortWith(BatchAudioFormats.WORST, "acodec:opus"))
+        assertEquals("lang,abr~128", GenericFormats.sortWith(BatchAudioFormats.bitrateCeiling(128), null))
+        assertEquals("+res,lang,+br", GenericFormats.sortWith(WORST_VIDEO, null))
+        assertEquals(null, GenericFormats.sortWith(MediaProbe.BEST_AUDIO, null))
     }
 
     @Test

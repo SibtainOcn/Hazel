@@ -15,19 +15,29 @@ package com.hazel.android.download
 object LanguageSelector {
 
     /**
-     * The filters for [language], closest first. Sources write one language in several ways, so
-     * "hi" also takes "hi-IN" and the other way round; blank when the tag is not one.
+     * The filters for [language], closest first, as an operator and its value. Sources write one
+     * language in several ways, so "hi" also takes "hi-IN" and the other way round; blank when the
+     * tag is not one.
      */
-    private fun filters(language: String?): List<String> {
+    private fun filters(language: String?): List<Pair<String, String>> {
         val tag = language?.trim()?.takeIf { TAG.matches(it) } ?: return emptyList()
         val base = tag.substringBefore('-')
-        return listOfNotNull("[language=$tag]".takeIf { base != tag }, "[language~='^$base(-|$)']")
+        return listOfNotNull(("=" to tag).takeIf { base != tag }, "~=" to "'^$base(-|$)'")
     }
 
-    /** [selector] with its audio in [language] first, then as it was for a source without it. */
+    /**
+     * [selector] with its audio in [language] first, then as it was for a source without it. A
+     * "bv*" may bring its own sound, which yt-dlp keeps over the track asked for beside it, so one
+     * in another language is passed over.
+     */
     fun prefer(selector: String, language: String?): String {
-        val inLanguage = filters(language).flatMap { filter ->
-            selector.split('/').filter { AUDIO.containsMatchIn(it) }.map { it + filter }
+        val inLanguage = filters(language).flatMap { (operator, value) ->
+            selector.split('/').filter { AUDIO.containsMatchIn(it) }.map { alternative ->
+                val audio = alternative.lastIndexOf('+').coerceAtLeast(0)
+                val video = alternative.take(audio)
+                val own = if (video.startsWith("bv*")) "[language$operator?$value]" else ""
+                "$video$own${alternative.drop(audio)}[language$operator$value]"
+            }
         }
         return (inLanguage + selector).joinToString("/")
     }

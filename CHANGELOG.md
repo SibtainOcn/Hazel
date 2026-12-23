@@ -22,8 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - YouTube downloads finish when SponsorBlock does not answer, just without its marks.
 - A subtitle the site refuses no longer fails the whole download.
 - A typing mistake in Extra download arguments is named in the error and no longer puts back an older yt-dlp.
-- Best, Worst and the other quality steps, and Hazel Instant, follow the chosen or preferred audio language.
-- Worst quality keeps the original soundtrack and the preferred codec.
+- Best, Worst and the other quality steps, and Hazel Instant, follow the chosen or preferred audio language, also at a small size.
+- Worst quality and the audio bitrate steps keep the original soundtrack and the preferred codec.
+- Changing the audio language of several links keeps the quality each one had, and Source default is respected.
+- The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
 - ALAC downloads are ALAC, no longer AAC.
 - Wide films download in the quality step set, and a stream without a reported size is no longer taken for the smallest.
 - A certificate problem is no longer shown as age-restricted content.
