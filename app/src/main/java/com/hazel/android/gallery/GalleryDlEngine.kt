@@ -23,6 +23,7 @@ import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.runtime.EngineRuntime
 import com.hazel.android.runtime.EngineSpares
+import com.hazel.android.runtime.RunCookies
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.util.CaptionMetadata
 import com.hazel.android.util.MediaStoreHelper
@@ -297,7 +298,11 @@ object GalleryDlEngine {
                 }
                 val secrets = listOfNotNull(access.cookieFile?.absolutePath) + secretsOf(key)
                 try {
-                    YtDlpEngine.shared { EngineSpares.tracked { execute(app, runtime, command, running, job, secrets, onLine) } }
+                    YtDlpEngine.shared { EngineSpares.tracked {
+                        RunCookies.of(command) { EngineRuntime.newRunCookies(app) }.use { cookies ->
+                            execute(app, runtime, cookies.args, running, job, secrets + listOfNotNull(cookies.file?.absolutePath), onLine)
+                        }
+                    } }
                 } catch (e: GalleryDlException) {
                     val kind = when {
                         KeySite.of(urls.first()) != null -> GalleryDlException.withKey(e.kind, e.detail, sent = key != null)

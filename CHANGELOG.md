@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
 - Waiting and saved downloads keep their quality step and preferred codec after a restart.
+- Links of one signed-in site read at the same time no longer risk being read as signed out.
 - Gallery shows the right quality on vertical videos and stories, 1080P instead of 1920P.
 
 ## [2.5.0] - 2026-12-23
