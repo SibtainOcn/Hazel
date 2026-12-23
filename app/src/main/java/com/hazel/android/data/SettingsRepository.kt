@@ -334,6 +334,17 @@ object SettingsRepository {
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
         setInstantAudioOnly(context, false)
+        setRememberSheetChanges(context, true)
+    }
+
+    private val REMEMBER_SHEET_CHANGES_KEY = booleanPreferencesKey("remember_sheet_changes")
+
+    /** Whether a change made in a download sheet is saved for the next one, or is for that download only. */
+    fun getRememberSheetChanges(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] ?: true }.distinctUntilChanged()
+
+    suspend fun setRememberSheetChanges(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] = on }
     }
 
     /** Applies [change] to the saved options in one step, so two quick changes cannot race. */

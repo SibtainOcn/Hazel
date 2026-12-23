@@ -151,6 +151,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.already_downloaded_title to R.string.repeat_description,
         R.string.processing_instant_save_as to null,
         R.string.processing_sheet_opens_on to null,
+        R.string.processing_remember_sheet to R.string.processing_remember_sheet_summary,
         R.string.processing_use_sponsorblock to R.string.processing_use_sponsorblock_summary,
         R.string.processing_sponsorblock_categories to null,
         R.string.processing_sponsorblock_server to R.string.processing_sponsorblock_server_hint,
