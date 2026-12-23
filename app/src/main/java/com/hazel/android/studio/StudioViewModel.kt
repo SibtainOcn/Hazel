@@ -477,6 +477,11 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun add(files: List<StudioPick>) = bring(files) { found ->
         val clips = found.map { StudioClip(nextClip++, it.id, it.durationUs, toUs = if (it.still) StudioClip.STILL_US else it.durationUs) }
+        val sung = history.now.lyrics.firstOrNull()
+        if (sung != null && !_state.value.visual && found.isNotEmpty() && found.all { it.picture != null }) {
+            val next = history.now.staged(clips, nextClip++).synced()
+            return@bring push(next, select = sung.id, atUs = next.clip(sung.id)?.nextSung(0) ?: 0)
+        }
         if (found.any { it.still }) _state.update { it.copy(tip = R.string.studio_picture_hint) }
         if (clips.isNotEmpty()) push(main.add(clips), select = clips.first().id, atUs = main.lengthUs)
     }
@@ -668,8 +673,10 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
             return
         }
         val id = old?.id ?: nextClip++
-        push(history.now.putLyrics(song, sheet, offsetMs, id), select = id)
-        reach(id)
+        // Over songs alone they are not seen yet, so there is nothing to choose.
+        val seen = _state.value.visual
+        push(history.now.putLyrics(song, sheet, offsetMs, id), select = if (seen) id else null)
+        if (seen) reach(id)
     }
 
     fun drawing(change: (StudioDrawing) -> StudioDrawing) = draft { d ->

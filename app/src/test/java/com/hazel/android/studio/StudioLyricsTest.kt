@@ -130,6 +130,21 @@ class StudioLyricsTest {
     }
 
     @Test
+    fun `a song alone keeps all of itself and its lyrics when a picture or a short video is put over it`() {
+        val alone = StudioProject(listOf(StudioRow(listOf(song, song.copy(id = 3, source = 3, toUs = 20 * second))))).putLyrics(2, sheet, 0, 9)
+        val still = StudioClip(4, 4, StudioClip.ENDLESS, toUs = StudioClip.STILL_US)
+        val video = StudioClip(5, 5, 15 * second)
+        for (seen in listOf(listOf(still), listOf(still, still.copy(id = 6)), listOf(video), listOf(video, still), listOf(video.copy(sourceUs = 200 * second, toUs = 200 * second)))) {
+            val next = alone.staged(seen, 10).synced()
+            assertEquals(seen.first().id, next.main.clips.first().id)
+            assertTrue(next.main.lengthUs >= 80 * second)
+            assertEquals(60 * second, next.clips.filter { it.source == 2 && !it.made }.sumOf { it.lengthUs })
+            assertEquals(20 * second, next.clips.filter { it.source == 3 && !it.made }.sumOf { it.lengthUs })
+            listOf(5, 25, 55).forEach { assertEquals(alone.lineAt(it * second), next.lineAt(it * second)) }
+        }
+    }
+
+    @Test
     fun `the next line to see is on the video`() {
         val clip = project.trim(2, start = true, 15 * second)!!.synced().lyrics.single()
         assertEquals(20_300_000L, clip.nextSung(0))

@@ -113,7 +113,9 @@ internal enum class StudioAsk(val title: Int) {
     AUDIO(R.string.studio_tool_audio),
     REPLACE(R.string.studio_tool_replace),
     OVERLAY(R.string.studio_tool_overlay),
-    BACKGROUND(R.string.subtitles_background);
+    BACKGROUND(R.string.subtitles_background),
+    /** What the lyrics of a song alone are shown on. */
+    STAGE(R.string.studio_lyrics_stage);
 
     /** Takes one file only. */
     val single: Boolean get() = this == REPLACE || this == BACKGROUND

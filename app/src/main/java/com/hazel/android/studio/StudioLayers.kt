@@ -136,6 +136,22 @@ fun StudioProject.toLane(id: Long): StudioProject? {
     return withMain(main.delete(i)!!).addLayer(main.clips[i].copy(place = StudioPlace()), main.startOf(i))
 }
 
+/**
+ * Songs alone with [seen] put over them from the start: the songs go on under it, and pictures share the time that
+ * videos leave. What of a song is longer than all of [seen] stays in the main row after it, called [newId].
+ */
+fun StudioProject.staged(seen: List<StudioClip>, newId: Long): StudioProject {
+    val stills = seen.count { it.still }
+    val each = if (stills == 0) 0 else ((main.lengthUs - seen.filter { !it.still }.sumOf { it.lengthUs }) / stills + 1).coerceAtLeast(StudioClip.STILL_US)
+    val over = seen.map { if (it.still) it.copy(toUs = it.fromUs + each) else it }
+    val untilUs = over.sumOf { it.lengthUs }
+    val songs = main.split(untilUs, newId) ?: main
+    val (under, after) = songs.clips.withIndex().partition { (i, _) -> songs.startOf(i) < untilUs }
+    // Nothing beside the main row moves, as all of it still plays when it did.
+    val shown = copy(rows = rows.map { if (it.kind == RowKind.MAIN) main.copy(clips = over + after.map { (_, clip) -> clip }) else it })
+    return under.fold(shown) { next, (i, clip) -> next.addLayer(clip.copy(place = StudioPlace()), songs.startOf(i)) }
+}
+
 /** A picture or video of the main row in front of it, small and to a side at first. The main row keeps its last clip. */
 fun StudioProject.toOver(id: Long): StudioProject? {
     val i = main.indexOf(id)

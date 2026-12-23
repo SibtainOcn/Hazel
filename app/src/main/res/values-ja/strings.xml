@@ -552,7 +552,7 @@
     <string name="studio_lyrics_follow">音楽に合わせる</string>
     <string name="studio_lyrics_follow_hint">歌詞は音楽と一緒に移動・カットされます</string>
     <string name="studio_lyrics_gone">音楽はもう編集内にありません</string>
-    <string name="studio_lyrics_first">先に画像か動画を追加してください</string>
+    <string name="studio_lyrics_stage">歌詞を表示する素材</string>
     <string name="studio_lyrics_timeless">動画の歌詞には時間が必要です。ここで各行の時間を設定してください。</string>
     <string name="studio_text_opacity">不透明度</string>
     <string name="studio_color">色 %1$d</string>

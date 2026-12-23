@@ -575,7 +575,7 @@
     <string name="studio_lyrics_follow">Follow music</string>
     <string name="studio_lyrics_follow_hint">Lyrics are moved and cut with their music</string>
     <string name="studio_lyrics_gone">Their music is no longer in the edit</string>
-    <string name="studio_lyrics_first">Add a picture or video first</string>
+    <string name="studio_lyrics_stage">Show the lyrics on</string>
     <string name="studio_lyrics_timeless">Lyrics on a video need times. Time their lines here.</string>
     <string name="studio_text_opacity">Opacity</string>
     <string name="studio_color">Color %1$d</string>

@@ -81,9 +81,9 @@ import com.hazel.android.ui.screens.lyrics.LyricsFiles
 import com.hazel.android.ui.screens.lyrics.LyricsSession
 import com.hazel.android.ui.screens.lyrics.rememberLyricsSettings
 
-/** The Lyrics screen for one of the files in the edit. [old] are the lyrics it has now, which are there without the internet. */
+/** The Lyrics screen for one of the files in the edit, closed with whether lyrics were chosen. [old] are the lyrics it has now, which are there without the internet. */
 @Composable
-internal fun StudioLyricsScreen(vm: StudioViewModel, source: StudioSource, old: StudioLyrics?, session: LyricsSession, onClose: () -> Unit) {
+internal fun StudioLyricsScreen(vm: StudioViewModel, source: StudioSource, old: StudioLyrics?, session: LyricsSession, onClose: (sung: Boolean) -> Unit) {
     val context = LocalContext.current
     val settings = rememberLyricsSettings()
     val kept = remember(old) {
@@ -123,9 +123,9 @@ internal fun StudioLyricsScreen(vm: StudioViewModel, source: StudioSource, old: 
         busy = false,
         onConfirm = { result ->
             result.lyrics?.let { vm.sing(source.id, LyricSheet(it.lines, result.choice.name, it.provider.key, it.id), result.offsetMs) }
-            onClose()
+            onClose(result.lyrics != null)
         },
-        onDismiss = onClose,
+        onDismiss = { onClose(false) },
         initialOwn = if (choice == Choice.OWN) LrcText.render(kept!!, LyricsLevel.WORD) else "",
         session = session,
         shownOnly = true

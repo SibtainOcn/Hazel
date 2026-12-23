@@ -570,7 +570,7 @@
     <string name="studio_lyrics_follow">Suivre la musique</string>
     <string name="studio_lyrics_follow_hint">Les paroles sont déplacées et coupées avec leur musique</string>
     <string name="studio_lyrics_gone">Leur musique n’est plus dans le montage</string>
-    <string name="studio_lyrics_first">Ajoutez d’abord une image ou une vidéo</string>
+    <string name="studio_lyrics_stage">Afficher les paroles sur</string>
     <string name="studio_lyrics_timeless">Les paroles sur une vidéo ont besoin de temps. Réglez ici celui de chaque ligne.</string>
     <string name="studio_text_opacity">Opacité</string>
     <string name="studio_color">Couleur %1$d</string>

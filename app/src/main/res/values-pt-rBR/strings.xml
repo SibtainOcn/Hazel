@@ -570,7 +570,7 @@
     <string name="studio_lyrics_follow">Seguir a música</string>
     <string name="studio_lyrics_follow_hint">A letra é movida e cortada com a música</string>
     <string name="studio_lyrics_gone">A música não está mais na edição</string>
-    <string name="studio_lyrics_first">Adicione primeiro uma imagem ou vídeo</string>
+    <string name="studio_lyrics_stage">Mostrar a letra sobre</string>
     <string name="studio_lyrics_timeless">A letra em um vídeo precisa de tempos. Marque aqui o de cada linha.</string>
     <string name="studio_text_opacity">Opacidade</string>
     <string name="studio_color">Cor %1$d</string>

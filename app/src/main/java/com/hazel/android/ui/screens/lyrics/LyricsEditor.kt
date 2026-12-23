@@ -251,8 +251,15 @@ internal fun LyricsEditor(
     var choice by remember { mutableStateOf(initialChoice) }
     // A saved file opens on its own lyrics once they are read.
     var choiceTouched by remember { mutableStateOf(shownOnly && initialChoice != Choice.AUTO) }
-    LaunchedEffect(file?.lyrics) {
-        if (!choiceTouched && file?.lyrics != null) choice = Choice.FILE
+    LaunchedEffect(file?.lyrics, kept.auto) {
+        val own = file?.lyrics ?: return@LaunchedEffect
+        // Those without times can't be shown on a video, so the match is only given up for them where it has none either.
+        val better = shownOnly && own.lines.isEmpty() && when (val match = kept.auto) {
+            Found.Loading -> true
+            is Found.Done -> match.lyrics?.lines?.isNotEmpty() == true
+            else -> false
+        }
+        if (!choiceTouched && !better) choice = Choice.FILE
     }
     var offsetMs by remember { mutableLongStateOf(LyricsChoice.clampOffset(initialOffset)) }
     var embed by remember { mutableStateOf(initialEmbed) }

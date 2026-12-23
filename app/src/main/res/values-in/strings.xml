@@ -552,7 +552,7 @@
     <string name="studio_lyrics_follow">Ikuti musik</string>
     <string name="studio_lyrics_follow_hint">Lirik dipindah dan dipotong bersama musiknya</string>
     <string name="studio_lyrics_gone">Musiknya sudah tidak ada di editan</string>
-    <string name="studio_lyrics_first">Tambahkan gambar atau video dulu</string>
+    <string name="studio_lyrics_stage">Tampilkan lirik di atas</string>
     <string name="studio_lyrics_timeless">Lirik di video perlu waktu. Atur waktu tiap barisnya di sini.</string>
     <string name="studio_text_opacity">Opasitas</string>
     <string name="studio_color">Warna %1$d</string>

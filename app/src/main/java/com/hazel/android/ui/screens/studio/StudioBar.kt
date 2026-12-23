@@ -125,8 +125,8 @@ internal enum class StudioTool {
         val LAYER = CUT + listOf(MUTE, VOLUME, SPEED, LYRICS, DUPLICATE, REPLACE, TO_MAIN)
         /** Those of words and drawings. */
         val MADE = listOf(EDIT, DELETE, DUPLICATE, FORWARD, BACKWARD)
-        /** [there] is their song. */
-        fun sung(there: Boolean) = listOfNotNull(LYRICS_CHANGE.takeIf { there }, LYRICS_STYLE, DELETE)
+        /** [there] is their song; their look is only for what is [seen]. */
+        fun sung(there: Boolean, seen: Boolean) = listOfNotNull(LYRICS_CHANGE.takeIf { there }, LYRICS_STYLE.takeIf { seen }, DELETE)
 
         /** Those of a picture or video in front of the main row. */
         fun over(still: Boolean, heard: Boolean) = CUT + listOfNotNull(

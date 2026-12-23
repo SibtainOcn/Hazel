@@ -561,7 +561,7 @@
     <string name="studio_lyrics_follow">Müziği takip et</string>
     <string name="studio_lyrics_follow_hint">Sözler müzikleriyle birlikte taşınır ve kesilir</string>
     <string name="studio_lyrics_gone">Müzikleri artık düzenlemede yok</string>
-    <string name="studio_lyrics_first">Önce bir resim veya video ekle</string>
+    <string name="studio_lyrics_stage">Sözleri şunun üzerinde göster</string>
     <string name="studio_lyrics_timeless">Videodaki sözlere zaman gerekir. Her satırın zamanını burada ayarla.</string>
     <string name="studio_text_opacity">Opaklık</string>
     <string name="studio_color">Renk %1$d</string>

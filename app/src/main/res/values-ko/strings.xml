@@ -552,7 +552,7 @@
     <string name="studio_lyrics_follow">음악 따라가기</string>
     <string name="studio_lyrics_follow_hint">가사가 음악과 함께 이동하고 잘립니다</string>
     <string name="studio_lyrics_gone">음악이 더 이상 편집에 없습니다</string>
-    <string name="studio_lyrics_first">먼저 사진이나 동영상을 추가하세요</string>
+    <string name="studio_lyrics_stage">가사를 표시할 곳</string>
     <string name="studio_lyrics_timeless">동영상 가사에는 시간이 필요합니다. 여기에서 각 줄의 시간을 맞추세요.</string>
     <string name="studio_text_opacity">불투명도</string>
     <string name="studio_color">색상 %1$d</string>

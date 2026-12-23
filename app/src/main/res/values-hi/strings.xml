@@ -561,7 +561,7 @@
     <string name="studio_lyrics_follow">संगीत के साथ चलें</string>
     <string name="studio_lyrics_follow_hint">बोल अपने संगीत के साथ खिसकते और कटते हैं</string>
     <string name="studio_lyrics_gone">इनका संगीत अब एडिट में नहीं है</string>
-    <string name="studio_lyrics_first">पहले कोई चित्र या वीडियो जोड़ें</string>
+    <string name="studio_lyrics_stage">बोल किस पर दिखाएँ</string>
     <string name="studio_lyrics_timeless">वीडियो पर बोलों को समय चाहिए। हर पंक्ति का समय यहाँ तय करें।</string>
     <string name="studio_text_opacity">अपारदर्शिता</string>
     <string name="studio_color">रंग %1$d</string>

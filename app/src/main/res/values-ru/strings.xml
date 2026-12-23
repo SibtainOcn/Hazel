@@ -579,7 +579,7 @@
     <string name="studio_lyrics_follow">Следовать за музыкой</string>
     <string name="studio_lyrics_follow_hint">Текст сдвигается и обрезается вместе с музыкой</string>
     <string name="studio_lyrics_gone">Этой музыки больше нет в проекте</string>
-    <string name="studio_lyrics_first">Сначала добавьте фото или видео</string>
+    <string name="studio_lyrics_stage">Показать текст песни на</string>
     <string name="studio_lyrics_timeless">Тексту на видео нужно время. Задайте здесь время каждой строки.</string>
     <string name="studio_text_opacity">Непрозрачность</string>
     <string name="studio_color">Цвет %1$d</string>
