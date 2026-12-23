@@ -128,6 +128,7 @@
     </plurals>
     <string name="nav_tools_menu">ツールメニュー</string>
     <string name="nav_clean">クリーン</string>
+    <string name="nav_enjoying">Hazel が気に入りましたか？</string>
     <string name="nav_incognito">シークレット</string>
     <string name="nav_incognito_on">シークレットモード有効、ダウンロードは記録されません</string>
 
@@ -243,14 +244,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">ステップ %1$d / %2$d</string>
     <string name="guide_step1_title">貼り付け・検索・ダウンロード</string>
-    <string name="guide_step2_title">フォーマット選択</string>
-    <string name="guide_step4_title">バッテリー最適化</string>
-    <string name="guide_step5_title">通知</string>
-    <string name="guide_step_paste_link">リンク1つ、複数のリンク、プレイリスト全体。動画と音声はここで、画像、ストーリーズ、ハイライトはギャラリータブで。</string>
-    <string name="guide_step_pick_format">カードをタップして形式を選択。各画質のサイズとコーデックを表示します。</string>
-    <string name="guide_step_battery_unrestricted">電池の使用を「制限なし」にすると、Android がバックグラウンドのダウンロードを止めません。</string>
-    <string name="guide_step_notifications">ダウンロードの進行状況と完了を、バックグラウンドでもお知らせします。受け取る通知は「通知の設定」で選べます。</string>
-    <string name="guide_notifications_button">通知の設定</string>
+    <string name="guide_step2_title">画質を選ぶ</string>
+    <string name="guide_step4_title">ダウンロードを止めない</string>
+    <string name="guide_step_paste_link">リンク 1 つでも、複数でも、プレイリスト全体でも。</string>
+    <string name="guide_step_pick_format">ダウンロードのカードをタップすると、形式とサイズを選べます。</string>
+    <string name="guide_step_battery_unrestricted">Hazel の電池使用を制限なしにすると、Android がダウンロードを止めません。</string>
+    <string name="guide_tools_title">ファイル用のツール</string>
+    <string name="guide_look_desc">色を選ぶと、その場で変わります。</string>
+    <string name="guide_updates_desc">Hazel が自動で行うことを選びます。</string>
+    <string name="guide_one_link">リンク 1 つ</string>
+    <string name="guide_one_link_note">貼り付けると開きます</string>
+    <string name="guide_many_links">複数のリンク</string>
+    <string name="guide_many_links_note">まとめて一度に</string>
+    <string name="guide_playlist">プレイリスト</string>
+    <string name="guide_playlist_note">全部でも一部でも</string>
+    <string name="guide_video_audio">動画、音声</string>
+    <string name="guide_photos">写真、ストーリー</string>
+    <string name="guide_studio_note">動画と音楽を編集</string>
+    <string name="guide_trimmer_note">一部を切り取る</string>
+    <string name="guide_converter_note">動画を音声に</string>
+    <string name="guide_lyrics_note">曲に合わせて表示</string>
+    <string name="guide_clean_note">隠れた情報を削除</string>
+    <string name="guide_updates_notify_note">新しいバージョンが出たとき</string>
+    <string name="guide_updates_ytdlp_note">サイトへの対応を保つ</string>
+    <string name="guide_updates_gallerydl_note">ギャラリーへの対応を保つ</string>
+    <string name="guide_updates_hazel_note">新しいバージョンを取得</string>
+    <string name="guide_updates_wifi_note">モバイルデータを節約</string>
+    <string name="guide_battery_free">電池の制限なし</string>
+    <string name="guide_battery_free_note">Android が Hazel を止めません</string>
+    <string name="guide_screen_off">画面オフ</string>
+    <string name="guide_screen_off_note">ダウンロード継続</string>
+    <string name="guide_long_playlists">長いプレイリスト</string>
+    <string name="guide_long_playlists_note">バックグラウンドで継続</string>
     <string name="guide_allow">許可</string>
     <string name="guide_deny">許可しない</string>
     <string name="guide_skip">スキップ</string>
@@ -778,13 +803,9 @@
     <string name="sponsor_bmac_subtitle">1回限りの支援。アカウント登録は不要です。</string>
     <string name="sponsor_section_free">無料でできる支援</string>
     <string name="sponsor_star_title">プロジェクトにStarをつける</string>
-    <string name="sponsor_star_subtitle">アプリを試す前に多くの人が確認する重要な指標です。</string>
     <string name="sponsor_share_title">友達に教える</string>
-    <string name="sponsor_share_subtitle">口コミがこのアプリの唯一のプロモーションです。</string>
     <string name="sponsor_issues_title">問題を報告する</string>
-    <string name="sponsor_issues_subtitle">機能しなくなったサイトの報告は、問題解決のための貴重な情報です。</string>
     <string name="sponsor_source_title">ソースコードを見る</string>
-    <string name="sponsor_source_subtitle">すべてのコードが公開されており、プルリクエストを歓迎しています。</string>
     <string name="sponsor_section_developer">開発者</string>
     <string name="sponsor_developer_subtitle">GitHubのプロフィールとほかのプロジェクト。</string>
     <string name="sponsor_share_message">Hazel でほぼどのサイトからも動画・音楽・写真を保存しています。無料、オープンソース、広告なし。試してみて:</string>
@@ -1794,7 +1815,7 @@
     <string name="shortcut_search">検索</string>
     <string name="shortcut_converter">変換</string>
     <string name="guide_step_share_title">Hazel に共有</string>
-    <string name="guide_tools_desc">スマホにある曲や動画を編集できます。設定 &gt; ツール にあります。</string>
+    <string name="guide_tools_desc">ホーム上部の Hazel をタップすると見つかります。</string>
     <string name="ytdlp_update_channel_name">エンジンの更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp エンジンの更新通知</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s が利用可能です</string>
@@ -1946,6 +1967,7 @@
     <string name="upd_permission_text">このアップデートを完了するには、Hazel に不明なアプリのインストールを許可してください。次に設定が開きます。</string>
     <string name="upd_permission_settings">設定</string>
     <string name="guide_updates_ytdlp">yt-dlp 自動</string>
+    <string name="guide_updates_gallerydl">gallery-dl 自動</string>
     <string name="guide_updates_hazel">Hazel 自動</string>
     <string name="guide_updates_wifi">Wi-Fi のみ</string>
     <string name="upd_failure_no_space">このデバイスにはアップデートをインストールするための空き容量が足りません。容量を空けてから、もう一度お試しください。</string>

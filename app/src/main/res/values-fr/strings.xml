@@ -130,6 +130,7 @@
     </plurals>
     <string name="nav_tools_menu">menu des outils</string>
     <string name="nav_clean">Nettoyer</string>
+    <string name="nav_enjoying">Vous aimez Hazel ?</string>
     <string name="nav_incognito">Incognito</string>
     <string name="nav_incognito_on">Navigation privée activée, les téléchargements ne sont pas enregistrés</string>
 
@@ -255,14 +256,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">Étape %1$d sur %2$d</string>
     <string name="guide_step1_title">Coller, chercher, télécharger</string>
-    <string name="guide_step2_title">Choix du format</string>
-    <string name="guide_step4_title">Optimisation de batterie</string>
-    <string name="guide_step5_title">Notifications</string>
-    <string name="guide_step_paste_link">Un lien, plusieurs liens ou une playlist entière. Vidéos et audio ici ; images, stories et à la une dans l’onglet Galerie.</string>
-    <string name="guide_step_pick_format">Touchez une carte pour choisir un format précis, avec taille et codec par qualité.</string>
-    <string name="guide_step_battery_unrestricted">Réglez la batterie sur illimitée pour qu’Android n’arrête pas les téléchargements en arrière-plan.</string>
-    <string name="guide_step_notifications">Suivez la progression et les téléchargements terminés, même en arrière-plan. Choisissez lesquels recevoir dans Paramètres des notifications.</string>
-    <string name="guide_notifications_button">Paramètres des notifications</string>
+    <string name="guide_step2_title">Choisissez la qualité</string>
+    <string name="guide_step4_title">Téléchargements sans arrêt</string>
+    <string name="guide_step_paste_link">Un lien, plusieurs liens ou toute une playlist.</string>
+    <string name="guide_step_pick_format">Touchez la carte d\'un téléchargement pour choisir un format et voir sa taille.</string>
+    <string name="guide_step_battery_unrestricted">Laissez Hazel utiliser la batterie librement pour qu\'Android n\'arrête aucun téléchargement.</string>
+    <string name="guide_tools_title">Outils pour vos fichiers</string>
+    <string name="guide_look_desc">Choisissez une couleur. Elle change ici même.</string>
+    <string name="guide_updates_desc">Choisissez ce que Hazel fait tout seul.</string>
+    <string name="guide_one_link">Un lien</string>
+    <string name="guide_one_link_note">Collez-le, il s\'ouvre</string>
+    <string name="guide_many_links">Plusieurs liens</string>
+    <string name="guide_many_links_note">Tous à la fois</string>
+    <string name="guide_playlist">Playlist</string>
+    <string name="guide_playlist_note">Entière ou en partie</string>
+    <string name="guide_video_audio">Vidéo, audio</string>
+    <string name="guide_photos">Photos, stories</string>
+    <string name="guide_studio_note">Modifier vidéos et musique</string>
+    <string name="guide_trimmer_note">Couper une partie</string>
+    <string name="guide_converter_note">Vidéo vers audio</string>
+    <string name="guide_lyrics_note">Suivent la chanson</string>
+    <string name="guide_clean_note">Retire les infos cachées</string>
+    <string name="guide_updates_notify_note">Quand une version sort</string>
+    <string name="guide_updates_ytdlp_note">Garde les sites actifs</string>
+    <string name="guide_updates_gallerydl_note">Garde les galeries actives</string>
+    <string name="guide_updates_hazel_note">Télécharge les nouvelles versions</string>
+    <string name="guide_updates_wifi_note">Économise les données</string>
+    <string name="guide_battery_free">Batterie sans limite</string>
+    <string name="guide_battery_free_note">Android laisse Hazel tranquille</string>
+    <string name="guide_screen_off">Écran éteint</string>
+    <string name="guide_screen_off_note">Télécharge toujours</string>
+    <string name="guide_long_playlists">Longues playlists</string>
+    <string name="guide_long_playlists_note">Continuent en arrière-plan</string>
     <string name="guide_allow">Autoriser</string>
     <string name="guide_deny">Refuser</string>
     <string name="guide_skip">Ignorer</string>
@@ -808,13 +833,9 @@
     <string name="sponsor_bmac_subtitle">Une seule fois, sans compte à créer.</string>
     <string name="sponsor_section_free">Ne coûte rien, aide autant</string>
     <string name="sponsor_star_title">Mettez une étoile au projet</string>
-    <string name="sponsor_star_subtitle">Le seul chiffre que les gens regardent avant d\'essayer une application.</string>
     <string name="sponsor_share_title">Parlez-en à quelqu\'un</string>
-    <string name="sponsor_share_subtitle">Le bouche-à-oreille est toute la promotion de cette application.</string>
     <string name="sponsor_issues_title">Signalez ce qui casse</string>
-    <string name="sponsor_issues_subtitle">Un site qui a cessé de fonctionner, c\'est un correctif que personne d\'autre ne peut écrire.</string>
     <string name="sponsor_source_title">Lisez le code</string>
-    <string name="sponsor_source_subtitle">Chaque ligne est publique, et les pull requests sont les bienvenues.</string>
     <string name="sponsor_section_developer">Développeur</string>
     <string name="sponsor_developer_subtitle">Mon profil GitHub et mes autres projets.</string>
     <string name="sponsor_share_message">J\'utilise Hazel pour enregistrer des vidéos, de la musique et des photos depuis presque n\'importe quel site. Gratuit, open source et sans publicité. Essaie-le :</string>
@@ -1886,7 +1907,7 @@
     <string name="shortcut_search">Rechercher</string>
     <string name="shortcut_converter">Convertir</string>
     <string name="guide_step_share_title">Partager vers Hazel</string>
-    <string name="guide_tools_desc">Modifiez les chansons et vidéos déjà sur votre téléphone. Elles sont dans Préférences &gt; Outils.</string>
+    <string name="guide_tools_desc">Touchez Hazel en haut de l\'accueil pour les trouver.</string>
     <string name="ytdlp_update_channel_name">Mises à jour du moteur</string>
     <string name="ytdlp_update_channel_description">Alertes de mise à jour du moteur yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s est disponible</string>
@@ -2040,6 +2061,7 @@
     <string name="upd_permission_text">Autorisez Hazel à installer des applis inconnues pour terminer la mise à jour. Les paramètres vont s\'ouvrir.</string>
     <string name="upd_permission_settings">Paramètres</string>
     <string name="guide_updates_ytdlp">yt-dlp auto</string>
+    <string name="guide_updates_gallerydl">gallery-dl auto</string>
     <string name="guide_updates_hazel">Hazel auto</string>
     <string name="guide_updates_wifi">Wi-Fi seul</string>
     <string name="upd_failure_no_space">L\'espace de stockage libre est insuffisant sur cet appareil pour installer la mise à jour. Libérez de l\'espace et réessayez.</string>

@@ -128,6 +128,7 @@
     </plurals>
     <string name="nav_tools_menu">工具菜单</string>
     <string name="nav_clean">清理</string>
+    <string name="nav_enjoying">喜欢 Hazel？</string>
     <string name="nav_incognito">无痕模式</string>
     <string name="nav_incognito_on">无痕模式已开启，下载不会被记录</string>
 
@@ -243,14 +244,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">第 %1$d 步（共 %2$d 步）</string>
     <string name="guide_step1_title">粘贴、搜索、下载</string>
-    <string name="guide_step2_title">格式选择</string>
-    <string name="guide_step4_title">电池优化</string>
-    <string name="guide_step5_title">通知权限</string>
-    <string name="guide_step_paste_link">一个链接、多个链接或整个播放列表。视频和音频在这里；图片、快拍和精选在图库标签页。</string>
-    <string name="guide_step_pick_format">点按卡片选择具体格式，每种画质都显示大小和编码。</string>
-    <string name="guide_step_battery_unrestricted">将电池使用设为不受限制，以免 Android 停止后台下载。</string>
-    <string name="guide_step_notifications">即使在后台，也能收到下载进度和完成提醒。可在通知设置中选择要接收哪些通知。</string>
-    <string name="guide_notifications_button">通知设置</string>
+    <string name="guide_step2_title">选择画质</string>
+    <string name="guide_step4_title">下载不中断</string>
+    <string name="guide_step_paste_link">一个链接、多个链接或整个播放列表。</string>
+    <string name="guide_step_pick_format">点按下载卡片即可选择格式并查看大小。</string>
+    <string name="guide_step_battery_unrestricted">允许 Hazel 不受限制地使用电池，Android 就不会停止下载。</string>
+    <string name="guide_tools_title">处理文件的工具</string>
+    <string name="guide_look_desc">选一种颜色，这里会立即变化。</string>
+    <string name="guide_updates_desc">选择 Hazel 自动做的事。</string>
+    <string name="guide_one_link">一个链接</string>
+    <string name="guide_one_link_note">粘贴即可打开</string>
+    <string name="guide_many_links">多个链接</string>
+    <string name="guide_many_links_note">一次全部</string>
+    <string name="guide_playlist">播放列表</string>
+    <string name="guide_playlist_note">全部或部分</string>
+    <string name="guide_video_audio">视频、音频</string>
+    <string name="guide_photos">照片、快拍</string>
+    <string name="guide_studio_note">编辑视频和音乐</string>
+    <string name="guide_trimmer_note">剪掉一段</string>
+    <string name="guide_converter_note">视频转音频</string>
+    <string name="guide_lyrics_note">跟随歌曲显示</string>
+    <string name="guide_clean_note">移除隐藏信息</string>
+    <string name="guide_updates_notify_note">有新版本时</string>
+    <string name="guide_updates_ytdlp_note">让网站保持可用</string>
+    <string name="guide_updates_gallerydl_note">让图库保持可用</string>
+    <string name="guide_updates_hazel_note">下载新版本</string>
+    <string name="guide_updates_wifi_note">节省移动数据</string>
+    <string name="guide_battery_free">电池无限制</string>
+    <string name="guide_battery_free_note">Android 不会停止 Hazel</string>
+    <string name="guide_screen_off">屏幕关闭</string>
+    <string name="guide_screen_off_note">仍在下载</string>
+    <string name="guide_long_playlists">长播放列表</string>
+    <string name="guide_long_playlists_note">在后台继续</string>
     <string name="guide_allow">允许</string>
     <string name="guide_deny">拒绝</string>
     <string name="guide_skip">跳过</string>
@@ -778,13 +803,9 @@
     <string name="sponsor_bmac_subtitle">只付一次，不需要账号。</string>
     <string name="sponsor_section_free">不花一分钱，帮助一样大</string>
     <string name="sponsor_star_title">给项目点个星</string>
-    <string name="sponsor_star_subtitle">人们在试一个应用之前，只会看这一个数字。</string>
     <string name="sponsor_share_title">告诉别人</string>
-    <string name="sponsor_share_subtitle">口口相传就是这个应用的全部宣传。</string>
     <string name="sponsor_issues_title">报告出错的地方</string>
-    <string name="sponsor_issues_subtitle">一个用不了的站点，别人写不出这个修复。</string>
     <string name="sponsor_source_title">阅读源代码</string>
-    <string name="sponsor_source_subtitle">每一行都是公开的，也欢迎提交 pull request。</string>
     <string name="sponsor_section_developer">开发者</string>
     <string name="sponsor_developer_subtitle">我的 GitHub 主页和其他项目。</string>
     <string name="sponsor_share_message">我用 Hazel 从几乎任何网站保存视频、音乐和照片。免费、开源、无广告。试试看：</string>
@@ -1794,7 +1815,7 @@
     <string name="shortcut_search">搜索</string>
     <string name="shortcut_converter">转换器</string>
     <string name="guide_step_share_title">分享到 Hazel</string>
-    <string name="guide_tools_desc">编辑手机里已有的歌曲和视频。可在 偏好设置 &gt; 工具 中找到。</string>
+    <string name="guide_tools_desc">点按首页顶部的 Hazel 即可找到。</string>
     <string name="ytdlp_update_channel_name">引擎更新</string>
     <string name="ytdlp_update_channel_description">yt-dlp 引擎更新提醒</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s 可用</string>
@@ -1946,6 +1967,7 @@
     <string name="upd_permission_text">请允许 Hazel 安装未知应用以完成此更新。接下来会打开设置。</string>
     <string name="upd_permission_settings">设置</string>
     <string name="guide_updates_ytdlp">yt-dlp 自动</string>
+    <string name="guide_updates_gallerydl">gallery-dl 自动</string>
     <string name="guide_updates_hazel">Hazel 自动</string>
     <string name="guide_updates_wifi">仅限 Wi-Fi</string>
     <string name="upd_failure_no_space">此设备的可用存储空间不足，无法安装更新。请清理一些空间后重试。</string>

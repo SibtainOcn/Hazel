@@ -170,7 +170,6 @@ fun DownloadScreen(
     onOpenQueue: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
     onOpenShareMenu: () -> Unit = {},
-    onOpenNotifications: () -> Unit = {},
     /** The playing link and its views, held above the screens so it plays on everywhere. */
     playerSession: PlayerSession = remember { PlayerSession() },
     playback: PlaybackController? = null
@@ -364,7 +363,6 @@ fun DownloadScreen(
         GettingStartedDialog(
             onOpenBatterySettings = { openBatterySettings(context) },
             onOpenShareMenu = onOpenShareMenu,
-            onOpenNotifications = onOpenNotifications,
             onDismiss = { scope.launch { SettingsRepository.setGuideSeen(context, WhatsNew.RELEASE_ID) } }
         )
     }

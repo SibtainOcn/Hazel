@@ -141,6 +141,7 @@
     </plurals>
     <string name="nav_tools_menu">tools menu</string>
     <string name="nav_clean">Clean</string>
+    <string name="nav_enjoying">Enjoying Hazel?</string>
     <string name="nav_incognito">Incognito</string>
     <string name="nav_incognito_on">Incognito on, downloads are not recorded</string>
 
@@ -261,14 +262,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">Step %1$d of %2$d</string>
     <string name="guide_step1_title">Paste, search, download</string>
-    <string name="guide_step2_title">Format Selection</string>
-    <string name="guide_step4_title">Battery Optimization</string>
-    <string name="guide_step5_title">Notifications</string>
-    <string name="guide_step_paste_link">One link, many links or a whole playlist. Videos and audio here; images, stories and highlights on the Gallery tab.</string>
-    <string name="guide_step_pick_format">Tap a card to pick an exact format, with size and codec for each quality.</string>
-    <string name="guide_step_battery_unrestricted">Set battery use to unrestricted so Android won\'t stop background downloads.</string>
-    <string name="guide_step_notifications">Get download progress and finished downloads, even in the background. Choose which ones you get in Notification settings.</string>
-    <string name="guide_notifications_button">Notification settings</string>
+    <string name="guide_step2_title">Pick your quality</string>
+    <string name="guide_step4_title">Keep downloads going</string>
+    <string name="guide_step_paste_link">One link, many links or a whole playlist.</string>
+    <string name="guide_step_pick_format">Tap a download\'s card to choose a format and see its size.</string>
+    <string name="guide_step_battery_unrestricted">Let Hazel use the battery freely, so Android does not stop a download.</string>
+    <string name="guide_tools_title">Tools for your files</string>
+    <string name="guide_look_desc">Pick a color. It changes right here.</string>
+    <string name="guide_updates_desc">Choose what Hazel does by itself.</string>
+    <string name="guide_one_link">One link</string>
+    <string name="guide_one_link_note">Paste it and it opens</string>
+    <string name="guide_many_links">Many links</string>
+    <string name="guide_many_links_note">All at once</string>
+    <string name="guide_playlist">Playlist</string>
+    <string name="guide_playlist_note">Whole or in part</string>
+    <string name="guide_video_audio">Video, audio</string>
+    <string name="guide_photos">Photos, stories</string>
+    <string name="guide_studio_note">Edit videos and music</string>
+    <string name="guide_trimmer_note">Cut a part out</string>
+    <string name="guide_converter_note">Video to audio</string>
+    <string name="guide_lyrics_note">Follow the song</string>
+    <string name="guide_clean_note">Remove hidden details</string>
+    <string name="guide_updates_notify_note">When a new version is out</string>
+    <string name="guide_updates_ytdlp_note">Keeps sites working</string>
+    <string name="guide_updates_gallerydl_note">Keeps galleries working</string>
+    <string name="guide_updates_hazel_note">Downloads new versions</string>
+    <string name="guide_updates_wifi_note">Saves mobile data</string>
+    <string name="guide_battery_free">Unrestricted battery</string>
+    <string name="guide_battery_free_note">Android leaves Hazel alone</string>
+    <string name="guide_screen_off">Screen off</string>
+    <string name="guide_screen_off_note">Still downloading</string>
+    <string name="guide_long_playlists">Long playlists</string>
+    <string name="guide_long_playlists_note">Keep going in the background</string>
     <string name="guide_allow">Allow</string>
     <string name="guide_deny">Deny</string>
     <string name="guide_skip">Skip</string>
@@ -808,13 +833,9 @@
     <string name="sponsor_bmac_subtitle">A one off, no account needed.</string>
     <string name="sponsor_section_free">Costs nothing, helps as much</string>
     <string name="sponsor_star_title">Star the project</string>
-    <string name="sponsor_star_subtitle">The one number people look at before trying an app.</string>
     <string name="sponsor_share_title">Tell someone about it</string>
-    <string name="sponsor_share_subtitle">Word of mouth is the whole of this app\'s marketing.</string>
     <string name="sponsor_issues_title">Report what breaks</string>
-    <string name="sponsor_issues_subtitle">A site that stopped working is a fix nobody else can write.</string>
     <string name="sponsor_source_title">Read the source</string>
-    <string name="sponsor_source_subtitle">Every line of it is public, and pull requests are welcome.</string>
     <string name="sponsor_section_developer">Developer</string>
     <string name="sponsor_developer_subtitle">My GitHub profile and other projects.</string>
     <string name="sponsor_share_message">I use Hazel to save videos, music and photos from almost any site. Free, open source and no ads. Try it:</string>
@@ -1927,7 +1948,7 @@
     <string name="shortcut_search">Search</string>
     <string name="shortcut_converter">Converter</string>
     <string name="guide_step_share_title">Share to Hazel</string>
-    <string name="guide_tools_desc">Edit songs and videos already on your phone. Find them in Preferences &gt; Tools.</string>
+    <string name="guide_tools_desc">Tap Hazel at the top of Home to find them.</string>
     <string name="advanced_section_network">Network</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Could not connect through the proxy set in Advanced. Check that it is running and its address is right.</string>
@@ -2055,6 +2076,7 @@
     <string name="upd_permission_text">Allow Hazel to install unknown apps to finish this update. Settings opens next.</string>
     <string name="upd_permission_settings">Settings</string>
     <string name="guide_updates_ytdlp">Auto yt-dlp</string>
+    <string name="guide_updates_gallerydl">Auto gallery-dl</string>
     <string name="guide_updates_hazel">Auto Hazel</string>
     <string name="guide_updates_wifi">Wi-Fi only</string>
     <string name="upd_failure_no_space">There isn\'t enough free storage on this device to install the update. Free up some space and try again.</string>

@@ -446,7 +446,6 @@ fun AppNavigation(
                         playback = playback,
                         onOpenGallery = { openTab(Screen.Gallery.route) },
                         onOpenShareMenu = { navController.navigate("share_menu") },
-                        onOpenNotifications = { navController.navigate("notifications") },
                         onOpenQueue = {
                             navController.navigate(Screen.DownloadActivity.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -547,8 +546,7 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() },
                     onOpen = { page -> navController.navigate("docs/${page.name}") },
                     onOpenBatterySettings = { openBatterySettings(context) },
-                    onOpenShareMenu = { navController.navigate("share_menu") },
-                    onOpenNotifications = { navController.navigate("notifications") }
+                    onOpenShareMenu = { navController.navigate("share_menu") }
                 )
             }
             screen(

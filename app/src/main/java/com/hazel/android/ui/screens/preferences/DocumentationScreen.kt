@@ -155,8 +155,7 @@ fun DocumentationScreen(
     onBack: () -> Unit,
     onOpen: (DocPage) -> Unit,
     onOpenBatterySettings: () -> Unit,
-    onOpenShareMenu: () -> Unit,
-    onOpenNotifications: () -> Unit
+    onOpenShareMenu: () -> Unit
 ) {
     var guideOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -184,7 +183,6 @@ fun DocumentationScreen(
         com.hazel.android.ui.screens.download.GettingStartedDialog(
             onOpenBatterySettings = onOpenBatterySettings,
             onOpenShareMenu = onOpenShareMenu,
-            onOpenNotifications = onOpenNotifications,
             onDismiss = { guideOpen = false }
         )
     }

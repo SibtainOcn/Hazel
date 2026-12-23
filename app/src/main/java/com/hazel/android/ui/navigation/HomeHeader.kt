@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -101,10 +102,12 @@ import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.pressScale
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.components.rememberHaptics
+import com.hazel.android.ui.screens.preferences.BMAC_URL
 import com.hazel.android.ui.screens.studio.springy
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.update.UpdateTokens
+import com.hazel.android.util.openInAppBrowser
 
 /**
  * The header of Home and Gallery: the Hazel pill, which opens the tools under it, the update pill
@@ -125,6 +128,7 @@ fun HomeHeader(
     onTool: (route: String) -> Unit
 ) {
     val haptics = rememberHaptics()
+    val context = LocalContext.current
     val moving = rememberAnimationsOn()
     val scheme = MaterialTheme.colorScheme
     fun incognito(on: Boolean) {
@@ -165,9 +169,12 @@ fun HomeHeader(
                 layout(placed.width, placed.height) { placed.placeRelative(0, 0) }
             }
         ) {
-            Tools(incognito, {
+            Tools(incognito, dark, {
                 incognito(it)
                 onOpen(false)
+            }, {
+                onOpen(false)
+                openInAppBrowser(context, BMAC_URL)
             }) {
                 onOpen(false)
                 onTool(it)
@@ -270,7 +277,7 @@ internal val TOOLS = listOf(
 )
 
 @Composable
-private fun Tools(incognito: Boolean, onIncognito: (Boolean) -> Unit, onTool: (String) -> Unit) {
+private fun Tools(incognito: Boolean, dark: Boolean, onIncognito: (Boolean) -> Unit, onSupport: () -> Unit, onTool: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val names = TOOLS.map { stringResource(it.label) } + stringResource(R.string.nav_incognito)
     val style = MaterialTheme.typography.labelLarge
@@ -312,6 +319,7 @@ private fun Tools(incognito: Boolean, onIncognito: (Boolean) -> Unit, onTool: (S
                     repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+            CoffeeCard(dark, onClick = onSupport)
         }
     }
 }

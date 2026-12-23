@@ -131,6 +131,7 @@
     </plurals>
     <string name="nav_tools_menu">меню инструментов</string>
     <string name="nav_clean">Очистить</string>
+    <string name="nav_enjoying">Нравится Hazel?</string>
     <string name="nav_incognito">Инкогнито</string>
     <string name="nav_incognito_on">Инкогнито включено, загрузки не сохраняются</string>
 
@@ -261,14 +262,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">Шаг %1$d из %2$d</string>
     <string name="guide_step1_title">Вставьте, найдите, скачайте</string>
-    <string name="guide_step2_title">Выбор формата</string>
-    <string name="guide_step4_title">Оптимизация батареи</string>
-    <string name="guide_step5_title">Уведомления</string>
-    <string name="guide_step_paste_link">Одна ссылка, много ссылок или целый плейлист. Видео и аудио здесь; изображения, истории и актуальное во вкладке Галерея.</string>
-    <string name="guide_step_pick_format">Нажмите на карточку, чтобы выбрать точный формат, с размером и кодеком для каждого качества.</string>
-    <string name="guide_step_battery_unrestricted">Снимите ограничения батареи, чтобы Android не останавливал фоновые загрузки.</string>
-    <string name="guide_step_notifications">Получайте прогресс и завершённые загрузки даже в фоне. Выберите нужные в настройках уведомлений.</string>
-    <string name="guide_notifications_button">Настройки уведомлений</string>
+    <string name="guide_step2_title">Выберите качество</string>
+    <string name="guide_step4_title">Загрузки не прервутся</string>
+    <string name="guide_step_paste_link">Одна ссылка, много ссылок или целый плейлист.</string>
+    <string name="guide_step_pick_format">Нажмите на карточку загрузки, чтобы выбрать формат и увидеть размер.</string>
+    <string name="guide_step_battery_unrestricted">Разрешите Hazel свободно использовать батарею, чтобы Android не останавливал загрузки.</string>
+    <string name="guide_tools_title">Инструменты для файлов</string>
+    <string name="guide_look_desc">Выберите цвет. Он сменится прямо здесь.</string>
+    <string name="guide_updates_desc">Выберите, что Hazel делает сам.</string>
+    <string name="guide_one_link">Одна ссылка</string>
+    <string name="guide_one_link_note">Вставьте, и она откроется</string>
+    <string name="guide_many_links">Много ссылок</string>
+    <string name="guide_many_links_note">Все сразу</string>
+    <string name="guide_playlist">Плейлист</string>
+    <string name="guide_playlist_note">Целиком или частично</string>
+    <string name="guide_video_audio">Видео, аудио</string>
+    <string name="guide_photos">Фото, истории</string>
+    <string name="guide_studio_note">Монтаж видео и музыки</string>
+    <string name="guide_trimmer_note">Вырезать часть</string>
+    <string name="guide_converter_note">Видео в аудио</string>
+    <string name="guide_lyrics_note">Следуют за песней</string>
+    <string name="guide_clean_note">Удаляет скрытые данные</string>
+    <string name="guide_updates_notify_note">Когда выходит новая версия</string>
+    <string name="guide_updates_ytdlp_note">Сайты продолжают работать</string>
+    <string name="guide_updates_gallerydl_note">Галереи продолжают работать</string>
+    <string name="guide_updates_hazel_note">Скачивает новые версии</string>
+    <string name="guide_updates_wifi_note">Экономит мобильный трафик</string>
+    <string name="guide_battery_free">Батарея без ограничений</string>
+    <string name="guide_battery_free_note">Android не трогает Hazel</string>
+    <string name="guide_screen_off">Экран выключен</string>
+    <string name="guide_screen_off_note">Загрузка идёт</string>
+    <string name="guide_long_playlists">Длинные плейлисты</string>
+    <string name="guide_long_playlists_note">Продолжаются в фоне</string>
     <string name="guide_allow">Разрешить</string>
     <string name="guide_deny">Отклонить</string>
     <string name="guide_skip">Пропустить</string>
@@ -823,13 +848,9 @@
     <string name="sponsor_bmac_subtitle">Разовый платёж без обязательной регистрации.</string>
     <string name="sponsor_section_free">Бесплатно и столь же полезно</string>
     <string name="sponsor_star_title">Поставить звезду проекту</string>
-    <string name="sponsor_star_subtitle">Главный показатель, на который обращают внимание перед установкой.</string>
     <string name="sponsor_share_title">Рассказать другим</string>
-    <string name="sponsor_share_subtitle">Рекомендации пользователей — единственный способ распространения приложения.</string>
     <string name="sponsor_issues_title">Сообщить об ошибке</string>
-    <string name="sponsor_issues_subtitle">Если сайт перестал работать, никто кроме вас не сможет об этом сообщить.</string>
     <string name="sponsor_source_title">Посмотреть исходный код</string>
-    <string name="sponsor_source_subtitle">Каждая строка кода открыта, а предложения изменений приветствуются.</string>
     <string name="sponsor_section_developer">Разработчик</string>
     <string name="sponsor_developer_subtitle">Мой профиль на GitHub и другие проекты.</string>
     <string name="sponsor_share_message">Я сохраняю видео, музыку и фото почти с любого сайта с помощью Hazel. Бесплатно, с открытым кодом и без рекламы. Попробуй:</string>
@@ -1931,7 +1952,7 @@
     <string name="shortcut_search">Поиск</string>
     <string name="shortcut_converter">Конвертер</string>
     <string name="guide_step_share_title">Поделиться в Hazel</string>
-    <string name="guide_tools_desc">Редактируйте песни и видео, которые уже есть на телефоне. Они в разделе Настройки &gt; Инструменты.</string>
+    <string name="guide_tools_desc">Нажмите Hazel вверху вкладки Главная, чтобы найти их.</string>
     <string name="ytdlp_update_channel_name">Обновления движка</string>
     <string name="ytdlp_update_channel_description">Уведомления об обновлениях движка yt-dlp</string>
     <string name="ytdlp_update_available_title">Доступна версия yt-dlp %1$s</string>
@@ -2086,6 +2107,7 @@
     <string name="upd_permission_text">Разрешите Hazel устанавливать неизвестные приложения, чтобы завершить обновление. Сейчас откроются настройки.</string>
     <string name="upd_permission_settings">Настройки</string>
     <string name="guide_updates_ytdlp">yt-dlp авто</string>
+    <string name="guide_updates_gallerydl">gallery-dl авто</string>
     <string name="guide_updates_hazel">Hazel авто</string>
     <string name="guide_updates_wifi">Только Wi-Fi</string>
     <string name="upd_failure_no_space">На этом устройстве недостаточно свободной памяти для установки обновления. Освободите место и попробуйте снова.</string>

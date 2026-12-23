@@ -128,6 +128,7 @@
     </plurals>
     <string name="nav_tools_menu">menu alat</string>
     <string name="nav_clean">Bersihkan</string>
+    <string name="nav_enjoying">Suka Hazel?</string>
     <string name="nav_incognito">Samaran</string>
     <string name="nav_incognito_on">Mode samaran aktif, unduhan tidak dicatat</string>
 
@@ -243,14 +244,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">Langkah %1$d dari %2$d</string>
     <string name="guide_step1_title">Tempel, cari, unduh</string>
-    <string name="guide_step2_title">Pilihan Format</string>
-    <string name="guide_step4_title">Optimalisasi Baterai</string>
-    <string name="guide_step5_title">Notifikasi</string>
-    <string name="guide_step_paste_link">Satu tautan, banyak tautan, atau seluruh playlist. Video dan audio di sini; gambar, story, dan sorotan di tab Galeri.</string>
-    <string name="guide_step_pick_format">Ketuk kartu untuk memilih format tepat, dengan ukuran dan codec tiap kualitas.</string>
-    <string name="guide_step_battery_unrestricted">Atur penggunaan baterai ke tanpa batasan agar Android tidak menghentikan unduhan latar.</string>
-    <string name="guide_step_notifications">Dapatkan progres unduhan dan unduhan yang selesai, bahkan di latar belakang. Pilih mana yang Anda terima di Setelan notifikasi.</string>
-    <string name="guide_notifications_button">Setelan notifikasi</string>
+    <string name="guide_step2_title">Pilih kualitas</string>
+    <string name="guide_step4_title">Unduhan terus berjalan</string>
+    <string name="guide_step_paste_link">Satu tautan, banyak tautan, atau seluruh playlist.</string>
+    <string name="guide_step_pick_format">Ketuk kartu unduhan untuk memilih format dan melihat ukurannya.</string>
+    <string name="guide_step_battery_unrestricted">Biarkan Hazel memakai baterai dengan bebas agar Android tidak menghentikan unduhan.</string>
+    <string name="guide_tools_title">Alat untuk file Anda</string>
+    <string name="guide_look_desc">Pilih warna. Langsung berubah di sini.</string>
+    <string name="guide_updates_desc">Pilih apa yang Hazel lakukan sendiri.</string>
+    <string name="guide_one_link">Satu tautan</string>
+    <string name="guide_one_link_note">Tempel dan langsung terbuka</string>
+    <string name="guide_many_links">Banyak tautan</string>
+    <string name="guide_many_links_note">Sekaligus</string>
+    <string name="guide_playlist">Playlist</string>
+    <string name="guide_playlist_note">Semua atau sebagian</string>
+    <string name="guide_video_audio">Video, audio</string>
+    <string name="guide_photos">Foto, story</string>
+    <string name="guide_studio_note">Edit video dan musik</string>
+    <string name="guide_trimmer_note">Potong sebagian</string>
+    <string name="guide_converter_note">Video ke audio</string>
+    <string name="guide_lyrics_note">Mengikuti lagu</string>
+    <string name="guide_clean_note">Hapus detail tersembunyi</string>
+    <string name="guide_updates_notify_note">Saat versi baru tersedia</string>
+    <string name="guide_updates_ytdlp_note">Menjaga situs tetap jalan</string>
+    <string name="guide_updates_gallerydl_note">Menjaga galeri tetap jalan</string>
+    <string name="guide_updates_hazel_note">Mengunduh versi baru</string>
+    <string name="guide_updates_wifi_note">Hemat data seluler</string>
+    <string name="guide_battery_free">Baterai tanpa batas</string>
+    <string name="guide_battery_free_note">Android membiarkan Hazel</string>
+    <string name="guide_screen_off">Layar mati</string>
+    <string name="guide_screen_off_note">Tetap mengunduh</string>
+    <string name="guide_long_playlists">Playlist panjang</string>
+    <string name="guide_long_playlists_note">Berlanjut di latar belakang</string>
     <string name="guide_allow">Izinkan</string>
     <string name="guide_deny">Tolak</string>
     <string name="guide_skip">Lewati</string>
@@ -778,13 +803,9 @@
     <string name="sponsor_bmac_subtitle">Sekali bayar, tidak perlu akun.</string>
     <string name="sponsor_section_free">Tanpa biaya, sangat membantu</string>
     <string name="sponsor_star_title">Beri bintang pada proyek</string>
-    <string name="sponsor_star_subtitle">Angka utama yang dilihat orang sebelum mencoba aplikasi.</string>
     <string name="sponsor_share_title">Beri tahu orang lain</string>
-    <string name="sponsor_share_subtitle">Rekomendasi dari mulut ke mulut adalah seluruh pemasaran aplikasi ini.</string>
     <string name="sponsor_issues_title">Laporkan kendala</string>
-    <string name="sponsor_issues_subtitle">Situs yang berhenti berfungsi adalah masalah yang perlu Anda laporkan agar bisa diperbaiki.</string>
     <string name="sponsor_source_title">Lihat kode sumber</string>
-    <string name="sponsor_source_subtitle">Setiap baris kode bersifat terbuka, dan kontribusi sangat disambut.</string>
     <string name="sponsor_section_developer">Pengembang</string>
     <string name="sponsor_developer_subtitle">Profil GitHub saya dan proyek lainnya.</string>
     <string name="sponsor_share_message">Saya pakai Hazel untuk menyimpan video, musik, dan foto dari hampir semua situs. Gratis, sumber terbuka, dan tanpa iklan. Coba sekarang:</string>
@@ -1794,7 +1815,7 @@
     <string name="shortcut_search">Cari</string>
     <string name="shortcut_converter">Konverter</string>
     <string name="guide_step_share_title">Bagikan ke Hazel</string>
-    <string name="guide_tools_desc">Edit lagu dan video yang sudah ada di ponsel. Temukan di Preferensi &gt; Alat.</string>
+    <string name="guide_tools_desc">Ketuk Hazel di atas Beranda untuk menemukannya.</string>
     <string name="ytdlp_update_channel_name">Pembaruan mesin</string>
     <string name="ytdlp_update_channel_description">Pemberitahuan pembaruan mesin yt-dlp</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s tersedia</string>
@@ -1946,6 +1967,7 @@
     <string name="upd_permission_text">Izinkan Hazel memasang aplikasi tak dikenal untuk menyelesaikan pembaruan ini. Setelan akan terbuka.</string>
     <string name="upd_permission_settings">Setelan</string>
     <string name="guide_updates_ytdlp">yt-dlp otomatis</string>
+    <string name="guide_updates_gallerydl">gallery-dl otomatis</string>
     <string name="guide_updates_hazel">Hazel otomatis</string>
     <string name="guide_updates_wifi">Hanya Wi-Fi</string>
     <string name="upd_failure_no_space">Penyimpanan kosong di perangkat ini tidak cukup untuk memasang pembaruan. Kosongkan sebagian ruang lalu coba lagi.</string>

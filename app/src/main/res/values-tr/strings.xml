@@ -129,6 +129,7 @@
     </plurals>
     <string name="nav_tools_menu">araçlar menüsü</string>
     <string name="nav_clean">Temizle</string>
+    <string name="nav_enjoying">Hazel\'i sevdiniz mi?</string>
     <string name="nav_incognito">Gizli mod</string>
     <string name="nav_incognito_on">Gizli mod açık, indirmeler kaydedilmiyor</string>
 
@@ -249,14 +250,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">Adım %1$d / %2$d</string>
     <string name="guide_step1_title">Yapıştır, ara, indir</string>
-    <string name="guide_step2_title">Biçim seçimi</string>
-    <string name="guide_step4_title">Pil optimizasyonu</string>
-    <string name="guide_step5_title">Bildirimler</string>
-    <string name="guide_step_paste_link">Tek bağlantı, birden fazla bağlantı veya tüm bir oynatma listesi. Videolar ve ses burada; görseller, hikayeler ve öne çıkanlar Galeri sekmesinde.</string>
-    <string name="guide_step_pick_format">Her kalite için boyut ve kodek bilgileriyle tam bir biçim seçmek üzere bir karta dokunun.</string>
-    <string name="guide_step_battery_unrestricted">Android\'in arka plan indirmelerini durdurmaması için pil kullanımını kısıtlanmamış olarak ayarlayın.</string>
-    <string name="guide_step_notifications">Arka planda bile indirme ilerlemesini ve tamamlanan indirmeleri görün. Hangilerini alacağınızı Bildirim ayarlarından seçin.</string>
-    <string name="guide_notifications_button">Bildirim ayarları</string>
+    <string name="guide_step2_title">Kaliteni seç</string>
+    <string name="guide_step4_title">İndirmeler sürsün</string>
+    <string name="guide_step_paste_link">Tek bağlantı, çok bağlantı ya da tüm oynatma listesi.</string>
+    <string name="guide_step_pick_format">Biçim seçmek ve boyutu görmek için indirmenin kartına dokunun.</string>
+    <string name="guide_step_battery_unrestricted">Android\'in indirmeyi durdurmaması için Hazel\'in pili serbestçe kullanmasına izin verin.</string>
+    <string name="guide_tools_title">Dosyaların için araçlar</string>
+    <string name="guide_look_desc">Bir renk seçin. Hemen burada değişir.</string>
+    <string name="guide_updates_desc">Hazel\'in kendi başına ne yapacağını seçin.</string>
+    <string name="guide_one_link">Tek bağlantı</string>
+    <string name="guide_one_link_note">Yapıştırın, açılsın</string>
+    <string name="guide_many_links">Çok bağlantı</string>
+    <string name="guide_many_links_note">Hepsi bir arada</string>
+    <string name="guide_playlist">Oynatma listesi</string>
+    <string name="guide_playlist_note">Tamamı ya da bir kısmı</string>
+    <string name="guide_video_audio">Video, ses</string>
+    <string name="guide_photos">Fotoğraf, hikâye</string>
+    <string name="guide_studio_note">Video ve müzik düzenle</string>
+    <string name="guide_trimmer_note">Bir kısmını kes</string>
+    <string name="guide_converter_note">Videodan sese</string>
+    <string name="guide_lyrics_note">Şarkıyı takip eder</string>
+    <string name="guide_clean_note">Gizli bilgileri siler</string>
+    <string name="guide_updates_notify_note">Yeni sürüm çıkınca</string>
+    <string name="guide_updates_ytdlp_note">Siteler çalışmaya devam eder</string>
+    <string name="guide_updates_gallerydl_note">Galeriler çalışmaya devam eder</string>
+    <string name="guide_updates_hazel_note">Yeni sürümleri indirir</string>
+    <string name="guide_updates_wifi_note">Mobil veri tasarrufu</string>
+    <string name="guide_battery_free">Sınırsız pil</string>
+    <string name="guide_battery_free_note">Android Hazel\'i durdurmaz</string>
+    <string name="guide_screen_off">Ekran kapalı</string>
+    <string name="guide_screen_off_note">İndirme sürer</string>
+    <string name="guide_long_playlists">Uzun listeler</string>
+    <string name="guide_long_playlists_note">Arka planda sürer</string>
     <string name="guide_allow">İzin ver</string>
     <string name="guide_deny">Reddet</string>
     <string name="guide_skip">Atla</string>
@@ -793,13 +818,9 @@
     <string name="sponsor_bmac_subtitle">Tek seferlik, hesap gerekmez.</string>
     <string name="sponsor_section_free">Ücretsiz ama bir o kadar değerli</string>
     <string name="sponsor_star_title">Projeye yıldız verin</string>
-    <string name="sponsor_star_subtitle">İnsanların bir uygulamayı denemeden önce baktığı tek sayı.</string>
     <string name="sponsor_share_title">Birilerine bahsedin</string>
-    <string name="sponsor_share_subtitle">Bu uygulamanın tüm tanıtımı kulaktan kulağa yayılmasıdır.</string>
     <string name="sponsor_issues_title">Bozulanları bildirin</string>
-    <string name="sponsor_issues_subtitle">Çalışmayı durduran bir siteyi bildirmek, başkalarının yazamayacağı bir düzeltmenin yolunu açar.</string>
     <string name="sponsor_source_title">Kaynak kodunu okuyun</string>
-    <string name="sponsor_source_subtitle">Her satırı herkese açık ve pull request\'lere her zaman açığız.</string>
     <string name="sponsor_section_developer">Geliştirici</string>
     <string name="sponsor_developer_subtitle">GitHub profilim ve diğer projelerim.</string>
     <string name="sponsor_share_message">Neredeyse her siteden video, müzik ve fotoğraf kaydetmek için Hazel kullanıyorum. Ücretsiz, açık kaynaklı ve reklamsız. Deneyin:</string>
@@ -1862,7 +1883,7 @@
     <string name="shortcut_search">Ara</string>
     <string name="shortcut_converter">Dönüştürücü</string>
     <string name="guide_step_share_title">Hazel ile paylaş</string>
-    <string name="guide_tools_desc">Telefonunuzdaki şarkıları ve videoları düzenleyin. Tercihler &gt; Araçlar bölümünde bulunur.</string>
+    <string name="guide_tools_desc">Bulmak için Ana sayfanın üstündeki Hazel\'e dokunun.</string>
     <string name="advanced_section_network">Ağ</string>
     <string name="advanced_proxy">Proxy</string>
     <string name="proxy_error_unreachable">Gelişmiş ayarlarda belirlenen proxy üzerinden bağlanılamadı. Çalıştığından ve adresinin doğru olduğundan emin olun.</string>
@@ -1990,6 +2011,7 @@
     <string name="upd_permission_text">Bu güncellemeyi tamamlamak için Hazel\'in bilinmeyen uygulamaları yüklemesine izin verin. Ardından Ayarlar açılır.</string>
     <string name="upd_permission_settings">Ayarlar</string>
     <string name="guide_updates_ytdlp">Otomatik yt-dlp</string>
+    <string name="guide_updates_gallerydl">Otomatik gallery-dl</string>
     <string name="guide_updates_hazel">Otomatik Hazel</string>
     <string name="guide_updates_wifi">Yalnızca Wi-Fi</string>
     <string name="upd_failure_no_space">Güncellemeyi yüklemek için bu cihazda yeterli boş alan yok. Biraz yer açın ve tekrar deneyin.</string>

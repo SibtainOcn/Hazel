@@ -11,7 +11,6 @@
 
 package com.hazel.android.ui.screens.download
 
-import com.hazel.android.ui.components.rememberHaptics
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -34,7 +33,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,49 +41,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.ContentCut
-import androidx.compose.material.icons.rounded.Handyman
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.VideoSettings
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -99,46 +79,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
-import com.hazel.android.ui.components.AccentPickerDialog
 import com.hazel.android.ui.components.ActionsRow
 import com.hazel.android.ui.components.EqualWidthActions
-import com.hazel.android.ui.components.GlassStylePickerDialog
-import com.hazel.android.ui.components.GlassStyleSwatch
 import com.hazel.android.ui.motion.M3Motion
 import com.hazel.android.ui.theme.AccentColors
 import com.hazel.android.ui.theme.GlassStyle
 import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.glassBackdrop
-import com.hazel.android.update.HazelUpdater
 import com.hazel.android.util.PermissionHelper
 import android.app.Activity
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.text.style.TextOverflow
 import com.hazel.android.ui.screens.preferences.LanguageScreen
 import com.hazel.android.util.AppLocale
@@ -154,8 +125,8 @@ import kotlinx.coroutines.launch
  * 4. Updates (notify, auto yt-dlp, auto Hazel, Wi-Fi only), saved as soon as switched
  * 5. Format Selection
  * 6. Share to Hazel
- * 7. Battery Optimization (Deny or Allow options of equal size)
- * 8. Notifications (Deny or Allow options of equal size)
+ * 7. Tools for files already on the phone
+ * 8. Battery Optimization (Deny or Allow options of equal size)
  *
  * Follows the app theme: accent coloured Material 3 actions on the glass surface when glass is on.
  */
@@ -164,7 +135,6 @@ import kotlinx.coroutines.launch
 fun GettingStartedDialog(
     onOpenBatterySettings: () -> Unit,
     onOpenShareMenu: () -> Unit,
-    onOpenNotifications: () -> Unit,
     onDismiss: () -> Unit
 ) {
     // Saved, so coming back from Software update lands on the same step.
@@ -192,16 +162,14 @@ fun GettingStartedDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp)
                 .glassBackdrop(shape),
             shape = shape,
             color = colors.surfaceContainerHigh,
             shadowElevation = if (glass) 0.dp else 6.dp
         ) {
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
+                modifier = Modifier.padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ActionsRow(
@@ -227,19 +195,21 @@ fun GettingStartedDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 TallestStep(
+                    modifier = Modifier.weight(1f, fill = false),
                     sizers = listOf(
+                        { PasteStep() },
                         { AppearanceStep(appearance) },
                         { UpdatesStep() },
+                        { QualityStep() },
                         { ShareStep(onOpenShareMenu = {}) },
                         { LanguageStep() },
-                        { NotificationsStep(onOpenNotifications = {}) },
                         { ToolsStep() },
-                        { StepHeader(rememberVectorPainter(Icons.Rounded.BatteryChargingFull), MaterialShapes.Gem.toShape(), stringResource(R.string.guide_step4_title), stringResource(R.string.guide_step_battery_unrestricted)) }
+                        { BatteryStep() }
                     )
-                ) {
+                ) { room ->
                 AnimatedContent(
                     targetState = currentStep,
                     modifier = Modifier.fillMaxWidth(),
@@ -254,35 +224,28 @@ fun GettingStartedDialog(
                     },
                     label = "guideStep"
                 ) { step ->
-                    if (step == APPEARANCE_STEP) {
-                        AppearanceStep(appearance)
-                    } else if (step == UPDATES_STEP) {
-                        UpdatesStep()
-                    } else if (step == SHARE_STEP) {
-                        ShareStep(onOpenShareMenu)
-                    } else if (step == LANGUAGE_STEP) {
-                        LanguageStep()
-                    } else if (step == NOTIFICATIONS_STEP) {
-                        NotificationsStep(onOpenNotifications)
-                    } else if (step == TOOLS_STEP) {
-                        ToolsStep()
-                    } else {
-                        val data = stepData(step)
-                        StepHeader(
-                            icon = data.icon?.let { rememberVectorPainter(it) } ?: painterResource(data.iconRes),
-                            shape = data.shape,
-                            title = stringResource(data.titleRes),
-                            description = stringResource(data.descRes)
-                        )
+                    // Walls start at the top, so their titles stay in one place from step to step.
+                    val middle = step == LANGUAGE_STEP || step == SHARE_STEP
+                    Box(Modifier.fillMaxWidth().height(room).verticalScroll(rememberScrollState()), if (middle) Alignment.Center else Alignment.TopStart) {
+                        when (step) {
+                            LANGUAGE_STEP -> LanguageStep()
+                            APPEARANCE_STEP -> AppearanceStep(appearance)
+                            UPDATES_STEP -> UpdatesStep()
+                            QUALITY_STEP -> QualityStep()
+                            SHARE_STEP -> ShareStep(onOpenShareMenu)
+                            TOOLS_STEP -> ToolsStep()
+                            BATTERY_STEP -> BatteryStep()
+                            else -> PasteStep()
+                        }
                     }
                 }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 StepDots(total = totalSteps, current = currentStep)
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // layout-safe: an icon button beside one action that takes the rest of the row
                 Row(
@@ -310,16 +273,12 @@ fun GettingStartedDialog(
                     when (currentStep) {
                         BATTERY_STEP -> DenyAllow(
                             modifier = Modifier.weight(1f),
-                            onDeny = next,
+                            onDeny = dismissWithPermission,
+                            // The first download asks for notifications: two system prompts at once would cover each other.
                             onAllow = {
+                                onDismiss()
                                 onOpenBatterySettings()
-                                next()
                             }
-                        )
-                        totalSteps -> DenyAllow(
-                            modifier = Modifier.weight(1f),
-                            onDeny = onDismiss,
-                            onAllow = dismissWithPermission
                         )
                         else -> Button(
                             onClick = next,
@@ -382,9 +341,10 @@ internal fun StepDots(total: Int, current: Int) {
 @Composable
 private fun DenyAllow(modifier: Modifier, onDeny: () -> Unit, onAllow: () -> Unit) {
     EqualWidthActions(modifier = modifier, spacing = 10.dp) {
-        OutlinedButton(
+        Button(
             onClick = onDeny,
             modifier = Modifier.height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
             contentPadding = ActionPadding
         ) {
             Text(
@@ -405,20 +365,6 @@ private fun DenyAllow(modifier: Modifier, onDeny: () -> Unit, onAllow: () -> Uni
                 fontWeight = FontWeight.Bold
             )
         }
-    }
-}
-
-@Composable
-private fun StepHeader(icon: Painter, shape: Shape, title: String, description: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        StepIcon(icon, shape)
-        Spacer(modifier = Modifier.height(20.dp))
-        StepTitle(title)
-        Spacer(modifier = Modifier.height(8.dp))
-        StepDescription(description, Modifier.heightIn(min = 50.dp))
     }
 }
 
@@ -518,169 +464,12 @@ internal fun rememberAppearanceState(): AppearanceState {
     }
 }
 
-@Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun AppearanceStep(
-    state: AppearanceState,
-    title: String = stringResource(R.string.guide_step_appearance_title),
-    description: String = "",
-) {
-    val colors = MaterialTheme.colorScheme
-    val accent = state.accent()
-    val style = GlassStyle.fromKey(state.styleKey())
-    val accentColor = (AccentColors.find { it.name == accent } ?: AccentColors.first()).let {
-        if (state.dark) it.dark else it.light
-    }
-    var accentPicker by remember { mutableStateOf(false) }
-    var stylePicker by remember { mutableStateOf(false) }
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.Palette), MaterialShapes.Cookie9Sided.toShape(), size = 64.dp)
-        Spacer(modifier = Modifier.height(12.dp))
-        StepTitle(title)
-        if (description.isNotBlank()) {
-            Spacer(modifier = Modifier.height(6.dp))
-            StepDescription(description)
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.surfaceContainerHighest)
-        ) {
-            ToggleRow(stringResource(R.string.appearance_dark_theme), Icons.Rounded.DarkMode, MaterialShapes.Cookie9Sided.toShape(), state.dark) { on ->
-                state.dark = on
-                state.setDark(on)
-            }
-            RowDivider()
-            PickRow(stringResource(R.string.appearance_accent_color), Icons.Rounded.Palette, MaterialShapes.Clover4Leaf.toShape(),
-                enabled = true, onClick = { accentPicker = true }) {
-                Box(Modifier.size(22.dp).clip(CircleShape).background(accentColor))
-            }
-            RowDivider()
-            ToggleRow(stringResource(R.string.appearance_glass), Icons.Rounded.BlurOn, MaterialShapes.Sunny.toShape(), state.glass) { on ->
-                state.glass = on
-                state.setGlass(on)
-            }
-            RowDivider()
-            PickRow(stringResource(R.string.glass_style_title), Icons.Rounded.AutoAwesome, MaterialShapes.Cookie6Sided.toShape(),
-                enabled = state.glass, onClick = { stylePicker = true }) {
-                GlassStyleSwatch(style, accent)
-            }
-        }
-    }
-
-    if (accentPicker) {
-        AccentPickerDialog(
-            accentName = accent,
-            onAccentChanged = state.setAccent,
-            onDismiss = { accentPicker = false }
-        )
-    }
-    if (stylePicker) {
-        GlassStylePickerDialog(
-            current = style,
-            accentName = accent,
-            onPick = state.setStyle,
-            onDismiss = { stylePicker = false }
-        )
-    }
-}
-
-/** How Hazel keeps itself current, the same two switches as on the Hazel update screen. */
-@Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun UpdatesStep() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val notify by remember(context) { com.hazel.android.update.UpdateNotice.HAZEL_NEW.flow(context) }.collectAsState(initial = false)
-    val autoHazel by remember(context) { SettingsRepository.getHazelUpdateAutoDownload(context) }.collectAsState(initial = false)
-    val autoYtDlp by remember(context) { SettingsRepository.getUpdateAutoDownload(context) }.collectAsState(initial = true)
-    val wifiYtDlp by remember(context) { SettingsRepository.getUpdateWifiOnly(context) }.collectAsState(initial = false)
-    val wifiHazel by remember(context) { SettingsRepository.getHazelUpdateWifiOnly(context) }.collectAsState(initial = false)
-    val save: (suspend () -> Unit) -> Unit = { write -> scope.launch { runCatching { write() } } }
-    val fdroid = remember { HazelUpdater.isFdroid() }
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.SystemUpdate), MaterialShapes.Cookie12Sided.toShape(), size = 64.dp)
-        Spacer(modifier = Modifier.height(16.dp))
-        Spacer(modifier = Modifier.height(12.dp))
-        StepTitle(stringResource(R.string.guide_step_updates_title))
-        Spacer(modifier = Modifier.height(16.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-        ) {
-            ToggleRow(
-                stringResource(R.string.guide_updates_notify), Icons.Rounded.NotificationsActive,
-                MaterialShapes.Cookie9Sided.toShape(), notify
-            ) { on ->
-                if (on) PermissionHelper.ensureNotificationPermission(context)
-                save { com.hazel.android.update.UpdateNotice.HAZEL_NEW.set(context, on) }
-            }
-            RowDivider()
-            ToggleRow(
-                stringResource(R.string.guide_updates_ytdlp), Icons.Rounded.CloudDownload,
-                MaterialShapes.Cookie7Sided.toShape(), autoYtDlp
-            ) { on -> save { SettingsRepository.setUpdateAutoDownload(context, on) } }
-            // F-Droid installs are updated by F-Droid.
-            if (!fdroid) {
-                RowDivider()
-                ToggleRow(
-                    stringResource(R.string.guide_updates_hazel), Icons.Rounded.SystemUpdate,
-                    MaterialShapes.Cookie6Sided.toShape(), autoHazel
-                ) { on -> save { SettingsRepository.setHazelUpdateAutoDownload(context, on) } }
-            }
-            RowDivider()
-            // One switch for both downloads; each screen still has its own.
-            ToggleRow(
-                stringResource(R.string.guide_updates_wifi), Icons.Rounded.Wifi,
-                MaterialShapes.Cookie4Sided.toShape(), wifiYtDlp && (fdroid || wifiHazel)
-            ) { on ->
-                save {
-                    SettingsRepository.setUpdateWifiOnly(context, on)
-                    if (!fdroid) SettingsRepository.setHazelUpdateWifiOnly(context, on)
-                }
-            }
-        }
-    }
-}
-
-/** The tools for files already on the phone, as Preferences > Tools lists them. */
-@Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun ToolsStep() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.Handyman), MaterialShapes.Flower.toShape(), size = 64.dp)
-        Spacer(modifier = Modifier.height(16.dp))
-        StepTitle(stringResource(R.string.tools_title))
-        Spacer(modifier = Modifier.height(6.dp))
-        StepDescription(stringResource(R.string.guide_tools_desc))
-        Spacer(modifier = Modifier.height(16.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-        ) {
-            InfoRow(stringResource(R.string.preferences_converter), ImageVector.vectorResource(R.drawable.music), MaterialShapes.Cookie9Sided.toShape())
-            RowDivider()
-            InfoRow(stringResource(R.string.trimmer_row_title), Icons.Rounded.ContentCut, MaterialShapes.Cookie7Sided.toShape())
-            RowDivider()
-            InfoRow(stringResource(R.string.lyrics_tool_row), Icons.Rounded.Lyrics, MaterialShapes.Cookie6Sided.toShape())
-        }
-    }
-}
-
 /** Sharing into Hazel: its mark, what sharing does, and the way to the Share Menu screen. */
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun ShareStep(onOpenShareMenu: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Sunny.toShape(), size = 88.dp)
+        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie7Sided.toShape(), size = 88.dp)
         Spacer(modifier = Modifier.height(16.dp))
         StepTitle(stringResource(R.string.guide_step_share_title))
         Spacer(modifier = Modifier.height(6.dp))
@@ -702,7 +491,7 @@ internal fun LanguageStep() {
     var open by rememberSaveable { mutableStateOf(false) }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie9Sided.toShape(), size = 88.dp)
+        StepIcon(painterResource(R.drawable.ic_hazel_bolt), MaterialShapes.Cookie7Sided.toShape(), size = 88.dp)
         Spacer(modifier = Modifier.height(16.dp))
         StepTitle(stringResource(R.string.guide_welcome_title))
         Spacer(modifier = Modifier.height(6.dp))
@@ -728,21 +517,6 @@ internal fun LanguageStep() {
     }
 }
 
-/** Notifications: what Hazel tells you in the background, and the way to choose each kind. */
-@Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun NotificationsStep(onOpenNotifications: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        StepIcon(rememberVectorPainter(Icons.Rounded.NotificationsActive), MaterialShapes.Cookie4Sided.toShape(), size = 88.dp)
-        Spacer(modifier = Modifier.height(16.dp))
-        StepTitle(stringResource(R.string.guide_step5_title))
-        Spacer(modifier = Modifier.height(6.dp))
-        StepDescription(stringResource(R.string.guide_step_notifications))
-        Spacer(modifier = Modifier.height(18.dp))
-        StepPillButton(rememberVectorPainter(Icons.Rounded.Tune), stringResource(R.string.guide_notifications_button), onOpenNotifications)
-    }
-}
-
 /** A step's way to a screen or sheet: an accent-tinted pill with an icon, a label and a chevron. */
 @Composable
 private fun StepPillButton(icon: Painter, label: String, onClick: () -> Unit) {
@@ -765,166 +539,36 @@ private fun StepPillButton(icon: Painter, label: String, onClick: () -> Unit) {
 }
 
 /**
- * Sizes [content] to the tallest of [sizers], so every step uses the same card height. The
- * sizers are measured once per width, never drawn or touched, and dropped once measured.
+ * Tells [content] the height of the tallest of [sizers], or the room there is if that is less, so
+ * every step uses the same card height. The sizers are measured once per width, never drawn or
+ * touched, and dropped once measured.
  */
 @Composable
-private fun TallestStep(sizers: List<@Composable () -> Unit>, content: @Composable () -> Unit) {
+private fun TallestStep(modifier: Modifier, sizers: List<@Composable () -> Unit>, content: @Composable (Dp) -> Unit) {
     val measured = remember { IntArray(2) { -1 } }
-    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
-        val loose = constraints.copy(minHeight = 0)
+    SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
         if (measured[0] != constraints.maxWidth) {
+            val open = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
             measured[1] = sizers.mapIndexed { i, sizer ->
-                subcompose("sizer$i", sizer).maxOfOrNull { it.measure(loose).height } ?: 0
+                subcompose("sizer$i") { CompositionLocalProvider(LocalWallStill provides true, content = sizer) }.maxOfOrNull { it.measure(open).height } ?: 0
             }.maxOrNull() ?: 0
             measured[0] = constraints.maxWidth
         }
-        val tallest = measured[1]
-        val placeables = subcompose("content", content).map { it.measure(loose) }
-        val height = maxOf(tallest, placeables.maxOfOrNull { it.height } ?: 0)
-        layout(constraints.maxWidth, height) {
-            placeables.forEach { it.place(0, (height - it.height) / 2) }
-        }
+        val height = constraints.constrainHeight(measured[1])
+        val placeables = subcompose("content") { content(height.toDp()) }.map { it.measure(Constraints.fixed(constraints.maxWidth, height)) }
+        layout(constraints.maxWidth, height) { placeables.forEach { it.place(0, 0) } }
     }
 }
-
-@Composable
-private fun ToggleRow(label: String, icon: ImageVector, shape: Shape, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val toggle = rememberHaptics().toggled(onChange)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = toggle)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RowIcon(icon, shape)
-        RowLabel(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, icon: ImageVector, shape: Shape) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RowIcon(icon, shape)
-        RowLabel(label, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun PickRow(
-    label: String,
-    icon: ImageVector,
-    shape: Shape,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    trailing: @Composable () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.38f)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RowIcon(icon, shape)
-        RowLabel(label, Modifier.weight(1f))
-        trailing()
-        Spacer(modifier = Modifier.width(10.dp))
-        Icon(
-            painter = painterResource(R.drawable.small_chevron),
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun RowIcon(icon: ImageVector, shape: Shape) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .padding(end = 12.dp)
-            .size(34.dp)
-            .clip(shape)
-            .background(colors.primary.copy(alpha = 0.16f))
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
-    }
-}
-
-@Composable
-private fun RowLabel(text: String, modifier: Modifier) {
-    Text(
-        text = text,
-        // At the largest font a long word breaks at a syllable, not at whatever letter fits.
-        style = MaterialTheme.typography.bodyMedium.copy(hyphens = Hyphens.Auto),
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
-}
-
-private data class StepInfo(
-    val titleRes: Int,
-    val descRes: Int,
-    val shape: Shape,
-    val icon: ImageVector? = null,
-    val iconRes: Int = 0
-)
 
 private const val LANGUAGE_STEP = 1
+private const val PASTE_STEP = 2
 private const val APPEARANCE_STEP = 3
 private const val UPDATES_STEP = 4
+private const val QUALITY_STEP = 5
 private const val SHARE_STEP = 6
 private const val TOOLS_STEP = 7
 private const val BATTERY_STEP = 8
-private const val NOTIFICATIONS_STEP = 9
-private const val TOTAL_STEPS = 9
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun stepData(step: Int): StepInfo = when (step) {
-    2 -> StepInfo(
-        titleRes = R.string.guide_step1_title,
-        descRes = R.string.guide_step_paste_link,
-        shape = MaterialShapes.Cookie7Sided.toShape(),
-        icon = Icons.Rounded.Link
-    )
-    5 -> StepInfo(
-        titleRes = R.string.guide_step2_title,
-        descRes = R.string.guide_step_pick_format,
-        shape = MaterialShapes.Clover4Leaf.toShape(),
-        icon = Icons.Rounded.VideoSettings
-    )
-    BATTERY_STEP -> StepInfo(
-        titleRes = R.string.guide_step4_title,
-        descRes = R.string.guide_step_battery_unrestricted,
-        shape = MaterialShapes.Gem.toShape(),
-        icon = Icons.Rounded.BatteryChargingFull
-    )
-    else -> stepData(2)
-}
+private const val TOTAL_STEPS = 8
 
 /**
  * Whether Android is already leaving this app alone in the background.

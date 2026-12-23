@@ -128,6 +128,7 @@
     </plurals>
     <string name="nav_tools_menu">도구 메뉴</string>
     <string name="nav_clean">정리</string>
+    <string name="nav_enjoying">Hazel이 마음에 드시나요?</string>
     <string name="nav_incognito">시크릿</string>
     <string name="nav_incognito_on">시크릿 모드 켜짐, 다운로드가 기록되지 않아요</string>
 
@@ -243,14 +244,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">%2$d단계 중 %1$d단계</string>
     <string name="guide_step1_title">붙여넣기, 검색, 다운로드</string>
-    <string name="guide_step2_title">형식 선택</string>
-    <string name="guide_step4_title">배터리 최적화</string>
-    <string name="guide_step5_title">알림</string>
-    <string name="guide_step_paste_link">링크 하나, 여러 링크, 또는 재생목록 전체까지. 동영상과 오디오는 여기에서, 이미지, 스토리, 하이라이트는 갤러리 탭에서 저장하세요.</string>
-    <string name="guide_step_pick_format">카드를 탭해 각 화질의 크기와 코덱을 확인하고 원하는 형식을 정확히 고르세요.</string>
-    <string name="guide_step_battery_unrestricted">Android가 백그라운드 다운로드를 중단하지 않도록 배터리 사용을 제한 없음으로 설정해 주세요.</string>
-    <string name="guide_step_notifications">백그라운드에서도 다운로드 진행 상황과 완료 알림을 받아보세요. 알림 설정에서 받을 알림을 선택할 수 있어요.</string>
-    <string name="guide_notifications_button">알림 설정</string>
+    <string name="guide_step2_title">화질 선택</string>
+    <string name="guide_step4_title">멈추지 않는 다운로드</string>
+    <string name="guide_step_paste_link">링크 하나, 여러 개 또는 재생목록 전체.</string>
+    <string name="guide_step_pick_format">다운로드 카드를 탭해 형식을 고르고 크기를 확인하세요.</string>
+    <string name="guide_step_battery_unrestricted">Hazel이 배터리를 자유롭게 쓰게 하면 Android가 다운로드를 멈추지 않습니다.</string>
+    <string name="guide_tools_title">내 파일을 위한 도구</string>
+    <string name="guide_look_desc">색을 고르면 바로 바뀝니다.</string>
+    <string name="guide_updates_desc">Hazel이 스스로 할 일을 고르세요.</string>
+    <string name="guide_one_link">링크 하나</string>
+    <string name="guide_one_link_note">붙여넣으면 열립니다</string>
+    <string name="guide_many_links">여러 링크</string>
+    <string name="guide_many_links_note">한꺼번에</string>
+    <string name="guide_playlist">재생목록</string>
+    <string name="guide_playlist_note">전체 또는 일부</string>
+    <string name="guide_video_audio">동영상, 오디오</string>
+    <string name="guide_photos">사진, 스토리</string>
+    <string name="guide_studio_note">동영상과 음악 편집</string>
+    <string name="guide_trimmer_note">일부 잘라내기</string>
+    <string name="guide_converter_note">동영상을 오디오로</string>
+    <string name="guide_lyrics_note">노래를 따라가는 가사</string>
+    <string name="guide_clean_note">숨은 정보 제거</string>
+    <string name="guide_updates_notify_note">새 버전이 나오면</string>
+    <string name="guide_updates_ytdlp_note">사이트가 계속 작동</string>
+    <string name="guide_updates_gallerydl_note">갤러리가 계속 작동</string>
+    <string name="guide_updates_hazel_note">새 버전 다운로드</string>
+    <string name="guide_updates_wifi_note">모바일 데이터 절약</string>
+    <string name="guide_battery_free">배터리 제한 없음</string>
+    <string name="guide_battery_free_note">Android가 Hazel을 멈추지 않음</string>
+    <string name="guide_screen_off">화면 꺼짐</string>
+    <string name="guide_screen_off_note">계속 다운로드</string>
+    <string name="guide_long_playlists">긴 재생목록</string>
+    <string name="guide_long_playlists_note">백그라운드에서 계속</string>
     <string name="guide_allow">허용</string>
     <string name="guide_deny">거부</string>
     <string name="guide_skip">건너뛰기</string>
@@ -778,13 +803,9 @@
     <string name="sponsor_bmac_subtitle">계정 없이 간편하게 일회성으로 후원할 수 있어요.</string>
     <string name="sponsor_section_free">무료로도 큰 힘이 돼요</string>
     <string name="sponsor_star_title">프로젝트에 스타 누르기</string>
-    <string name="sponsor_star_subtitle">사람들이 앱을 써보기 전에 가장 먼저 확인하는 숫자예요.</string>
     <string name="sponsor_share_title">주변에 알려주기</string>
-    <string name="sponsor_share_subtitle">입소문이 이 앱의 유일한 홍보 수단이에요.</string>
     <string name="sponsor_issues_title">문제 제보하기</string>
-    <string name="sponsor_issues_subtitle">작동하지 않는 사이트를 알려주시면 해결하는 데 큰 도움이 돼요.</string>
     <string name="sponsor_source_title">소스 코드 살펴보기</string>
-    <string name="sponsor_source_subtitle">모든 코드가 공개되어 있으며 풀 리퀘스트를 환영해요.</string>
     <string name="sponsor_section_developer">개발자</string>
     <string name="sponsor_developer_subtitle">제 GitHub 프로필과 다른 프로젝트들이에요.</string>
     <string name="sponsor_share_message">거의 모든 사이트에서 동영상, 음악, 사진을 저장할 수 있는 Hazel을 쓰고 있어요. 무료 오픈소스에 광고도 없어요. 한번 써보세요:</string>
@@ -1816,7 +1837,7 @@
     <string name="shortcut_search">검색</string>
     <string name="shortcut_converter">변환기</string>
     <string name="guide_step_share_title">Hazel로 공유하기</string>
-    <string name="guide_tools_desc">휴대폰에 있는 노래와 동영상을 편집하세요. 설정 &gt; 도구에 있습니다.</string>
+    <string name="guide_tools_desc">홈 상단의 Hazel을 탭하면 찾을 수 있습니다.</string>
     <string name="advanced_section_network">네트워크</string>
     <string name="advanced_proxy">프록시</string>
     <string name="proxy_error_unreachable">고급 설정에 지정된 프록시로 연결할 수 없어요. 프록시가 실행 중이고 주소가 올바른지 확인해 주세요.</string>
@@ -1944,6 +1965,7 @@
     <string name="upd_permission_text">이 업데이트를 완료하려면 Hazel에 출처를 알 수 없는 앱 설치 권한을 허용해 주세요. 다음 화면에서 설정이 열려요.</string>
     <string name="upd_permission_settings">설정</string>
     <string name="guide_updates_ytdlp">yt-dlp 자동</string>
+    <string name="guide_updates_gallerydl">gallery-dl 자동</string>
     <string name="guide_updates_hazel">Hazel 자동</string>
     <string name="guide_updates_wifi">Wi-Fi 전용</string>
     <string name="upd_failure_no_space">업데이트를 설치할 저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도해 주세요.</string>

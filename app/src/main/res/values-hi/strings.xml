@@ -129,6 +129,7 @@
     </plurals>
     <string name="nav_tools_menu">टूल मेन्यू</string>
     <string name="nav_clean">साफ़ करें</string>
+    <string name="nav_enjoying">Hazel पसंद है?</string>
     <string name="nav_incognito">गुप्त मोड</string>
     <string name="nav_incognito_on">गुप्त मोड चालू है, डाउनलोड दर्ज नहीं होंगे</string>
 
@@ -249,14 +250,38 @@
     <!-- GettingStartedDialog -->
     <string name="guide_step_badge">चरण %1$d का %2$d</string>
     <string name="guide_step1_title">पेस्ट, खोजें, डाउनलोड</string>
-    <string name="guide_step2_title">फ़ॉर्मैट चयन</string>
-    <string name="guide_step4_title">बैटरी ऑप्टिमाइज़ेशन</string>
-    <string name="guide_step5_title">सूचनाएं</string>
-    <string name="guide_step_paste_link">एक लिंक, कई लिंक या पूरी प्लेलिस्ट। वीडियो और ऑडियो यहाँ; इमेज, स्टोरी और हाइलाइट गैलरी टैब में।</string>
-    <string name="guide_step_pick_format">सटीक फ़ॉर्मेट चुनने के लिए कार्ड टैप करें, हर क्वालिटी के साइज़ और कोडेक के साथ।</string>
-    <string name="guide_step_battery_unrestricted">बैटरी उपयोग अप्रतिबंधित करें ताकि Android बैकग्राउंड डाउनलोड न रोके।</string>
-    <string name="guide_step_notifications">डाउनलोड की प्रगति और पूरे हुए डाउनलोड की सूचना पाएँ, बैकग्राउंड में भी। कौन-सी सूचनाएँ मिलें, यह सूचना सेटिंग्स में चुनें।</string>
-    <string name="guide_notifications_button">सूचना सेटिंग्स</string>
+    <string name="guide_step2_title">अपनी क्वालिटी चुनें</string>
+    <string name="guide_step4_title">डाउनलोड चलते रहें</string>
+    <string name="guide_step_paste_link">एक लिंक, कई लिंक या पूरी प्लेलिस्ट।</string>
+    <string name="guide_step_pick_format">फ़ॉर्मैट चुनने और साइज़ देखने के लिए डाउनलोड का कार्ड टैप करें।</string>
+    <string name="guide_step_battery_unrestricted">Hazel को बैटरी खुलकर इस्तेमाल करने दें, ताकि Android डाउनलोड न रोके।</string>
+    <string name="guide_tools_title">आपकी फ़ाइलों के उपकरण</string>
+    <string name="guide_look_desc">रंग चुनें। यहीं बदल जाएगा।</string>
+    <string name="guide_updates_desc">चुनें कि Hazel अपने आप क्या करे।</string>
+    <string name="guide_one_link">एक लिंक</string>
+    <string name="guide_one_link_note">पेस्ट करें, खुल जाएगा</string>
+    <string name="guide_many_links">कई लिंक</string>
+    <string name="guide_many_links_note">सब एक साथ</string>
+    <string name="guide_playlist">प्लेलिस्ट</string>
+    <string name="guide_playlist_note">पूरी या कुछ हिस्सा</string>
+    <string name="guide_video_audio">वीडियो, ऑडियो</string>
+    <string name="guide_photos">फ़ोटो, स्टोरी</string>
+    <string name="guide_studio_note">वीडियो और संगीत एडिट करें</string>
+    <string name="guide_trimmer_note">कोई हिस्सा काटें</string>
+    <string name="guide_converter_note">वीडियो से ऑडियो</string>
+    <string name="guide_lyrics_note">गाने के साथ चलें</string>
+    <string name="guide_clean_note">छिपी जानकारी हटाएँ</string>
+    <string name="guide_updates_notify_note">नया वर्शन आने पर</string>
+    <string name="guide_updates_ytdlp_note">साइटें चालू रखता है</string>
+    <string name="guide_updates_gallerydl_note">गैलरी चालू रखता है</string>
+    <string name="guide_updates_hazel_note">नए वर्शन डाउनलोड करता है</string>
+    <string name="guide_updates_wifi_note">मोबाइल डेटा बचाता है</string>
+    <string name="guide_battery_free">बैटरी पर रोक नहीं</string>
+    <string name="guide_battery_free_note">Android Hazel को नहीं रोकता</string>
+    <string name="guide_screen_off">स्क्रीन बंद</string>
+    <string name="guide_screen_off_note">डाउनलोड जारी</string>
+    <string name="guide_long_playlists">लंबी प्लेलिस्ट</string>
+    <string name="guide_long_playlists_note">बैकग्राउंड में चलती रहें</string>
     <string name="guide_allow">अनुमति दें</string>
     <string name="guide_deny">अस्वीकार करें</string>
     <string name="guide_skip">छोड़ें</string>
@@ -793,13 +818,9 @@
     <string name="sponsor_bmac_subtitle">एक बार का, खाते की ज़रूरत नहीं।</string>
     <string name="sponsor_section_free">कुछ खर्च नहीं, मदद उतनी ही</string>
     <string name="sponsor_star_title">प्रोजेक्ट को स्टार दें</string>
-    <string name="sponsor_star_subtitle">ऐप आज़माने से पहले लोग यही एक आँकड़ा देखते हैं।</string>
     <string name="sponsor_share_title">किसी को इसके बारे में बताएँ</string>
-    <string name="sponsor_share_subtitle">इस ऐप का पूरा प्रचार बस लोगों की बातचीत है।</string>
     <string name="sponsor_issues_title">जो टूटे, उसकी ख़बर दें</string>
-    <string name="sponsor_issues_subtitle">जो साइट काम करना बंद कर दे, उसका सुधार कोई और नहीं लिख सकता।</string>
     <string name="sponsor_source_title">कोड पढ़ें</string>
-    <string name="sponsor_source_subtitle">इसकी हर पंक्ति सार्वजनिक है, और पुल रिक्वेस्ट का स्वागत है।</string>
     <string name="sponsor_section_developer">डेवलपर</string>
     <string name="sponsor_developer_subtitle">मेरी GitHub प्रोफ़ाइल और अन्य प्रोजेक्ट।</string>
     <string name="sponsor_share_message">मैं लगभग किसी भी साइट से वीडियो, संगीत और फ़ोटो सेव करने के लिए Hazel इस्तेमाल करता हूँ। मुफ़्त, ओपन सोर्स और बिना विज्ञापन। आज़माकर देखें:</string>
@@ -1840,7 +1861,7 @@
     <string name="shortcut_search">खोजें</string>
     <string name="shortcut_converter">कन्वर्टर</string>
     <string name="guide_step_share_title">Hazel पर शेयर करें</string>
-    <string name="guide_tools_desc">फ़ोन में पहले से मौजूद गाने और वीडियो बदलें। ये प्राथमिकताएँ &gt; उपकरण में मिलेंगे।</string>
+    <string name="guide_tools_desc">इन्हें पाने के लिए होम में सबसे ऊपर Hazel टैप करें।</string>
     <string name="ytdlp_update_channel_name">इंजन अपडेट</string>
     <string name="ytdlp_update_channel_description">yt-dlp इंजन अपडेट की सूचनाएं</string>
     <string name="ytdlp_update_available_title">yt-dlp %1$s उपलब्ध है</string>
@@ -1993,6 +2014,7 @@
     <string name="upd_permission_text">यह अपडेट पूरा करने के लिए Hazel को अज्ञात ऐप्स इंस्टॉल करने दें। आगे सेटिंग्स खुलेंगी।</string>
     <string name="upd_permission_settings">सेटिंग्स</string>
     <string name="guide_updates_ytdlp">yt-dlp ऑटो</string>
+    <string name="guide_updates_gallerydl">gallery-dl ऑटो</string>
     <string name="guide_updates_hazel">Hazel ऑटो</string>
     <string name="guide_updates_wifi">सिर्फ़ वाई-फ़ाई</string>
     <string name="upd_failure_no_space">इस डिवाइस पर अपडेट इंस्टॉल करने के लिए पर्याप्त खाली स्टोरेज नहीं है। कुछ जगह खाली करें और फिर कोशिश करें।</string>
