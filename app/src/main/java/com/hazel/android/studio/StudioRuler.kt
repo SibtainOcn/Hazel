@@ -45,4 +45,21 @@ object StudioRuler {
     }
 }
 
+/** How far the timeline is zoomed, in dp for one second. Every row is drawn at the same. */
+object StudioZoom {
+    /** Where every edit starts, whatever is in it. */
+    const val NORMAL = 40f
+    /** A short edit goes no further out than this. */
+    private const val FAR = 10f
+
+    /** Zoomed out as far as it goes: a long edit just fits in [width]. */
+    fun least(width: Float, lengthUs: Long): Float = minOf(FAR, width * 0.9f / (lengthUs / 1e6f).coerceAtLeast(0.1f))
+
+    /** The zoom [kept], or the normal one where it is 0, within what [width] and the edit's length allow. */
+    fun of(kept: Float, width: Float, lengthUs: Long, most: Float): Float {
+        val least = least(width, lengthUs)
+        return (if (kept > 0f) kept else NORMAL).coerceIn(least, maxOf(least, most))
+    }
+}
+
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.

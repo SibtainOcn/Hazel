@@ -190,6 +190,13 @@ class StudioStoreTest {
     }
 
     @Test
+    fun `a zoom from before every edit opened at the same one is left`() {
+        val old = org.json.JSONObject(StudioStore.encode(edit))
+        old.put("zoom", old.remove("pace"))
+        assertEquals(edit.copy(zoom = 0f), StudioStore.decode(old.toString()))
+    }
+
+    @Test
     fun `picked songs are read whether or not an edit was kept`() {
         for (kept in listOf(null, edit)) {
             if (kept != null) StudioStore.save(context, kept)
