@@ -17,6 +17,8 @@ import android.net.Uri
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import com.hazel.android.lyrics.LyricLine
+import com.hazel.android.lyrics.LyricWord
 import com.hazel.android.trimmer.AudioConvert
 import com.hazel.android.trimmer.CoverChoice
 import com.hazel.android.trimmer.FileTrimmer
@@ -84,6 +86,19 @@ class StudioStoreTest {
             now = mixed.now.copy(rows = mixed.now.rows + StudioRow(fronts, RowKind.OVER), look = StudioLook(fade = 40)), previewSide = 480
         )
         assertEquals(layered, StudioStore.decode(StudioStore.encode(layered)))
+    }
+
+    @Test
+    fun `lyrics come back with their words, look and times, written once for all steps`() {
+        val sheet = LyricSheet(listOf(LyricLine(1_000, "Zwölf \"Uhr\"", listOf(LyricWord(1_000, "Zwölf "), LyricWord(1_400, "\"Uhr\""))), LyricLine(4_000, "دل کی")), "PICKED", "lrclib", "77")
+        val sung = start.putLyrics(2, sheet, -250, 9)
+        val alone = sung.changeClip(9) {
+            it.copy(place = StudioPlace(0.1f, 0.3f, 1.2f), lyrics = it.lyrics!!.copy(layout = LyricLayout.TWO, reveal = LyricReveal.SINGLE, font = StudioFont.MONO, sung = 5, ground = 7, cover = 30, follow = false))
+        }!!
+        val kept = edit.copy(past = listOf(start, sung), now = alone, future = emptyList(), selected = 9)
+        val text = StudioStore.encode(kept)
+        assertEquals(kept, StudioStore.decode(text))
+        assertEquals(1, JSONObject(text).getJSONArray("sheets").length())
     }
 
     @Test

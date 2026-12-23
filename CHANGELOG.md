@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping Hazel at the top of Home or Gallery opens the tools and incognito right there; support stays in Preferences.
 - A home-screen widget with Studio and Clean, which are in the app icon's shortcuts too in place of Preferences.
 - Hazel Studio's timeline has the main row on top and one row each for overlays, audio and text; tapping one opens all of its rows.
+- Hazel Studio puts lyrics on a video, one set for each audio or video, that follow their music and light up as they are sung.
 - A video made in Hazel Studio gets a cover, a moment of the video or a picture.
 - The add button on Hazel Studio's timeline stays in place while the clips move.
 - The tick of a finished Hazel Studio export springs in and draws itself.

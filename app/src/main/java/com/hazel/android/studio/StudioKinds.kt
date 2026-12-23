@@ -12,15 +12,19 @@
 package com.hazel.android.studio
 
 /** What a clip beside the main row is, in the order the timeline shows them under it. */
-enum class LayerKind { OVERLAY, AUDIO, TEXT;
+enum class LayerKind { OVERLAY, AUDIO, LYRICS, TEXT;
 
-    val rows: RowKind get() = if (this == AUDIO) RowKind.AUDIO else RowKind.OVER
+    val rows: RowKind get() = when (this) {
+        AUDIO -> RowKind.AUDIO
+        LYRICS -> RowKind.LYRICS
+        else -> RowKind.OVER
+    }
 }
 
 /** The clips of one kind in one row. [row] counts the rows of the project, where words and pictures may share one. */
 data class KindRow(val row: Int, val clips: List<StudioClip>)
 
-private fun StudioClip.kind(rows: RowKind) = if (rows == RowKind.AUDIO) LayerKind.AUDIO else if (made) LayerKind.TEXT else LayerKind.OVERLAY
+private fun StudioClip.kind(rows: RowKind) = if (rows == RowKind.AUDIO) LayerKind.AUDIO else if (rows == RowKind.LYRICS) LayerKind.LYRICS else if (made) LayerKind.TEXT else LayerKind.OVERLAY
 
 /** What the clip called [id] is; null for one of the main row. */
 fun StudioProject.layerKindOf(id: Long?): LayerKind? = layer(id)?.kind(kindOf(id))
@@ -32,7 +36,7 @@ fun StudioProject.layerKindOf(id: Long?): LayerKind? = layer(id)?.kind(kindOf(id
 fun StudioProject.shown(kind: LayerKind): List<KindRow> = of(kind.rows)
     .mapIndexed { i, row -> KindRow(i, row.clips.filter { it.kind(kind.rows) == kind }) }
     .filter { it.clips.isNotEmpty() }
-    .let { if (kind == LayerKind.AUDIO) it else it.reversed() }
+    .let { if (kind.rows == RowKind.OVER) it.reversed() else it }
 
 /** One of the clips drawn over each other in a single row. The [head] of one is seen where nothing covers its start. */
 data class MergedClip(val clip: StudioClip, val head: Boolean)
@@ -64,6 +68,8 @@ data class StudioDrop(val lane: Int, val joins: Boolean, val above: Boolean) {
 fun StudioProject.dropOf(id: Long, lane: Int, startUs: Long): StudioDrop? {
     val clip = layer(id) ?: return null
     val rows = shown(layerKindOf(id)!!)
+    // Lyrics keep the row of their song.
+    if (clip.lyrics != null) return StudioDrop(rows.indexOfFirst { row -> row.clips.any { it.id == id } }, joins = true, above = false)
     if (lane < 0) return StudioDrop(0, joins = false, above = true)
     if (lane > rows.lastIndex) return StudioDrop(rows.lastIndex, joins = false, above = false)
     val own = rows.indexOfFirst { row -> row.clips.any { it.id == id } }

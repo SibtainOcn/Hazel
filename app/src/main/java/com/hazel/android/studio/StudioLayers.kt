@@ -204,7 +204,7 @@ internal fun followed(us: Long, before: StudioRow, now: StudioRow): Long {
 }
 
 /** At [atUs] and cut where the main row ends; earlier than asked only where nothing of it would be left. */
-private fun StudioClip.fitted(atUs: Long, wholeUs: Long): StudioClip {
+internal fun StudioClip.fitted(atUs: Long, wholeUs: Long): StudioClip {
     val room = wholeUs - atUs
     val length = lengthUs.coerceAtMost(if (room >= StudioRow.MIN_US) room else wholeUs)
     return copy(startUs = if (room >= StudioRow.MIN_US) atUs.coerceAtLeast(0) else wholeUs - length, toUs = if (length == lengthUs) toUs else fromUs + filed(length))

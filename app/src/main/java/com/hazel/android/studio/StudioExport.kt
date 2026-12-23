@@ -15,6 +15,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.PowerManager
+import android.system.Os
+import android.system.OsConstants
 import android.util.Log
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
@@ -266,7 +268,8 @@ object StudioExport {
             engine.runVideo(
                 parts, canvas, { source(it).audio },
                 { stills[it.source]?.second ?: source(it).picture!! }, { stills[it.source]?.first },
-                output, metadata, layers, overs, project.look, behind, film?.let { of -> { grab -> poster(app, of, parts, canvas, work, grab) } }, { at(Step.JOINING) }, tell
+                output, metadata, layers, overs, project.look, behind, StudioLyricFilm.of(StudioArt(app), project, canvas), { pipe(app) },
+                film?.let { of -> { grab -> poster(app, of, parts, canvas, work, grab) } }, { at(Step.JOINING) }, tell
             )
         }
         if (!done) return State.Idle
@@ -279,6 +282,12 @@ object StudioExport {
         DownloadHistoryRepository.record(app, entry)
         // Read back: the user's tag rules may have moved the file as it was recorded.
         return State.Saved(DownloadHistoryRepository.getHistory(app).first().firstOrNull { it.id == entry.id } ?: entry)
+    }
+
+    private fun pipe(app: Context) = File(app.cacheDir, "studio.pipe").also {
+        // One a killed export left.
+        it.delete()
+        Os.mkfifo(it.absolutePath, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
     }
 
     private fun at(step: Step) = _state.update { if (it is State.Running) it.copy(step = step) else it }

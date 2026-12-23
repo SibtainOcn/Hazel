@@ -92,6 +92,8 @@ class StudioArt(private val context: Context) {
         StudioFont.HAND -> Typeface.create("cursive", Typeface.BOLD)
     }.also { faces[font.ordinal] = it }
 
+    val lyrics = StudioLyricArt(::face)
+
     /** For the chips that offer it. */
     fun typeface(font: StudioFont): Typeface = face(font)
 
@@ -120,6 +122,7 @@ class StudioArt(private val context: Context) {
      */
     @Synchronized
     fun spot(clip: StudioClip, place: StudioPlace, aspect: Float, width: Float, height: Float): StudioSpot {
+        clip.lyrics?.let { return lyrics.spot(it, place, width, height) }
         val short = min(width, height)
         val w = clip.words
         val d = clip.drawing
@@ -192,6 +195,10 @@ class StudioArt(private val context: Context) {
         canvas.restoreToCount(saved)
     }
 
+    @Synchronized
+    fun draw(canvas: Canvas, clip: StudioClip, place: StudioPlace, us: Long, width: Float, height: Float, look: FloatArray?) =
+        lyrics.draw(canvas, clip, place, us, width, height, look?.let { Paint().apply { colorFilter = ColorMatrixColorFilter(it) } })
+
     private var sheet: Bitmap? = null
     private var sheetOf: Any? = null
 
@@ -252,28 +259,33 @@ class StudioArt(private val context: Context) {
         val spot = spot(clip, clip.place, picture?.let { it.width.toFloat() / it.height } ?: 1f, width.toFloat(), height.toFloat())
         // The shadow and the soft edges reach out a little.
         val out = min(width, height) * 0.03f * clip.place.zoom.coerceAtLeast(1f) + 2
-        val corners = listOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f).map { (u, v) -> spot.on(u, v) }
-        val left = (corners.minOf { it.first } - out).toInt().coerceIn(0, width) / 2 * 2
-        val top = (corners.minOf { it.second } - out).toInt().coerceIn(0, height) / 2 * 2
-        val right = ceil(corners.maxOf { it.first } + out).toInt().coerceIn(0, width)
-        val bottom = ceil(corners.maxOf { it.second } + out).toInt().coerceIn(0, height)
-        if (right - left < 2 || bottom - top < 2) return null
-        val bitmap = Bitmap.createBitmap((right - left + 1) / 2 * 2, (bottom - top + 1) / 2 * 2, Bitmap.Config.ARGB_8888)
+        val (left, top, right, bottom) = reach(listOf(spot), out, width, height) ?: return null
+        val bitmap = Bitmap.createBitmap(right - left, bottom - top, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.translate(-left.toFloat(), -top.toFloat())
         draw(canvas, clip, clip.place, picture, width.toFloat(), height.toFloat(), look)
         return Triple(bitmap, left, top)
     }
 
-    private companion object {
+    companion object {
+        /** The even edges of what shows of [spots] and [out] around them on a video of [width] by [height]: left, top, right and bottom. */
+        fun reach(spots: List<StudioSpot>, out: Float, width: Int, height: Int): IntArray? {
+            val corners = spots.flatMap { spot -> listOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f).map { (u, v) -> spot.on(u, v) } }
+            val left = (corners.minOf { it.first } - out).toInt().coerceIn(0, width) / 2 * 2
+            val top = (corners.minOf { it.second } - out).toInt().coerceIn(0, height) / 2 * 2
+            val right = ceil(corners.maxOf { it.first } + out).toInt().coerceIn(0, width)
+            val bottom = ceil(corners.maxOf { it.second } + out).toInt().coerceIn(0, height)
+            return if (right - left < 2 || bottom - top < 2) null else intArrayOf(left, top, left + (right - left + 1) / 2 * 2, top + (bottom - top + 1) / 2 * 2)
+        }
+
         /** The size words are laid out at. */
-        const val EM = 100f
+        private const val EM = 100f
         /** Words as tall as this share of the video's short side. */
-        const val SIZE = 0.13f
-        const val SIDE = 30f
-        const val EDGE = 12f
-        const val ROUND = 20f
-        const val SHADOW = 0x73000000
+        private const val SIZE = 0.13f
+        private const val SIDE = 30f
+        private const val EDGE = 12f
+        private const val ROUND = 20f
+        private const val SHADOW = 0x73000000
     }
 }
 

@@ -33,9 +33,11 @@ data class StudioClip(
     /** Percent of the file's own pace, from [SLOWEST] to [FASTEST]. */
     val speed: Int = 100,
     /** The sound gets higher or lower along with the [speed]. */
-    val pitched: Boolean = false
+    val pitched: Boolean = false,
+    /** Those of a song, in a row of their own. */
+    val lyrics: StudioLyrics? = null
 ) {
-    val made: Boolean get() = words != null || drawing != null
+    val made: Boolean get() = words != null || drawing != null || lyrics != null
     /** How long it plays. [fromUs] and [toUs] are times of the file; [played] and [filed] lead from one to the other. */
     val lengthUs: Long get() = played(toUs - fromUs)
     val endUs: Long get() = startUs + lengthUs
@@ -74,8 +76,8 @@ data class StudioClip(
     }
 }
 
-/** The main row plays back to back. Clips of the other rows are placed at any time: under it they only sound, over it they are seen in front of it. */
-enum class RowKind { MAIN, AUDIO, OVER }
+/** The main row plays back to back. Clips of the other rows are placed at any time: under it they only sound, over it they are seen in front of it, and lyrics are in front of all. */
+enum class RowKind { MAIN, AUDIO, OVER, LYRICS }
 
 /** One row of the timeline. Every change returns a new row. Finding, cutting and moving follow the main row's rules. */
 data class StudioRow(val clips: List<StudioClip> = emptyList(), val kind: RowKind = RowKind.MAIN) {

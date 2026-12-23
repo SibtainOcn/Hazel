@@ -85,6 +85,8 @@ internal object StudioIcons {
 
     val Text by lazy { studioIcon("StudioText", "M5 4v3h5.5v12h3V7H19V4z") }
 
+    val Lyrics by lazy { studioIcon("StudioLyrics", "M7 4h3v13h8v3H7z") }
+
     val Draw by lazy {
         studioIcon(
             "StudioDraw",

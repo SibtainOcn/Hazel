@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.runtime.snapshots.Snapshot
+import com.hazel.android.studio.lyrics
 import androidx.compose.runtime.referentialEqualityPolicy
 import com.hazel.android.studio.ifRoom
 import com.hazel.android.studio.StudioRow
@@ -190,6 +192,8 @@ internal fun StudioStage(
     val fronts by remember(timeline) {
         derivedStateOf { overs.map { row -> timeline.lineUs.let { us -> row.clips.firstOrNull { us in it.startUs until it.endUs } } } }
     }
+    val sung by rememberUpdatedState(state.shown.lyrics)
+    val singing by remember(timeline) { derivedStateOf { timeline.lineUs.let { us -> sung.filter { us in it.startUs until it.endUs } } } }
     val hint = stringResource(R.string.studio_text_type)
 
     /** The number of the player that has the videos of [row]. A panel may show a row more than the player knows of yet. */
@@ -240,7 +244,7 @@ internal fun StudioStage(
         val spot = StudioFrame.spot(resting, picture.aspect, w, h)
         val seenWhole = StudioFrame.spot(resting, picture.aspect, width, height)
         val now by rememberUpdatedState(
-            Now(state, seen, if (cropping) emptyList() else fronts.filterNotNull(), sheet, seenWhole, picture.aspect, played.playing, vm.art, hint)
+            Now(state, seen, if (cropping) emptyList() else singing.asReversed() + fronts.filterNotNull(), sheet, seenWhole, picture.aspect, played.playing, vm.art, hint)
         )
         val margin = with(density) { MARGIN.toPx() }
         /** How far up it goes to show what is being edited above a panel that takes some of the preview. */
@@ -320,6 +324,16 @@ internal fun StudioStage(
                                 else vm.art.draw(it.nativeCanvas, front, touch.placeOf(front), line, size.width, size.height, colours)
                             }
                         }
+                    }
+                }
+                if (!cropping) for (of in singing) key(of.id) {
+                    val colours = StudioLook.of(state.shown.look)
+                    // Drawn again only when it looks different, and not for every frame of the video.
+                    val looks by remember(of) { derivedStateOf { vm.art.lyrics.look(of, timeline.lineUs) } }
+                    Canvas(Modifier.fillMaxSize()) {
+                        if (looks == null) return@Canvas
+                        val us = Snapshot.withoutReadObservation { timeline.lineUs }
+                        drawIntoCanvas { vm.art.draw(it.nativeCanvas, of, touch.placeOf(of), us, size.width, size.height, colours) }
                     }
                 }
             }
@@ -431,7 +445,7 @@ private class Now(
     }
 
     /** The open panel is about the chosen one, or the whole video, and stays with it. */
-    val locked: Boolean get() = state.panel == StudioPanel.TEXT || state.panel == StudioPanel.ADJUST || state.panel == StudioPanel.VOLUME
+    val locked: Boolean get() = state.panel == StudioPanel.TEXT || state.panel == StudioPanel.ADJUST || state.panel == StudioPanel.VOLUME || state.panel == StudioPanel.LYRICS
 
     /** Whether its frame has a button that takes it away. */
     fun removes(of: StudioClip) = of.id != clip.id && state.panel == null
