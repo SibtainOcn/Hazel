@@ -739,7 +739,6 @@
         <item quantity="other">%d cópias limpas salvas</item>
     </plurals>
     <string name="clean_result_none">Nenhuma cópia foi salva</string>
-    <string name="clean_result_body">Salvo em %1$s. Os arquivos escolhidos não foram alterados.</string>
     <string name="clean_result_stopped">Parado antes de limpar o restante.</string>
     <string name="clean_result_failed">Não salvos</string>
     <string name="clean_cleanup_label">Cópias limpas inacabadas</string>
@@ -1357,8 +1356,7 @@
     <string name="notification_action_dismiss">Dispensar</string>
     <string name="widget_quick_actions_label">Ações rápidas do Hazel</string>
     <string name="widget_quick_actions_description">Cole um link copiado ou abra seus downloads</string>
-    <string name="widget_studio_label">Hazel Studio e Limpar</string>
-    <string name="widget_studio_description">Abra o Studio ou limpe os metadados de um arquivo</string>
+    <string name="widget_clean_label">Hazel Limpar</string>
     <string name="widget_tools_label">Ferramentas do Hazel</string>
     <string name="widget_tools_description">Corte ou converta um arquivo, ou adicione letra a uma música</string>
     <string name="notification_time_limit_title">Limite em segundo plano atingido</string>

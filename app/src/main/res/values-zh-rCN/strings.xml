@@ -711,7 +711,6 @@
         <item quantity="other">已保存 %d 个副本</item>
     </plurals>
     <string name="clean_result_none">未保存任何副本</string>
-    <string name="clean_result_body">已保存到 %1$s。所选文件未被更改。</string>
     <string name="clean_result_stopped">在清除其余文件之前已停止。</string>
     <string name="clean_result_failed">未保存</string>
     <string name="clean_cleanup_label">未完成的副本</string>
@@ -1275,8 +1274,7 @@
     <string name="notification_action_dismiss">关闭</string>
     <string name="widget_quick_actions_label">Hazel 快捷操作</string>
     <string name="widget_quick_actions_description">粘贴复制的链接或打开下载</string>
-    <string name="widget_studio_label">Hazel Studio 与清理</string>
-    <string name="widget_studio_description">打开 Studio，或清除文件的元数据</string>
+    <string name="widget_clean_label">Hazel 清理</string>
     <string name="widget_tools_label">Hazel 工具</string>
     <string name="widget_tools_description">剪辑或转换文件，或为歌曲添加歌词</string>
     <string name="notification_time_limit_title">已达到后台运行上限</string>

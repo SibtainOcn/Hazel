@@ -711,7 +711,6 @@
         <item quantity="other">사본 %d개 저장됨</item>
     </plurals>
     <string name="clean_result_none">저장된 사본 없음</string>
-    <string name="clean_result_body">%1$s에 저장했습니다. 선택한 파일은 바뀌지 않았습니다.</string>
     <string name="clean_result_stopped">나머지를 지우기 전에 중지했습니다.</string>
     <string name="clean_result_failed">저장 안 됨</string>
     <string name="clean_cleanup_label">끝나지 않은 사본</string>
@@ -1298,8 +1297,7 @@
     <string name="notification_action_dismiss">닫기</string>
     <string name="widget_quick_actions_label">Hazel 빠른 작업</string>
     <string name="widget_quick_actions_description">복사한 링크 붙여넣기 또는 다운로드 열기</string>
-    <string name="widget_studio_label">Hazel Studio 및 정리</string>
-    <string name="widget_studio_description">Studio를 열거나 파일의 메타데이터를 지웁니다</string>
+    <string name="widget_clean_label">Hazel 정리</string>
     <string name="widget_tools_label">Hazel 도구</string>
     <string name="widget_tools_description">파일을 자르거나 변환하고, 노래에 가사를 추가</string>
     <string name="notification_time_limit_title">백그라운드 한도 도달</string>

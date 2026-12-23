@@ -12,6 +12,7 @@
 package com.hazel.android.ui.screens.studio
 
 import com.hazel.android.studio.lyrics
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.unit.Constraints
 import kotlinx.coroutines.withContext
@@ -982,7 +983,7 @@ private fun Clips(
     val drawingName = stringResource(R.string.studio_tool_draw)
     val drawn = remember(drawingName, density) { measurer.measure(drawingName, nameStyle, maxLines = 1, softWrap = false) }
     val letters = rememberVectorPainter(StudioIcons.Text)
-    val sings = rememberVectorPainter(StudioIcons.Lyrics)
+    val sings = rememberVectorPainter(Icons.AutoMirrored.Filled.Notes)
     val lineNames = remember(density) { HashMap<String, TextLayoutResult>() }
     val pencil = rememberVectorPainter(StudioIcons.Draw)
     val film = rememberVectorPainter(StudioIcons.Overlay)

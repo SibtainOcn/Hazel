@@ -513,7 +513,7 @@
             android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widgets: Media, Gallery and Downloads, as a row and as a 2x2 square; Trimmer, Converter and Lyrics; Studio and Clean. -->
+        <!-- Home-screen widgets: Media, Gallery and Downloads, as a row and as a 2x2 square; Trimmer, Converter and Lyrics; Studio and Clean, each a 2x2 square. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
             android:exported="true"
@@ -538,7 +538,7 @@
                 android:resource="@xml/quick_actions_square_widget_info" />
         </receiver>
 
-                <receiver
+        <receiver
             android:name=".widget.ToolsWidget"
             android:exported="true"
             android:label="@string/widget_tools_label">
@@ -551,7 +551,19 @@
         </receiver>
 
         <receiver
-            android:name=".widget.StudioWidget"
+            android:name=".widget.CleanSquareWidget"
+            android:exported="true"
+            android:label="@string/widget_clean_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clean_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.StudioSquareWidget"
             android:exported="true"
             android:label="@string/widget_studio_label">
             <intent-filter>

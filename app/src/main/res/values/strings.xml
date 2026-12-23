@@ -739,7 +739,6 @@
         <item quantity="other">Saved %d clean copies</item>
     </plurals>
     <string name="clean_result_none">No copies were saved</string>
-    <string name="clean_result_body">Saved to %1$s. The files you picked were not changed.</string>
     <string name="clean_result_stopped">Stopped before the rest were cleaned.</string>
     <string name="clean_result_failed">Not saved</string>
     <string name="clean_cleanup_label">Unfinished clean copies</string>
@@ -1387,8 +1386,8 @@
     <string name="notification_action_dismiss">Dismiss</string>
     <string name="widget_quick_actions_label">Hazel quick actions</string>
     <string name="widget_quick_actions_description">Paste a copied link or open your downloads</string>
-    <string name="widget_studio_label">Hazel Studio and Clean</string>
-    <string name="widget_studio_description">Open Studio, or clean a file’s metadata</string>
+    <string name="widget_studio_label" translatable="false">Hazel Studio</string>
+    <string name="widget_clean_label">Hazel Clean</string>
     <string name="widget_tools_label">Hazel tools</string>
     <string name="widget_tools_description">Trim or convert a file, or add lyrics to a song</string>
     <string name="notification_time_limit_title">Background limit reached</string>

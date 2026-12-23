@@ -725,7 +725,6 @@
         <item quantity="other">%d صاف کاپیاں محفوظ ہوئیں</item>
     </plurals>
     <string name="clean_result_none">کوئی کاپی محفوظ نہیں ہوئی</string>
-    <string name="clean_result_body">%1$s میں محفوظ ہوئی۔ آپ کی چنی ہوئی فائلیں نہیں بدلیں۔</string>
     <string name="clean_result_stopped">باقی فائلیں صاف ہونے سے پہلے روک دیا گیا۔</string>
     <string name="clean_result_failed">محفوظ نہیں ہوئیں</string>
     <string name="clean_cleanup_label">نامکمل صاف کاپیاں</string>
@@ -1340,8 +1339,7 @@
     <string name="notification_action_dismiss">بند کریں</string>
     <string name="widget_quick_actions_label">Hazel فوری اقدامات</string>
     <string name="widget_quick_actions_description">کاپی کیا گیا لنک پیسٹ کریں یا اپنے ڈاؤن لوڈز کھولیں</string>
-    <string name="widget_studio_label">Hazel Studio اور صاف کریں</string>
-    <string name="widget_studio_description">Studio کھولیں یا فائل کا میٹا ڈیٹا صاف کریں</string>
+    <string name="widget_clean_label">Hazel صاف کریں</string>
     <string name="widget_tools_label">Hazel ٹولز</string>
     <string name="widget_tools_description">فائل ٹرم یا تبدیل کریں، یا گانے میں بول شامل کریں</string>
     <string name="notification_time_limit_title">بیک گراؤنڈ کی حد پوری ہو گئی</string>

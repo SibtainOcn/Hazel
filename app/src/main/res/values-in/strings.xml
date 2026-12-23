@@ -711,7 +711,6 @@
         <item quantity="other">%d salinan bersih disimpan</item>
     </plurals>
     <string name="clean_result_none">Tidak ada salinan yang disimpan</string>
-    <string name="clean_result_body">Disimpan ke %1$s. File yang kamu pilih tidak diubah.</string>
     <string name="clean_result_stopped">Dihentikan sebelum sisanya dibersihkan.</string>
     <string name="clean_result_failed">Tidak disimpan</string>
     <string name="clean_cleanup_label">Salinan bersih yang belum selesai</string>
@@ -1275,8 +1274,7 @@
     <string name="notification_action_dismiss">Tutup</string>
     <string name="widget_quick_actions_label">Aksi cepat Hazel</string>
     <string name="widget_quick_actions_description">Tempel tautan yang disalin atau buka unduhan Anda</string>
-    <string name="widget_studio_label">Hazel Studio dan Bersihkan</string>
-    <string name="widget_studio_description">Buka Studio atau bersihkan metadata file</string>
+    <string name="widget_clean_label">Hazel Bersihkan</string>
     <string name="widget_tools_label">Alat Hazel</string>
     <string name="widget_tools_description">Pangkas atau konversi file, atau tambahkan lirik ke lagu</string>
     <string name="notification_time_limit_title">Batas latar belakang tercapai</string>

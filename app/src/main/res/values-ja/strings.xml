@@ -711,7 +711,6 @@
         <item quantity="other">%d 件のコピーを保存しました</item>
     </plurals>
     <string name="clean_result_none">コピーは保存されませんでした</string>
-    <string name="clean_result_body">%1$s に保存しました。選んだファイルは変更されていません。</string>
     <string name="clean_result_stopped">残りを処理する前に停止しました。</string>
     <string name="clean_result_failed">保存されなかったファイル</string>
     <string name="clean_cleanup_label">未完了のコピー</string>
@@ -1275,8 +1274,7 @@
     <string name="notification_action_dismiss">閉じる</string>
     <string name="widget_quick_actions_label">Hazel クイック操作</string>
     <string name="widget_quick_actions_description">コピーしたリンクを貼り付け、またはダウンロードを開く</string>
-    <string name="widget_studio_label">Hazel Studio とクリーン</string>
-    <string name="widget_studio_description">Studio を開く、またはファイルのメタデータを削除</string>
+    <string name="widget_clean_label">Hazel クリーン</string>
     <string name="widget_tools_label">Hazel ツール</string>
     <string name="widget_tools_description">ファイルをトリミング・変換、または曲に歌詞を追加</string>
     <string name="notification_time_limit_title">バックグラウンドの上限に達しました</string>

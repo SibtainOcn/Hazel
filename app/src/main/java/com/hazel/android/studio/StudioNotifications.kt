@@ -115,7 +115,7 @@ internal object StudioNotifications {
         runCatching { manager(context).notify(END_ID, builder.setAutoCancel(true).build()) }
     }
 
-    fun savedLine(context: Context, path: String, bytes: Long): String =
+    private fun savedLine(context: Context, path: String, bytes: Long): String =
         context.getString(R.string.studio_saved_line, path, android.text.format.Formatter.formatShortFileSize(context, bytes))
 
     fun reason(context: Context, end: StudioExport.State.Failed): String = when (end.reason) {

@@ -29,7 +29,7 @@ class SavedPicksTest {
             "content://a/2" to emptySet()
         )
         assertEquals(files, SavedPicks.read(SavedPicks.write(files)))
-        val result = CleanResult(2, listOf("Pictures/Hazel Clean"), listOf("a b.jpg" to MetadataCleaner.Problem.NO_ACCESS), stopped = true)
+        val result = CleanResult(2, listOf("a b.jpg" to MetadataCleaner.Problem.NO_ACCESS), stopped = true)
         assertEquals(result, SavedPicks.result(SavedPicks.write(result)))
         assertEquals(emptyList(), SavedPicks.read(listOf("mGONE x", "")))
         assertNull(SavedPicks.result(listOf("nonsense")))

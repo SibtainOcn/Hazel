@@ -40,7 +40,6 @@ internal object SavedPicks {
 
     fun write(result: CleanResult): ArrayList<String> = ArrayList<String>().apply {
         add("${result.saved} ${result.stopped}")
-        result.folders.forEach { add("d$it") }
         result.failed.forEach { (name, problem) -> add("p${problem.name} $name") }
     }
 
@@ -48,7 +47,6 @@ internal object SavedPicks {
         val head = saved.firstOrNull()?.split(' ')?.takeIf { it.size == 2 } ?: return null
         return CleanResult(
             saved = head[0].toIntOrNull() ?: return null,
-            folders = saved.filter { it.startsWith("d") }.map { it.drop(1) },
             failed = saved.filter { it.startsWith("p") }.mapNotNull { line ->
                 val problem = MetadataCleaner.Problem.entries.find { it.name == line.drop(1).substringBefore(' ') }
                 problem?.let { line.substringAfter(' ') to it }

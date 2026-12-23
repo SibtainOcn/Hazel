@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.studio
 
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
@@ -267,7 +268,7 @@ internal fun StudioBar(
                                 StudioTool.EDIT -> Icons.Filled.Edit
                                 StudioTool.FORWARD -> StudioIcons.Forward
                                 StudioTool.BACKWARD -> StudioIcons.Backward
-                                StudioTool.LYRICS -> StudioIcons.Lyrics
+                                StudioTool.LYRICS -> Icons.AutoMirrored.Filled.Notes
                                 StudioTool.LYRICS_STYLE -> Icons.Filled.Palette
                                 StudioTool.LYRICS_CHANGE -> Icons.Filled.Edit
                             },

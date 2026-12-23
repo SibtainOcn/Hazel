@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.preferences
 
+import android.text.format.Formatter
+import androidx.compose.foundation.shape.CircleShape
 import com.hazel.android.ui.components.AlertDialog
 import android.os.SystemClock
 import androidx.annotation.StringRes
@@ -110,7 +112,6 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioExport
-import com.hazel.android.studio.StudioNotifications
 import com.hazel.android.ui.components.ShapeIconButton
 import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.rememberAnimationsOn
@@ -191,9 +192,9 @@ internal fun ExportingPage(name: String, cover: String?, fraction: Float, @Strin
         }
         Spacer(Modifier.height(26.dp))
         Name(name)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(16.dp))
         Doing(doing, moves)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(28.dp))
         UpdateWavyProgress(fraction, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
@@ -206,7 +207,7 @@ internal fun ExportingPage(name: String, cover: String?, fraction: Float, @Strin
 /** The finished file and what can be done with it. [note] is what did not go as asked. */
 @Composable
 internal fun SavedPage(entry: HistoryEntry, note: String? = null, onDone: () -> Unit) = SavedPage(
-    entry.title, StudioNotifications.savedLine(LocalContext.current, entry.savedPath, entry.sizeBytes), listOf(entry), onDone
+    entry.title, listOf(entry), onDone
 ) {
     if (note != null) {
         Spacer(Modifier.height(22.dp))
@@ -214,9 +215,9 @@ internal fun SavedPage(entry: HistoryEntry, note: String? = null, onDone: () -> 
     }
 }
 
-/** What was saved: one of the [files] can be opened, several are shared together. [more] goes under the buttons. */
+/** What was saved: one of the [files] can be opened, several are shared together. Their size is under the [name], [more] goes under the buttons. */
 @Composable
-internal fun SavedPage(name: String, line: String, files: List<HistoryEntry>, onDone: () -> Unit, more: @Composable () -> Unit = {}) {
+internal fun SavedPage(name: String, files: List<HistoryEntry>, onDone: () -> Unit, more: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var properties by rememberSaveable { mutableStateOf(false) }
@@ -231,8 +232,14 @@ internal fun SavedPage(name: String, line: String, files: List<HistoryEntry>, on
         Tick()
         Spacer(Modifier.height(26.dp))
         Name(name)
-        Spacer(Modifier.height(3.dp))
-        Faint(line)
+        val size = files.sumOf { it.sizeBytes }
+        if (size > 0) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                Formatter.formatShortFileSize(context, size),
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.chip()
+            )
+        }
         if (files.isNotEmpty()) Spacer(Modifier.height(34.dp))
         if (files.isNotEmpty()) Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             val place = if (one != null) Modifier.weight(1f) else Modifier.width(96.dp)
@@ -269,6 +276,10 @@ internal fun SavedPage(name: String, line: String, files: List<HistoryEntry>, on
 private fun endless(moves: Boolean, end: Float, ms: Int): State<Float> =
     if (moves) rememberInfiniteTransition("working").animateFloat(0f, end, infiniteRepeatable(tween(ms, easing = LinearEasing)), "at") else remember { mutableFloatStateOf(0f) }
 
+/** The ground of a short label. */
+@Composable
+private fun Modifier.chip() = clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 16.dp, vertical = 8.dp)
+
 /** What is being done, with a light that passes over the words. */
 @Composable
 private fun Doing(@StringRes step: Int, moves: Boolean) {
@@ -282,7 +293,7 @@ private fun Doing(@StringRes step: Int, moves: Boolean) {
         },
         contentAlignment = Alignment.Center,
         label = "step",
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.chip()
     ) { now ->
         Text(
             stringResource(now),

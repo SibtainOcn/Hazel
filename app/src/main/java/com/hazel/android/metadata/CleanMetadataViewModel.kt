@@ -57,7 +57,6 @@ data class CleanState(
 
 data class CleanResult(
     val saved: Int,
-    val folders: List<String>,
     val failed: List<Pair<String, MetadataCleaner.Problem>>,
     val stopped: Boolean,
     /** The copies, while the app is open. */
@@ -149,7 +148,6 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
         _state.update { it.copy(progress = 0f) }
         job = viewModelScope.launch {
             val record = !SettingsRepository.getIncognito(getApplication()).first()
-            val folders = LinkedHashSet<String>()
             val failed = ArrayList<Pair<String, MetadataCleaner.Problem>>()
             val done = HashSet<Uri>()
             val copies = ArrayList<HistoryEntry>()
@@ -162,7 +160,6 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
                         done += file.uri
                         // Forgotten at once, so a save cut short by Android never writes this copy twice.
                         remember(without = done)
-                        folders += result.savedPath
                         // Small pictures are saved within one millisecond of each other.
                         lastId = maxOf(System.currentTimeMillis(), lastId + 1)
                         val copy = entry(lastId, item, result)
@@ -179,7 +176,7 @@ class CleanMetadataViewModel(application: Application, private val saved: SavedS
                 state.copy(
                     files = if (left.any { it.item?.problem == null }) left else emptyList(),
                     progress = null,
-                    result = if (stopped && done.isEmpty() && failed.isEmpty()) null else CleanResult(done.size, folders.toList(), failed, stopped, copies)
+                    result = if (stopped && done.isEmpty() && failed.isEmpty()) null else CleanResult(done.size, failed, stopped, copies)
                 )
             }
             remember()

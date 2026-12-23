@@ -23,7 +23,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.hazel.android.HazelActivity
@@ -121,24 +120,36 @@ class ToolsWidget : AppWidgetProvider() {
     }
 }
 
-/** Home-screen widget: open Studio or Clean metadata. */
-class StudioWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
-        WidgetActions.update(context, manager, ids, FACE) { views ->
-            views.setOnClickPendingIntent(R.id.action_studio, WidgetActions.openApp(context, StudioNotifications.ROUTE, 5008))
-            views.setOnClickPendingIntent(R.id.action_clean, WidgetActions.openApp(context, "clean_metadata", 5009))
+/** Home-screen widget: open Studio. */
+class StudioSquareWidget : ToolSquareWidget(R.layout.widget_studio_square, R.string.studio_title, StudioNotifications.ROUTE, 5008)
+
+/** Home-screen widget: open Clean metadata. */
+class CleanSquareWidget : ToolSquareWidget(R.layout.widget_clean_square, R.string.nav_clean, "clean_metadata", 5009)
+
+/** One tool as a 2x2 square: its icon, and its name in a bar. */
+abstract class ToolSquareWidget(
+    private val layout: Int, private val label: Int, private val route: String, private val requestCode: Int
+) : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val blurred = WidgetActions.launcherBlurs(context)
+        val open = WidgetActions.openApp(context, route, requestCode)
+        WidgetActions.update(manager, ids) { width, _ ->
+            RemoteViews(context.packageName, layout).also { views ->
+                views.setOnClickPendingIntent(R.id.action_tool, open)
+                views.setOnClickPendingIntent(R.id.label_tool, open)
+                if (blurred) WidgetActions.letBlurThrough(views)
+                if (width > 0) WidgetActions.fitLabels(context, views, mapOf(R.id.label_tool to label), width - LABEL_EXTRAS, LARGEST_LABEL)
+            }
         }
+    }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         onUpdate(context, manager, intArrayOf(id))
 
     private companion object {
-        val FACE = WidgetFace(
-            R.layout.widget_studio, R.layout.widget_studio_row,
-            mapOf(R.id.label_studio to R.string.studio_title, R.id.label_clean to R.string.nav_clean),
-            pillWidth = { (it - 22) / 2 },
-            iconsAlone = listOf(R.id.action_studio, R.id.action_clean)
-        )
+        // The dp of the widget's width that the label can't use: the widget's and the bar's padding.
+        const val LABEL_EXTRAS = 40
+        const val LARGEST_LABEL = 14f
     }
 }
 
@@ -150,9 +161,7 @@ internal class WidgetFace(
     val stacked: Int,
     val row: Int,
     val labels: Map<Int, Int>,
-    val pillWidth: (Int) -> Int,
-    /** The pills left with only their icons where a label would be cut; each needs its own description. None to keep the labels. */
-    val iconsAlone: List<Int> = emptyList()
+    val pillWidth: (Int) -> Int
 )
 
 internal object WidgetActions {
@@ -210,11 +219,7 @@ internal object WidgetActions {
         if (blurred) letBlurThrough(views)
         if (width > 0) {
             val room = face.pillWidth(width) - if (stacked) STACKED_EXTRAS else ROW_EXTRAS
-            val fits = fitLabels(context, views, face.labels, room, if (stacked) LARGEST_STACKED else LARGEST_ROW)
-            if (face.iconsAlone.isNotEmpty() && !fits) {
-                face.labels.keys.forEach { views.setViewVisibility(it, View.GONE) }
-                face.iconsAlone.forEach { views.setInt(it, "setGravity", Gravity.CENTER) }
-            }
+            fitLabels(context, views, face.labels, room, if (stacked) LARGEST_STACKED else LARGEST_ROW)
         }
         return views
     }
@@ -228,11 +233,10 @@ internal object WidgetActions {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density * LINE_HEIGHT
     }
 
-    /** Sets [labels] (view to text) to one size, at most [largest] sp, that fits each of them in [roomDp]; false when none does. */
-    fun fitLabels(context: Context, views: RemoteViews, labels: Map<Int, Int>, roomDp: Int, largest: Float): Boolean {
-        val (size, fits) = labelSize(context, labels.values.map(context::getString), roomDp, largest)
+    /** Sets [labels] (view to text) to one size, at most [largest] sp, that fits each of them in [roomDp]. */
+    fun fitLabels(context: Context, views: RemoteViews, labels: Map<Int, Int>, roomDp: Int, largest: Float) {
+        val size = labelSize(context, labels.values.map(context::getString), roomDp, largest)
         labels.keys.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, size) }
-        return fits
     }
 
     /**
@@ -240,7 +244,7 @@ internal object WidgetActions {
      * In dp with the phone's text size counted in: a later change of that size would otherwise outgrow the pills,
      * as widgets are not told of it.
      */
-    private fun labelSize(context: Context, texts: List<String>, roomDp: Int, largest: Float): Pair<Float, Boolean> {
+    private fun labelSize(context: Context, texts: List<String>, roomDp: Int, largest: Float): Float {
         val metrics = context.resources.displayMetrics
         val room = roomDp * metrics.density
         val paint = Paint().apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
@@ -250,7 +254,7 @@ internal object WidgetActions {
             return texts.all { paint.measureText(it) <= room }
         }
         while (size > SMALLEST_LABEL && !fits()) size -= 0.5f
-        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density to fits()
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density
     }
 
     fun openApp(context: Context, route: String, requestCode: Int): PendingIntent =

@@ -479,7 +479,6 @@ private fun Reading(progress: Float, onStop: () -> Unit) {
 @Composable
 private fun Cleaned(result: CleanResult, onDone: () -> Unit) = SavedPage(
     name = pluralStringResource(R.plurals.clean_result_saved, result.saved, result.saved),
-    line = stringResource(R.string.clean_result_body, result.folders.joinToString(", ")),
     files = result.files,
     onDone = onDone
 ) {

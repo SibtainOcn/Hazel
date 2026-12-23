@@ -753,7 +753,6 @@
         <item quantity="other">Сохранено %d чистой копии</item>
     </plurals>
     <string name="clean_result_none">Копии не сохранены</string>
-    <string name="clean_result_body">Сохранено в %1$s. Выбранные файлы не изменены.</string>
     <string name="clean_result_stopped">Остановлено до очистки остальных файлов.</string>
     <string name="clean_result_failed">Не сохранено</string>
     <string name="clean_cleanup_label">Незавершённые чистые копии</string>
@@ -1398,8 +1397,7 @@
     <string name="notification_action_dismiss">Закрыть</string>
     <string name="widget_quick_actions_label">Быстрые действия Hazel</string>
     <string name="widget_quick_actions_description">Вставьте скопированную ссылку или откройте загрузки</string>
-    <string name="widget_studio_label">Hazel Studio и очистка</string>
-    <string name="widget_studio_description">Открыть Studio или очистить метаданные файла</string>
+    <string name="widget_clean_label">Hazel Очистить</string>
     <string name="widget_tools_label">Инструменты Hazel</string>
     <string name="widget_tools_description">Обрежьте или конвертируйте файл либо добавьте текст к песне</string>
     <string name="notification_time_limit_title">Достигнут фоновый лимит</string>

@@ -739,7 +739,6 @@
         <item quantity="other">%d copies nettoyées enregistrées</item>
     </plurals>
     <string name="clean_result_none">Aucune copie enregistrée</string>
-    <string name="clean_result_body">Enregistré dans %1$s. Les fichiers choisis n\'ont pas été modifiés.</string>
     <string name="clean_result_stopped">Arrêté avant de nettoyer le reste.</string>
     <string name="clean_result_failed">Non enregistrés</string>
     <string name="clean_cleanup_label">Copies nettoyées inachevées</string>
@@ -1357,8 +1356,7 @@
     <string name="notification_action_dismiss">Ignorer</string>
     <string name="widget_quick_actions_label">Actions rapides Hazel</string>
     <string name="widget_quick_actions_description">Collez un lien copié ou ouvrez vos téléchargements</string>
-    <string name="widget_studio_label">Hazel Studio et Nettoyer</string>
-    <string name="widget_studio_description">Ouvrir Studio ou nettoyer les métadonnées d’un fichier</string>
+    <string name="widget_clean_label">Hazel Nettoyer</string>
     <string name="widget_tools_label">Outils Hazel</string>
     <string name="widget_tools_description">Coupez ou convertissez un fichier, ou ajoutez des paroles à un morceau</string>
     <string name="notification_time_limit_title">Limite en arrière-plan atteinte</string>
