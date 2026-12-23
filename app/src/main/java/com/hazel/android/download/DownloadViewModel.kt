@@ -1800,13 +1800,6 @@ class DownloadViewModel : ViewModel() {
             DownloadTurn.acquire(token)
             DownloadService.start(app, firstTitle)
 
-            val limits = TransferLimits(
-                speedLimit = SettingsRepository.getSpeedLimit(app).first(),
-                concurrentFragments = SettingsRepository.getConcurrentFragments(app).first(),
-                throttledRate = SettingsRepository.getThrottledRate(app).first(),
-                forceIpv4 = SettingsRepository.getForceIpv4(app).first()
-            )
-
             // Whether this run stopped for a pause, which is not the same as finishing.
             var pausedNow = false
 
@@ -1826,6 +1819,13 @@ class DownloadViewModel : ViewModel() {
                 val options = next.options
                 downloadTreeUri = next.treeUri
                 downloadDir = workDirFor(next.id, next.treeUri)
+
+                val limits = TransferLimits(
+                    speedLimit = SettingsRepository.getSpeedLimit(app).first(),
+                    concurrentFragments = SettingsRepository.getConcurrentFragments(app).first(),
+                    throttledRate = SettingsRepository.getThrottledRate(app).first(),
+                    forceIpv4 = SettingsRepository.getForceIpv4(app).first()
+                )
 
                 // The download uses the site credentials configured for this URL so that
                 // both the metadata probe and the download execute with matching access.
@@ -4327,8 +4327,8 @@ internal fun isDownloadWorkDir(dir: File): Boolean = WORK_DIR_NAME.matches(dir.n
 private val WORK_DIR_NAME = Regex("dl_[0-9a-f]{16}")
 
 /**
- * The transfer settings from Preferences > Downloads, read once when a run starts so every link in
- * it is fetched the same way, as yt-dlp spells each one. A blank rate is left off.
+ * The transfer settings from Preferences > Downloads, read as each link starts so a change made
+ * while a queue runs holds for the rest of it, as yt-dlp spells each one. A blank rate is left off.
  */
 internal data class TransferLimits(
     val speedLimit: String = "",

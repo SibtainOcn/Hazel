@@ -221,6 +221,7 @@ object GalleryDlEngine {
             val args = buildList {
                 add("--directory"); add(work.absolutePath)
                 if (!direct && !indexes.isNullOrEmpty()) { add("--range"); add(indexes.sorted().joinToString(",")) }
+                addAll(speedArgs(SettingsRepository.getSpeedLimit(context).first()))
                 addAll(chosen.toArgs(record.file, direct, author))
             }
             val finished = HashSet<String>()
@@ -321,12 +322,17 @@ object GalleryDlEngine {
         }
     }
 
+    /** The speed limit from Preferences > Downloads, spelled the way yt-dlp and gallery-dl both read it. */
+    internal fun speedArgs(limit: String): List<String> =
+        limit.trim().takeIf { it.isNotEmpty() }?.let { listOf("--limit-rate", it) }.orEmpty()
+
     /** Runs gallery-dl on [urls] listing or taking what [view] shows, or what the settings say now when null. */
     private suspend fun run(context: Context, urls: List<String>, extra: List<String>, view: GalleryView?, onLine: (String) -> Unit) {
         val app = context.applicationContext
         val access = CookieRepository.accessFor(app, urls.first())
         val key = SiteKeyRepository.activeFor(app, urls.first())
         val preferences = (view ?: viewNow(app)).toArgs()
+        val forceIpv4 = SettingsRepository.getForceIpv4(app).first()
         coroutineScope {
             val running = AtomicReference<Process?>()
             val job = coroutineContext[Job]
@@ -339,6 +345,7 @@ object GalleryDlEngine {
                     access.cookieFile?.let { add("--cookies"); add(it.absolutePath) }
                     access.userAgent.takeIf { access.hasCookies && it.isNotBlank() }?.let { add("--user-agent"); add(it) }
                     NetworkProxy.current()?.let { add("--proxy"); add(it.url) }
+                    if (forceIpv4) add("--force-ipv4")
                     key?.let { addAll(it.site.options(it.values)) }
                     addAll(preferences)
                     addAll(extra)

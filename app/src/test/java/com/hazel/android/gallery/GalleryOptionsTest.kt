@@ -62,5 +62,9 @@ class GalleryOptionsTest {
         assertTrue(args.any { it.startsWith("extractor.directlink.keywords=") && "Bob \\\"B\\\"" in it })
     }
 
-
+    @Test
+    fun `the speed limit reaches gallery-dl only when one is set`() {
+        assertEquals(listOf("--limit-rate", "500K"), GalleryDlEngine.speedArgs("500K"))
+        assertEquals(emptyList<String>(), GalleryDlEngine.speedArgs(""))
+    }
 }
