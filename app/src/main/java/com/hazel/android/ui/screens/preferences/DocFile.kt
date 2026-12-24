@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -114,7 +115,7 @@ private fun Block(block: DocBlock, first: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 18.dp * block.depth.coerceAtMost(4), top = 4.dp, bottom = 4.dp)
         ) {
-            Text(block.mark, style = body, modifier = Modifier.widthIn(min = 10.dp))
+            Text(block.mark, style = body, modifier = Modifier.widthIn(min = 10.dp).then(if (block.mark == "\u2022") Modifier.clearAndSetSemantics { } else Modifier))
             Words(block.text, body, accent, Modifier.weight(1f))
         }
         DocBlock.Kind.TEXT -> Words(block.text, body, accent, Modifier.padding(vertical = 8.dp))
