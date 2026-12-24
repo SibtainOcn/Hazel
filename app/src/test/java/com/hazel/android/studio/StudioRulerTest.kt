@@ -15,6 +15,7 @@ import com.hazel.android.ui.screens.studio.TimelineState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class StudioRulerTest {
 
@@ -51,6 +52,44 @@ class StudioRulerTest {
         // A moment can still be seen and held.
         for (length in listOf(100_000L, 500_000L)) assertEquals(48f, StudioZoom.of(0f, 360f, length, most) * length / 1e6f, 0.01f)
     }
+
+    /** The line, frame by frame at [hertz], with the player's time read every 250 ms as [read] gives it. */
+    private fun played(hertz: Int, seconds: Int, read: (Long) -> Long): List<Long> {
+        val frame = 1_000_000L / hertz
+        var line = 0L
+        return (0..seconds * hertz).map { i ->
+            val now = i * frame
+            val told = now / 250_000 * 250_000
+            line = StudioGlide.next(line, read(told) + now - told, if (i == 0) 0 else frame)
+            line
+        }
+    }
+
+    @Test
+    fun `the line never steps back while it plays`() {
+        for (hertz in listOf(60, 90, 120)) for (every in listOf(10_000L, 11_000L, 269_000L)) {
+            // The player's own time is told again only so often, so what is read is as old as that at worst.
+            val line = played(hertz, 60) { it / every * every }
+            assertTrue(line.zipWithNext().all { (a, b) -> b >= a })
+            line.forEachIndexed { i, at -> assertTrue(abs(at - i * (1_000_000L / hertz)) <= every) }
+        }
+        // As the players are now, it goes on evenly too.
+        val steps = played(60, 60) { it / 11_000 * 11_000 }.zipWithNext { a, b -> b - a }
+        assertTrue(steps.all { it in 15_800..17_500 })
+    }
+
+    @Test
+    fun `the line waits for sound that starts late and goes at once to another place`() {
+        val late = played(60, 5) { (it - 200_000).coerceAtLeast(0) }
+        assertTrue(late.zipWithNext().all { (a, b) -> b >= a })
+        assertEquals(5_000_000L - 200_000, late.last(), 3_000L)
+        assertEquals(9_000_000L, StudioGlide.next(2_000_000, 9_000_000, 16_667))
+        assertEquals(1_000_000L, StudioGlide.next(2_000_000, 1_000_000, 16_667))
+        // A frame that came very late.
+        assertEquals(2_400_000L, StudioGlide.next(1_000_000, 2_400_000, 1_350_000))
+    }
+
+    private fun assertEquals(expected: Long, actual: Long, within: Long) = assertTrue("$actual", abs(expected - actual) <= within)
 
     @Test
     fun `only a pinch changes the zoom for good`() {

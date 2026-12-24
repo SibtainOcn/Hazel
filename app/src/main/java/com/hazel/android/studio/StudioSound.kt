@@ -23,6 +23,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -64,6 +65,7 @@ internal fun ExoPlayer.pacing(): ExoPlayer = apply {
  * A player whose clips are each as loud as [gainOf] says for their id, from their first sample to their last.
  * It reads no more than [bytes] or [ahead] milliseconds ahead, which is plenty for a file on the phone.
  */
+@androidx.annotation.OptIn(ExperimentalApi::class)
 @UnstableApi
 internal fun studioPlayer(context: Context, gainOf: (Long) -> Float, bytes: Int, ahead: Int): ExoPlayer.Builder = ExoPlayer.Builder(
     context,
@@ -72,7 +74,8 @@ internal fun studioPlayer(context: Context, gainOf: (Long) -> Float, bytes: Int,
     Sources(DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)))
 ).setSeekParameters(SeekParameters.EXACT).setLoadControl(
     DefaultLoadControl.Builder().setBufferDurationsMs(ahead, ahead, 250, 500).setTargetBufferBytes(bytes).setPrioritizeTimeOverSizeThresholds(false).build()
-)
+    // Else a player with sound alone sleeps for as long as half its sound buffer, and its position stands still meanwhile.
+).experimentalSetDynamicSchedulingEnabled(false)
 
 internal val MUSIC: AudioAttributes =
     AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).setUsage(C.USAGE_MEDIA).build()
