@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.player
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -107,6 +108,25 @@ class PlayerActivity : ComponentActivity() {
                     key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        listInRecents(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The system drops a task kept out of recents once another opens, and the song playing on with it.
+        listInRecents(!isFinishing && com.hazel.android.download.playback.BackgroundPlayback.isOn(this))
+    }
+
+    private fun listInRecents(listed: Boolean) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            getSystemService(ActivityManager::class.java).appTasks
+                .firstOrNull { it.taskInfo?.id == taskId }?.setExcludeFromRecents(!listed)
         }
     }
 
