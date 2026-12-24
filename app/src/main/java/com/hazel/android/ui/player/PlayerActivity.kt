@@ -36,7 +36,6 @@ import androidx.lifecycle.lifecycleScope
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SettingsRepository
-import com.hazel.android.download.playback.BackgroundPlayback
 import com.hazel.android.ui.components.player.OfflineMedia
 import com.hazel.android.ui.components.player.OfflinePlayer
 import com.hazel.android.ui.theme.GlassStyle
@@ -120,14 +119,14 @@ class PlayerActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // The system drops a task kept out of recents once another opens, and the song playing on with it.
-        listInRecents(!isFinishing && BackgroundPlayback.isOn(this))
+        listInRecents(!isFinishing && com.hazel.android.download.playback.BackgroundPlayback.isOn(this))
     }
 
     private fun listInRecents(listed: Boolean) {
         runCatching {
             @Suppress("DEPRECATION")
             getSystemService(ActivityManager::class.java).appTasks
-                .firstOrNull { it.taskInfo.id == taskId }?.setExcludeFromRecents(!listed)
+                .firstOrNull { it.taskInfo?.id == taskId }?.setExcludeFromRecents(!listed)
         }
     }
 
