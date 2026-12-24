@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,25 +54,36 @@ fun ModalBottomSheet(
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
+    /** Lands and leaves on [SoftSheetMotion], as the download sheets do. */
+    soft: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    M3ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        sheetState = sheetState,
-        sheetMaxWidth = sheetMaxWidth,
-        sheetGesturesEnabled = sheetGesturesEnabled,
-        shape = shape,
-        containerColor = glassSheetColor(containerColor),
-        contentColor = contentColor,
-        tonalElevation = tonalElevation,
-        scrimColor = scrimColor,
-        dragHandle = dragHandle,
-        contentWindowInsets = contentWindowInsets,
-        properties = properties,
-    ) {
-        HapticGate { Column(Modifier.fillMaxWidth().glassSheetGlow()) { content() } }
+    val leaving = sheetLeaving { sheetState.hide() }
+    val motion = MaterialTheme.motionScheme
+    val sheet = @Composable {
+        M3ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            sheetState = sheetState,
+            sheetMaxWidth = sheetMaxWidth,
+            sheetGesturesEnabled = sheetGesturesEnabled,
+            shape = shape,
+            containerColor = glassSheetColor(containerColor),
+            contentColor = contentColor,
+            tonalElevation = tonalElevation,
+            scrimColor = scrimColor,
+            dragHandle = dragHandle,
+            contentWindowInsets = contentWindowInsets,
+            properties = properties,
+        ) {
+            val body = @Composable {
+                HapticGate { Column(Modifier.fillMaxWidth().then(leaving).glassSheetGlow()) { content() } }
+            }
+            // What is on the sheet keeps the app's own motion.
+            if (soft) MaterialTheme(motionScheme = motion, content = body) else body()
+        }
     }
+    if (soft) MaterialTheme(motionScheme = SoftSheetMotion, content = sheet) else sheet()
 }
 
 // Original source: github.com/SibtainOcn/Hazel. Forks keep this credit, see NOTICE.

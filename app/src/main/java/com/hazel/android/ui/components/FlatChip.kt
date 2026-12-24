@@ -11,6 +11,17 @@
 
 package com.hazel.android.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +86,8 @@ fun FlatChip(
     leading: (@Composable () -> Unit)? = null,
     compact: Boolean = false,
     tonal: Boolean = false,
+    /** Gives under a press, and fills from its middle as it is turned on. */
+    lively: Boolean = false,
     onLongClick: (() -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -90,7 +103,12 @@ fun FlatChip(
         selected -> scheme.primary.copy(alpha = 0.15f)
         else -> restingFill()
     }
+    val interaction = remember { MutableInteractionSource() }
+    val on = animateFloatAsState(if (selected) 1f else 0f, if (selected) ChipFill else ChipEmpty, label = "chipFill")
+    val rest = restingFill()
+    val accent = scheme.primary
     val sized = modifier
+        .then(if (lively) Modifier.pressScale(interaction, pressed = 0.93f).drawBehind { drawChipFill(on.value, rest, accent) } else Modifier)
         .height(if (compact) 34.dp else 36.dp)
         .semantics {
             this.selected = selected
@@ -104,7 +122,7 @@ fun FlatChip(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 when {
-                    leading != null -> leading()
+                    leading != null -> if (lively) Box(Modifier.popsOn(selected)) { leading() } else leading()
                     icon != null -> Icon(
                         if (selected) Icons.Filled.Check else icon,
                         contentDescription = null,
@@ -122,7 +140,14 @@ fun FlatChip(
             }
         }
         if (onLongClick == null) {
-            Surface(onClick = onClick, shape = ChipShape, color = fill, contentColor = content, modifier = sized) { body() }
+            Surface(
+                onClick = onClick,
+                shape = ChipShape,
+                color = if (lively) Color.Transparent else fill,
+                contentColor = content,
+                interactionSource = interaction,
+                modifier = sized
+            ) { body() }
         } else {
             Surface(
                 shape = ChipShape,
@@ -139,6 +164,37 @@ fun FlatChip(
         BadgedBox(badge = { Badge(containerColor = scheme.primary, contentColor = scheme.onPrimary) { Text(badge.toString()) } }) { chip() }
     } else {
         chip()
+    }
+}
+
+private val ChipFill = spring<Float>(dampingRatio = 0.78f, stiffness = 520f)
+private val ChipEmpty = spring<Float>(stiffness = 900f)
+
+/** The resting fill giving way to the accent, which grows from the middle; at either end, the chip's plain fill. */
+private fun DrawScope.drawChipFill(on: Float, rest: Color, accent: Color) {
+    val corner = CornerRadius(12.dp.toPx())
+    val shown = on.coerceIn(0f, 1f)
+    if (shown < 1f) drawRoundRect(rest, cornerRadius = corner, alpha = 1f - shown)
+    if (shown > 0f) {
+        scale(0.3f + 0.7f * shown) {
+            drawRoundRect(accent.copy(alpha = 0.15f), cornerRadius = corner, alpha = (shown * 1.6f).coerceAtMost(1f))
+        }
+    }
+}
+
+/** A nudge in size each time [on] changes, back to its own size after. */
+@Composable
+private fun Modifier.popsOn(on: Boolean): Modifier {
+    val size = remember { Animatable(1f) }
+    val last = remember { booleanArrayOf(on) }
+    LaunchedEffect(on) {
+        if (last[0] == on) return@LaunchedEffect
+        last[0] = on
+        size.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 500f), initialVelocity = if (on) 6f else -3f)
+    }
+    return graphicsLayer {
+        scaleX = size.value
+        scaleY = size.value
     }
 }
 

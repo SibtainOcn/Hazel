@@ -11,6 +11,12 @@
 
 package com.hazel.android.ui.share
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import androidx.lifecycle.lifecycleScope
+import com.hazel.android.ui.components.heldWhileLeaving
+import com.hazel.android.ui.components.SheetLeave
+import com.hazel.android.ui.components.LocalSheetLeave
 import com.hazel.android.ui.components.player.PlayRequests
 import com.hazel.android.ui.components.player.canStream
 import com.hazel.android.ui.components.HapticGate
@@ -182,6 +188,12 @@ class ShareOverlayActivity : ComponentActivity() {
 
     private var fromApp by mutableStateOf(false)
 
+    /** Lets the open sheet glide out before the overlay closes. */
+    private val sheetLeave = SheetLeave { closeOverlay() }
+    private var leaveLimit: Job? = null
+    /** Starts the sheet over for a link shared while the last one's was on its way out. */
+    private var round by mutableIntStateOf(0)
+
     /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
     private var adaptiveFallback by mutableStateOf(false)
 
@@ -281,7 +293,7 @@ class ShareOverlayActivity : ComponentActivity() {
             // Keyed on the link, so a second share delivered to this same sheet starts over
             // on the new link: its read, its placeholder and every choice on the sheet.
             val url = sharedUrl
-            key(url) {
+            key(url, round) {
                 val scope = rememberCoroutineScope()
                 val downloadViewModel = remember { DownloadViewModelHolder.get() }
                 val state by downloadViewModel.state.collectAsState()
@@ -354,13 +366,14 @@ class ShareOverlayActivity : ComponentActivity() {
 
                 OverlayTheme(accentName, glass, GlassStyle.fromKey(glassStyle)) {
                     androidx.compose.runtime.CompositionLocalProvider(
-                        com.hazel.android.ui.screens.download.LocalFailureLog provides openLog.takeIf { failedEntry != null }
+                        com.hazel.android.ui.screens.download.LocalFailureLog provides openLog.takeIf { failedEntry != null },
+                        LocalSheetLeave provides sheetLeave
                     ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val readHere = readStarted && state.url == url
-                        val results = if (readHere) state.results else emptyList()
+                        val results = heldWhileLeaving(if (readHere) state.results else emptyList())
                         val listed = rememberListedRecords(results)
-                        val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
+                        val failure = heldWhileLeaving(state.errorLog?.takeIf { readHere && !state.isFetching })
                         // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
                         val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
                         LaunchedEffect(toGallery) {
@@ -396,11 +409,11 @@ class ShareOverlayActivity : ComponentActivity() {
                                     // Kept open until the videos are queued, so their download starts in the foreground.
                                     scope.launch {
                                         videos?.join()
-                                        closeOverlay()
+                                        leaveOverlay()
                                     }
                                 },
                                 onTune = { openInApp("gallery_settings") },
-                                onClose = { closeOverlay() },
+                                onClose = { leaveOverlay() },
                                 // Hazel Adaptive: gallery-dl has nothing here, so yt-dlp reads the link instead.
                                 onNothing = if (adaptiveFallback) {
                                     { switchEngine(ShareMode.VIDEO) }
@@ -460,7 +473,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             results.size > 1 -> BatchDownloadSheet(
                                 results = results,
-                                onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present,
+                                onDevice = heldWhileLeaving(if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present),
                                 sourceUrl = url,
                                 options = options,
                                 onOptionsChange = sheetOptions.change,
@@ -474,12 +487,12 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onDownload = { plans, picks ->
                                     settleTappedFailure(url)
                                     downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
-                                    closeOverlay()
+                                    leaveOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
                                 onSave = { plans, picks ->
                                     com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options.with(picks), saveDirs, url)
-                                    closeOverlay()
+                                    leaveOverlay()
                                 }
                             )
 
@@ -511,7 +524,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
+                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::leaveOverlay) { approved ->
                                             if (resolved != null) {
                                                 settleTappedFailure(url)
                                                 downloadViewModel.startDownload(
@@ -540,7 +553,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                                     onQueued = tappedFailureSettler(url)
                                                 )
                                             }
-                                            closeOverlay()
+                                            leaveOverlay()
                                         }
                                     },
                                     onDismiss = { closeOverlay() },
@@ -554,7 +567,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                             )
                                         } ?: com.hazel.android.data.SavedItem(url = url, gallery = false)
                                         com.hazel.android.download.SavedDownloads.save(applicationContext, listOf(item))
-                                        closeOverlay()
+                                        leaveOverlay()
                                     }
                                 )
                             }
@@ -608,6 +621,11 @@ class ShareOverlayActivity : ComponentActivity() {
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
         startShare(url, intent)
+        if (sheetLeave.leaving) {
+            leaveLimit?.cancel()
+            sheetLeave.leaving = false
+            round++
+        }
         sharedUrl = url
     }
 
@@ -678,6 +696,9 @@ class ShareOverlayActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Closes the overlay even if its sheet never says it is out. */
+        private const val LEAVE_LIMIT_MS = 800L
+
         const val INSTANT_ALIAS = com.hazel.android.util.AppIcon.INSTANT
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
@@ -740,7 +761,19 @@ class ShareOverlayActivity : ComponentActivity() {
     private fun Intent.audioOnlyOverride(): Boolean? =
         if (hasExtra(EXTRA_AUDIO_ONLY)) getBooleanExtra(EXTRA_AUDIO_ONLY, false) else null
 
+    /** Closes once the open sheet has glided out, or at once with none open. What it was asked for has already started. */
+    private fun leaveOverlay() {
+        if (sheetLeave.leaving) return
+        if (sheetLeave.sheets == 0) return closeOverlay()
+        sheetLeave.leaving = true
+        leaveLimit = lifecycleScope.launch {
+            delay(LEAVE_LIMIT_MS)
+            closeOverlay()
+        }
+    }
+
     private fun closeOverlay() {
+        if (isFinishing) return
         val chained = intent?.getBooleanExtra(EXTRA_SAVED_CHAIN, false) == true
         finishAndRemoveTask()
         if (chained) com.hazel.android.download.SavedDownloads.openNextSheet(applicationContext)

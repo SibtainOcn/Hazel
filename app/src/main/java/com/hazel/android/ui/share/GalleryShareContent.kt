@@ -240,7 +240,7 @@ internal fun GalleryShareContent(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
             )
-            ModalBottomSheet(onDismissRequest = onClose, sheetState = sheetState, containerColor = sheetBlackColor) {
+            ModalBottomSheet(onDismissRequest = onClose, sheetState = sheetState, containerColor = sheetBlackColor, soft = true) {
                 AnimatedContent(
                     targetState = host.content,
                     contentKey = { it == null },
