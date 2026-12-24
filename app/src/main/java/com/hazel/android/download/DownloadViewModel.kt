@@ -1906,16 +1906,26 @@ class DownloadViewModel : ViewModel() {
                     // while it waited, so a fresh one is read from its post. The queued url stays
                     // the item's identity (queue, card, history); only the address changes.
                     val address = freshFileLink(app, plan.info) ?: plan.info.url
-                    fun runWith(access: SiteAccess) = executeYtDlp(
+                    fun runAs(access: SiteAccess, options: DownloadOptions) = executeYtDlp(
                         buildRequest(
                             address, plan.format, options, plan.title, plan.author,
                             access, limits,
-                            plan.info.mergeAudioFor(plan.audioLanguage)?.selector,
+                            plan.info.mergeAudioFor(plan.audioLanguage, options.videoContainer)?.selector,
                             plan.audioLanguage,
                             burnKeys,
                             lyricsRun = lyricsWant != null
                         )
                     )
+                    fun runWith(access: SiteAccess) = try {
+                        runAs(access, options)
+                    } catch (e: Exception) {
+                        // The chosen container cannot hold these codecs: the streams are already
+                        // here, so they are joined again as MKV instead of failing the download.
+                        if (!plan.format.hasVideo || isCancelled || isBatchCancelled || isPaused || restartId == next.id ||
+                            !containerRefused(options.videoContainer, e.message)) throw e
+                        Log.i("Hazel", "${options.videoContainer} cannot hold these streams, saving as ${ContainerFit.FALLBACK}")
+                        runAs(access, options.copy(videoContainer = ContainerFit.FALLBACK))
+                    }
                     try {
                         runWith(planAccess)
                     } catch (e: Exception) {
@@ -3900,6 +3910,19 @@ class DownloadViewModel : ViewModel() {
         progressFloor = maxOf(progressFloor, fractionOnDisk())
     }
 
+    /** Whether the run failed over its container; the half-made file is then cleared for another try. */
+    private fun containerRefused(container: String, error: String?): Boolean {
+        val files = try {
+            com.hazel.android.util.StagedFiles.list(downloadDir).map { it.file }
+        } catch (_: Exception) {
+            return false
+        }
+        if (!ContainerFit.refused(container, error, files)) return false
+        if (cutRun) purgeFragments()
+        files.filter { ContainerFit.isHalfMade(container, it.name) }.forEach { it.delete() }
+        return true
+    }
+
     /** Deletes yt-dlp's in-progress artefacts from the temp directory. */
 
     private fun purgeFragments() {
@@ -3994,7 +4017,7 @@ class DownloadViewModel : ViewModel() {
      */
     private fun expectedTotalFor(plan: DownloadPlan, options: DownloadOptions): Long {
         // The track for the soundtrack that was picked, the same one the command asks for.
-        val whole = plan.format.bytesWith(plan.info.mergeAudioFor(plan.audioLanguage))
+        val whole = plan.format.bytesWith(plan.info.mergeAudioFor(plan.audioLanguage, options.videoContainer))
         if (whole <= 0L) return 0L
         if (!options.cutsWhileDownloading) return whole
 
