@@ -38,8 +38,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import com.hazel.android.ui.screens.download.batch.ContainerDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -150,6 +148,7 @@ import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Cookie
 import com.hazel.android.download.DownloadOptions
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.GenericFormats
 import com.hazel.android.download.MediaFormat
 import com.hazel.android.download.MediaInfo
@@ -324,7 +323,7 @@ fun FormatSheet(
     LaunchedEffect(info.uploader) { if (author.isBlank()) author = info.uploader }
 
     var openDialog by remember { mutableStateOf(SheetDialog.NONE) }
-    val advancedContext = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val advancedScope = rememberCoroutineScope()
     // A cut and the live options belong to this download, so they start empty for every
     // link and are never written to the saved settings.
@@ -398,17 +397,6 @@ fun FormatSheet(
     var waitedForFormats by remember(info.url) { mutableStateOf(false) }
     LaunchedEffect(formatsPending) { if (formatsPending) waitedForFormats = true }
 
-    // The last message from the footer. A new object for every tap, so the same message
-    // twice in a row starts its time over; the text is kept apart so it stays on screen
-    // while the message fades out.
-    var feedback by remember { mutableStateOf<Feedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val current = feedback ?: return@LaunchedEffect
-        shownFeedback = current.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
 
     // One step up from the section, so a field reads as a field inside it.
     val fieldColor = sheetButtonColor
@@ -591,7 +579,7 @@ fun FormatSheet(
                     Spacer(modifier = Modifier.width(3.dp))
                 }
                 IncognitoButton(
-                    onFeedback = { message -> feedback = Feedback(message) },
+                    onFeedback = { message -> DownloadToasts.say(context, message) },
                     shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
                 )
             }
@@ -692,12 +680,12 @@ fun FormatSheet(
             }
 
             // ── Save: where it goes and in what container ──
-            val containerLabel = container.ifBlank { "Default" }
+            val containerLabel = container.ifBlank { stringResource(R.string.container_auto) }
             SheetSection(
                 icon = Icons.Outlined.FolderOpen,
                 iconShape = MaterialShapes.Pentagon,
-                title = stringResource(R.string.format_sheet_save_dir),
-                summary = "${saveDirs.labelOf(videoTab)} · $containerLabel",
+                title = stringResource(R.string.format_sheet_save_dir_container),
+                summary = "${saveDirs.labelOf(videoTab)} · ${container.ifBlank { stringResource(R.string.container_auto_summary) }}",
                 expanded = saveOpen,
                 onToggle = { toggle(SECTION_SAVE) }
             ) {
@@ -735,7 +723,7 @@ fun FormatSheet(
             val cookiesOn = rememberUseCookies()
             // Settings > Advanced > Extra download arguments, or this download's own.
             val extraArgsLabel = stringResource(R.string.format_sheet_extra_args)
-            val advanced by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getAdvancedSettings(advancedContext) }
+            val advanced by remember(context) { com.hazel.android.data.SettingsRepository.getAdvancedSettings(context) }
                 .collectAsState(initial = AdvancedSettingsStore.current)
             val extraArgsOn = (options.extraArgs ?: advanced.downloadExtraArgs).isNotBlank()
             // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
@@ -764,7 +752,7 @@ fun FormatSheet(
             val fileOnly = info.pageUrl != null
             val notForFile = stringResource(R.string.format_sheet_not_for_file)
             fun forPage(dialog: SheetDialog): () -> Unit =
-                if (fileOnly) ({ feedback = Feedback(notForFile) }) else ({ openDialog = dialog })
+                if (fileOnly) ({ DownloadToasts.say(context, notForFile) }) else ({ openDialog = dialog })
 
             SheetSection(
                 icon = Icons.Outlined.Tune,
@@ -877,7 +865,7 @@ fun FormatSheet(
                         onClick = forPage(SheetDialog.COOKIES)
                     )
                     if (!confirmAsApply) {
-                        SheetTagsChip(picks = picks, open = pickOpen, onNote = { feedback = Feedback(it) })
+                        SheetTagsChip(picks = picks, open = pickOpen, onNote = { DownloadToasts.say(context, it) })
                     }
                     OptionChip(
                         label = extraArgsLabel,
@@ -886,7 +874,7 @@ fun FormatSheet(
                         onClick = { openDialog = SheetDialog.EXTRA_ARGS }
                     )
                     if (!confirmAsApply) {
-                        SheetHideChip(picks = picks, onChange = onPicks, open = pickOpen, onNote = { feedback = Feedback(it) })
+                        SheetHideChip(picks = picks, onChange = onPicks, open = pickOpen, onNote = { DownloadToasts.say(context, it) })
                     }
                 }
             }
@@ -894,18 +882,6 @@ fun FormatSheet(
             Spacer(modifier = Modifier.height(28.dp))
         }
 
-        // What the link and incognito buttons did, shown over the top of the sheet, where it
-        // stays in sight however far the sheet is scrolled.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = feedback != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 20.dp)
-        ) {
-            FeedbackToast(shownFeedback)
-        }
       }
     }
 
@@ -1024,7 +1000,7 @@ fun FormatSheet(
 
         SheetDialog.EXTRA_ARGS -> {
             val settings = AdvancedSettingsStore.current
-            val keeps by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getRememberSheetChanges(advancedContext) }
+            val keeps by remember(context) { com.hazel.android.data.SettingsRepository.getRememberSheetChanges(context) }
                 .collectAsState(initial = true)
             TextInputDialog(
                 title = stringResource(R.string.advanced_extra_args),
@@ -1032,10 +1008,10 @@ fun FormatSheet(
                 value = options.extraArgs ?: settings.downloadExtraArgs,
                 onConfirm = { text ->
                     advancedScope.launch {
-                        if (com.hazel.android.data.SettingsRepository.getRememberSheetChanges(advancedContext).first()) {
+                        if (com.hazel.android.data.SettingsRepository.getRememberSheetChanges(context).first()) {
                             // Saved like the Advanced screen saves it, on top of what is stored now.
                             com.hazel.android.data.SettingsRepository.setAdvancedSettings(
-                                advancedContext,
+                                context,
                                 AdvancedSettingsStore.current.copy(downloadExtraArgs = text)
                             )
                             if (options.extraArgs != null) onOptionsChange(options.copy(extraArgs = null))
@@ -1132,7 +1108,7 @@ fun FormatSheet(
 
         SheetDialog.LINK -> LinkOptionsDialog(
             links = listOf(info.url),
-            onFeedback = { message -> feedback = Feedback(message) },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { openDialog = SheetDialog.NONE }
         )
     }
@@ -1360,7 +1336,6 @@ internal fun SheetTab(
 private enum class SheetDialog { NONE, CUT, LYRICS, LIVE, THUMBNAIL, SPONSORBLOCK, CHAPTERS, SUBTITLES, FILENAME, SAVE_DIR, AUDIO_QUALITY, CONTAINER, COOKIES, EXTRA_ARGS, LINK }
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
-internal class Feedback(val message: String)
 
 /** The fill the sheet's fields rest on outside a section. */
 @Composable

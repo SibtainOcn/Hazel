@@ -22,7 +22,7 @@ import com.hazel.android.gallery.queue.GalleryQueue
 
 /**
  * The one word Hazel says when a link is saved or handed to the queue. Shown in the app's own
- * pill while the app is in front, else as a system toast (a share over another app).
+ * card while the app is in front, else as a system toast (a share over another app).
  */
 object DownloadToasts {
 
@@ -43,18 +43,18 @@ object DownloadToasts {
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile
-    private var host: ((String) -> Unit)? = null
+    private var host: ((String, Boolean) -> Unit)? = null
 
     /** Download Activity is on screen: what was queued shows up there, so it is not said again. */
     @Volatile
     var activityInFront = false
     private var lastShownAt = 0L
 
-    fun attach(show: (String) -> Unit) {
+    fun attach(show: (String, Boolean) -> Unit) {
         host = show
     }
 
-    fun detach(show: (String) -> Unit) {
+    fun detach(show: (String, Boolean) -> Unit) {
         if (host === show) host = null
     }
 
@@ -66,10 +66,16 @@ object DownloadToasts {
     /** Whether Hazel's own screen is in front, where it may still open an activity. */
     val inFront: Boolean get() = host != null
 
-    /** Says [text] in the app's pill when the app is in front, else as a system toast. */
-    fun say(context: Context, text: String) {
+    /** Says [text] on the app's own card while the app is in front, over any sheet, else as a system toast. */
+    fun say(context: Context, text: String, ok: Boolean = true) {
         val app = context.applicationContext
-        main.post { host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+        main.post { tell(app, text, ok) }
+    }
+
+    fun say(context: Context, @StringRes text: Int, ok: Boolean = true) = say(context, context.getString(text), ok)
+
+    private fun tell(app: Context, text: String, ok: Boolean) {
+        host?.invoke(text, ok) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
     }
 
     fun show(context: Context, kind: Kind) {
@@ -80,8 +86,7 @@ object DownloadToasts {
             val now = SystemClock.elapsedRealtime()
             if (kind != Kind.NOT_SAVED_INCOGNITO && kind != Kind.KEPT && kind != Kind.SUBTITLES_REFUSED && kind != Kind.REPEAT_SKIPPED && now - lastShownAt < QUIET_MS) return@post
             lastShownAt = now
-            val text = app.getString(kind.text)
-            host?.invoke(text) ?: Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
+            tell(app, app.getString(kind.text), ok = kind != Kind.SUBTITLES_REFUSED)
         }
     }
 }

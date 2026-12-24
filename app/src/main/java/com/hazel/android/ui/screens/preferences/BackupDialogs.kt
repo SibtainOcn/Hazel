@@ -13,7 +13,6 @@ package com.hazel.android.ui.screens.preferences
 
 import android.net.Uri
 import android.text.format.DateUtils
-import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +54,7 @@ internal fun rememberRestoreFlow(onDone: () -> Unit = {}, onCancel: () -> Unit =
     val scope = rememberCoroutineScope()
     var contents by remember { mutableStateOf<BackupRepository.Contents?>(null) }
 
-    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    fun toast(text: String) = com.hazel.android.download.DownloadToasts.say(context, text)
 
     contents?.let { backup ->
         RestorePreviewDialog(

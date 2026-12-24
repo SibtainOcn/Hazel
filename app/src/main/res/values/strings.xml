@@ -427,6 +427,9 @@
     <string name="format_sheet_extra_args_hint">yt-dlp arguments for this download only. Options Hazel sets itself are skipped.</string>
     <string name="format_sheet_change_field">Change</string>
     <string name="format_sheet_save_dir">Save dir</string>
+    <string name="format_sheet_save_dir_container">Save dir and container</string>
+    <string name="container_auto">Auto</string>
+    <string name="container_auto_summary">Auto container</string>
     <string name="format_sheet_save_location">Save location</string>
     <string name="format_sheet_save_location_title">Save location</string>
     <string name="format_sheet_open_folder">Open folder</string>

@@ -573,7 +573,7 @@ internal fun LyricsEditor(
                         modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_WIDTH)
                     )
                 }
-                StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(top = 72.dp))
+                StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(start = 20.dp, end = 20.dp, top = 72.dp))
                 toast()
             }
         }

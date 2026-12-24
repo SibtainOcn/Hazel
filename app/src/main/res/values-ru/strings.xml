@@ -433,6 +433,9 @@
     <string name="format_sheet_extra_args_hint">Аргументы yt-dlp только для этой загрузки. Параметры, которые задаёт Hazel, пропускаются.</string>
     <string name="format_sheet_change_field">Изменить</string>
     <string name="format_sheet_save_dir">Папка сохранения</string>
+    <string name="format_sheet_save_dir_container">Папка и контейнер</string>
+    <string name="container_auto">Авто</string>
+    <string name="container_auto_summary">Контейнер: авто</string>
     <string name="format_sheet_save_location">Место сохранения</string>
     <string name="format_sheet_save_location_title">Место сохранения</string>
     <string name="format_sheet_open_folder">Открыть папку</string>

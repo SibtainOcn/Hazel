@@ -406,6 +406,9 @@
     <string name="format_sheet_extra_args_hint">이 다운로드에만 쓰는 yt-dlp 인수예요. Hazel이 직접 설정하는 옵션은 건너뛰어요.</string>
     <string name="format_sheet_change_field">변경</string>
     <string name="format_sheet_save_dir">저장 폴더</string>
+    <string name="format_sheet_save_dir_container">저장 폴더 및 컨테이너</string>
+    <string name="container_auto">자동</string>
+    <string name="container_auto_summary">컨테이너 자동</string>
     <string name="format_sheet_save_location">저장 위치</string>
     <string name="format_sheet_save_location_title">저장 위치</string>
     <string name="format_sheet_open_folder">폴더 열기</string>

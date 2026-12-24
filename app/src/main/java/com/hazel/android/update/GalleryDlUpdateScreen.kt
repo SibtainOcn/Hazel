@@ -13,7 +13,6 @@ package com.hazel.android.update
 
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryDlPayload
 import com.hazel.android.ui.screens.preferences.JoinedTiles
 import com.hazel.android.ui.screens.preferences.UpdateAction
@@ -131,7 +131,7 @@ fun GalleryDlUpdateScreen(
                             } else {
                                 context.getString(R.string.upd_busy)
                             }
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            DownloadToasts.say(context, message)
                         }
                     }
                 )

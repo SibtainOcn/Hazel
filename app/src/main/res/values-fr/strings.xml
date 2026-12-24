@@ -424,6 +424,9 @@
     <string name="format_sheet_extra_args_hint">Arguments yt-dlp pour ce téléchargement uniquement. Les options gérées par Hazel sont ignorées.</string>
     <string name="format_sheet_change_field">Modifier</string>
     <string name="format_sheet_save_dir">Dossier</string>
+    <string name="format_sheet_save_dir_container">Dossier et conteneur</string>
+    <string name="container_auto">Auto</string>
+    <string name="container_auto_summary">Conteneur auto</string>
     <string name="format_sheet_save_location">Emplacement</string>
     <string name="format_sheet_save_location_title">Emplacement</string>
     <string name="format_sheet_open_folder">Ouvrir le dossier</string>

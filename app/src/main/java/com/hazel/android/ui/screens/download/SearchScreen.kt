@@ -14,7 +14,6 @@ package com.hazel.android.ui.screens.download
 import com.hazel.android.ui.components.DialogSystemBars
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.backButtonShape
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -115,6 +114,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.extractor.SearchSource
 import com.hazel.android.download.extractor.SearchSuggestions
 import com.hazel.android.gallery.GalleryRequest
@@ -261,7 +261,7 @@ fun SearchScreen(
         val entries = typed.filterNot { link -> queued.any { it == link || LinkKey.sameMedia(it, link) } }
             .distinctBy { LinkKey.canonical(it).ifBlank { it } }
         if (entries.isEmpty() && typed.isNotEmpty()) {
-            Toast.makeText(context, resources.getString(R.string.search_link_already_added), Toast.LENGTH_SHORT).show()
+            DownloadToasts.say(context, resources.getString(R.string.search_link_already_added))
             return
         }
         queued = queued + entries
@@ -288,7 +288,7 @@ fun SearchScreen(
         if (queued.isEmpty() && text.isNotBlank() && !isLinks(text)) {
             val site = gallerySite
             if (site == null) {
-                Toast.makeText(context, context.getString(R.string.gallery_search_pick_site), Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, context.getString(R.string.gallery_search_pick_site))
             } else {
                 keyboard?.hide()
                 onSearchImages(GalleryRequest.Search(text.trim(), site))
@@ -331,11 +331,7 @@ fun SearchScreen(
             ?.getItemAt(0)?.coerceToText(context)?.toString()
             .orEmpty().trim()
         if (pasted.isBlank()) {
-            Toast.makeText(
-                context,
-                resources.getString(R.string.search_nothing_to_paste),
-                Toast.LENGTH_SHORT
-            ).show()
+            DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
             return@launch
         }
         text = pasted
@@ -952,7 +948,7 @@ internal fun copyEntries(context: android.content.Context, resources: android.co
     copySheetLink(context, entries.joinToString("\n"))
     // Android 13 and later show their own notice of a copy.
     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-        Toast.makeText(context, resources.getString(R.string.search_entry_copied), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, resources.getString(R.string.search_entry_copied))
     }
 }
 

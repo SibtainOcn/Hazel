@@ -23,11 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import com.hazel.android.ui.theme.glassBackdrop
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,7 +32,6 @@ import androidx.compose.material.icons.filled.Lyrics
 import com.hazel.android.ui.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -192,41 +187,6 @@ fun rememberIncognitoSwitch(onFeedback: (String) -> Unit): IncognitoSwitch {
     }
 }
 
-/** The short message a sheet shows after a tap, in the inverse tone so it reads over anything. */
-@Composable
-internal fun FeedbackToast(
-    message: String,
-    modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.painter.Painter? = null,
-    iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary
-) {
-    // Sized to its words, like a system toast, so a one-word message is not a banner.
-    // Drawn on the same glass and theme surface as the dialogs: flat, no edge or shadow.
-    val shape = if (icon != null) RoundedCornerShape(50) else RoundedCornerShape(12.dp)
-    Surface(
-        modifier = modifier
-            .glassBackdrop(shape),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-            }
-            Text(
-                message,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
-
 /**
  * The one dialog every link in the app opens: the address with Copy, and Open when there is
  * a single address. Given several [links], Copy takes all of them, one to a line.
@@ -293,9 +253,6 @@ private fun LinkDialog(
         }
     )
 }
-
-/** Long enough to read, short enough that it is gone before it is in the way. */
-internal const val FEEDBACK_MS = 2_000L
 
 internal fun copySheetLink(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
