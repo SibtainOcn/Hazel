@@ -12,6 +12,7 @@
 package com.hazel.android.download
 
 import com.hazel.android.download.extractor.ListingSource
+import kotlin.math.abs
 
 /**
  * Metadata for a single media URL, as reported by `yt-dlp --dump-json`.
@@ -99,9 +100,18 @@ data class MediaInfo(
         val wanted = preferred.trim()
         if (wanted.isBlank()) return null
         val base = wanted.substringBefore('-').lowercase()
-        return audioLanguages.firstOrNull { it.equals(wanted, ignoreCase = true) }
-            ?: audioLanguages.firstOrNull { it.substringBefore('-').lowercase() == base }
+        val offered = audioLanguages
+        return offered.firstOrNull { it.equals(wanted, ignoreCase = true) }
+            ?: offered.firstOrNull { it.substringBefore('-').lowercase() == base }
     }
+
+    /**
+     * The soundtrack a download takes: [chosen], or without a choice the [preferred] one where
+     * this media has it. Before the formats are read the preference stands, for yt-dlp to match.
+     */
+    fun languageFor(chosen: String?, preferred: String): String? =
+        chosen?.let { languageMatching(it) ?: it } ?: languageMatching(preferred)
+            ?: preferred.trim().takeIf { it.isNotEmpty() && !hasResolvedFormats }
 
     /**
      * The best audio in [language], falling back to the best of any when it has none.
@@ -113,26 +123,56 @@ data class MediaInfo(
      * fallback built in.
      */
     fun bestAudioFor(language: String?, codec: AudioCodec? = null): MediaFormat? {
+        val track = language?.let(::languageMatching)
         if (codec != null) {
             val concrete = audioFormats.filter { !it.isGeneric }
             if (concrete.isEmpty()) return codec.genericFormat()
-            val inLanguage = if (language.isNullOrBlank()) concrete
-            else concrete.filter { it.language == language }
+            val inLanguage = if (track == null) concrete else concrete.filter { it.language == track }
             inLanguage.firstDirect { codec.matches(it) }?.let { return it }
         }
-        if (language.isNullOrBlank()) return bestAudio
-        return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: bestAudio
+        if (track == null) return bestAudio
+        return audioFormats.firstDirect { !it.isGeneric && it.language == track } ?: bestAudio
     }
 
-    /** The track a muxed video download takes its sound from, in [language] where there is one. */
-    fun mergeAudioFor(language: String?): MediaFormat? {
-        if (language.isNullOrBlank()) return mergeAudio
-        return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: mergeAudio
+    /**
+     * The track a muxed video download takes its sound from, in [language] where there is one.
+     * Where [container] cannot hold it, the best in the same language that it can.
+     */
+    fun mergeAudioFor(language: String?, container: String): MediaFormat? {
+        val best = if (language.isNullOrBlank()) mergeAudio
+        else audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: mergeAudio
+        if (best == null || ContainerFit.holds(container, best)) return best
+        return audioFormats.firstDirect {
+            !it.isGeneric && it.language == best.language && ContainerFit.holds(container, it)
+        } ?: best
     }
 
     /** True once the source has reported at least one concrete format. */
     val hasResolvedFormats: Boolean
         get() = videoFormats.any { !it.isGeneric } || audioFormats.any { !it.isGeneric }
+
+    /**
+     * [format], picked before the soundtrack was changed to [language], as it goes on in it: an
+     * audio stream becomes the nearest one in that language, codec before bitrate, and a video
+     * with sound of its own becomes the one of its quality that takes a separate track. Null
+     * [language] is the source's own; a format that fits already, or has no such twin, is kept.
+     */
+    fun inLanguage(format: MediaFormat, language: String?): MediaFormat {
+        if (format.isGeneric) return format
+        val named = language?.let(::languageMatching)
+        val track = named ?: bestAudio?.language ?: return format
+        if (format.language == track) return format
+        if (!format.hasVideo) {
+            val codec = AudioCodec.of(format)
+            return audioFormats.filter { !it.isGeneric && it.language == track }.minWithOrNull(
+                compareBy<MediaFormat>({ AudioCodec.of(it) != codec }, { it.hls }, { abs(it.bitrateKbps - format.bitrateKbps) })
+            ) ?: format
+        }
+        if (named == null || !format.hasAudio) return format
+        val silent = videoFormats.filter { it.needsAudio && it.lines == format.lines }
+        val codec = VideoCodec.of(format)
+        return silent.firstDirect { codec != null && codec.matches(it) } ?: silent.firstDirect { true } ?: format
+    }
 
     /**
      * The format a download with no one watching should take.
@@ -157,45 +197,35 @@ data class MediaInfo(
         // A preferred codec is taken at the height the ceiling lands on, never by giving
         // up resolution for it: a sharper picture in another codec is the better answer.
         val chosen = pickVideo(concrete, maxHeight) ?: return null
-        if (videoCodec == null || chosen.isGeneric) return chosen
-        val inCodec = concrete.filter { it.height == chosen.height && videoCodec.matches(it) }
-        return inCodec.firstOrNull { !it.hls } ?: inCodec.firstOrNull() ?: chosen
+        val inCodec = if (videoCodec == null || chosen.isGeneric) null
+        else concrete.firstDirect { it.lines == chosen.lines && videoCodec.matches(it) }
+        return (inCodec ?: chosen).let { if (audioLanguage.isNullOrBlank()) it else inLanguage(it, audioLanguage) }
     }
 
     private fun pickVideo(concrete: List<MediaFormat>, maxHeight: Int): MediaFormat? {
         if (maxHeight == WORST_HEIGHT) {
-            return concrete.minByOrNull { it.height } ?: WORST_VIDEO
+            return concrete.smallest() ?: WORST_VIDEO
         }
         if (maxHeight <= 0) return bestVideo
         if (concrete.isEmpty()) {
             // Before the read, the ladder row for that height, so the sheet shows it chosen.
             videoFormats.firstOrNull { it.isGeneric && it.height == maxHeight }?.let { return it }
-            return MediaFormat(
-                formatId = "bv*[height<=$maxHeight]",
-                selector = "bv*[height<=$maxHeight]+ba/b[height<=$maxHeight]/bv*+ba/b",
-                label = "${maxHeight}p",
-                ext = "",
-                vcodec = null,
-                acodec = null,
-                height = maxHeight,
-                fps = 0,
-                bitrateKbps = 0.0,
-                fileSizeBytes = 0L,
-                hasVideo = true,
-                hasAudio = true,
-                isGeneric = true
-            )
+            return GenericFormats.heightCeiling(maxHeight).copy(label = "${maxHeight}p")
         }
 
-        val first = concrete.firstOrNull { it.height in 1..maxHeight }
-            ?: concrete.minByOrNull { it.height }
+        val first = concrete.filter { it.lines in 1..maxHeight }.maxByOrNull { it.lines }
+            ?: concrete.smallest()
             ?: return bestVideo
         return concrete.directFor(first)
     }
+
+    /** A stream that reports no size may be the largest there is, so it is taken only when none does. */
+    private fun List<MediaFormat>.smallest(): MediaFormat? =
+        filter { it.lines > 0 }.minByOrNull { it.lines } ?: firstOrNull()
 }
 
 /**
- * [picked], or a direct stream of the same height in its place when [picked] is HLS: the
+ * [picked], or a direct stream of the same quality in its place when [picked] is HLS: the
  * same frame rate where there is one, so a faster download never costs smoothness.
  */
 internal inline fun List<MediaFormat>.firstDirect(match: (MediaFormat) -> Boolean): MediaFormat? =
@@ -203,7 +233,7 @@ internal inline fun List<MediaFormat>.firstDirect(match: (MediaFormat) -> Boolea
 
 internal fun List<MediaFormat>.directFor(picked: MediaFormat): MediaFormat {
     if (!picked.hls || picked.isGeneric) return picked
-    val direct = filter { !it.hls && !it.isGeneric && it.height == picked.height }
+    val direct = filter { !it.hls && !it.isGeneric && it.lines == picked.lines }
     return direct.firstOrNull { it.fps >= picked.fps } ?: direct.firstOrNull() ?: picked
 }
 
@@ -252,8 +282,16 @@ data class MediaFormat(
     /** yt-dlp's `language_preference`: the original soundtrack ranks above dubbed ones. */
     val languagePreference: Int = -1,
     /** yt-dlp's `quality`: ranks a DRC ("stable volume") track below the plain one. */
-    val sourceQuality: Double = -1.0
+    val sourceQuality: Double = -1.0,
+    /** 0 where the source gave none. */
+    val width: Int = 0
 ) {
+    /** The shorter side, so 1080x1920 counts 1080, as yt-dlp's `res` does. */
+    val shortSide: Int get() = if (width > 0 && height > 0) minOf(width, height) else height
+
+    /** The quality in lines, as sites name it: the shorter side, or the ladder's step for a cropped picture (2560x1066 is 1440p). */
+    val lines: Int get() = shortSide.let { if (it in LADDER) it else qualityRung() }
+
     /**
      * The headline without the measured resolution after it.
      *
@@ -316,10 +354,14 @@ data class MediaFormat(
 /** The quality ceiling that asks for the smallest video a source has rather than a height. */
 const val WORST_HEIGHT = -1
 
-/** The engine's own smallest video with sound, for a link whose formats are not known yet. */
+/**
+ * The smallest video with sound, for a link whose formats are not known yet. By sort, since
+ * yt-dlp's own "worst" is a dubbed soundtrack where there is one; a stream of unknown size comes last.
+ */
 val WORST_VIDEO = MediaFormat(
     formatId = "worst",
-    selector = "wv*+wa/w",
+    selector = "bv*[height>0]+ba/b[height>0]/bv*+ba/b",
+    sort = "+res,+br",
     label = "Worst quality",
     ext = "",
     vcodec = null,
@@ -356,6 +398,11 @@ enum class VideoCodec(val label: String, private val prefixes: List<String>, val
     fun matches(format: MediaFormat): Boolean {
         val codec = format.vcodec?.lowercase()?.takeIf { it.isNotBlank() && it != "none" } ?: return false
         return prefixes.any { codec.startsWith(it) }
+    }
+
+    companion object {
+        /** The codec [format] carries, or null when it is not one of these. */
+        fun of(format: MediaFormat): VideoCodec? = entries.firstOrNull { it.matches(format) }
     }
 }
 

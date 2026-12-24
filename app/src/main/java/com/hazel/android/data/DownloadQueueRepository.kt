@@ -58,6 +58,10 @@ data class QueuedDownload(
     val hasAudio: Boolean,
     val isGeneric: Boolean,
     val fileSizeBytes: Long,
+    /** The chosen picture, so a stream gone by the download gives way to the nearest like it. */
+    val width: Int = 0,
+    val height: Int = 0,
+    val vcodec: String? = null,
     /** The audio track a video-only stream is muxed with, when there is one. */
     val mergeAudioSelector: String?,
     val mergeAudioSizeBytes: Long,
@@ -244,6 +248,9 @@ object DownloadQueueRepository {
         put("hasAudio", item.hasAudio)
         put("isGeneric", item.isGeneric)
         put("size", item.fileSizeBytes)
+        if (item.width > 0) put("width", item.width)
+        if (item.height > 0) put("height", item.height)
+        item.vcodec?.let { put("vcodec", it) }
         put("mergeAudio", item.mergeAudioSelector ?: JSONObject.NULL)
         put("mergeAudioSize", item.mergeAudioSizeBytes)
         put("treeUri", item.treeUri)
@@ -284,6 +291,9 @@ object DownloadQueueRepository {
             hasAudio = item.optBoolean("hasAudio"),
             isGeneric = item.optBoolean("isGeneric"),
             fileSizeBytes = item.optLong("size"),
+            width = item.optInt("width"),
+            height = item.optInt("height"),
+            vcodec = item.optString("vcodec").takeIf { it.isNotBlank() && it != "null" },
             mergeAudioSelector = item.optString("mergeAudio").takeIf {
                 it.isNotBlank() && it != "null"
             },
@@ -341,6 +351,9 @@ object DownloadQueueRepository {
         put("videoContainer", options.videoContainer)
         put("audioContainer", options.audioContainer)
         put("audioQuality", options.audioQuality)
+        if (options.preferredVideoCodec.isNotBlank()) put("videoCodec", options.preferredVideoCodec)
+        if (options.preferredAudioCodec.isNotBlank()) put("audioCodec", options.preferredAudioCodec)
+        if (options.videoQuality != 0) put("videoQuality", options.videoQuality)
         put("embedThumbnail", options.embedThumbnail)
         put("cropThumbnail", options.cropThumbnail)
         put("filenameTemplate", options.filenameTemplate)
@@ -369,6 +382,7 @@ object DownloadQueueRepository {
         if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
         options.hideFromGallery?.let { put("hideFromGallery", it) }
         options.lyrics?.let { put("lyrics", com.hazel.android.lyrics.LyricsPicks.encode(it)) }
+        options.extraArgs?.let { put("extraArgs", it) }
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -378,6 +392,9 @@ object DownloadQueueRepository {
             videoContainer = json.optString("videoContainer"),
             audioContainer = json.optString("audioContainer"),
             audioQuality = json.optString("audioQuality"),
+            preferredVideoCodec = json.optString("videoCodec"),
+            preferredAudioCodec = json.optString("audioCodec"),
+            videoQuality = json.optInt("videoQuality"),
             embedThumbnail = json.optBoolean("embedThumbnail"),
             cropThumbnail = json.optBoolean("cropThumbnail"),
             filenameTemplate = json.optString("filenameTemplate")
@@ -415,7 +432,8 @@ object DownloadQueueRepository {
             tags = json.optJSONArray("tags")?.let { array ->
                 (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
             }.orEmpty(),
-            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null
+            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null,
+            extraArgs = if (json.has("extraArgs")) json.optString("extraArgs") else null
         )
     }
 }
@@ -428,15 +446,16 @@ fun QueuedDownload.toPlan(): DownloadPlan {
         sort = sort,
         label = formatLabel,
         ext = ext,
-        vcodec = null,
+        vcodec = vcodec,
         acodec = null,
-        height = 0,
+        height = height,
         fps = 0,
         bitrateKbps = 0.0,
         fileSizeBytes = fileSizeBytes,
         hasVideo = hasVideo,
         hasAudio = hasAudio,
-        isGeneric = isGeneric
+        isGeneric = isGeneric,
+        width = width
     )
 
     // The muxed audio track is put back where the engine looks for it, which is the info's
@@ -480,13 +499,21 @@ fun QueuedDownload.toPlan(): DownloadPlan {
     return DownloadPlan(info, format, title, author, audioLanguage)
 }
 
+/** [options] with the burn set on this link's own sheet, or as they are without one. */
+private fun DownloadPlan.withOwnBurn(options: DownloadOptions): DownloadOptions =
+    if (burnSubs == null && burnPick.isEmpty()) options else options.withBurn(burnSubs, burnPick)
+
 /** What to write down for a link about to be queued. */
 fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDownload {
     // The track for the soundtrack that was chosen, not whichever the source listed
     // first. A queued item is rebuilt from these fields alone, so a language recorded
     // here and a track recorded from somewhere else would disagree at download time.
+    // A ladder row queued before the formats were read still has to carry the preferred language.
+    // Blank is "Source default" picked by the user, which the preference does not replace.
+    val language = if (audioLanguage != null) audioLanguage.ifBlank { null }
+    else options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
     val mergeAudio =
-        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
+        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage, options.videoContainer) else null
     return QueuedDownload(
         url = info.url,
         title = title,
@@ -502,14 +529,17 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         hasAudio = format.hasAudio,
         isGeneric = format.isGeneric,
         fileSizeBytes = format.fileSizeBytes,
+        width = format.width,
+        height = format.height,
+        vcodec = format.vcodec.takeIf { format.hasVideo },
         mergeAudioSelector = mergeAudio?.selector,
         mergeAudioSizeBytes = mergeAudio?.fileSizeBytes ?: 0L,
         treeUri = treeUri,
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
         mediaKey = info.mediaKey,
-        audioLanguage = audioLanguage,
-        options = (if (format.hasVideo) options.withBurnTrack(info) else options)
+        audioLanguage = language,
+        options = (if (format.hasVideo) withOwnBurn(options).withBurnTrack(info) else options)
             .let { o -> lyrics?.let { o.copy(lyrics = it) } ?: o }
     )
 }

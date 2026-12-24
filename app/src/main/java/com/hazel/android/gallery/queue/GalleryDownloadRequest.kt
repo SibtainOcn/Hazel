@@ -16,6 +16,7 @@ import com.hazel.android.gallery.GalleryOptions
 import com.hazel.android.gallery.GalleryPost
 import com.hazel.android.gallery.GallerySave
 import com.hazel.android.gallery.GalleryVideoMode
+import com.hazel.android.gallery.GalleryView
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,7 +39,11 @@ data class GalleryDownloadRequest(
     val caption: String = "",
     val save: GallerySave = GallerySave.MEDIA,
     /** The listed failure this request tries again, cleared or replaced by how it ends. */
-    val retryOf: String? = null
+    val retryOf: String? = null,
+    /** What the list behind [indexes] was read under, so they mean the same files at download time. */
+    val view: GalleryView? = null,
+    /** gallery-dl's marks for the files an earlier try saved before it failed; null for a first try. */
+    val fetched: List<String>? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("url", url)
@@ -51,6 +56,8 @@ data class GalleryDownloadRequest(
         if (caption.isNotEmpty()) put("caption", caption)
         put("save", save.name)
         retryOf?.let { put("retryOf", it) }
+        view?.let { put("view", it.encode()) }
+        fetched?.let { put("fetched", JSONArray(it)) }
         options?.let { o ->
             put("options", JSONObject().apply {
                 put("imageSize", o.imageSize.name)
@@ -114,6 +121,8 @@ data class GalleryDownloadRequest(
                 caption = json.optString("caption"),
                 save = GallerySave.fromName(json.optString("save")),
                 retryOf = json.optString("retryOf").takeIf { it.startsWith("http") },
+                view = GalleryView.decode(json.optString("view")),
+                fetched = json.optJSONArray("fetched")?.let { a -> List(a.length()) { a.getString(it) } },
                 options = json.optJSONObject("options")?.let { o ->
                     GalleryOptions(
                         imageSize = runCatching { GalleryImageSize.valueOf(o.optString("imageSize")) }.getOrDefault(GalleryImageSize.ORIGINAL),
@@ -161,7 +170,8 @@ fun GalleryPost.request(
         thumbnail = first?.thumbnail ?: first?.url?.takeUnless { first.isVideo },
         files = chosen.map { it.url }.takeIf { direct },
         caption = first?.caption.orEmpty(),
-        save = save
+        save = save,
+        view = first?.view
     )
 }
 

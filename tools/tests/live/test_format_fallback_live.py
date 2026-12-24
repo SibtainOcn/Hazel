@@ -241,7 +241,7 @@ def static_check():
         'addOption("-f", "${format.selector}/$NEAREST_VIDEO")',
         'addOption("-f", "${format.selector}/$NEAREST_AUDIO")',
         'addOption("-f", "${format.selector}/$languageFilter/$NEAREST_AUDIO")',
-        '"res:$it"',
+        'GenericFormats.nearestSort(format, options.videoCodecPreference)?.let { addOption("-S", it) }',
     ]
     for n in needles:
         report("PASS" if n in src else "FAIL", n)

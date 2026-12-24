@@ -30,16 +30,17 @@ import com.hazel.android.data.toQueued
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.BatchAudioFormats
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.GenericFormats
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.MediaProbe
+import com.hazel.android.download.OneOffOptions
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.GalleryPost
 import com.hazel.android.ui.screens.download.FormatSheet
 import com.hazel.android.ui.screens.download.batch.BatchDownloadSheet
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
+import com.hazel.android.ui.screens.download.rememberSheetOptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -120,14 +121,11 @@ internal fun GalleryVideoSheet(
         onDispose { if (!handedOff) reads.values.filter { it !== initial?.read }.forEach { it.cancel() } }
     }
 
-    val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
-        .collectAsState(initial = DownloadOptions())
+    val sheetOptions = rememberSheetOptions(start = initial?.options)
+    val options = sheetOptions.current
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveDirPicker(saveDirs)
     val resetSaveDir: (Boolean) -> Unit = { isVideo -> scope.launch { SettingsRepository.resetSaveDir(context, isVideo) } }
-    val changeOptions: (DownloadOptions) -> Unit = { changed ->
-        scope.launch { SettingsRepository.setDownloadOptions(context, changed) }
-    }
 
     fun shown(item: GalleryItem): MediaInfo {
         val key = videoKey(item)
@@ -149,12 +147,15 @@ internal fun GalleryVideoSheet(
             info = shown(item),
             onPlay = onPlay?.let { play -> resolved[key]?.takeIf { it.canStream }?.let { read -> { play(read) } } },
             options = options,
-            onOptionsChange = changeOptions,
+            onOptionsChange = sheetOptions.change,
             saveDirs = saveDirs,
             isReadingLink = key !in resolved,
             formatsError = unavailable.takeIf { key in resolved && resolved[key] == null },
             initialFormat = initial?.plan?.format,
             initialAudioLanguage = initial?.plan?.audioLanguage,
+            initialOneOff = remember(initial) {
+                initial?.options?.let { OneOffOptions(burnSubs = it.burnSubs, burnPick = it.burnPick) } ?: OneOffOptions()
+            },
             confirmAsApply = onApply != null,
             onPickSaveDir = pickSaveDir,
             onResetSaveDir = resetSaveDir,
@@ -190,7 +191,7 @@ internal fun GalleryVideoSheet(
     BatchDownloadSheet(
         results = shownItems.map(::shown),
         options = options,
-        onOptionsChange = changeOptions,
+        onOptionsChange = sheetOptions.change,
         saveDirs = saveDirs,
         onPickSaveDir = pickSaveDir,
         onResetSaveDir = resetSaveDir,

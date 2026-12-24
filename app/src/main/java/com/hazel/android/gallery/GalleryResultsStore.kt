@@ -65,7 +65,7 @@ object GalleryResultsStore {
                         .put("width", item.width).put("height", item.height)
                         .put("thumbnail", item.thumbnail.orEmpty()).put("postKey", item.postKey)
                         .put("postUrl", item.postUrl.orEmpty()).put("caption", item.caption)
-                        .put("playUrl", item.playUrl.orEmpty())
+                        .put("playUrl", item.playUrl.orEmpty()).put("view", item.view?.encode().orEmpty())
                 )
             }
             posts.put(
@@ -95,7 +95,8 @@ object GalleryResultsStore {
                     postKey = o.optString("postKey"),
                     postUrl = o.optString("postUrl").takeIf { it.isNotBlank() },
                     caption = o.optString("caption"),
-                    playUrl = o.optString("playUrl").takeIf { it.startsWith("http") }
+                    playUrl = o.optString("playUrl").takeIf { it.startsWith("http") },
+                    view = GalleryView.decode(o.optString("view"))
                 )
             }
             if (items.isEmpty()) null

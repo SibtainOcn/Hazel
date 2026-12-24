@@ -31,7 +31,7 @@ import kotlin.math.min
  */
 fun MediaFormat.qualityRung(): Int {
     if (!hasVideo) return 0
-    val (width, measured) = frameSize() ?: (0 to height)
+    val (width, measured) = if (width > 0 && height > 0) width to height else frameSize() ?: (0 to height)
     if (measured <= 0) return 0
 
     val short = if (width > 0) min(width, measured) else measured
@@ -43,14 +43,14 @@ fun MediaFormat.qualityRung(): Int {
 }
 
 /** The steps sites name their streams by. */
-private val LADDER = intArrayOf(144, 240, 360, 480, 720, 1080, 1440, 2160, 4320)
+internal val LADDER = intArrayOf(144, 240, 360, 480, 720, 1080, 1440, 2160, 4320)
 
 /** How far off a step a picture can be and still be counted as that step. */
 private const val SNAP_TOLERANCE = 0.08
 
 /**
  * The width and height written into the label as "1920x1080", which is where both sides of
- * the picture are reported; the format itself carries only the height.
+ * the picture are reported for a format that carries only the height.
  */
 private fun MediaFormat.frameSize(): Pair<Int, Int>? {
     val match = FRAME.find(label) ?: return null

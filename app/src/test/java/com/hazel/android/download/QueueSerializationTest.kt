@@ -16,6 +16,7 @@ import com.hazel.android.data.QueuedDownload
 import com.hazel.android.data.FailedDownloadRepository
 import com.hazel.android.data.FailedDownload
 import com.hazel.android.data.toPlan
+import com.hazel.android.data.toQueued
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -90,6 +91,44 @@ class QueueSerializationTest {
             val video = queuedWith(DownloadOptions(hideFromGallery = hide))
             assertEquals(hide, DownloadQueueRepository.decodeItem(DownloadQueueRepository.encodeItem(video))?.options?.hideFromGallery)
         }
+    }
+
+    private val short = MediaFormat(
+        formatId = "137", selector = "137", label = "1080p", ext = "mp4", vcodec = "avc1.640028", acodec = null,
+        height = 1920, fps = 30, bitrateKbps = 0.0, fileSizeBytes = 1L, hasVideo = true, hasAudio = false, width = 1080
+    )
+
+    private fun queued(format: MediaFormat, options: DownloadOptions = DownloadOptions()) = DownloadPlan(
+        MediaInfo("u", "t", "", null, 10, listOf(format), emptyList()), format, "t", "", null
+    ).toQueued(options, "")
+
+    private fun QueuedDownload.reopened() = DownloadQueueRepository.decodeItem(DownloadQueueRepository.encodeItem(this))!!
+
+    @Test
+    fun `a queued video keeps the quality and codec its fallback asks for`() {
+        val back = queued(short).reopened()
+        assertEquals("res:1080,vcodec:h264", GenericFormats.nearestSort(back.toPlan().format, null))
+        assertEquals(queued(short).copy(id = back.id), back)
+    }
+
+    @Test
+    fun `a ladder choice and the saved preferences come back after a restart`() {
+        val options = DownloadOptions(preferredVideoCodec = "H264", preferredAudioCodec = "AAC", videoQuality = 1080)
+        val back = queued(GenericFormats.heightCeiling(720), options).reopened()
+        assertEquals(720, GenericFormats.ceilingOf(back.toPlan().format))
+        assertEquals("res:720", back.toPlan().format.sort)
+        assertEquals(options, back.options)
+        assertEquals(WORST_HEIGHT, GenericFormats.ceilingOf(queued(WORST_VIDEO).reopened().toPlan().format))
+    }
+
+    @Test
+    fun `an entry saved by an older version still loads`() {
+        val old = org.json.JSONObject(DownloadQueueRepository.encodeItem(queued(short)))
+        listOf("width", "height", "vcodec").forEach(old::remove)
+        val back = DownloadQueueRepository.decodeItem(old.toString())!!
+        assertEquals("137", back.toPlan().format.selector)
+        assertEquals(null, GenericFormats.nearestSort(back.toPlan().format, null))
+        assertEquals("res,vcodec:h264", GenericFormats.nearestSort(back.toPlan().format, VideoCodec.H264))
     }
 
     @Test

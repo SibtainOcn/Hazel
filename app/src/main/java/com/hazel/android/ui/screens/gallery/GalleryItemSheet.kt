@@ -142,12 +142,14 @@ internal fun GalleryItemSheet(
     onDismiss: () -> Unit,
     /** Opened from a set: the action reads OK and hands the choice back instead of downloading. */
     confirmAsApply: Boolean = false,
+    /** What a file of a set starts from: its own earlier choice, else the set's. The saved defaults when null. */
+    start: GalleryOptions? = null,
     /** Keeps the file in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((options: GalleryOptions, title: String, author: String) -> Unit)? = null
 ) {
     val haptics = rememberHaptics()
     val context = LocalContext.current
-    var options by rememberGalleryOptions()
+    var options by rememberGalleryOptions(start)
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }
         .collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveKindPicker(saveDirs)

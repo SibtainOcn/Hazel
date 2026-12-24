@@ -403,6 +403,7 @@
     <string name="format_sheet_change_audio_language">音声の言語を変更</string>
     <string name="format_sheet_filename_template">ファイル名テンプレート</string>
     <string name="format_sheet_extra_args">追加の引数</string>
+    <string name="format_sheet_extra_args_hint">このダウンロードだけに使う yt-dlp 引数。Hazel が設定するオプションは除外されます。</string>
     <string name="format_sheet_change_field">変更</string>
     <string name="format_sheet_save_dir">保存フォルダ</string>
     <string name="format_sheet_save_location">保存場所</string>
@@ -1073,6 +1074,7 @@
     <string name="toast_download_standby">Hazel は待機中です。</string>
     <string name="toast_saved_incognito">シークレット中は保存されません</string>
     <string name="toast_files_kept">一部のファイルを Hazel 内に保管しました。一時ファイルから移動できます。</string>
+    <string name="toast_subtitles_refused">サイトが一部の字幕を拒否したため、その字幕なしで動画を保存しました。</string>
     <string name="save_to_hazel">Hazel に保存</string>
     <string name="guide_share_save">リンクを後のために残す</string>
     <string name="saved_download_now">今すぐダウンロード</string>
@@ -1540,6 +1542,8 @@
     <string name="processing_instant_audio_only">音声のみ</string>
     <string name="processing_section_kind">音声か動画か</string>
     <string name="processing_sheet_opens_on">ダウンロードシートの初期タブ</string>
+    <string name="media_remember_sheet">シートでの変更を記憶</string>
+    <string name="media_remember_sheet_summary">オフ：ダウンロードシートでの変更はそのダウンロードだけに適用されます。保存先フォルダは常に記憶されます。</string>
     <string name="processing_sub_original">元の言語（自動）</string>
     <string name="processing_reset">すべてデフォルトに戻す</string>
     <string name="processing_reset_title">合成の設定をリセットしますか？</string>
