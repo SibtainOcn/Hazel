@@ -23,11 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
-- A song opened from a file manager shows its name in the player and under Up next, instead of Audio.
 - Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.
 - Hazel Studio's timeline opens at the same normal zoom whatever is added first, and zooms out only until the whole edit fits.
 - Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
+- A song opened from a file manager shows its name in the player and under Up next, instead of Audio.
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
 - A gallery download that fails on one file keeps the files it already fetched, and Retry gets only the missing ones.
 - Skip already downloaded no longer skips files of a gallery download that was cancelled or failed before they were saved.
