@@ -184,6 +184,7 @@
     <string name="search_edit_before">Vor dem Suchen bearbeiten</string>
     <string name="search_paste_and_fetch">Einfügen und laden</string>
     <string name="search_paste">Einfügen</string>
+    <string name="search_hold_to_paste">Halten zum Einfügen</string>
     <string name="search_nothing_to_paste">Nichts zum Einfügen da</string>
     <string name="search_dismiss">Verwerfen</string>
     <string name="search_filter_site">Nach Website filtern</string>

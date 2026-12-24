@@ -183,6 +183,7 @@
     <string name="search_edit_before">Edit sebelum mencari</string>
     <string name="search_paste_and_fetch">Tempel dan ambil</string>
     <string name="search_paste">Tempel</string>
+    <string name="search_hold_to_paste">Tahan untuk menempel</string>
     <string name="search_nothing_to_paste">Tidak ada yang bisa ditempel</string>
     <string name="search_dismiss">Tutup</string>
     <string name="search_filter_site">Filter menurut situs</string>

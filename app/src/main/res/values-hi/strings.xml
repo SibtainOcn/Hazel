@@ -184,6 +184,7 @@
     <string name="search_edit_before">खोजने से पहले बदलें</string>
     <string name="search_paste_and_fetch">चिपकाएँ और खोजें</string>
     <string name="search_paste">चिपकाएँ</string>
+    <string name="search_hold_to_paste">चिपकाने के लिए दबाकर रखें</string>
     <string name="search_nothing_to_paste">चिपकाने के लिए कुछ नहीं है</string>
     <string name="search_dismiss">खारिज करें</string>
     <string name="search_filter_site">साइट के अनुसार फ़िल्टर करें</string>

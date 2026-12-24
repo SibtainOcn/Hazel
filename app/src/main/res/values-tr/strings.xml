@@ -184,6 +184,7 @@
     <string name="search_edit_before">Aramadan önce düzenle</string>
     <string name="search_paste_and_fetch">Yapıştır ve getir</string>
     <string name="search_paste">Yapıştır</string>
+    <string name="search_hold_to_paste">Yapıştırmak için basılı tutun</string>
     <string name="search_nothing_to_paste">Yapıştırılacak bir şey yok</string>
     <string name="search_dismiss">Kapat</string>
     <string name="search_filter_site">Siteye göre filtrele</string>

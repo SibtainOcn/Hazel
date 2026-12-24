@@ -183,6 +183,7 @@
     <string name="search_edit_before">検索前に編集</string>
     <string name="search_paste_and_fetch">貼り付けて取得</string>
     <string name="search_paste">貼り付け</string>
+    <string name="search_hold_to_paste">長押しで貼り付け</string>
     <string name="search_nothing_to_paste">クリップボードは空です</string>
     <string name="search_dismiss">閉じる</string>
     <string name="search_filter_site">サイトで絞り込む</string>

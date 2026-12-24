@@ -185,6 +185,7 @@
     <string name="search_edit_before">Editar antes de buscar</string>
     <string name="search_paste_and_fetch">Pegar y buscar</string>
     <string name="search_paste">Pegar</string>
+    <string name="search_hold_to_paste">Mantén pulsado para pegar</string>
     <string name="search_nothing_to_paste">No hay nada que pegar</string>
     <string name="search_dismiss">Descartar</string>
     <string name="search_filter_site">Filtrar por sitio</string>

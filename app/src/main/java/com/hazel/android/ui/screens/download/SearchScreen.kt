@@ -1160,6 +1160,6 @@ private val FIELD_ACTION_SIZE = 36.dp
 private val QUEUE_MAX_HEIGHT = 236.dp
 
 /** Any run of whitespace, which is what separates one pasted link from the next. */
-private val WHITESPACE = Regex("""\s+""")
+internal val WHITESPACE = Regex("""\s+""")
 
 // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.
