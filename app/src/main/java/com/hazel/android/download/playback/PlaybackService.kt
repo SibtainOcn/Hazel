@@ -11,6 +11,7 @@
 
 package com.hazel.android.download.playback
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -40,6 +41,7 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
+                .setNotificationId(NOTIFICATION_ID)
                 .setChannelId(CHANNEL_ID)
                 .setChannelName(R.string.play_background_channel)
                 .build()
@@ -60,11 +62,19 @@ class PlaybackService : MediaSessionService() {
 
     // The player lives with the app's screen, so a swipe from recents ends playback here too.
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // Told of every window of Hazel's that ends, such as a share's, while the song plays on in another.
+        val gone = rootIntent?.component?.let { window ->
+            runCatching { packageManager.getActivityInfo(window, 0).run { targetActivity ?: name } }.getOrNull()
+        }
+        val playing = BackgroundPlayback.screen
+        if (gone != null && playing != null && gone != playing) return
         pauseAllPlayersAndStopSelf()
     }
 
     private companion object {
         const val CHANNEL_ID = "playback"
+        // The library's own default is the id of the download notification.
+        const val NOTIFICATION_ID = 1201
         const val TAG = "HazelPlayback"
     }
 }
@@ -80,6 +90,12 @@ object BackgroundPlayback {
     private const val TAG = "HazelPlayback"
     private const val SESSION_ID = "home"
 
+    /** The activity the lent player is on. */
+    var screen: String? = null
+        private set
+
+    fun isOn(activity: Activity) = session != null && screen == activity.javaClass.name
+
     var session: MediaSession? = null
         private set
     private var artLoader: MusicArtLoader? = null
@@ -92,6 +108,7 @@ object BackgroundPlayback {
     fun attach(context: Context, player: ExoPlayer, music: MusicNotification? = null) {
         if (session?.player === player) return
         session?.let { detach(context, it.player as? ExoPlayer ?: return@let) }
+        screen = (context as? Activity)?.javaClass?.name
         val app = context.applicationContext
         val open = PendingIntent.getActivity(
             app, 0,

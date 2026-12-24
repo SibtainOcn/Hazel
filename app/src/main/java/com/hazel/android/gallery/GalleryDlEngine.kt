@@ -19,10 +19,12 @@ import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.data.SiteKey
 import com.hazel.android.data.SiteKeyRepository
+import com.hazel.android.download.AdvancedSettingsStore
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.runtime.EngineRuntime
 import com.hazel.android.runtime.EngineSpares
+import com.hazel.android.runtime.RunCookies
 import com.hazel.android.update.GalleryDlUpdater
 import com.hazel.android.util.CaptionMetadata
 import com.hazel.android.util.MediaStoreHelper
@@ -30,6 +32,7 @@ import com.hazel.android.util.StoragePaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -54,6 +57,12 @@ object GalleryDlEngine {
     private const val LISTING_MAX_CHARS = 16 * 1024 * 1024
     private const val SKIPPED_PREFIX = "# "
 
+    /** Sites gallery-dl itself paces, in seconds, by its name for them. */
+    private val SLOW_SITES = mapOf(
+        "instagram" to 6..12, "bilibili" to 3..6, "exhentai" to 3..6, "behance" to 2..4,
+        "imagefap" to 2..4, "nijie" to 2..4, "pholder" to 2..4
+    )
+
     /**
      * Posts read when only a link's first post is used: two still tell a feed (search, board,
      * tag) from a single post, and the rest of the feed is never fetched.
@@ -77,10 +86,11 @@ object GalleryDlEngine {
      */
     suspend fun list(context: Context, url: String, postLimit: Int? = null): GalleryListing {
         val output = GalleryLinkOutput(listOf(url), LISTING_MAX_CHARS)
-        run(context, listOf(url), listArgs(postLimit)) { line -> output.feed(line) }
+        val view = viewNow(context)
+        run(context, listOf(url), listArgs(postLimit), view) { line -> output.feed(line) }
         // A download usually follows a read: have gallery-dl loaded for it.
         EngineSpares.warm(context, SPARE)
-        return read(context, url, output.part(0)).getOrThrow()
+        return read(context, url, output.part(0), view).getOrThrow()
     }
 
     /**
@@ -93,13 +103,14 @@ object GalleryDlEngine {
         postLimit: Int? = null,
         onLink: suspend (url: String, result: Result<GalleryListing>) -> Unit
     ) {
+        val view = viewNow(context)
         urls.distinct().groupBy { Uri.parse(it).host.orEmpty().lowercase().removePrefix("www.") }.values.forEach { group ->
             coroutineScope {
                 val output = GalleryLinkOutput(group, LISTING_MAX_CHARS)
                 val closed = Channel<Int>(Channel.UNLIMITED)
                 val reading = async {
                     try {
-                        run(context, group, listArgs(postLimit)) { line -> output.feed(line)?.let(closed::trySend) }
+                        run(context, group, listArgs(postLimit), view) { line -> output.feed(line)?.let(closed::trySend) }
                         null
                     } catch (e: GalleryDlException) {
                         e
@@ -110,11 +121,11 @@ object GalleryDlEngine {
                 val handed = BooleanArray(group.size)
                 for (index in closed) {
                     handed[index] = true
-                    onLink(group[index], read(context, group[index], output.part(index)))
+                    onLink(group[index], read(context, group[index], output.part(index), view))
                 }
                 val failure = reading.await()
                 group.indices.filterNot { handed[it] }.forEach { index ->
-                    onLink(group[index], read(context, group[index], output.part(index), failure))
+                    onLink(group[index], read(context, group[index], output.part(index), view, failure))
                 }
             }
         }
@@ -133,10 +144,11 @@ object GalleryDlEngine {
         context: Context,
         url: String,
         text: String?,
+        view: GalleryView,
         failure: GalleryDlException? = null
     ): Result<GalleryListing> = try {
         if (text == null) throw failure ?: GalleryDlException(GalleryDlException.Kind.UNSUPPORTED, "no listing")
-        val listing = withContext(Dispatchers.Default) { GalleryListing.parse(text) }
+        val listing = withContext(Dispatchers.Default) { GalleryListing.parse(text, view) }
         val error = listing.error
         if (error != null && listing.isEmpty) throw readError(context, url, error)
         if (!listing.isEmpty) noteKey(context, url, refused = false)
@@ -178,8 +190,12 @@ object GalleryDlEngine {
 
     /**
      * Downloads the post at [url] into the gallery save folder: only the files at [indexes]
-     * (counted from 1) when given, else all of them; with [files], those file addresses instead. [onFetched] gets the count of files fetched
+     * (counted from 1) when given, else all of them; with [files], those file addresses instead.
+     * [name] is what a zip or caption file is called. [onFetched] gets the count of files fetched
      * so far, [onSaved] each file once it is in the save folder. Returns how many were saved.
+     *
+     * A run that fails part way still saves the files it finished, hands [onPartSaved] the marks
+     * a retry passes back as [fetched] to get only the rest, and then fails.
      */
     suspend fun download(
         context: Context,
@@ -187,33 +203,51 @@ object GalleryDlEngine {
         indexes: List<Int>? = null,
         options: GalleryOptions? = null,
         files: List<String>? = null,
-        /** The post's caption: written into the images when the options ask, and saved as [captionName].txt when that is given. */
+        name: String = "",
+        author: String = "",
+        /** The post's caption: written into the images when the options ask, and saved as a text file with [saveCaption]. */
         caption: String = "",
-        captionName: String? = null,
+        saveCaption: Boolean = false,
         /** False when only the caption is saved. */
         media: Boolean = true,
+        /** What the list the files were picked from was read under; the settings when null. */
+        view: GalleryView? = null,
+        fetched: List<String> = emptyList(),
+        onPartSaved: (List<String>) -> Unit = {},
         onFetched: (Int) -> Unit = {},
         onSaved: (Uri) -> Unit = {}
     ): Int {
         val chosen = options ?: SettingsRepository.getGalleryOptions(context).first()
         val incognito = SettingsRepository.getIncognito(context).first()
-        val archive = archiveFile(context).takeUnless { incognito }
+        val archive = archiveFile(context).takeIf { chosen.skipDownloaded && !incognito }
+        val hadArchive = archive?.isFile == true
+        val record = GalleryRunRecord(File(context.cacheDir, GalleryRunRecord.FILE_NAME))
         val work = File(StoragePaths.tempDownloads, "gallery-${UUID.randomUUID()}")
         try {
             if (!work.mkdirs()) throw GalleryDlException(GalleryDlException.Kind.SETUP, "no work folder")
+            val direct = !files.isNullOrEmpty()
             val args = buildList {
                 add("--directory"); add(work.absolutePath)
-                add("--no-part")
-                if (files.isNullOrEmpty() && !indexes.isNullOrEmpty()) { add("--range"); add(indexes.sorted().joinToString(",")) }
-                addAll(chosen.toArgs(archive))
-                if (!files.isNullOrEmpty() && chosen.safeTemplate == null) {
-                    add("--option"); add("extractor.directlink.filename={filename}.{extension}")
-                }
+                if (!direct && !indexes.isNullOrEmpty()) { add("--range"); add(indexes.sorted().joinToString(",")) }
+                addAll(speedArgs(SettingsRepository.getSpeedLimit(context).first()))
+                addAll(chosen.toArgs(record.file, direct, author))
             }
-            var fetched = 0
+            val finished = HashSet<String>()
+            var failure: GalleryDlException? = null
             if (media) {
-                run(context, files?.takeIf { it.isNotEmpty() } ?: listOf(url), args) { onFetched(++fetched) }
-                if (files.isNullOrEmpty() && fetched > 0) noteKey(context, url, refused = false)
+                withContext(Dispatchers.IO) { record.begin(archive, fetched) }
+                var count = 0
+                try {
+                    run(context, files?.takeIf { direct } ?: listOf(url), args, view) { line ->
+                        finished += File(line).name
+                        onFetched(++count)
+                    }
+                } catch (e: GalleryDlException) {
+                    withContext(Dispatchers.IO) { dropUnfinished(work, finished) }
+                    if (work.list().isNullOrEmpty()) throw e
+                    failure = e
+                }
+                if (!direct && count > 0 && failure == null) noteKey(context, url, refused = false)
             }
             withContext(Dispatchers.IO) {
                 if (chosen.embedCaption && caption.isNotBlank()) {
@@ -222,17 +256,41 @@ object GalleryDlEngine {
                             .onFailure { Log.w(TAG, "Caption not written into ${file.extension}", it) }
                     }
                 }
-                if (captionName != null && caption.isNotBlank()) File(work, captionFileName(captionName)).writeText(caption)
+                if (saveCaption && caption.isNotBlank()) File(work, captionFileName(name)).writeText(caption)
+                if (chosen.packZip && media) {
+                    // Files that could not be packed, for want of space say, are saved as they are.
+                    runCatching { GalleryZip.pack(work, fileStem(name, "gallery")) }
+                        .onFailure { Log.w(TAG, "Not packed into a zip", it) }
+                }
             }
-            return moveToSaveFolder(context, work, onSaved)
+            val saved = moveToSaveFolder(context, work, onSaved)
+            withContext(Dispatchers.IO) {
+                if (failure != null) onPartSaved(if (archive == null) record.entries() else emptyList())
+                // A record cleared while this ran stays cleared.
+                if (media && archive != null && archive.isFile == hadArchive) record.keepAs(archive)
+            }
+            failure?.let { throw it }
+            return saved
         } finally {
-            withContext(Dispatchers.IO) { work.deleteRecursively() }
+            // A cancelled job would skip a cleanup that can be cancelled itself.
+            withContext(NonCancellable + Dispatchers.IO) {
+                work.deleteRecursively()
+                record.discard()
+            }
         }
+    }
+
+    /** Leaves in [work] only the [finished] files and their metadata files: a failed run also leaves pieces. */
+    internal fun dropUnfinished(work: File, finished: Set<String>) {
+        work.listFiles()?.forEach { if (it.name !in finished && it.name.removeSuffix(".json") !in finished) it.deleteRecursively() }
     }
 
     /** A text file name for [title]: no path characters, a short readable stem. */
     internal fun captionFileName(title: String): String =
-        title.replace(Regex("""[\\/:*?"<>|\n\r\t]"""), " ").trim().take(80).ifBlank { "caption" } + ".txt"
+        fileStem(title, "caption") + ".txt"
+
+    private fun fileStem(title: String, blank: String): String =
+        title.replace(Regex("""[\\/:*?"<>|\n\r\t]"""), " ").trim().take(80).trim().ifBlank { blank }
 
     /** Saves [text] as [name].txt in the gallery save folder, as a download would. True when it landed. */
     suspend fun saveCaptionText(context: Context, name: String, text: String): Boolean {
@@ -247,7 +305,7 @@ object GalleryDlEngine {
             Log.w(TAG, "Caption text not saved", e)
             false
         } finally {
-            withContext(Dispatchers.IO) { work.deleteRecursively() }
+            withContext(NonCancellable + Dispatchers.IO) { work.deleteRecursively() }
         }
     }
 
@@ -272,11 +330,28 @@ object GalleryDlEngine {
         }
     }
 
-    private suspend fun run(context: Context, urls: List<String>, extra: List<String>, onLine: (String) -> Unit) {
+    /** The speed limit from Preferences > Downloads, spelled the way yt-dlp and gallery-dl both read it. */
+    internal fun speedArgs(limit: String): List<String> =
+        limit.trim().takeIf { it.isNotEmpty() }?.let { listOf("--limit-rate", it) }.orEmpty()
+
+    /**
+     * Pause between requests from Advanced. Given as an option rather than --sleep-request, which
+     * would also shorten the longer pause a site needs; [SLOW_SITES] keep theirs.
+     */
+    internal fun pauseArgs(seconds: Int): List<String> {
+        if (seconds <= 0) return emptyList()
+        val kept = SLOW_SITES.filterValues { it.first > seconds }
+            .map { (site, pause) -> "extractor.$site.sleep-request=${pause.first}-${pause.last}" }
+        return (listOf("extractor.sleep-request=$seconds") + kept).flatMap { listOf("--option", it) }
+    }
+
+    /** Runs gallery-dl on [urls] listing or taking what [view] shows, or what the settings say now when null. */
+    private suspend fun run(context: Context, urls: List<String>, extra: List<String>, view: GalleryView?, onLine: (String) -> Unit) {
         val app = context.applicationContext
         val access = CookieRepository.accessFor(app, urls.first())
         val key = SiteKeyRepository.activeFor(app, urls.first())
-        val preferences = preferenceOptions(app)
+        val preferences = (view ?: viewNow(app)).toArgs()
+        val forceIpv4 = SettingsRepository.getForceIpv4(app).first()
         coroutineScope {
             val running = AtomicReference<Process?>()
             val job = coroutineContext[Job]
@@ -289,6 +364,8 @@ object GalleryDlEngine {
                     access.cookieFile?.let { add("--cookies"); add(it.absolutePath) }
                     access.userAgent.takeIf { access.hasCookies && it.isNotBlank() }?.let { add("--user-agent"); add(it) }
                     NetworkProxy.current()?.let { add("--proxy"); add(it.url) }
+                    if (forceIpv4) add("--force-ipv4")
+                    addAll(pauseArgs(AdvancedSettingsStore.ready().sleepRequestsSeconds))
                     key?.let { addAll(it.site.options(it.values)) }
                     addAll(preferences)
                     addAll(extra)
@@ -297,7 +374,11 @@ object GalleryDlEngine {
                 }
                 val secrets = listOfNotNull(access.cookieFile?.absolutePath) + secretsOf(key)
                 try {
-                    YtDlpEngine.shared { EngineSpares.tracked { execute(app, runtime, command, running, job, secrets, onLine) } }
+                    YtDlpEngine.shared { EngineSpares.tracked {
+                        RunCookies.of(command) { EngineRuntime.newRunCookies(app) }.use { cookies ->
+                            execute(app, runtime, cookies.args, running, job, secrets + listOfNotNull(cookies.file?.absolutePath), onLine)
+                        }
+                    } }
                 } catch (e: GalleryDlException) {
                     val kind = when {
                         KeySite.of(urls.first()) != null -> GalleryDlException.withKey(e.kind, e.detail, sent = key != null)
@@ -321,18 +402,11 @@ object GalleryDlEngine {
         }
     }
 
-    private suspend fun preferenceOptions(context: Context): List<String> = buildList {
-        val videos = GalleryItem.VIDEO_EXTENSIONS.joinToString(",") { "'$it'" }
-        when (SettingsRepository.getGalleryShow(context).first()) {
-            GalleryShow.ALL -> Unit
-            GalleryShow.IMAGES -> { add("--filter"); add("extension not in ($videos)") }
-            GalleryShow.VIDEOS -> { add("--filter"); add("extension in ($videos)") }
-        }
-        val reposts = !SettingsRepository.getGallerySkipReposts(context).first()
-        add("--option"); add("extractor.twitter.retweets=$reposts")
-        add("--option"); add("extractor.bluesky.reposts=$reposts")
-        add("--option"); add("extractor.twitter.quoted=${SettingsRepository.getGalleryXQuotes(context).first()}")
-    }
+    private suspend fun viewNow(context: Context) = GalleryView(
+        show = SettingsRepository.getGalleryShow(context).first(),
+        reposts = !SettingsRepository.getGallerySkipReposts(context).first(),
+        quotes = SettingsRepository.getGalleryXQuotes(context).first()
+    )
 
     /** The downloaded gallery-dl update first, then the bundled one, then yt-dlp for post videos. */
     private fun importPath(context: Context, runtime: PythonRuntime, wheel: File? = GalleryDlUpdater.liveWheel(context)): List<File> =

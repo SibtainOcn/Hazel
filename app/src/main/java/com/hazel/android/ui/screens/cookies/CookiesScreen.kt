@@ -21,7 +21,6 @@ import android.os.Build
 import android.os.Environment
 import android.net.Uri
 import android.text.format.DateUtils
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -184,7 +183,7 @@ fun CookiesScreen(onBack: () -> Unit) {
         scope.launch {
             val saved = writeToDownloads(context, name, text)
             val message = resources.getString(if (saved) R.string.cookies_toast_saved_downloads else R.string.cookies_toast_export_failed)
-            if (overSheet) toast(context, message) else DownloadToasts.say(context, message)
+            DownloadToasts.say(context, message)
             done(saved)
         }
         Unit
@@ -1029,7 +1028,7 @@ private suspend fun writeToDownloads(context: Context, name: String, text: Strin
 }
 
 private fun toast(context: Context, message: String) {
-    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    DownloadToasts.say(context, message)
 }
 
 private fun queryFileName(context: Context, uri: Uri): String? {

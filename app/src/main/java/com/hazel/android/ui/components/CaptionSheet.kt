@@ -14,7 +14,6 @@ package com.hazel.android.ui.components
 import com.hazel.android.ui.theme.sheetButtonColor
 import androidx.compose.material3.ButtonDefaults
 import android.content.ClipData
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryDlEngine
 import kotlinx.coroutines.launch
 
@@ -112,7 +112,7 @@ fun CaptionSheet(
                 FilledTonalButton(
                     onClick = {
                         scope.launch { clipboard.setClipEntry(ClipData.newPlainText(title, caption).toClipEntry()) }
-                        Toast.makeText(context, R.string.properties_copied, Toast.LENGTH_SHORT).show()
+                        DownloadToasts.say(context, R.string.properties_copied)
                     },
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = sheetButtonColor, contentColor = MaterialTheme.colorScheme.onSurface),
                     shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 8.dp, bottomEnd = 8.dp),
@@ -126,7 +126,7 @@ fun CaptionSheet(
                         saving = true
                         scope.launch {
                             val saved = GalleryDlEngine.saveCaptionText(context.applicationContext, title.ifBlank { caption.take(40) }, caption)
-                            Toast.makeText(context, if (saved) R.string.caption_saved else R.string.caption_save_failed, Toast.LENGTH_SHORT).show()
+                            DownloadToasts.say(context, if (saved) R.string.caption_saved else R.string.caption_save_failed)
                             saving = false
                         }
                     },

@@ -54,6 +54,51 @@ class VideoPickTest {
         }
     }
 
+    private fun stream(id: String, w: Int, h: Int, codec: String = "avc1") = MediaFormat(
+        id, id, id, null, "mp4", codec, null, h, 30, 0.0, 0L, hasVideo = true, hasAudio = false, width = w
+    )
+
+    private fun of(vararg formats: MediaFormat) = MediaInfo("u", "t", "", null, 1, formats.toList(), emptyList())
+
+    @Test
+    fun `a cropped film stands on the step sites give it`() {
+        val film = of(stream("4k", 3840, 1600), stream("1440", 2560, 1066), stream("1080", 1920, 800), stream("720", 1280, 534))
+        assertEquals("1080", film.pick(1080))
+        assertEquals("1440", film.pick(1440))
+        assertEquals("720", film.pick(720))
+        assertEquals("res:800,vcodec:h264", GenericFormats.nearestSort(film.videoFormats[2], null))
+        // A phone's long screen keeps the step its shorter side is on.
+        assertEquals("720", of(stream("720", 1600, 720), stream("480", 1066, 480)).pick(720))
+        // An encoder's odd size is not another quality.
+        assertEquals("avc", of(stream("vp9", 1080, 1920, "vp9"), stream("avc", 1078, 1920)).pick(1080))
+    }
+
+    @Test
+    fun `a stream that reports no size is not taken for the smallest`() {
+        val read = of(stream("source", 0, 0), stream("720", 1280, 720), stream("360", 640, 360))
+        assertEquals("360", read.pick(WORST_HEIGHT))
+        assertEquals("360", read.pick(240))
+        assertEquals("source", of(stream("source", 0, 0)).pick(WORST_HEIGHT))
+    }
+
+    @Test
+    fun `the preferred codec is sorted right after what the row asks for`() {
+        assertEquals("+res,vcodec:h264,lang,+br", GenericFormats.sortWith(WORST_VIDEO, "vcodec:h264"))
+        assertEquals("res:720,vcodec:h264", GenericFormats.sortWith(GenericFormats.heightCeiling(720), "vcodec:h264"))
+        assertEquals("res,vcodec:h264", GenericFormats.sortWith(MediaProbe.BEST_VIDEO, "vcodec:h264"))
+        assertEquals(null, GenericFormats.sortWith(MediaProbe.BEST_VIDEO, null))
+    }
+
+    @Test
+    fun `an audio step never takes a dubbed track for its bitrate`() {
+        assertEquals("lang,abr,acodec:opus", GenericFormats.sortWith(MediaProbe.BEST_AUDIO, "acodec:opus"))
+        assertEquals("lang,+abr,+br", GenericFormats.sortWith(BatchAudioFormats.WORST, null))
+        assertEquals("lang,+abr,acodec:opus,+br", GenericFormats.sortWith(BatchAudioFormats.WORST, "acodec:opus"))
+        assertEquals("lang,abr~128", GenericFormats.sortWith(BatchAudioFormats.bitrateCeiling(128), null))
+        assertEquals("+res,lang,+br", GenericFormats.sortWith(WORST_VIDEO, null))
+        assertEquals(null, GenericFormats.sortWith(MediaProbe.BEST_AUDIO, null))
+    }
+
     @Test
     fun `each codec is kept at the chosen quality`() {
         for (vertical in listOf(false, true)) {
@@ -98,6 +143,26 @@ class VideoPickTest {
         // NewPipe names no picture size in the label.
         assertEquals(1080, top.copy(label = "1080p").qualityRung())
         assertEquals(4, FormatFilter.SUGGESTED.apply(read(vertical = true, h264Shorter = 2).videoFormats, audio = false).size)
+    }
+
+    @Test
+    fun `a codec a few pixels off its step still counts as that step`() {
+        for (vertical in listOf(false, true)) {
+            val read = read(vertical)
+            val trimmed = read.copy(videoFormats = read.videoFormats.map {
+                if (it.formatId == "1080-avc1") it.copy(width = it.width - 2, height = it.height - 2) else it
+            })
+            assertEquals("1080-avc1", trimmed.pick(1080), "vertical $vertical")
+        }
+    }
+
+    @Test
+    fun `ALAC keeps the depth of a lossless source only`() {
+        assertEquals("-c:a alac", alacArgs("flac"))
+        assertEquals("-c:a alac", alacArgs("pcm_s24le"))
+        assertEquals("-c:a alac -sample_fmt s16p", alacArgs("opus"))
+        assertEquals("-c:a alac", alacArgs(null, "https://x.org/a/song.FLAC?dl=1"))
+        assertEquals("-c:a alac -sample_fmt s16p", alacArgs(null, "https://youtu.be/abc"))
     }
 
     @Test

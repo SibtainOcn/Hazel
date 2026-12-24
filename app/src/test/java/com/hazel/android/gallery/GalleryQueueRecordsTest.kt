@@ -28,7 +28,9 @@ class GalleryQueueRecordsTest {
             indexes = listOf(2, 3),
             options = GalleryOptions(imageSize = GalleryImageSize.LARGE, packZip = true),
             title = "Post",
-            retryOf = "https://x.com/a/status/1?s=20"
+            retryOf = "https://x.com/a/status/1?s=20",
+            view = GalleryView(GalleryShow.IMAGES, reposts = false, quotes = true),
+            fetched = listOf("twitter1_1")
         )
         assertEquals(request, GalleryDownloadRequest.fromPayload(request.toPayload()))
         assertNull(GalleryDownloadRequest.fromPayload("{\"url\":\"https://x.com\"}"))

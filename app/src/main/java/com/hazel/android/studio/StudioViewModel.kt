@@ -211,7 +211,7 @@ class StudioViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The time under the line. */
     private val lineUs get() = _state.value.rest(preview.state.value.positionUs)
 
-    /** Dp for one second; 0 until the timeline has been sized. */
+    /** Dp for one second as last pinched; 0 when never. */
     var zoom = 0f
         private set
 

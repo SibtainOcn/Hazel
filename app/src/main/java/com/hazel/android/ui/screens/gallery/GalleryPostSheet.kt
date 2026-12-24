@@ -11,10 +11,6 @@
 
 package com.hazel.android.ui.screens.gallery
 
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MAX_HEIGHT_DP
@@ -106,9 +102,6 @@ import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
 import com.hazel.android.ui.screens.download.BadgeTone
 import com.hazel.android.ui.screens.download.CookiesDialog
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
-import com.hazel.android.ui.screens.download.Feedback
-import com.hazel.android.ui.screens.download.FeedbackToast
 import com.hazel.android.ui.screens.download.FilenameTemplateSheet
 import com.hazel.android.ui.screens.download.LinkOptionsDialog
 import com.hazel.android.ui.screens.download.MetaBadge
@@ -129,10 +122,10 @@ import com.hazel.android.ui.screens.download.rememberIncognitoSwitch
 import com.hazel.android.ui.screens.download.rememberSaveKindPicker
 import com.hazel.android.ui.screens.download.rememberUseCookies
 import com.hazel.android.ui.theme.sheetRaisedColor
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import com.hazel.android.gallery.GalleryPost
 import androidx.compose.runtime.DisposableEffect
+import com.hazel.android.download.DownloadToasts
 
 internal enum class GalleryFilter { ALL, IMAGES, VIDEOS }
 
@@ -272,14 +265,6 @@ internal fun GalleryPostSheet(
         toggle(item)
     }
 
-    var feedback by remember { mutableStateOf<Feedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val shownNow = feedback ?: return@LaunchedEffect
-        shownFeedback = shownNow.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
     // A phone on its side is wide and short: the sheet takes the width and splits in two.
     val configuration = LocalConfiguration.current
     val twoPane = configuration.screenWidthDp >= TWO_PANE_MIN_WIDTH_DP &&
@@ -562,7 +547,7 @@ internal fun GalleryPostSheet(
                             onChange = { sheetPicks = it },
                             open = pickOpen,
                             compact = true,
-                            onNote = { feedback = Feedback(it) }
+                            onNote = { DownloadToasts.say(context, it) }
                         )
                     }
                 }
@@ -571,7 +556,7 @@ internal fun GalleryPostSheet(
         }
         val actionBar: @Composable () -> Unit = {
             // Kind, size and folder, with the link and incognito at the end: the set sheet's order.
-            val incognito = rememberIncognitoSwitch { message -> feedback = Feedback(message) }
+            val incognito = rememberIncognitoSwitch { message -> DownloadToasts.say(context, message) }
             val accent = MaterialTheme.colorScheme.primary
             // layout-safe: icons and a short size label, each segment sharing the width
             SheetButtonGroup(modifier = Modifier.padding(horizontal = BATCH_SIDE)) {
@@ -670,16 +655,6 @@ internal fun GalleryPostSheet(
             }
         }
 
-        androidx.compose.animation.AnimatedVisibility(
-            visible = feedback != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = BATCH_SIDE)
-        ) {
-            FeedbackToast(shownFeedback)
-        }
         }
     }
 
@@ -719,6 +694,7 @@ internal fun GalleryPostSheet(
             item = item,
             postUrl = postUrl,
             confirmAsApply = true,
+            start = choices[item.index]?.options ?: options,
             onDownload = { chosenOptions, title, author, _ ->
                 choices = choices + (item.index to FileChoice(chosenOptions, title, author))
                 opened = null
@@ -796,7 +772,7 @@ internal fun GalleryPostSheet(
         }
         PostDialog.LINK -> LinkOptionsDialog(
             links = listOf(postUrl),
-            onFeedback = { message -> feedback = Feedback(message) },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { dialog = PostDialog.NONE }
         )
         PostDialog.FILENAME -> FilenameTemplateSheet(

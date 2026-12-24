@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.cookies
 
 import android.app.Activity
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SiteKey
 import com.hazel.android.data.SiteKeyRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.KeyField
 import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.components.ExpressiveTextField
@@ -202,7 +202,7 @@ internal fun SiteKeySheet(
                             description = stringResource(R.string.site_key_paste),
                             onClick = {
                                 val found = site.read(readClipboard(context))
-                                if (found.isEmpty()) Toast.makeText(context, R.string.site_key_paste_none, Toast.LENGTH_SHORT).show()
+                                if (found.isEmpty()) DownloadToasts.say(context, R.string.site_key_paste_none, ok = false)
                                 else edits = edits + found
                             }
                         )

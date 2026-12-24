@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.lyrics
 
 import android.content.ClipData
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -56,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.LyricsLevel
 import com.hazel.android.lyrics.LyricsTags
@@ -164,7 +164,7 @@ fun LyricsReadSheet(title: String, lyrics: LyricsTags.Embedded, about: String, o
             FilledTonalButton(
                 onClick = {
                     scope.launch { clipboard.setClipEntry(ClipData.newPlainText(title, text).toClipEntry()) }
-                    Toast.makeText(context, R.string.properties_copied, Toast.LENGTH_SHORT).show()
+                    DownloadToasts.say(context, R.string.properties_copied)
                 },
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = sheetButtonColor, contentColor = scheme.onSurface),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 14.dp)

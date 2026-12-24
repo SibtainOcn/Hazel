@@ -382,6 +382,7 @@ object DownloadQueueRepository {
         if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
         options.hideFromGallery?.let { put("hideFromGallery", it) }
         options.lyrics?.let { put("lyrics", com.hazel.android.lyrics.LyricsPicks.encode(it)) }
+        options.extraArgs?.let { put("extraArgs", it) }
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -431,7 +432,8 @@ object DownloadQueueRepository {
             tags = json.optJSONArray("tags")?.let { array ->
                 (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
             }.orEmpty(),
-            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null
+            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null,
+            extraArgs = if (json.has("extraArgs")) json.optString("extraArgs") else null
         )
     }
 }
@@ -497,13 +499,21 @@ fun QueuedDownload.toPlan(): DownloadPlan {
     return DownloadPlan(info, format, title, author, audioLanguage)
 }
 
+/** [options] with the burn set on this link's own sheet, or as they are without one. */
+private fun DownloadPlan.withOwnBurn(options: DownloadOptions): DownloadOptions =
+    if (burnSubs == null && burnPick.isEmpty()) options else options.withBurn(burnSubs, burnPick)
+
 /** What to write down for a link about to be queued. */
 fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDownload {
     // The track for the soundtrack that was chosen, not whichever the source listed
     // first. A queued item is rebuilt from these fields alone, so a language recorded
     // here and a track recorded from somewhere else would disagree at download time.
+    // A ladder row queued before the formats were read still has to carry the preferred language.
+    // Blank is "Source default" picked by the user, which the preference does not replace.
+    val language = if (audioLanguage != null) audioLanguage.ifBlank { null }
+    else options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
     val mergeAudio =
-        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
+        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage, options.videoContainer) else null
     return QueuedDownload(
         url = info.url,
         title = title,
@@ -528,8 +538,8 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
         requiresSignIn = info.requiresSignIn,
         pageUrl = info.pageUrl,
         mediaKey = info.mediaKey,
-        audioLanguage = audioLanguage,
-        options = (if (format.hasVideo) options.withBurnTrack(info) else options)
+        audioLanguage = language,
+        options = (if (format.hasVideo) withOwnBurn(options).withBurnTrack(info) else options)
             .let { o -> lyrics?.let { o.copy(lyrics = it) } ?: o }
     )
 }

@@ -37,7 +37,6 @@ import com.hazel.android.ui.components.ArrivingCard
 import com.hazel.android.ui.components.rememberScrollShrink
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -126,7 +125,6 @@ import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.BatchState
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.MediaKeys
@@ -150,6 +148,7 @@ import com.hazel.android.ui.components.player.InlinePlayer
 import com.hazel.android.download.playback.PlaybackController
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.PlayArrow
+import com.hazel.android.download.DownloadToasts
 
 /**
  * Paste one link or several, read what the sources offer, pick formats, download.
@@ -181,8 +180,6 @@ fun DownloadScreen(
     val formatsReading by downloadViewModel.formatsReading.collectAsState()
     val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
 
-    val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
-        .collectAsState(initial = DownloadOptions())
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 
@@ -650,7 +647,7 @@ fun DownloadScreen(
                             ?.getItemAt(0)?.coerceToText(context)?.toString()
                             .orEmpty().trim()
                         if (pasted.isBlank()) {
-                            Toast.makeText(context, resources.getString(R.string.search_nothing_to_paste), Toast.LENGTH_SHORT).show()
+                            DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
                             return@launch
                         }
                         val links = pasted.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotBlank() }.distinct()
@@ -849,6 +846,8 @@ fun DownloadScreen(
         scope.launch { SettingsRepository.resetSaveDir(context, isVideo) }
     }
     val repeatGuard = rememberRepeatGuard(saveDirs)
+    val sheetOptions = rememberSheetOptions(open = sheetVisible || batchSheetVisible)
+    val options = sheetOptions.current
 
     if (sheetVisible) {
         state.info?.let { info ->
@@ -857,9 +856,7 @@ fun DownloadScreen(
                 onPlay = if (info.canStream) { { playLarge(info) } } else null,
                 lyricsSettings = lyricsSettings,
                 options = options,
-                onOptionsChange = {
-                    scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-                },
+                onOptionsChange = sheetOptions.change,
                 saveDirs = saveDirs,
                 isLoadingFormats = state.isFetching || info.url in formatsReading,
                 // A search or playlist card opens before its details are read.
@@ -930,9 +927,7 @@ fun DownloadScreen(
             },
             sourceUrl = state.url,
             options = options,
-            onOptionsChange = {
-                scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-            },
+            onOptionsChange = sheetOptions.change,
             saveDirs = saveDirs,
             onPickSaveDir = pickSaveDir,
             onResetSaveDir = resetSaveDir,

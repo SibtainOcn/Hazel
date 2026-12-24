@@ -18,7 +18,6 @@ import com.hazel.android.ui.screens.preferences.timeLeft
 import android.Manifest
 import android.net.Uri
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,6 +79,7 @@ import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.converter.ConverterViewModel
 import com.hazel.android.data.ToolDir
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.trimmer.AudioConvert
@@ -121,7 +121,7 @@ fun ConverterScreen(onBack: () -> Unit) {
 
     val picker = rememberLauncherForActivityResult(PickFile()) { uri: Uri? -> if (uri != null) vm.pick(context, uri) }
     fun pick() = runCatching { picker.launch(PICK_TYPES) }
-        .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+        .onFailure { DownloadToasts.say(context, R.string.save_location_error_no_picker, ok = false) }
 
     // Up to Android 10 the save is a file write that needs this; a refusal still converts and the save says so.
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.convert(context) }
