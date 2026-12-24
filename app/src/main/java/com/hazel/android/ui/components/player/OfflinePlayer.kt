@@ -126,7 +126,7 @@ object OfflinePlayback {
      */
     fun play(context: Context, entry: HistoryEntry, listed: List<HistoryEntry>? = null) {
         when {
-            entry.isZip -> com.hazel.android.util.MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
+            entry.isZip -> com.hazel.android.util.MediaOpener.openZip(context, entry)
             com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
             entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(
                 context, entry.fileUri, entry.mimeType,

@@ -139,6 +139,7 @@ object DownloadNotificationHelper {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)
 
         val zip = mimeType == "application/zip"
+        if (zip && !com.hazel.android.util.MediaOpener.canOpenZip(context, fileUri)) return launchPendingIntent(context, ROUTE_HISTORY)
         val view = Intent(Intent.ACTION_VIEW).apply {
             if (!zip) setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
             setDataAndType(fileUri, mimeType)

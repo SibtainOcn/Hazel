@@ -361,7 +361,7 @@ private fun FileActions(entry: HistoryEntry, present: Boolean, onLink: () -> Uni
         // The page the file came from; dimmed for a file with none, such as a trimmed export.
         CookieAction(Icons.Filled.Link, R.string.sheet_link_title, entry.url.isNotBlank(), neutral, MaterialTheme.colorScheme.onSurface, onClick = onLink)
         CookieAction(androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_open_app), R.string.media_open_chooser, present, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
+            if (entry.isZip) MediaOpener.openZip(context, entry) else MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
         }
         CookieAction(Icons.Filled.FolderOpen, R.string.properties_show_file, true, neutral, MaterialTheme.colorScheme.onSurface) {
             MediaOpener.showFile(context, entry)
