@@ -158,11 +158,17 @@ internal fun GallerySaveLocation(
     )
 }
 
-/** Keeps a change made in a sheet as the default for the next one, as the video sheet does. */
+/**
+ * Keeps a change made in a sheet as the default for the next one, as the video sheet does, unless
+ * Remember sheet changes is off; the sheet itself holds the change either way.
+ */
 internal fun saveGalleryOptions(context: Context, options: GalleryOptions) {
-    SavedGalleryOptions.value = options
     val app = context.applicationContext
-    HazelApp.instance.applicationScope.launch { SettingsRepository.setGalleryOptions(app, options) }
+    HazelApp.instance.applicationScope.launch {
+        if (!SettingsRepository.getRememberSheetChanges(app).first()) return@launch
+        SavedGalleryOptions.value = options
+        SettingsRepository.setGalleryOptions(app, options)
+    }
 }
 
 /** A sheet a host already shows, which a gallery sheet fills instead of opening its own. */

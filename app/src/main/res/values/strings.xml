@@ -1667,6 +1667,8 @@
     <string name="processing_instant_audio_only">Audio only</string>
     <string name="processing_section_kind">Audio or video</string>
     <string name="processing_sheet_opens_on">Download sheet opens on</string>
+    <string name="media_remember_sheet">Remember sheet changes</string>
+    <string name="media_remember_sheet_summary">Off: a change in a download sheet is for that download only. The save folder is always kept.</string>
     <string name="processing_sub_original">Original language (automatic)</string>
     <string name="processing_reset">Reset all to defaults</string>
     <string name="processing_reset_title">Reset synthesizing settings?</string>

@@ -1585,6 +1585,8 @@
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
+    <string name="media_remember_sheet">Änderungen im Download-Blatt merken</string>
+    <string name="media_remember_sheet_summary">Aus: Eine Änderung im Download-Blatt gilt nur für diesen Download. Der Speicherordner wird immer gemerkt.</string>
     <string name="processing_sub_original">Originalsprache (automatisch)</string>
     <string name="processing_reset">Alles auf Standard zurücksetzen</string>
     <string name="processing_reset_title">Syntheseeinstellungen zurücksetzen?</string>
