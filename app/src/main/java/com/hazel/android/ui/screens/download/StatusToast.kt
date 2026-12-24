@@ -223,10 +223,10 @@ fun AppToastHost() {
     val card = rememberTimedMessage(state)
     val message = card.message ?: return
     key(message) {
-        // Over a sheet it rests above the sheet's buttons.
-        val lift = remember {
-            with(density) { if (inFront) maxOf(below, keyboard + 16.dp.roundToPx()) else maxOf(below, OVER_SHEET.roundToPx()) }
-        }
+        // Over a sheet it rests above the sheet's buttons, and comes down once the sheet is gone.
+        val rest = with(density) { maxOf(below, if (inFront) keyboard + 16.dp.roundToPx() else OVER_SHEET.roundToPx()) }
+        var lift by remember { mutableIntStateOf(rest) }
+        LaunchedEffect(rest) { if (rest < lift) lift = rest }
         TopWindow(lift, message.text) {
             val seen = remember { MutableTransitionState(false) }
             seen.targetState = state.current === message
@@ -251,6 +251,7 @@ private fun TopWindow(lift: Int, title: String, content: @Composable () -> Unit)
     val activity = LocalActivity.current ?: return
     val parent = rememberCompositionContext()
     val shown by rememberUpdatedState(content)
+    val move = remember { arrayOfNulls<(Int) -> Unit>(1) }
     DisposableEffect(activity) {
         val decor = activity.window.decorView
         val view = ComposeView(activity).apply {
@@ -277,11 +278,19 @@ private fun TopWindow(lift: Int, title: String, content: @Composable () -> Unit)
         }
         // The screen may be closing just as a message comes.
         val added = runCatching { activity.windowManager.addView(view, params) }.isSuccess
+        if (added) move[0] = { to ->
+            if (params.y != to) {
+                params.y = to
+                runCatching { activity.windowManager.updateViewLayout(view, params) }
+            }
+        }
         onDispose {
+            move[0] = null
             if (added) runCatching { activity.windowManager.removeViewImmediate(view) }
             view.disposeComposition()
         }
     }
+    LaunchedEffect(activity, lift) { move[0]?.invoke(lift) }
 }
 
 // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.
