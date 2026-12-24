@@ -134,6 +134,9 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Studio, on the saved export a notice was about when there is one. */
 private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotifications.SAVED}={${StudioNotifications.SAVED}}"
 
+/** Studio's own row of tools at its foot. */
+private val STUDIO_TOOLS_ROOM = 84.dp
+
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
@@ -183,6 +186,13 @@ fun AppNavigation(
     val hazelUpdateAvailable by remember(context) { SettingsRepository.getHazelUpdateAvailable(context) }.collectAsState(initial = false)
 
     val navController = rememberNavController()
+
+    // Before every screen's own Back, so only leaving the app gets here: the song in the bubble plays on.
+    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
+    val activity = androidx.activity.compose.LocalActivity.current
+    BackHandler(enabled = offline != null && com.hazel.android.ui.components.player.OfflinePlayback.minimized) {
+        activity?.moveTaskToBack(true)
+    }
 
     // The queue tab a notification asked for, after the '#' of its route.
     var queueTab by remember { mutableStateOf<String?>(null) }
@@ -736,14 +746,26 @@ fun AppNavigation(
     }
 
     // A saved file playing in Hazel; Home's player stops, so only one plays at a time.
-    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
+    val onlinePlaying = playerSession.playingUrl != null
+    LaunchedEffect(onlinePlaying) { if (onlinePlaying) com.hazel.android.ui.components.player.OfflinePlayback.close() }
     offline?.let { media ->
-        LaunchedEffect(media) { playerSession.stop() }
-        androidx.compose.runtime.key(media.uri) {
+        val saved = com.hazel.android.ui.components.player.OfflinePlayback
+        LaunchedEffect(saved.playId) { playerSession.stop() }
+        key(saved.playId) {
             com.hazel.android.ui.components.player.OfflinePlayer(
                 media = media,
-                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close,
-                songs = com.hazel.android.ui.components.player.OfflinePlayback.songs
+                onClose = saved::close,
+                songs = saved.songs,
+                minimize = com.hazel.android.ui.components.player.MusicMinimize(
+                    minimized = saved.minimized,
+                    bottomRoom = when {
+                        currentRoute == STUDIO_ROUTE -> STUDIO_TOOLS_ROOM
+                        isSubScreen -> 0.dp
+                        else -> HazelBottomBarHeight
+                    },
+                    onMinimize = saved::minimize,
+                    onExpand = saved::expand
+                )
             )
         }
     }

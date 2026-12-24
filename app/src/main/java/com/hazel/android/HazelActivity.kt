@@ -193,6 +193,11 @@ class HazelActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        com.hazel.android.ui.components.player.OfflinePlayback.onScreenDestroyed(isFinishing, isChangingConfigurations)
+        super.onDestroy()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShareIntent(intent)
