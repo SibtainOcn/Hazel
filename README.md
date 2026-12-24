@@ -13,6 +13,7 @@
 [![Stars](https://img.shields.io/github/stars/SibtainOcn/Hazel?style=flat-square&color=FFC107)](https://github.com/SibtainOcn/Hazel)
 ![API](https://img.shields.io/badge/API-24%2B-brightgreen?style=flat-square)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](https://github.com/SibtainOcn/Hazel/blob/main/LICENSE)
+[![Reproducible build](https://img.shields.io/badge/build-reproducible-2EA44F?style=flat-square)](https://f-droid.org/packages/com.hazel.android/)
 [![Release](https://img.shields.io/github/v/release/SibtainOcn/Hazel?style=flat-square&label=stable&color=cyan)](https://github.com/SibtainOcn/Hazel/releases/latest)
 [![Nightly](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FSibtainOcn%2FHazel%2Freleases%2Fexpanded_assets%2Fnightly&search=v%28%5Cd%2B%5C.%5Cd%2B%5C.%5Cd%2B-nightly%5C.%5Cd%2B%29&replace=v%241&label=nightly&color=E11D48&style=flat-square&cacheSeconds=3600)](https://github.com/SibtainOcn/Hazel/releases/tag/nightly)
 [![Changelog](https://img.shields.io/badge/Changelog-orange?style=flat-square)](https://github.com/SibtainOcn/Hazel/blob/main/CHANGELOG.md)
@@ -95,63 +96,37 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 
 <table>
   <tr><th width="50%" align="left">📥 Downloading</th><th width="50%" align="left">🔍 Search & Play</th></tr>
-  <tr><td><b>1,700+ sites:</b> YouTube, Instagram, TikTok, X, SoundCloud and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md">more</a>.</td><td><b>Search:</b> YouTube, YouTube Music, SoundCloud or Bandcamp, with optional suggestions.</td></tr>
+  <tr><td><b>1,700+ sites:</b> YouTube, Instagram, TikTok, X, SoundCloud and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md">more</a>.</td><td><b>Search:</b> YouTube, YouTube Music, SoundCloud or Bandcamp, with optional suggestions. Image search on Pinterest, Bluesky, Tumblr and DeviantArt.</td></tr>
   <tr><td><b>Batch:</b> one link, many at once, or a whole playlist / channel.</td><td><b>Play first:</b> stream any result on its card with seek, double tap skip, full screen and captions in your language.</td></tr>
-  <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Lyrics:</b> add synced lyrics to audio downloads from several sources, embedded in the file or saved as .lrc.<br><b>Cut:</b> save only the part you want, chosen on a live preview. <a href="#video-audio-downloads">Quick cut or trim after download</a>.</td></tr>
-  <tr><td><b>Your format:</b> pick quality, container, audio track and bitrate. Edit title, metadata and filename.</td><td><b>Live streams:</b> record from the start, or wait for a premiere.</td></tr>
+  <tr><td><b>Share to Hazel:</b> from any app. Videos, reels and audio go to <b>Hazel Video</b> or <b>Instant Video</b>; images, stories, highlights and profiles go to <b>Hazel Gallery</b> or <b>Instant Gallery</b>. Instant saves at once with your saved settings.</td><td><b>Lyrics:</b> add synced lyrics to audio downloads from several sources, embedded in the file or saved as .lrc.<br><b>Cut:</b> save only the part you want, chosen on a live preview. Or trim after a full-speed download, on your phone.</td></tr>
+  <tr><td><b>Your format:</b> pick quality (up to 4K, size shown first), container, audio track and bitrate. Edit title, metadata and filename, or use filename templates with tap-to-insert fields.</td><td><b>Live streams:</b> record from the start, or wait for a premiere.</td></tr>
   <tr><td><b>Hazel Studio, video:</b> cut, split and join videos and pictures on a timeline. Add text, drawings, overlays, a cover and a background; crop, change speed and adjust colours.</td><td><b>Hazel Studio, music:</b> cut, order and join songs into one file, without encoding when they share a format. Put music under a video, and lyrics that light up as they are sung.</td></tr>
-  <tr><td><b>Gallery:</b> stories, highlights, posts, reels and carousels from Instagram, X, Pinterest and more. <a href="#gallery-downloads">Pick files, sizes and captions</a>.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status, and a place for the API key some gallery sites ask for.</td></tr>
+  <tr><td><b>Gallery:</b> stories, highlights, posts, reels, carousels and tagged posts from Instagram, X, Pinterest and more, plus X media or likes. Pick files, sizes and captions, and set the folder and per-file options.</td><td><b>Sign-in:</b> one-tap sign-in for Instagram, YouTube, X and more, with each account's status, and a place for the API key some gallery sites ask for.</td></tr>
 </table>
 
 <table>
   <tr><th width="50%" align="left">⚙️ Processing & Downloads</th><th width="50%" align="left">🔒 Privacy & Customisation</th></tr>
   <tr><td><b>SponsorBlock:</b> cut sponsors, intros and other segments.</td><td><b>No tracking:</b> no accounts, no analytics. Incognito and HTTP / SOCKS5 proxy built in.</td></tr>
-  <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles or burn them into the picture, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
+  <tr><td><b>Chapters, subtitles & covers:</b> keep or split chapters, add subtitles, save them beside the video or burn them into the picture, pick languages, add cover art to music.</td><td><b>Glass look:</b> 8 see-through styles, dark and light themes, 20+ accent colours.</td></tr>
   <tr><td><b>Background:</b> long downloads with pause, resume and cancel from the notification.<br><b>Save for later:</b> <b>Save to Hazel</b> keeps a link with your choices in the Saved tab, to download whenever you want.</td><td><b>Updates:</b> Hazel on Stable or Nightly, installed by Android, silently, with Shizuku or root, or automatically. yt-dlp, gallery-dl updates on its own.</td></tr>
-  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline trimmer, audio converter and metadata cleaner, scheduled backups, settings search.</td></tr>
+  <tr><td><b>Speed:</b> no limit by default, parallel fragments, optional cap and Wi-Fi only mode.</td><td><b>Extras:</b> 13 app languages, offline trimmer, audio converter and metadata cleaner, scheduled backups</td></tr>
 </table>
 
 
-## 🧭 Where each link goes
+## 📤 Share menu
 
-| Content | In the app | Share menu |
-|---|---|---|
-| Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) · **Instant Audio** (only the sound, turn it on in Share Menu) |
-| Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
+Paste a link on the **Home** tab for video / audio AND **Gallery** tab for images, stories, highlights.
+Also you can share it to Hazel from any app.
 
-If a link fails in one place, try the other before opening an issue.
-
-**Save for later.** Found something you want, but not right now? Tap the small menu next to **Download** and choose **Save to Hazel**. To save links straight from other apps, turn on **Save to Hazel** in Preferences, under Share Menu.
-
----
-<a id="video-audio-downloads"></a>
-## 🎬 Video & audio downloads
-
-Paste a link on **Home**, or share it to **Hazel Video**. The download options let you choose:
-
-| Option | What it does |
-|---|---|
-| Quality & format | Small file up to 4K, with the size shown first. For music, pick the audio format and bitrate. |
-| Audio language | Choose a soundtrack when a video has several. |
-| Subtitles | Add to the video, save beside it, or burn one track into the picture, in the languages you pick. |
-| Chapters | Keep inside the file, or split into one file per chapter. |
-| SponsorBlock | Skip sponsors, intros and other segments marked by the community. |
-| Filename template | Presets and tap-to-insert fields. |
-| Live streams | Record from the start, or wait for a premiere. |
-| Trim after download | Downloads the whole file at full speed, then cuts it on your phone. |
-
----
-<a id="gallery-downloads"></a>
-## 🖼️ Gallery downloads
-
-Paste a post, story or profile link on the **Gallery** tab, or share it to **Hazel Gallery**.
-
-| Feature | What it does |
-|---|---|
-| Choose files | Pick which files to save, their size, the folder and per-file options. |
-| Profiles | Pick what to save: stories, highlights, posts, carousels, reels, tagged posts, and X media or likes. |
-| Image search | Pinterest, Bluesky, Tumblr and DeviantArt. |
-
+| Share entry | For | What it does | On by default |
+|---|---|---|:---:|
+| **Hazel Video** | Videos and audio | Customize before download | ✅ |
+| **Instant Video** | Videos and audio | Downloads right away with your saved settings | ✅ |
+| **Instant Audio** | Videos and audio | Saves only the sound, right away | Off |
+| **Hazel Gallery** | Images and posts | Customize before download | ✅ |
+| **Instant Gallery** | Images and posts | Saves right away with your saved settings | ✅ |
+| **Hazel Adaptive** | Any link | Auto choose right download engine and opens sheet| Off |
+| **Save to Hazel** | Any link | Save the link and download later| Off |
 
 ---
 ## ⬇️ Download & Install
@@ -183,12 +158,6 @@ Choose your preferred source to get the latest version of Hazel:
     <td>Alternative APK source</td>
   </tr>
 </table>
-
-> [!Tip]
->
-> **Not sure which APK?** Most devices are **arm64-v8a**. If you're unsure, download the **universal** build, it works on every.
-> GitHub APKs have the in-app updater, so new releases are detected and downloadable without visiting the releases page. F-Droid APKs don't, since F-Droid handles updates on its own.
-> Wondering what's new? Read the [release notes](https://sibtainocn.github.io/Hazel/hazel/whats-new.html) or the [Install guide](https://sibtainocn.github.io/Hazel/hazel/guide.html#install).
 
 ### 🔗 Connect with third-party apps
 The app's package name is `com.hazel.android`. Use it to link Hazel with automation tools, launchers or other apps.
@@ -223,6 +192,15 @@ We welcome contributions! See our [CONTRIBUTING.md](https://github.com/SibtainOc
 * [gallery-dl](https://github.com/mikf/gallery-dl) - Image and gallery downloads
 * [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) - Fast listing, search & playback streams
 * [Media3 ExoPlayer](https://github.com/androidx/media) - Smooth in-app playback
+* [Haze](https://github.com/chrisbanes/haze) - Blur behind the floating tabs
+* [Shizuku API](https://github.com/RikkaApps/Shizuku-API) - Background update installs on GitHub builds
+* [SponsorBlock](https://github.com/ajayyy/SponsorBlock) - Community-marked segments to skip
+* [Material 3](https://m3.material.io) - Design system behind Hazel's interface
+* [Jetpack Compose](https://developer.android.com/jetpack/compose) - Android UI toolkit
+* [AndroidX](https://github.com/androidx/androidx) - Navigation, DataStore and other core libraries
+* [Coil](https://github.com/coil-kt/coil) - Thumbnail and image loading
+* [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines) - Background work
+
 
 ---
 
