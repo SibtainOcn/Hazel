@@ -1100,6 +1100,7 @@
     <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
     <string name="toast_saved_incognito">시크릿 모드에서는 저장되지 않아요</string>
     <string name="toast_files_kept">일부 파일을 Hazel 안에 보관했습니다. 임시 파일에서 옮기세요.</string>
+    <string name="toast_subtitles_refused">사이트가 일부 자막을 거부하여 해당 자막 없이 동영상을 저장했습니다.</string>
     <string name="save_to_hazel">Hazel에 저장</string>
     <string name="guide_share_save">링크를 나중을 위해 보관해요</string>
     <string name="saved_download_now">지금 다운로드</string>

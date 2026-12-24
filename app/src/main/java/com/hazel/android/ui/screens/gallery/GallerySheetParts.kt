@@ -110,7 +110,8 @@ internal fun showUnderMaintenance(context: Context) {
 /** `JPG · 1080P`, or the type alone when the site gave no size. */
 internal fun galleryTag(item: GalleryItem): String {
     val type = item.extension.uppercase()
-    return if (item.height > 0) "$type · ${item.height}P" else type
+    val lines = if (item.width > 0) minOf(item.width, item.height) else item.height
+    return if (lines > 0) "$type · ${lines}P" else type
 }
 
 @Composable

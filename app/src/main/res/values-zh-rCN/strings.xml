@@ -1101,6 +1101,7 @@
     <string name="toast_download_standby">Hazel 正在待命。</string>
     <string name="toast_saved_incognito">无痕模式开启时不会保存</string>
     <string name="toast_files_kept">部分文件已保留在 Hazel 中。可在“临时文件”中移动它们。</string>
+    <string name="toast_subtitles_refused">网站拒绝提供部分字幕，视频已保存，但不含这些字幕。</string>
     <string name="save_to_hazel">保存到 Hazel</string>
     <string name="guide_share_save">保留链接，稍后再用</string>
     <string name="saved_download_now">立即下载</string>

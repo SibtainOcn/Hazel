@@ -224,7 +224,7 @@ fun FormatSheet(
     /** Keeps the link in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
     /** With [confirmAsApply]: a Download beside OK that takes this link alone now; null leaves OK alone. */
-    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, lyrics: com.hazel.android.lyrics.LyricsPick?) -> Unit)? = null,
+    onDownloadNow: ((format: MediaFormat, audioLanguage: String?, title: String, author: String, oneOff: OneOffOptions) -> Unit)? = null,
     /** The Lyrics settings the audio tab's Lyrics chip starts from; a host that reads them passes them in. */
     lyricsSettings: com.hazel.android.lyrics.LyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 ) {
@@ -261,6 +261,9 @@ fun FormatSheet(
     val preferredLanguage = remember(info.url, info.hasResolvedFormats, options.preferredAudioLanguage) {
         info.languageMatching(options.preferredAudioLanguage)
     }
+    // A link set up before keeps the soundtrack it was given, the source's own (null) included.
+    val startLanguage = if (initialFormat == null) preferredLanguage
+    else initialAudioLanguage?.let { info.languageMatching(it) ?: it }
     // What was picked in the format list for this link, kept apart from the defaults. A link
     // opened before it was read offers its ladder, and a step picked from it then has to
     // survive the formats arriving: it is carried onto what the link turned out to offer,
@@ -269,32 +272,33 @@ fun FormatSheet(
     var chosenAudio by remember(info.url) { mutableStateOf<MediaFormat?>(null) }
     val carry: (MediaFormat) -> MediaFormat = { choice ->
         if (info.hasResolvedFormats) GenericFormats.applyTo(
-            info, choice, preferredLanguage, options.videoCodecPreference, options.audioCodecPreference
+            info, choice, startLanguage, options.videoCodecPreference, options.audioCodecPreference
         ) ?: choice
         else choice
     }
 
     var pickedVideo by remember(
-        info.url, info.hasResolvedFormats, options.videoQuality, options.preferredVideoCodec
+        info.url, info.hasResolvedFormats, options.videoQuality, options.preferredVideoCodec, startLanguage
     ) {
         mutableStateOf(
             chosenVideo?.let(carry)
                 ?: initialFormat?.takeIf { !it.isGeneric && it.hasVideo }
                 ?: info.autoPick(
                     true,
-                    initialFormat?.height ?: options.videoQuality,
+                    initialFormat?.takeIf { it.hasVideo }?.let(GenericFormats::ceilingOf) ?: options.videoQuality,
+                    startLanguage,
                     videoCodec = options.videoCodecPreference
                 )
                 ?: info.bestVideo
         )
     }
     var pickedAudio by remember(
-        info.url, info.hasResolvedFormats, preferredLanguage, options.preferredAudioCodec
+        info.url, info.hasResolvedFormats, startLanguage, options.preferredAudioCodec
     ) {
         mutableStateOf(
             chosenAudio?.let(carry)
                 ?: initialFormat?.takeIf { !it.isGeneric && !it.hasVideo }
-                ?: info.bestAudioFor(preferredLanguage, options.audioCodecPreference)
+                ?: info.bestAudioFor(startLanguage, options.audioCodecPreference)
                 ?: info.bestAudio
         )
     }
@@ -305,8 +309,8 @@ fun FormatSheet(
 
     // Which soundtrack the download takes, for the few sources that publish several. Null
     // means the one the source itself leads with, which is what almost every link gets.
-    var audioLanguage by remember(info.url, info.hasResolvedFormats, preferredLanguage) {
-        mutableStateOf(initialAudioLanguage ?: preferredLanguage)
+    var audioLanguage by remember(info.url, info.hasResolvedFormats, startLanguage) {
+        mutableStateOf(startLanguage)
     }
 
     // Title and author are editable: they name the saved file and, where the value is
@@ -480,7 +484,7 @@ fun FormatSheet(
                             enabled = selected != null,
                             onClick = {
                                 selected?.let {
-                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim(), sentOneOff.lyrics)
+                                    onDownloadNow(it, audioLanguage, title.trim(), author.trim(), sentOneOff)
                                     haptics.confirm()
                                 }
                             },
@@ -638,7 +642,7 @@ fun FormatSheet(
                 iconShape = MaterialShapes.Cookie7Sided,
                 title = if (videoTab) stringResource(R.string.format_sheet_video_quality)
                 else stringResource(R.string.format_sheet_audio_quality),
-                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage)) } ?: noStream,
+                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage, options.videoContainer)) } ?: noStream,
                 expanded = qualityOpen,
                 onToggle = { toggle(SECTION_QUALITY) }
             ) {
@@ -666,7 +670,7 @@ fun FormatSheet(
                         showChevron = true,
                         // A video-only stream is muxed with an audio track, so the track
                         // that will be used is named alongside it.
-                        mergeAudio = info.mergeAudioFor(audioLanguage)?.takeIf { videoTab },
+                        mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer)?.takeIf { videoTab },
                         showMergeId = true,
                         // The list's own pick is the pentagon; this row only says what is set.
                         pickedShape = false,
@@ -919,7 +923,7 @@ fun FormatSheet(
             canChooseSource = remember(info.url) { NewPipeEngine.handlesStream(info.url) },
             preferredHeight = options.videoQuality,
             readError = formatsError,
-            mergeAudio = info.mergeAudioFor(audioLanguage),
+            mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer),
             onConfirm = { format ->
                 if (format.hasVideo) {
                     pickedVideo = format
@@ -957,9 +961,11 @@ fun FormatSheet(
             selected = audioLanguage,
             onPick = { code ->
                 audioLanguage = code
-                // The tab's audio moves to the new soundtrack, since the row above is
-                // what the download will use and it would otherwise still name the old one.
-                pickedAudio = info.bestAudioFor(code)
+                // Both tabs move to the new soundtrack, since the row above is what the
+                // download will use and it would otherwise still name the old one.
+                pickedAudio = chosenAudio?.takeIf { !it.isGeneric }?.let { info.inLanguage(it, code) }
+                    ?: info.bestAudioFor(code, options.audioCodecPreference)
+                pickedVideo = pickedVideo?.let { info.inLanguage(it, code) }
                 languageSheetVisible = false
             },
             onDismiss = { languageSheetVisible = false }

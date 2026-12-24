@@ -54,11 +54,31 @@ class ExtraArgumentsTest {
         assertFalse(ExtraArguments.replaces(one("--add-headers A:1"), one("--add-headers B:2")))
     }
 
+    private fun request(line: String) = YtDlpRequest(emptyList()).addOption("--retries", "10")
+        .apply { applyExtraDownloadArguments(AdvancedSettings(downloadExtraArgs = line)) }
+
     @Test
     fun `options with several values stay in order when given twice`() {
-        val line = "--replace-in-metadata title a b --replace-in-metadata uploader c d --retries 3"
-        val request = YtDlpRequest(emptyList()).addOption("--retries", "10")
-        request.applyExtraDownloadArguments(AdvancedSettings(downloadExtraArgs = line))
-        assertEquals(listOf("--retries", "10") + line.split(' '), request.buildCommand())
+        val twice = "--replace-in-metadata title a b --replace-in-metadata uploader c d"
+        assertEquals("--retries 10 --retries 3 $twice".split(' '), request("$twice --retries 3").buildCommand())
+    }
+
+    @Test
+    fun `a retry without what a site refused leaves out typed options too`() {
+        assertTrue(request("--sponsorblock-remove=all").hasOption("--sponsorblock-remove"))
+        val refused = RunFaults.withoutSubtitles(request("--embed-subs --sub-langs en,de"), listOf("de"))
+        assertEquals("--retries 10 --embed-subs --sub-langs en,de,-de".split(' '), refused.buildCommand())
+    }
+
+    @Test
+    fun `odd input never throws`() {
+        listOf("-", "--", "=", "--=", "-o", "-o \"", "\\", "''", "--sub-langs ''", "--replace-in-metadata a", "\u202e --x", "%( --o %(", "a".repeat(50_000), "--a ".repeat(3_000)).forEach { line ->
+            ExtraArguments.split(line).forEach { item ->
+                ExtraArguments.problemOf(item)
+                YtDlpOptions.nearest(item.name)
+                item.value?.let { ExtraArguments.sampleName(it, emptyMap()) }
+            }
+            request(line).buildCommand()
+        }
     }
 }

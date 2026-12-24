@@ -379,7 +379,18 @@ fun YtDlpRequest.applyAdvanced(
  * downloads only, and go last, so that one of them can change what the app set before it.
  */
 fun YtDlpRequest.applyExtraDownloadArguments(settings: AdvancedSettings = AdvancedSettingsStore.ready()) {
-    addCommands(settings.downloadArguments())
+    typed = settings.downloadArguments()
+    ExtraArguments.group(typed).forEach { words ->
+        val option = words.first()
+        val joined = option.startsWith("--") && '=' in option
+        when {
+            joined && words.size == 1 && !option.endsWith("=") -> addOption(option.substringBefore('='), option.substringAfter('='))
+            words.size == 1 -> addOption(option)
+            words.size == 2 && words[1].isNotEmpty() -> addOption(option, words[1])
+            // Several values belong together, which an option's list of values would pull apart.
+            else -> addCommands(words)
+        }
+    }
 }
 
 /**

@@ -34,6 +34,7 @@ import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.GenericFormats
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.MediaProbe
+import com.hazel.android.download.OneOffOptions
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.GalleryPost
 import com.hazel.android.ui.screens.download.FormatSheet
@@ -152,6 +153,9 @@ internal fun GalleryVideoSheet(
             formatsError = unavailable.takeIf { key in resolved && resolved[key] == null },
             initialFormat = initial?.plan?.format,
             initialAudioLanguage = initial?.plan?.audioLanguage,
+            initialOneOff = remember(initial) {
+                initial?.options?.let { OneOffOptions(burnSubs = it.burnSubs, burnPick = it.burnPick) } ?: OneOffOptions()
+            },
             confirmAsApply = onApply != null,
             onPickSaveDir = pickSaveDir,
             onResetSaveDir = resetSaveDir,

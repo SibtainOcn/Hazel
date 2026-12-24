@@ -35,6 +35,7 @@ import com.hazel.android.data.toPlan
 import com.hazel.android.download.DownloadPlan
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.InfoCache
+import com.hazel.android.download.OneOffOptions
 import com.hazel.android.download.QueueAdjust
 import com.hazel.android.ui.screens.download.FormatSheet
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
@@ -99,12 +100,14 @@ fun WaitingItemSheet(
         initialFormat = initialFormat,
         isLoadingFormats = reading,
         initialAudioLanguage = item.audioLanguage,
+        initialOneOff = remember(item) { OneOffOptions(burnPick = item.options.burnPick) },
         confirmAsApply = true,
         onPickSaveDir = pickSaveDir,
         onResetSaveDir = { isVideo -> scope.launch { SettingsRepository.resetSaveDir(context, isVideo) } },
-        // The one-off fields are not offered when adjusting, so the link's own cut and live
-        // settings are kept as they were queued rather than cleared.
-        onDownload = { format, audioLanguage, title, author, _ ->
+        // Of the one-off fields only the burn is offered when adjusting, so the link's own cut and
+        // live settings are kept as they were queued rather than cleared.
+        onDownload = { format, audioLanguage, title, author, oneOff ->
+            val adjusted = options.withBurn(oneOff.burnSubs, oneOff.burnPick)
             val info = cached.copy(pageUrl = cached.pageUrl ?: item.pageUrl, mediaKey = cached.mediaKey ?: item.mediaKey)
             val plan = DownloadPlan(info, format, title.ifBlank { item.title }, author.ifBlank { item.author }, audioLanguage)
             // The link stays in its own folder, unless a folder was picked here or it now saves
@@ -113,9 +116,9 @@ fun WaitingItemSheet(
             val picked = openedDirs?.let { it.of(format.hasVideo) != shown } == true
             val treeUri = if (!picked && format.hasVideo == item.hasVideo) item.treeUri else shown.uri
             scope.launch {
-                when (downloadViewModel.adjustQueued(item.id, plan, options, treeUri)) {
+                when (downloadViewModel.adjustQueued(item.id, plan, adjusted, treeUri)) {
                     // Would start the link over: asked first, with the sheet still up.
-                    QueueAdjust.NEEDS_CONFIRM -> pending = PendingAdjust(plan, options, treeUri)
+                    QueueAdjust.NEEDS_CONFIRM -> pending = PendingAdjust(plan, adjusted, treeUri)
                     else -> onDismiss()
                 }
             }

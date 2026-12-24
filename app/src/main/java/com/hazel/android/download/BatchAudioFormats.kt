@@ -32,10 +32,11 @@ object BatchAudioFormats {
     /** Bitrates the ladder offers, highest first, in kbps. */
     val BITRATE_STEPS = listOf(192, 160, 128, 96, 64)
 
-    /** The engine's own smallest audio. */
+    /** The smallest audio, by sort: yt-dlp's own "worst" is a dubbed track where there is one. */
     val WORST = MediaFormat(
         formatId = "worstaudio",
-        selector = "wa/w",
+        selector = "ba/b",
+        sort = "+abr,+br",
         label = "Worst quality",
         ext = "",
         vcodec = null,

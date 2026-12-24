@@ -1132,6 +1132,7 @@
     <string name="toast_download_standby">Hazel beklemede.</string>
     <string name="toast_saved_incognito">Gizli mod açıkken kaydedilmez</string>
     <string name="toast_files_kept">Bazı dosyalar Hazel içinde tutuldu. Geçici dosyalar\'dan taşıyın.</string>
+    <string name="toast_subtitles_refused">Site bazı altyazıları vermedi. Video onlar olmadan kaydedildi.</string>
     <string name="save_to_hazel">Hazel\'e kaydet</string>
     <string name="guide_share_save">Bağlantıyı sonrası için tutar</string>
     <string name="saved_download_now">Şimdi indir</string>

@@ -147,7 +147,8 @@ internal object NewPipeLister {
                         isEstimatedSize = exactSize == null,
                         hasVideo = true,
                         hasAudio = isMuxed,
-                        hls = stream.deliveryMethod == DeliveryMethod.HLS
+                        hls = stream.deliveryMethod == DeliveryMethod.HLS,
+                        width = stream.width.coerceAtLeast(0)
                     )
                 )
             }

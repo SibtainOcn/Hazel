@@ -1101,6 +1101,7 @@
     <string name="toast_download_standby">Hazel は待機中です。</string>
     <string name="toast_saved_incognito">シークレット中は保存されません</string>
     <string name="toast_files_kept">一部のファイルを Hazel 内に保管しました。一時ファイルから移動できます。</string>
+    <string name="toast_subtitles_refused">サイトが一部の字幕を拒否したため、その字幕なしで動画を保存しました。</string>
     <string name="save_to_hazel">Hazel に保存</string>
     <string name="guide_share_save">リンクを後のために残す</string>
     <string name="saved_download_now">今すぐダウンロード</string>

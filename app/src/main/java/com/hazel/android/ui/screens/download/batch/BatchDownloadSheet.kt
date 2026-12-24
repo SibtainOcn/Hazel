@@ -226,7 +226,8 @@ fun BatchDownloadSheet(
     /** Downloads one link now from its own sheet, leaving the set open; null keeps that sheet to OK. */
     onDownloadOne: ((DownloadPlan, com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit)? = null
 ) {
-    var sheetPicks by remember(results) { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
+    // Not keyed on the list: a link read in the background brings a new one, and the picks stay.
+    var sheetPicks by remember { mutableStateOf(com.hazel.android.data.DownloadHistoryRepository.SheetPicks.NONE) }
     // What the Tags and Hide chips open, shown beside the sheet rather than inside it.
     val pickOpen = com.hazel.android.ui.screens.download.rememberSheetPickOpen()
     // Opened at full height: the list of links and the controls under it do not fit in a
@@ -571,7 +572,7 @@ fun BatchDownloadSheet(
                     BatchDownloadCard(
                         info = info,
                         formatLabel = format?.shortLabel.orEmpty(),
-                        sizeLabel = format?.sizeLabelWith(info.mergeAudioFor(state.languageOf(info))).orEmpty(),
+                        sizeLabel = format?.sizeLabelWith(info.mergeAudioFor(state.languageOf(info), options.videoContainer)).orEmpty(),
                         isVideo = state.isVideo(info),
                         isAdjusted = state.isAdjusted(info),
                         selectionMode = state.selectionMode,
@@ -618,7 +619,7 @@ fun BatchDownloadSheet(
             val sponsorBlockLabel = stringResource(R.string.batch_bar_sponsorblock)
             val filenameLabel = stringResource(R.string.batch_bar_filename_template)
             val showAudioLanguage = state.audioLanguages.size > 1
-            val audioLanguageLabel = state.audioLanguage?.let(::languageLabel)
+            val audioLanguageLabel = state.shownLanguage?.let(::languageLabel)
                 ?: stringResource(R.string.direct_share_audio_language_default)
 
             val thumbnailOn = options.thumbnailBadge > 0
@@ -627,7 +628,7 @@ fun BatchDownloadSheet(
             val bitrateOn = !isVideo && options.audioQuality.isNotBlank()
             val sponsorBlockOn = options.sponsorBlockBadge > 0
             val filenameOn = options.filenameTemplate.isNotBlank()
-            val languageOn = showAudioLanguage && state.audioLanguage != null
+            val languageOn = showAudioLanguage && state.shownLanguage != null
             val cookiesLabel = stringResource(R.string.cookies_title)
             val cookiesOn = rememberUseCookies()
 
@@ -963,19 +964,32 @@ fun BatchDownloadSheet(
             onRefreshFormats = { source, fresh -> onRefreshFormats(listOf(focused), source, fresh) },
             initialFormat = state.formatOf(focused),
             initialAudioLanguage = state.languageOf(focused),
-            initialOneOff = com.hazel.android.download.OneOffOptions(lyrics = state.lyricsFor[focused.url]),
+            initialOneOff = com.hazel.android.download.OneOffOptions(
+                burnSubs = state.burnFor[focused.url]?.first ?: sheetPicks.burn,
+                burnPick = state.burnFor[focused.url]?.second.orEmpty(),
+                lyrics = state.lyricsFor[focused.url]
+            ),
             confirmAsApply = true,
             lyricsInApply = true,
             onPickSaveDir = onPickSaveDir,
             onResetSaveDir = onResetSaveDir,
             onDownload = { format, audioLanguage, title, author, oneOff ->
-                state.setChoice(focused, format, title, author, audioLanguage, oneOff.lyrics)
+                state.setChoice(
+                    focused, format, title, author, audioLanguage, oneOff.lyrics,
+                    burnSubs = oneOff.burnSubs.takeIf { it != sheetPicks.burn }, burnPick = oneOff.burnPick
+                )
                 if (openSheet == BatchSheet.LEFT_OUT) addedBack = addedBack + focused.url
                 focusedUrl = null
             },
             onDownloadNow = onDownloadOne?.let { downloadOne ->
-                { format, audioLanguage, title, author, lyrics ->
-                    downloadOne(DownloadPlan(focused, format, title.ifBlank { focused.title }, author, audioLanguage, lyrics), sheetPicks)
+                { format, audioLanguage, title, author, oneOff ->
+                    downloadOne(
+                        DownloadPlan(
+                            focused, format, title.ifBlank { focused.title }, author, audioLanguage, oneOff.lyrics,
+                            burnSubs = oneOff.burnSubs, burnPick = oneOff.burnPick
+                        ),
+                        sheetPicks
+                    )
                     sentNow = sentNow + focused.url
                     focusedUrl = null
                 }
@@ -1021,7 +1035,7 @@ fun BatchDownloadSheet(
         // Every soundtrack the set offers, applied to whatever the buttons are aimed at.
         BatchSheet.AUDIO_LANGUAGE -> AudioLanguageSheet(
             languages = state.audioLanguages,
-            selected = state.audioLanguage,
+            selected = state.shownLanguage,
             onPick = {
                 state.applyAudioLanguage(it)
                 openSheet = BatchSheet.NONE
@@ -1163,7 +1177,10 @@ fun BatchDownloadSheet(
             onUpdate = { change -> onOptionsChange(change(options)) },
             onDismiss = { openSheet = BatchSheet.NONE },
             burn = (sheetPicks.burn ?: options.burnSubs).takeIf { state.videoTab },
-            onBurnChange = { sheetPicks = sheetPicks.copy(burn = it) },
+            onBurnChange = {
+                sheetPicks = sheetPicks.copy(burn = it)
+                state.followSetBurn()
+            },
             burnLanguage = com.hazel.android.ui.screens.preferences.burnLanguageLabel(options.burnLanguagePref)
         )
 

@@ -75,25 +75,31 @@ internal object ExtraArguments {
         return out
     }
 
-    fun split(line: String): List<Item> {
-        val words = words(line)
-        val out = mutableListOf<Item>()
+    /** [words] with each option beside the values it takes. */
+    fun group(words: List<String>): List<List<String>> {
+        val out = mutableListOf<List<String>>()
         var i = 0
         while (i < words.size) {
-            val option = Item(words[i].raw, listOf(words[i].text))
+            val name = Item(words[i], listOf(words[i])).name
             val takes = when {
-                !option.name.startsWith("-") -> 0
-                option.words.first() != option.name -> 0
+                !name.startsWith("-") || words[i] != name -> 0
                 // One nobody knows keeps what follows it, which may be its value.
-                else -> YtDlpOptions.valuesOf(option.name) ?: 1.takeIf { words.getOrNull(i + 1)?.text?.startsWith("-") == false } ?: 0
+                else -> YtDlpOptions.valuesOf(name) ?: if (words.getOrNull(i + 1)?.startsWith("-") == false) 1 else 0
             }
             var end = i + 1
-            while (end < words.size && end - i <= takes && !words[end].text.startsWith("--")) end++
-            val own = words.subList(i, end)
-            out += Item(own.joinToString(" ") { it.raw }, own.map { it.text })
+            while (end < words.size && end - i <= takes && !words[end].startsWith("--")) end++
+            out += words.subList(i, end).toList()
             i = end
         }
         return out
+    }
+
+    fun split(line: String): List<Item> {
+        val words = words(line)
+        var at = 0
+        return group(words.map { it.text }).map { texts ->
+            Item(words.subList(at, at + texts.size).joinToString(" ") { it.raw }, texts).also { at += texts.size }
+        }
     }
 
     fun join(items: List<Item>): String = items.joinToString(" ") { it.raw }
