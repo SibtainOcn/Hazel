@@ -73,6 +73,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -221,12 +222,17 @@ fun HazelBottomBar(
                 val fill = animateFloatAsState(if (selected) 1f else 0f, IconFill, label = "tabFill")
                 val interaction = touches[position]
                 val onHold = item.onHold.takeIf { selected }
+                val name = stringResource(item.label)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .semantics { this.selected = selected }
+                        // Named here, as the outlined icon fades out on the chosen tab and takes its name with it.
+                        .semantics {
+                            this.selected = selected
+                            contentDescription = name
+                        }
                         .combinedClickable(
                             interactionSource = interaction,
                             indication = null,
@@ -239,7 +245,7 @@ fun HazelBottomBar(
                     Box(Modifier.pressScale(interaction, pressed = TAB_PRESSED)) {
                         Icon(
                             painter = painterResource(item.icon),
-                            contentDescription = stringResource(item.label),
+                            contentDescription = null,
                             modifier = Modifier.size(ICON_SIZE).graphicsLayer { alpha = 1f - fill.value },
                             tint = restInk
                         )
