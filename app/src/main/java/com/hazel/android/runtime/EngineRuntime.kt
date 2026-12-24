@@ -170,7 +170,8 @@ object EngineRuntime {
         processId: String? = null,
         callback: ((Float, Long, String) -> Unit)? = null
     ): YtDlpResponse {
-        val p = checkNotNull(paths) { "engine not initialized" }
+        // A restored queue can get here before the start-up that sets the engine up.
+        val p = init(HazelApp.instance)
         if (processId != null && running.containsKey(processId)) throw YtDlpException("Process ID already exists")
         addEngineOptions(request, p.quickJs, p.ffmpeg, p.deno, AdvancedSettingsStore.current.quickJsOnly)
         return EngineSpares.tracked { RunCookies.of(request.buildCommand()) { newRunCookies(p) }.use { cookies ->

@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changing the audio language of several links keeps the quality each one had, and Source default is respected.
 - The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
 - ALAC downloads are ALAC, no longer AAC.
+- Downloads waiting when the app was closed or killed carry on when it opens again, instead of failing with "engine not initialized".
+- Reading a link checks the site's certificate, unless Skip certificate checks is on.
 - ALAC from a lossless source keeps its full depth, 24-bit included.
 - Pause between requests covers gallery reads and downloads, and never shortens a pause a site needs.
 - A failed download names the option mistyped in Extra download arguments on its card.
