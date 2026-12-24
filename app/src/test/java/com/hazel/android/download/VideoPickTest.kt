@@ -161,7 +161,8 @@ class VideoPickTest {
         assertEquals("-c:a alac", alacArgs("flac"))
         assertEquals("-c:a alac", alacArgs("pcm_s24le"))
         assertEquals("-c:a alac -sample_fmt s16p", alacArgs("opus"))
-        assertEquals("-c:a alac -sample_fmt s16p", alacArgs(null))
+        assertEquals("-c:a alac", alacArgs(null, "https://x.org/a/song.FLAC?dl=1"))
+        assertEquals("-c:a alac -sample_fmt s16p", alacArgs(null, "https://youtu.be/abc"))
     }
 
     @Test

@@ -3047,7 +3047,7 @@ class DownloadViewModel : ViewModel() {
             if (targetFormat.isNotBlank() && targetFormat !in setOf("default", "webm")) {
                 addOption("--audio-format", targetFormat)
                 // yt-dlp names the .m4a for ALAC but leaves the encoder to ffmpeg, which takes AAC.
-                if (targetFormat == "alac") addOption("--ppa", "ExtractAudio+ffmpeg_o:${alacArgs(format.acodec)}")
+                if (targetFormat == "alac") addOption("--ppa", "ExtractAudio+ffmpeg_o:${alacArgs(format.acodec, url)}")
             }
             if (options.audioQuality.isNotBlank()) {
                 addOption("--audio-quality", options.audioQuality)
@@ -4329,9 +4329,9 @@ internal fun workDirsFor(id: String): List<File> =
 internal fun workDirName(id: String): String =
     "dl_" + if (com.hazel.android.data.QueueIds.isValid(id)) id else com.hazel.android.data.QueueIds.legacy(id)
 
-/** ALAC from [source]: a lossless one keeps its depth, a lossy one has none and would come out needlessly large. */
-internal fun alacArgs(source: String?): String {
-    val codec = source.orEmpty().lowercase()
+/** ALAC from the [source] codec, else by the file [url] names: a lossless one keeps its depth, a lossy one has none to keep. */
+internal fun alacArgs(source: String?, url: String = ""): String {
+    val codec = (source ?: url.substringBefore('?').substringAfterLast('.', "")).lowercase()
     val lossless = listOf("flac", "alac", "pcm", "wav", "aiff").any(codec::startsWith)
     return if (lossless) "-c:a alac" else "-c:a alac -sample_fmt s16p"
 }
