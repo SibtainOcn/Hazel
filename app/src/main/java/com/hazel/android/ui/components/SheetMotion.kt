@@ -75,7 +75,6 @@ internal val LocalSheetLeave = compositionLocalOf<SheetLeave?> { null }
 
 private class Held<T : Any> {
     var value: T? = null
-    var round = 0
     var left = false
 }
 
@@ -86,16 +85,18 @@ private class Held<T : Any> {
 @Composable
 internal fun <T : Any> LeavingSheet(target: T?, content: @Composable (T) -> Unit) {
     val held = remember { Held<T>() }
+    // Saved, so what is typed on an open sheet is found again after the screen is made anew.
+    val rounds = rememberSaveable { intArrayOf(0) }
     var finished by remember { mutableIntStateOf(-1) }
     if (target != null) {
-        if (held.left) held.round++
+        if (held.left) rounds[0]++
         held.left = false
         held.value = target
     } else {
         held.left = true
     }
     val value = held.value ?: return
-    val round = held.round
+    val round = rounds[0]
     if (target == null && finished == round) return
     key(round) {
         val leave = remember { SheetLeave { finished = round } }
