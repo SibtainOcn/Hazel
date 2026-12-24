@@ -174,7 +174,6 @@ import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.screens.preferences.LyricsProviderList
-import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
@@ -426,8 +425,7 @@ internal fun LyricsEditor(
     ) {
         DialogSystemBars()
         val behindBar = dev.chrisbanes.haze.rememberHazeState()
-        val blurs by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
-        val frosted = LocalGlass.current && blurs
+        val frosted by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 // On a tablet or a phone on its side the screen keeps a readable width, centred.

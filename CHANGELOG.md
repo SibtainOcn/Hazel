@@ -9,15 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.
 - The music notification shows the cover in Hazel's cookie with colours from the cover, adds ten seconds back and stop, and opens the player on a tap.
-- Remember sheet changes at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
+- Remember my last choices at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
+- The steps on a download card say what is happening now: Fetching, Merging, Tagging, Saving.
 - What's new opens from a pill at the top of App settings instead of a row.
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.
 - The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
 - Paste on Home and Gallery is a hold on the open tab, so no button covers the cards; a short tip shows it twice. The search screen keeps its button.
 - The empty Home and Gallery screens draw their icon once when the app is opened, and again on a tap.
-- The glass theme blurs what is behind the tabs on Android 12 and later, also in the Lyrics screen, with a switch in Appearance.
+- Every theme blurs what is behind the tabs on Android 12 and later, also in the Lyrics screen, with a switch in Appearance.
 - The download sheets move more softly: they settle as they land and glide away after Download, their rows, sections and chips spring, and the Audio and Video line stretches between its tabs.
 - Extra arguments has its own screen: what Hazel sets, one row for each of yours, suggestions such as a folder for each author, and mistakes named while you type.
 - The coffee card in the tools menu is caramel.
@@ -29,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - All Downloads no longer stutters when first opened: it opens in the saved layout, then the pictures come in, then missing files are checked.
+- The bottom tabs no longer redraw several times a second while something downloads.
 - Changelog, release notes, License and Notice open at once and scroll smoothly however long they are: only what is on screen is drawn.
 - In the glass theme a sheet's glow is no longer repainted on every frame while a section opens.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.

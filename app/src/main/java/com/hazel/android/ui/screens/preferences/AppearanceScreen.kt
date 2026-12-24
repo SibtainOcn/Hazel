@@ -99,7 +99,7 @@ fun AppearanceScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val haptics = rememberHaptics()
     val setColourful = haptics.toggled { on -> scope.launch { SettingsRepository.setColourfulIcons(context, on) } }
-    val tabBlurAvailable = glassEnabled && SettingsRepository.tabBlurSupported
+    val tabBlurAvailable = SettingsRepository.tabBlurSupported
     val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = SettingsRepository.tabBlurSupported)
     val setTabBlur = haptics.toggled { on -> scope.launch { SettingsRepository.setTabBlur(context, on) } }
     val toggleTheme = { onToggleTheme(); haptics.toggle(!isDarkTheme) }

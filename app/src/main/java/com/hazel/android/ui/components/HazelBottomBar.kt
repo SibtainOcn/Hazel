@@ -327,24 +327,31 @@ fun TabTip(visible: Boolean, text: String, index: Int, count: Int, modifier: Mod
 /** Frosted over [blur] on the glass theme, else a fill nothing shows through enough to disturb the icons. */
 @Composable
 private fun Modifier.barFill(glass: Boolean, dark: Boolean, blur: HazeState?): Modifier {
-    if (!glass) {
-        val scheme = MaterialTheme.colorScheme
-        return background(if (dark) scheme.surfaceContainerHighest else scheme.surfaceVariant)
+    val scheme = MaterialTheme.colorScheme
+    val solid = when {
+        glass -> if (dark) SolidGlassDark else SolidGlassLight
+        else -> if (dark) scheme.surfaceContainerHighest else scheme.surfaceVariant
     }
-    return frosted(blur, if (dark) SolidGlassDark else SolidGlassLight)
+    return frosted(blur, solid)
 }
 
-/** What scrolls on under a floating bar, frosted; a plain [solid] fill without [blur]. For the glass theme. */
+/** What scrolls on under a floating bar, frosted; a plain [solid] fill without [blur]. */
 @Composable
 internal fun Modifier.frosted(blur: HazeState?, solid: Color): Modifier {
     if (blur == null) return background(solid)
     val dark = LocalDarkTheme.current
-    val style = remember(dark, solid) {
+    val glass = LocalGlass.current
+    val base = if (glass) (if (dark) GlassDarkBase else GlassLightBase) else MaterialTheme.colorScheme.background
+    val tint = when {
+        glass -> if (dark) FrostDark else FrostLight
+        else -> solid.copy(alpha = if (dark) FROST_DARK_ALPHA else FROST_LIGHT_ALPHA)
+    }
+    val style = remember(base, tint, solid) {
         HazeBlurStyle {
             blurRadius(20.dp)
             noiseFactor(0f)
-            backgroundColor(if (dark) GlassDarkBase else GlassLightBase)
-            colorEffects(listOf(HazeColorEffect.tint(if (dark) FrostDark else FrostLight)))
+            backgroundColor(base)
+            colorEffects(listOf(HazeColorEffect.tint(tint)))
             fallbackColorEffect(HazeColorEffect.tint(solid))
         }
     }
@@ -383,5 +390,9 @@ private const val HOLD_FADE_MS = 200
 private val PillDarkBase = Color(0xFF2A2A2A)
 private val FrostDark = Color(0x70181614)
 private val FrostLight = Color(0x9EF8F4EC)
+
+/** How much of the bar's own colour lies over the blur outside the glass theme. */
+private const val FROST_DARK_ALPHA = 0.72f
+private const val FROST_LIGHT_ALPHA = 0.74f
 private val SolidGlassDark = Color(0xF01C1916)
 private val SolidGlassLight = Color(0xF2ECE4D6)

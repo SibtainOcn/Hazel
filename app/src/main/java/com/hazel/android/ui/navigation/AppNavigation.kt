@@ -23,6 +23,7 @@ import com.hazel.android.ui.screens.download.TabHolds
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
@@ -78,6 +79,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.hazel.android.R
 import com.hazel.android.download.BatchState
+import com.hazel.android.download.DownloadState
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.ui.screens.activity.DownloadActivityScreen
@@ -338,10 +340,21 @@ fun AppNavigation(
         }
     }
 
-    // The tabs' frosted glass. Nothing is captured for it while the bar is away or the blur is off.
+    // The frosted tabs. Nothing is captured for them while the blur is off.
     val screenBehind = rememberHazeState()
-    val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
-    val frosted = glassEnabled && tabBlur
+    val frosted by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+
+    // Lit while anything is downloading, paused part way or waiting its turn, so the queue is found
+    // without having to go and look. Only the answer is watched: progress never redraws the bar.
+    val queueBusy by remember(context, downloadViewModel) {
+        combine(
+            downloadViewModel.state.map { it.keepsQueueBusy() },
+            DownloadQueueRepository.getQueue(context).map { it.isNotEmpty() },
+            com.hazel.android.gallery.queue.GalleryQueue.jobs.map { it.isNotEmpty() }
+        ) { running, saved, gallery -> running || saved || gallery }.distinctUntilChanged()
+    }.collectAsState(
+        initial = downloadViewModel.state.value.keepsQueueBusy() || com.hazel.android.gallery.queue.GalleryQueue.jobs.value.isNotEmpty()
+    )
 
     Scaffold(
         bottomBar = {
@@ -350,17 +363,6 @@ fun AppNavigation(
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut()
             ) {
-                val downloadState by downloadViewModel.state.collectAsState()
-                val savedQueue by remember(context) { DownloadQueueRepository.getQueue(context) }
-                    .collectAsState(initial = emptyList())
-                // Lit while anything is downloading, paused part way or waiting its turn,
-                // so the queue is found without having to go and look.
-                val galleryJobs by com.hazel.android.gallery.queue.GalleryQueue.jobs.collectAsState()
-                val queueBusy = downloadState.isDownloading || savedQueue.isNotEmpty() || galleryJobs.isNotEmpty() ||
-                    downloadState.batch.any {
-                        it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED ||
-                            it.state == BatchState.QUEUED
-                    }
                 val currentDestination = navBackStackEntry?.destination
                 HazelBottomBar(
                     items = bottomNavItems.map { screen ->
@@ -830,4 +832,8 @@ private fun PlayerLayer(
         },
         modifier = modifier
     )
+}
+
+private fun DownloadState.keepsQueueBusy(): Boolean = isDownloading || batch.any {
+    it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED || it.state == BatchState.QUEUED
 }
