@@ -569,7 +569,10 @@ fun GalleryScreen(
                             icon = painterResource(R.drawable.gallery_tab),
                             title = viewModel.notice?.let { stringResource(it.text, *it.args.toTypedArray()) }
                                 ?: stringResource(R.string.gallery_empty_title),
-                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null }
+                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null },
+                            // A notice says what went wrong, so it stands still.
+                            drawn = com.hazel.android.ui.components.DrawnIcon.GALLERY
+                                .takeIf { viewModel.notice == null && viewModel.failure == null }
                         )
                         if (viewModel.failure != null) {
                             TextButton(onClick = { logOpen = true }) { Text(stringResource(R.string.gallery_view_log)) }

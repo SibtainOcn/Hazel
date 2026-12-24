@@ -11,6 +11,9 @@
 
 package com.hazel.android
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.hazel.android.ui.components.DrawnIcons
+import com.hazel.android.ui.components.LocalAppShown
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -94,6 +97,7 @@ class HazelActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) DrawnIcons.startOver()
 
         // Switch from splash theme to real theme immediately
         setTheme(R.style.Theme_Hazel)
@@ -158,30 +162,32 @@ class HazelActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize().glassScreen(),
                             color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surface
                         ) {
-                            AppNavigation(
-                                pendingShares = pendingShares,
-                                pendingFailure = pendingFailure,
-                                pendingRoute = pendingRoute,
-                                onPendingRouteConsumed = { pendingRoute = null },
-                                onPendingFailureConsumed = { pendingFailure = null },
-                                onSharesConsumed = { pendingShares.clear() },
-                                isDarkTheme = isDark,
-                                onToggleTheme = {
-                                    scope.launch { SettingsRepository.setDarkTheme(this@HazelActivity, !isDark) }
-                                },
-                                accentName = resolvedAccent,
-                                onAccentChanged = { name ->
-                                    scope.launch { SettingsRepository.setAccentColor(this@HazelActivity, name) }
-                                },
-                                glassEnabled = glass,
-                                onToggleGlass = {
-                                    scope.launch { SettingsRepository.setGlassEnabled(this@HazelActivity, !glass) }
-                                },
-                                glassStyle = glassStyle,
-                                onGlassStyleChanged = { style ->
-                                    scope.launch { SettingsRepository.setGlassStyle(this@HazelActivity, style.key) }
-                                }
-                            )
+                            CompositionLocalProvider(LocalAppShown provides splashDone) {
+                                AppNavigation(
+                                    pendingShares = pendingShares,
+                                    pendingFailure = pendingFailure,
+                                    pendingRoute = pendingRoute,
+                                    onPendingRouteConsumed = { pendingRoute = null },
+                                    onPendingFailureConsumed = { pendingFailure = null },
+                                    onSharesConsumed = { pendingShares.clear() },
+                                    isDarkTheme = isDark,
+                                    onToggleTheme = {
+                                        scope.launch { SettingsRepository.setDarkTheme(this@HazelActivity, !isDark) }
+                                    },
+                                    accentName = resolvedAccent,
+                                    onAccentChanged = { name ->
+                                        scope.launch { SettingsRepository.setAccentColor(this@HazelActivity, name) }
+                                    },
+                                    glassEnabled = glass,
+                                    onToggleGlass = {
+                                        scope.launch { SettingsRepository.setGlassEnabled(this@HazelActivity, !glass) }
+                                    },
+                                    glassStyle = glassStyle,
+                                    onGlassStyleChanged = { style ->
+                                        scope.launch { SettingsRepository.setGlassStyle(this@HazelActivity, style.key) }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
