@@ -443,7 +443,7 @@ internal fun <T> MultiChoiceDialog(
 /** The outer corners of a group of choices, and the tighter ones between two of them. */
 private val GroupOuter = 20.dp
 private val GroupInner = 6.dp
-private val GroupGap = 2.dp
+internal val GroupGap = 2.dp
 
 /** The shape of the choice at [index] of [count]: rounded outward at the ends of the group. */
 internal fun groupShape(index: Int, count: Int) = RoundedCornerShape(
