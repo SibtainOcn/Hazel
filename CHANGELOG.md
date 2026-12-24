@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wide films download in the quality step set, and a stream without a reported size is no longer taken for the smallest.
 - A certificate problem is no longer shown as age-restricted content.
 - Waiting and saved downloads keep their quality step and preferred codec after a restart.
+- Links of one signed-in site read at the same time no longer risk being read as signed out.
 - Gallery shows the right quality on vertical videos and stories, 1080P instead of 1920P.
 - Burn subtitles set on one link of a list, or on a waiting download, is kept for it.
 - Tags, Hide and Burn subtitles picked for several links stay picked while the links are still being read.

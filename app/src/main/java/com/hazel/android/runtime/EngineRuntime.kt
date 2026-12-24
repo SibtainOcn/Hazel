@@ -141,6 +141,7 @@ object EngineRuntime {
      */
     private fun clearStaleTemp(p: Paths) {
         p.tempDir.deleteRecursively()
+        RunCookies.sweep(p.cacheDir)
         p.cacheDir.listFiles { f -> f.isFile && f.name.startsWith("tmp") && f.name.endsWith(".js") }
             ?.forEach { it.delete() }
     }
@@ -172,9 +173,9 @@ object EngineRuntime {
         val p = checkNotNull(paths) { "engine not initialized" }
         if (processId != null && running.containsKey(processId)) throw YtDlpException("Process ID already exists")
         addEngineOptions(request, p.quickJs, p.ffmpeg, p.deno, AdvancedSettingsStore.current.quickJsOnly)
-        val args = request.buildCommand()
-        val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + args
-        return EngineSpares.tracked {
+        return EngineSpares.tracked { RunCookies.of(request.buildCommand()) { newRunCookies(p) }.use { cookies ->
+            val args = cookies.args
+            val command = listOf(p.python.absolutePath, p.ytDlp.absolutePath) + args
             val started = System.currentTimeMillis()
             // A warmed-up yt-dlp takes the run when it fits; anything else starts one cold.
             val spare = EngineSpares.take(EngineSpares.Engine.YTDLP, spareKey(p), args)
@@ -188,7 +189,7 @@ object EngineRuntime {
                 // a queue's next item then finds it loaded.
                 EngineSpares.warm(HazelApp.instance, YTDLP_SPARE, afterRun = true)
             }
-        }
+        } }
     }
 
     private fun startCold(p: Paths, command: List<String>, runTemp: File): Process {
@@ -221,6 +222,11 @@ object EngineRuntime {
 
     /** A fresh temp folder for one engine process; its owner deletes it when the process ends. */
     internal fun newRunTemp(context: Context): File = newRunTemp(init(context))
+
+    /** A name for one run's own cookie file; see [RunCookies]. */
+    internal fun newRunCookies(context: Context): File = newRunCookies(init(context))
+
+    private fun newRunCookies(p: Paths): File = RunCookies.fileFor(p.cacheDir, runCounter.incrementAndGet())
 
     private fun newRunTemp(p: Paths): File = File(p.tempDir, "run-${runCounter.incrementAndGet()}")
 
