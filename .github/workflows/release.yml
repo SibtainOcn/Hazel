@@ -50,18 +50,19 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
 
@@ -106,7 +107,7 @@ jobs:
 
     steps:
       # Full history, so anything written about the release can look back past the tag.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
@@ -127,8 +128,10 @@ jobs:
       # happening to agree.
       - name: Read the version
         id: version
+        # The tag reaches the script as data, so its name is never run as shell code.
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           BUILD_FILE=app/build.gradle.kts
 
@@ -192,13 +195,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
 
@@ -246,6 +249,9 @@ jobs:
 
       - name: Collect the APKs
         id: apks
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p artifacts
           find app/build/outputs/apk -name '*.apk' -exec cp {} artifacts/ \;
@@ -255,7 +261,7 @@ jobs:
           # version that got built. Without it a misconfigured build publishes quietly.
           CHANNEL=${{ steps.version.outputs.channel }}
           for ABI in universal armeabi-v7a x86 x86_64 arm64-v8a; do
-            APK="artifacts/Hazel-v${{ steps.version.outputs.version }}-$ABI-$CHANNEL.apk"
+            APK="artifacts/Hazel-v$VERSION-$ABI-$CHANNEL.apk"
             if [ ! -f "$APK" ]; then
               echo "::error::The build did not produce $APK. It produced: $(ls artifacts | tr '\n' ' ')"
               exit 1
@@ -263,7 +269,7 @@ jobs:
           done
           if [ "$CHANNEL" = stable ]; then
             for ABI in armeabi-v7a x86 x86_64 arm64-v8a; do
-              APK="artifacts/Hazel-v${{ steps.version.outputs.version }}-fdroid-$ABI-stable.apk"
+              APK="artifacts/Hazel-v$VERSION-fdroid-$ABI-stable.apk"
               if [ ! -f "$APK" ]; then
                 echo "::error::The F-Droid recipe compares against $APK, which the build did not produce."
                 exit 1
@@ -272,7 +278,7 @@ jobs:
           fi
 
           {
-            echo "## Hazel ${{ steps.version.outputs.tag }}"
+            echo "## Hazel $TAG"
             echo
             for apk in artifacts/*.apk; do
               echo "- \`$(basename "$apk")\` ($(du -h "$apk" | cut -f1))"
@@ -282,7 +288,7 @@ jobs:
       - name: Fetch the banner
         if: needs.banner.outputs.made == 'true'
         continue-on-error: true
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-banner
           path: artifacts

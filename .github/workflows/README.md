@@ -108,10 +108,9 @@ Workflows default to read-only. Write access is given per job, only where it is 
 | Build and publish (release) | `contents: write`, to create the release |
 | Deploy (pages) | `pages: write`, `id-token: write` |
 
-## Third-party actions
+## Actions and checkouts
 
-Actions from outside GitHub (`softprops/action-gh-release`, `lycheeverse/lychee-action`) are
-pinned to a full commit, with the version as a comment:
+Every action, GitHub's own included, is pinned to a full commit, with the version as a comment:
 
 ```yaml
 uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
@@ -121,6 +120,9 @@ A tag can be moved to other code; a commit cannot. Dependabot ([dependabot.yml](
 checks actions monthly and opens a pull request that updates both the commit and the comment.
 Read the action's release notes before merging it. Add any new third-party action pinned the
 same way, and never give it a job that holds secrets unless it has to.
+
+Every checkout sets `persist-credentials: false`, so no token is left in the git config. A step
+that needs a token is given it directly.
 
 ## Pull requests from forks
 
