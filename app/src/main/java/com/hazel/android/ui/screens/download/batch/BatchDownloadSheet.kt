@@ -632,7 +632,7 @@ fun BatchDownloadSheet(
             val cookiesOn = rememberUseCookies()
 
             val container = if (isVideo) options.videoContainer else options.audioContainer
-            val containerLabel = container.ifBlank { "Default" }
+            val containerLabel = container.ifBlank { stringResource(R.string.container_auto) }
 
             Box(modifier = Modifier.padding(horizontal = SIDE)) {
                 SheetSection(
@@ -650,7 +650,7 @@ fun BatchDownloadSheet(
                         filenameLabel.takeIf { filenameOn },
                         cookiesLabel.takeIf { cookiesOn },
                         com.hazel.android.ui.screens.download.pickSummary(sheetPicks)
-                    ).plus(containerLabel).joinToString(", "),
+                    ).plus(container.ifBlank { stringResource(R.string.container_auto_summary) }).joinToString(", "),
                     expanded = adjustOpen,
                     onToggle = { adjustOpen = !adjustOpen },
                     color = sheetRaisedColor

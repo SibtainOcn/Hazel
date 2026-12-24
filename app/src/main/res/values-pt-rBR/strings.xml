@@ -423,6 +423,9 @@
     <string name="format_sheet_extra_args">Argumentos extras</string>
     <string name="format_sheet_change_field">Mudar</string>
     <string name="format_sheet_save_dir">Pasta</string>
+    <string name="format_sheet_save_dir_container">Pasta e contêiner</string>
+    <string name="container_auto">Automático</string>
+    <string name="container_auto_summary">Contêiner automático</string>
     <string name="format_sheet_save_location">Onde salvar</string>
     <string name="format_sheet_save_location_title">Onde salvar</string>
     <string name="format_sheet_open_folder">Abrir a pasta</string>

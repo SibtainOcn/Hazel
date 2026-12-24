@@ -405,6 +405,9 @@
     <string name="format_sheet_extra_args">추가 인수</string>
     <string name="format_sheet_change_field">변경</string>
     <string name="format_sheet_save_dir">저장 폴더</string>
+    <string name="format_sheet_save_dir_container">저장 폴더 및 컨테이너</string>
+    <string name="container_auto">자동</string>
+    <string name="container_auto_summary">컨테이너 자동</string>
     <string name="format_sheet_save_location">저장 위치</string>
     <string name="format_sheet_save_location_title">저장 위치</string>
     <string name="format_sheet_open_folder">폴더 열기</string>

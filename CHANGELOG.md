@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Messages too long for one line show as a snackbar that stays longer and closes on a tap.
+- The Save dir row in the download sheet is named Save dir and container, and an unset container reads Auto.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed

@@ -414,6 +414,9 @@
     <string name="format_sheet_extra_args">अतिरिक्त आर्ग्युमेंट</string>
     <string name="format_sheet_change_field">बदलें</string>
     <string name="format_sheet_save_dir">फ़ोल्डर</string>
+    <string name="format_sheet_save_dir_container">फ़ोल्डर और कंटेनर</string>
+    <string name="container_auto">ऑटो</string>
+    <string name="container_auto_summary">ऑटो कंटेनर</string>
     <string name="format_sheet_save_location">सहेजने की जगह</string>
     <string name="format_sheet_save_location_title">सहेजने की जगह</string>
     <string name="format_sheet_open_folder">फ़ोल्डर खोलें</string>

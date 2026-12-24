@@ -405,6 +405,9 @@
     <string name="format_sheet_extra_args">额外参数</string>
     <string name="format_sheet_change_field">更改</string>
     <string name="format_sheet_save_dir">保存目录</string>
+    <string name="format_sheet_save_dir_container">保存目录和封装格式</string>
+    <string name="container_auto">自动</string>
+    <string name="container_auto_summary">自动封装格式</string>
     <string name="format_sheet_save_location">保存位置</string>
     <string name="format_sheet_save_location_title">保存位置</string>
     <string name="format_sheet_open_folder">打开文件夹</string>

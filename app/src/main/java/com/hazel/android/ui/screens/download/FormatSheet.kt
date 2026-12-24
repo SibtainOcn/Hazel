@@ -687,12 +687,12 @@ fun FormatSheet(
             }
 
             // ── Save: where it goes and in what container ──
-            val containerLabel = container.ifBlank { "Default" }
+            val containerLabel = container.ifBlank { stringResource(R.string.container_auto) }
             SheetSection(
                 icon = Icons.Outlined.FolderOpen,
                 iconShape = MaterialShapes.Pentagon,
-                title = stringResource(R.string.format_sheet_save_dir),
-                summary = "${saveDirs.labelOf(videoTab)} · $containerLabel",
+                title = stringResource(R.string.format_sheet_save_dir_container),
+                summary = "${saveDirs.labelOf(videoTab)} · ${container.ifBlank { stringResource(R.string.container_auto_summary) }}",
                 expanded = saveOpen,
                 onToggle = { toggle(SECTION_SAVE) }
             ) {

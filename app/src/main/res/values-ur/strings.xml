@@ -414,6 +414,9 @@
     <string name="format_sheet_extra_args">اضافی آرگومنٹس</string>
     <string name="format_sheet_change_field">تبدیل کریں</string>
     <string name="format_sheet_save_dir">محفوظ کرنے کی ڈائریکٹری</string>
+    <string name="format_sheet_save_dir_container">محفوظ کرنے کی ڈائریکٹری اور کنٹینر</string>
+    <string name="container_auto">خودکار</string>
+    <string name="container_auto_summary">خودکار کنٹینر</string>
     <string name="format_sheet_save_location">محفوظ کرنے کا مقام</string>
     <string name="format_sheet_save_location_title">محفوظ کرنے کا مقام</string>
     <string name="format_sheet_open_folder">فولڈر کھولیں</string>
