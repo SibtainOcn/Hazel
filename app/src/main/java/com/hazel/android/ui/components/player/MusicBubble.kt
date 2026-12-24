@@ -12,7 +12,6 @@
 package com.hazel.android.ui.components.player
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -308,11 +307,11 @@ private fun BubbleTime(controller: PlaybackController, modifier: Modifier) {
     CardTag(formatClock(seconds * 1000), modifier.clearAndSetSemantics {}, background = Color.Black)
 }
 
+/** Solid in the accent, as the glass theme's surfaces let the screen behind show through. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StopTarget(over: Boolean) {
     val scheme = MaterialTheme.colorScheme
-    val color by animateColorAsState(if (over) scheme.primary else scheme.surfaceContainerHighest, label = "stopColor")
     val scale = animateFloatAsState(if (over) 1.3f else 1f, label = "stopScale")
     Box(
         contentAlignment = Alignment.Center,
@@ -320,9 +319,9 @@ private fun StopTarget(over: Boolean) {
             .size(STOP_SIZE)
             .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .clip(MaterialShapes.Cookie7Sided.toShape())
-            .background(color)
+            .background(scheme.primary)
     ) {
-        Icon(Icons.Filled.Close, contentDescription = null, tint = if (over) scheme.onPrimary else scheme.onSurface)
+        Icon(Icons.Filled.Close, contentDescription = null, tint = scheme.onPrimary)
     }
 }
 

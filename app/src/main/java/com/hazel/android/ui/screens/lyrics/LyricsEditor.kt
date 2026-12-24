@@ -90,6 +90,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -135,6 +136,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hazel.android.R
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.Lyrics
@@ -172,9 +174,13 @@ import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.preferences.ChoiceRow
 import com.hazel.android.ui.screens.preferences.groupShape
 import com.hazel.android.ui.screens.preferences.LyricsProviderList
+import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
+import com.hazel.android.ui.components.frosted
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.hazel.android.util.PickFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -419,6 +425,9 @@ internal fun LyricsEditor(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         DialogSystemBars()
+        val behindBar = dev.chrisbanes.haze.rememberHazeState()
+        val blurs by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+        val frosted = LocalGlass.current && blurs
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 // On a tablet or a phone on its side the screen keeps a readable width, centred.
@@ -462,7 +471,7 @@ internal fun LyricsEditor(
                             (slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 8 * dir } + fadeIn(tween(TAB_FADE_MS))) togetherWith
                                 (slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -it / 8 * dir } + fadeOut(tween(TAB_FADE_MS)))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(if (frosted) Modifier.hazeSource(behindBar) else Modifier),
                         label = "lyricsTab"
                     ) { shownTab ->
                         when (shownTab) {
@@ -559,6 +568,7 @@ internal fun LyricsEditor(
                         tab = tab,
                         confirmEnabled = confirmEnabled,
                         busy = busy,
+                        blur = behindBar.takeIf { frosted },
                         onTab = {
                             if (it != tab) haptics.pick()
                             tab = it
@@ -1339,6 +1349,8 @@ private fun EditorBar(
     tab: Tab,
     confirmEnabled: Boolean,
     busy: Boolean,
+    /** What scrolls under the bar, given when it is to show it frosted. */
+    blur: HazeState?,
     onTab: (Tab) -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
@@ -1374,7 +1386,7 @@ private fun EditorBar(
                 .weight(1f)
                 .height(BAR_HEIGHT)
                 .clip(CircleShape)
-                .background(barColor)
+                .frosted(blur, barColor)
                 .onGloballyPositioned { host = it }
                 .drawBehind {
                     val (left, width) = bounds[tab] ?: return@drawBehind
@@ -1419,7 +1431,7 @@ private fun EditorBar(
         Spacer(Modifier.width(10.dp))
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(BAR_HEIGHT).clip(CircleShape).background(barColor)
+            modifier = Modifier.size(BAR_HEIGHT).clip(CircleShape).frosted(blur, barColor)
         ) {
             Surface(
                 onClick = onConfirm,
