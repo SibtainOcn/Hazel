@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Worst quality and the audio bitrate steps keep the original soundtrack and the preferred codec.
 - Changing the audio language of several links keeps the quality each one had, and Source default is respected.
 - The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
+- A quality picked while a link is still being fetched is downloaded even when another link is shared or read meanwhile, shows under Running, and is listed under Failed if the link cannot be read.
 - ALAC downloads are ALAC, no longer AAC.
 - Downloads waiting when the app was closed or killed carry on when it opens again, instead of failing with "engine not initialized".
 - Reading a link checks the site's certificate, unless Skip certificate checks is on.
