@@ -138,11 +138,11 @@ import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import com.hazel.android.R
 import com.hazel.android.download.formatTimestamp
-import com.hazel.android.studio.PreviewState
 import com.hazel.android.studio.StudioClip
 import com.hazel.android.studio.StudioDetail
 import com.hazel.android.studio.StudioDetails
 import com.hazel.android.studio.StudioFrames
+import com.hazel.android.studio.StudioGlide
 import com.hazel.android.studio.StudioPeaks
 import com.hazel.android.studio.StudioPictures
 import com.hazel.android.studio.StudioPreview
@@ -582,19 +582,24 @@ private fun push(x: Float, width: Float, edge: Float): Float = when {
 internal fun FollowPlayer(timeline: TimelineState, preview: StudioPreview, state: StudioState) {
     val shown by rememberUpdatedState(state)
     val length by rememberUpdatedState(state.row.lengthUs)
-    val latest = remember { arrayOf(PreviewState()) }
     var playing by remember { mutableStateOf(false) }
     // Read again once a kept edit has its clips: until then there is no length for its time to be in.
     LaunchedEffect(preview, state.row.clips.isEmpty()) {
         preview.state.collect {
-            latest[0] = it
             playing = it.playing
             timeline.playing = it.playing
             if (!it.playing && !timeline.held) timeline.lineUs = shown.rest(it.positionUs.coerceIn(0, length))
         }
     }
     LaunchedEffect(playing) {
-        while (playing) withFrameNanos { now -> if (!timeline.held) timeline.lineUs = latest[0].positionAt(now, length) }
+        var last = 0L
+        while (playing) withFrameNanos { now ->
+            val passed = if (last == 0L) 0 else (now - last) / 1000
+            last = now
+            val at = preview.state.value
+            if (at.playing && !timeline.held) timeline.lineUs =
+                StudioGlide.next(timeline.lineUs, at.positionAt(now, length), passed).coerceAtMost(length)
+        }
     }
 }
 

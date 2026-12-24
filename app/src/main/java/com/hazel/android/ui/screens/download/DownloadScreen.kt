@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.download
 
+import com.hazel.android.ui.components.heldWhileLeaving
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.player.miniWidth
@@ -852,84 +854,82 @@ fun DownloadScreen(
     val sheetOptions = rememberSheetOptions(open = sheetVisible || batchSheetVisible)
     val options = sheetOptions.current
 
-    if (sheetVisible) {
-        state.info?.let { info ->
-            FormatSheet(
-                info = info,
-                onPlay = if (info.canStream) { { playLarge(info) } } else null,
-                lyricsSettings = lyricsSettings,
-                options = options,
-                onOptionsChange = sheetOptions.change,
-                saveDirs = saveDirs,
-                isLoadingFormats = state.isFetching || info.url in formatsReading,
-                // A search or playlist card opens before its details are read.
-                isReadingLink = !info.hasResolvedFormats && info.url in formatsReading,
-                formatsError = formatReadErrors[info.url],
-                onRefreshFormats = { source, fresh -> downloadViewModel.refreshFormats(listOf(info), source, fresh) },
-                onPickSaveDir = pickSaveDir,
-                onResetSaveDir = resetSaveDir,
-                onDownload = { format, audioLanguage, title, author, oneOff ->
-                    repeatGuard.check(info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = { sheetVisible = false }) {
-                        sheetVisible = false
-                        if (!info.hasResolvedFormats && info.url in formatsReading) {
-                            // Chosen before the read finished: it starts the moment the
-                            // formats land, applied to what the link turned out to hold.
-                            downloadViewModel.downloadOnceFormatsRead(
-                                context = context,
-                                info = info,
-                                format = format,
-                                options = options.with(oneOff),
-                                title = title,
-                                author = author,
-                                audioLanguage = audioLanguage,
-                                saveDirs = saveDirs
-                            )
-                        } else {
-                            // The sheet's own link, named rather than left to whatever the
-                            // state points at by the time the button is pressed.
-                            downloadViewModel.startDownload(
-                                context = context,
-                                format = format,
-                                options = options.with(oneOff),
-                                title = title,
-                                author = author,
-                                audioLanguage = audioLanguage,
-                                info = info,
-                                saveDirs = saveDirs
-                            )
-                        }
-                    }
-                },
-                onDismiss = { sheetVisible = false },
-                onSave = { format, audioLanguage, title, author, oneOff ->
+    LeavingSheet(state.info?.takeIf { sheetVisible }) { info ->
+        FormatSheet(
+            info = info,
+            onPlay = if (info.canStream) { { playLarge(info) } } else null,
+            lyricsSettings = lyricsSettings,
+            options = heldWhileLeaving(options),
+            onOptionsChange = sheetOptions.change,
+            saveDirs = saveDirs,
+            isLoadingFormats = state.isFetching || info.url in formatsReading,
+            // A search or playlist card opens before its details are read.
+            isReadingLink = !info.hasResolvedFormats && info.url in formatsReading,
+            formatsError = formatReadErrors[info.url],
+            onRefreshFormats = { source, fresh -> downloadViewModel.refreshFormats(listOf(info), source, fresh) },
+            onPickSaveDir = pickSaveDir,
+            onResetSaveDir = resetSaveDir,
+            onDownload = { format, audioLanguage, title, author, oneOff ->
+                repeatGuard.check(info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = { sheetVisible = false }) {
                     sheetVisible = false
-                    com.hazel.android.download.SavedDownloads.save(
-                        context,
-                        listOf(
-                            com.hazel.android.download.SavedDownloads.mediaItem(
-                                com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
-                                options.with(oneOff),
-                                saveDirs.of(format.hasVideo).uri
-                            )
+                    if (!info.hasResolvedFormats && info.url in formatsReading) {
+                        // Chosen before the read finished: it starts the moment the
+                        // formats land, applied to what the link turned out to hold.
+                        downloadViewModel.downloadOnceFormatsRead(
+                            context = context,
+                            info = info,
+                            format = format,
+                            options = options.with(oneOff),
+                            title = title,
+                            author = author,
+                            audioLanguage = audioLanguage,
+                            saveDirs = saveDirs
+                        )
+                    } else {
+                        // The sheet's own link, named rather than left to whatever the
+                        // state points at by the time the button is pressed.
+                        downloadViewModel.startDownload(
+                            context = context,
+                            format = format,
+                            options = options.with(oneOff),
+                            title = title,
+                            author = author,
+                            audioLanguage = audioLanguage,
+                            info = info,
+                            saveDirs = saveDirs
+                        )
+                    }
+                }
+            },
+            onDismiss = { sheetVisible = false },
+            onSave = { format, audioLanguage, title, author, oneOff ->
+                sheetVisible = false
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.mediaItem(
+                            com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
+                            options.with(oneOff),
+                            saveDirs.of(format.hasVideo).uri
                         )
                     )
-                }
-            )
-        }
+                )
+            }
+        )
     }
 
-    if (batchSheetVisible) {
+    LeavingSheet(Unit.takeIf { batchSheetVisible }) {
         BatchDownloadSheet(
-            results = state.results,
-            onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present,
-            queued = inHandUrls,
-            finished = finishedUrls,
+            results = heldWhileLeaving(state.results),
+            onDevice = heldWhileLeaving(if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present),
+            queued = heldWhileLeaving(inHandUrls),
+            finished = heldWhileLeaving(finishedUrls),
             onOpenQueue = {
                 batchSheetVisible = false
                 onOpenQueue()
             },
             sourceUrl = state.url,
-            options = options,
+            options = heldWhileLeaving(options),
             onOptionsChange = sheetOptions.change,
             saveDirs = saveDirs,
             onPickSaveDir = pickSaveDir,

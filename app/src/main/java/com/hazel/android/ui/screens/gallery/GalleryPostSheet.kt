@@ -11,6 +11,9 @@
 
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.LeavingSheet
+import com.hazel.android.ui.components.sheetRow
+import com.hazel.android.ui.components.rememberSheetRows
 import androidx.compose.foundation.layout.Arrangement
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MIN_WIDTH_DP
 import com.hazel.android.ui.screens.download.batch.TWO_PANE_MAX_HEIGHT_DP
@@ -269,6 +272,9 @@ internal fun GalleryPostSheet(
     val configuration = LocalConfiguration.current
     val twoPane = configuration.screenWidthDp >= TWO_PANE_MIN_WIDTH_DP &&
         configuration.screenHeightDp < TWO_PANE_MAX_HEIGHT_DP
+
+    // In a share's sheet the rows came in with its skeleton.
+    val rows = rememberSheetRows(5, play = LocalHostSheet.current == null)
 
     GallerySheetFrame(
         onDismiss = onDismiss,
@@ -628,12 +634,12 @@ internal fun GalleryPostSheet(
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // The button moves under the heading only where a word of it would otherwise break.
-                SheetHeaderLayout(modifier = Modifier.padding(horizontal = BATCH_SIDE)) {
+                SheetHeaderLayout(modifier = Modifier.sheetRow(rows, 0).padding(horizontal = BATCH_SIDE)) {
                     titleBlock(Modifier)
                     downloadButton(Modifier.height(44.dp))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                listBar()
+                Column(modifier = Modifier.sheetRow(rows, 1)) { listBar() }
                 Spacer(modifier = Modifier.height(8.dp))
                 // A few rows on a phone, more on a tablet; while searching the list keeps its
                 // full height so the sheet does not shrink and drop the field behind the keyboard.
@@ -645,12 +651,13 @@ internal fun GalleryPostSheet(
                 fileList(
                     Modifier
                         .weight(1f, fill = false)
+                        .sheetRow(rows, 2)
                         .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                adjustSection()
+                Box(modifier = Modifier.sheetRow(rows, 3)) { adjustSection() }
                 Spacer(modifier = Modifier.height(4.dp))
-                actionBar()
+                Box(modifier = Modifier.sheetRow(rows, 4)) { actionBar() }
                 Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
             }
         }
@@ -689,7 +696,7 @@ internal fun GalleryPostSheet(
     }
 
     // A sheet of its own even when this list fills a share host's sheet, never drawn over it.
-    opened?.let { item -> CompositionLocalProvider(LocalHostSheet provides null) {
+    LeavingSheet(opened) { item -> CompositionLocalProvider(LocalHostSheet provides null) {
         GalleryItemSheet(
             item = item,
             postUrl = postUrl,
@@ -703,7 +710,7 @@ internal fun GalleryPostSheet(
         )
     } }
 
-    postVideos?.let { shared -> openedVideo?.let { listed -> shared.originOf(listed)?.let { (post, item) ->
+    postVideos?.let { shared -> LeavingSheet(openedVideo) { listed -> shared.originOf(listed)?.let { (post, item) ->
         GalleryVideoSheet(
             post = post,
             items = listOf(item),

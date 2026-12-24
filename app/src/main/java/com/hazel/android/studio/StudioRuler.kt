@@ -11,6 +11,8 @@
 
 package com.hazel.android.studio
 
+import kotlin.math.abs
+
 /** The frames of a project, by number: whole numbers all the way, so none drifts however long the edit is. */
 object StudioFrames {
     /** Where nothing else is chosen. */
@@ -42,6 +44,21 @@ object StudioRuler {
         val frame = scale / rate
         inside(rate).firstOrNull { it * frame >= room }?.let { return it.toLong() }
         return (SECONDS.firstOrNull { it * scale >= room } ?: SECONDS.last()).toLong() * rate
+    }
+}
+
+/** The line while it plays. The player's time is a little off now and then, which is made up for unseen. */
+object StudioGlide {
+    /** What is off is made up for in about this long. */
+    private const val EASE_US = 300_000L
+    /** Further off than this the player went somewhere else, and the line goes there at once. */
+    private const val JUMP_US = 500_000L
+
+    /** Where the line at [lineUs] is [passedUs] later, with the player at [playerUs] then. Never back, but for a jump. */
+    fun next(lineUs: Long, playerUs: Long, passedUs: Long): Long {
+        val off = playerUs - lineUs - passedUs
+        if (abs(off) > JUMP_US) return playerUs
+        return lineUs + (passedUs + off * passedUs.coerceAtMost(EASE_US) / EASE_US).coerceAtLeast(0)
     }
 }
 

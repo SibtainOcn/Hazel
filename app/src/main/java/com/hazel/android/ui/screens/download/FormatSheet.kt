@@ -11,6 +11,14 @@
 
 package com.hazel.android.ui.screens.download
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.Animatable
+import com.hazel.android.ui.components.sheetRow
+import com.hazel.android.ui.components.rememberTabSlide
+import com.hazel.android.ui.components.rememberTabLine
+import com.hazel.android.ui.components.rememberSheetRows
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.ui.graphics.BlendMode
@@ -412,11 +420,17 @@ fun FormatSheet(
     val onPicks: (com.hazel.android.data.DownloadHistoryRepository.SheetPicks) -> Unit =
         { oneOff = oneOff.copy(tags = it.tags, hideFromGallery = it.hide) }
 
+    val rows = rememberSheetRows(6)
+    val tabIndex = if (videoTab) 1 else 0
+    val tabLine = rememberTabLine(tabIndex)
+    val tabSlide = rememberTabSlide(tabIndex)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.liftedOverKeyboard(keyboard),
         sheetState = sheetState,
-        containerColor = sheetBlackColor
+        containerColor = sheetBlackColor,
+        soft = true
     ) {
       KeyboardOverSheet(keyboard)
       Box {
@@ -428,7 +442,7 @@ fun FormatSheet(
         ) {
 
             // ── Header: title block on the left, download action on the right ──
-            SheetHeaderLayout {
+            SheetHeaderLayout(modifier = Modifier.sheetRow(rows, 0)) {
                 Column {
                     if (isReadingLink) {
                         // Still reading: the heading says so, with light running through
@@ -519,12 +533,12 @@ fun FormatSheet(
             // across the sheet. The link and incognito buttons take the room to their right,
             // rather than a row of their own at the end of the sheet.
             // layout-safe: the tabs shorten with an ellipsis before the icon buttons give way
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.sheetRow(rows, 1).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // The tabs take the room the buttons leave, and their words shorten before the
                 // buttons on a narrow screen or with a large font.
                 Row(
                     // The words, not their touch targets, line up with the heading.
-                    modifier = Modifier.weight(1f).offset(x = -SHEET_TAB_PADDING),
+                    modifier = Modifier.weight(1f).offset(x = -SHEET_TAB_PADDING).then(tabLine.line(MaterialTheme.colorScheme.primary)),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SheetTab(
@@ -532,14 +546,16 @@ fun FormatSheet(
                         selected = !videoTab,
                         enabled = info.audioFormats.isNotEmpty(),
                         onClick = { videoTab = false },
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f, fill = false).then(tabLine.tab(0)),
+                        ownLine = false
                     )
                     SheetTab(
                         label = stringResource(R.string.format_sheet_tab_video),
                         selected = videoTab,
                         enabled = info.videoFormats.isNotEmpty(),
                         onClick = { videoTab = true },
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f, fill = false).then(tabLine.tab(1)),
+                        ownLine = false
                     )
                 }
                 // Play, link and incognito as one connected group, round at the outside.
@@ -593,7 +609,8 @@ fun FormatSheet(
                 title = stringResource(R.string.format_sheet_section_details),
                 summary = listOf(title.trim(), author.trim()).filter { it.isNotBlank() }.joinToString(" · "),
                 expanded = detailsOpen,
-                onToggle = { toggle(SECTION_DETAILS) }
+                onToggle = { toggle(SECTION_DETAILS) },
+                modifier = Modifier.sheetRow(rows, 2)
             ) {
                 // Kept above the keyboard as one, so typing in either leaves both in view.
                 Column(
@@ -632,7 +649,9 @@ fun FormatSheet(
                 else stringResource(R.string.format_sheet_audio_quality),
                 summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage, options.videoContainer)) } ?: noStream,
                 expanded = qualityOpen,
-                onToggle = { toggle(SECTION_QUALITY) }
+                onToggle = { toggle(SECTION_QUALITY) },
+                modifier = Modifier.sheetRow(rows, 3),
+                changing = tabSlide
             ) {
                 when {
                     // A sheet opened before the source has reported its formats shows the
@@ -687,7 +706,8 @@ fun FormatSheet(
                 title = stringResource(R.string.format_sheet_save_dir_container),
                 summary = "${saveDirs.labelOf(videoTab)} · ${container.ifBlank { stringResource(R.string.container_auto_summary) }}",
                 expanded = saveOpen,
-                onToggle = { toggle(SECTION_SAVE) }
+                onToggle = { toggle(SECTION_SAVE) },
+                modifier = Modifier.sheetRow(rows, 4)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(FIELD_GROUP_GAP)) {
                     SaveDirField(
@@ -774,7 +794,9 @@ fun FormatSheet(
                     extraArgsLabel.takeIf { extraArgsOn }
                 ).joinToString(", "),
                 expanded = adjustOpen,
-                onToggle = { toggle(SECTION_ADJUST) }
+                onToggle = { toggle(SECTION_ADJUST) },
+                modifier = Modifier.sheetRow(rows, 5),
+                changing = tabSlide
             ) {
                 // Wraps rather than sitting in fixed rows, so a long label or a larger font
                 // moves a chip to the next line instead of pushing it off the edge.
@@ -1170,20 +1192,34 @@ internal fun SheetSection(
     iconPill: Boolean = false,
     /** The summary is still on its way: a shimmering line stands in for it. */
     loading: Boolean = false,
+    modifier: Modifier = Modifier,
+    /** Moves the name, the summary and what the section holds, where a tab changes them. */
+    changing: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     val badge: Shape? = if (iconPill) CircleShape
     else remember(iconShape) { iconShape?.let { FittedPolygonShape(it) } }
     val turn by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = spring(dampingRatio = 0.52f, stiffness = 360f),
         label = "sectionChevron"
     )
+    // The badge is nudged round as the section opens or closes and comes back to rest as it was.
+    val nudge = remember { Animatable(0f) }
+    val wasExpanded = remember { booleanArrayOf(expanded) }
+    LaunchedEffect(expanded) {
+        if (wasExpanded[0] == expanded) return@LaunchedEffect
+        wasExpanded[0] = expanded
+        nudge.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 260f), initialVelocity = if (expanded) 700f else -700f)
+    }
+    val interaction = remember { MutableInteractionSource() }
+    val rise = with(LocalDensity.current) { SECTION_RISE.roundToPx() }
 
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp),
+            .padding(bottom = 8.dp)
+            .pressScale(interaction, pressed = 0.98f),
         shape = RoundedCornerShape(18.dp),
         color = color
     ) {
@@ -1191,18 +1227,22 @@ internal fun SheetSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(role = Role.Button, onClick = onToggle)
+                    .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button, onClick = onToggle)
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (badge != null) {
                     Box(
-                        modifier = Modifier
-                            .size(width = 36.dp, height = if (iconPill) 26.dp else 36.dp)
-                            .clip(badge)
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f).compositeOver(color)),
+                        modifier = Modifier.size(width = 36.dp, height = if (iconPill) 26.dp else 36.dp),
                         contentAlignment = Alignment.Center
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .graphicsLayer { if (!iconPill) rotationZ = nudge.value }
+                                .clip(badge)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f).compositeOver(color))
+                        )
                         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface)
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -1215,7 +1255,7 @@ internal fun SheetSection(
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                 }
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f).then(changing)) {
                     Text(
                         title,
                         style = MaterialTheme.typography.titleSmall,
@@ -1248,16 +1288,14 @@ internal fun SheetSection(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    expandFrom = Alignment.Top
-                ) + fadeIn(tween(SECTION_FADE_MS)),
-                exit = shrinkVertically(
-                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
-                    shrinkTowards = Alignment.Top
-                ) + fadeOut(tween(SECTION_FADE_MS))
+                // One speed both ways, so a section closing as another opens leaves the sheet's height steady.
+                enter = expandVertically(animationSpec = spring(stiffness = SECTION_STIFFNESS), expandFrom = Alignment.Top) +
+                    slideInVertically(spring(dampingRatio = 0.7f, stiffness = SECTION_STIFFNESS)) { -rise } +
+                    fadeIn(tween(SECTION_FADE_MS)),
+                exit = shrinkVertically(animationSpec = spring(stiffness = SECTION_STIFFNESS), shrinkTowards = Alignment.Top) +
+                    fadeOut(tween(SECTION_FADE_MS))
             ) {
-                Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp).then(changing)) {
                     content()
                 }
             }
@@ -1266,6 +1304,8 @@ internal fun SheetSection(
 }
 
 private const val SECTION_FADE_MS = 150
+private const val SECTION_STIFFNESS = 420f
+private val SECTION_RISE = 18.dp
 /** How long the sheet waits after the title last changed before it looks up lyrics. */
 private const val LYRICS_PREFETCH_SETTLE_MS = 600L
 
@@ -1290,7 +1330,9 @@ internal fun SheetTab(
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Off where the row draws one line that travels between its tabs. */
+    ownLine: Boolean = true
 ) {
     val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
@@ -1303,7 +1345,7 @@ internal fun SheetTab(
         label = "sheetTabText"
     )
     val barWidth by animateDpAsState(
-        targetValue = if (selected) 32.dp else 0.dp,
+        targetValue = if (selected && ownLine) 32.dp else 0.dp,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
         label = "sheetTabBar"
     )
@@ -1636,6 +1678,7 @@ internal fun OptionChip(
         badge = if (active) count else 0,
         leading = { Icon(icon, contentDescription = null, modifier = Modifier.size(if (compact) 15.dp else 16.dp), tint = tint) },
         compact = compact,
+        lively = true,
         modifier = Modifier.graphicsLayer { alpha = if (quiet && !active) 0.6f else 1f }
     )
 }

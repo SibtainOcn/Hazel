@@ -248,8 +248,8 @@ val HazelBottomBarRoom = BAR_HEIGHT + BAR_GAP
  */
 val LocalBottomBarRoom = staticCompositionLocalOf { 0.dp }
 
-private val LeadingEnd = spring<Float>(dampingRatio = 0.86f, stiffness = 760f)
-private val TrailingEnd = spring<Float>(dampingRatio = 0.9f, stiffness = 230f)
+internal val LeadingEnd = spring<Float>(dampingRatio = 0.86f, stiffness = 760f)
+internal val TrailingEnd = spring<Float>(dampingRatio = 0.9f, stiffness = 230f)
 private val IconFill = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 520f)
 
 /** Where the ends come to rest, in tabs: well under a pixel. */

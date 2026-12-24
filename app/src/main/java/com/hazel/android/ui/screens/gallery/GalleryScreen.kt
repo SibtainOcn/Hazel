@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import android.app.Application
@@ -835,9 +836,9 @@ fun GalleryScreen(
         }
     }
 
-    sheetFor?.let { (postIndex, position) ->
-        val post = viewModel.posts.getOrNull(postIndex) ?: return@let
-        val item = post.items.getOrNull(position) ?: return@let
+    LeavingSheet(sheetFor?.let { (postIndex, position) ->
+        viewModel.posts.getOrNull(postIndex)?.let { post -> post.items.getOrNull(position)?.let { post to it } }
+    }) { (post, item) ->
         GalleryItemSheet(
             item = item,
             postUrl = post.source,
@@ -860,7 +861,7 @@ fun GalleryScreen(
         )
     }
 
-    videoSheetPost?.let(viewModel.posts::getOrNull)?.let { post ->
+    LeavingSheet(videoSheetPost?.let(viewModel.posts::getOrNull)) { post ->
         val files = post.items.getOrNull(videoSheetFile)?.let(::listOf) ?: post.items.filter { it.isVideo }
         GalleryVideoSheet(
             post = post,
@@ -872,7 +873,7 @@ fun GalleryScreen(
         )
     }
 
-    postSheetFor?.let(viewModel.posts::getOrNull)?.let { post ->
+    LeavingSheet(postSheetFor?.let(viewModel.posts::getOrNull)) { post ->
         GalleryPostSheet(
             items = post.items,
             postUrl = post.source,
