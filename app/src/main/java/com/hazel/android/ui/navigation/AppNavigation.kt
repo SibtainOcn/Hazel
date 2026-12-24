@@ -187,13 +187,6 @@ fun AppNavigation(
 
     val navController = rememberNavController()
 
-    // Before every screen's own Back, so only leaving the app gets here: the song in the bubble plays on.
-    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
-    val activity = androidx.activity.compose.LocalActivity.current
-    BackHandler(enabled = offline != null && com.hazel.android.ui.components.player.OfflinePlayback.minimized) {
-        activity?.moveTaskToBack(true)
-    }
-
     // The queue tab a notification asked for, after the '#' of its route.
     var queueTab by remember { mutableStateOf<String?>(null) }
 
@@ -232,6 +225,14 @@ fun AppNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val isSubScreen = currentRoute in subScreenRoutes
+
+    // Leaving the app from Home with a song in the bubble keeps it open behind, so the song plays on.
+    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
+    val activity = androidx.activity.compose.LocalActivity.current
+    BackHandler(
+        enabled = offline != null && com.hazel.android.ui.components.player.OfflinePlayback.minimized &&
+            currentRoute == Screen.Download.route
+    ) { activity?.moveTaskToBack(true) }
     val historyUnseen by remember(context) { DownloadHistoryRepository.hasUnseen(context) }.collectAsState(initial = false)
     LaunchedEffect(currentRoute, historyUnseen) {
         if (historyUnseen && currentRoute == Screen.History.route) DownloadHistoryRepository.markSeen(context)
