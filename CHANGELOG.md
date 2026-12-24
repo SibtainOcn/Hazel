@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Worst quality and the audio bitrate steps keep the original soundtrack and the preferred codec.
 - Changing the audio language of several links keeps the quality each one had, and Source default is respected.
 - The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
+- A quality picked while a link is still being fetched is downloaded even when another link is shared or read meanwhile, shows under Running, and is listed under Failed if the link cannot be read.
 - ALAC downloads are ALAC, no longer AAC.
 - ALAC from a lossless source keeps its full depth, 24-bit included.
 - Pause between requests covers gallery reads and downloads, and never shortens a pause a site needs.
