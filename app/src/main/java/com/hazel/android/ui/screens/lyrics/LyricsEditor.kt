@@ -119,6 +119,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -1088,6 +1090,8 @@ private fun SearchTab(
             onText = { state.text = it },
             onSearch = ::ask,
             onMenu = onSources,
+            reading = results == Results.Loading,
+            hasResults = (results as? Results.Done)?.list?.isNotEmpty() == true,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)
         )
         if (noSources || provider == null) {
@@ -1145,9 +1149,14 @@ private fun LyricsSearchBar(
     onText: (String) -> Unit,
     onSearch: () -> Unit,
     onMenu: () -> Unit,
+    reading: Boolean,
+    hasResults: Boolean,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val redraw = com.hazel.android.ui.components.rememberSearchRedraw(reading, hasResults)
+    val pop = com.hazel.android.ui.components.rememberLandingPop(redraw)
+    val searchLabel = stringResource(R.string.lyrics_screen_search)
     val fieldShape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp)
     Row(modifier = modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Surface(modifier = Modifier.weight(1f).fillMaxHeight(), shape = fieldShape, color = scheme.surfaceContainerHighest) {
@@ -1155,17 +1164,14 @@ private fun LyricsSearchBar(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
+                        .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
                         .clip(MaterialShapes.Cookie7Sided.toShape())
                         .background(lerp(scheme.primary, scheme.surfaceContainerHighest, 0.25f))
-                        .clickable(role = Role.Button, onClick = onSearch),
+                        .clickable(role = Role.Button, onClick = onSearch)
+                        .semantics { contentDescription = searchLabel },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.lyrics_screen_search),
-                        modifier = Modifier.size(19.dp),
-                        tint = scheme.onPrimary
-                    )
+                    com.hazel.android.ui.components.SearchRedrawIcon({ redraw.value }, scheme.onPrimary, Modifier.size(19.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {

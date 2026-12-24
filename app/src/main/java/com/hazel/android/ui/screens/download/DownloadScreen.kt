@@ -411,6 +411,8 @@ fun DownloadScreen(
                 url = state.searchQuery.ifBlank { state.url },
                 shineProgress = searchBarShine.value,
                 fetching = if (state.isFetching && state.fetchDone >= 0) state.fetchDone to state.fetchCount else null,
+                reading = state.isFetching,
+                hasResults = state.results.isNotEmpty(),
                 onOpenSearch = { searchOpen = true },
                 onMenuOpen = { homeMenuOpen = true },
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -970,6 +972,9 @@ internal fun UrlSearchBar(
     onMenuOpen: () -> Unit = {},
     /** Links read so far and how many, while several pasted links are read; null otherwise. */
     fetching: Pair<Int, Int>? = null,
+    /** Any read or search in hand; when it ends with [hasResults] the icon ticks and redraws. */
+    reading: Boolean = false,
+    hasResults: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // The field and its menu as one connected group: round on the outside, tight where they meet.
@@ -987,19 +992,8 @@ internal fun UrlSearchBar(
             label = "fetchSweep"
         )
     } else null
-    // The mark springs once each time a link's results land, and once more when all are in.
-    val pop = remember { Animatable(1f) }
-    var wasFetching by remember { mutableStateOf(false) }
-    LaunchedEffect(fetching) {
-        val landed = if (fetching != null) {
-            wasFetching = true
-            fetching.first > 0
-        } else wasFetching.also { wasFetching = false }
-        if (!landed) return@LaunchedEffect
-        pop.snapTo(1f)
-        pop.animateTo(1.18f, androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessHigh))
-        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
-    }
+    val redraw = com.hazel.android.ui.components.rememberSearchRedraw(reading, hasResults)
+    val pop = com.hazel.android.ui.components.rememberLandingPop(redraw, landed = fetching?.first ?: 0)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -1052,12 +1046,7 @@ internal fun UrlSearchBar(
                         softWrap = false
                     )
                 } else {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = null,
-                        modifier = Modifier.size(19.dp),
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
+                    com.hazel.android.ui.components.SearchRedrawIcon({ redraw.value }, MaterialTheme.colorScheme.onPrimary, Modifier.size(19.dp))
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
