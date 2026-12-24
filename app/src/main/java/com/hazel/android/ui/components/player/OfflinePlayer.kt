@@ -61,10 +61,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaMetadata
+import com.hazel.android.HazelActivity
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.download.playback.MusicNotification
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.player.PlayerActivity
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import com.hazel.android.util.FileTagReader
 import com.hazel.android.util.FileTags
@@ -243,6 +246,10 @@ internal fun OfflinePlayer(
         background = !media.isVideo,
         playlist = remember(playlist) { playlist.map(OfflineMedia::track) },
         startIndex = playlist.indexOfFirst { it.uri == first }.coerceAtLeast(0),
+        music = remember(media) {
+            val open = if (minimize != null) HazelActivity.openPlayer(context) else PlayerActivity.show(context)
+            MusicNotification(open, onClose).takeIf { !media.isVideo }
+        },
         metadata = media::metadata
     )
     androidx.compose.runtime.DisposableEffect(controller) {

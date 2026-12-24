@@ -81,6 +81,9 @@ class PlaybackService : MediaSessionService() {
 
 // Hazel (com.hazel.android), created and maintained by SibtainOcn.
 
+/** Music's own notification: a tap on it opens [open], and its stop button calls [onStop]. */
+class MusicNotification(val open: Intent, val onStop: () -> Unit)
+
 /** The one player lent to [PlaybackService]; used on the main thread only. */
 @OptIn(UnstableApi::class)
 object BackgroundPlayback {
@@ -95,30 +98,43 @@ object BackgroundPlayback {
 
     var session: MediaSession? = null
         private set
+    private var artLoader: MusicArtLoader? = null
 
-    /** Lends [player] to the service and starts it. Called while the app is on screen. */
+    /**
+     * Lends [player] to the service and starts it. Called while the app is on screen. With [music] its
+     * notification has Hazel's cover, ten seconds back and stop.
+     */
     @MainThread
-    fun attach(context: Context, player: ExoPlayer) {
+    fun attach(context: Context, player: ExoPlayer, music: MusicNotification? = null) {
         if (session?.player === player) return
         session?.let { detach(context, it.player as? ExoPlayer ?: return@let) }
         screen = (context as? Activity)?.javaClass?.name
         val app = context.applicationContext
         val open = PendingIntent.getActivity(
             app, 0,
-            Intent(app, HazelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            music?.open ?: Intent(app, HazelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val art = music?.let { MusicArtLoader(app) { runCatching { player.currentMediaItem?.localConfiguration?.uri }.getOrNull() } }
         val built = runCatching {
             MediaSession.Builder(app, player)
                 .setId(SESSION_ID)
                 .setSessionActivity(open)
-                .setBitmapLoader(PlayerFactory.bitmapLoader(app))
+                .setBitmapLoader(art ?: PlayerFactory.bitmapLoader(app))
+                .apply {
+                    if (music != null) {
+                        setMediaButtonPreferences(MusicButtons.of(app))
+                        setCallback(MusicButtons { detach(app, player); music.onStop() })
+                    }
+                }
                 .build()
         }.getOrElse {
+            art?.release()
             Log.w(TAG, "Media session not built: ${it.javaClass.simpleName}")
             return
         }
         session = built
+        artLoader = art
         // Streaming with the screen off needs the CPU and Wi-Fi kept awake while it plays.
         player.setWakeMode(C.WAKE_MODE_NETWORK)
         runCatching { app.startService(Intent(app, PlaybackService::class.java)) }.onFailure {
@@ -133,6 +149,8 @@ object BackgroundPlayback {
         val lent = session ?: return
         if (lent.player !== player) return
         session = null
+        artLoader?.release()
+        artLoader = null
         val app = context.applicationContext
         runCatching { app.stopService(Intent(app, PlaybackService::class.java)) }
         runCatching { player.setWakeMode(C.WAKE_MODE_NONE) }

@@ -63,6 +63,12 @@ class PlayerActivity : ComponentActivity() {
         private const val EXTRA_IMAGES = "hazel.player.images"
         private const val MAX_IMAGES = 4000
 
+        /** Set by the notification of the song playing here, only to bring this back to the front. */
+        private const val EXTRA_SHOW = "hazel.player.show"
+
+        fun show(context: android.content.Context): Intent =
+            Intent(context, PlayerActivity::class.java).putExtra(EXTRA_SHOW, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
         /** Shows a downloaded picture in Hazel's viewer; the caller has already offered it to a chosen app. */
         fun viewImage(context: android.content.Context, fileUri: String, mimeType: String, listed: LongArray? = null) {
             if (fileUri.isBlank()) {
@@ -137,6 +143,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SHOW, false) && media != null) return
         setIntent(intent)
         open(intent)
     }
