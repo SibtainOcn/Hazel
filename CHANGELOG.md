@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.
 - The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
 - The glass theme blurs what is behind the tabs on Android 12 and later, with a switch in Appearance.
+- The download sheets move more softly: they settle as they land and glide away after Download, their rows, sections and chips spring, and the Audio and Video line stretches between its tabs.
 - Extra arguments has its own screen: what Hazel sets, one row for each of yours, suggestions such as a folder for each author, and mistakes named while you type.
 - Every message in the app is one card that shows over sheets too, stays longer when it is long, and closes on a tap.
 - The Save dir row in the download sheet is named Save dir and container, and an unset container reads Auto.
@@ -23,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- In the glass theme a sheet's glow is no longer repainted on every frame while a section opens.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
 - Links that can't be read among several are listed under Failed with the reason and Retry, and a message says how many; before, they vanished.
 - Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.

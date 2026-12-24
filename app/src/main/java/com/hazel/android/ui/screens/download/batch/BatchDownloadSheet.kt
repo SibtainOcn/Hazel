@@ -11,6 +11,9 @@
 
 package com.hazel.android.ui.screens.download.batch
 
+import com.hazel.android.ui.components.LeavingSheet
+import com.hazel.android.ui.components.sheetRow
+import com.hazel.android.ui.components.rememberSheetRows
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.data.SettingsRepository
 import androidx.compose.ui.platform.LocalContext
@@ -278,7 +281,7 @@ fun BatchDownloadSheet(
     // The link whose own sheet is open, held by url so the row keeps up with the formats
     // arriving for it rather than showing whatever it had when it was tapped.
     var focusedUrl by remember { mutableStateOf<String?>(null) }
-    val focused = results.firstOrNull { it.url == focusedUrl }
+    val focusedInfo = results.firstOrNull { it.url == focusedUrl }
 
     val plans = state.plans
 
@@ -321,10 +324,13 @@ fun BatchDownloadSheet(
     val twoPane = configuration.screenWidthDp >= TWO_PANE_MIN_WIDTH_DP &&
         configuration.screenHeightDp < TWO_PANE_MAX_HEIGHT_DP
 
+    val rows = rememberSheetRows(5)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = sheetBlackColor,
+        soft = true,
         sheetMaxWidth = if (twoPane) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth
     ) {
         Box(
@@ -821,8 +827,8 @@ fun BatchDownloadSheet(
             Column(modifier = Modifier.fillMaxWidth()) {
                 // The heading, then one row: the count and the Download group, centred on each other;
                 // the group moves under the count only where it would not fit beside it.
-                overview()
-                SheetHeaderLayout(modifier = Modifier.padding(horizontal = SIDE)) {
+                Box(modifier = Modifier.sheetRow(rows, 0)) { overview() }
+                SheetHeaderLayout(modifier = Modifier.sheetRow(rows, 1).padding(horizontal = SIDE)) {
                     countTag()
                     listTools(true)
                 }
@@ -858,18 +864,19 @@ fun BatchDownloadSheet(
                     // the sheet does not shrink and drop the search field behind the keyboard.
                     linkList(
                         Modifier
+                            .sheetRow(rows, 2)
                             .heightIn(min = if (searchOpen) listMaxHeight else 0.dp, max = listMaxHeight)
                             .testTag(BATCH_LINK_LIST_TAG)
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    adjustSection()
+                    Box(modifier = Modifier.sheetRow(rows, 3)) { adjustSection() }
 
                     Spacer(modifier = Modifier.height(4.dp))
                 }
 
-                actionBar()
+                Box(modifier = Modifier.sheetRow(rows, 4)) { actionBar() }
 
                 Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
             }
@@ -928,7 +935,7 @@ fun BatchDownloadSheet(
     )
 
     // Over the left-out list too: OK there keeps the choice and adds the link back.
-    if (focused != null && (openSheet == BatchSheet.NONE || openSheet == BatchSheet.LEFT_OUT)) {
+    LeavingSheet(focusedInfo?.takeIf { openSheet == BatchSheet.NONE || openSheet == BatchSheet.LEFT_OUT }) { focused ->
         FormatSheet(
             info = focused,
             options = options,
@@ -987,7 +994,7 @@ fun BatchDownloadSheet(
 
         // The same choice as above, aimed at one link instead of the set.
         BatchSheet.ITEM_TYPE -> {
-            val info = focused
+            val info = focusedInfo
             if (info == null) {
                 openSheet = BatchSheet.NONE
             } else {

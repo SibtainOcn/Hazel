@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
@@ -801,7 +802,7 @@ fun DownloadActivityScreen(
     )
     }
 
-    savedSheet?.let { (item, choice) ->
+    LeavingSheet(savedSheet) { (item, choice) ->
         SavedItemSheet(
             item = item,
             queued = choice,
@@ -819,7 +820,7 @@ fun DownloadActivityScreen(
         onDismiss = { confirmRemoveSaved = false }
     )
 
-    detailsFor?.let { item ->
+    LeavingSheet(detailsFor) { item ->
         WaitingItemSheet(
             item = item,
             downloadViewModel = downloadViewModel,

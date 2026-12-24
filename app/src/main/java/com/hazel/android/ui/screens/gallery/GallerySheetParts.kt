@@ -220,6 +220,7 @@ internal fun GallerySheetFrame(
         sheetState = sheetState,
         containerColor = sheetBlackColor,
         sheetMaxWidth = sheetMaxWidth,
+        soft = true,
         content = content
     )
 }
