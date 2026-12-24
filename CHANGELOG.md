@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
 - Links that can't be read among several are listed under Failed with the reason and Retry, and a message says how many; before, they vanished.
 - Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.
+- Hazel Studio's timeline no longer jumps back a little now and then while a song plays.
 - Hazel Studio's timeline opens at the same normal zoom whatever is added first, and zooms out only until the whole edit fits.
 - Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
