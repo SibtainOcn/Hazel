@@ -134,10 +134,17 @@ data class MediaInfo(
         return audioFormats.firstDirect { !it.isGeneric && it.language == track } ?: bestAudio
     }
 
-    /** The track a muxed video download takes its sound from, in [language] where there is one. */
-    fun mergeAudioFor(language: String?): MediaFormat? {
-        if (language.isNullOrBlank()) return mergeAudio
-        return audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: mergeAudio
+    /**
+     * The track a muxed video download takes its sound from, in [language] where there is one.
+     * Where [container] cannot hold it, the best in the same language that it can.
+     */
+    fun mergeAudioFor(language: String?, container: String): MediaFormat? {
+        val best = if (language.isNullOrBlank()) mergeAudio
+        else audioFormats.firstDirect { !it.isGeneric && it.language == language } ?: mergeAudio
+        if (best == null || ContainerFit.holds(container, best)) return best
+        return audioFormats.firstDirect {
+            !it.isGeneric && it.language == best.language && ContainerFit.holds(container, it)
+        } ?: best
     }
 
     /** True once the source has reported at least one concrete format. */

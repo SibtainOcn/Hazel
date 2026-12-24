@@ -412,6 +412,7 @@
     <string name="format_sheet_change_audio_language">Audiosprache ändern</string>
     <string name="format_sheet_filename_template">Dateinamen-Vorlage</string>
     <string name="format_sheet_extra_args">Zusätzliche Argumente</string>
+    <string name="format_sheet_extra_args_hint">yt-dlp-Argumente nur für diesen Download. Optionen, die Hazel selbst setzt, entfallen.</string>
     <string name="format_sheet_change_field">Ändern</string>
     <string name="format_sheet_save_dir">Ordner</string>
     <string name="format_sheet_save_location">Speicherort</string>
@@ -1586,6 +1587,8 @@
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
+    <string name="media_remember_sheet">Änderungen im Download-Blatt merken</string>
+    <string name="media_remember_sheet_summary">Aus: Eine Änderung im Download-Blatt gilt nur für diesen Download. Der Speicherordner wird immer gemerkt.</string>
     <string name="processing_sub_original">Originalsprache (automatisch)</string>
     <string name="processing_reset">Alles auf Standard zurücksetzen</string>
     <string name="processing_reset_title">Syntheseeinstellungen zurücksetzen?</string>

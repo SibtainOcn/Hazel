@@ -412,6 +412,7 @@
     <string name="format_sheet_change_audio_language">Ses dilini değiştir</string>
     <string name="format_sheet_filename_template">Dosya adı şablonu</string>
     <string name="format_sheet_extra_args">Ek argümanlar</string>
+    <string name="format_sheet_extra_args_hint">Yalnızca bu indirme için yt-dlp argümanları. Hazel\'in kendisinin ayarladığı seçenekler atlanır.</string>
     <string name="format_sheet_change_field">Değiştir</string>
     <string name="format_sheet_save_dir">Kayıt dizini</string>
     <string name="format_sheet_save_location">Kayıt konumu</string>
@@ -1608,6 +1609,8 @@
     <string name="processing_instant_audio_only">Yalnızca ses</string>
     <string name="processing_section_kind">Ses veya video</string>
     <string name="processing_sheet_opens_on">İndirme sayfası açılış sekmesi</string>
+    <string name="media_remember_sheet">Sayfa değişikliklerini hatırla</string>
+    <string name="media_remember_sheet_summary">Kapalı: İndirme sayfasındaki bir değişiklik yalnızca o indirme için geçerlidir. Kayıt klasörü her zaman hatırlanır.</string>
     <string name="processing_sub_original">Orijinal dil (otomatik)</string>
     <string name="processing_reset">Tümünü varsayılanlara sıfırla</string>
     <string name="processing_reset_title">İşleme ayarları sıfırlansın mı?</string>

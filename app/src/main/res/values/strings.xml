@@ -424,6 +424,7 @@
     <string name="format_sheet_change_audio_language">Change audio language</string>
     <string name="format_sheet_filename_template">Filename template</string>
     <string name="format_sheet_extra_args">Extra arguments</string>
+    <string name="format_sheet_extra_args_hint">yt-dlp arguments for this download only. Options Hazel sets itself are skipped.</string>
     <string name="format_sheet_change_field">Change</string>
     <string name="format_sheet_save_dir">Save dir</string>
     <string name="format_sheet_save_location">Save location</string>
@@ -1668,6 +1669,8 @@
     <string name="processing_instant_audio_only">Audio only</string>
     <string name="processing_section_kind">Audio or video</string>
     <string name="processing_sheet_opens_on">Download sheet opens on</string>
+    <string name="media_remember_sheet">Remember sheet changes</string>
+    <string name="media_remember_sheet_summary">Off: a change in a download sheet is for that download only. The save folder is always kept.</string>
     <string name="processing_sub_original">Original language (automatic)</string>
     <string name="processing_reset">Reset all to defaults</string>
     <string name="processing_reset_title">Reset synthesizing settings?</string>

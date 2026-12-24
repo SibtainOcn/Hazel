@@ -115,7 +115,9 @@ data class DownloadOptions(
      */
     val burnUploaded: Boolean? = null,
     /** The sheet's lyrics choice; null follows the Lyrics settings. */
-    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null,
+    /** Extra download arguments typed on the sheet while Remember sheet changes is off; null follows Advanced. */
+    val extraArgs: String? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)

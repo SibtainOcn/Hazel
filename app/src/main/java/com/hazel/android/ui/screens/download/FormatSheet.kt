@@ -42,6 +42,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import com.hazel.android.ui.screens.download.batch.ContainerDialog
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -641,7 +642,7 @@ fun FormatSheet(
                 iconShape = MaterialShapes.Cookie7Sided,
                 title = if (videoTab) stringResource(R.string.format_sheet_video_quality)
                 else stringResource(R.string.format_sheet_audio_quality),
-                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage)) } ?: noStream,
+                summary = current?.let { qualitySummary(it, languageName, info.mergeAudioFor(audioLanguage, options.videoContainer)) } ?: noStream,
                 expanded = qualityOpen,
                 onToggle = { toggle(SECTION_QUALITY) }
             ) {
@@ -669,7 +670,7 @@ fun FormatSheet(
                         showChevron = true,
                         // A video-only stream is muxed with an audio track, so the track
                         // that will be used is named alongside it.
-                        mergeAudio = info.mergeAudioFor(audioLanguage)?.takeIf { videoTab },
+                        mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer)?.takeIf { videoTab },
                         showMergeId = true,
                         // The list's own pick is the pentagon; this row only says what is set.
                         pickedShape = false,
@@ -732,11 +733,11 @@ fun FormatSheet(
             val liveLabel = stringResource(R.string.options_live_title)
             val cookiesLabel = stringResource(R.string.cookies_title)
             val cookiesOn = rememberUseCookies()
-            // Same setting as Settings > Advanced > Extra download arguments.
+            // Settings > Advanced > Extra download arguments, or this download's own.
             val extraArgsLabel = stringResource(R.string.format_sheet_extra_args)
             val advanced by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getAdvancedSettings(advancedContext) }
                 .collectAsState(initial = AdvancedSettingsStore.current)
-            val extraArgsOn = advanced.downloadExtraArgs.isNotBlank()
+            val extraArgsOn = (options.extraArgs ?: advanced.downloadExtraArgs).isNotBlank()
             // Lyrics belong to this download alone, like a cut, so a link adjusted in a set follows the settings.
             val lyricsShown = !videoTab && (!confirmAsApply || lyricsInApply)
             val lyricsChip = com.hazel.android.ui.screens.lyrics.LyricsChoice.chip(oneOff.lyrics, lyricsSettings.enabled)
@@ -922,7 +923,7 @@ fun FormatSheet(
             canChooseSource = remember(info.url) { NewPipeEngine.handlesStream(info.url) },
             preferredHeight = options.videoQuality,
             readError = formatsError,
-            mergeAudio = info.mergeAudioFor(audioLanguage),
+            mergeAudio = info.mergeAudioFor(audioLanguage, options.videoContainer),
             onConfirm = { format ->
                 if (format.hasVideo) {
                     pickedVideo = format
@@ -1023,17 +1024,24 @@ fun FormatSheet(
 
         SheetDialog.EXTRA_ARGS -> {
             val settings = AdvancedSettingsStore.current
+            val keeps by remember(advancedContext) { com.hazel.android.data.SettingsRepository.getRememberSheetChanges(advancedContext) }
+                .collectAsState(initial = true)
             TextInputDialog(
                 title = stringResource(R.string.advanced_extra_args),
-                hint = stringResource(R.string.advanced_extra_args_hint),
-                value = settings.downloadExtraArgs,
+                hint = stringResource(if (keeps) R.string.advanced_extra_args_hint else R.string.format_sheet_extra_args_hint),
+                value = options.extraArgs ?: settings.downloadExtraArgs,
                 onConfirm = { text ->
-                    // Saved like the Advanced screen saves it, on top of what is stored now.
                     advancedScope.launch {
-                        com.hazel.android.data.SettingsRepository.setAdvancedSettings(
-                            advancedContext,
-                            AdvancedSettingsStore.current.copy(downloadExtraArgs = text)
-                        )
+                        if (com.hazel.android.data.SettingsRepository.getRememberSheetChanges(advancedContext).first()) {
+                            // Saved like the Advanced screen saves it, on top of what is stored now.
+                            com.hazel.android.data.SettingsRepository.setAdvancedSettings(
+                                advancedContext,
+                                AdvancedSettingsStore.current.copy(downloadExtraArgs = text)
+                            )
+                            if (options.extraArgs != null) onOptionsChange(options.copy(extraArgs = null))
+                        } else {
+                            onOptionsChange(options.copy(extraArgs = text))
+                        }
                     }
                     openDialog = SheetDialog.NONE
                 },

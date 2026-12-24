@@ -645,8 +645,8 @@ class DownloadViewModel : ViewModel() {
      * A shared link opens its sheet at once, and the choice can be made while the read is
      * still running. The choice waits for that read here, where it survives the sheet
      * closing, and is then applied to what the link turned out to be: the chosen kind at its
-     * best for a single item, or for every item of a collection. A read that fails is
-     * reported the way any failed read is, with a notification that opens its log.
+     * best for a single item, or for every item of a collection. Another link shared or read
+     * meanwhile takes that read over, and the choice then reads its own link again.
      */
     fun downloadOnceRead(
         context: Context,
@@ -662,58 +662,35 @@ class DownloadViewModel : ViewModel() {
         onQueued: (() -> Unit)? = null
     ) {
         val app = context.applicationContext
-        viewModelScope.launch {
-            fetchJob?.join()
+        val shared = fetchJob
+        launchRead(app, url, title.ifBlank { url }, isVideo = { format.hasVideo }) { readId, _, dropWaiting ->
+            shared?.join()
             val current = _state.value
-            if (current.url != url) {
-                Log.w("Hazel", "Share choice dropped: another link was read meanwhile")
-                return@launch
+            val stillOurs = shared != null && !shared.isCancelled && current.url == url && !current.isFetching
+            if (stillOurs && current.results.isEmpty()) {
+                throw IllegalStateException(current.errorLog ?: app.getString(R.string.no_results_error_title))
             }
-            val results = current.results
-            Log.i("Hazel", "Share choice starting after the read: ${results.size} item(s)")
-
-            when {
-                results.size > 1 -> {
-                    val plans = results.mapNotNull { info ->
-                        val language = info.languageFor(audioLanguage, options.preferredAudioLanguage)
-                        GenericFormats.applyTo(info, format, language, options.videoCodecPreference, options.audioCodecPreference)?.let {
-                            DownloadPlan(info, it, info.title, info.uploader, language)
-                        }
-                    }
-                    val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
-                    if (kept.isNotEmpty()) {
-                        onQueued?.invoke()
-                        startBatch(app, kept, options, treeUri)
-                    }
-                }
-
-                results.size == 1 -> {
-                    val info = results.first()
-                    val language = info.languageFor(audioLanguage, options.preferredAudioLanguage)
-                    val chosen = GenericFormats.applyTo(info, format, language, options.videoCodecPreference, options.audioCodecPreference) ?: format
-                    if (checkRepeats && Repeats.withoutRepeats(app, listOf(DownloadPlan(info, chosen, title, author, language)), options).isEmpty()) {
-                        return@launch
-                    }
-                    onQueued?.invoke()
-                    startDownload(
-                        context = app,
-                        format = chosen,
-                        options = options,
-                        title = title.ifBlank { info.title },
-                        author = author.ifBlank { info.uploader },
-                        audioLanguage = language,
-                        treeUri = treeUri,
-                        info = info
-                    )
-                }
-
-                else -> {
-                    val log = current.errorLog ?: app.getString(R.string.no_results_error_title)
-                    DownloadNotificationHelper.showError(
-                        app, sanitizeError(log), signInUrl = signInTargetFor(log, url)
-                    )
-                }
+            val results = if (stillOurs) current.results else readApart(app, url, readId)
+            Log.i("Hazel", "Share choice starting after ${if (stillOurs) "the" else "its own"} read: ${results.size} item(s)")
+            val single = results.size == 1
+            val plans = (if (single) readInFull(results) else results).map { info ->
+                val language = info.languageFor(audioLanguage, options.preferredAudioLanguage)
+                val chosen = GenericFormats.applyTo(info, format, language, options.videoCodecPreference, options.audioCodecPreference) ?: format
+                DownloadPlan(
+                    info, chosen,
+                    if (single) title.ifBlank { info.title } else info.title,
+                    if (single) author.ifBlank { info.uploader } else info.uploader,
+                    language
+                )
             }
+            dropWaiting()
+            if (plans.isEmpty()) throw IllegalStateException(app.getString(R.string.no_results_error_title))
+            val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
+            if (kept.isNotEmpty()) {
+                onQueued?.invoke()
+                startBatch(app, kept, options, treeUri, announce = false)
+            }
+            kept.isNotEmpty()
         }
     }
 
@@ -735,13 +712,8 @@ class DownloadViewModel : ViewModel() {
      * second Instant share a moment later, neither drops this one nor is dropped by it. Sharing
      * the same link twice is two downloads, as asking twice is anywhere else.
      *
-     * The download service is started here, while the share overlay is still in front:
-     * Android 12 and later refuse a foreground service started from the background, and the
-     * read can easily outlast the overlay. It is let go again if the read fails and nothing
-     * else needs it. A failure is reported by notification, with a sign-in button where the
-     * site asked for one.
+     * [audioOnlyOverride] keeps a download taken again the kind it was, whatever Instant is set to.
      */
-    /** [audioOnlyOverride] keeps a download taken again the kind it was, whatever Instant is set to. */
     fun instantDownload(
         context: Context,
         sharedUrl: String,
@@ -759,6 +731,91 @@ class DownloadViewModel : ViewModel() {
         // A video shared from inside a playlist or a Mix is that video: nobody is there to
         // choose from the list, and a Mix never ends.
         val url = UrlExtractor.youTubeVideoOnly(sharedUrl)
+        launchRead(
+            app, url, url,
+            isVideo = { !(audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()) },
+            announce = announce,
+            retry = retry
+        ) { readId, isVideo, dropWaiting ->
+            if (asShared && !SettingsRepository.getIncognito(app).first()) {
+                withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
+            }
+            val options = SettingsRepository.getDownloadOptions(app).first()
+            val dirs = SettingsRepository.getSaveDirs(app).first()
+            val step = GenericFormats.forCeiling(options.videoQuality)
+
+            val items = readInFull(readApart(app, url, readId))
+            // The sound is in the preferred language where the source has it; audio only takes
+            // it alone, in the preferred codec. Best audio stands in for a link read without
+            // its formats, and is extracted from a combined file if need be.
+            val plans = items.map { info ->
+                val language = info.languageFor(null, options.preferredAudioLanguage)
+                val format = if (!isVideo) {
+                    info.autoPick(false, 0, language, options.audioCodecPreference) ?: BatchAudioFormats.BEST
+                } else {
+                    GenericFormats.applyTo(info, step, language, options.videoCodecPreference) ?: step
+                }
+                DownloadPlan(info, format, info.title, info.uploader, language)
+            }
+            dropWaiting()
+            if (plans.isEmpty()) throw IllegalStateException(app.getString(R.string.no_results_error_title))
+            // On the home screen as well, so opening the app shows the card filling
+            // rather than an empty screen. It takes the screen as a link read there
+            // does: the last results, search words and message go, and the shared
+            // link stands in the bar. A read running on the home screen is left to
+            // finish; it is what the user is looking at.
+            if (asShared) _state.update { s -> if (s.isFetching) s else s.copy(
+                url = url,
+                searchQuery = "",
+                error = null,
+                results = items,
+                savedAside = false
+            ) }
+            val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
+            if (kept.isNotEmpty()) startBatch(app, kept, options, saveDirs = dirs, announce = false)
+            kept.isNotEmpty()
+        }
+    }
+
+    /**
+     * What [url] holds, read apart from the home screen's own read. A few at a time: retrying
+     * every failure at once would otherwise start a read for each of them together. Apart from
+     * the sheets' format reads, so a shared link never waits behind a long list being read.
+     */
+    private suspend fun readApart(app: Context, url: String, readId: String): List<MediaInfo> =
+        instantReadSlots.withPermit {
+            withContext(Dispatchers.IO) {
+                expand(
+                    url,
+                    CookieRepository.accessFor(app, url),
+                    SettingsRepository.getFetchMode(app).first(),
+                    SettingsRepository.getForceIpv4(app).first(),
+                    SettingsRepository.getListingSource(app).first(),
+                    "${MediaProbe.PROBE_PROCESS_ID}_instant_$readId"
+                )
+            }
+        }.distinctBy { it.url }
+
+    /**
+     * Runs [start] for a link that is downloaded once read, with nobody watching. It gets the
+     * read's id, the kind and a way to take the reading card down, and returns whether a
+     * download was started.
+     *
+     * The download service is started here, while the share overlay is still in front:
+     * Android 12 and later refuse a foreground service started from the background, and the
+     * read can easily outlast the overlay. It is let go again if the read fails and nothing
+     * else needs it. A failure is reported by notification, with a sign-in button where the
+     * site asked for one.
+     */
+    private fun launchRead(
+        app: Context,
+        url: String,
+        title: String,
+        isVideo: suspend () -> Boolean,
+        announce: Boolean = true,
+        retry: Boolean = false,
+        start: suspend (readId: String, isVideo: Boolean, dropWaiting: () -> Unit) -> Boolean
+    ) {
         val readId = "read_" + com.hazel.android.data.QueueIds.next()
         val readKey = if (retry) "retry_$url" else readId
         val first = synchronized(instantReads) { instantReads.add(readKey) }
@@ -768,89 +825,36 @@ class DownloadViewModel : ViewModel() {
 
         // On the Running tab as being read, so the queue screen shows it from the moment it
         // was shared. Replaced by its real entries once the download starts.
-        val waiting = BatchItem(url = url, title = url, reading = true, id = readId)
+        val waiting = BatchItem(url = url, title = title, reading = true, id = readId)
         _state.update { it.copy(batch = it.batch + waiting) }
         val dropWaiting = { _state.update { s -> s.copy(batch = s.batch - waiting) } }
 
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             var failure: String? = null
-            var cancelled = false
-            var allSkipped = false
+            var started = false
             // Read before anything can fail, so a failure is filed under the kind it was.
-            val audioOnly = audioOnlyOverride ?: SettingsRepository.getInstantAudioOnly(app).first()
+            val video = isVideo()
             try {
-                if (asShared && !SettingsRepository.getIncognito(app).first()) {
-                    withContext(Dispatchers.IO) { SearchHistoryRepository.record(app, url, SearchHistoryKind.MEDIA) }
-                }
-                val options = SettingsRepository.getDownloadOptions(app).first()
-                val dirs = SettingsRepository.getSaveDirs(app).first()
-                val step = GenericFormats.forCeiling(options.videoQuality)
-
-                // A few at a time: retrying every failure at once would otherwise start a
-                // read for each of them together. Apart from the sheets' format reads, so a
-                // shared link never waits behind a long list being read.
-                val items = instantReadSlots.withPermit {
-                    withContext(Dispatchers.IO) {
-                        expand(
-                            url,
-                            CookieRepository.accessFor(app, url),
-                            SettingsRepository.getFetchMode(app).first(),
-                            SettingsRepository.getForceIpv4(app).first(),
-                            SettingsRepository.getListingSource(app).first(),
-                            "${MediaProbe.PROBE_PROCESS_ID}_instant_$readId"
-                        )
-                    }
-                }.distinctBy { it.url }.let { readInFull(it) }
-                // The sound is in the preferred language where the source has it; audio only takes
-                // it alone, in the preferred codec. Best audio stands in for a link read without
-                // its formats, and is extracted from a combined file if need be.
-                val plans = items.map { info ->
-                    val language = info.languageFor(null, options.preferredAudioLanguage)
-                    val format = if (audioOnly) {
-                        info.autoPick(false, 0, language, options.audioCodecPreference) ?: BatchAudioFormats.BEST
-                    } else {
-                        GenericFormats.applyTo(info, step, language, options.videoCodecPreference) ?: step
-                    }
-                    DownloadPlan(info, format, info.title, info.uploader, language)
-                }
-                dropWaiting()
-                if (plans.isEmpty()) failure = app.getString(R.string.no_results_error_title)
-                else {
-                    // On the home screen as well, so opening the app shows the card filling
-                    // rather than an empty screen. It takes the screen as a link read there
-                    // does: the last results, search words and message go, and the shared
-                    // link stands in the bar. A read running on the home screen is left to
-                    // finish; it is what the user is looking at.
-                    if (asShared) _state.update { s -> if (s.isFetching) s else s.copy(
-                        url = url,
-                        searchQuery = "",
-                        error = null,
-                        results = items,
-                        savedAside = false
-                    ) }
-                    val kept = if (checkRepeats) Repeats.withoutRepeats(app, plans, options) else plans
-                    if (kept.isNotEmpty()) startBatch(app, kept, options, saveDirs = dirs, announce = false) else allSkipped = true
-                }
+                started = start(readId, video, dropWaiting)
             } catch (e: CancellationException) {
-                cancelled = true
                 throw e
             } catch (e: Exception) {
                 failure = e.message?.trim().orEmpty().ifBlank { app.getString(R.string.no_results_error_title) }
             } finally {
                 instantJobs.remove(readId)
-                if (failure != null || cancelled) dropWaiting()
+                if (!started) dropWaiting()
                 val idle = synchronized(instantReads) {
                     instantReads.remove(readKey)
                     instantReads.isEmpty()
                 }
                 // Let go of the service only when nothing else is holding it: no other
-                // Instant read waiting and no download running or waiting to run; paused ones need no service.
-                if ((failure != null || cancelled || allSkipped) && idle && synchronized(queue) { runOwner == null && queue.none { !it.paused } }) {
+                // read waiting and no download running or waiting to run; paused ones need no service.
+                if (!started && idle && synchronized(queue) { runOwner == null && queue.none { !it.paused } }) {
                     DownloadService.stop(app)
                 }
             }
             failure?.let { log ->
-                Log.w("Hazel", "Instant download failed: $log")
+                Log.w("Hazel", "Download after a read failed: $log")
                 // Under Failed on the queue screen with its log. With no payload to replay,
                 // Retry there reads the link again.
                 downloadScope.launch {
@@ -858,10 +862,10 @@ class DownloadViewModel : ViewModel() {
                         app,
                         com.hazel.android.data.FailedDownload(
                             url = url,
-                            title = url,
+                            title = title,
                             author = "",
                             thumbnail = null,
-                            isVideo = !audioOnly,
+                            isVideo = video,
                             errorLog = log
                         )
                     )
@@ -1914,16 +1918,26 @@ class DownloadViewModel : ViewModel() {
                     // while it waited, so a fresh one is read from its post. The queued url stays
                     // the item's identity (queue, card, history); only the address changes.
                     val address = freshFileLink(app, plan.info) ?: plan.info.url
-                    fun runWith(access: SiteAccess) = executeYtDlp(
+                    fun runAs(access: SiteAccess, options: DownloadOptions) = executeYtDlp(
                         buildRequest(
                             address, plan.format, options, plan.title, plan.author,
                             access, limits,
-                            plan.info.mergeAudioFor(plan.audioLanguage)?.selector,
+                            plan.info.mergeAudioFor(plan.audioLanguage, options.videoContainer)?.selector,
                             plan.audioLanguage,
                             burnKeys,
                             lyricsRun = lyricsWant != null
                         )
                     )
+                    fun runWith(access: SiteAccess) = try {
+                        runAs(access, options)
+                    } catch (e: Exception) {
+                        // The chosen container cannot hold these codecs: the streams are already
+                        // here, so they are joined again as MKV instead of failing the download.
+                        if (!plan.format.hasVideo || isCancelled || isBatchCancelled || isPaused || restartId == next.id ||
+                            !containerRefused(options.videoContainer, e.message)) throw e
+                        Log.i("Hazel", "${options.videoContainer} cannot hold these streams, saving as ${ContainerFit.FALLBACK}")
+                        runAs(access, options.copy(videoContainer = ContainerFit.FALLBACK))
+                    }
                     try {
                         runWith(planAccess)
                     } catch (e: Exception) {
@@ -2940,7 +2954,7 @@ class DownloadViewModel : ViewModel() {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
 
-        val settings = AdvancedSettingsStore.ready()
+        val settings = AdvancedSettingsStore.ready().let { saved -> options.extraArgs?.let { saved.copy(downloadExtraArgs = it) } ?: saved }
         val outputPath = resolveOutputPath(options, title, author, settings)
         addOption("-o", "${downloadDir.absolutePath}/${outputPath.template}")
         // Keeps a dots-only field (uploader "..") from writing above the work folder; names get the older ASCII look.
@@ -3925,6 +3939,19 @@ class DownloadViewModel : ViewModel() {
         progressFloor = maxOf(progressFloor, fractionOnDisk())
     }
 
+    /** Whether the run failed over its container; the half-made file is then cleared for another try. */
+    private fun containerRefused(container: String, error: String?): Boolean {
+        val files = try {
+            com.hazel.android.util.StagedFiles.list(downloadDir).map { it.file }
+        } catch (_: Exception) {
+            return false
+        }
+        if (!ContainerFit.refused(container, error, files)) return false
+        if (cutRun) purgeFragments()
+        files.filter { ContainerFit.isHalfMade(container, it.name) }.forEach { it.delete() }
+        return true
+    }
+
     /** Deletes yt-dlp's in-progress artefacts from the temp directory. */
 
     private fun purgeFragments() {
@@ -4019,7 +4046,7 @@ class DownloadViewModel : ViewModel() {
      */
     private fun expectedTotalFor(plan: DownloadPlan, options: DownloadOptions): Long {
         // The track for the soundtrack that was picked, the same one the command asks for.
-        val whole = plan.format.bytesWith(plan.info.mergeAudioFor(plan.audioLanguage))
+        val whole = plan.format.bytesWith(plan.info.mergeAudioFor(plan.audioLanguage, options.videoContainer))
         if (whole <= 0L) return 0L
         if (!options.cutsWhileDownloading) return whole
 

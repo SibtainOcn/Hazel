@@ -382,6 +382,7 @@ object DownloadQueueRepository {
         if (options.tags.isNotEmpty()) put("tags", JSONArray(options.tags))
         options.hideFromGallery?.let { put("hideFromGallery", it) }
         options.lyrics?.let { put("lyrics", com.hazel.android.lyrics.LyricsPicks.encode(it)) }
+        options.extraArgs?.let { put("extraArgs", it) }
     }
 
     private fun decodeOptions(json: JSONObject?): DownloadOptions {
@@ -431,7 +432,8 @@ object DownloadQueueRepository {
             tags = json.optJSONArray("tags")?.let { array ->
                 (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
             }.orEmpty(),
-            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null
+            hideFromGallery = if (json.has("hideFromGallery")) json.optBoolean("hideFromGallery") else null,
+            extraArgs = if (json.has("extraArgs")) json.optString("extraArgs") else null
         )
     }
 }
@@ -511,7 +513,7 @@ fun DownloadPlan.toQueued(options: DownloadOptions, treeUri: String): QueuedDown
     val language = if (audioLanguage != null) audioLanguage.ifBlank { null }
     else options.preferredAudioLanguage.takeIf { it.isNotBlank() && format.isGeneric && !info.hasResolvedFormats }
     val mergeAudio =
-        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage) else null
+        if (format.hasVideo && !format.hasAudio) info.mergeAudioFor(audioLanguage, options.videoContainer) else null
     return QueuedDownload(
         url = info.url,
         title = title,

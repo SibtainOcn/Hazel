@@ -412,6 +412,7 @@
     <string name="format_sheet_change_audio_language">آڈیو کی زبان تبدیل کریں</string>
     <string name="format_sheet_filename_template">فائل نام کا ٹیمپلیٹ</string>
     <string name="format_sheet_extra_args">اضافی آرگومنٹس</string>
+    <string name="format_sheet_extra_args_hint">صرف اس ڈاؤن لوڈ کے لیے yt-dlp آرگومنٹس۔ جو اختیارات Hazel خود سیٹ کرتا ہے وہ چھوڑ دیے جاتے ہیں۔</string>
     <string name="format_sheet_change_field">تبدیل کریں</string>
     <string name="format_sheet_save_dir">محفوظ کرنے کی ڈائریکٹری</string>
     <string name="format_sheet_save_location">محفوظ کرنے کا مقام</string>
@@ -1608,6 +1609,8 @@
     <string name="processing_instant_audio_only">صرف آڈیو</string>
     <string name="processing_section_kind">آڈیو یا ویڈیو</string>
     <string name="processing_sheet_opens_on">ڈاؤن لوڈ شیٹ اس پر کھلتی ہے</string>
+    <string name="media_remember_sheet">شیٹ کی تبدیلیاں یاد رکھیں</string>
+    <string name="media_remember_sheet_summary">بند: ڈاؤن لوڈ شیٹ میں کی گئی تبدیلی صرف اسی ڈاؤن لوڈ کے لیے ہوتی ہے۔ محفوظ کرنے کا فولڈر ہمیشہ یاد رہتا ہے۔</string>
     <string name="processing_sub_original">اصل زبان (خودکار)</string>
     <string name="processing_reset">سب کو ڈیفالٹ پر ری سیٹ کریں</string>
     <string name="processing_reset_title">پروسیسنگ کی ترتیبات ری سیٹ کریں؟</string>
