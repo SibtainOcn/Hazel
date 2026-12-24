@@ -94,7 +94,9 @@ import com.hazel.android.ui.screens.history.ViewTitle
 import com.hazel.android.ui.theme.glassScreen
 import com.hazel.android.util.MediaPresence
 
-private fun kindOf(entry: HistoryEntry) = when {
+/** Null for a zip, which has nothing to edit. */
+private fun kindOf(entry: HistoryEntry): StudioKind? = when {
+    entry.isZip -> null
     entry.isImage -> StudioKind.PICTURE
     entry.isVideo -> StudioKind.VIDEO
     else -> StudioKind.AUDIO
@@ -245,7 +247,7 @@ private fun Download(entry: HistoryEntry, number: Int?, single: Boolean, onClick
             )
             Text(
                 if (gone) stringResource(R.string.studio_file_missing) else listOfNotNull(
-                    stringResource(kindOf(entry).one),
+                    kindOf(entry)?.let { stringResource(it.one) },
                     entry.durationSeconds.takeIf { it > 0 && !entry.isImage }?.let { formatTimestamp(it.toDouble()) },
                     entry.sizeBytes.takeIf { it > 0 }?.let(::formatFileSize),
                     if (entry.hidden) stringResource(R.string.history_tag_hidden) else null

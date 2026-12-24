@@ -12,10 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Every message in the app is one card that shows over sheets too, stays longer when it is long, and closes on a tap.
 - The Save dir row in the download sheet is named Save dir and container, and an unset container reads Auto.
+- A post packed into a zip shows as a ZIP with its number of files, opens in your file managers, and is no longer listed as audio.
 - Videos saved as WEBM, MOV, AVI or FLV no longer fail when that format can't hold the codecs: the sound is picked to fit, and the file is saved as MKV where the picture can't.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.
+- Hazel Studio's timeline opens at the same normal zoom whatever is added first, and zooms out only until the whole edit fits.
 - Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.

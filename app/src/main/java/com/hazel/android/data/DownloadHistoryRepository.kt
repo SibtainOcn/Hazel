@@ -93,9 +93,15 @@ data class HistoryEntry(
      */
     val lyricsSource: String = ""
 ) {
+    /** A post packed into one zip: opened by other apps, never played or edited. */
+    val isZip: Boolean get() = !isVideo && !isImage && fileName.endsWith(".zip", ignoreCase = true)
+
+    val isAudio: Boolean get() = !isVideo && !isImage && !isZip
+
     /** The type other apps are asked to open or receive it as. */
     val mimeType: String
         get() = when {
+            isZip -> "application/zip"
             isImage -> "image/*"
             isVideo -> "video/*"
             else -> "audio/*"

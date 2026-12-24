@@ -6,6 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
+        > [!WARNING]
+        > **Reports that skip the ticks below are closed without an answer.**
+
         Hazel provides a native mobile interface on top of `yt-dlp` (videos and audio) and `gallery-dl` (images, stories, highlights and profiles). Because downloads rely on these backends, Hazel cannot implement features that neither offers. Exposing existing `yt-dlp` or `gallery-dl` capabilities through intuitive mobile controls or refining Hazel's UI/UX is always welcome.
 
   - type: checkboxes
@@ -13,7 +16,9 @@ body:
     attributes:
       label: Prerequisites
       options:
-        - label: I searched open and closed requests to confirm this idea is not already tracked
+        - label: I'm on the latest version from [GitHub Releases](https://github.com/SibtainOcn/Hazel/releases/latest). F-Droid can be days late, so I updated by hand
+          required: true
+        - label: I looked through the app, its settings, and open and closed issues, and this isn't there already
           required: true
         - label: This capability is supported by yt-dlp or gallery-dl, or pertains directly to Hazel's interface
           required: true

@@ -138,15 +138,18 @@ object DownloadNotificationHelper {
     private fun openFileIntent(context: Context, fileUri: Uri?, mimeType: String): PendingIntent {
         if (fileUri == null) return launchPendingIntent(context, ROUTE_HISTORY)
 
+        val zip = mimeType == "application/zip"
+        if (zip && !com.hazel.android.util.MediaOpener.canOpenZip(context, fileUri)) return launchPendingIntent(context, ROUTE_HISTORY)
         val view = Intent(Intent.ACTION_VIEW).apply {
-            setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
+            if (!zip) setClass(context, com.hazel.android.ui.player.PlayerActivity::class.java)
             setDataAndType(fileUri, mimeType)
             putExtra(com.hazel.android.ui.player.PlayerActivity.EXTRA_DOWNLOAD, true)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return PendingIntent.getActivity(
-            context, 1, view,
+            context, 1,
+            if (zip) Intent.createChooser(view, context.getString(R.string.media_open_chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else view,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }

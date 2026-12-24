@@ -123,7 +123,7 @@ fun DownloadPropertiesSheet(
     // One header read per opening, and none at all for a file that is not there.
     var facts by remember(entry.id) { mutableStateOf(MediaFacts()) }
     LaunchedEffect(entry.id, present) {
-        if (present) facts = runCatching { MediaProbeFacts.read(context, entry.fileUri, image = entry.isImage) }.getOrDefault(MediaFacts())
+        if (present && !entry.isZip) facts = runCatching { MediaProbeFacts.read(context, entry.fileUri, image = entry.isImage) }.getOrDefault(MediaFacts())
     }
     // The caption written into the image itself, read from the file on disk.
     var caption by remember(entry.id) { mutableStateOf<String?>(null) }
@@ -132,13 +132,13 @@ fun DownloadPropertiesSheet(
     // The long text open in full, with its heading.
     var fullText by remember { mutableStateOf<Pair<Int, String>?>(null) }
     LaunchedEffect(entry.id, present) {
-        if (present && !entry.isImage) tags = com.hazel.android.util.FileTagReader.read(context, entry.fileUri)
+        if (present && !entry.isImage && !entry.isZip) tags = com.hazel.android.util.FileTagReader.read(context, entry.fileUri)
     }
     // A song's lyrics, in the file or the .lrc beside it, read as the player reads them.
     var lyrics by remember(entry.id) { mutableStateOf<LyricsFiles.Found?>(null) }
     var lyricsOpen by remember { mutableStateOf(false) }
     LaunchedEffect(entry.id, present) {
-        if (present && !entry.isImage && !entry.isVideo && entry.fileUri.isNotBlank()) lyrics = LyricsFiles.found(context, entry.fileUri)
+        if (present && entry.isAudio && entry.fileUri.isNotBlank()) lyrics = LyricsFiles.found(context, entry.fileUri)
     }
     LaunchedEffect(entry.id, present) {
         if (present && entry.isImage) caption = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -167,7 +167,7 @@ fun DownloadPropertiesSheet(
                     .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                val playLabel = stringResource(if (entry.isImage) R.string.gallery_view else R.string.format_sheet_play)
+                val playLabel = stringResource(openLabel(entry))
                 EntryHeader(
                     entry,
                     present,
@@ -266,7 +266,7 @@ internal fun EntryHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                val line = listOf(entry.site, entry.formatLabel).filter { it.isNotBlank() }.joinToString(" · ")
+                val line = listOfNotNull(entry.site, entry.formatLabel, zipCount(entry, present)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (line.isNotBlank()) {
                     Text(
                         line,
@@ -335,10 +335,10 @@ private fun FileActions(entry: HistoryEntry, present: Boolean, onLink: () -> Uni
         // The page the file came from; dimmed for a file with none, such as a trimmed export.
         CookieAction(Icons.Filled.Link, R.string.sheet_link_title, entry.url.isNotBlank(), neutral, MaterialTheme.colorScheme.onSurface, onClick = onLink)
         CookieAction(androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_open_app), R.string.media_open_chooser, present, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
+            if (entry.isZip) MediaOpener.openZip(context, entry) else MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
         }
         CookieAction(Icons.Filled.FolderOpen, R.string.properties_show_file, true, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
+            MediaOpener.showFile(context, entry)
         }
         CookieAction(Icons.Filled.Share, R.string.properties_share, present, neutral, MaterialTheme.colorScheme.onSurface) {
             MediaOpener.share(context, entry.fileUri, entry.mimeType)
@@ -399,7 +399,7 @@ private fun Details(
     val context = LocalContext.current
     val media = buildList<@Composable () -> Unit> {
         caption?.let { text -> add { TextPreviewRow(R.string.gallery_caption, text, onOpenText) } }
-        entry.formatLabel.ifBlank { null }?.let { add { FactRow(stringResource(R.string.properties_quality), it) } }
+        entry.formatLabel.takeIf { it.isNotBlank() && !entry.isZip }?.let { add { FactRow(stringResource(R.string.properties_quality), it) } }
         formatDuration(entry.durationSeconds.takeIf { it > 0 } ?: facts.durationSeconds).ifBlank { null }
             ?.let { add { FactRow(stringResource(R.string.properties_length), it) } }
         entry.codec.ifBlank { null }?.let { add { FactRow(stringResource(R.string.properties_codec), it) } }
@@ -439,7 +439,7 @@ private fun Details(
         entry.savedPath.ifBlank { null }?.let { path ->
             add {
                 StackedRow(stringResource(R.string.properties_saved_to), path, Icons.Filled.FolderOpen, R.string.properties_show_file) {
-                    MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
+                    MediaOpener.showFile(context, entry)
                 }
             }
         }
