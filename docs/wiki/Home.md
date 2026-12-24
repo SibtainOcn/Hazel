@@ -8,7 +8,7 @@ Hazel has two places for links. Use the one that fits what you want to save.
 
 | Content | In the app | Share menu |
 |---|---|---|
-| Videos, reels and audio (most sites) | **Home** tab (yt-dlp) | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
+| Videos, reels and audio (most sites) | **Home** tab (yt-dlp) | **Hazel Video** (choose options) · **Instant Video** (saves at once) · **Instant Audio** (only the sound, turn it on in Share Menu) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab (gallery-dl) | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
 
 - A profile link on the Gallery tab asks which sections to fetch (for example stories, highlights, posts, reels or tagged on Instagram; media or likes on X).

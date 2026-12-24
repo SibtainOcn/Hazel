@@ -294,6 +294,47 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Instant Audio: the same, saving only the sound. Off until turned on in Share Menu. -->
+        <activity-alias
+            android:name=".InstantAudioShareActivity"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/instant_audio_label"
+            android:icon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".InstantAudioShareActivityWhite"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/instant_audio_label"
+            android:icon="@mipmap/ic_launcher_white">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".InstantAudioShareActivityGlass"
+            android:targetActivity=".ui.share.ShareOverlayActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/instant_audio_label"
+            android:icon="@mipmap/ic_launcher_glass">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Hazel Gallery: reads the link with gallery-dl and opens the gallery sheet. -->
         <activity-alias
             android:name=".GalleryShareActivity"

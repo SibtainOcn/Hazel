@@ -95,7 +95,7 @@ import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.gallery.queue.GalleryQueue
 
 /** The share targets, told apart by the component they were launched through. */
-private enum class ShareMode { VIDEO, INSTANT_VIDEO, GALLERY, INSTANT_GALLERY }
+private enum class ShareMode { VIDEO, INSTANT_VIDEO, INSTANT_AUDIO, GALLERY, INSTANT_GALLERY }
 
 /**
  * Builds a dark-only color scheme using the user's selected accent color.
@@ -202,6 +202,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
     private fun Intent.shareMode(): ShareMode = if (getBooleanExtra(EXTRA_GALLERY, false)) ShareMode.GALLERY else when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
         INSTANT_ALIAS -> ShareMode.INSTANT_VIDEO
+        com.hazel.android.util.AppIcon.INSTANT_AUDIO -> ShareMode.INSTANT_AUDIO
         GALLERY_ALIAS -> ShareMode.GALLERY
         INSTANT_GALLERY_ALIAS -> ShareMode.INSTANT_GALLERY
         else -> ShareMode.VIDEO
@@ -246,7 +247,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** A shared link is read next: have its engine loaded for it. */
     private fun warmEngine() {
-        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO) com.hazel.android.runtime.EngineRuntime.warm(this)
+        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO || mode == ShareMode.INSTANT_AUDIO) com.hazel.android.runtime.EngineRuntime.warm(this)
         else com.hazel.android.runtime.EngineSpares.warm(this, com.hazel.android.gallery.GalleryDlEngine.SPARE)
     }
 
@@ -434,7 +435,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             // Said by the queue toast; a failure lands in Failed and, for a
                             // video, in a notification, as any background download's does.
-                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO -> {
+                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO || mode == ShareMode.INSTANT_AUDIO -> {
                                 val haptics = rememberHaptics()
                                 LaunchedEffect(Unit) {
                                     com.hazel.android.util.HapticSwitch.settle(applicationContext)
@@ -632,10 +633,14 @@ class ShareOverlayActivity : ComponentActivity() {
     /** Hands an instant share its download, outside the composition so closing cannot cancel it. */
     private fun startShare(url: String, intent: Intent) {
         when (mode) {
-            ShareMode.VIDEO -> com.hazel.android.util.AppShortcuts.reportShared(this, instant = false)
+            ShareMode.VIDEO -> com.hazel.android.util.AppShortcuts.reportShared(this, com.hazel.android.util.AppIcon.VIDEO)
             ShareMode.INSTANT_VIDEO -> {
-                com.hazel.android.util.AppShortcuts.reportShared(this, instant = true)
+                com.hazel.android.util.AppShortcuts.reportShared(this, INSTANT_ALIAS)
                 DownloadViewModelHolder.get().instantDownload(this, url, intent.audioOnlyOverride())
+            }
+            ShareMode.INSTANT_AUDIO -> {
+                com.hazel.android.util.AppShortcuts.reportShared(this, com.hazel.android.util.AppIcon.INSTANT_AUDIO)
+                DownloadViewModelHolder.get().instantDownload(this, url, audioOnlyOverride = true)
             }
             ShareMode.GALLERY -> recordLink(url)
             ShareMode.INSTANT_GALLERY -> {

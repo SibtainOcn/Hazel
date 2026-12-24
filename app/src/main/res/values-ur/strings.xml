@@ -523,7 +523,6 @@
     <string name="preferences_temporary_files">عارضی فائلیں</string>
     <string name="preferences_share_menu">شیئر مینو</string>
     <string name="share_menu_description">منتخب کریں کہ لنک شیئر کرتے وقت کیا دکھائی دے</string>
-    <string name="share_menu_saves_as">محفوظ بطور</string>
     <string name="share_menu_videos">ویڈیوز اور آڈیو</string>
     <string name="share_menu_images">تصاویر اور پوسٹس</string>
     <string name="share_menu_any">کوئی بھی لنک</string>
@@ -1640,8 +1639,6 @@
     <string name="processing_video_format">ویڈیو فارمیٹ</string>
     <string name="processing_video_codec">ترجیحی ویڈیو کوڈیک</string>
     <string name="processing_video_quality">ویڈیو کوالٹی</string>
-    <string name="processing_instant_save_as">فوری ویڈیو محفوظ بطور</string>
-    <string name="processing_instant_audio_only">صرف آڈیو</string>
     <string name="processing_section_kind">آڈیو یا ویڈیو</string>
     <string name="processing_sheet_opens_on">ڈاؤن لوڈ شیٹ اس پر کھلتی ہے</string>
     <string name="media_remember_sheet">میرے آخری انتخاب یاد رکھیں</string>
@@ -1924,6 +1921,7 @@
     <string name="home_empty_hint">YouTube، SoundCloud، Instagram Reels اور 1,700 سے زیادہ سائٹس سے لنک پیسٹ کریں</string>
     <string name="preferences_getting_started">شروع کریں</string>
     <string name="instant_label">فوری ویڈیو</string>
+    <string name="instant_audio_label">فوری آڈیو</string>
     <string name="instant_gallery_label">فوری گیلری</string>
     <string name="share_label_video">Hazel ویڈیو</string>
     <string name="share_label_gallery">Hazel گیلری</string>
@@ -2159,6 +2157,7 @@
     <string name="guide_share_video">پہلے کوالٹی منتخب کریں</string>
     <string name="guide_share_gallery">پہلے منتخب کریں کہ کیا محفوظ کرنا ہے</string>
     <string name="guide_share_instant">فوراً ڈاؤن لوڈ کرتا ہے</string>
+    <string name="guide_share_instant_audio">فوراً صرف آواز محفوظ کرتا ہے</string>
     <string name="guide_share_adaptive">ویڈیو یا تصاویر خود ڈھونڈتا ہے۔ کچھ سائٹس پر شاید نہ چلے</string>
     <string name="guide_share_customize">شیئر مینو میں منتخب کریں کہ شیئر کرتے وقت Hazel کے کون سے اختیارات دکھائی دیں، یا Hazel ایڈاپٹیو آزمائیں۔</string>
     <string name="guide_welcome_title">Hazel میں خوش آمدید</string>

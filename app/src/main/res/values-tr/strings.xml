@@ -523,7 +523,6 @@
     <string name="preferences_temporary_files">Geçici dosyalar</string>
     <string name="preferences_share_menu">Paylaşım menüsü</string>
     <string name="share_menu_description">Bağlantı paylaştığınızda ne görüneceğini seçin</string>
-    <string name="share_menu_saves_as">Kayıt türü</string>
     <string name="share_menu_videos">Videolar ve ses</string>
     <string name="share_menu_images">Görseller ve gönderiler</string>
     <string name="share_menu_any">Herhangi bir bağlantı</string>
@@ -1640,8 +1639,6 @@
     <string name="processing_video_format">Video biçimi</string>
     <string name="processing_video_codec">Tercih edilen video kodeği</string>
     <string name="processing_video_quality">Video kalitesi</string>
-    <string name="processing_instant_save_as">Anında Video indirme türü</string>
-    <string name="processing_instant_audio_only">Yalnızca ses</string>
     <string name="processing_section_kind">Ses veya video</string>
     <string name="processing_sheet_opens_on">İndirme sayfası açılış sekmesi</string>
     <string name="media_remember_sheet">Son seçimlerimi hatırla</string>
@@ -1924,6 +1921,7 @@
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram Reels ve 1.700\'den fazla siteden bağlantı yapıştırın</string>
     <string name="preferences_getting_started">Başlarken</string>
     <string name="instant_label">Anında Video</string>
+    <string name="instant_audio_label">Anında Ses</string>
     <string name="instant_gallery_label">Anında Galeri</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
@@ -2159,6 +2157,7 @@
     <string name="guide_share_video">Önce kaliteyi seçin</string>
     <string name="guide_share_gallery">Önce ne kaydedileceğini seçin</string>
     <string name="guide_share_instant">Hemen indirir</string>
+    <string name="guide_share_instant_audio">Yalnızca sesi hemen kaydeder</string>
     <string name="guide_share_adaptive">Videoyu veya görselleri bulur. Bazı sitelerde çalışmayabilir</string>
     <string name="guide_share_customize">Paylaştığınızda hangi Hazel girişlerinin görüneceğini Paylaşım menüsü\'nden seçin veya Hazel Adaptive\'i deneyin.</string>
     <string name="guide_welcome_title">Hazel\'e hoş geldiniz</string>

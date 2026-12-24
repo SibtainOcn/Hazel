@@ -532,7 +532,6 @@
     <string name="preferences_temporary_files">Fichiers temporaires</string>
     <string name="preferences_share_menu">Menu de partage</string>
     <string name="share_menu_description">Choisissez ce qui apparaît quand vous partagez un lien</string>
-    <string name="share_menu_saves_as">Enregistre en</string>
     <string name="share_menu_videos">Vidéos et audio</string>
     <string name="share_menu_images">Images et publications</string>
     <string name="share_menu_any">Tout lien</string>
@@ -1663,8 +1662,6 @@
     <string name="processing_video_format">Format vidéo</string>
     <string name="processing_video_codec">Codec vidéo préféré</string>
     <string name="processing_video_quality">Qualité vidéo</string>
-    <string name="processing_instant_save_as">Instant Vidéo enregistre en</string>
-    <string name="processing_instant_audio_only">Audio seul</string>
     <string name="processing_section_kind">Audio ou vidéo</string>
     <string name="processing_sheet_opens_on">La feuille de téléchargement s’ouvre sur</string>
     <string name="media_remember_sheet">Mémoriser mes derniers choix</string>
@@ -1948,6 +1945,7 @@
     <string name="home_empty_hint">Collez un lien de YouTube, SoundCloud, Instagram Reels et 1 700 autres sites</string>
     <string name="preferences_getting_started">Prise en main</string>
     <string name="instant_label">Instant Vidéo</string>
+    <string name="instant_audio_label">Instant Audio</string>
     <string name="instant_gallery_label">Instant Galerie</string>
     <string name="share_label_video">Hazel Vidéo</string>
     <string name="share_label_gallery">Hazel Galerie</string>
@@ -2209,6 +2207,7 @@
     <string name="guide_share_video">Choix de la qualité d’abord</string>
     <string name="guide_share_gallery">Choix des fichiers d’abord</string>
     <string name="guide_share_instant">Télécharge tout de suite</string>
+    <string name="guide_share_instant_audio">Enregistre seulement le son, tout de suite</string>
     <string name="guide_share_adaptive">Trouve la vidéo ou les images. Certains sites peuvent échouer</string>
     <string name="guide_share_customize">Choisissez les entrées Hazel affichées lors du partage, ou essayez Hazel Adaptatif, dans Menu de partage.</string>
     <string name="guide_welcome_title">Bienvenue dans Hazel</string>

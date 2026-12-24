@@ -535,7 +535,6 @@
     <string name="preferences_temporary_files">Temporary Files</string>
     <string name="preferences_share_menu">Share Menu</string>
     <string name="share_menu_description">Choose what shows when you share a link</string>
-    <string name="share_menu_saves_as">Saves as</string>
     <string name="share_menu_videos">Videos and audio</string>
     <string name="share_menu_images">Images and posts</string>
     <string name="share_menu_any">Any link</string>
@@ -1700,8 +1699,6 @@
     <string name="processing_video_format">Video format</string>
     <string name="processing_video_codec">Preferred video codec</string>
     <string name="processing_video_quality">Video quality</string>
-    <string name="processing_instant_save_as">Instant Video saves as</string>
-    <string name="processing_instant_audio_only">Audio only</string>
     <string name="processing_section_kind">Audio or video</string>
     <string name="processing_sheet_opens_on">Download sheet opens on</string>
     <string name="media_remember_sheet">Remember my last choices</string>
@@ -1989,6 +1986,7 @@
     <string name="home_empty_hint">Paste a link from YouTube, SoundCloud, Instagram Reels and 1,700 more sites</string>
     <string name="preferences_getting_started">Getting started</string>
     <string name="instant_label">Instant Video</string>
+    <string name="instant_audio_label">Instant Audio</string>
     <string name="instant_gallery_label">Instant Gallery</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Gallery</string>
@@ -2224,6 +2222,7 @@
     <string name="guide_share_video">Pick the quality first</string>
     <string name="guide_share_gallery">Pick what to save first</string>
     <string name="guide_share_instant">Downloads right away</string>
+    <string name="guide_share_instant_audio">Saves only the sound, right away</string>
     <string name="guide_share_adaptive">Finds video or images. Some sites may not work</string>
     <string name="guide_share_customize">Choose which Hazel entries show when you share, or try Hazel Adaptive, in Share Menu.</string>
     <string name="guide_welcome_title">Welcome to Hazel</string>

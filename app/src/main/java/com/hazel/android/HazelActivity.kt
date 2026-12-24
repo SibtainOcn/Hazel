@@ -107,6 +107,7 @@ class HazelActivity : ComponentActivity() {
 
         // Register permission launcher (used lazily for the notification permission)
         PermissionHelper.register(this)
+        HazelApp.instance.applicationScope.launch { com.hazel.android.data.InstantAudioMove.run(applicationContext) }
 
         setContent {
             val scope = rememberCoroutineScope()

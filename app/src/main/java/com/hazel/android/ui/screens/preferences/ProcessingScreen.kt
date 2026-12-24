@@ -13,7 +13,6 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.ContentCut
@@ -62,9 +61,7 @@ import kotlinx.coroutines.launch
  * These are the same settings the download sheet changes. A change made in the sheet is
  * saved here, unless Remember sheet changes (Media settings) is off, and a change made here is what the next
  * sheet opens with, so there is one set of settings rather than defaults and overrides that
- * drift apart. The one exception is
- * whether Hazel Instant saves audio or video, which a sheet is told by its tab; the tab a
- * sheet opens on is set here too.
+ * drift apart. The tab a sheet opens on is set here too.
  */
 @Composable
 fun ProcessingScreen(onBack: () -> Unit) {
@@ -72,8 +69,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
         .collectAsState(initial = DownloadOptions())
-    val instantAudioOnly by remember(context) { SettingsRepository.getInstantAudioOnly(context) }
-        .collectAsState(initial = false)
     val repeatChoice by remember(context) { SettingsRepository.getRepeatChoice(context) }
         .collectAsState(initial = RepeatChoice.ASK)
 
@@ -96,17 +91,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
         SettingsSection(
             title = stringResource(R.string.processing_section_kind),
             rows = listOf<@Composable () -> Unit>(
-                {
-                    ValueSettingRow(
-                        icon = Icons.Filled.Bolt,
-                        title = stringResource(R.string.processing_instant_save_as),
-                        value = stringResource(
-                            if (instantAudioOnly) R.string.processing_instant_audio_only
-                            else R.string.format_sheet_tab_video
-                        ),
-                        onClick = { dialog = ProcessingDialog.INSTANT_SAVE_AS }
-                    )
-                },
                 {
                     ValueSettingRow(
                         icon = Icons.Filled.Tab,
@@ -302,20 +286,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
     when (dialog) {
         ProcessingDialog.NONE -> Unit
 
-        ProcessingDialog.INSTANT_SAVE_AS -> SingleChoiceDialog(
-            title = stringResource(R.string.processing_instant_save_as),
-            choices = listOf(
-                false to stringResource(R.string.format_sheet_tab_video),
-                true to stringResource(R.string.processing_instant_audio_only)
-            ),
-            selected = instantAudioOnly,
-            onSelect = { audioOnly ->
-                scope.launch { SettingsRepository.setInstantAudioOnly(context, audioOnly) }
-                close()
-            },
-            onDismiss = close
-        )
-
         ProcessingDialog.SHEET_OPENS_ON -> SingleChoiceDialog(
             title = stringResource(R.string.processing_sheet_opens_on),
             choices = listOf(
@@ -481,7 +451,7 @@ private fun cutModeLabel(mode: CutMode): Int = when (mode) {
 }
 
 private enum class ProcessingDialog {
-    NONE, INSTANT_SAVE_AS, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
+    NONE, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
     AUDIO_LANGUAGE, AUDIO_CODEC, AUDIO_FORMAT,
     SUBTITLES, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
 }

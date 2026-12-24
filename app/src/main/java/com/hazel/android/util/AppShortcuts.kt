@@ -64,7 +64,8 @@ object AppShortcuts {
             val shown = AppIcon.shownTargets(app)
             val share = listOfNotNull(
                 shareTarget(app, icon, "share_download", app.getString(R.string.share_label_video), AppIcon.VIDEO).takeIf { AppIcon.VIDEO in shown },
-                shareTarget(app, icon, "share_instant", app.getString(R.string.instant_label), AppIcon.INSTANT).takeIf { AppIcon.INSTANT in shown }
+                shareTarget(app, icon, "share_instant", app.getString(R.string.instant_label), AppIcon.INSTANT).takeIf { AppIcon.INSTANT in shown },
+                shareTarget(app, icon, "share_instant_audio", app.getString(R.string.instant_audio_label), AppIcon.INSTANT_AUDIO).takeIf { AppIcon.INSTANT_AUDIO in shown }
             )
             val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(app).coerceAtLeast(1)
             val wanted = (launcher + share).take(max)
@@ -92,9 +93,14 @@ object AppShortcuts {
             .build()
 
     /** Tells the system a share target was used, so share sheets rank it higher next time. */
-    fun reportShared(context: Context, instant: Boolean) {
+    fun reportShared(context: Context, target: String) {
         runCatching {
-            ShortcutManagerCompat.reportShortcutUsed(context.applicationContext, if (instant) "share_instant" else "share_download")
+            val id = when (target) {
+                AppIcon.INSTANT -> "share_instant"
+                AppIcon.INSTANT_AUDIO -> "share_instant_audio"
+                else -> "share_download"
+            }
+            ShortcutManagerCompat.reportShortcutUsed(context.applicationContext, id)
         }
     }
 }
