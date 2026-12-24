@@ -177,7 +177,7 @@ fun DownloadPropertiesSheet(
                         .clickable(enabled = present, role = Role.Button, onClickLabel = playLabel) {
                             onDismiss()
                             // A file already playing in Hazel is on screen behind this sheet.
-                            if (OfflinePlayback.playerOf(entry.fileUri) == null) OfflinePlayback.play(context, entry)
+                            if (OfflinePlayback.minimized || OfflinePlayback.playerOf(entry.fileUri) == null) OfflinePlayback.play(context, entry)
                         }
                 )
                 StatTiles(entry, facts)

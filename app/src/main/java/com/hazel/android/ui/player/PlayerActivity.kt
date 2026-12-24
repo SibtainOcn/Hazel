@@ -39,6 +39,7 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.player.OfflineMedia
+import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.player.OfflinePlayer
 import com.hazel.android.ui.screens.download.AppToastHost
 import com.hazel.android.ui.theme.GlassStyle
@@ -187,6 +188,8 @@ class PlayerActivity : ComponentActivity() {
                 }.getOrNull()
             }
             picture = null
+            // One plays at a time: a song minimized in the app gives way to this file.
+            OfflinePlayback.close()
             if (entry != null) media = OfflineMedia.of(entry) else show(file, uri)
         }
         return true

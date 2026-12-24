@@ -81,7 +81,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -193,7 +192,7 @@ internal class SongList(private val controller: PlaybackController, songs: List<
  * middle, and a long press on a song, or the options button, for the same options as in All Downloads.
  */
 @Composable
-internal fun MusicPlayer(list: SongList, controller: PlaybackController, onClose: () -> Unit) {
+internal fun MusicPlayer(list: SongList, controller: PlaybackController, minimize: MusicMinimize?, onClose: () -> Unit) {
     val context = LocalContext.current
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = null)
     LaunchedEffect(history) {
@@ -203,15 +202,19 @@ internal fun MusicPlayer(list: SongList, controller: PlaybackController, onClose
     // Kept once the sheet closes, for the dialogs its actions open.
     var heldLast by remember { mutableStateOf<Long?>(null) }
     val toast = rememberStatusToastState()
+    val art = rememberSongArt(list.now)
+    val view = remember { MusicView() }
+    val leave = minimize?.onMinimize ?: onClose
 
-    Dialog(
-        onDismissRequest = onClose,
+    if (minimize?.minimized == true) MusicBubble(list.now, art, controller, minimize, onStop = onClose)
+    else Dialog(
+        onDismissRequest = leave,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         DialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                MusicScreen(list, controller, onClose) { entry ->
+                MusicScreen(list, controller, art, view, leave, canMinimize = minimize != null) { entry ->
                     heldLast = entry.id
                     held.value = entry.id
                 }
@@ -225,38 +228,60 @@ internal fun MusicPlayer(list: SongList, controller: PlaybackController, onClose
         entry = remember(heldLast, history) { history?.firstOrNull { it.id == heldLast } },
         history = history.orEmpty(),
         toast = toast::show,
-        onLeave = onClose
+        onLeave = leave
     )
 }
 
-/** What a song's file holds beside its sound; [read] once it has been looked at. */
-private class SongExtras(
-    val read: Boolean = false,
-    val tags: FileTags = FileTags(),
-    val cover: ImageBitmap? = null,
-    val lyrics: LyricsTags.Embedded? = null
-)
+/** What a song's file says and shows of it. */
+internal class SongArt(val tags: FileTags = FileTags(), val cover: ImageBitmap? = null)
 
-private enum class MusicTab { NEXT, LYRICS }
+/** Read off the main thread, and emptied first so a song never shows the last one's cover. */
+@Composable
+private fun rememberSongArt(now: OfflineMedia): SongArt {
+    val context = LocalContext.current
+    val art by produceState(SongArt(), now.uri) {
+        value = SongArt()
+        value = SongArt(FileTagReader.read(context, now.uri), embeddedCover(context, now.uri))
+    }
+    return art
+}
+
+@Composable
+internal fun SongCover(song: OfflineMedia, art: SongArt, modifier: Modifier) {
+    when {
+        art.cover != null -> Image(art.cover, null, contentScale = ContentScale.Crop, modifier = modifier)
+        song.thumbnail != null -> AsyncImage(song.thumbnail, null, contentScale = ContentScale.Crop, modifier = modifier)
+        else -> ArtworkPlaceholder(modifier)
+    }
+}
+
+/** The lyrics of the file at [uri], null when it has none. */
+internal class SongLyrics(val uri: String, val shown: LyricsTags.Embedded?)
+
+/** What the player shows again when it is opened from the bubble. */
+@Stable
+internal class MusicView {
+    var tab by mutableStateOf(MusicTab.NEXT)
+    var lyrics by mutableStateOf<SongLyrics?>(null)
+}
+
+internal enum class MusicTab { NEXT, LYRICS }
 
 @Composable
 internal fun MusicScreen(
     list: SongList,
     controller: PlaybackController,
-    onClose: () -> Unit,
+    art: SongArt,
+    view: MusicView,
+    onLeave: () -> Unit,
+    canMinimize: Boolean,
     onHold: (HistoryEntry) -> Unit
 ) {
     val context = LocalContext.current
     val now = list.now
-    // Read off the main thread, and emptied first so a song never shows the last one's cover or words.
-    val extras by produceState(SongExtras(), now.uri) {
-        value = SongExtras()
-        val tags = FileTagReader.read(context, now.uri)
-        val cover = embeddedCover(context, now.uri)
-        value = SongExtras(tags = tags, cover = cover)
-        value = SongExtras(true, tags, cover, LyricsFiles.shown(context, now.uri))
-    }
-    var tab by rememberSaveable { mutableStateOf(MusicTab.NEXT) }
+    // Read again each time, as they may have been edited; the ones known show meanwhile.
+    LaunchedEffect(now.uri) { view.lyrics = SongLyrics(now.uri, LyricsFiles.shown(context, now.uri)) }
+    val lyrics = view.lyrics?.takeIf { it.uri == now.uri }
 
     var skip by remember { mutableIntStateOf(0) }
     // The last count, kept while the feedback fades out so it never reads 0.
@@ -274,20 +299,20 @@ internal fun MusicScreen(
         skipTap++
     }
 
-    val top = @Composable { TopRow(list, now, onClose, onHold) }
-    val song = @Composable { SongHeader(now, extras, controller, onHold) }
+    val top = @Composable { TopRow(list, now, onLeave, canMinimize, onHold) }
+    val song = @Composable { SongHeader(now, art, controller, onHold) }
     val dock = @Composable { Dock(list, controller, skipBy) }
     val middle = @Composable { modifier: Modifier ->
         Column(modifier = modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                StudioChip(stringResource(R.string.player_up_next), chosen = tab == MusicTab.NEXT) { tab = MusicTab.NEXT }
-                StudioChip(stringResource(R.string.lyrics_screen_title), chosen = tab == MusicTab.LYRICS) { tab = MusicTab.LYRICS }
+                StudioChip(stringResource(R.string.player_up_next), chosen = view.tab == MusicTab.NEXT) { view.tab = MusicTab.NEXT }
+                StudioChip(stringResource(R.string.lyrics_screen_title), chosen = view.tab == MusicTab.LYRICS) { view.tab = MusicTab.LYRICS }
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Crossfade(tab, label = "musicTab") { shown ->
+                Crossfade(view.tab, label = "musicTab") { shown ->
                     when (shown) {
                         MusicTab.NEXT -> UpNext(list, controller, onHold)
-                        MusicTab.LYRICS -> LyricsPane(now, extras, controller)
+                        MusicTab.LYRICS -> LyricsPane(now, lyrics, controller)
                     }
                 }
                 androidx.compose.animation.AnimatedVisibility(
@@ -327,11 +352,15 @@ internal fun MusicScreen(
 }
 
 @Composable
-private fun TopRow(list: SongList, now: OfflineMedia, onClose: () -> Unit, onOptions: (HistoryEntry) -> Unit) {
+private fun TopRow(list: SongList, now: OfflineMedia, onLeave: () -> Unit, canMinimize: Boolean, onOptions: (HistoryEntry) -> Unit) {
     val context = LocalContext.current
     Box(modifier = Modifier.fillMaxWidth().height(56.dp)) {
-        IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterStart)) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.player_close_short), modifier = Modifier.size(28.dp))
+        IconButton(onClick = onLeave, modifier = Modifier.align(Alignment.CenterStart)) {
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = stringResource(if (canMinimize) R.string.player_minimize else R.string.player_close_short),
+                modifier = Modifier.size(28.dp)
+            )
         }
         if (list.songs.size > 1) Text(
             "${list.index + 1} / ${list.songs.size}",
@@ -354,7 +383,7 @@ private fun TopRow(list: SongList, now: OfflineMedia, onClose: () -> Unit, onOpt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SongHeader(now: OfflineMedia, extras: SongExtras, controller: PlaybackController, onHold: (HistoryEntry) -> Unit) {
+private fun SongHeader(now: OfflineMedia, art: SongArt, controller: PlaybackController, onHold: (HistoryEntry) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val rest = animateFloatAsState(
         if (controller.wantsToPlay) 1f else 0.92f,
@@ -379,22 +408,17 @@ private fun SongHeader(now: OfflineMedia, extras: SongExtras, controller: Playba
                 .clip(MaterialShapes.Cookie9Sided.toShape())
                 .background(scheme.surfaceVariant)
         ) {
-            val cover = extras.cover
-            when {
-                cover != null -> Image(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                now.thumbnail != null -> AsyncImage(now.thumbnail, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else -> ArtworkPlaceholder(Modifier.fillMaxSize())
-            }
+            SongCover(now, art, Modifier.fillMaxSize())
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                now.title.ifBlank { extras.tags.title }.ifBlank { stringResource(R.string.properties_kind_audio) },
+                now.title.ifBlank { art.tags.title }.ifBlank { stringResource(R.string.properties_kind_audio) },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            val artist = now.artist.ifBlank { extras.tags.artist }
+            val artist = now.artist.ifBlank { art.tags.artist }
             if (artist.isNotBlank()) Text(
                 artist,
                 style = MaterialTheme.typography.bodyMedium,
@@ -465,8 +489,8 @@ private fun SongRow(song: OfflineMedia, playing: Boolean, shape: RoundedCornerSh
 }
 
 @Composable
-private fun LyricsPane(now: OfflineMedia, extras: SongExtras, controller: PlaybackController) {
-    val lyrics = extras.lyrics
+private fun LyricsPane(now: OfflineMedia, read: SongLyrics?, controller: PlaybackController) {
+    val lyrics = read?.shown
     when {
         lyrics != null -> key(now.uri) {
             SyncedLyrics(
@@ -479,7 +503,7 @@ private fun LyricsPane(now: OfflineMedia, extras: SongExtras, controller: Playba
                 modifier = Modifier.fillMaxSize()
             )
         }
-        extras.read -> EmptyState(
+        read != null -> EmptyState(
             icon = rememberVectorPainter(Icons.Outlined.Lyrics),
             title = stringResource(R.string.lyrics_screen_none),
             modifier = Modifier.fillMaxSize()
