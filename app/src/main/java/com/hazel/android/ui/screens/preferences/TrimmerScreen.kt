@@ -15,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.hazel.android.download.formatTimestamp
 import com.hazel.android.studio.StudioPick
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCut
@@ -42,6 +41,7 @@ import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.trimmer.CoverArt
 import com.hazel.android.data.ToolDir
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.trimmer.TrimmerViewModel
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.screens.download.CutExport
@@ -72,7 +72,7 @@ fun TrimmerScreen(onBack: () -> Unit) {
         if (uri != null) vm.pick(context, uri)
     }
     fun pick() = runCatching { picker.launch(TRIM_TYPES) }
-        .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+        .onFailure { DownloadToasts.say(context, R.string.save_location_error_no_picker, ok = false) }
 
     LaunchedEffect(Unit) {
         val handed = ToolLaunch.trim

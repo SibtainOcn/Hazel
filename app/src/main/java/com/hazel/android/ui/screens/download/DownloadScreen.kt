@@ -37,7 +37,6 @@ import com.hazel.android.ui.components.ArrivingCard
 import com.hazel.android.ui.components.rememberScrollShrink
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -149,6 +148,7 @@ import com.hazel.android.ui.components.player.InlinePlayer
 import com.hazel.android.download.playback.PlaybackController
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.PlayArrow
+import com.hazel.android.download.DownloadToasts
 
 /**
  * Paste one link or several, read what the sources offer, pick formats, download.
@@ -647,7 +647,7 @@ fun DownloadScreen(
                             ?.getItemAt(0)?.coerceToText(context)?.toString()
                             .orEmpty().trim()
                         if (pasted.isBlank()) {
-                            Toast.makeText(context, resources.getString(R.string.search_nothing_to_paste), Toast.LENGTH_SHORT).show()
+                            DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
                             return@launch
                         }
                         val links = pasted.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotBlank() }.distinct()

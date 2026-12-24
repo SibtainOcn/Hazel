@@ -15,7 +15,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 
@@ -198,6 +198,6 @@ private fun openCookieEditor(context: Context) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(COOKIE_EDITOR_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, R.string.cookies_help_no_browser, Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, R.string.cookies_help_no_browser, ok = false)
     }
 }

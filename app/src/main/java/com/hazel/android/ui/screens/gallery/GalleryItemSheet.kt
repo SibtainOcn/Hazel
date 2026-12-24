@@ -21,10 +21,6 @@ import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.Image
 import com.hazel.android.ui.components.CaptionSheet
 import com.hazel.android.gallery.GallerySave
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +58,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +80,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryImageSize
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.GalleryOptions
@@ -98,9 +94,6 @@ import com.hazel.android.ui.components.rememberSheetKeyboard
 import com.hazel.android.ui.screens.download.CookiesDialog
 import com.hazel.android.ui.screens.download.EditableField
 import com.hazel.android.ui.screens.download.FIELD_GROUP_GAP
-import com.hazel.android.ui.screens.download.Feedback
-import com.hazel.android.ui.screens.download.FeedbackToast
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
 import com.hazel.android.ui.screens.download.FilenameTemplateSheet
 import com.hazel.android.ui.screens.download.FormatRowFrame
 import com.hazel.android.ui.screens.download.IncognitoButton
@@ -116,7 +109,6 @@ import com.hazel.android.ui.screens.download.rememberSaveKindPicker
 import com.hazel.android.ui.screens.download.rememberUseCookies
 import com.hazel.android.ui.screens.download.withSectionToggled
 import com.hazel.android.ui.theme.sheetButtonColor
-import kotlinx.coroutines.delay
 
 private enum class ItemDialog { NONE, FILENAME, COOKIES, SAVE_DIR, LINK, QUALITY }
 
@@ -179,14 +171,6 @@ internal fun GalleryItemSheet(
         openSections = next.joinToString(",")
     }
 
-    var feedback by remember { mutableStateOf<Feedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val shown = feedback ?: return@LaunchedEffect
-        shownFeedback = shown.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
 
     val keyboard = rememberSheetKeyboard()
     val fieldColor = sheetButtonColor
@@ -280,7 +264,7 @@ internal fun GalleryItemSheet(
                     Spacer(modifier = Modifier.width(3.dp))
                 }
                 IncognitoButton(
-                    onFeedback = { message -> feedback = Feedback(message) },
+                    onFeedback = { message -> DownloadToasts.say(context, message) },
                     shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
                 )
             }
@@ -436,7 +420,7 @@ internal fun GalleryItemSheet(
                             picks = picks,
                             onChange = { picks = it },
                             open = pickOpen,
-                            onNote = { feedback = Feedback(it) }
+                            onNote = { DownloadToasts.say(context, it) }
                         )
                     }
                 }
@@ -444,17 +428,6 @@ internal fun GalleryItemSheet(
             Spacer(modifier = Modifier.height(28.dp))
         }
 
-        // What the link and incognito buttons did, over the sheet, wherever it is scrolled.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = feedback != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 20.dp)
-        ) {
-            FeedbackToast(shownFeedback)
-        }
       }
     }
 
@@ -488,7 +461,7 @@ internal fun GalleryItemSheet(
         }
         ItemDialog.LINK -> LinkOptionsDialog(
             links = listOf(postUrl),
-            onFeedback = { message -> feedback = Feedback(message) },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { dialog = ItemDialog.NONE }
         )
         ItemDialog.FILENAME -> FilenameTemplateSheet(

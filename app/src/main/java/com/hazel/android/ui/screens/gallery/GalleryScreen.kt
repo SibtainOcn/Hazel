@@ -18,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.HazelApp
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -122,6 +121,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.snapshotFlow
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryResultsStore
 import kotlinx.coroutines.launch
 
@@ -663,7 +663,7 @@ fun GalleryScreen(
                                 ?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
                                 .split(Regex("""\s+""")).filter { it.startsWith("http") }.distinct()
                             if (links.isEmpty()) {
-                                Toast.makeText(context, R.string.search_nothing_to_paste, Toast.LENGTH_SHORT).show()
+                                DownloadToasts.say(context, R.string.search_nothing_to_paste, ok = false)
                             } else {
                                 viewModel.handle(GalleryRequest.Links(links))
                             }
@@ -800,11 +800,11 @@ fun GalleryScreen(
             item = item,
             onCopy = {
                 copyToClipboard(context, item.errorLog)
-                Toast.makeText(context, R.string.history_failed_log_copied, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.history_failed_log_copied)
             },
             onCopyUrl = {
                 copyToClipboard(context, item.url)
-                Toast.makeText(context, R.string.sheet_link_copied, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.sheet_link_copied)
             },
             onRetry = {
                 logOpen = false

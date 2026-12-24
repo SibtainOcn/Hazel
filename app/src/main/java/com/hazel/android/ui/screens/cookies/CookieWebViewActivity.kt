@@ -106,6 +106,7 @@ import com.hazel.android.data.CookieEntry
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.DownloadNotificationHelper
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.WebViewProxy
 import com.hazel.android.gallery.KeyField
@@ -116,6 +117,7 @@ import com.hazel.android.ui.components.DropdownMenuItem
 import com.hazel.android.ui.components.HazelWavyIndicator
 import com.hazel.android.ui.components.MenuTone
 import com.hazel.android.ui.components.ShapeIconButton
+import com.hazel.android.ui.screens.download.AppToastHost
 import com.hazel.android.ui.theme.HazelTheme
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.ui.theme.tonalFill
@@ -175,6 +177,7 @@ class CookieWebViewActivity : ComponentActivity() {
                 accentName = accentName ?: return@setContent
             ) {
                 CookieWebViewScreen(url = url, title = title, keySite = keySite, clearFirst = clearFirst, openEntry = intent.getLongExtra(EXTRA_OPEN_ENTRY, 0L))
+                AppToastHost(24.dp)
             }
         }
     }
@@ -358,7 +361,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                     menuOpen = false
                                     CookieExtractor.clearSite(currentUrl)
                                     signedIn = false
-                                    Toast.makeText(this@CookieWebViewActivity, R.string.cookie_webview_cleared, Toast.LENGTH_SHORT).show()
+                                    DownloadToasts.say(this@CookieWebViewActivity, R.string.cookie_webview_cleared)
                                     webView?.loadUrl(signInPage)
                                 }
                             )
@@ -370,7 +373,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                     menuOpen = false
                                     (getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager)
                                         ?.setPrimaryClip(ClipData.newPlainText("Hazel", currentUrl))
-                                    Toast.makeText(this@CookieWebViewActivity, R.string.cookies_toast_exported, Toast.LENGTH_SHORT).show()
+                                    DownloadToasts.say(this@CookieWebViewActivity, R.string.cookies_toast_exported)
                                 }
                             )
                         }
@@ -766,7 +769,7 @@ class CookieWebViewActivity : ComponentActivity() {
     }
 
     private fun keyNotFound(onFailed: () -> Unit) {
-        Toast.makeText(this, R.string.site_key_not_on_page, Toast.LENGTH_LONG).show()
+        DownloadToasts.say(this, R.string.site_key_not_on_page, ok = false)
         onFailed()
     }
 
@@ -776,12 +779,7 @@ class CookieWebViewActivity : ComponentActivity() {
             val content = result.getOrNull()
 
             if (content.isNullOrBlank()) {
-                Toast.makeText(
-                    this@CookieWebViewActivity,
-                    result.exceptionOrNull()?.message
-                        ?: getString(R.string.cookie_webview_no_cookies),
-                    Toast.LENGTH_LONG
-                ).show()
+                DownloadToasts.say(this@CookieWebViewActivity, result.exceptionOrNull()?.message ?: getString(R.string.cookie_webview_no_cookies), ok = false)
                 onFailed()
                 return@launch
             }

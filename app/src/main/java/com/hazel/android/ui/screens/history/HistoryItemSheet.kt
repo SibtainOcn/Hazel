@@ -232,7 +232,7 @@ internal fun HistoryItemSheetBody(
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        val playLabel = stringResource(if (entry.isImage) R.string.gallery_view else R.string.format_sheet_play)
+        val playLabel = stringResource(openLabel(entry))
         EntryHeader(
             entry,
             present,

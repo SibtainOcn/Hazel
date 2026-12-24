@@ -451,6 +451,9 @@
     <string name="extra_args_open_quote">Falta cerrar una comilla</string>
     <string name="format_sheet_change_field">Cambiar</string>
     <string name="format_sheet_save_dir">Carpeta</string>
+    <string name="format_sheet_save_dir_container">Carpeta y contenedor</string>
+    <string name="container_auto">Auto</string>
+    <string name="container_auto_summary">Contenedor automático</string>
     <string name="format_sheet_save_location">Dónde guardar</string>
     <string name="format_sheet_save_location_title">Dónde guardar</string>
     <string name="format_sheet_open_folder">Abrir la carpeta</string>

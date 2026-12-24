@@ -442,6 +442,9 @@
     <string name="extra_args_open_quote">Ein Anführungszeichen ist offen</string>
     <string name="format_sheet_change_field">Ändern</string>
     <string name="format_sheet_save_dir">Ordner</string>
+    <string name="format_sheet_save_dir_container">Ordner und Container</string>
+    <string name="container_auto">Auto</string>
+    <string name="container_auto_summary">Container automatisch</string>
     <string name="format_sheet_save_location">Speicherort</string>
     <string name="format_sheet_save_location_title">Speicherort</string>
     <string name="format_sheet_open_folder">Ordner öffnen</string>
