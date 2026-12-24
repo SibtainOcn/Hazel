@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remember my last choices at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
+- Unfinished trims, lyrics edits and clean copies have their own symbol and colour in Temporary files.
 - The steps on a download card say what is happening now: Fetching, Merging, Tagging, Saving.
 - What's new opens from a pill at the top of App settings instead of a row.
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.

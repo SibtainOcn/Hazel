@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Checklist
@@ -58,7 +59,9 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MovieCreation
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Shield
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -752,7 +755,7 @@ private fun ClearSplitButton(
 
 /** A distinct hue per category, shared by its icon and its segment of the usage bar; colourful whatever Colourful icons says. */
 @Composable
-private fun categoryColor(id: String): Color = hueColor(
+private fun categoryColor(id: String): Color = extraColor(id) ?: hueColor(
     when (id) {
         "ytdlp_cache" -> Hue.Cyan
         TempStorage.LINK_READS -> Hue.Blue
@@ -767,6 +770,18 @@ private fun categoryColor(id: String): Color = hueColor(
     always = true
 )
 
+/** Colours for the categories the shared hues have no room for. */
+@Composable
+private fun extraColor(id: String): Color? {
+    val dark = com.hazel.android.ui.theme.LocalDarkTheme.current
+    return when (id) {
+        TempStorage.TRIMS -> if (dark) Color(0xFFFF8A65) else Color(0xFFBF360C)
+        TempStorage.CLEANED -> if (dark) Color(0xFF26A69A) else Color(0xFF00695C)
+        TempStorage.LYRICS -> if (dark) Color(0xFFD4E157) else Color(0xFF6B7A00)
+        else -> null
+    }
+}
+
 private fun categoryIcon(id: String): ImageVector = when (id) {
     "ytdlp_cache" -> Icons.Outlined.Link
     TempStorage.LINK_READS -> Icons.Outlined.History
@@ -775,7 +790,10 @@ private fun categoryIcon(id: String): ImageVector = when (id) {
     "converted" -> Icons.Outlined.GraphicEq
     TempStorage.GALLERY -> Icons.Outlined.Collections
     TempStorage.KEPT -> Icons.Outlined.SaveAlt
-    TempStorage.STUDIO -> Icons.Outlined.ContentCut
+    TempStorage.STUDIO -> Icons.Outlined.MovieCreation
+    TempStorage.TRIMS -> Icons.Outlined.ContentCut
+    TempStorage.CLEANED -> Icons.Outlined.Shield
+    TempStorage.LYRICS -> Icons.AutoMirrored.Filled.Notes
     "other_cache" -> Icons.Outlined.Image
     else -> Icons.Outlined.FolderOpen
 }
