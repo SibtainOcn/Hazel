@@ -30,8 +30,8 @@ import com.hazel.android.ui.player.PlayerActivity
 /** Studio's notice while it exports, and the one that says how it ended. */
 internal object StudioNotifications {
 
-    const val PROGRESS_ID = 1101
-    private const val END_ID = 1102
+    const val PROGRESS_ID = 1301
+    private const val END_ID = 1302
     private const val CHANNEL = "hazel_studio"
     private const val EVERY_MS = 1_000L
     private const val REQUEST_STOP = 5101

@@ -343,7 +343,7 @@ private fun Editor(vm: StudioViewModel, state: StudioState, busy: Boolean, quiet
     val strip: @Composable () -> Unit = {
         LeftToRight {
             StudioTimeline(
-                timeline, resting, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = vm.zoom, onZoom = vm::zoomed,
+                timeline, resting, vm.peaks, vm.thumbs, vm.details, vm.preview, zoom = { vm.zoom }, onZoom = vm::zoomed,
                 onSelect = vm::select, onTrim = vm::trim, onMove = vm::move,
                 onLayer = vm::moveLayer, onToMain = { id, at -> vm.toMain(id, at) }, onToAudio = vm::toAudioRow, onAdd = ::pick,
                 onCover = {
