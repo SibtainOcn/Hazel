@@ -19,6 +19,7 @@ import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.data.SiteKey
 import com.hazel.android.data.SiteKeyRepository
+import com.hazel.android.download.AdvancedSettingsStore
 import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.runtime.EngineRuntime
@@ -54,6 +55,12 @@ object GalleryDlEngine {
     private const val LOG_TAIL_CHARS = 16_000
     private const val LISTING_MAX_CHARS = 16 * 1024 * 1024
     private const val SKIPPED_PREFIX = "# "
+
+    /** Sites gallery-dl itself paces, in seconds, by its name for them. */
+    private val SLOW_SITES = mapOf(
+        "instagram" to 6..12, "bilibili" to 3..6, "exhentai" to 3..6, "behance" to 2..4,
+        "imagefap" to 2..4, "nijie" to 2..4, "pholder" to 2..4
+    )
 
     /**
      * Posts read when only a link's first post is used: two still tell a feed (search, board,
@@ -326,6 +333,17 @@ object GalleryDlEngine {
     internal fun speedArgs(limit: String): List<String> =
         limit.trim().takeIf { it.isNotEmpty() }?.let { listOf("--limit-rate", it) }.orEmpty()
 
+    /**
+     * Pause between requests from Advanced. Given as an option rather than --sleep-request, which
+     * would also shorten the longer pause a site needs; [SLOW_SITES] keep theirs.
+     */
+    internal fun pauseArgs(seconds: Int): List<String> {
+        if (seconds <= 0) return emptyList()
+        val kept = SLOW_SITES.filterValues { it.first > seconds }
+            .map { (site, pause) -> "extractor.$site.sleep-request=${pause.first}-${pause.last}" }
+        return (listOf("extractor.sleep-request=$seconds") + kept).flatMap { listOf("--option", it) }
+    }
+
     /** Runs gallery-dl on [urls] listing or taking what [view] shows, or what the settings say now when null. */
     private suspend fun run(context: Context, urls: List<String>, extra: List<String>, view: GalleryView?, onLine: (String) -> Unit) {
         val app = context.applicationContext
@@ -346,6 +364,7 @@ object GalleryDlEngine {
                     access.userAgent.takeIf { access.hasCookies && it.isNotBlank() }?.let { add("--user-agent"); add(it) }
                     NetworkProxy.current()?.let { add("--proxy"); add(it.url) }
                     if (forceIpv4) add("--force-ipv4")
+                    addAll(pauseArgs(AdvancedSettingsStore.ready().sleepRequestsSeconds))
                     key?.let { addAll(it.site.options(it.values)) }
                     addAll(preferences)
                     addAll(extra)

@@ -146,6 +146,25 @@ class VideoPickTest {
     }
 
     @Test
+    fun `a codec a few pixels off its step still counts as that step`() {
+        for (vertical in listOf(false, true)) {
+            val read = read(vertical)
+            val trimmed = read.copy(videoFormats = read.videoFormats.map {
+                if (it.formatId == "1080-avc1") it.copy(width = it.width - 2, height = it.height - 2) else it
+            })
+            assertEquals("1080-avc1", trimmed.pick(1080), "vertical $vertical")
+        }
+    }
+
+    @Test
+    fun `ALAC keeps the depth of a lossless source only`() {
+        assertEquals("-c:a alac", alacArgs("flac"))
+        assertEquals("-c:a alac", alacArgs("pcm_s24le"))
+        assertEquals("-c:a alac -sample_fmt s16p", alacArgs("opus"))
+        assertEquals("-c:a alac -sample_fmt s16p", alacArgs(null))
+    }
+
+    @Test
     fun `the fallback asks for the quality and codec that were chosen`() {
         val info = read(vertical = true)
         val h264 = info.videoFormats.first { it.formatId == "480-avc1" }

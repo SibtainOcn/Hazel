@@ -2089,7 +2089,7 @@ class DownloadViewModel : ViewModel() {
                                 author = plan.author.ifBlank { plan.info.uploader },
                                 thumbnail = plan.info.thumbnail,
                                 isVideo = plan.format.hasVideo,
-                                errorLog = e.message ?: "Download failed",
+                                errorLog = e.message?.let(::logWithReason) ?: "Download failed",
                                 queuedPayload = queuedPayload,
                                 stoppedAt = stoppedAt,
                                 entryId = next.id
@@ -3047,7 +3047,7 @@ class DownloadViewModel : ViewModel() {
             if (targetFormat.isNotBlank() && targetFormat !in setOf("default", "webm")) {
                 addOption("--audio-format", targetFormat)
                 // yt-dlp names the .m4a for ALAC but leaves the encoder to ffmpeg, which takes AAC.
-                if (targetFormat == "alac") addOption("--ppa", "ExtractAudio+ffmpeg_o:-c:a alac -sample_fmt s16p")
+                if (targetFormat == "alac") addOption("--ppa", "ExtractAudio+ffmpeg_o:${alacArgs(format.acodec)}")
             }
             if (options.audioQuality.isNotBlank()) {
                 addOption("--audio-quality", options.audioQuality)
@@ -4077,6 +4077,10 @@ class DownloadViewModel : ViewModel() {
         else -> "source"
     }
 
+    /** yt-dlp answers an unknown option with its usage text, so the reason is added for the card to show. */
+    private fun logWithReason(log: String): String =
+        if (RunFaults.unknownOption(log) == null) log else "$log\nERROR: ${sanitizeError(log)}"
+
     /**
      * Translates raw yt-dlp error strings into clean, user-facing messages.
      * CrashLogger keeps the raw text; only the UI and notification see the sanitized form.
@@ -4324,6 +4328,13 @@ internal fun workDirsFor(id: String): List<File> =
 /** An entry's id is the folder's name; anything else is reduced to that form first. */
 internal fun workDirName(id: String): String =
     "dl_" + if (com.hazel.android.data.QueueIds.isValid(id)) id else com.hazel.android.data.QueueIds.legacy(id)
+
+/** ALAC from [source]: a lossless one keeps its depth, a lossy one has none and would come out needlessly large. */
+internal fun alacArgs(source: String?): String {
+    val codec = source.orEmpty().lowercase()
+    val lossless = listOf("flac", "alac", "pcm", "wav", "aiff").any(codec::startsWith)
+    return if (lossless) "-c:a alac" else "-c:a alac -sample_fmt s16p"
+}
 
 /** True only for one link's own working folder, never a work root or another engine's folder. */
 internal fun isDownloadWorkDir(dir: File): Boolean = WORK_DIR_NAME.matches(dir.name)
