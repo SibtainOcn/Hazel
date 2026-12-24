@@ -11,7 +11,6 @@
 
 package com.hazel.android.ui.screens.preferences
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -60,6 +59,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.gallery.GalleryDlEngine
 import com.hazel.android.gallery.GalleryImageSize
@@ -340,7 +340,7 @@ fun GallerySettingsScreen(onBack: () -> Unit, onOpenCookies: () -> Unit, onOpenP
                         true -> cleared
                         false -> clearFailed
                     }
-                    Toast.makeText(app, message, Toast.LENGTH_SHORT).show()
+                    DownloadToasts.say(app, message)
                 }
             },
             onDismiss = close

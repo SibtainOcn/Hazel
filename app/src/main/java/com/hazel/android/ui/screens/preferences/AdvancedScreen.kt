@@ -377,8 +377,11 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
             onDismiss = close
         )
 
-        AdvancedDialog.EXTRA_ARGS -> TextInputDialog(
-            title = stringResource(R.string.advanced_extra_args),
+        AdvancedDialog.EXTRA_ARGS -> com.hazel.android.ui.screens.download.ExtraArgumentsScreen(
+            hazel = remember(context) { SettingsRepository.getDownloadOptions(context) }
+                .collectAsState(initial = null).value
+                ?.let { com.hazel.android.ui.screens.download.rememberHazelArguments(it, !it.sheetOpensOnAudio, null, true) }.orEmpty(),
+            fields = emptyMap(),
             hint = stringResource(R.string.advanced_extra_args_hint),
             value = settings.downloadExtraArgs,
             onConfirm = { text ->
@@ -393,14 +396,7 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
             body = stringResource(R.string.advanced_reset_body),
             confirm = stringResource(R.string.format_sheet_reset),
             onConfirm = {
-                // What the engine said it can do is a fact about the device, not a setting,
-                // so it survives the reset.
-                scope.launch {
-                    SettingsRepository.setAdvancedSettings(
-                        context,
-                        AdvancedSettings(impersonateAvailable = settings.impersonateAvailable)
-                    )
-                }
+                scope.launch { SettingsRepository.resetAdvanced(context, settings) }
                 close()
             },
             onDismiss = close

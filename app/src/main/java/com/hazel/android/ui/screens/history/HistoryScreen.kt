@@ -79,6 +79,7 @@ import com.hazel.android.util.FolderAccess
 import com.hazel.android.util.HiddenFiles
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ContentCut
@@ -268,7 +269,7 @@ fun HistoryScreen(
             .filter { entry ->
                 val none = !showAudio && !showVideo && !showImages
                 none || (showImages && entry.isImage) || (showVideo && entry.isVideo) ||
-                    (showAudio && !entry.isVideo && !entry.isImage)
+                    (showAudio && entry.isAudio)
             }
             .filter { entry ->
                 when (status) {
@@ -379,7 +380,7 @@ fun HistoryScreen(
             onPlay = open,
             onProperties = { properties.value = entry.id },
             onFetchAgain = onFetchAgain?.let { again -> { again(entry) } }.takeIf { entry.url.isNotBlank() },
-            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
+            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry) },
             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
             onMoveToDownloads = fun() {
                 scope.launch {
@@ -391,11 +392,11 @@ fun HistoryScreen(
             onDeleteFile = { confirmDelete = listOf(entry) },
             onArchive = { archive(listOf(entry)) },
             inArchive = archived,
-            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
+            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && canHide(entry) && HiddenFiles.canMove(context, entry.fileUri) },
             hidden = entry.hidden,
             noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
-            onStudio = { onStudio(listOf(entry)) }.takeIf { present && entry.fileUri.isNotBlank() },
+            onStudio = { onStudio(listOf(entry)) }.takeIf { canEdit(entry, present) },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
             onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
@@ -406,6 +407,7 @@ fun HistoryScreen(
         if (selecting) {
             SelectionHeader(
                 count = selected.size,
+                studioOn = visible.any { it.id in selected && canEdit(it, present = true) },
                 allChosen = HistorySelection.allChosen(selected, visible),
                 onClose = exitSelection,
                 onToggleAll = {
@@ -419,7 +421,7 @@ fun HistoryScreen(
                 onStudio = {
                     // In the order they were picked, which is the order they get in the edit.
                     val shown = visible.associateBy { it.id }
-                    val picked = selected.mapNotNull(shown::get).filter { it.fileUri.isNotBlank() }
+                    val picked = selected.mapNotNull(shown::get).filter { canEdit(it, present = true) }
                     if (picked.isNotEmpty()) {
                         exitSelection()
                         onStudio(picked)
@@ -923,7 +925,7 @@ fun HistoryScreen(
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
                 one?.takeIf { canEditLyrics(it, onePresent) }?.let { add(ActionOption(R.string.lyrics_screen_title, Icons.Filled.Lyrics, MenuTone.Neutral) { onLyrics(it) }) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
-                if (entries.any { presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri) }) {
+                if (entries.any { presence[it.id] != false && canHide(it) && HiddenFiles.canMove(context, it.fileUri) }) {
                     val allHidden = entries.all { it.hidden }
                     add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
                 }
@@ -1007,6 +1009,7 @@ fun HistoryScreen(
 @Composable
 private fun SelectionHeader(
     count: Int,
+    studioOn: Boolean,
     allChosen: Boolean,
     onClose: () -> Unit,
     onToggleAll: () -> Unit,
@@ -1049,7 +1052,7 @@ private fun SelectionHeader(
         IconButton(onClick = onArchive, enabled = count > 0) {
             Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
         }
-        IconButton(onClick = onStudio, enabled = count > 0) {
+        IconButton(onClick = onStudio, enabled = studioOn) {
             Icon(Icons.Filled.GraphicEq, contentDescription = stringResource(R.string.studio_row_title))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
@@ -1271,8 +1274,21 @@ internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhi
 internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
+/** Anything Studio takes whose file is still there. */
+internal fun canEdit(entry: HistoryEntry, present: Boolean) = present && !entry.isZip && entry.fileUri.isNotBlank()
+
+/** Gallery apps never list a zip, so only one hidden by its tag has anything to undo. */
+internal fun canHide(entry: HistoryEntry) = !entry.isZip || entry.hidden
+
+@androidx.annotation.StringRes
+internal fun openLabel(entry: HistoryEntry) = when {
+    entry.isZip -> R.string.media_open_chooser
+    entry.isImage -> R.string.gallery_view
+    else -> R.string.format_sheet_play
+}
+
 /** Audio or video whose file is still there. */
-internal fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
+internal fun canTrim(entry: HistoryEntry, present: Boolean) = canEdit(entry, present) && !entry.isImage
 
 private fun canConvert(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && entry.isVideo
 
@@ -1372,6 +1388,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 CardKindMark(kindIcon(entry), mediaKind(entry))
                 if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
+                zipCount(entry, present)?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
                 if (!present) DeletedTag(actions.noAccess)
                 Text(
@@ -1443,6 +1460,7 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
                     if (entry.author.isNotBlank()) {
                         CardTag(entry.author, background = chipColor, foreground = chipText)
                     }
+                    zipCount(entry, present)?.let { CardTag(it, background = chipColor, foreground = chipText) }
                     CardTag(formatDateTime(entry.completedAt), background = chipColor, foreground = chipText)
                     if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden), background = chipColor, foreground = chipText)
                     if (!present) DeletedTag(actions.noAccess)
@@ -1472,7 +1490,7 @@ private fun KindMark(entry: HistoryEntry) {
     ) {
         Icon(
             kindIcon(entry),
-            contentDescription = stringResource(
+            contentDescription = if (entry.isZip) ZIP_LABEL else stringResource(
                 when {
                     entry.isImage -> R.string.properties_kind_image
                     entry.isVideo -> R.string.properties_kind_video
@@ -1543,12 +1561,14 @@ private fun DeletedTag(noAccess: Boolean) {
 
 /** Audio, video or picture, as the row and the card both mark it. */
 internal fun kindIcon(entry: HistoryEntry) = when {
+    entry.isZip -> Icons.Filled.FolderZip
     entry.isImage -> Icons.Filled.Image
     entry.isVideo -> Icons.Filled.Videocam
     else -> Icons.Filled.MusicNote
 }
 
 internal fun mediaKind(entry: HistoryEntry) = when {
+    entry.isZip -> MediaKind.Zip
     entry.isImage -> MediaKind.Image
     entry.isVideo -> MediaKind.Video
     else -> MediaKind.Audio

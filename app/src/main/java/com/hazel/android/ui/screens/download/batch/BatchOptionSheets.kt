@@ -170,10 +170,11 @@ fun ContainerDialog(
     onDismiss: () -> Unit
 ) {
     val choices = if (isVideo) VIDEO_CONTAINERS else AUDIO_CONTAINERS
+    val auto = stringResource(R.string.container_auto)
     // "Default" is stored as blank: it means "add no container option".
     SingleChoiceDialog(
         title = stringResource(R.string.batch_container_title),
-        choices = choices.map { (if (it == "Default") "" else it) to it },
+        choices = choices.map { if (it == "Default") "" to auto else it to it },
         selected = current,
         onSelect = onSelect,
         onDismiss = onDismiss

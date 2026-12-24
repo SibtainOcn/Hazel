@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.preferences
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.screens.studio.StudioChip
 import com.hazel.android.util.AppIcon
@@ -112,7 +112,7 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             onCheckedChange = { state.set(target, it) },
             enabled = state.ready,
             onRefused = if (state.isLast(target)) {
-                { Toast.makeText(context, R.string.share_menu_last, Toast.LENGTH_SHORT).show() }
+                { DownloadToasts.say(context, R.string.share_menu_last) }
             } else null
         )
     }

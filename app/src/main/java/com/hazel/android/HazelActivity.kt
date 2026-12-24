@@ -73,6 +73,12 @@ class HazelActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_NAVIGATE_TO = "hazel.navigate.to"
+        private const val EXTRA_OPEN_PLAYER = "hazel.open.player"
+
+        /** Opens the app on the music player, from its notification. */
+        fun openPlayer(context: Context): Intent = Intent(context, HazelActivity::class.java)
+            .putExtra(EXTRA_OPEN_PLAYER, true)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 
     /**
@@ -201,6 +207,7 @@ class HazelActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShareIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) com.hazel.android.ui.components.player.OfflinePlayback.expand()
     }
 
     private fun handleShareIntent(intent: Intent?) {

@@ -15,7 +15,6 @@ import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +99,7 @@ import com.hazel.android.data.FailedDownloadRepository
 import com.hazel.android.data.QueuedDownload
 import com.hazel.android.download.BatchItem
 import com.hazel.android.download.BatchState
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.PausedShares
@@ -240,7 +240,7 @@ fun DownloadActivityScreen(
     val galleryWaiting = remember(galleryJobs) { galleryJobs.filter { it.state == GalleryQueue.State.WAITING } }
 
     fun retry(item: FailedDownload) {
-        Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, resources.getString(R.string.history_retrying_toast))
         downloadViewModel.retryFailed(context, item)
     }
 
@@ -313,7 +313,7 @@ fun DownloadActivityScreen(
     fun retryAll() {
         val due = failed.filterNot { it.id in retryingIds }
         if (due.isEmpty()) return
-        Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, resources.getString(R.string.history_retrying_toast))
         downloadViewModel.retryAllFailed(context, due)
         if (due.any { !GalleryDownloadRequest.isRead(it.queuedPayload) }) haptics.confirm()
     }
@@ -830,7 +830,7 @@ fun DownloadActivityScreen(
     linkFor?.let { url ->
         com.hazel.android.ui.screens.download.LinkOptionsDialog(
             links = listOf(url),
-            onFeedback = { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { linkFor = null }
         )
     }
@@ -874,7 +874,7 @@ fun DownloadActivityScreen(
             },
             onCopyUrl = {
                 copyToClipboard(context, item.url)
-                Toast.makeText(context, resources.getString(R.string.sheet_link_copied), Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, resources.getString(R.string.sheet_link_copied))
             },
             onRetry = {
                 viewLog = null
@@ -882,7 +882,7 @@ fun DownloadActivityScreen(
             },
             onCopy = {
                 copyToClipboard(context, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))
-                Toast.makeText(context, resources.getString(R.string.history_failed_log_copied), Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, resources.getString(R.string.history_failed_log_copied))
             },
             onDismiss = { viewLog = null }
         )

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import kotlinx.coroutines.launch
 
 /**
@@ -466,7 +467,7 @@ private fun openOutside(context: android.content.Context, url: String) {
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.onFailure {
-        android.widget.Toast.makeText(context, R.string.sheet_link_open_failed, android.widget.Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, R.string.sheet_link_open_failed, ok = false)
     }
 }
 

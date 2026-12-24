@@ -341,11 +341,29 @@ object SettingsRepository {
         store.current = store.current.copy(quickJsOnly = on)
     }
 
-    /** Every download option and preference back to how the app ships. */
-    /** Reset on the Processing screen: its options and Instant save as, nothing the download sheet saved. */
+    /** Reset on the Advanced screen. [current] keeps what the engine said it can do, a fact about the device. */
+    suspend fun resetAdvanced(context: Context, current: com.hazel.android.download.AdvancedSettings) {
+        setAdvancedSettings(context, com.hazel.android.download.AdvancedSettings(impersonateAvailable = current.impersonateAvailable))
+        context.dataStore.edit { prefs ->
+            listOf(SPEED_LIMIT_KEY, CONCURRENT_FRAGMENTS_KEY, THROTTLED_RATE_KEY).forEach { prefs.remove(it) }
+        }
+    }
+
+    /** Reset on the Processing screen: its options, Instant save as and Already downloaded, nothing the download sheet saved. */
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
         setInstantAudioOnly(context, false)
+        context.dataStore.edit { prefs -> prefs.remove(REPEAT_KEY) }
+    }
+
+    private val REMEMBER_SHEET_CHANGES_KEY = booleanPreferencesKey("remember_sheet_changes")
+
+    /** Whether a change made in a download sheet is saved for the next one, or is for that download only. */
+    fun getRememberSheetChanges(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] ?: true }.distinctUntilChanged()
+
+    suspend fun setRememberSheetChanges(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] = on }
     }
 
     /** Applies [change] to the saved options in one step, so two quick changes cannot race. */

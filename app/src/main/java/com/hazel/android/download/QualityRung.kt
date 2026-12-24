@@ -43,7 +43,7 @@ fun MediaFormat.qualityRung(): Int {
 }
 
 /** The steps sites name their streams by. */
-private val LADDER = intArrayOf(144, 240, 360, 480, 720, 1080, 1440, 2160, 4320)
+internal val LADDER = intArrayOf(144, 240, 360, 480, 720, 1080, 1440, 2160, 4320)
 
 /** How far off a step a picture can be and still be counted as that step. */
 private const val SNAP_TOLERANCE = 0.08

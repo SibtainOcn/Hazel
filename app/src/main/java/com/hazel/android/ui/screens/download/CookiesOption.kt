@@ -14,7 +14,6 @@ package com.hazel.android.ui.screens.download
 import com.hazel.android.ui.components.rememberHaptics
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +60,7 @@ import com.hazel.android.data.AccountStatus
 import com.hazel.android.data.CookieEntry
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SignInCheck
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.screens.cookies.AccountTitle
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
@@ -134,7 +134,7 @@ fun CookiesDialog(
             scope.launch {
                 SignInCheck.run(context, saved)
                     .onSuccess { refused -> CookieRepository.markChecked(context, saved.id, refused) }
-                    .onFailure { Toast.makeText(context, R.string.cookies_check_failed, Toast.LENGTH_SHORT).show() }
+                    .onFailure { DownloadToasts.say(context, R.string.cookies_check_failed, ok = false) }
                 checking = false
             }
         },
