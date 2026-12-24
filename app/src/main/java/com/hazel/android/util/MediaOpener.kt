@@ -14,8 +14,8 @@ package com.hazel.android.util
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 
 /**
  * Handing a finished download to another app: the device's default for its kind, a chosen
@@ -34,11 +34,7 @@ object MediaOpener {
 
     fun play(context: Context, fileUri: String, mimeType: String) {
         if (fileUri.isBlank()) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.media_open_unknown_location),
-                Toast.LENGTH_SHORT
-            ).show()
+            DownloadToasts.say(context, context.getString(R.string.media_open_unknown_location), ok = false)
             return
         }
 
@@ -55,11 +51,7 @@ object MediaOpener {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { context.startActivity(chooser) }.isSuccess) return
 
-        Toast.makeText(
-            context,
-            context.getString(R.string.media_open_no_app),
-            Toast.LENGTH_SHORT
-        ).show()
+        DownloadToasts.say(context, context.getString(R.string.media_open_no_app), ok = false)
     }
 
     /**
@@ -123,6 +115,19 @@ object MediaOpener {
         start(context, Intent.createChooser(send, null))
     }
 
+    fun canOpenZip(context: Context, uri: Uri): Boolean = runCatching {
+        context.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/zip"), 0).isNotEmpty()
+    }.getOrDefault(false)
+
+    /** Opens a zip in an app that reads it, or its folder in a file manager when the phone has none. */
+    fun openZip(context: Context, entry: com.hazel.android.data.HistoryEntry) {
+        if (entry.fileUri.isNotBlank() && canOpenZip(context, Uri.parse(entry.fileUri))) openWith(context, entry.fileUri, entry.mimeType)
+        else showFile(context, entry)
+    }
+
+    fun showFile(context: Context, entry: com.hazel.android.data.HistoryEntry) =
+        showFile(context, entry.fileUri, entry.isVideo, entry.isImage || entry.isZip, entry.hidden)
+
     /**
      * Opens the folder holding the file: the folder inside a picked tree it was saved to, or
      * the app's own folder for its kind.
@@ -150,7 +155,7 @@ object MediaOpener {
     }
 
     private fun toast(context: Context, id: Int) {
-        Toast.makeText(context, context.getString(id), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, context.getString(id))
     }
     private fun mimeOf(isVideo: Boolean) = if (isVideo) "video/*" else "audio/*"
 }

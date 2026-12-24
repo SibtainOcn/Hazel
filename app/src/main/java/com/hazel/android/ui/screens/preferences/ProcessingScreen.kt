@@ -60,8 +60,9 @@ import kotlinx.coroutines.launch
  * SponsorBlock.
  *
  * These are the same settings the download sheet changes. A change made in the sheet is
- * saved here and a change made here is what the next sheet opens with, so there is one set
- * of settings rather than defaults and overrides that drift apart. The one exception is
+ * saved here, unless Remember sheet changes (Media settings) is off, and a change made here is what the next
+ * sheet opens with, so there is one set of settings rather than defaults and overrides that
+ * drift apart. The one exception is
  * whether Hazel Instant saves audio or video, which a sheet is told by its tab; the tab a
  * sheet opens on is set here too.
  */
@@ -83,6 +84,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
     }
 
     val default = stringResource(R.string.processing_default)
+    val autoContainer = stringResource(R.string.container_auto)
     val sourceDefault = stringResource(R.string.direct_share_audio_language_default)
 
     SettingsScreen(
@@ -233,7 +235,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     ValueSettingRow(
                         icon = Icons.Filled.Audiotrack,
                         title = stringResource(R.string.processing_audio_format),
-                        value = containerLabel(options.audioContainer, default),
+                        value = containerLabel(options.audioContainer, autoContainer),
                         onClick = { dialog = ProcessingDialog.AUDIO_FORMAT }
                     )
                 }
@@ -256,7 +258,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     ValueSettingRow(
                         icon = Icons.Filled.Movie,
                         title = stringResource(R.string.processing_video_format),
-                        value = containerLabel(options.videoContainer, default),
+                        value = containerLabel(options.videoContainer, autoContainer),
                         onClick = { dialog = ProcessingDialog.VIDEO_FORMAT }
                     )
                 },
@@ -407,7 +409,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
         ProcessingDialog.AUDIO_FORMAT -> SingleChoiceDialog(
             title = stringResource(R.string.processing_audio_format),
-            choices = containerChoices(AUDIO_CONTAINERS, default),
+            choices = containerChoices(AUDIO_CONTAINERS, autoContainer),
             selected = options.audioContainer.takeUnless { it.equals("default", true) }.orEmpty(),
             onSelect = { value ->
                 update { it.copy(audioContainer = value) }
@@ -427,7 +429,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
         ProcessingDialog.VIDEO_FORMAT -> SingleChoiceDialog(
             title = stringResource(R.string.processing_video_format),
-            choices = containerChoices(VIDEO_CONTAINERS, default),
+            choices = containerChoices(VIDEO_CONTAINERS, autoContainer),
             selected = options.videoContainer.takeUnless { it.equals("default", true) }.orEmpty(),
             onSelect = { value ->
                 update { it.copy(videoContainer = value) }

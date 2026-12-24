@@ -18,7 +18,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -109,7 +108,7 @@ fun BackupScreen(onBack: () -> Unit) {
 
     LaunchedEffect(refresh, settings.folderLabel) { saved = BackupRepository.list(context) }
 
-    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    fun toast(text: String) = com.hazel.android.download.DownloadToasts.say(context, text)
     // A folder that cannot be picked or kept is said in a dialog, as the download folders do.
     var folderProblem by remember { mutableStateOf<String?>(null) }
     val restore = rememberRestoreFlow(onDone = { refresh++ })

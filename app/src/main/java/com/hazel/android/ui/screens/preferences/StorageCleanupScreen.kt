@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextDirection
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.outlined.Collections
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -99,6 +98,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.theme.Hue
 import com.hazel.android.ui.theme.hueColor
@@ -163,7 +163,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     BackHandler(enabled = picking) { stopPicking() }
     LaunchedEffect(total) { if (total == 0L && picking) stopPicking() }
     val busy = stringResource(R.string.gallery_settings_clear_record_busy)
-    val toastBusy = { Toast.makeText(context, busy, Toast.LENGTH_SHORT).show() }
+    val toastBusy = { DownloadToasts.say(context, busy) }
 
     if (choosingAutoClean) {
         SingleChoiceDialog(
@@ -319,7 +319,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                     confirmingMove = null
                     scope.launch {
                         val failed = TempStorage.moveKept(context)
-                        Toast.makeText(context, if (failed > 0) notMovedText else movedText, Toast.LENGTH_SHORT).show()
+                        DownloadToasts.say(context, if (failed > 0) notMovedText else movedText)
                         refresh()
                     }
                 }) { Text(stringResource(R.string.cleanup_kept_move_confirm)) }

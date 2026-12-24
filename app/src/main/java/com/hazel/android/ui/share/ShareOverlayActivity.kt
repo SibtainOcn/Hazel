@@ -28,6 +28,7 @@ import com.hazel.android.ui.screens.download.rememberListedRecords
 import com.hazel.android.ui.screens.download.rememberRepeatChoice
 import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
+import com.hazel.android.ui.screens.download.rememberSheetOptions
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.GenericFormats
@@ -66,7 +67,6 @@ import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModelHolder
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
@@ -288,8 +288,8 @@ class ShareOverlayActivity : ComponentActivity() {
                 val formatsReading by downloadViewModel.formatsReading.collectAsState()
                 val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
 
-                val options by remember(this) { SettingsRepository.getDownloadOptions(this) }
-                    .collectAsState(initial = DownloadOptions())
+                val sheetOptions = rememberSheetOptions()
+                val options = sheetOptions.current
                 val saveDirs by remember(this) { SettingsRepository.getSaveDirs(this) }.collectAsState(initial = SaveDirs())
                 val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
                 // The kind whose folder the picker is choosing, set as it opens.
@@ -463,9 +463,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present,
                                 sourceUrl = url,
                                 options = options,
-                                onOptionsChange = { changed ->
-                                    scope.launch { SettingsRepository.setDownloadOptions(this@ShareOverlayActivity, changed) }
-                                },
+                                onOptionsChange = sheetOptions.change,
                                 saveDirs = saveDirs,
                                 onPickSaveDir = pickSaveDir,
                                 onResetSaveDir = resetSaveDir,
@@ -500,9 +498,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                         { PlayRequests.play(item); closeOverlay() }
                                     },
                                     options = options,
-                                    onOptionsChange = { changed ->
-                                        scope.launch { SettingsRepository.setDownloadOptions(this@ShareOverlayActivity, changed) }
-                                    },
+                                    onOptionsChange = sheetOptions.change,
                                     saveDirs = saveDirs,
                                     // The ladder is a full answer on its own, so no skeleton
                                     // stands under it; the header says the link is being read.

@@ -23,7 +23,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +71,7 @@ import com.hazel.android.R
 import com.hazel.android.data.BackupCategory
 import com.hazel.android.data.BackupFile
 import com.hazel.android.data.BackupRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.screens.history.CookieAction
@@ -295,7 +295,7 @@ internal fun openFolder(context: Context, folderUri: String) {
     runCatching {
         if (folderUri.isBlank()) FolderUtil.open(context, BackupRepository.defaultFolder())
         else FolderUtil.openTree(context, Uri.parse(folderUri))
-    }.onFailure { Toast.makeText(context, R.string.backup_view_failed, Toast.LENGTH_SHORT).show() }
+    }.onFailure { DownloadToasts.say(context, R.string.backup_view_failed, ok = false) }
 }
 
 /** Shows the file in a text or JSON viewer the user picks. */
@@ -304,12 +304,12 @@ private fun view(context: Context, uri: Uri) {
         val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { context.startActivity(intent) }.isSuccess
     }
-    if (!opened) Toast.makeText(context, R.string.backup_view_failed, Toast.LENGTH_SHORT).show()
+    if (!opened) DownloadToasts.say(context, R.string.backup_view_failed, ok = false)
 }
 
 private fun copy(context: Context, text: String) {
     val copied = runCatching {
         context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(text, text)) != null
     }.getOrDefault(false)
-    if (copied) Toast.makeText(context, R.string.properties_copied, Toast.LENGTH_SHORT).show()
+    if (copied) DownloadToasts.say(context, R.string.properties_copied)
 }

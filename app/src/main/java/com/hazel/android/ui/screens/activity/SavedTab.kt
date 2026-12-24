@@ -14,7 +14,6 @@ package com.hazel.android.ui.screens.activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,6 +40,7 @@ import com.hazel.android.HazelApp
 import com.hazel.android.R
 import com.hazel.android.data.SavedItem
 import com.hazel.android.data.SavedRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.SavedDownloads
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.rememberHaptics
@@ -50,20 +50,20 @@ import kotlinx.coroutines.launch
 internal fun copySavedLinks(context: Context, links: List<String>) {
     if (links.isEmpty()) return
     com.hazel.android.util.copyToClipboard(context, links.joinToString("\n"))
-    Toast.makeText(context, R.string.search_entry_copied, Toast.LENGTH_SHORT).show()
+    DownloadToasts.say(context, R.string.search_entry_copied)
 }
 
 internal fun shareSavedLink(context: Context, url: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
     runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { Toast.makeText(context, R.string.media_open_no_app, Toast.LENGTH_SHORT).show() }
+        .onFailure { DownloadToasts.say(context, R.string.media_open_no_app, ok = false) }
 }
 
 internal fun openSavedInBrowser(context: Context, url: String) {
     val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val opened = runCatching { context.startActivity(view) }.isSuccess ||
         runCatching { context.startActivity(Intent.createChooser(view, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    if (!opened) Toast.makeText(context, R.string.media_open_no_app, Toast.LENGTH_SHORT).show()
+    if (!opened) DownloadToasts.say(context, R.string.media_open_no_app, ok = false)
 }
 
 internal fun removeSaved(context: Context, urls: Collection<String>) {

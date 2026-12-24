@@ -127,7 +127,7 @@ internal fun EntryMenu(
                 onPlay = {},
                 onProperties = { properties.value = one.id },
                 onFetchAgain = { fetchAgain(one) }.takeIf { one.url.isNotBlank() },
-                onShowFile = { MediaOpener.showFile(context, one.fileUri, one.isVideo, one.isImage, one.hidden) },
+                onShowFile = { MediaOpener.showFile(context, one) },
                 onShare = { MediaOpener.share(context, one.fileUri, one.mimeType) },
                 onMoveToDownloads = fun() {
                     scope.launch {
@@ -149,14 +149,14 @@ internal fun EntryMenu(
                 },
                 inArchive = one.archived,
                 onHide = { if (one.hidden || hideHintSeen) move(one, !one.hidden) else confirmHide = one }
-                    .takeIf { present && HiddenFiles.canMove(context, one.fileUri) },
+                    .takeIf { present && canHide(one) && HiddenFiles.canMove(context, one.fileUri) },
                 hidden = one.hidden,
                 noAccess = one.id in noAccess,
                 onTags = { editTags = one },
                 onStudio = {
                     ToolLaunch.studio = listOf(StudioPick(Uri.parse(one.fileUri), one.id))
                     openTool(StudioNotifications.ROUTE)
-                }.takeIf { present && one.fileUri.isNotBlank() },
+                }.takeIf { canEdit(one, present) },
                 onTrim = {
                     ToolLaunch.trim = Uri.parse(one.fileUri)
                     openTool("trimmer")

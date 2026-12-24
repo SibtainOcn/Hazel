@@ -71,6 +71,9 @@ class BatchDownloadState {
             if (lyricsFor.keys.any { it !in urls }) {
                 lyricsFor = lyricsFor.filterKeys { it in urls }
             }
+            if (burnFor.keys.any { it !in urls }) {
+                burnFor = burnFor.filterKeys { it in urls }
+            }
             if (selected.any { it !in shown }) {
                 selected = selected.filterTo(mutableSetOf()) { it in shown }
             }
@@ -106,17 +109,21 @@ class BatchDownloadState {
 
     /**
      * The soundtrack a link takes, keyed by url, for the sources that publish several.
-     * A link with no entry follows [audioLanguage], and null there means the one the
-     * source itself leads with.
+     * A link with no entry follows [audioLanguage]; [SOURCE_LANGUAGE] is the one the source
+     * itself leads with.
      */
-    var languageFor by mutableStateOf(emptyMap<String, String?>())
+    var languageFor by mutableStateOf(emptyMap<String, String>())
         private set
 
     /** Lyrics picked on a link's own sheet, keyed by url; a link with none follows the set. */
     var lyricsFor by mutableStateOf(emptyMap<String, com.hazel.android.lyrics.LyricsPick?>())
         private set
 
-    /** The batch default soundtrack. Null is whatever each source leads with. */
+    /** Burn subtitles as set on a link's own sheet, keyed by url: the switch, null following the set, and the track. */
+    var burnFor by mutableStateOf(emptyMap<String, Pair<Boolean?, String>>())
+        private set
+
+    /** The soundtrack picked for the set, [SOURCE_LANGUAGE] included. Null until one is: the settings decide. */
     var audioLanguage by mutableStateOf<String?>(null)
         private set
 
@@ -182,14 +189,26 @@ class BatchDownloadState {
 
     // Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel
 
-    /** The soundtrack a link will actually download with. */
-    fun languageOf(info: MediaInfo): String? =
-        if (info.url in languageFor) languageFor[info.url]
-        else audioLanguage ?: info.languageMatching(preferredLanguage)
+    /**
+     * The soundtrack a link will actually download with, or null for the source's own. A link not
+     * read yet says [SOURCE_LANGUAGE] where that was picked, so the settings do not decide for it later.
+     */
+    fun languageOf(info: MediaInfo): String? {
+        val picked = languageFor[info.url] ?: audioLanguage ?: return info.languageMatching(preferredLanguage)
+        if (picked == SOURCE_LANGUAGE) return SOURCE_LANGUAGE.takeIf { !info.hasResolvedFormats }
+        return info.languageMatching(picked) ?: picked
+    }
 
     /** Every soundtrack any link in the set offers, which is what there is to choose from. */
     val audioLanguages: List<String>
         get() = results.flatMap { it.audioLanguages }.distinct()
+
+    /** The soundtrack the action bar shows: the one every target takes, else the set's, else the settings'. */
+    val shownLanguage: String? by derivedStateOf {
+        val taken = targets.filter { it.audioLanguages.size > 1 }.map(::languageOf).distinct()
+        if (taken.size == 1) taken.first()
+        else audioLanguage?.ifEmpty { null } ?: targets.firstNotNullOfOrNull(::languageOf)
+    }
 
     /** What the file will be called, which the link's own sheet can change. */
     fun titleOf(info: MediaInfo): String = titleFor[info.url] ?: info.title
@@ -215,7 +234,11 @@ class BatchDownloadState {
     private val plansState = derivedStateOf {
         targets.mapNotNull { info ->
             formatOf(info)?.let {
-                DownloadPlan(info, it, titleOf(info), authorOf(info), languageOf(info), lyricsFor[info.url])
+                val burn = burnFor[info.url]
+                DownloadPlan(
+                    info, it, titleOf(info), authorOf(info), languageOf(info), lyricsFor[info.url],
+                    burnSubs = burn?.first, burnPick = burn?.second.orEmpty()
+                )
             }
         }
     }
@@ -237,20 +260,23 @@ class BatchDownloadState {
     /**
      * Applies one soundtrack to every target.
      *
-     * An audio download follows it straight away, since the format itself is the
-     * soundtrack; a video download carries it as the track that will be muxed in.
+     * A link that follows the set moves by itself. One with a format of its own keeps its kind
+     * and quality, and only the stream carrying the sound is changed for one in [language].
      */
     fun applyAudioLanguage(language: String?) {
         val scope = targets
+        val picked = language ?: SOURCE_LANGUAGE
         if (scope.size == results.size) {
             // The whole set follows the new answer, so the per-link entries that were
             // overriding it have nothing left to override.
-            audioLanguage = language
+            audioLanguage = picked
             languageFor = emptyMap()
         } else {
-            languageFor = languageFor + scope.associate { it.url to language }
+            languageFor = languageFor + scope.associate { it.url to picked }
         }
-        applyToTargets { defaultFor(it, videoTab, language) }
+        formatFor = formatFor + scope.mapNotNull { info ->
+            formatFor[info.url]?.let { info.url to info.inLanguage(it, language) }
+        }
     }
 
     fun setQualityCeiling(height: Int) {
@@ -294,6 +320,11 @@ class BatchDownloadState {
         formatFor = next
     }
 
+    /** The burn switch of the set was changed, so each link follows it again and keeps its track. */
+    fun followSetBurn() {
+        burnFor = burnFor.mapValues { null to it.value.second }
+    }
+
     // ── Changes from one row ──
 
     fun setFormat(info: MediaInfo, format: MediaFormat) {
@@ -307,13 +338,19 @@ class BatchDownloadState {
         title: String,
         author: String,
         audioLanguage: String?,
-        lyrics: com.hazel.android.lyrics.LyricsPick? = null
+        lyrics: com.hazel.android.lyrics.LyricsPick? = null,
+        burnSubs: Boolean? = null,
+        burnPick: String = ""
     ) {
+        burnFor = if (burnSubs != null || burnPick.isNotEmpty()) burnFor + (info.url to (burnSubs to burnPick)) else burnFor - info.url
         lyricsFor = if (lyrics != null && !format.hasVideo) lyricsFor + (info.url to lyrics) else lyricsFor - info.url
         formatFor = formatFor + (info.url to format)
         titleFor = titleFor + (info.url to title.ifBlank { info.title })
         authorFor = authorFor + (info.url to author)
-        languageFor = languageFor + (info.url to audioLanguage)
+        // A link not read yet offers no soundtracks to choose from, so it goes on following the set.
+        if (audioLanguage != null || info.hasResolvedFormats) {
+            languageFor = languageFor + (info.url to (audioLanguage ?: SOURCE_LANGUAGE))
+        }
     }
 
     // ── Selection ──
@@ -338,5 +375,10 @@ class BatchDownloadState {
 
     fun invertSelection() {
         selected = results.map { it.url }.toSet() - selected
+    }
+
+    companion object {
+        /** Stands for "Source default" where it was picked, which null cannot say. */
+        const val SOURCE_LANGUAGE = ""
     }
 }

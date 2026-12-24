@@ -39,6 +39,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Apps that open a zip. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/zip" />
+        </intent>
         <!-- File explorers, galleries and music apps, to pick a file from. -->
         <intent>
             <action android:name="android.intent.action.GET_CONTENT" />

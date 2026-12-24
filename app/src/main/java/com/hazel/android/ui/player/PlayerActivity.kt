@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.player
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -31,13 +32,16 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.player.OfflineMedia
 import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.player.OfflinePlayer
+import com.hazel.android.ui.screens.download.AppToastHost
 import com.hazel.android.ui.theme.GlassStyle
 import com.hazel.android.ui.theme.HazelTheme
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +66,7 @@ class PlayerActivity : ComponentActivity() {
         /** Shows a downloaded picture in Hazel's viewer; the caller has already offered it to a chosen app. */
         fun viewImage(context: android.content.Context, fileUri: String, mimeType: String, listed: LongArray? = null) {
             if (fileUri.isBlank()) {
-                Toast.makeText(context, R.string.media_open_unknown_location, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.media_open_unknown_location, ok = false)
                 return
             }
             val intent = Intent(Intent.ACTION_VIEW)
@@ -71,7 +75,7 @@ class PlayerActivity : ComponentActivity() {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             listed?.takeIf { it.size in 2..MAX_IMAGES }?.let { intent.putExtra(EXTRA_IMAGES, it) }
             runCatching { context.startActivity(intent) }
-                .onFailure { Toast.makeText(context, R.string.image_viewer_failed, Toast.LENGTH_SHORT).show() }
+                .onFailure { DownloadToasts.say(context, R.string.image_viewer_failed, ok = false) }
         }
     }
 
@@ -107,7 +111,27 @@ class PlayerActivity : ComponentActivity() {
                 } else if (current != null) {
                     key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
                 }
+                AppToastHost(24.dp)
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        listInRecents(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The system drops a task kept out of recents once another opens, and the song playing on with it.
+        listInRecents(!isFinishing && com.hazel.android.download.playback.BackgroundPlayback.isOn(this))
+    }
+
+    private fun listInRecents(listed: Boolean) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            getSystemService(ActivityManager::class.java).appTasks
+                .firstOrNull { it.taskInfo?.id == taskId }?.setExcludeFromRecents(!listed)
         }
     }
 
