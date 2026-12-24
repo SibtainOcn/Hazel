@@ -56,11 +56,11 @@ import com.hazel.android.ui.components.pressCorner
 import com.hazel.android.ui.components.rememberAnimationsOn
 import com.hazel.android.ui.screens.studio.springy
 
-/** Coffee browns of their own, the same under every accent and glass style; solid, so what is behind never shows. */
+/** The shades of the Caramel accent, the same under every accent and glass style; solid, so what is behind never shows. */
 private class CoffeeTones(val ground: Color, val ink: Color, val cookie: Color, val cup: Color)
 
-private val DarkCoffee = CoffeeTones(Color(0xFF33271D), Color(0xFFF0CFAB), Color(0xFFE9C39B), Color(0xFF4A3422))
-private val LightCoffee = CoffeeTones(Color(0xFFF1DEC8), Color(0xFF4A3422), Color(0xFF85593A), Color(0xFFFFF3E4))
+private val DarkCoffee = CoffeeTones(Color(0xFFC68E5A), Color(0xFF301F0F), Color(0xFFF7E6D3), Color(0xFF8A5A2B))
+private val LightCoffee = CoffeeTones(Color(0xFFE6BC90), Color(0xFF301F0F), Color(0xFF8A5A2B), Color(0xFFF7E6D3))
 
 /** The way to support Hazel, last in the tools: a cookie with a cup that rolls in as they open. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.
 - The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
-- The glass theme blurs what is behind the tabs on Android 12 and later, with a switch in Appearance.
+- The glass theme blurs what is behind the tabs on Android 12 and later, also in the Lyrics screen, with a switch in Appearance.
 - Extra arguments has its own screen: what Hazel sets, one row for each of yours, suggestions such as a folder for each author, and mistakes named while you type.
+- The coffee card in the tools menu is caramel.
 - Every message in the app is one card that shows over sheets too, stays longer when it is long, and closes on a tap.
 - The Save dir row in the download sheet is named Save dir and container, and an unset container reads Auto.
 - A post packed into a zip shows as a ZIP with its number of files, opens in your file managers, and is no longer listed as audio.

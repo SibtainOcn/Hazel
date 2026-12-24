@@ -213,9 +213,15 @@ private fun Modifier.barFill(glass: Boolean, dark: Boolean, blur: HazeState?): M
         val scheme = MaterialTheme.colorScheme
         return background(if (dark) scheme.surfaceContainerHighest else scheme.surfaceVariant)
     }
-    val solid = if (dark) SolidGlassDark else SolidGlassLight
+    return frosted(blur, if (dark) SolidGlassDark else SolidGlassLight)
+}
+
+/** What scrolls on under a floating bar, frosted; a plain [solid] fill without [blur]. For the glass theme. */
+@Composable
+internal fun Modifier.frosted(blur: HazeState?, solid: Color): Modifier {
     if (blur == null) return background(solid)
-    val style = remember(dark) {
+    val dark = LocalDarkTheme.current
+    val style = remember(dark, solid) {
         HazeBlurStyle {
             blurRadius(20.dp)
             noiseFactor(0f)
