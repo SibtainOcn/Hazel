@@ -17,10 +17,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,18 +87,16 @@ import com.hazel.android.ui.screens.lyrics.LyricsFiles
 import com.hazel.android.ui.screens.lyrics.LyricsReadSheet
 import com.hazel.android.ui.screens.lyrics.levelOf
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.components.player.OfflinePlayback
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
-import com.hazel.android.ui.screens.download.FeedbackToast
 import com.hazel.android.ui.screens.download.LinkOptionsDialog
 import com.hazel.android.util.MediaFacts
 import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaProbeFacts
-import kotlinx.coroutines.delay
 
 /**
  * Everything known about one finished download, and what can be done with it.
@@ -154,19 +148,10 @@ fun DownloadPropertiesSheet(
         }
     }
 
-    // A new object per message, so the same one twice in a row still restarts its time.
-    var feedback by remember { mutableStateOf<PropertiesFeedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val current = feedback ?: return@LaunchedEffect
-        shownFeedback = current.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
     var linkOpen by remember { mutableStateOf(false) }
     val copied = stringResource(R.string.properties_copied)
     val copy: (String) -> Unit = remember(copied) {
-        { text -> if (copyText(context, text)) feedback = PropertiesFeedback(copied) }
+        { text -> if (copyText(context, text)) DownloadToasts.say(context, copied) }
     }
 
     ModalBottomSheet(
@@ -205,16 +190,6 @@ fun DownloadPropertiesSheet(
                 ListActions(present, onRemove, onDelete)
             }
 
-            androidx.compose.animation.AnimatedVisibility(
-                visible = feedback != null,
-                enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                exit = fadeOut() + scaleOut(targetScale = 0.9f),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 20.dp)
-            ) {
-                FeedbackToast(shownFeedback)
-            }
         }
     }
     fullText?.let { (heading, text) -> CaptionSheet(text, entry.title, onDismiss = { fullText = null }, heading = heading) }
@@ -224,13 +199,12 @@ fun DownloadPropertiesSheet(
     if (linkOpen) {
         LinkOptionsDialog(
             links = listOf(entry.url),
-            onFeedback = { feedback = PropertiesFeedback(it) },
+            onFeedback = { DownloadToasts.say(context, it) },
             onDismiss = { linkOpen = false }
         )
     }
 }
 
-private class PropertiesFeedback(val message: String)
 
 /** The title, the picture with its length, and who posted it; the item sheet draws the same. */
 @Composable
@@ -778,7 +752,7 @@ private fun openInBrowser(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val opened = runCatching { context.startActivity(intent) }.isSuccess ||
         runCatching { context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    if (!opened) android.widget.Toast.makeText(context, context.getString(R.string.media_open_no_app), android.widget.Toast.LENGTH_SHORT).show()
+    if (!opened) DownloadToasts.say(context, context.getString(R.string.media_open_no_app), ok = false)
 }
 
 /** The date and the time, since two downloads of the same thing differ only by the hour. */

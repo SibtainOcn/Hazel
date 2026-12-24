@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.preferences
 
 import com.hazel.android.ui.components.rememberHaptics
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.screens.history.CookieAction
 import com.hazel.android.ui.screens.history.SectionLabel
 import com.hazel.android.ui.screens.history.StackedRow
@@ -233,7 +233,7 @@ internal fun CopyGroup(@StringRes title: Int, rows: List<Pair<String, String>>) 
 
 internal fun copyAndTell(context: android.content.Context, text: String, @StringRes done: Int = R.string.properties_copied) {
     val ok = DebugInfo.copy(context, text)
-    Toast.makeText(context, if (ok) done else R.string.upd_copy_failed, Toast.LENGTH_SHORT).show()
+    DownloadToasts.say(context, if (ok) done else R.string.upd_copy_failed)
 }
 
 // Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel

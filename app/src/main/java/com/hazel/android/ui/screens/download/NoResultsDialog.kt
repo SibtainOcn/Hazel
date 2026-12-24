@@ -59,6 +59,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 
 /**
  * What the user sees when a link could not be read.
@@ -217,9 +218,7 @@ internal fun NoResultsDialog(
                 start = if (link.isNullOrBlank()) null else { {
                     IconButton(onClick = {
                         com.hazel.android.util.copyToClipboard(context, link)
-                        android.widget.Toast.makeText(
-                            context, resources.getString(R.string.sheet_link_copied), android.widget.Toast.LENGTH_SHORT
-                        ).show()
+                        DownloadToasts.say(context, resources.getString(R.string.sheet_link_copied))
                     }) {
                         Icon(
                             Icons.Filled.Link,
@@ -392,7 +391,7 @@ fun SignInPrompt(viewModel: com.hazel.android.download.DownloadViewModel) {
         link = current.info.url,
         onCopyLog = {
             com.hazel.android.util.copyToClipboard(context, current.log)
-            android.widget.Toast.makeText(context, R.string.history_failed_log_copied, android.widget.Toast.LENGTH_SHORT).show()
+            DownloadToasts.say(context, R.string.history_failed_log_copied)
         },
         onGetCookies = {
             viewModel.beginSignIn(current)

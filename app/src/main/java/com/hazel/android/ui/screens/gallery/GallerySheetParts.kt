@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.gallery
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Person
@@ -53,6 +52,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.hazel.android.HazelApp
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.theme.sheetBlackColor
 
@@ -104,7 +104,7 @@ internal fun WarmGalleryOptions() {
 }
 
 internal fun showUnderMaintenance(context: Context) {
-    Toast.makeText(context, R.string.gallery_under_maintenance, Toast.LENGTH_SHORT).show()
+    DownloadToasts.say(context, R.string.gallery_under_maintenance)
 }
 
 /** `JPG · 1080P`, or the type alone when the site gave no size. */

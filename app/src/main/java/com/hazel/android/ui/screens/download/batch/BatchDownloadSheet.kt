@@ -32,10 +32,6 @@ import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.sheetBlackColor
 import com.hazel.android.ui.components.rememberScrollShrink
 import com.hazel.android.ui.components.scrollShrink
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -148,8 +144,6 @@ import com.hazel.android.ui.screens.download.CookiesDialog
 import com.hazel.android.ui.screens.download.SaveLocationScreen
 import com.hazel.android.ui.screens.download.rememberUseCookies
 import com.hazel.android.ui.screens.download.LinkOptionsDialog
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
-import com.hazel.android.ui.screens.download.FeedbackToast
 import com.hazel.android.ui.screens.download.FilenameTemplateSheet
 import com.hazel.android.ui.screens.download.FormatSheet
 import com.hazel.android.ui.screens.download.OptionChip
@@ -158,10 +152,10 @@ import com.hazel.android.ui.screens.download.SponsorBlockDialog
 import com.hazel.android.ui.screens.download.ThumbnailDialog
 import com.hazel.android.ui.screens.download.FormatSelectionSheet
 import com.hazel.android.data.SaveDirs
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.util.SdCard
 import com.hazel.android.ui.components.keepFlingInSheet
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
@@ -309,16 +303,8 @@ fun BatchDownloadSheet(
 
     // The Adjust section, closed when the sheet opens so the list has the height.
     var adjustOpen by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
-    // The last message from the footer, shown over the top of the sheet.
-    var feedback by remember { mutableStateOf<BatchFeedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val current = feedback ?: return@LaunchedEffect
-        shownFeedback = current.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
 
     // The link dialog, kept out here and composed beside the sheet rather than inside it,
     // so closing it never leaves the sheet ignoring touches.
@@ -741,7 +727,7 @@ fun BatchDownloadSheet(
                             onChange = { sheetPicks = it },
                             open = pickOpen,
                             compact = true,
-                            onNote = { feedback = BatchFeedback(it) }
+                            onNote = { DownloadToasts.say(context, it) }
                         )
                     }
                 }
@@ -780,7 +766,7 @@ fun BatchDownloadSheet(
                 // a set of one holds; incognito applies to the run.
                 linksEnabled = links.isNotEmpty(),
                 onLinks = { linkDialogOpen = true },
-                onFeedback = { message -> feedback = BatchFeedback(message) },
+                onFeedback = { message -> DownloadToasts.say(context, message) },
                 modifier = Modifier.padding(horizontal = SIDE)
             )
         }
@@ -889,18 +875,6 @@ fun BatchDownloadSheet(
             }
         }
 
-        // What the footer's buttons did, shown over the top of the sheet, where it is in
-        // view however far down the footer sits.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = feedback != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = SIDE)
-        ) {
-            FeedbackToast(shownFeedback)
-        }
         }
     }
 
@@ -909,7 +883,7 @@ fun BatchDownloadSheet(
     if (linkDialogOpen) {
         LinkOptionsDialog(
             links = linkSource?.let { listOf(it) } ?: links,
-            onFeedback = { message -> feedback = BatchFeedback(message) },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { linkDialogOpen = false }
         )
     }
@@ -1483,7 +1457,6 @@ private const val ADJUST_FOLLOW_MS = 600L
 internal const val TWO_PANE_MAX_HEIGHT_DP = 480
 
 /** One message from the footer; a new one for every tap, so a repeat starts its time over. */
-private class BatchFeedback(val message: String)
 
 /** Which sheet the buttons or a row's type button has opened, if any. */
 private enum class BatchSheet {
