@@ -403,6 +403,7 @@
     <string name="format_sheet_change_audio_language">오디오 언어 변경</string>
     <string name="format_sheet_filename_template">파일 이름 템플릿</string>
     <string name="format_sheet_extra_args">추가 인수</string>
+    <string name="format_sheet_extra_args_hint">이 다운로드에만 쓰는 yt-dlp 인수예요. Hazel이 직접 설정하는 옵션은 건너뛰어요.</string>
     <string name="format_sheet_change_field">변경</string>
     <string name="format_sheet_save_dir">저장 폴더</string>
     <string name="format_sheet_save_dir_container">저장 폴더 및 컨테이너</string>
@@ -1075,6 +1076,7 @@
     <string name="toast_download_standby">Hazel이 대기 중이에요.</string>
     <string name="toast_saved_incognito">시크릿 모드에서는 저장되지 않아요</string>
     <string name="toast_files_kept">일부 파일을 Hazel 안에 보관했습니다. 임시 파일에서 옮기세요.</string>
+    <string name="toast_subtitles_refused">사이트가 일부 자막을 거부하여 해당 자막 없이 동영상을 저장했습니다.</string>
     <string name="save_to_hazel">Hazel에 저장</string>
     <string name="guide_share_save">링크를 나중을 위해 보관해요</string>
     <string name="saved_download_now">지금 다운로드</string>
@@ -1565,6 +1567,8 @@
     <string name="processing_instant_audio_only">오디오만</string>
     <string name="processing_section_kind">오디오 또는 동영상</string>
     <string name="processing_sheet_opens_on">다운로드 시트 기본 탭</string>
+    <string name="media_remember_sheet">시트 변경 사항 기억</string>
+    <string name="media_remember_sheet_summary">끄면 다운로드 시트에서 바꾼 내용이 그 다운로드에만 적용돼요. 저장 폴더는 항상 기억해요.</string>
     <string name="processing_sub_original">원본 언어 (자동)</string>
     <string name="processing_reset">모두 기본값으로 초기화</string>
     <string name="processing_reset_title">합성 및 처리 설정을 초기화할까요?</string>

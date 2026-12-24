@@ -412,6 +412,7 @@
     <string name="format_sheet_change_audio_language">Audiosprache ändern</string>
     <string name="format_sheet_filename_template">Dateinamen-Vorlage</string>
     <string name="format_sheet_extra_args">Zusätzliche Argumente</string>
+    <string name="format_sheet_extra_args_hint">yt-dlp-Argumente nur für diesen Download. Optionen, die Hazel selbst setzt, entfallen.</string>
     <string name="format_sheet_change_field">Ändern</string>
     <string name="format_sheet_save_dir">Ordner</string>
     <string name="format_sheet_save_dir_container">Ordner und Container</string>
@@ -1108,6 +1109,7 @@
     <string name="toast_download_standby">Hazel steht bereit.</string>
     <string name="toast_saved_incognito">Im Inkognito-Modus wird nichts gespeichert</string>
     <string name="toast_files_kept">Einige Dateien wurden in Hazel behalten. Verschiebe sie unter Temporäre Dateien.</string>
+    <string name="toast_subtitles_refused">Die Website hat einige Untertitel verweigert. Das Video wurde ohne sie gespeichert.</string>
     <string name="save_to_hazel">In Hazel speichern</string>
     <string name="guide_share_save">Merkt den Link für später</string>
     <string name="saved_download_now">Jetzt herunterladen</string>
@@ -1588,6 +1590,8 @@
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
+    <string name="media_remember_sheet">Änderungen im Download-Blatt merken</string>
+    <string name="media_remember_sheet_summary">Aus: Eine Änderung im Download-Blatt gilt nur für diesen Download. Der Speicherordner wird immer gemerkt.</string>
     <string name="processing_sub_original">Originalsprache (automatisch)</string>
     <string name="processing_reset">Alles auf Standard zurücksetzen</string>
     <string name="processing_reset_title">Syntheseeinstellungen zurücksetzen?</string>

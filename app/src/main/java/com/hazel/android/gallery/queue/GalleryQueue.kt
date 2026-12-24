@@ -215,14 +215,21 @@ object GalleryQueue {
         var firstFile: Pair<Uri, String>? = null
         var toldKept = false
         var lastShown = 0L
+        var fetched: List<String>? = null
         try {
             coroutineScope {
                 val work = async {
                     GalleryDlEngine.download(
                         app, request.url, request.indexes, request.options, request.files,
+                        name = title,
+                        author = request.author,
                         caption = request.caption,
-                        captionName = title.takeIf { request.save.caption },
+                        // An earlier try that saved some of the files saved the caption with them.
+                        saveCaption = request.save.caption && request.fetched == null,
                         media = request.save.media,
+                        view = request.view,
+                        fetched = request.fetched.orEmpty(),
+                        onPartSaved = { fetched = it },
                         onFetched = { count ->
                             setFetched(request.id, count)
                             val now = System.currentTimeMillis()
@@ -288,7 +295,7 @@ object GalleryQueue {
                         thumbnail = request.thumbnail,
                         isVideo = false,
                         errorLog = failure?.log?.ifBlank { failure.detail } ?: (e.message ?: reason),
-                        queuedPayload = request.toPayload(),
+                        queuedPayload = request.copy(fetched = fetched ?: request.fetched).toPayload(),
                         stoppedAt = if (entries.isNotEmpty()) app.getString(com.hazel.android.R.string.gallery_saved_before_failure, entries.size) else null
                     )
                 )

@@ -377,6 +377,7 @@ fun YtDlpRequest.applyAdvanced(
  */
 fun YtDlpRequest.applyExtraDownloadArguments(settings: AdvancedSettings = AdvancedSettingsStore.ready()) {
     val args = settings.downloadArguments()
+    typed = args
     var i = 0
     while (i < args.size) {
         val arg = args[i]

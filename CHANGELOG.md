@@ -6,17 +6,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Remember sheet changes at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
+
 ### Changed
 - Messages too long for one line show as a snackbar that stays longer and closes on a tap.
 - The Save dir row in the download sheet is named Save dir and container, and an unset container reads Auto.
+- Videos saved as WEBM, MOV, AVI or FLV no longer fail when that format can't hold the codecs: the sound is picked to fit, and the file is saved as MKV where the picture can't.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
 - Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
+- A gallery download that fails on one file keeps the files it already fetched, and Retry gets only the missing ones.
+- Skip already downloaded no longer skips files of a gallery download that was cancelled or failed before they were saved.
+- A cancelled gallery download no longer leaves its files behind in Hazel's temporary files.
+- Pack into a zip saves the zip, with captions written into its images; before, nothing was saved.
+- Gallery file name presets give every file its own name, on every site and for files without a post link.
+- A file picked in Gallery stays the one saved when the Gallery settings change before its download.
+- YouTube downloads finish when SponsorBlock does not answer, just without its marks.
+- A subtitle the site refuses no longer fails the whole download.
+- A typing mistake in Extra download arguments is named in the error and no longer puts back an older yt-dlp.
+- Best, Worst and the other quality steps, and Hazel Instant, follow the chosen or preferred audio language, also at a small size.
+- Worst quality and the audio bitrate steps keep the original soundtrack and the preferred codec.
+- Changing the audio language of several links keeps the quality each one had, and Source default is respected.
+- The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
+- A quality picked while a link is still being fetched is downloaded even when another link is shared or read meanwhile, shows under Running, and is listed under Failed if the link cannot be read.
+- ALAC downloads are ALAC, no longer AAC.
+- Downloads waiting when the app was closed or killed carry on when it opens again, instead of failing with "engine not initialized".
+- Reading a link checks the site's certificate, unless Skip certificate checks is on.
+- ALAC from a lossless source keeps its full depth, 24-bit included.
+- Pause between requests covers gallery reads and downloads, and never shortens a pause a site needs.
+- A failed download names the option mistyped in Extra download arguments on its card.
+- Wide films download in the quality step set, and a stream without a reported size is no longer taken for the smallest.
+- A certificate problem is no longer shown as age-restricted content.
 - Waiting and saved downloads keep their quality step and preferred codec after a restart.
+- Links of one signed-in site read at the same time no longer risk being read as signed out.
 - Gallery shows the right quality on vertical videos and stories, 1080P instead of 1920P.
+- Burn subtitles set on one link of a list, or on a waiting download, is kept for it.
+- Tags, Hide and Burn subtitles picked for several links stay picked while the links are still being read.
 
 ## [2.5.0] - 2026-12-23
 ### Added

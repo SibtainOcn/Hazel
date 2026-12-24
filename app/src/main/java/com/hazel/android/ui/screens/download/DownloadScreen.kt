@@ -126,7 +126,6 @@ import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.BatchState
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.MediaKeys
@@ -181,8 +180,6 @@ fun DownloadScreen(
     val formatsReading by downloadViewModel.formatsReading.collectAsState()
     val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
 
-    val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
-        .collectAsState(initial = DownloadOptions())
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 
@@ -849,6 +846,8 @@ fun DownloadScreen(
         scope.launch { SettingsRepository.resetSaveDir(context, isVideo) }
     }
     val repeatGuard = rememberRepeatGuard(saveDirs)
+    val sheetOptions = rememberSheetOptions(open = sheetVisible || batchSheetVisible)
+    val options = sheetOptions.current
 
     if (sheetVisible) {
         state.info?.let { info ->
@@ -857,9 +856,7 @@ fun DownloadScreen(
                 onPlay = if (info.canStream) { { playLarge(info) } } else null,
                 lyricsSettings = lyricsSettings,
                 options = options,
-                onOptionsChange = {
-                    scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-                },
+                onOptionsChange = sheetOptions.change,
                 saveDirs = saveDirs,
                 isLoadingFormats = state.isFetching || info.url in formatsReading,
                 // A search or playlist card opens before its details are read.
@@ -930,9 +927,7 @@ fun DownloadScreen(
             },
             sourceUrl = state.url,
             options = options,
-            onOptionsChange = {
-                scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-            },
+            onOptionsChange = sheetOptions.change,
             saveDirs = saveDirs,
             onPickSaveDir = pickSaveDir,
             onResetSaveDir = resetSaveDir,

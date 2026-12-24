@@ -421,6 +421,7 @@
     <string name="format_sheet_change_audio_language">Cambiar el idioma del audio</string>
     <string name="format_sheet_filename_template">Plantilla del nombre de archivo</string>
     <string name="format_sheet_extra_args">Argumentos extra</string>
+    <string name="format_sheet_extra_args_hint">Argumentos de yt-dlp solo para esta descarga. Se omiten las opciones que fija Hazel.</string>
     <string name="format_sheet_change_field">Cambiar</string>
     <string name="format_sheet_save_dir">Carpeta</string>
     <string name="format_sheet_save_dir_container">Carpeta y contenedor</string>
@@ -1140,6 +1141,7 @@
     <string name="toast_download_standby">Hazel está en espera.</string>
     <string name="toast_saved_incognito">No se guarda con el modo incógnito activo</string>
     <string name="toast_files_kept">Algunos archivos se guardaron dentro de Hazel. Muévelos desde Archivos temporales.</string>
+    <string name="toast_subtitles_refused">El sitio rechazó algunos subtítulos. El video se guardó sin ellos.</string>
     <string name="save_to_hazel">Guardar en Hazel</string>
     <string name="guide_share_save">Guarda el enlace para después</string>
     <string name="saved_download_now">Descargar ahora</string>
@@ -1633,6 +1635,8 @@
     <string name="processing_instant_audio_only">Solo audio</string>
     <string name="processing_section_kind">Audio o video</string>
     <string name="processing_sheet_opens_on">La hoja de descarga abre en</string>
+    <string name="media_remember_sheet">Recordar los cambios de la hoja</string>
+    <string name="media_remember_sheet_summary">Desactivado: un cambio en la hoja de descarga vale solo para esa descarga. La carpeta de guardado siempre se conserva.</string>
     <string name="processing_sub_original">Idioma original (automático)</string>
     <string name="processing_reset">Restablecer todo</string>
     <string name="processing_reset_title">¿Restablecer los ajustes de síntesis?</string>

@@ -421,6 +421,7 @@
     <string name="format_sheet_change_audio_language">Changer la langue de l\'audio</string>
     <string name="format_sheet_filename_template">Modèle de nom de fichier</string>
     <string name="format_sheet_extra_args">Arguments supplémentaires</string>
+    <string name="format_sheet_extra_args_hint">Arguments yt-dlp pour ce téléchargement uniquement. Les options gérées par Hazel sont ignorées.</string>
     <string name="format_sheet_change_field">Modifier</string>
     <string name="format_sheet_save_dir">Dossier</string>
     <string name="format_sheet_save_dir_container">Dossier et conteneur</string>
@@ -1140,6 +1141,7 @@
     <string name="toast_download_standby">Hazel est en attente.</string>
     <string name="toast_saved_incognito">Rien n\'est gardé en mode navigation privée</string>
     <string name="toast_files_kept">Certains fichiers ont été gardés dans Hazel. Déplacez-les depuis Fichiers temporaires.</string>
+    <string name="toast_subtitles_refused">Le site a refusé certains sous-titres. La vidéo a été enregistrée sans eux.</string>
     <string name="save_to_hazel">Garder dans Hazel</string>
     <string name="guide_share_save">Garde le lien pour plus tard</string>
     <string name="saved_download_now">Télécharger maintenant</string>
@@ -1633,6 +1635,8 @@
     <string name="processing_instant_audio_only">Audio seul</string>
     <string name="processing_section_kind">Audio ou vidéo</string>
     <string name="processing_sheet_opens_on">La feuille de téléchargement s’ouvre sur</string>
+    <string name="media_remember_sheet">Mémoriser les changements de la feuille</string>
+    <string name="media_remember_sheet_summary">Désactivé : un changement dans la feuille de téléchargement ne vaut que pour ce téléchargement. Le dossier d’enregistrement est toujours conservé.</string>
     <string name="processing_sub_original">Langue d\'origine (automatique)</string>
     <string name="processing_reset">Tout réinitialiser</string>
     <string name="processing_reset_title">Réinitialiser les réglages de synthèse ?</string>

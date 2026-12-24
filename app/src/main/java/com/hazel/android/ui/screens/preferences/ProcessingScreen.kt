@@ -60,8 +60,9 @@ import kotlinx.coroutines.launch
  * SponsorBlock.
  *
  * These are the same settings the download sheet changes. A change made in the sheet is
- * saved here and a change made here is what the next sheet opens with, so there is one set
- * of settings rather than defaults and overrides that drift apart. The one exception is
+ * saved here, unless Remember sheet changes (Media settings) is off, and a change made here is what the next
+ * sheet opens with, so there is one set of settings rather than defaults and overrides that
+ * drift apart. The one exception is
  * whether Hazel Instant saves audio or video, which a sheet is told by its tab; the tab a
  * sheet opens on is set here too.
  */
