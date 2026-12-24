@@ -396,14 +396,7 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
             body = stringResource(R.string.advanced_reset_body),
             confirm = stringResource(R.string.format_sheet_reset),
             onConfirm = {
-                // What the engine said it can do is a fact about the device, not a setting,
-                // so it survives the reset.
-                scope.launch {
-                    SettingsRepository.setAdvancedSettings(
-                        context,
-                        AdvancedSettings(impersonateAvailable = settings.impersonateAvailable)
-                    )
-                }
+                scope.launch { SettingsRepository.resetAdvanced(context, settings) }
                 close()
             },
             onDismiss = close
