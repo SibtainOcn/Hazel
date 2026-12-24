@@ -41,6 +41,12 @@ object MediaPresence {
 
     private val known = ConcurrentHashMap<String, Boolean>()
 
+    /** The newest answer for each file, kept through [forget]. */
+    private val last = ConcurrentHashMap<String, Boolean>()
+
+    /** What storage said last time, possibly out of date; null when never asked. */
+    fun lastKnown(fileUri: String): Boolean? = last[fileUri]
+
     /** Answers for [fileUri], reading storage only when no answer is held for it. */
     suspend fun exists(context: Context, fileUri: String): Boolean =
         known[fileUri] ?: refresh(context, fileUri)
@@ -51,6 +57,7 @@ object MediaPresence {
             val present = fileUri.isNotBlank() &&
                     runCatching { check(context, Uri.parse(fileUri)) }.getOrDefault(false)
             known[fileUri] = present
+            last[fileUri] = present
             present
         }
 

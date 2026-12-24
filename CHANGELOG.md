@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- All Downloads no longer stutters when first opened: it opens in the saved layout, then the pictures come in, then missing files are checked.
 - Changelog, release notes, License and Notice open at once and scroll smoothly however long they are: only what is on screen is drawn.
 - In the glass theme a sheet's glow is no longer repainted on every frame while a section opens.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
