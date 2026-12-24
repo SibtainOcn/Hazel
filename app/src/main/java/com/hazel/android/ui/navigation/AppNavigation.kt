@@ -17,10 +17,13 @@ import com.hazel.android.ui.components.rememberCollapsingHeader
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.hazel.android.ui.theme.GlassLightBase
+import com.hazel.android.ui.screens.download.HoldToPasteTip
+import com.hazel.android.ui.screens.download.LocalTabHolds
+import com.hazel.android.ui.screens.download.TabHolds
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
@@ -29,9 +32,9 @@ import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Download
@@ -52,7 +54,8 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.hazel.android.ui.components.HazelBottomBarHeight
+import com.hazel.android.ui.components.HazelBottomBarRoom
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.components.player.PlayerOverlay
 import com.hazel.android.ui.components.player.PlayerSession
 import com.hazel.android.ui.components.player.rememberPlaybackController
@@ -76,10 +79,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.hazel.android.R
 import com.hazel.android.download.BatchState
+import com.hazel.android.download.DownloadState
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.ui.screens.activity.DownloadActivityScreen
 import com.hazel.android.ui.components.HazelBottomBar
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.hazel.android.ui.components.BottomBarItem
 import com.hazel.android.update.HazelUpdater
 import com.hazel.android.data.SettingsRepository
@@ -111,14 +117,15 @@ import com.hazel.android.update.YtDlpUpdateScreen
 sealed class Screen(
     val route: String,
     @param:StringRes val titleRes: Int,
-    @param:DrawableRes val icon: Int
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val filledIcon: Int
 ) {
-    data object Download : Screen("download", R.string.nav_home, R.drawable.home)
-    data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab)
-    data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab)
+    data object Download : Screen("download", R.string.nav_home, R.drawable.home, R.drawable.home_filled)
+    data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab, R.drawable.downloads_tab_filled)
+    data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab, R.drawable.gallery_tab_filled)
     // Route and icons keep the old "queue" names: shortcuts, widgets and notification routes open it by them.
-    data object DownloadActivity : Screen("queue", R.string.nav_activity, R.drawable.queue_tab)
-    data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab)
+    data object DownloadActivity : Screen("queue", R.string.nav_activity, R.drawable.queue_tab, R.drawable.queue_tab_filled)
+    data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab, R.drawable.preferences_tab_filled)
 }
 
 private val bottomNavItems = listOf(
@@ -134,6 +141,11 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Studio, on the saved export a notice was about when there is one. */
 private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotifications.SAVED}={${StudioNotifications.SAVED}}"
 
+private const val DOC_PAGE_ROUTE = "docs/{page}?version={version}"
+
+/** Studio's own row of tools at its foot. */
+private val STUDIO_TOOLS_ROOM = 84.dp
+
 /** Screens shown without the bottom bar. */
 private val subScreenRoutes = setOf(
     "notifications",
@@ -145,14 +157,22 @@ private val subScreenRoutes = setOf(
 /**
  * A destination that keeps the room for the bottom bar itself. The room moves with the
  * screen, so a screen leaving or arriving never changes size while the bar comes or goes.
+ * A tab runs on under the floating bar and keeps [LocalBottomBarRoom] clear inside instead.
  */
 private fun NavGraphBuilder.screen(
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
     content: @Composable (NavBackStackEntry) -> Unit
 ) = composable(route, arguments) { entry ->
-    val barRoom = if (route in subScreenRoutes) 0.dp else HazelBottomBarHeight
-    Box(modifier = Modifier.fillMaxSize().padding(bottom = barRoom)) { content(entry) }
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val room = navBarBottom + if (route in subScreenRoutes) 0.dp else HazelBottomBarRoom
+    if (route in tabRoutes) {
+        CompositionLocalProvider(LocalBottomBarRoom provides room) {
+            Box(modifier = Modifier.fillMaxSize()) { content(entry) }
+        }
+    } else {
+        Box(modifier = Modifier.fillMaxSize().padding(bottom = room)) { content(entry) }
+    }
 }
 
 /** True when both ends of the move are bottom bar tabs, which are peers rather than a step deeper. */
@@ -222,6 +242,14 @@ fun AppNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val isSubScreen = currentRoute in subScreenRoutes
+
+    // Leaving the app from Home with a song in the bubble keeps it open behind, so the song plays on.
+    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
+    val activity = androidx.activity.compose.LocalActivity.current
+    BackHandler(
+        enabled = offline != null && com.hazel.android.ui.components.player.OfflinePlayback.minimized &&
+            currentRoute == Screen.Download.route
+    ) { activity?.moveTaskToBack(true) }
     val historyUnseen by remember(context) { DownloadHistoryRepository.hasUnseen(context) }.collectAsState(initial = false)
     LaunchedEffect(currentRoute, historyUnseen) {
         if (historyUnseen && currentRoute == Screen.History.route) DownloadHistoryRepository.markSeen(context)
@@ -282,6 +310,9 @@ fun AppNavigation(
     LaunchedEffect(currentRoute) { if (currentRoute != null && currentRoute != toolsOn) toolsOn = null }
     val closeTools = remember { { toolsOn = null } }
 
+    // What holding the open tab does, given by its screen: Home and Gallery paste.
+    val tabHolds = remember { TabHolds() }
+
     // The header is part of the home and gallery screens and moves with them. The other screens carry
     // their own headings. Incognito goes with it: what it changes is what a download records, which is
     // decided there and nowhere else.
@@ -303,11 +334,36 @@ fun AppNavigation(
                 )
             }
             // On the content alone, so the tools' own scrolling moves nothing else.
-            Box(modifier = Modifier.weight(1f).nestedScroll(header).nestedScroll(rememberToolsCloser(closeTools))) { content(header) }
+            Box(modifier = Modifier.weight(1f).nestedScroll(header).nestedScroll(rememberToolsCloser(closeTools))) {
+                CompositionLocalProvider(LocalTabHolds provides tabHolds) { content(header) }
+            }
             // Below the content and only now, so Back closes this before anything else.
             if (toolsOn == route) BackHandler(onBack = closeTools)
         }
     }
+
+    // The frosted tabs. Nothing is captured for them while the blur is off.
+    val screenBehind = rememberHazeState()
+    val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+    // A web view flickers when captured. Visible entries also cover the way in and out.
+    val webPageShown by remember(navController) {
+        navController.visibleEntries
+            .map { entries -> entries.any { it.destination.route == DOC_PAGE_ROUTE } }
+            .distinctUntilChanged()
+    }.collectAsState(initial = false)
+    val frosted = tabBlur && !webPageShown
+
+    // Lit while anything is downloading, paused part way or waiting its turn, so the queue is found
+    // without having to go and look. Only the answer is watched: progress never redraws the bar.
+    val queueBusy by remember(context, downloadViewModel) {
+        combine(
+            downloadViewModel.state.map { it.keepsQueueBusy() },
+            DownloadQueueRepository.getQueue(context).map { it.isNotEmpty() },
+            com.hazel.android.gallery.queue.GalleryQueue.jobs.map { it.isNotEmpty() }
+        ) { running, saved, gallery -> running || saved || gallery }.distinctUntilChanged()
+    }.collectAsState(
+        initial = downloadViewModel.state.value.keepsQueueBusy() || com.hazel.android.gallery.queue.GalleryQueue.jobs.value.isNotEmpty()
+    )
 
     Scaffold(
         bottomBar = {
@@ -316,40 +372,27 @@ fun AppNavigation(
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut()
             ) {
-                val downloadState by downloadViewModel.state.collectAsState()
-                val savedQueue by remember(context) { DownloadQueueRepository.getQueue(context) }
-                    .collectAsState(initial = emptyList())
-                // Lit while anything is downloading, paused part way or waiting its turn,
-                // so the queue is found without having to go and look.
-                val galleryJobs by com.hazel.android.gallery.queue.GalleryQueue.jobs.collectAsState()
-                val queueBusy = downloadState.isDownloading || savedQueue.isNotEmpty() || galleryJobs.isNotEmpty() ||
-                    downloadState.batch.any {
-                        it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED ||
-                            it.state == BatchState.QUEUED
-                    }
                 val currentDestination = navBackStackEntry?.destination
                 HazelBottomBar(
                     items = bottomNavItems.map { screen ->
                         BottomBarItem(
                             route = screen.route,
                             icon = screen.icon,
+                            filledIcon = screen.filledIcon,
                             label = screen.titleRes,
                             showDot = currentDestination?.route != screen.route && when (screen) {
                                 Screen.DownloadActivity -> queueBusy
                                 Screen.History -> historyUnseen
                                 else -> false
-                            }
+                            },
+                            onHold = tabHolds[screen.route],
+                            holdLabel = R.string.search_paste
                         )
                     },
                     selectedRoute = bottomNavItems.firstOrNull { screen ->
                         currentDestination?.hierarchy?.any { it.route == screen.route } == true
                     }?.route,
-                    containerColor = when {
-                        glassEnabled && isDarkTheme -> Color.Black.copy(alpha = 0.3f)
-                        glassEnabled -> GlassLightBase.copy(alpha = 0.6f)
-                        isDarkTheme -> Color(0xFF000000)
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
+                    blur = screenBehind.takeIf { frosted },
                     onSelect = { item ->
                         navController.navigate(item.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
@@ -422,11 +465,10 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = Screen.Download.route,
-            modifier = Modifier.padding(
+            modifier = (if (frosted) Modifier.hazeSource(screenBehind) else Modifier).padding(
                 start = innerPadding.calculateStartPadding(layoutDirection),
                 top = innerPadding.calculateTopPadding(),
-                end = innerPadding.calculateEndPadding(layoutDirection),
-                bottom = navBarBottom
+                end = innerPadding.calculateEndPadding(layoutDirection)
             ),
             enterTransition = { if (isTabSwitch()) M3Motion.tabEnter() else M3Motion.forwardEnter() },
             exitTransition = { if (isTabSwitch()) M3Motion.tabExit() else M3Motion.forwardExit() },
@@ -550,7 +592,7 @@ fun AppNavigation(
                 )
             }
             screen(
-                "docs/{page}?version={version}",
+                DOC_PAGE_ROUTE,
                 arguments = listOf(navArgument("version") { type = NavType.StringType; nullable = true; defaultValue = null })
             ) { entry ->
                 val page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page"))
@@ -720,7 +762,7 @@ fun AppNavigation(
                 },
                 modifier = Modifier.padding(
                     top = innerPadding.calculateTopPadding(),
-                    bottom = navBarBottom + if (isSubScreen) 0.dp else HazelBottomBarHeight
+                    bottom = navBarBottom + if (isSubScreen) 0.dp else HazelBottomBarRoom
                 )
             )
         }
@@ -728,22 +770,49 @@ fun AppNavigation(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarHeight) + 16.dp),
+                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarRoom) + 16.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
             com.hazel.android.ui.screens.download.AppToastHost()
         }
+
+        if (currentRoute == Screen.Download.route || currentRoute == Screen.Gallery.route) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = navBarBottom + HazelBottomBarRoom + 12.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                HoldToPasteTip(
+                    index = bottomNavItems.indexOfFirst { it.route == currentRoute },
+                    count = bottomNavItems.size,
+                    ready = tabHolds[currentRoute] != null
+                )
+            }
+        }
     }
 
     // A saved file playing in Hazel; Home's player stops, so only one plays at a time.
-    val offline by com.hazel.android.ui.components.player.OfflinePlayback.media.collectAsState()
+    val onlinePlaying = playerSession.playingUrl != null
+    LaunchedEffect(onlinePlaying) { if (onlinePlaying) com.hazel.android.ui.components.player.OfflinePlayback.close() }
     offline?.let { media ->
-        LaunchedEffect(media) { playerSession.stop() }
-        androidx.compose.runtime.key(media.uri) {
+        val saved = com.hazel.android.ui.components.player.OfflinePlayback
+        LaunchedEffect(saved.playId) { playerSession.stop() }
+        key(saved.playId) {
             com.hazel.android.ui.components.player.OfflinePlayer(
                 media = media,
-                onClose = com.hazel.android.ui.components.player.OfflinePlayback::close,
-                songs = com.hazel.android.ui.components.player.OfflinePlayback.songs
+                onClose = saved::close,
+                songs = saved.songs,
+                minimize = com.hazel.android.ui.components.player.MusicMinimize(
+                    minimized = saved.minimized,
+                    bottomRoom = when {
+                        currentRoute == STUDIO_ROUTE -> STUDIO_TOOLS_ROOM
+                        isSubScreen -> 0.dp
+                        else -> HazelBottomBarRoom
+                    },
+                    onMinimize = saved::minimize,
+                    onExpand = saved::expand
+                )
             )
         }
     }
@@ -772,4 +841,8 @@ private fun PlayerLayer(
         },
         modifier = modifier
     )
+}
+
+private fun DownloadState.keepsQueueBusy(): Boolean = isDownloading || batch.any {
+    it.state == BatchState.DOWNLOADING || it.state == BatchState.PAUSED || it.state == BatchState.QUEUED
 }

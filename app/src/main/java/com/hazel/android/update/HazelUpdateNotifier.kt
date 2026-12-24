@@ -36,7 +36,7 @@ object HazelUpdateNotifier {
     enum class Event { AVAILABLE, READY }
 
     private const val CHANNEL_ID = "hazel_updates"
-    private const val NOTIFICATION_ID = 1102
+    private const val NOTIFICATION_ID = 1103
     private const val PREFS = "hazel_update_notifier"
     const val ROUTE = "hazel_update"
 

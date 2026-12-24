@@ -104,6 +104,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     on(app, "app_settings", R.string.haptics_title to R.string.haptics_summary)
     on(prefs, "media_settings", R.string.preferences_media_settings to null)
+    on(media, "media_settings", R.string.media_remember_sheet to R.string.media_remember_sheet_summary)
     on(media, "fetch_settings", R.string.preferences_link_reading to R.string.fetch_settings_reading_description)
     on(media, "search_playback", R.string.preferences_search_playback to R.string.search_playback_description)
     on(media, "advanced", R.string.preferences_advanced to R.string.advanced_description)
@@ -131,6 +132,7 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.preferences_share_menu, "share_menu",
         R.string.share_label_video to null, R.string.instant_label to null,
+        R.string.instant_audio_label to R.string.guide_share_instant_audio,
         R.string.share_label_gallery to null, R.string.instant_gallery_label to null,
         R.string.share_label_adaptive to R.string.guide_share_adaptive,
         R.string.save_to_hazel to R.string.guide_share_save
@@ -149,7 +151,6 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
     on(
         R.string.processing_title, "processing",
         R.string.already_downloaded_title to R.string.repeat_description,
-        R.string.processing_instant_save_as to null,
         R.string.processing_sheet_opens_on to null,
         R.string.processing_use_sponsorblock to R.string.processing_use_sponsorblock_summary,
         R.string.processing_sponsorblock_categories to null,

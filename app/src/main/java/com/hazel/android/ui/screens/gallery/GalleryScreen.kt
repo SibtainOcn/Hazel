@@ -11,18 +11,18 @@
 
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import android.app.Application
+import com.hazel.android.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.HazelApp
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import com.hazel.android.ui.components.gridItems
 import com.hazel.android.ui.components.gridColumns
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,10 +33,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,13 +97,14 @@ import com.hazel.android.ui.components.ResultsSkeleton
 import com.hazel.android.ui.screens.download.DownloadAllButton
 import com.hazel.android.ui.screens.download.FailureKind
 import com.hazel.android.ui.screens.download.NoResultsDialog
-import com.hazel.android.ui.screens.download.PasteButton
+import com.hazel.android.ui.screens.download.OnTabHold
 import com.hazel.android.ui.screens.download.SearchOptionsSheet
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.download.SearchScreen
 import com.hazel.android.ui.screens.download.UrlSearchBar
-import com.hazel.android.ui.screens.download.rememberClipStamp
+import com.hazel.android.ui.screens.download.clipLinks
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
 import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.screens.activity.FailureLogSheet
@@ -122,6 +119,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.snapshotFlow
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryResultsStore
 import kotlinx.coroutines.launch
 
@@ -524,6 +522,7 @@ fun GalleryScreen(
     }
     val links = viewModel.linkCount
     val reading by GalleryReading.progress.collectAsState()
+    val barRoom = LocalBottomBarRoom.current
     Box(modifier = Modifier.fillMaxSize()) {
         val galleryList = androidx.compose.foundation.lazy.rememberLazyListState()
         if (header != null) {
@@ -543,6 +542,8 @@ fun GalleryScreen(
             UrlSearchBar(
                 url = if (links > 1) pluralStringResource(R.plurals.batch_links, links, links) else viewModel.query,
                 fetching = reading?.let { it.read to it.total },
+                reading = viewModel.busy,
+                hasResults = viewModel.posts.isNotEmpty(),
                 onOpenSearch = { searchOpen = true },
                 shineProgress = searchBarShine.value,
                 onMenuOpen = { menuOpen = true },
@@ -557,7 +558,7 @@ fun GalleryScreen(
                     ResultsSkeleton(modifier = Modifier.fillMaxWidth().weight(1f))
                 viewModel.restoring -> Spacer(modifier = Modifier.fillMaxWidth().weight(1f))
                 viewModel.posts.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 32.dp),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = 32.dp, end = 32.dp, bottom = barRoom),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -568,7 +569,10 @@ fun GalleryScreen(
                             icon = painterResource(R.drawable.gallery_tab),
                             title = viewModel.notice?.let { stringResource(it.text, *it.args.toTypedArray()) }
                                 ?: stringResource(R.string.gallery_empty_title),
-                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null }
+                            hint = stringResource(R.string.gallery_empty_hint).takeIf { viewModel.failure == null },
+                            // A notice says what went wrong, so it stands still.
+                            drawn = com.hazel.android.ui.components.DrawnIcon.GALLERY
+                                .takeIf { viewModel.notice == null && viewModel.failure == null }
                         )
                         if (viewModel.failure != null) {
                             TextButton(onClick = { logOpen = true }) { Text(stringResource(R.string.gallery_view_log)) }
@@ -581,7 +585,7 @@ fun GalleryScreen(
                 LazyColumn(
                     state = galleryList,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = barRoom + 96.dp),
                     verticalArrangement = Arrangement.spacedBy(SkeletonSpacing)
                 ) {
                     if (viewModel.showsList) {
@@ -641,37 +645,23 @@ fun GalleryScreen(
             }
         }
 
-        val clipStamp = rememberClipStamp()
-        var usedClipStamp by rememberSaveable { mutableStateOf<Long?>(null) }
+        OnTabHold(Screen.Gallery.route, enabled = !viewModel.busy) {
+            scope.launch {
+                val links = clipLinks(clipboard, context).filter { it.startsWith("http", ignoreCase = true) }
+                if (links.isEmpty()) {
+                    DownloadToasts.say(context, R.string.search_nothing_to_paste, ok = false)
+                } else {
+                    viewModel.handle(GalleryRequest.Links(links))
+                }
+            }
+        }
+        val allOffered = viewModel.offersDownloadAll && !viewModel.busy
         Column(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = barRoom).padding(20.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AnimatedVisibility(
-                visible = clipStamp != null && clipStamp != usedClipStamp && !viewModel.busy,
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut()
-            ) {
-                PasteButton(
-                    stamp = clipStamp,
-                    onClick = {
-                        usedClipStamp = clipStamp
-                        scope.launch {
-                            val links = clipboard.getClipEntry()?.clipData
-                                ?.takeIf { it.itemCount > 0 }
-                                ?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-                                .split(Regex("""\s+""")).filter { it.startsWith("http") }.distinct()
-                            if (links.isEmpty()) {
-                                Toast.makeText(context, R.string.search_nothing_to_paste, Toast.LENGTH_SHORT).show()
-                            } else {
-                                viewModel.handle(GalleryRequest.Links(links))
-                            }
-                        }
-                    }
-                )
-            }
-            if (viewModel.offersDownloadAll && !viewModel.busy) {
+            if (allOffered) {
                 DownloadAllButton(onClick = { openPost(currentPost.takeIf { it >= 0 }) })
             }
         }
@@ -679,7 +669,7 @@ fun GalleryScreen(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + if (allOffered) 104.dp else 20.dp)
         )
     }
 
@@ -800,11 +790,11 @@ fun GalleryScreen(
             item = item,
             onCopy = {
                 copyToClipboard(context, item.errorLog)
-                Toast.makeText(context, R.string.history_failed_log_copied, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.history_failed_log_copied)
             },
             onCopyUrl = {
                 copyToClipboard(context, item.url)
-                Toast.makeText(context, R.string.sheet_link_copied, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.sheet_link_copied)
             },
             onRetry = {
                 logOpen = false
@@ -831,9 +821,9 @@ fun GalleryScreen(
         }
     }
 
-    sheetFor?.let { (postIndex, position) ->
-        val post = viewModel.posts.getOrNull(postIndex) ?: return@let
-        val item = post.items.getOrNull(position) ?: return@let
+    LeavingSheet(sheetFor?.let { (postIndex, position) ->
+        viewModel.posts.getOrNull(postIndex)?.let { post -> post.items.getOrNull(position)?.let { post to it } }
+    }) { (post, item) ->
         GalleryItemSheet(
             item = item,
             postUrl = post.source,
@@ -856,7 +846,7 @@ fun GalleryScreen(
         )
     }
 
-    videoSheetPost?.let(viewModel.posts::getOrNull)?.let { post ->
+    LeavingSheet(videoSheetPost?.let(viewModel.posts::getOrNull)) { post ->
         val files = post.items.getOrNull(videoSheetFile)?.let(::listOf) ?: post.items.filter { it.isVideo }
         GalleryVideoSheet(
             post = post,
@@ -868,7 +858,7 @@ fun GalleryScreen(
         )
     }
 
-    postSheetFor?.let(viewModel.posts::getOrNull)?.let { post ->
+    LeavingSheet(postSheetFor?.let(viewModel.posts::getOrNull)) { post ->
         GalleryPostSheet(
             items = post.items,
             postUrl = post.source,

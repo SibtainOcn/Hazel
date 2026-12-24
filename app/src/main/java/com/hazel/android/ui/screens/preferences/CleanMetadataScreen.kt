@@ -17,7 +17,6 @@ import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.LruCache
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -110,6 +109,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hazel.android.R
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.ToolDir
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.metadata.CleanMetadataViewModel
 import com.hazel.android.metadata.CleanResult
 import com.hazel.android.metadata.CleanState
@@ -143,7 +143,7 @@ fun CleanMetadataScreen(onBack: () -> Unit) {
 
     val picker = rememberLauncherForActivityResult(PickFiles()) { vm.pick(it) }
     fun pick() = runCatching { picker.launch(CLEAN_TYPES) }
-        .onFailure { Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show() }
+        .onFailure { DownloadToasts.say(context, R.string.save_location_error_no_picker, ok = false) }
 
     // Up to Android 10 the save is a file write that needs this; a refusal still cleans and the save says so.
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.clean() }

@@ -79,6 +79,7 @@ import com.hazel.android.util.FolderAccess
 import com.hazel.android.util.HiddenFiles
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ContentCut
@@ -103,6 +104,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
@@ -146,7 +148,9 @@ import com.hazel.android.ui.components.CardTag
 import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.util.MediaPresence
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import androidx.activity.compose.BackHandler
@@ -197,14 +201,15 @@ fun HistoryScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val all by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = emptyList())
+    // Null until read: the list waits for all of them, so it is laid out once, in the saved look.
+    val savedAll by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = null)
+    val all = savedAll.orEmpty()
     val history = remember(all, view) { all.filter(view::lists) }
-    val layout by remember(context) { SettingsRepository.getHistoryLayout(context) }
-        .collectAsState(initial = HistoryLayout.CARDS)
+    val savedLayout by remember(context) { SettingsRepository.getHistoryLayout(context) }.collectAsState(initial = null)
+    val layout = savedLayout ?: HistoryLayout.CARDS
     val listLayout = layout == HistoryLayout.ROWS
-    val sortSetting by remember(context) { SettingsRepository.getHistorySort(context) }
-        .collectAsState(initial = HistorySort.NEWEST to false)
-    val (sort, reversed) = sortSetting
+    val savedSort by remember(context) { SettingsRepository.getHistorySort(context) }.collectAsState(initial = null)
+    val (sort, reversed) = savedSort ?: (HistorySort.NEWEST to false)
 
     var query by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
@@ -227,9 +232,11 @@ fun HistoryScreen(
     var tagFilter by remember { mutableStateOf<String?>(null) }
     var editTagsFor by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     var tagMenu by remember { mutableStateOf<String?>(null) }
-    val tagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = emptyList())
+    val savedTagOrder by remember(context) { DownloadHistoryRepository.tagOrder(context) }.collectAsState(initial = null)
+    val tagOrder = savedTagOrder.orEmpty()
     val tags = remember(history, tagOrder) { DownloadHistoryRepository.tagCounts(history, tagOrder) }
-    val groupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = false)
+    val savedGroupByTag by remember(context) { SettingsRepository.getHistoryGroupByTag(context) }.collectAsState(initial = null)
+    val groupByTag = savedGroupByTag == true
     val hidingTags by remember(context) { DownloadHistoryRepository.hidingTags(context) }.collectAsState(initial = emptySet())
     LaunchedEffect(tags) {
         if (tagFilter != null && tags.none { it.first.equals(tagFilter, ignoreCase = true) }) tagFilter = null
@@ -240,7 +247,7 @@ fun HistoryScreen(
     val dragTipGridSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = true) }.collectAsState(initial = true)
     val dragTipListSeen by remember(context) { SettingsRepository.getDragTipSeen(context, grid = false) }.collectAsState(initial = true)
 
-    val presence = rememberPresence(history)
+    val presence = rememberPresence(history, firstAfterMs = FILES_AFTER_MS)
     val missing by remember(history) {
         androidx.compose.runtime.derivedStateOf { history.asSequence().filter { presence[it.id] == false }.mapTo(HashSet()) { it.id } }
     }
@@ -267,7 +274,7 @@ fun HistoryScreen(
             .filter { entry ->
                 val none = !showAudio && !showVideo && !showImages
                 none || (showImages && entry.isImage) || (showVideo && entry.isVideo) ||
-                    (showAudio && !entry.isVideo && !entry.isImage)
+                    (showAudio && entry.isAudio)
             }
             .filter { entry ->
                 when (status) {
@@ -288,6 +295,18 @@ fun HistoryScreen(
                 if (reversed) ordered.reversed() else ordered
             }
         }
+    }
+
+    val savedRatios = rememberMediaRatios(visible, enabled = layout == HistoryLayout.GRID)
+    val ratios = savedRatios.orEmpty()
+    val ready = savedAll != null && savedLayout != null && savedSort != null && savedTagOrder != null &&
+        savedGroupByTag != null && savedRatios != null
+
+    // The tab fades in with its tiles first; the pictures follow, then the check for missing files.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(PICTURES_AFTER_MS)
+        settled = true
     }
 
     LaunchedEffect(visible) {
@@ -378,7 +397,7 @@ fun HistoryScreen(
             onPlay = open,
             onProperties = { properties.value = entry.id },
             onFetchAgain = onFetchAgain?.let { again -> { again(entry) } }.takeIf { entry.url.isNotBlank() },
-            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden) },
+            onShowFile = { com.hazel.android.util.MediaOpener.showFile(context, entry) },
             onShare = { com.hazel.android.util.MediaOpener.share(context, entry.fileUri, entry.mimeType) },
             onMoveToDownloads = fun() {
                 scope.launch {
@@ -390,11 +409,11 @@ fun HistoryScreen(
             onDeleteFile = { confirmDelete = listOf(entry) },
             onArchive = { archive(listOf(entry)) },
             inArchive = archived,
-            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && HiddenFiles.canMove(context, entry.fileUri) },
+            onHide = { hideOrShow(listOf(entry)) }.takeIf { present && canHide(entry) && HiddenFiles.canMove(context, entry.fileUri) },
             hidden = entry.hidden,
             noAccess = entry.id in unreachable,
             onTags = { editTagsFor = listOf(entry) },
-            onStudio = { onStudio(listOf(entry)) }.takeIf { present && entry.fileUri.isNotBlank() },
+            onStudio = { onStudio(listOf(entry)) }.takeIf { canEdit(entry, present) },
             onTrim = { onTrim(entry) }.takeIf { canTrim(entry, present) },
             onConvert = { onConvert(entry) }.takeIf { canConvert(entry, present) },
             onLyrics = { onLyrics(entry) }.takeIf { canEditLyrics(entry, present) }
@@ -405,6 +424,7 @@ fun HistoryScreen(
         if (selecting) {
             SelectionHeader(
                 count = selected.size,
+                studioOn = visible.any { it.id in selected && canEdit(it, present = true) },
                 allChosen = HistorySelection.allChosen(selected, visible),
                 onClose = exitSelection,
                 onToggleAll = {
@@ -418,7 +438,7 @@ fun HistoryScreen(
                 onStudio = {
                     // In the order they were picked, which is the order they get in the edit.
                     val shown = visible.associateBy { it.id }
-                    val picked = selected.mapNotNull(shown::get).filter { it.fileUri.isNotBlank() }
+                    val picked = selected.mapNotNull(shown::get).filter { canEdit(it, present = true) }
                     if (picked.isNotEmpty()) {
                         exitSelection()
                         onStudio(picked)
@@ -633,7 +653,8 @@ fun HistoryScreen(
                 )
             }
         }
-        AnimatedVisibility(
+        // Placed with the list, so tags already there show at once instead of pushing the list down.
+        if (ready) AnimatedVisibility(
             visible = tags.isNotEmpty(),
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
@@ -677,12 +698,15 @@ fun HistoryScreen(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)
             )
         }
+        val barRoom = LocalBottomBarRoom.current
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        if (visible.isEmpty()) {
+        if (!ready) {
+            HistoryPlaceholder(savedLayout)
+        } else if (visible.isEmpty()) {
             com.hazel.android.ui.components.EmptyState(
                 icon = rememberVectorPainter(view.icon),
                 title = stringResource(if (history.isEmpty()) view.emptyRes else R.string.history_empty_filtered),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().padding(bottom = barRoom)
             )
         } else {
             val listState = rememberLazyListState()
@@ -710,7 +734,6 @@ fun HistoryScreen(
             }
             val shrink = rememberScrollShrink()
             val photoGrid = layout == HistoryLayout.GRID
-            val ratios = rememberMediaRatios(visible, enabled = photoGrid)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val spacing = when {
                     photoGrid -> GridGap
@@ -775,10 +798,10 @@ fun HistoryScreen(
                         else HistoryCard(entry, present, mark, actions)
                     }
                 }
-                LazyColumn(
+                CompositionLocalProvider(LocalPicturesReady provides settled) { LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink).dragSelect(dragSelect, sideways = photoGrid || columns > 1),
-                    contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = barRoom + 24.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing)
                 ) {
                     if (photoGrid) {
@@ -815,8 +838,8 @@ fun HistoryScreen(
                     } else {
                         gridItems(visible, columns, spacing, key = { it.id }) { entry -> entryContent(entry) }
                     }
-                }
-                FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = 24.dp))
+                } }
+                FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = barRoom + 24.dp))
             }
         }
         com.hazel.android.ui.components.FeatureTip(
@@ -828,13 +851,13 @@ fun HistoryScreen(
             nudge = if (gridTip) androidx.compose.ui.unit.DpOffset(5.dp, 0.dp) else androidx.compose.ui.unit.DpOffset(0.dp, 5.dp),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = barRoom + 20.dp)
         )
         StatusToastHost(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 24.dp)
         )
         }
     }
@@ -921,7 +944,7 @@ fun HistoryScreen(
                 one?.takeIf { canTrim(it, onePresent) }?.let { add(ActionOption(R.string.history_card_trim, Icons.Filled.ContentCut, MenuTone.Neutral) { onTrim(it) }) }
                 one?.takeIf { canEditLyrics(it, onePresent) }?.let { add(ActionOption(R.string.lyrics_screen_title, Icons.Filled.Lyrics, MenuTone.Neutral) { onLyrics(it) }) }
                 add(ActionOption(archiveLabel, archiveIcon, MenuTone.Accent) { archive(entries) })
-                if (entries.any { presence[it.id] != false && HiddenFiles.canMove(context, it.fileUri) }) {
+                if (entries.any { presence[it.id] != false && canHide(it) && HiddenFiles.canMove(context, it.fileUri) }) {
                     val allHidden = entries.all { it.hidden }
                     add(ActionOption(hideLabel(allHidden), hideIcon(allHidden), MenuTone.Accent) { hideOrShow(entries) })
                 }
@@ -1005,6 +1028,7 @@ fun HistoryScreen(
 @Composable
 private fun SelectionHeader(
     count: Int,
+    studioOn: Boolean,
     allChosen: Boolean,
     onClose: () -> Unit,
     onToggleAll: () -> Unit,
@@ -1047,7 +1071,7 @@ private fun SelectionHeader(
         IconButton(onClick = onArchive, enabled = count > 0) {
             Icon(archiveIcon, contentDescription = stringResource(archiveLabel))
         }
-        IconButton(onClick = onStudio, enabled = count > 0) {
+        IconButton(onClick = onStudio, enabled = studioOn) {
             Icon(Icons.Filled.GraphicEq, contentDescription = stringResource(R.string.studio_row_title))
         }
         IconButton(onClick = onAct, enabled = count > 0) {
@@ -1269,8 +1293,21 @@ internal fun hideLabel(hidden: Boolean) = if (hidden) R.string.history_card_unhi
 internal fun hideIcon(hidden: Boolean) = if (hidden) Icons.Filled.PhotoLibrary else Icons.Filled.HideImage
 
 /** Hidden files a reinstall put out of reach, until the Hidden folder is granted again. */
+/** Anything Studio takes whose file is still there. */
+internal fun canEdit(entry: HistoryEntry, present: Boolean) = present && !entry.isZip && entry.fileUri.isNotBlank()
+
+/** Gallery apps never list a zip, so only one hidden by its tag has anything to undo. */
+internal fun canHide(entry: HistoryEntry) = !entry.isZip || entry.hidden
+
+@androidx.annotation.StringRes
+internal fun openLabel(entry: HistoryEntry) = when {
+    entry.isZip -> R.string.media_open_chooser
+    entry.isImage -> R.string.gallery_view
+    else -> R.string.format_sheet_play
+}
+
 /** Audio or video whose file is still there. */
-internal fun canTrim(entry: HistoryEntry, present: Boolean) = present && !entry.isImage && entry.fileUri.isNotBlank()
+internal fun canTrim(entry: HistoryEntry, present: Boolean) = canEdit(entry, present) && !entry.isImage
 
 private fun canConvert(entry: HistoryEntry, present: Boolean) = canTrim(entry, present) && entry.isVideo
 
@@ -1295,6 +1332,9 @@ private fun KindChip(
         leading = tint?.let { { Icon(icon, contentDescription = null, tint = it, modifier = Modifier.size(16.dp)) } }
     )
 }
+
+private const val PICTURES_AFTER_MS = 260L
+private const val FILES_AFTER_MS = 900L
 
 /** A finished download at full width, its artwork behind its details. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -1370,6 +1410,7 @@ private fun HistoryCard(entry: HistoryEntry, present: Boolean, mark: Boolean?, a
                 CardKindMark(kindIcon(entry), mediaKind(entry))
                 if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden))
                 formatDuration(entry.durationSeconds).takeIf { it.isNotBlank() }?.let { CardTag(it) }
+                zipCount(entry, present)?.let { CardTag(it) }
                 if (entry.sizeBytes > 0) CardTag(formatFileSize(entry.sizeBytes))
                 if (!present) DeletedTag(actions.noAccess)
                 Text(
@@ -1441,6 +1482,7 @@ private fun HistoryRow(entry: HistoryEntry, present: Boolean, mark: Boolean?, ac
                     if (entry.author.isNotBlank()) {
                         CardTag(entry.author, background = chipColor, foreground = chipText)
                     }
+                    zipCount(entry, present)?.let { CardTag(it, background = chipColor, foreground = chipText) }
                     CardTag(formatDateTime(entry.completedAt), background = chipColor, foreground = chipText)
                     if (entry.hidden) CardTag(stringResource(R.string.history_tag_hidden), background = chipColor, foreground = chipText)
                     if (!present) DeletedTag(actions.noAccess)
@@ -1470,7 +1512,7 @@ private fun KindMark(entry: HistoryEntry) {
     ) {
         Icon(
             kindIcon(entry),
-            contentDescription = stringResource(
+            contentDescription = if (entry.isZip) ZIP_LABEL else stringResource(
                 when {
                     entry.isImage -> R.string.properties_kind_image
                     entry.isVideo -> R.string.properties_kind_video
@@ -1516,8 +1558,15 @@ internal fun SelectMark(chosen: Boolean, modifier: Modifier = Modifier, onImage:
 
 @Composable
 internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) {
-    Box(modifier) {
-        com.hazel.android.ui.components.ArtworkPlaceholder(Modifier.matchParentSize())
+    // A picture covers its placeholder, which is then no longer drawn under it.
+    var loaded by remember(entry.id, entry.thumbnail) { mutableStateOf(hasShownPicture(entry)) }
+    var covered by remember(entry.id, entry.thumbnail) { mutableStateOf(loaded) }
+    LaunchedEffect(loaded) {
+        if (loaded && !covered) delay(PICTURE_FADE_MS)
+        covered = loaded
+    }
+    Box(if (covered) modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else modifier) {
+        if (!covered && !entry.isZip) com.hazel.android.ui.components.ArtworkPlaceholder(Modifier.matchParentSize())
         HistoryArtworkImage(
             entry = entry,
             present = present,
@@ -1525,10 +1574,14 @@ internal fun Artwork(entry: HistoryEntry, present: Boolean, modifier: Modifier) 
             alpha = if (present) 1f else 0.7f,
             // A file that is gone keeps its row, drained of colour, so the record still says
             // what was downloaded without looking like something that will open.
-            colorFilter = if (present) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+            colorFilter = if (present) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+            onPicture = { loaded = it }
         )
     }
 }
+
+/** A little over the image loader's own fade. */
+private const val PICTURE_FADE_MS = 300L
 
 @Composable
 private fun DeletedTag(noAccess: Boolean) {
@@ -1541,12 +1594,14 @@ private fun DeletedTag(noAccess: Boolean) {
 
 /** Audio, video or picture, as the row and the card both mark it. */
 internal fun kindIcon(entry: HistoryEntry) = when {
+    entry.isZip -> Icons.Filled.FolderZip
     entry.isImage -> Icons.Filled.Image
     entry.isVideo -> Icons.Filled.Videocam
     else -> Icons.Filled.MusicNote
 }
 
 internal fun mediaKind(entry: HistoryEntry) = when {
+    entry.isZip -> MediaKind.Zip
     entry.isImage -> MediaKind.Image
     entry.isVideo -> MediaKind.Video
     else -> MediaKind.Audio

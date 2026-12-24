@@ -17,10 +17,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,18 +87,16 @@ import com.hazel.android.ui.screens.lyrics.LyricsFiles
 import com.hazel.android.ui.screens.lyrics.LyricsReadSheet
 import com.hazel.android.ui.screens.lyrics.levelOf
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.components.keepFlingInSheet
 import com.hazel.android.ui.components.player.OfflinePlayback
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
-import com.hazel.android.ui.screens.download.FeedbackToast
 import com.hazel.android.ui.screens.download.LinkOptionsDialog
 import com.hazel.android.util.MediaFacts
 import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaProbeFacts
-import kotlinx.coroutines.delay
 
 /**
  * Everything known about one finished download, and what can be done with it.
@@ -129,7 +123,7 @@ fun DownloadPropertiesSheet(
     // One header read per opening, and none at all for a file that is not there.
     var facts by remember(entry.id) { mutableStateOf(MediaFacts()) }
     LaunchedEffect(entry.id, present) {
-        if (present) facts = runCatching { MediaProbeFacts.read(context, entry.fileUri, image = entry.isImage) }.getOrDefault(MediaFacts())
+        if (present && !entry.isZip) facts = runCatching { MediaProbeFacts.read(context, entry.fileUri, image = entry.isImage) }.getOrDefault(MediaFacts())
     }
     // The caption written into the image itself, read from the file on disk.
     var caption by remember(entry.id) { mutableStateOf<String?>(null) }
@@ -138,13 +132,13 @@ fun DownloadPropertiesSheet(
     // The long text open in full, with its heading.
     var fullText by remember { mutableStateOf<Pair<Int, String>?>(null) }
     LaunchedEffect(entry.id, present) {
-        if (present && !entry.isImage) tags = com.hazel.android.util.FileTagReader.read(context, entry.fileUri)
+        if (present && !entry.isImage && !entry.isZip) tags = com.hazel.android.util.FileTagReader.read(context, entry.fileUri)
     }
     // A song's lyrics, in the file or the .lrc beside it, read as the player reads them.
     var lyrics by remember(entry.id) { mutableStateOf<LyricsFiles.Found?>(null) }
     var lyricsOpen by remember { mutableStateOf(false) }
     LaunchedEffect(entry.id, present) {
-        if (present && !entry.isImage && !entry.isVideo && entry.fileUri.isNotBlank()) lyrics = LyricsFiles.found(context, entry.fileUri)
+        if (present && entry.isAudio && entry.fileUri.isNotBlank()) lyrics = LyricsFiles.found(context, entry.fileUri)
     }
     LaunchedEffect(entry.id, present) {
         if (present && entry.isImage) caption = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -154,19 +148,10 @@ fun DownloadPropertiesSheet(
         }
     }
 
-    // A new object per message, so the same one twice in a row still restarts its time.
-    var feedback by remember { mutableStateOf<PropertiesFeedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val current = feedback ?: return@LaunchedEffect
-        shownFeedback = current.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
     var linkOpen by remember { mutableStateOf(false) }
     val copied = stringResource(R.string.properties_copied)
     val copy: (String) -> Unit = remember(copied) {
-        { text -> if (copyText(context, text)) feedback = PropertiesFeedback(copied) }
+        { text -> if (copyText(context, text)) DownloadToasts.say(context, copied) }
     }
 
     ModalBottomSheet(
@@ -182,7 +167,7 @@ fun DownloadPropertiesSheet(
                     .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                val playLabel = stringResource(if (entry.isImage) R.string.gallery_view else R.string.format_sheet_play)
+                val playLabel = stringResource(openLabel(entry))
                 EntryHeader(
                     entry,
                     present,
@@ -192,7 +177,7 @@ fun DownloadPropertiesSheet(
                         .clickable(enabled = present, role = Role.Button, onClickLabel = playLabel) {
                             onDismiss()
                             // A file already playing in Hazel is on screen behind this sheet.
-                            if (OfflinePlayback.playerOf(entry.fileUri) == null) OfflinePlayback.play(context, entry)
+                            if (OfflinePlayback.minimized || OfflinePlayback.playerOf(entry.fileUri) == null) OfflinePlayback.play(context, entry)
                         }
                 )
                 StatTiles(entry, facts)
@@ -205,16 +190,6 @@ fun DownloadPropertiesSheet(
                 ListActions(present, onRemove, onDelete)
             }
 
-            androidx.compose.animation.AnimatedVisibility(
-                visible = feedback != null,
-                enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                exit = fadeOut() + scaleOut(targetScale = 0.9f),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 20.dp)
-            ) {
-                FeedbackToast(shownFeedback)
-            }
         }
     }
     fullText?.let { (heading, text) -> CaptionSheet(text, entry.title, onDismiss = { fullText = null }, heading = heading) }
@@ -224,13 +199,12 @@ fun DownloadPropertiesSheet(
     if (linkOpen) {
         LinkOptionsDialog(
             links = listOf(entry.url),
-            onFeedback = { feedback = PropertiesFeedback(it) },
+            onFeedback = { DownloadToasts.say(context, it) },
             onDismiss = { linkOpen = false }
         )
     }
 }
 
-private class PropertiesFeedback(val message: String)
 
 /** The title, the picture with its length, and who posted it; the item sheet draws the same. */
 @Composable
@@ -292,7 +266,7 @@ internal fun EntryHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                val line = listOf(entry.site, entry.formatLabel).filter { it.isNotBlank() }.joinToString(" · ")
+                val line = listOfNotNull(entry.site, entry.formatLabel, zipCount(entry, present)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (line.isNotBlank()) {
                     Text(
                         line,
@@ -361,10 +335,10 @@ private fun FileActions(entry: HistoryEntry, present: Boolean, onLink: () -> Uni
         // The page the file came from; dimmed for a file with none, such as a trimmed export.
         CookieAction(Icons.Filled.Link, R.string.sheet_link_title, entry.url.isNotBlank(), neutral, MaterialTheme.colorScheme.onSurface, onClick = onLink)
         CookieAction(androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_open_app), R.string.media_open_chooser, present, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
+            if (entry.isZip) MediaOpener.openZip(context, entry) else MediaOpener.openWith(context, entry.fileUri, entry.mimeType)
         }
         CookieAction(Icons.Filled.FolderOpen, R.string.properties_show_file, true, neutral, MaterialTheme.colorScheme.onSurface) {
-            MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
+            MediaOpener.showFile(context, entry)
         }
         CookieAction(Icons.Filled.Share, R.string.properties_share, present, neutral, MaterialTheme.colorScheme.onSurface) {
             MediaOpener.share(context, entry.fileUri, entry.mimeType)
@@ -425,7 +399,7 @@ private fun Details(
     val context = LocalContext.current
     val media = buildList<@Composable () -> Unit> {
         caption?.let { text -> add { TextPreviewRow(R.string.gallery_caption, text, onOpenText) } }
-        entry.formatLabel.ifBlank { null }?.let { add { FactRow(stringResource(R.string.properties_quality), it) } }
+        entry.formatLabel.takeIf { it.isNotBlank() && !entry.isZip }?.let { add { FactRow(stringResource(R.string.properties_quality), it) } }
         formatDuration(entry.durationSeconds.takeIf { it > 0 } ?: facts.durationSeconds).ifBlank { null }
             ?.let { add { FactRow(stringResource(R.string.properties_length), it) } }
         entry.codec.ifBlank { null }?.let { add { FactRow(stringResource(R.string.properties_codec), it) } }
@@ -465,7 +439,7 @@ private fun Details(
         entry.savedPath.ifBlank { null }?.let { path ->
             add {
                 StackedRow(stringResource(R.string.properties_saved_to), path, Icons.Filled.FolderOpen, R.string.properties_show_file) {
-                    MediaOpener.showFile(context, entry.fileUri, entry.isVideo, entry.isImage, entry.hidden)
+                    MediaOpener.showFile(context, entry)
                 }
             }
         }
@@ -778,7 +752,7 @@ private fun openInBrowser(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val opened = runCatching { context.startActivity(intent) }.isSuccess ||
         runCatching { context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    if (!opened) android.widget.Toast.makeText(context, context.getString(R.string.media_open_no_app), android.widget.Toast.LENGTH_SHORT).show()
+    if (!opened) DownloadToasts.say(context, context.getString(R.string.media_open_no_app), ok = false)
 }
 
 /** The date and the time, since two downloads of the same thing differ only by the hour. */

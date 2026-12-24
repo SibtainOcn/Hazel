@@ -19,7 +19,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import com.hazel.android.data.InstantAudioMove
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.data.ShareMenuBackup
+import com.hazel.android.data.dataStore
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 @RunWith(RobolectricTestRunner::class)
@@ -28,7 +34,7 @@ class AppIconTest {
 
     @Test
     fun `every icon's share entry reads back as its target, so shares open the same sheet`() {
-        listOf(AppIcon.VIDEO, AppIcon.INSTANT, AppIcon.GALLERY, AppIcon.INSTANT_GALLERY).forEach { target ->
+        AppIcon.SHARE_TARGETS.forEach { target ->
             listOf("", "White", "Glass").forEach { suffix ->
                 assertEquals(target, AppIcon.baseName("com.hazel.android.$target$suffix"))
             }
@@ -39,8 +45,8 @@ class AppIconTest {
     @Test
     fun `hidden share entries stay hidden across icon changes, and the last one never hides`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        // Hazel Adaptive is off until turned on.
-        assertEquals(AppIcon.SHARE_TARGETS.toSet() - AppIcon.ADAPTIVE - AppIcon.SAVE, AppIcon.shownTargets(context))
+        // Instant Audio, Hazel Adaptive and Save to Hazel are off until turned on.
+        assertEquals(AppIcon.SHARE_TARGETS.toSet() - AppIcon.INSTANT_AUDIO - AppIcon.ADAPTIVE - AppIcon.SAVE, AppIcon.shownTargets(context))
 
         AppIcon.setShown(context, AppIcon.GALLERY, false)
         AppIcon.setShown(context, AppIcon.INSTANT_GALLERY, false)
@@ -54,6 +60,34 @@ class AppIconTest {
         AppIcon.setShown(context, AppIcon.VIDEO, false)
         AppIcon.apply(context, AppIcon.CLASSIC)
         assertEquals(setOf(AppIcon.ADAPTIVE), AppIcon.shownTargets(context))
+    }
+
+    @Test
+    fun `Instant Video set to audio becomes Instant Audio once, and only where it was shown`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val oldChoice = booleanPreferencesKey("instant_audio_only")
+        val before = AppIcon.shownTargets(context)
+
+        InstantAudioMove.run(context)
+        assertEquals(before, AppIcon.shownTargets(context))
+
+        context.dataStore.edit { it[oldChoice] = true }
+        InstantAudioMove.run(context)
+        assertEquals(before - AppIcon.INSTANT + AppIcon.INSTANT_AUDIO, AppIcon.shownTargets(context))
+        assertFalse(SettingsRepository.getInstantAudioOnly(context).first())
+
+        // Instant Video turned back on stays on.
+        AppIcon.setShown(context, AppIcon.INSTANT, true)
+        InstantAudioMove.run(context)
+        assertEquals(before + AppIcon.INSTANT_AUDIO, AppIcon.shownTargets(context))
+
+        // Hidden Instant Video brings nothing new into the share menu.
+        AppIcon.setShown(context, AppIcon.INSTANT, false)
+        AppIcon.setShown(context, AppIcon.INSTANT_AUDIO, false)
+        context.dataStore.edit { it[oldChoice] = true }
+        InstantAudioMove.run(context)
+        assertEquals(before - AppIcon.INSTANT, AppIcon.shownTargets(context))
+        assertFalse(SettingsRepository.getInstantAudioOnly(context).first())
     }
 
     @Test

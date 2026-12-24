@@ -11,6 +11,20 @@
 
 package com.hazel.android.ui.theme
 
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.lerp
@@ -23,7 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.CacheDrawScope
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.CompositingStrategy
@@ -278,7 +292,7 @@ private val LayerStep = 32.dp
 private fun rememberGlowLayer(): GraphicsLayer =
     rememberGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen }
 
-private fun CacheDrawScope.glowLayerSize(width: Float, height: Float): IntSize {
+private fun Density.glowLayerSize(width: Float, height: Float): IntSize {
     val step = LayerStep.toPx()
     return IntSize(ceil(width).toInt(), (ceil(height / step) * step).toInt())
 }
@@ -289,15 +303,60 @@ fun Modifier.glassSheetGlow(): Modifier {
     val dark = LocalDarkTheme.current
     val scale = overlayScale(dark, LocalGlassSolid.current)
     val palette = LocalGlassPalette.current
-    val glow = rememberGlowLayer()
-    return drawWithCache {
+    val fresh = rememberGlowLayer()
+    val before = rememberGlowLayer()
+    val glow = remember(palette, dark, scale) { SheetGlow() }
+    LaunchedEffect(glow) {
+        snapshotFlow { glow.measured }.filter { it != IntSize.Zero }.collectLatest { now ->
+            if (glow.settled != IntSize.Zero) {
+                delay(GLOW_SETTLE_MS)
+                if (now != glow.settled) glow.shown.snapTo(0f)
+            }
+            glow.settled = now
+            glow.shown.animateTo(1f, tween(GLOW_FADE_MS))
+        }
+    }
+    return onSizeChanged { glow.measured = it }.drawBehind {
+        val now = IntSize(size.width.toInt(), size.height.toInt())
+        val area = glow.settled.takeIf { it.width == now.width && it.height > 0 } ?: now
         val bleed = SheetBleed.toPx()
-        val area = Size(size.width, size.height + bleed * 2)
-        val layer = auroraLayer(palette, dark, scale, area)
-        glow.record(size = glowLayerSize(area.width, area.height)) { drawAurora(layer) }
-        onDrawBehind { translate(top = -bleed) { drawLayer(glow) } }
+        if (glow.painted != area) {
+            glow.first = !glow.first
+            glow.last = glow.painted.takeIf { it.width == area.width } ?: IntSize.Zero
+            glow.painted = area
+            val whole = Size(area.width.toFloat(), area.height + bleed * 2)
+            val layer = auroraLayer(palette, dark, scale, whole)
+            (if (glow.first) fresh else before).record(size = glowLayerSize(whole.width, whole.height)) { drawAurora(layer) }
+        }
+        val shown = if (glow.last == IntSize.Zero) 1f else glow.shown.value
+        // The picture already painted is stretched while the height moves, and gives way to a
+        // new one once it rests.
+        fun draw(layer: GraphicsLayer, of: IntSize, alpha: Float) {
+            layer.alpha = alpha
+            translate(top = -bleed) {
+                scale(1f, (size.height + bleed * 2) / (of.height + bleed * 2), pivot = Offset.Zero) { drawLayer(layer) }
+            }
+        }
+        if (shown < 1f) draw(if (glow.first) before else fresh, glow.last, 1f - shown)
+        if (shown > 0f) draw(if (glow.first) fresh else before, glow.painted, shown)
     }
 }
+
+/** What a sheet's glow is painted for, so a section opening does not repaint it on every frame. */
+private class SheetGlow {
+    var measured by mutableStateOf(IntSize.Zero)
+
+    /** The size the sheet last rested at, which the glow is painted for. */
+    var settled by mutableStateOf(IntSize.Zero)
+    val shown = Animatable(1f)
+
+    var painted = IntSize.Zero
+    var last = IntSize.Zero
+    var first = false
+}
+
+private const val GLOW_SETTLE_MS = 90L
+private const val GLOW_FADE_MS = 160
 
 @Composable
 fun Modifier.glassBackdrop(shape: Shape, solid: Boolean = false, enabled: Boolean = LocalGlass.current): Modifier {

@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -60,10 +61,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaMetadata
+import com.hazel.android.HazelActivity
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.download.playback.MusicNotification
 import com.hazel.android.ui.components.ModalBottomSheet
+import com.hazel.android.ui.player.PlayerActivity
 import com.hazel.android.ui.screens.history.DownloadPropertiesSheet
 import com.hazel.android.util.FileTagReader
 import com.hazel.android.util.FileTags
@@ -115,9 +119,45 @@ object OfflinePlayback {
     var songs: List<OfflineMedia> = emptyList()
         private set
 
+    /** Tells one play from the next, also when both are of the same file. */
+    var playId by mutableIntStateOf(0)
+        private set
+
+    /** True while the song plays on in the bubble, its player closed. */
+    var minimized by mutableStateOf(false)
+        private set
+    internal var bubbleSpot by mutableStateOf(BubbleSpot())
+
+    internal class Resume(val uri: String, val positionMs: Long, val playing: Boolean)
+
+    private var resume: Resume? = null
+    private var attachedId = 0
+    private var resumesPaused = false
+
     fun play(media: OfflineMedia, songs: List<OfflineMedia> = emptyList()) {
+        minimized = false
+        val playing = active
+        if (_media.value?.isVideo == false && playing?.playingUrl == media.uri) {
+            if (playing.phase == com.hazel.android.download.playback.PlaybackController.Phase.FAILED) playing.retry() else playing.play()
+            return
+        }
+        resume = null
+        playId++
         this.songs = songs
         _media.value = media
+    }
+
+    fun minimize() {
+        if (_media.value?.isVideo == false) minimized = true
+    }
+
+    fun expand() {
+        minimized = false
+    }
+
+    /** The app's screen is gone: a closed app forgets its song, one the system let go comes back paused. */
+    fun onScreenDestroyed(finishing: Boolean, recreating: Boolean) {
+        if (finishing) close() else if (!recreating) resumesPaused = true
     }
 
     /**
@@ -126,6 +166,7 @@ object OfflinePlayback {
      */
     fun play(context: Context, entry: HistoryEntry, listed: List<HistoryEntry>? = null) {
         when {
+            entry.isZip -> com.hazel.android.util.MediaOpener.openZip(context, entry)
             com.hazel.android.util.DefaultPlayers.open(context, entry.fileUri, entry.mimeType) -> Unit
             entry.isImage -> com.hazel.android.ui.player.PlayerActivity.viewImage(
                 context, entry.fileUri, entry.mimeType,
@@ -138,6 +179,8 @@ object OfflinePlayback {
     fun close() {
         _media.value = null
         songs = emptyList()
+        minimized = false
+        resume = null
     }
 
     /** The player of the file playing now, so a screen showing that file can show it as playing. */
@@ -149,10 +192,24 @@ object OfflinePlayback {
 
     internal fun attach(controller: com.hazel.android.download.playback.PlaybackController) {
         active = controller
+        attachedId = playId
     }
 
     internal fun detach(controller: com.hazel.android.download.playback.PlaybackController) {
-        if (active === controller) active = null
+        if (active !== controller) return
+        active = null
+        if (_media.value?.isVideo == false && attachedId == playId) {
+            resume = Resume(controller.playingUrl, controller.positionMs, controller.wantsToPlay)
+        }
+    }
+
+    /** Where [media] was when its screen was made anew, such as by a change of the system's theme. */
+    internal fun takeResume(media: OfflineMedia): Resume? {
+        if (_media.value !== media) return null
+        val from = resume?.let { if (resumesPaused) Resume(it.uri, it.positionMs, false) else it }
+        resume = null
+        resumesPaused = false
+        return from
     }
 }
 
@@ -162,7 +219,14 @@ object OfflinePlayback {
  * app left, with the media notification.
  */
 @Composable
-fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boolean = false, songs: List<OfflineMedia> = emptyList()) {
+internal fun OfflinePlayer(
+    media: OfflineMedia,
+    onClose: () -> Unit,
+    startFullscreen: Boolean = false,
+    songs: List<OfflineMedia> = emptyList(),
+    /** Where the music player can be minimized; null closes it instead. */
+    minimize: MusicMinimize? = null
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // A song always has a list, if only of itself.
@@ -173,11 +237,19 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boo
             else -> listOf(media)
         }
     }
+    val resume = remember(media) { OfflinePlayback.takeResume(media)?.takeIf { from -> playlist.any { it.uri == from.uri } } }
+    val first = resume?.uri ?: media.uri
     val controller = rememberPlaybackController(
-        url = media.uri,
+        url = first,
+        startAtMs = resume?.positionMs ?: 0L,
+        playWhenReady = resume?.playing ?: true,
         background = !media.isVideo,
         playlist = remember(playlist) { playlist.map(OfflineMedia::track) },
-        startIndex = playlist.indexOfFirst { it.uri == media.uri }.coerceAtLeast(0),
+        startIndex = playlist.indexOfFirst { it.uri == first }.coerceAtLeast(0),
+        music = remember(media) {
+            val open = if (minimize != null) HazelActivity.openPlayer(context) else PlayerActivity.show(context)
+            MusicNotification(open, onClose).takeIf { !media.isVideo }
+        },
         metadata = media::metadata
     )
     androidx.compose.runtime.DisposableEffect(controller) {
@@ -204,7 +276,7 @@ fun OfflinePlayer(media: OfflineMedia, onClose: () -> Unit, startFullscreen: Boo
             )
         }
     } else {
-        MusicPlayer(list, controller, onClose)
+        MusicPlayer(list, controller, minimize, fileName = media.title, onClose = onClose)
     }
 
     val entry = media.entry

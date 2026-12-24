@@ -7,7 +7,6 @@
 package com.hazel.android.ui.components
 
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -60,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.util.DefaultPlayers
 import com.hazel.android.util.FileApp
 import com.hazel.android.util.FileApps
@@ -89,7 +89,7 @@ fun rememberFilePicker(onPicked: (List<android.net.Uri>) -> Unit): FilePicker {
     fun launch(app: FileApp?) {
         picker.asked = null
         if (app != null && runCatching { launcher.launch(app.intent) }.isSuccess) return
-        Toast.makeText(context, R.string.save_location_error_no_picker, Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, R.string.save_location_error_no_picker, ok = false)
         picked(emptyList())
     }
 

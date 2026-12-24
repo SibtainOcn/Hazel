@@ -12,42 +12,26 @@
 package com.hazel.android.ui.screens.preferences
 
 import android.content.Context
-import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.hazel.android.R
-import com.hazel.android.data.SettingsRepository
-import com.hazel.android.ui.components.rememberHaptics
-import com.hazel.android.ui.screens.studio.StudioChip
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.util.AppIcon
 import com.hazel.android.util.AppShortcuts
 import kotlinx.coroutines.CoroutineScope
@@ -98,9 +82,6 @@ internal fun rememberShareMenuState(): ShareMenuState {
 fun ShareMenuScreen(onBack: () -> Unit) {
     val state = rememberShareMenuState()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // The same setting as Synthesizing's "Instant saves as", offered beside Instant Video.
-    val instantAudioOnly by remember(context) { SettingsRepository.getInstantAudioOnly(context) }.collectAsState(initial = false)
 
     @Composable
     fun entry(target: String, icon: ImageVector, title: Int, summary: Int) {
@@ -112,7 +93,7 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             onCheckedChange = { state.set(target, it) },
             enabled = state.ready,
             onRefused = if (state.isLast(target)) {
-                { Toast.makeText(context, R.string.share_menu_last, Toast.LENGTH_SHORT).show() }
+                { DownloadToasts.say(context, R.string.share_menu_last) }
             } else null
         )
     }
@@ -124,19 +105,8 @@ fun ShareMenuScreen(onBack: () -> Unit) {
     ) {
         SettingsSection(stringResource(R.string.share_menu_videos), listOf(
             { entry(AppIcon.VIDEO, Icons.Filled.VideoLibrary, R.string.share_label_video, R.string.guide_share_video) },
-            {
-                Column {
-                    entry(AppIcon.INSTANT, Icons.Filled.Bolt, R.string.instant_label, R.string.guide_share_instant)
-                    // Keyed so that it is simply there when the screen opens, and slides only on a tap.
-                    key(state.ready) {
-                        AnimatedVisibility(state.isOn(AppIcon.INSTANT)) {
-                            SavesAs(instantAudioOnly) { audioOnly ->
-                                scope.launch { SettingsRepository.setInstantAudioOnly(context, audioOnly) }
-                            }
-                        }
-                    }
-                }
-            }
+            { entry(AppIcon.INSTANT, Icons.Filled.Bolt, R.string.instant_label, R.string.guide_share_instant) },
+            { entry(AppIcon.INSTANT_AUDIO, Icons.Filled.MusicNote, R.string.instant_audio_label, R.string.guide_share_instant_audio) }
         ))
         SettingsSection(stringResource(R.string.share_menu_images), listOf(
             { entry(AppIcon.GALLERY, Icons.Filled.PhotoLibrary, R.string.share_label_gallery, R.string.guide_share_gallery) },
@@ -146,33 +116,5 @@ fun ShareMenuScreen(onBack: () -> Unit) {
             { entry(AppIcon.ADAPTIVE, Icons.Filled.AutoAwesome, R.string.share_label_adaptive, R.string.guide_share_adaptive) },
             { entry(AppIcon.SAVE, Icons.Filled.BookmarkAdd, R.string.save_to_hazel, R.string.guide_share_save) }
         ))
-    }
-}
-
-/** What Instant Video saves, under its row and in line with its text. The chips go below together where they do not fit. */
-@Composable
-private fun SavesAs(audioOnly: Boolean, onPick: (Boolean) -> Unit) {
-    val haptics = rememberHaptics()
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(start = 72.dp, end = 16.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            stringResource(R.string.share_menu_saves_as),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-            modifier = Modifier.padding(end = 8.dp)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(false to R.string.format_sheet_tab_video, true to R.string.format_sheet_tab_audio).forEach { (audio, label) ->
-                StudioChip(stringResource(label), chosen = audio == audioOnly) {
-                    if (audio != audioOnly) {
-                        haptics.pick()
-                        onPick(audio)
-                    }
-                }
-            }
-        }
     }
 }

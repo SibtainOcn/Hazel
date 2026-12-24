@@ -11,22 +11,54 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.hazel.android.R
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.gallery.GalleryZip
 import com.hazel.android.util.HistoryThumbnails
-import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** False while a list is still arriving: pictures not shown before wait, so they don't all land in its first frames. */
+internal val LocalPicturesReady = compositionLocalOf { true }
+
+/** Whether [entry]'s picture already showed since the app was opened. */
+internal fun hasShownPicture(entry: HistoryEntry): Boolean = shown[entry.id]?.let { it.thumbnail == entry.thumbnail } == true
+
+/** Pictures that waited for the list come in one after another, a step apart. */
+private val opening = Mutex()
+private const val PICTURE_STEP_MS = 35L
 
 private enum class Source { LOOKING, COPY, LINK, SYSTEM, NONE }
 
@@ -53,8 +85,10 @@ internal fun HistoryArtworkImage(
     present: Boolean,
     modifier: Modifier,
     alpha: Float,
-    colorFilter: ColorFilter?
+    colorFilter: ColorFilter?,
+    onPicture: (Boolean) -> Unit = {}
 ) {
+    if (entry.isZip) return ZipArtwork(modifier, alpha)
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
 
@@ -83,9 +117,14 @@ internal fun HistoryArtworkImage(
         }
     }
 
+    val ready = LocalPicturesReady.current
+    val waited = remember(entry.id) { last == null && !ready }
+    if (waited && !ready) return
+
     LaunchedEffect(entry.id, entry.thumbnail, present, source) {
         when (source) {
             Source.LOOKING -> {
+                if (waited) opening.withLock { delay(PICTURE_STEP_MS) }
                 val kept = HistoryThumbnails.cached(context, entry.id)
                 if (kept != null) {
                     model = kept
@@ -109,6 +148,7 @@ internal fun HistoryArtworkImage(
             alpha = alpha,
             colorFilter = colorFilter,
             onSuccess = {
+                onPicture(true)
                 // What the file gave is the saved copy by now.
                 val kept = if (source == Source.SYSTEM) Source.COPY else source
                 model?.let { shown[entry.id] = Shown(entry.thumbnail, kept, it) }
@@ -118,6 +158,7 @@ internal fun HistoryArtworkImage(
                 }
             },
             onError = {
+                onPicture(false)
                 shown.remove(entry.id)
                 scope.launch {
                     if (source == Source.COPY || source == Source.SYSTEM) {
@@ -129,4 +170,41 @@ internal fun HistoryArtworkImage(
             modifier = modifier
         )
     }
+}
+
+internal const val ZIP_LABEL = "ZIP"
+
+/** A zip has no picture of its own, so it says what it is, sized to the row, card or tile it is on. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ZipArtwork(modifier: Modifier, alpha: Float) {
+    BoxWithConstraints(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        val side = (minOf(maxWidth, maxHeight) * 0.66f).coerceAtMost(92.dp)
+        Box(
+            modifier = Modifier
+                .size(side)
+                .alpha(alpha)
+                .background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toShape()),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                ZIP_LABEL,
+                fontSize = with(LocalDensity.current) { (side * 0.26f).toSp() },
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/** "10 files" for a zip that is still there, once read; null for anything else. */
+@Composable
+internal fun zipCount(entry: HistoryEntry, present: Boolean): String? {
+    if (!entry.isZip || !present || entry.fileUri.isBlank()) return null
+    val context = LocalContext.current.applicationContext
+    val count by produceState(GalleryZip.knownCount(entry.fileUri), entry.fileUri) {
+        value = GalleryZip.count(context, entry.fileUri)
+    }
+    return count?.let { pluralStringResource(R.plurals.saved_files, it, it) }
 }

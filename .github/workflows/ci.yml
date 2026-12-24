@@ -193,6 +193,9 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/nightly-core' }}
 
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
+
       - name: Lint for crashes
         run: ./gradlew :app:lintGithubDebug -PcrashLint --stacktrace
 

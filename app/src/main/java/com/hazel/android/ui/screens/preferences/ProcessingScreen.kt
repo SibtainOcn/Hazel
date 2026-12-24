@@ -13,7 +13,6 @@ package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.ContentCut
@@ -60,10 +59,9 @@ import kotlinx.coroutines.launch
  * SponsorBlock.
  *
  * These are the same settings the download sheet changes. A change made in the sheet is
- * saved here and a change made here is what the next sheet opens with, so there is one set
- * of settings rather than defaults and overrides that drift apart. The one exception is
- * whether Hazel Instant saves audio or video, which a sheet is told by its tab; the tab a
- * sheet opens on is set here too.
+ * saved here, unless Remember sheet changes (Media settings) is off, and a change made here is what the next
+ * sheet opens with, so there is one set of settings rather than defaults and overrides that
+ * drift apart. The tab a sheet opens on is set here too.
  */
 @Composable
 fun ProcessingScreen(onBack: () -> Unit) {
@@ -71,8 +69,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
         .collectAsState(initial = DownloadOptions())
-    val instantAudioOnly by remember(context) { SettingsRepository.getInstantAudioOnly(context) }
-        .collectAsState(initial = false)
     val repeatChoice by remember(context) { SettingsRepository.getRepeatChoice(context) }
         .collectAsState(initial = RepeatChoice.ASK)
 
@@ -83,6 +79,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
     }
 
     val default = stringResource(R.string.processing_default)
+    val autoContainer = stringResource(R.string.container_auto)
     val sourceDefault = stringResource(R.string.direct_share_audio_language_default)
 
     SettingsScreen(
@@ -94,17 +91,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
         SettingsSection(
             title = stringResource(R.string.processing_section_kind),
             rows = listOf<@Composable () -> Unit>(
-                {
-                    ValueSettingRow(
-                        icon = Icons.Filled.Bolt,
-                        title = stringResource(R.string.processing_instant_save_as),
-                        value = stringResource(
-                            if (instantAudioOnly) R.string.processing_instant_audio_only
-                            else R.string.format_sheet_tab_video
-                        ),
-                        onClick = { dialog = ProcessingDialog.INSTANT_SAVE_AS }
-                    )
-                },
                 {
                     ValueSettingRow(
                         icon = Icons.Filled.Tab,
@@ -233,7 +219,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     ValueSettingRow(
                         icon = Icons.Filled.Audiotrack,
                         title = stringResource(R.string.processing_audio_format),
-                        value = containerLabel(options.audioContainer, default),
+                        value = containerLabel(options.audioContainer, autoContainer),
                         onClick = { dialog = ProcessingDialog.AUDIO_FORMAT }
                     )
                 }
@@ -256,7 +242,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
                     ValueSettingRow(
                         icon = Icons.Filled.Movie,
                         title = stringResource(R.string.processing_video_format),
-                        value = containerLabel(options.videoContainer, default),
+                        value = containerLabel(options.videoContainer, autoContainer),
                         onClick = { dialog = ProcessingDialog.VIDEO_FORMAT }
                     )
                 },
@@ -299,20 +285,6 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
     when (dialog) {
         ProcessingDialog.NONE -> Unit
-
-        ProcessingDialog.INSTANT_SAVE_AS -> SingleChoiceDialog(
-            title = stringResource(R.string.processing_instant_save_as),
-            choices = listOf(
-                false to stringResource(R.string.format_sheet_tab_video),
-                true to stringResource(R.string.processing_instant_audio_only)
-            ),
-            selected = instantAudioOnly,
-            onSelect = { audioOnly ->
-                scope.launch { SettingsRepository.setInstantAudioOnly(context, audioOnly) }
-                close()
-            },
-            onDismiss = close
-        )
 
         ProcessingDialog.SHEET_OPENS_ON -> SingleChoiceDialog(
             title = stringResource(R.string.processing_sheet_opens_on),
@@ -407,7 +379,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
         ProcessingDialog.AUDIO_FORMAT -> SingleChoiceDialog(
             title = stringResource(R.string.processing_audio_format),
-            choices = containerChoices(AUDIO_CONTAINERS, default),
+            choices = containerChoices(AUDIO_CONTAINERS, autoContainer),
             selected = options.audioContainer.takeUnless { it.equals("default", true) }.orEmpty(),
             onSelect = { value ->
                 update { it.copy(audioContainer = value) }
@@ -427,7 +399,7 @@ fun ProcessingScreen(onBack: () -> Unit) {
 
         ProcessingDialog.VIDEO_FORMAT -> SingleChoiceDialog(
             title = stringResource(R.string.processing_video_format),
-            choices = containerChoices(VIDEO_CONTAINERS, default),
+            choices = containerChoices(VIDEO_CONTAINERS, autoContainer),
             selected = options.videoContainer.takeUnless { it.equals("default", true) }.orEmpty(),
             onSelect = { value ->
                 update { it.copy(videoContainer = value) }
@@ -479,7 +451,7 @@ private fun cutModeLabel(mode: CutMode): Int = when (mode) {
 }
 
 private enum class ProcessingDialog {
-    NONE, INSTANT_SAVE_AS, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
+    NONE, SHEET_OPENS_ON, SPONSORBLOCK, SPONSORBLOCK_SERVER, CUT_MODE, BITRATE,
     AUDIO_LANGUAGE, AUDIO_CODEC, AUDIO_FORMAT,
     SUBTITLES, VIDEO_FORMAT, VIDEO_CODEC, VIDEO_QUALITY, RESET
 }

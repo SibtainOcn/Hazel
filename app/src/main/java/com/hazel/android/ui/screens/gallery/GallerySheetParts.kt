@@ -12,7 +12,6 @@
 package com.hazel.android.ui.screens.gallery
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Person
@@ -53,6 +52,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.hazel.android.HazelApp
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.ModalBottomSheet
 import com.hazel.android.ui.theme.sheetBlackColor
 
@@ -68,13 +68,17 @@ internal val GalleryTemplates = TemplateKind(
     normalize = { it.trim().replace('/', '_').replace('\\', '_').replace("..", ".") }
 )
 
-/** The saved gallery defaults, read once; null until they land. Changes stay with this sheet. */
+/**
+ * The saved gallery defaults, read once; null until they land. Changes stay with this sheet.
+ * [start] stands in for them in a sheet opened from another one, which may hold changes of its own.
+ */
 @Composable
-internal fun rememberGalleryOptions(): MutableState<GalleryOptions?> {
+internal fun rememberGalleryOptions(start: GalleryOptions? = null): MutableState<GalleryOptions?> {
     val context = LocalContext.current
-    val cached = SavedGalleryOptions.value
+    val cached = start ?: SavedGalleryOptions.value
     val state = remember { mutableStateOf(cached) }
     LaunchedEffect(Unit) {
+        if (start != null) return@LaunchedEffect
         val saved = SettingsRepository.getGalleryOptions(context).first()
         SavedGalleryOptions.value = saved
         // Settings may have changed since the copy was kept; an edit made in the sheet stays.
@@ -100,13 +104,14 @@ internal fun WarmGalleryOptions() {
 }
 
 internal fun showUnderMaintenance(context: Context) {
-    Toast.makeText(context, R.string.gallery_under_maintenance, Toast.LENGTH_SHORT).show()
+    DownloadToasts.say(context, R.string.gallery_under_maintenance)
 }
 
 /** `JPG · 1080P`, or the type alone when the site gave no size. */
 internal fun galleryTag(item: GalleryItem): String {
     val type = item.extension.uppercase()
-    return if (item.height > 0) "$type · ${item.height}P" else type
+    val lines = if (item.width > 0) minOf(item.width, item.height) else item.height
+    return if (lines > 0) "$type · ${lines}P" else type
 }
 
 @Composable
@@ -157,11 +162,17 @@ internal fun GallerySaveLocation(
     )
 }
 
-/** Keeps a change made in a sheet as the default for the next one, as the video sheet does. */
+/**
+ * Keeps a change made in a sheet as the default for the next one, as the video sheet does, unless
+ * Remember sheet changes is off; the sheet itself holds the change either way.
+ */
 internal fun saveGalleryOptions(context: Context, options: GalleryOptions) {
-    SavedGalleryOptions.value = options
     val app = context.applicationContext
-    HazelApp.instance.applicationScope.launch { SettingsRepository.setGalleryOptions(app, options) }
+    HazelApp.instance.applicationScope.launch {
+        if (!SettingsRepository.getRememberSheetChanges(app).first()) return@launch
+        SavedGalleryOptions.value = options
+        SettingsRepository.setGalleryOptions(app, options)
+    }
 }
 
 /** A sheet a host already shows, which a gallery sheet fills instead of opening its own. */
@@ -209,6 +220,7 @@ internal fun GallerySheetFrame(
         sheetState = sheetState,
         containerColor = sheetBlackColor,
         sheetMaxWidth = sheetMaxWidth,
+        soft = true,
         content = content
     )
 }

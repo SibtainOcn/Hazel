@@ -11,12 +11,14 @@
 
 package com.hazel.android.ui.components
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -26,6 +28,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.util.MediaPresence
+import kotlinx.coroutines.delay
 
 /**
  * Which of [entries] still have their file on the device, kept current while the screen is
@@ -39,15 +42,19 @@ import com.hazel.android.util.MediaPresence
  *
  * The map is returned as it is written to, so a screen that discovers a file is gone while
  * acting on it can say so here rather than waiting for the next return.
+ *
+ * The first read waits [firstAfterMs], so it does not compete with a screen still opening; until
+ * then the last known answers stand.
  */
 @Composable
-fun rememberPresence(entries: List<HistoryEntry>): SnapshotStateMap<Long, Boolean> {
+fun rememberPresence(entries: List<HistoryEntry>, firstAfterMs: Long = 0L): SnapshotStateMap<Long, Boolean> {
     val context = LocalContext.current
     val presence = remember { mutableStateMapOf<Long, Boolean>() }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Counted up rather than observed directly, so the read below has something to key on.
     var round by remember { mutableIntStateOf(0) }
+    var waited by remember { mutableStateOf(firstAfterMs <= 0L) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -61,10 +68,26 @@ fun rememberPresence(entries: List<HistoryEntry>): SnapshotStateMap<Long, Boolea
     }
 
     LaunchedEffect(entries, round) {
-        entries.forEach { entry ->
-            presence[entry.id] = MediaPresence.exists(context, entry.fileUri)
+        if (!waited) {
+            entries.forEach { entry -> MediaPresence.lastKnown(entry.fileUri)?.let { presence[entry.id] = it } }
+            delay(firstAfterMs)
+            waited = true
         }
+        // Answers land together, so the screens reading them redraw a few times rather than once per file.
+        val found = HashMap<Long, Boolean>()
+        var shown = SystemClock.uptimeMillis()
+        entries.forEach { entry ->
+            found[entry.id] = MediaPresence.exists(context, entry.fileUri)
+            if (SystemClock.uptimeMillis() - shown >= PUBLISH_MS) {
+                presence.putAll(found)
+                found.clear()
+                shown = SystemClock.uptimeMillis()
+            }
+        }
+        presence.putAll(found)
     }
 
     return presence
 }
+
+private const val PUBLISH_MS = 60L

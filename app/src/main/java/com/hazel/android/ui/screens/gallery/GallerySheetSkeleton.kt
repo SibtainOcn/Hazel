@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.sheetRow
+import com.hazel.android.ui.components.rememberSheetRows
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,8 +67,9 @@ import com.hazel.android.ui.screens.download.SheetTab
 internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
+    val rows = rememberSheetRows(6)
     Column(modifier = modifier.padding(horizontal = 20.dp)) {
-        SheetHeaderLayout {
+        SheetHeaderLayout(modifier = Modifier.sheetRow(rows, 0)) {
             Column {
                 ShimmerLabel(
                     stringResource(R.string.format_sheet_fetching),
@@ -87,7 +90,7 @@ internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.sheetRow(rows, 1).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(modifier = Modifier.offset(x = -SHEET_TAB_PADDING)) {
                 SheetTab(label = stringResource(R.string.gallery_image), selected = true, enabled = false, onClick = {})
             }
@@ -111,7 +114,8 @@ internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
             summary = "",
             loading = true,
             expanded = false,
-            onToggle = {}
+            onToggle = {},
+            modifier = Modifier.sheetRow(rows, 2)
         ) {}
         SheetSection(
             icon = Icons.Outlined.PhotoSizeSelectLarge,
@@ -120,7 +124,8 @@ internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
             summary = "",
             loading = true,
             expanded = true,
-            onToggle = {}
+            onToggle = {},
+            modifier = Modifier.sheetRow(rows, 3)
         ) {
             ShimmerHost(modifier = Modifier.fillMaxWidth(), fast = true) { FormatRowShimmer() }
         }
@@ -130,7 +135,8 @@ internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
             title = stringResource(R.string.format_sheet_save_dir),
             summary = saveDirs.labelOf(SaveKind.GALLERY),
             expanded = false,
-            onToggle = {}
+            onToggle = {},
+            modifier = Modifier.sheetRow(rows, 4)
         ) {}
         SheetSection(
             icon = Icons.Outlined.Tune,
@@ -139,7 +145,8 @@ internal fun GallerySheetSkeleton(modifier: Modifier = Modifier) {
             summary = "",
             loading = true,
             expanded = false,
-            onToggle = {}
+            onToggle = {},
+            modifier = Modifier.sheetRow(rows, 5)
         ) {}
         Spacer(modifier = Modifier.height(28.dp))
     }

@@ -20,7 +20,7 @@ import com.hazel.android.R
 
 /**
  * Which icon Hazel shows on the home screen and in the share menu. Each icon has its own
- * launcher entry and its own four share entries in the manifest; exactly one set is on, and
+ * launcher entry and its own share entries in the manifest; exactly one set is on, and
  * the package manager's own state is the only record of which one, so nothing needs saving or
  * backing up. The same holds for share entries the user hid: a hidden entry is simply off,
  * and changing the icon carries that over.
@@ -39,7 +39,7 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
     private fun components(context: Context) =
         listOf(launcherComponent(context)) + SHARE_TARGETS.map { shareComponent(context, it) }
 
-    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off, except Adaptive and Save to Hazel. */
+    /** Whether this icon's entry for [target] is on; classic entries are on unless turned off, except those outside [DEFAULT_SHOWN]. */
     private fun isOn(context: Context, target: String) =
         isOn(context.packageManager.getComponentEnabledSetting(shareComponent(context, target)), this == CLASSIC && target in DEFAULT_SHOWN)
 
@@ -51,13 +51,14 @@ enum class AppIcon(private val suffix: String, private val launcher: String, @St
 
         const val VIDEO = "VideoShareActivity"
         const val INSTANT = "InstantShareActivity"
+        const val INSTANT_AUDIO = "InstantAudioShareActivity"
         const val GALLERY = "GalleryShareActivity"
         const val INSTANT_GALLERY = "InstantGalleryShareActivity"
         const val ADAPTIVE = "AdaptiveShareActivity"
         const val SAVE = "SaveShareActivity"
-        val SHARE_TARGETS = listOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY, ADAPTIVE, SAVE)
+        val SHARE_TARGETS = listOf(VIDEO, INSTANT, INSTANT_AUDIO, GALLERY, INSTANT_GALLERY, ADAPTIVE, SAVE)
 
-        /** What shows on a fresh install: every entry but Adaptive and Save to Hazel, which are turned on by hand. */
+        /** What shows on a fresh install: every entry but Instant Audio, Adaptive and Save to Hazel, which are turned on by hand. */
         private val DEFAULT_SHOWN = setOf(VIDEO, INSTANT, GALLERY, INSTANT_GALLERY)
 
         /** A component state read as on or off; the default is what the manifest says. */

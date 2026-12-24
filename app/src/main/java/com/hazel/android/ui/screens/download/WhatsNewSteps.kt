@@ -11,42 +11,27 @@
 
 package com.hazel.android.ui.screens.download
 
-import androidx.compose.material.icons.filled.Lyrics
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.outlined.CallToAction
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,30 +41,36 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.hazel.android.R
 import com.hazel.android.ui.components.rememberAnimationsOn
-import com.hazel.android.ui.navigation.HazelPill
-import com.hazel.android.ui.navigation.TOOLS
-import com.hazel.android.ui.navigation.fitting
 import com.hazel.android.ui.screens.preferences.ShapedIcon
-import com.hazel.android.ui.theme.accentInk
 import kotlinx.coroutines.delay
 
-private enum class From { SIDE, SMALL }
+private class Highlight(val icon: ImageVector, val shape: RoundedPolygon, @StringRes val title: Int, @StringRes val desc: Int)
 
-/** Springs in after [wait] ms, from the side or from small. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val HIGHLIGHTS = listOf(
+    Highlight(Icons.Outlined.PictureInPictureAlt, MaterialShapes.Cookie9Sided, R.string.whats_new_player_title, R.string.whats_new_player_desc),
+    Highlight(Icons.Outlined.Notifications, MaterialShapes.Cookie7Sided, R.string.whats_new_notification_title, R.string.whats_new_notification_desc),
+    Highlight(Icons.Outlined.Headphones, MaterialShapes.Cookie6Sided, R.string.whats_new_audio_title, R.string.whats_new_audio_desc),
+    Highlight(Icons.Outlined.CallToAction, MaterialShapes.Cookie4Sided, R.string.whats_new_tabs_title, R.string.whats_new_tabs_desc),
+    Highlight(Icons.Outlined.Terminal, MaterialShapes.Cookie12Sided, R.string.whats_new_args_title, R.string.whats_new_args_desc),
+    Highlight(Icons.Outlined.FolderZip, MaterialShapes.Square, R.string.whats_new_zip_title, R.string.whats_new_zip_desc),
+    Highlight(Icons.Outlined.Download, MaterialShapes.SoftBurst, R.string.whats_new_downloads_title, R.string.whats_new_downloads_desc)
+)
+
+/** Springs in after [wait] ms, from the side. Only the layer moves, so nothing recomposes on the way. */
 @Composable
-private fun Modifier.arriving(wait: Int, from: From = From.SIDE): Modifier {
+private fun Modifier.arriving(wait: Int): Modifier {
     val moving = rememberAnimationsOn()
     val here = remember { Animatable(if (moving) 0f else 1f) }
     LaunchedEffect(Unit) {
@@ -90,143 +81,42 @@ private fun Modifier.arriving(wait: Int, from: From = From.SIDE): Modifier {
     val side = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     return graphicsLayer {
         alpha = here.value.coerceIn(0f, 1f)
-        if (from == From.SIDE) translationX = (1f - here.value) * 36.dp.toPx() * side
-        else {
-            scaleX = 0.6f + 0.4f * here.value
-            scaleY = scaleX
-        }
+        translationX = (1f - here.value) * 36.dp.toPx() * side
     }
 }
 
+/** The release's main features, one short row each. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ThanksStep() {
-    val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 16.dp, bottom = 6.dp)) {
-        Text(
-            stringResource(R.string.whats_new_thanks_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-            color = scheme.onSurface, modifier = Modifier.arriving(60)
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.whats_new_thanks_body), style = MaterialTheme.typography.bodyMedium,
-            color = scheme.onSurfaceVariant, modifier = Modifier.arriving(140)
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.arriving(220)) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(32.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(scheme.primary.copy(alpha = 0.16f))
-            ) { Icon(painterResource(R.drawable.ic_hazel_bolt), contentDescription = null, tint = accentInk(), modifier = Modifier.size(17.dp)) }
-            Spacer(Modifier.width(10.dp))
+internal fun FeaturesStep() {
+    Column(Modifier.fillMaxWidth()) {
+        // layout-safe: the version keeps its width and the title wraps in the rest of the row
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.arriving(60)) {
+            Box(Modifier.weight(1f)) { StepTitle(stringResource(R.string.whats_new_highlights_title)) }
             Text(
-                stringResource(R.string.whats_new_thanks_by), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                color = scheme.onSurface, modifier = Modifier.weight(1f)
+                stringResource(R.string.whats_new_version, WhatsNew.RELEASE_ID), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.padding(start = 12.dp)
             )
         }
-    }
-}
-
-private val CAN = listOf(
-    Icons.Filled.VideoLibrary to R.string.whats_new_join_videos,
-    Icons.Filled.LibraryMusic to R.string.whats_new_join_songs,
-    Icons.Filled.ContentCut to R.string.studio_tool_split,
-    Icons.Filled.Crop to R.string.studio_tool_crop,
-    Icons.Filled.TextFields to R.string.studio_tool_text,
-    Icons.Filled.Lyrics to R.string.lyrics_tool_title,
-    Icons.Filled.Layers to R.string.studio_tool_overlay,
-    Icons.Filled.Draw to R.string.studio_tool_draw
-)
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun StudioStep(toolsOpen: Boolean, onToolsOpen: (Boolean) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Panel(60) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ShapedIcon(Icons.Filled.GraphicEq, MaterialShapes.Cookie7Sided.toShape(), 46.dp)
-                Spacer(Modifier.width(12.dp))
-                Words(R.string.whats_new_studio_title, R.string.whats_new_studio_desc, Modifier.weight(1f))
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(top = 14.dp)
-            ) {
-                CAN.forEachIndexed { i, (icon, label) ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .arriving(220 + i * 45, From.SMALL)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(scheme.onSurface.copy(alpha = 0.07f))
-                            .padding(start = 9.dp, end = 11.dp, top = 6.dp, bottom = 6.dp)
-                    ) {
-                        Icon(icon, contentDescription = null, tint = accentInk(), modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
-                    }
-                }
-            }
-        }
-        Panel(140) {
-            val moving = rememberAnimationsOn()
-            // layout-safe: the pill shrinks its own label, the words wrap in the rest of the row
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Words(R.string.whats_new_logo_title, R.string.whats_new_logo_desc, Modifier.weight(1f))
-                Spacer(Modifier.width(12.dp))
-                Box(Modifier.widthIn(max = 150.dp)) { HazelPill(toolsOpen, moving) { onToolsOpen(!toolsOpen) } }
-            }
-            AnimatedVisibility(
-                toolsOpen,
-                enter = if (moving) expandVertically(spring(0.8f, 300f)) + fadeIn() else EnterTransition.None,
-                exit = if (moving) shrinkVertically(spring(1f, 500f)) + fadeOut() else ExitTransition.None
-            ) { ToolTiles() }
-        }
-    }
-}
-
-/** What the Hazel button holds, to look at. */
-@Composable
-private fun ToolTiles() {
-    val scheme = MaterialTheme.colorScheme
-    val style = MaterialTheme.typography.labelMedium
-    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        (0..TOOLS.size).chunked(3).forEach { line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                line.forEach { i ->
-                    val tool = TOOLS.getOrNull(i)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .arriving(60 + i * 40, From.SMALL)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(scheme.onSurface.copy(alpha = 0.07f))
-                            .padding(horizontal = 4.dp, vertical = 11.dp)
-                    ) {
-                        Icon(tool?.icon?.invoke() ?: painterResource(R.drawable.incognito), contentDescription = null, tint = accentInk(), modifier = Modifier.size(21.dp))
+        Spacer(Modifier.height(18.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            HIGHLIGHTS.forEachIndexed { i, item ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.arriving(120 + i * 60)) {
+                    ShapedIcon(item.icon, item.shape.toShape(), 40.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            stringResource(tool?.label ?: R.string.nav_incognito), style = style, color = scheme.onSurface, textAlign = TextAlign.Center,
-                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = fitting(style)
+                            stringResource(item.title), style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            stringResource(item.desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Panel(wait: Int, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().arriving(wait).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)).padding(16.dp), content = content)
-}
-
-@Composable
-private fun Words(title: Int, text: Int, modifier: Modifier) {
-    Column(modifier) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

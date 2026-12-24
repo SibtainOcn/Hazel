@@ -11,6 +11,12 @@
 
 package com.hazel.android.ui.share
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import androidx.lifecycle.lifecycleScope
+import com.hazel.android.ui.components.heldWhileLeaving
+import com.hazel.android.ui.components.SheetLeave
+import com.hazel.android.ui.components.LocalSheetLeave
 import com.hazel.android.ui.components.player.PlayRequests
 import com.hazel.android.ui.components.player.canStream
 import com.hazel.android.ui.components.HapticGate
@@ -28,6 +34,7 @@ import com.hazel.android.ui.screens.download.rememberListedRecords
 import com.hazel.android.ui.screens.download.rememberRepeatChoice
 import com.hazel.android.ui.screens.download.rememberRepeatGuard
 import com.hazel.android.ui.screens.download.rememberSaveDirPicker
+import com.hazel.android.ui.screens.download.rememberSheetOptions
 import androidx.compose.ui.res.stringResource
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.GenericFormats
@@ -66,7 +73,6 @@ import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModelHolder
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
@@ -89,7 +95,7 @@ import com.hazel.android.gallery.queue.GalleryDownloadRequest
 import com.hazel.android.gallery.queue.GalleryQueue
 
 /** The share targets, told apart by the component they were launched through. */
-private enum class ShareMode { VIDEO, INSTANT_VIDEO, GALLERY, INSTANT_GALLERY }
+private enum class ShareMode { VIDEO, INSTANT_VIDEO, INSTANT_AUDIO, GALLERY, INSTANT_GALLERY }
 
 /**
  * Builds a dark-only color scheme using the user's selected accent color.
@@ -182,6 +188,12 @@ class ShareOverlayActivity : ComponentActivity() {
 
     private var fromApp by mutableStateOf(false)
 
+    /** Lets the open sheet glide out before the overlay closes. */
+    private val sheetLeave = SheetLeave { closeOverlay() }
+    private var leaveLimit: Job? = null
+    /** Starts the sheet over for a link shared while the last one's was on its way out. */
+    private var round by mutableIntStateOf(0)
+
     /** Shared to Hazel Adaptive and not yet handed to the other engine: one engine finding nothing tries the other. */
     private var adaptiveFallback by mutableStateOf(false)
 
@@ -190,6 +202,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
     private fun Intent.shareMode(): ShareMode = if (getBooleanExtra(EXTRA_GALLERY, false)) ShareMode.GALLERY else when (component?.className?.let(com.hazel.android.util.AppIcon::baseName)) {
         INSTANT_ALIAS -> ShareMode.INSTANT_VIDEO
+        com.hazel.android.util.AppIcon.INSTANT_AUDIO -> ShareMode.INSTANT_AUDIO
         GALLERY_ALIAS -> ShareMode.GALLERY
         INSTANT_GALLERY_ALIAS -> ShareMode.INSTANT_GALLERY
         else -> ShareMode.VIDEO
@@ -234,7 +247,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
     /** A shared link is read next: have its engine loaded for it. */
     private fun warmEngine() {
-        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO) com.hazel.android.runtime.EngineRuntime.warm(this)
+        if (mode == ShareMode.VIDEO || mode == ShareMode.INSTANT_VIDEO || mode == ShareMode.INSTANT_AUDIO) com.hazel.android.runtime.EngineRuntime.warm(this)
         else com.hazel.android.runtime.EngineSpares.warm(this, com.hazel.android.gallery.GalleryDlEngine.SPARE)
     }
 
@@ -281,15 +294,15 @@ class ShareOverlayActivity : ComponentActivity() {
             // Keyed on the link, so a second share delivered to this same sheet starts over
             // on the new link: its read, its placeholder and every choice on the sheet.
             val url = sharedUrl
-            key(url) {
+            key(url, round) {
                 val scope = rememberCoroutineScope()
                 val downloadViewModel = remember { DownloadViewModelHolder.get() }
                 val state by downloadViewModel.state.collectAsState()
                 val formatsReading by downloadViewModel.formatsReading.collectAsState()
                 val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
 
-                val options by remember(this) { SettingsRepository.getDownloadOptions(this) }
-                    .collectAsState(initial = DownloadOptions())
+                val sheetOptions = rememberSheetOptions()
+                val options = sheetOptions.current
                 val saveDirs by remember(this) { SettingsRepository.getSaveDirs(this) }.collectAsState(initial = SaveDirs())
                 val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
                 // The kind whose folder the picker is choosing, set as it opens.
@@ -354,13 +367,14 @@ class ShareOverlayActivity : ComponentActivity() {
 
                 OverlayTheme(accentName, glass, GlassStyle.fromKey(glassStyle)) {
                     androidx.compose.runtime.CompositionLocalProvider(
-                        com.hazel.android.ui.screens.download.LocalFailureLog provides openLog.takeIf { failedEntry != null }
+                        com.hazel.android.ui.screens.download.LocalFailureLog provides openLog.takeIf { failedEntry != null },
+                        LocalSheetLeave provides sheetLeave
                     ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val readHere = readStarted && state.url == url
-                        val results = if (readHere) state.results else emptyList()
+                        val results = heldWhileLeaving(if (readHere) state.results else emptyList())
                         val listed = rememberListedRecords(results)
-                        val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
+                        val failure = heldWhileLeaving(state.errorLog?.takeIf { readHere && !state.isFetching })
                         // Hazel Adaptive: yt-dlp found no video, so gallery-dl reads the link instead.
                         val toGallery = failure != null && mode == ShareMode.VIDEO && adaptiveFallback && AdaptiveShare.videoMissed(failure)
                         LaunchedEffect(toGallery) {
@@ -396,11 +410,11 @@ class ShareOverlayActivity : ComponentActivity() {
                                     // Kept open until the videos are queued, so their download starts in the foreground.
                                     scope.launch {
                                         videos?.join()
-                                        closeOverlay()
+                                        leaveOverlay()
                                     }
                                 },
                                 onTune = { openInApp("gallery_settings") },
-                                onClose = { closeOverlay() },
+                                onClose = { leaveOverlay() },
                                 // Hazel Adaptive: gallery-dl has nothing here, so yt-dlp reads the link instead.
                                 onNothing = if (adaptiveFallback) {
                                     { switchEngine(ShareMode.VIDEO) }
@@ -421,7 +435,7 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             // Said by the queue toast; a failure lands in Failed and, for a
                             // video, in a notification, as any background download's does.
-                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO -> {
+                            mode == ShareMode.INSTANT_GALLERY || mode == ShareMode.INSTANT_VIDEO || mode == ShareMode.INSTANT_AUDIO -> {
                                 val haptics = rememberHaptics()
                                 LaunchedEffect(Unit) {
                                     com.hazel.android.util.HapticSwitch.settle(applicationContext)
@@ -460,12 +474,10 @@ class ShareOverlayActivity : ComponentActivity() {
 
                             results.size > 1 -> BatchDownloadSheet(
                                 results = results,
-                                onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present,
+                                onDevice = heldWhileLeaving(if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else listed.present),
                                 sourceUrl = url,
                                 options = options,
-                                onOptionsChange = { changed ->
-                                    scope.launch { SettingsRepository.setDownloadOptions(this@ShareOverlayActivity, changed) }
-                                },
+                                onOptionsChange = sheetOptions.change,
                                 saveDirs = saveDirs,
                                 onPickSaveDir = pickSaveDir,
                                 onResetSaveDir = resetSaveDir,
@@ -476,12 +488,12 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onDownload = { plans, picks ->
                                     settleTappedFailure(url)
                                     downloadViewModel.startBatch(applicationContext, plans, options.with(picks), saveDirs = saveDirs, sourceUrl = url)
-                                    closeOverlay()
+                                    leaveOverlay()
                                 },
                                 onDismiss = { closeOverlay() },
                                 onSave = { plans, picks ->
                                     com.hazel.android.download.SavedDownloads.saveSet(applicationContext, plans, options.with(picks), saveDirs, url)
-                                    closeOverlay()
+                                    leaveOverlay()
                                 }
                             )
 
@@ -500,9 +512,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                         { PlayRequests.play(item); closeOverlay() }
                                     },
                                     options = options,
-                                    onOptionsChange = { changed ->
-                                        scope.launch { SettingsRepository.setDownloadOptions(this@ShareOverlayActivity, changed) }
-                                    },
+                                    onOptionsChange = sheetOptions.change,
                                     saveDirs = saveDirs,
                                     // The ladder is a full answer on its own, so no skeleton
                                     // stands under it; the header says the link is being read.
@@ -515,7 +525,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                     onPickSaveDir = pickSaveDir,
                                     onResetSaveDir = resetSaveDir,
                                     onDownload = { format, audioLanguage, title, author, oneOff ->
-                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::closeOverlay) { approved ->
+                                        repeatGuard.check(resolved ?: info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = ::leaveOverlay) { approved ->
                                             if (resolved != null) {
                                                 settleTappedFailure(url)
                                                 downloadViewModel.startDownload(
@@ -544,7 +554,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                                     onQueued = tappedFailureSettler(url)
                                                 )
                                             }
-                                            closeOverlay()
+                                            leaveOverlay()
                                         }
                                     },
                                     onDismiss = { closeOverlay() },
@@ -558,7 +568,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                             )
                                         } ?: com.hazel.android.data.SavedItem(url = url, gallery = false)
                                         com.hazel.android.download.SavedDownloads.save(applicationContext, listOf(item))
-                                        closeOverlay()
+                                        leaveOverlay()
                                     }
                                 )
                             }
@@ -612,16 +622,25 @@ class ShareOverlayActivity : ComponentActivity() {
         fromApp = intent.hasExtra(EXTRA_RETRY_OF) || intent.hasExtra(EXTRA_SAVED_CHAIN)
         warmEngine()
         startShare(url, intent)
+        if (sheetLeave.leaving) {
+            leaveLimit?.cancel()
+            sheetLeave.leaving = false
+            round++
+        }
         sharedUrl = url
     }
 
     /** Hands an instant share its download, outside the composition so closing cannot cancel it. */
     private fun startShare(url: String, intent: Intent) {
         when (mode) {
-            ShareMode.VIDEO -> com.hazel.android.util.AppShortcuts.reportShared(this, instant = false)
+            ShareMode.VIDEO -> com.hazel.android.util.AppShortcuts.reportShared(this, com.hazel.android.util.AppIcon.VIDEO)
             ShareMode.INSTANT_VIDEO -> {
-                com.hazel.android.util.AppShortcuts.reportShared(this, instant = true)
+                com.hazel.android.util.AppShortcuts.reportShared(this, INSTANT_ALIAS)
                 DownloadViewModelHolder.get().instantDownload(this, url, intent.audioOnlyOverride())
+            }
+            ShareMode.INSTANT_AUDIO -> {
+                com.hazel.android.util.AppShortcuts.reportShared(this, com.hazel.android.util.AppIcon.INSTANT_AUDIO)
+                DownloadViewModelHolder.get().instantDownload(this, url, audioOnlyOverride = true)
             }
             ShareMode.GALLERY -> recordLink(url)
             ShareMode.INSTANT_GALLERY -> {
@@ -682,6 +701,9 @@ class ShareOverlayActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Closes the overlay even if its sheet never says it is out. */
+        private const val LEAVE_LIMIT_MS = 800L
+
         const val INSTANT_ALIAS = com.hazel.android.util.AppIcon.INSTANT
         const val GALLERY_ALIAS = com.hazel.android.util.AppIcon.GALLERY
 
@@ -744,7 +766,19 @@ class ShareOverlayActivity : ComponentActivity() {
     private fun Intent.audioOnlyOverride(): Boolean? =
         if (hasExtra(EXTRA_AUDIO_ONLY)) getBooleanExtra(EXTRA_AUDIO_ONLY, false) else null
 
+    /** Closes once the open sheet has glided out, or at once with none open. What it was asked for has already started. */
+    private fun leaveOverlay() {
+        if (sheetLeave.leaving) return
+        if (sheetLeave.sheets == 0) return closeOverlay()
+        sheetLeave.leaving = true
+        leaveLimit = lifecycleScope.launch {
+            delay(LEAVE_LIMIT_MS)
+            closeOverlay()
+        }
+    }
+
     private fun closeOverlay() {
+        if (isFinishing) return
         val chained = intent?.getBooleanExtra(EXTRA_SAVED_CHAIN, false) == true
         finishAndRemoveTask()
         if (chained) com.hazel.android.download.SavedDownloads.openNextSheet(applicationContext)

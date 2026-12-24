@@ -508,7 +508,11 @@ object BackupRepository {
             }
         }
         if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
-        if (BackupCategory.SETTINGS in categories) ShareMenuBackup.restore(context)
+        if (BackupCategory.SETTINGS in categories) {
+            ShareMenuBackup.restore(context)
+            // A backup from an older version can bring the old choice back.
+            InstantAudioMove.run(context)
+        }
         val language = contents.language
         if (BackupCategory.SETTINGS in categories && language != null && language != AppLocale.tag(context)) {
             withContext(Dispatchers.Main) { runCatching { AppLocale.set(context, language) } }

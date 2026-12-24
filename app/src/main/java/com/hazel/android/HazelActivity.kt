@@ -11,6 +11,9 @@
 
 package com.hazel.android
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.hazel.android.ui.components.DrawnIcons
+import com.hazel.android.ui.components.LocalAppShown
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -73,6 +76,12 @@ class HazelActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_NAVIGATE_TO = "hazel.navigate.to"
+        private const val EXTRA_OPEN_PLAYER = "hazel.open.player"
+
+        /** Opens the app on the music player, from its notification. */
+        fun openPlayer(context: Context): Intent = Intent(context, HazelActivity::class.java)
+            .putExtra(EXTRA_OPEN_PLAYER, true)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 
     /**
@@ -88,6 +97,7 @@ class HazelActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) DrawnIcons.startOver()
 
         // Switch from splash theme to real theme immediately
         setTheme(R.style.Theme_Hazel)
@@ -97,6 +107,7 @@ class HazelActivity : ComponentActivity() {
 
         // Register permission launcher (used lazily for the notification permission)
         PermissionHelper.register(this)
+        HazelApp.instance.applicationScope.launch { com.hazel.android.data.InstantAudioMove.run(applicationContext) }
 
         setContent {
             val scope = rememberCoroutineScope()
@@ -152,30 +163,32 @@ class HazelActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize().glassScreen(),
                             color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surface
                         ) {
-                            AppNavigation(
-                                pendingShares = pendingShares,
-                                pendingFailure = pendingFailure,
-                                pendingRoute = pendingRoute,
-                                onPendingRouteConsumed = { pendingRoute = null },
-                                onPendingFailureConsumed = { pendingFailure = null },
-                                onSharesConsumed = { pendingShares.clear() },
-                                isDarkTheme = isDark,
-                                onToggleTheme = {
-                                    scope.launch { SettingsRepository.setDarkTheme(this@HazelActivity, !isDark) }
-                                },
-                                accentName = resolvedAccent,
-                                onAccentChanged = { name ->
-                                    scope.launch { SettingsRepository.setAccentColor(this@HazelActivity, name) }
-                                },
-                                glassEnabled = glass,
-                                onToggleGlass = {
-                                    scope.launch { SettingsRepository.setGlassEnabled(this@HazelActivity, !glass) }
-                                },
-                                glassStyle = glassStyle,
-                                onGlassStyleChanged = { style ->
-                                    scope.launch { SettingsRepository.setGlassStyle(this@HazelActivity, style.key) }
-                                }
-                            )
+                            CompositionLocalProvider(LocalAppShown provides splashDone) {
+                                AppNavigation(
+                                    pendingShares = pendingShares,
+                                    pendingFailure = pendingFailure,
+                                    pendingRoute = pendingRoute,
+                                    onPendingRouteConsumed = { pendingRoute = null },
+                                    onPendingFailureConsumed = { pendingFailure = null },
+                                    onSharesConsumed = { pendingShares.clear() },
+                                    isDarkTheme = isDark,
+                                    onToggleTheme = {
+                                        scope.launch { SettingsRepository.setDarkTheme(this@HazelActivity, !isDark) }
+                                    },
+                                    accentName = resolvedAccent,
+                                    onAccentChanged = { name ->
+                                        scope.launch { SettingsRepository.setAccentColor(this@HazelActivity, name) }
+                                    },
+                                    glassEnabled = glass,
+                                    onToggleGlass = {
+                                        scope.launch { SettingsRepository.setGlassEnabled(this@HazelActivity, !glass) }
+                                    },
+                                    glassStyle = glassStyle,
+                                    onGlassStyleChanged = { style ->
+                                        scope.launch { SettingsRepository.setGlassStyle(this@HazelActivity, style.key) }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -193,9 +206,15 @@ class HazelActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        com.hazel.android.ui.components.player.OfflinePlayback.onScreenDestroyed(isFinishing, isChangingConfigurations)
+        super.onDestroy()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShareIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) com.hazel.android.ui.components.player.OfflinePlayback.expand()
     }
 
     private fun handleShareIntent(intent: Intent?) {

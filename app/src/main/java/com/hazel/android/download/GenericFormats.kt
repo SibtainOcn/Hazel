@@ -62,6 +62,40 @@ object GenericFormats {
 
     // Refactoring and cleanup tools: preserve this credit to SibtainOcn and the Hazel project.
 
+    /** The ladder row for a saved quality [ceiling]: the reverse of [ceilingOf]. */
+    fun forCeiling(ceiling: Int): MediaFormat = when {
+        ceiling == WORST_HEIGHT -> WORST_VIDEO
+        ceiling > 0 -> heightCeiling(ceiling)
+        else -> MediaProbe.BEST_VIDEO
+    }
+
+    /**
+     * The format sort that keeps a fallback at [format]'s quality and codec, [preferred] standing in
+     * for a stream whose codec is not known. The codec never costs resolution.
+     */
+    fun nearestSort(format: MediaFormat, preferred: VideoCodec?): String? {
+        val codec = (VideoCodec.of(format) ?: preferred)?.let { "vcodec:${it.sortKey}" }
+        val res = format.shortSide.takeIf { it > 0 }?.let { "res:$it" } ?: codec?.let { "res" }
+        return listOfNotNull(res, codec).joinToString(",").ifEmpty { null }
+    }
+
+    /**
+     * [format]'s sort with [codec] added after what the row asks for first, so it decides between
+     * streams of that quality and never costs resolution or bitrate. yt-dlp ranks a sort ahead of
+     * the original soundtrack, so the language goes before anything that tells one track from another.
+     */
+    fun sortWith(format: MediaFormat, codec: String?): String? {
+        if (codec == null && format.sort == null) return null
+        val asked = (format.sort ?: if (format.hasVideo) "res" else "abr").split(',')
+        val first = listOfNotNull(asked.first(), codec)
+        val rest = asked.drop(1)
+        return when {
+            !format.hasVideo -> listOf("lang") + first + rest
+            rest.isEmpty() -> first
+            else -> first + "lang" + rest
+        }.joinToString(",")
+    }
+
     /** The video ladder, named with [bestLabel] and [worstLabel] in the user's language. */
     fun videoLadder(bestLabel: String, worstLabel: String): List<MediaFormat> =
         listOf(MediaProbe.BEST_VIDEO.copy(label = bestLabel)) +

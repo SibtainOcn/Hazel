@@ -11,6 +11,10 @@
 
 package com.hazel.android.ui.screens.download
 
+import kotlinx.coroutines.delay
+import com.hazel.android.ui.components.LocalAppShown
+import com.hazel.android.ui.components.heldWhileLeaving
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import com.hazel.android.ui.components.player.miniWidth
@@ -27,6 +31,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
+import com.hazel.android.ui.navigation.Screen
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
@@ -37,15 +42,9 @@ import com.hazel.android.ui.components.ArrivingCard
 import com.hazel.android.ui.components.rememberScrollShrink
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -126,7 +125,6 @@ import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.RepeatChoice
 import com.hazel.android.download.BatchState
-import com.hazel.android.download.DownloadOptions
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.MediaKeys
@@ -150,6 +148,9 @@ import com.hazel.android.ui.components.player.InlinePlayer
 import com.hazel.android.download.playback.PlaybackController
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.PlayArrow
+import com.hazel.android.download.DownloadToasts
+
+private const val WHATS_NEW_WAIT_MS = 2_000L
 
 /**
  * Paste one link or several, read what the sources offer, pick formats, download.
@@ -181,8 +182,6 @@ fun DownloadScreen(
     val formatsReading by downloadViewModel.formatsReading.collectAsState()
     val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
 
-    val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
-        .collectAsState(initial = DownloadOptions())
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }.collectAsState(initial = SaveDirs())
     val lyricsSettings = com.hazel.android.ui.screens.lyrics.rememberLyricsSettings()
 
@@ -202,6 +201,7 @@ fun DownloadScreen(
     // rather than animated into place: a card sliding around under a moving progress bar
     // is harder to read than one that is simply where it belongs.
     val listState = rememberLazyListState()
+    val barRoom = com.hazel.android.ui.components.LocalBottomBarRoom.current
     if (header != null) {
         androidx.compose.runtime.SideEffect {
             header.canCollapse = { state.results.isNotEmpty() && (listState.canScrollForward || listState.canScrollBackward) }
@@ -373,9 +373,12 @@ fun DownloadScreen(
         .collectAsState(initial = null as String?)
     var whatsNewDecided by rememberSaveable { mutableStateOf(false) }
     var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(guideSeen, whatsNewSeen) {
-        if (whatsNewDecided) return@LaunchedEffect
+    val appShown = LocalAppShown.current
+    LaunchedEffect(guideSeen, whatsNewSeen, appShown) {
+        if (whatsNewDecided || !appShown) return@LaunchedEffect
         val show = WhatsNew.shouldShow(guideSeen, whatsNewSeen) ?: return@LaunchedEffect
+        // Home gets a moment to finish loading once the splash has gone.
+        if (show) delay(WHATS_NEW_WAIT_MS)
         whatsNewDecided = true
         if (show) {
             whatsNewOpen = true
@@ -413,6 +416,8 @@ fun DownloadScreen(
                 url = state.searchQuery.ifBlank { state.url },
                 shineProgress = searchBarShine.value,
                 fetching = if (state.isFetching && state.fetchDone >= 0) state.fetchDone to state.fetchCount else null,
+                reading = state.isFetching,
+                hasResults = state.results.isNotEmpty(),
                 onOpenSearch = { searchOpen = true },
                 onMenuOpen = { homeMenuOpen = true },
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -471,7 +476,7 @@ fun DownloadScreen(
                             // Kept only while there are cards: on an empty screen it made the
                             // list taller than its space, and the hint sat that much above the
                             // middle.
-                            bottom = if (state.results.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
+                            bottom = barRoom + if (state.results.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
                         )
                     ) {
                         gridItems(state.results, columns, SkeletonSpacing, key = { it.url }) { info ->
@@ -574,8 +579,8 @@ fun DownloadScreen(
                             }
                         }
 
-                        // Nothing read yet: nothing to tap here, the search bar and the paste
-                        // button already offer every way to start.
+                        // Nothing read yet: nothing to tap here, the search bar and holding
+                        // the tab already offer every way to start.
                         if (!incognito && state.results.isEmpty() && !state.isFetching) {
                             item(key = "empty") {
                                 // Fills the space between the search bar and the bottom bar,
@@ -584,6 +589,7 @@ fun DownloadScreen(
                                     icon = painterResource(R.drawable.ic_video),
                                     title = stringResource(R.string.home_empty_title),
                                     hint = stringResource(R.string.home_empty_hint),
+                                    drawn = com.hazel.android.ui.components.DrawnIcon.VIDEO,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .fillParentMaxHeight()
@@ -628,45 +634,26 @@ fun DownloadScreen(
                         FastScrollbar(
                             listState,
                             Modifier.align(Alignment.TopEnd),
-                            trackPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = LIST_BOTTOM_ROOM)
+                            trackPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = barRoom + LIST_BOTTOM_ROOM)
                         )
                     }
                 }
             }
         }
 
-        // ── Paste ──
-        //
-        // A link is nearly always copied elsewhere first, so a paste is typically the first
-        // thing done on this screen. Having it one tap away without opening the full search
-        // screen saves a step.
-        val homePasteClipboard = LocalClipboard.current
-
-        // What a tap on the paste button does: the clip read as one link or several.
-        val pasteFromClipboard: () -> Unit = {
-                    scope.launch {
-                        val pasted = homePasteClipboard.getClipEntry()?.clipData
-                            ?.takeIf { it.itemCount > 0 }
-                            ?.getItemAt(0)?.coerceToText(context)?.toString()
-                            .orEmpty().trim()
-                        if (pasted.isBlank()) {
-                            Toast.makeText(context, resources.getString(R.string.search_nothing_to_paste), Toast.LENGTH_SHORT).show()
-                            return@launch
-                        }
-                        val links = pasted.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotBlank() }.distinct()
-                        if (links.isEmpty()) return@launch
-                        downloadViewModel.fetchAll(links)
-                    }
+        // A link is nearly always copied elsewhere first, so holding the tab reads it at once. It
+        // stands aside while a read is running.
+        val clipboard = LocalClipboard.current
+        OnTabHold(Screen.Download.route, enabled = !state.isFetching) {
+            scope.launch {
+                val links = clipLinks(clipboard, context)
+                if (links.isEmpty()) {
+                    DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
+                } else {
+                    downloadViewModel.fetchAll(links)
+                }
+            }
         }
-
-        // The paste button shows while the clipboard holds something to paste, the way a
-        // copied link is nearly always what brings someone here. Its label shows for a
-        // moment when a new clip arrives and then it folds to an icon. A clip that has
-        // been pasted is not offered again, and the button stands aside while a read is
-        // running. It sits above the set action when both are there.
-        val clipStamp = rememberClipStamp()
-        var usedClipStamp by rememberSaveable { mutableStateOf<Long?>(null) }
-        val showPaste = clipStamp != null && clipStamp != usedClipStamp && !state.isFetching
 
         val miniShown = playerSession.outOfCard
         // The actions stand above the mini player when the screen is too narrow for both.
@@ -687,24 +674,10 @@ fun DownloadScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .onSizeChanged { actionsWidth = it.width }
-                .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp + lift),
+                .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = barRoom + 20.dp + lift),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showPaste,
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut()
-            ) {
-                PasteButton(
-                    stamp = clipStamp,
-                    onClick = {
-                        usedClipStamp = clipStamp
-                        pasteFromClipboard()
-                    }
-                )
-            }
-
             // One action for the whole set, which is the point of collecting links together.
             // Search results are left out: see [showDownloadAll].
             if (showDownloadAll) {
@@ -715,12 +688,12 @@ fun DownloadScreen(
                 )
             }
         }
-        // Above the paste button, so a long message never runs under it.
+        // Above the set action, so a long message never runs under it.
         StatusToastHost(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + if (showDownloadAll) 104.dp else 20.dp)
         )
     }
 
@@ -849,90 +822,86 @@ fun DownloadScreen(
         scope.launch { SettingsRepository.resetSaveDir(context, isVideo) }
     }
     val repeatGuard = rememberRepeatGuard(saveDirs)
+    val sheetOptions = rememberSheetOptions(open = sheetVisible || batchSheetVisible)
+    val options = sheetOptions.current
 
-    if (sheetVisible) {
-        state.info?.let { info ->
-            FormatSheet(
-                info = info,
-                onPlay = if (info.canStream) { { playLarge(info) } } else null,
-                lyricsSettings = lyricsSettings,
-                options = options,
-                onOptionsChange = {
-                    scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-                },
-                saveDirs = saveDirs,
-                isLoadingFormats = state.isFetching || info.url in formatsReading,
-                // A search or playlist card opens before its details are read.
-                isReadingLink = !info.hasResolvedFormats && info.url in formatsReading,
-                formatsError = formatReadErrors[info.url],
-                onRefreshFormats = { source, fresh -> downloadViewModel.refreshFormats(listOf(info), source, fresh) },
-                onPickSaveDir = pickSaveDir,
-                onResetSaveDir = resetSaveDir,
-                onDownload = { format, audioLanguage, title, author, oneOff ->
-                    repeatGuard.check(info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = { sheetVisible = false }) {
-                        sheetVisible = false
-                        if (!info.hasResolvedFormats && info.url in formatsReading) {
-                            // Chosen before the read finished: it starts the moment the
-                            // formats land, applied to what the link turned out to hold.
-                            downloadViewModel.downloadOnceFormatsRead(
-                                context = context,
-                                info = info,
-                                format = format,
-                                options = options.with(oneOff),
-                                title = title,
-                                author = author,
-                                audioLanguage = audioLanguage,
-                                saveDirs = saveDirs
-                            )
-                        } else {
-                            // The sheet's own link, named rather than left to whatever the
-                            // state points at by the time the button is pressed.
-                            downloadViewModel.startDownload(
-                                context = context,
-                                format = format,
-                                options = options.with(oneOff),
-                                title = title,
-                                author = author,
-                                audioLanguage = audioLanguage,
-                                info = info,
-                                saveDirs = saveDirs
-                            )
-                        }
-                    }
-                },
-                onDismiss = { sheetVisible = false },
-                onSave = { format, audioLanguage, title, author, oneOff ->
+    LeavingSheet(state.info?.takeIf { sheetVisible }) { info ->
+        FormatSheet(
+            info = info,
+            onPlay = if (info.canStream) { { playLarge(info) } } else null,
+            lyricsSettings = lyricsSettings,
+            options = heldWhileLeaving(options),
+            onOptionsChange = sheetOptions.change,
+            saveDirs = saveDirs,
+            isLoadingFormats = state.isFetching || info.url in formatsReading,
+            // A search or playlist card opens before its details are read.
+            isReadingLink = !info.hasResolvedFormats && info.url in formatsReading,
+            formatsError = formatReadErrors[info.url],
+            onRefreshFormats = { source, fresh -> downloadViewModel.refreshFormats(listOf(info), source, fresh) },
+            onPickSaveDir = pickSaveDir,
+            onResetSaveDir = resetSaveDir,
+            onDownload = { format, audioLanguage, title, author, oneOff ->
+                repeatGuard.check(info, format.hasVideo, oneOff.hasSection || options.splitByChapters, skipped = { sheetVisible = false }) {
                     sheetVisible = false
-                    com.hazel.android.download.SavedDownloads.save(
-                        context,
-                        listOf(
-                            com.hazel.android.download.SavedDownloads.mediaItem(
-                                com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
-                                options.with(oneOff),
-                                saveDirs.of(format.hasVideo).uri
-                            )
+                    if (!info.hasResolvedFormats && info.url in formatsReading) {
+                        // Chosen before the read finished: it starts the moment the
+                        // formats land, applied to what the link turned out to hold.
+                        downloadViewModel.downloadOnceFormatsRead(
+                            context = context,
+                            info = info,
+                            format = format,
+                            options = options.with(oneOff),
+                            title = title,
+                            author = author,
+                            audioLanguage = audioLanguage,
+                            saveDirs = saveDirs
+                        )
+                    } else {
+                        // The sheet's own link, named rather than left to whatever the
+                        // state points at by the time the button is pressed.
+                        downloadViewModel.startDownload(
+                            context = context,
+                            format = format,
+                            options = options.with(oneOff),
+                            title = title,
+                            author = author,
+                            audioLanguage = audioLanguage,
+                            info = info,
+                            saveDirs = saveDirs
+                        )
+                    }
+                }
+            },
+            onDismiss = { sheetVisible = false },
+            onSave = { format, audioLanguage, title, author, oneOff ->
+                sheetVisible = false
+                com.hazel.android.download.SavedDownloads.save(
+                    context,
+                    listOf(
+                        com.hazel.android.download.SavedDownloads.mediaItem(
+                            com.hazel.android.download.DownloadPlan(info, format, title, author, audioLanguage),
+                            options.with(oneOff),
+                            saveDirs.of(format.hasVideo).uri
                         )
                     )
-                }
-            )
-        }
+                )
+            }
+        )
     }
 
-    if (batchSheetVisible) {
+    LeavingSheet(Unit.takeIf { batchSheetVisible }) {
         BatchDownloadSheet(
-            results = state.results,
-            onDevice = if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present,
-            queued = inHandUrls,
-            finished = finishedUrls,
+            results = heldWhileLeaving(state.results),
+            onDevice = heldWhileLeaving(if (repeatChoice == RepeatChoice.KEEP_BOTH) emptyMap() else records.present),
+            queued = heldWhileLeaving(inHandUrls),
+            finished = heldWhileLeaving(finishedUrls),
             onOpenQueue = {
                 batchSheetVisible = false
                 onOpenQueue()
             },
             sourceUrl = state.url,
-            options = options,
-            onOptionsChange = {
-                scope.launch { SettingsRepository.setDownloadOptions(context, it) }
-            },
+            options = heldWhileLeaving(options),
+            onOptionsChange = sheetOptions.change,
             saveDirs = saveDirs,
             onPickSaveDir = pickSaveDir,
             onResetSaveDir = resetSaveDir,
@@ -974,6 +943,9 @@ internal fun UrlSearchBar(
     onMenuOpen: () -> Unit = {},
     /** Links read so far and how many, while several pasted links are read; null otherwise. */
     fetching: Pair<Int, Int>? = null,
+    /** Any read or search in hand; when it ends with [hasResults] the icon ticks and redraws. */
+    reading: Boolean = false,
+    hasResults: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // The field and its menu as one connected group: round on the outside, tight where they meet.
@@ -991,19 +963,8 @@ internal fun UrlSearchBar(
             label = "fetchSweep"
         )
     } else null
-    // The mark springs once each time a link's results land, and once more when all are in.
-    val pop = remember { Animatable(1f) }
-    var wasFetching by remember { mutableStateOf(false) }
-    LaunchedEffect(fetching) {
-        val landed = if (fetching != null) {
-            wasFetching = true
-            fetching.first > 0
-        } else wasFetching.also { wasFetching = false }
-        if (!landed) return@LaunchedEffect
-        pop.snapTo(1f)
-        pop.animateTo(1.18f, androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessHigh))
-        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
-    }
+    val redraw = com.hazel.android.ui.components.rememberSearchRedraw(reading, hasResults)
+    val pop = com.hazel.android.ui.components.rememberLandingPop(redraw, landed = fetching?.first ?: 0)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -1056,12 +1017,7 @@ internal fun UrlSearchBar(
                         softWrap = false
                     )
                 } else {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = null,
-                        modifier = Modifier.size(19.dp),
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
+                    com.hazel.android.ui.components.SearchRedrawIcon({ redraw.value }, MaterialTheme.colorScheme.onPrimary, Modifier.size(19.dp))
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))

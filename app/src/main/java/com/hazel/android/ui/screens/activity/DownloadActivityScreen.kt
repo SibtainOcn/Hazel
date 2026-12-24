@@ -11,11 +11,11 @@
 
 package com.hazel.android.ui.screens.activity
 
+import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.filled.Search
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.accentInk
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +100,7 @@ import com.hazel.android.data.FailedDownloadRepository
 import com.hazel.android.data.QueuedDownload
 import com.hazel.android.download.BatchItem
 import com.hazel.android.download.BatchState
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.DownloadViewModel
 import com.hazel.android.download.MediaInfo
 import com.hazel.android.download.PausedShares
@@ -240,7 +241,7 @@ fun DownloadActivityScreen(
     val galleryWaiting = remember(galleryJobs) { galleryJobs.filter { it.state == GalleryQueue.State.WAITING } }
 
     fun retry(item: FailedDownload) {
-        Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, resources.getString(R.string.history_retrying_toast))
         downloadViewModel.retryFailed(context, item)
     }
 
@@ -313,7 +314,7 @@ fun DownloadActivityScreen(
     fun retryAll() {
         val due = failed.filterNot { it.id in retryingIds }
         if (due.isEmpty()) return
-        Toast.makeText(context, resources.getString(R.string.history_retrying_toast), Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, resources.getString(R.string.history_retrying_toast))
         downloadViewModel.retryAllFailed(context, due)
         if (due.any { !GalleryDownloadRequest.isRead(it.queuedPayload) }) haptics.confirm()
     }
@@ -797,11 +798,11 @@ fun DownloadActivityScreen(
         statusToast,
         Modifier
             .align(Alignment.BottomCenter)
-            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = com.hazel.android.ui.components.LocalBottomBarRoom.current + 24.dp)
     )
     }
 
-    savedSheet?.let { (item, choice) ->
+    LeavingSheet(savedSheet) { (item, choice) ->
         SavedItemSheet(
             item = item,
             queued = choice,
@@ -819,7 +820,7 @@ fun DownloadActivityScreen(
         onDismiss = { confirmRemoveSaved = false }
     )
 
-    detailsFor?.let { item ->
+    LeavingSheet(detailsFor) { item ->
         WaitingItemSheet(
             item = item,
             downloadViewModel = downloadViewModel,
@@ -830,7 +831,7 @@ fun DownloadActivityScreen(
     linkFor?.let { url ->
         com.hazel.android.ui.screens.download.LinkOptionsDialog(
             links = listOf(url),
-            onFeedback = { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { linkFor = null }
         )
     }
@@ -874,7 +875,7 @@ fun DownloadActivityScreen(
             },
             onCopyUrl = {
                 copyToClipboard(context, item.url)
-                Toast.makeText(context, resources.getString(R.string.sheet_link_copied), Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, resources.getString(R.string.sheet_link_copied))
             },
             onRetry = {
                 viewLog = null
@@ -882,7 +883,7 @@ fun DownloadActivityScreen(
             },
             onCopy = {
                 copyToClipboard(context, listOfNotNull(item.stoppedAt, item.errorLog).joinToString("\n\n"))
-                Toast.makeText(context, resources.getString(R.string.history_failed_log_copied), Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, resources.getString(R.string.history_failed_log_copied))
             },
             onDismiss = { viewLog = null }
         )
@@ -1076,11 +1077,12 @@ private fun ActivityList(
     emptyText: String,
     content: androidx.compose.foundation.lazy.LazyListScope.(shrink: ScrollShrink, columns: Int) -> Unit
 ) {
+    val barRoom = com.hazel.android.ui.components.LocalBottomBarRoom.current
     if (isEmpty) {
         EmptyState(
             icon = rememberVectorPainter(emptyIcon),
             title = emptyText,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().padding(bottom = barRoom)
         )
     } else {
         val listState = rememberLazyListState()
@@ -1091,10 +1093,10 @@ private fun ActivityList(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().nestedScroll(shrink),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = barRoom + 24.dp),
                 verticalArrangement = Arrangement.spacedBy(CARD_SPACING)
             ) { content(shrink, columns) }
-            FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 16.dp, bottom = 24.dp))
+            FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 16.dp, bottom = barRoom + 24.dp))
         }
     }
 }

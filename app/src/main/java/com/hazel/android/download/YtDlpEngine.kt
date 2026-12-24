@@ -76,9 +76,10 @@ object YtDlpEngine {
                 Log.w("Hazel", "yt-dlp binary is damaged, restoring the bundled copy: ${e.message}")
                 YtDlpUpdater.ensureValidBinary(HazelApp.instance, confirmedBroken = true)
             }
-            isOutdatedBinary(e) -> {
+            isOutdatedBinary(e, request) -> {
                 Log.w("Hazel", "yt-dlp binary is too old for this app, restoring the bundled copy")
-                if (!YtDlpUpdater.restoreBundledBinary(HazelApp.instance)) throw e
+                // Not under another run: it reads the binary as it goes.
+                if (whenIdle { YtDlpUpdater.restoreBundledBinary(HazelApp.instance) } != true) throw e
             }
             else -> throw e
         }
@@ -161,9 +162,14 @@ object YtDlpEngine {
         return DAMAGED_BINARY_SIGNS.any { it in text }
     }
 
-    /** yt-dlp's refusal of an option it predates, such as the JS runtime the library adds. */
-    private fun isOutdatedBinary(e: Exception): Boolean =
-        e.message?.contains("no such option", ignoreCase = true) == true
+    /**
+     * yt-dlp's refusal of an option it predates, such as the JS runtime the library adds. One the
+     * user typed in the extra arguments is a mistake no other yt-dlp would take either.
+     */
+    private fun isOutdatedBinary(e: Exception, request: YtDlpRequest): Boolean {
+        val option = RunFaults.unknownOption(e.message) ?: return false
+        return !RunFaults.isTyped(option, request.typed)
+    }
 
     private val DAMAGED_BINARY_SIGNS = listOf("bad local file header", "zipimporterror", "bad zipfile")
 }

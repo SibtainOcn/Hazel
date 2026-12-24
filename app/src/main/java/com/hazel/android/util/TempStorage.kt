@@ -18,6 +18,7 @@ import com.hazel.android.data.CookieRepository
 import com.hazel.android.download.InfoCache
 import com.hazel.android.download.YtDlpEngine
 import com.hazel.android.gallery.GalleryLogs
+import com.hazel.android.gallery.GalleryRunRecord
 import com.hazel.android.runtime.EngineRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -88,7 +89,7 @@ object TempStorage {
     /** Folders in the cache that have a category of their own, not counted as "other". */
     private val OWN_CATEGORY = setOf(
         "yt-dlp", InfoCache.DIRECTORY_NAME, HistoryThumbnails.DIRECTORY_NAME,
-        GalleryLogs.DIRECTORY_NAME, GALLERY_CACHE, "$GALLERY_CACHE-journal",
+        GalleryLogs.DIRECTORY_NAME, GALLERY_CACHE, "$GALLERY_CACHE-journal", GalleryRunRecord.FILE_NAME,
         com.hazel.android.ui.screens.lyrics.LyricsFiles.WORK_DIR
     )
 
@@ -343,7 +344,8 @@ object TempStorage {
     /** Every file of the [GALLERY] category. The payload and the download record are not here. */
     internal fun galleryFiles(workRoots: List<File>, cache: File): List<File> =
         workRoots.flatMap { root -> root.listFiles()?.filter { it.isGalleryWork() }.orEmpty() } +
-            listOf(File(cache, GALLERY_CACHE), File(cache, "$GALLERY_CACHE-journal"), File(cache, GalleryLogs.DIRECTORY_NAME))
+            listOf(GALLERY_CACHE, "$GALLERY_CACHE-journal", GalleryRunRecord.FILE_NAME, GalleryLogs.DIRECTORY_NAME)
+                .map { File(cache, it) }
                 .filter { it.exists() }
 
     private fun File.isGalleryWork(): Boolean = isDirectory && name.startsWith(GALLERY_WORK_PREFIX)

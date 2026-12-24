@@ -115,7 +115,9 @@ data class DownloadOptions(
      */
     val burnUploaded: Boolean? = null,
     /** The sheet's lyrics choice; null follows the Lyrics settings. */
-    val lyrics: com.hazel.android.lyrics.LyricsPick? = null
+    val lyrics: com.hazel.android.lyrics.LyricsPick? = null,
+    /** Extra download arguments typed on the sheet while Remember sheet changes is off; null follows Advanced. */
+    val extraArgs: String? = null
 ) {
     /** The Processing screen's settings as shipped; what the download sheet saves (file name, chapter split) is kept. */
     fun processingReset(): DownloadOptions = DownloadOptions(filenameTemplate = filenameTemplate, splitByChapters = splitByChapters)
@@ -186,6 +188,13 @@ data class DownloadOptions(
     /** These options with the tags and Hide picked on a sheet for these downloads. */
     fun with(picks: com.hazel.android.data.DownloadHistoryRepository.SheetPicks): DownloadOptions =
         copy(tags = picks.tags, hideFromGallery = picks.hide, burnSubs = picks.burn ?: burnSubs)
+
+    /** These options with a link's own burn over them: [on] null keeps the switch, [pick] blank the preferred track. */
+    fun withBurn(on: Boolean?, pick: String): DownloadOptions = copy(
+        burnSubs = on ?: burnSubs,
+        burnPick = pick,
+        burnUploaded = burnUploaded.takeIf { pick == burnPick }
+    )
 
     /** These options with a download's own choices laid over them. */
     fun with(oneOff: OneOffOptions): DownloadOptions = copy(

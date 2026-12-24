@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextDirection
 import com.hazel.android.ui.components.backButtonShape
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.material.icons.outlined.Collections
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -46,6 +45,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Checklist
@@ -59,7 +59,9 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MovieCreation
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Shield
 import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -99,6 +101,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.formatFileSize
 import com.hazel.android.ui.theme.Hue
 import com.hazel.android.ui.theme.hueColor
@@ -163,7 +166,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
     BackHandler(enabled = picking) { stopPicking() }
     LaunchedEffect(total) { if (total == 0L && picking) stopPicking() }
     val busy = stringResource(R.string.gallery_settings_clear_record_busy)
-    val toastBusy = { Toast.makeText(context, busy, Toast.LENGTH_SHORT).show() }
+    val toastBusy = { DownloadToasts.say(context, busy) }
 
     if (choosingAutoClean) {
         SingleChoiceDialog(
@@ -319,7 +322,7 @@ fun StorageCleanupScreen(onBack: () -> Unit, sample: List<TempCategory>? = null)
                     confirmingMove = null
                     scope.launch {
                         val failed = TempStorage.moveKept(context)
-                        Toast.makeText(context, if (failed > 0) notMovedText else movedText, Toast.LENGTH_SHORT).show()
+                        DownloadToasts.say(context, if (failed > 0) notMovedText else movedText)
                         refresh()
                     }
                 }) { Text(stringResource(R.string.cleanup_kept_move_confirm)) }
@@ -752,7 +755,7 @@ private fun ClearSplitButton(
 
 /** A distinct hue per category, shared by its icon and its segment of the usage bar; colourful whatever Colourful icons says. */
 @Composable
-private fun categoryColor(id: String): Color = hueColor(
+private fun categoryColor(id: String): Color = extraColor(id) ?: hueColor(
     when (id) {
         "ytdlp_cache" -> Hue.Cyan
         TempStorage.LINK_READS -> Hue.Blue
@@ -767,6 +770,18 @@ private fun categoryColor(id: String): Color = hueColor(
     always = true
 )
 
+/** Colours for the categories the shared hues have no room for. */
+@Composable
+private fun extraColor(id: String): Color? {
+    val dark = com.hazel.android.ui.theme.LocalDarkTheme.current
+    return when (id) {
+        TempStorage.TRIMS -> if (dark) Color(0xFFFF8A65) else Color(0xFFBF360C)
+        TempStorage.CLEANED -> if (dark) Color(0xFF26A69A) else Color(0xFF00695C)
+        TempStorage.LYRICS -> if (dark) Color(0xFFD4E157) else Color(0xFF6B7A00)
+        else -> null
+    }
+}
+
 private fun categoryIcon(id: String): ImageVector = when (id) {
     "ytdlp_cache" -> Icons.Outlined.Link
     TempStorage.LINK_READS -> Icons.Outlined.History
@@ -775,7 +790,10 @@ private fun categoryIcon(id: String): ImageVector = when (id) {
     "converted" -> Icons.Outlined.GraphicEq
     TempStorage.GALLERY -> Icons.Outlined.Collections
     TempStorage.KEPT -> Icons.Outlined.SaveAlt
-    TempStorage.STUDIO -> Icons.Outlined.ContentCut
+    TempStorage.STUDIO -> Icons.Outlined.MovieCreation
+    TempStorage.TRIMS -> Icons.Outlined.ContentCut
+    TempStorage.CLEANED -> Icons.Outlined.Shield
+    TempStorage.LYRICS -> Icons.AutoMirrored.Filled.Notes
     "other_cache" -> Icons.Outlined.Image
     else -> Icons.Outlined.FolderOpen
 }

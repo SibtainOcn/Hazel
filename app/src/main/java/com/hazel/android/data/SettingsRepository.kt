@@ -49,6 +49,7 @@ object SettingsRepository {
     private val ACCENT_COLOR_KEY = stringPreferencesKey("accent_color")
     internal val GLASS_KEY = booleanPreferencesKey("glass_theme")
     private val COLOURFUL_ICONS_KEY = booleanPreferencesKey("colourful_icons")
+    private val TAB_BLUR_KEY = booleanPreferencesKey("tab_blur")
     private val GLASS_STYLE_KEY = stringPreferencesKey("glass_style")
     private val FILENAME_TEMPLATE_KEY = stringPreferencesKey("filename_template")
     private val EMBED_THUMBNAIL_KEY = booleanPreferencesKey("embed_thumbnail")
@@ -87,6 +88,7 @@ object SettingsRepository {
             prefs[GLASS_KEY] = false
             prefs[GLASS_STYLE_KEY] = com.hazel.android.ui.theme.GlassStyle.DEFAULT.key
             prefs[COLOURFUL_ICONS_KEY] = false
+            prefs.remove(TAB_BLUR_KEY)
         }
     }
 
@@ -99,6 +101,16 @@ object SettingsRepository {
             if (glassStyle != null) prefs[GLASS_STYLE_KEY] = glassStyle
             prefs[COLOURFUL_ICONS_KEY] = colourful
         }
+    }
+
+    /** Whether the glass theme frosts the screen behind the tabs, on phones that can (Android 12 and later). */
+    fun isTabBlur(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> tabBlurSupported && (prefs[TAB_BLUR_KEY] ?: true) }
+
+    val tabBlurSupported: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+
+    suspend fun setTabBlur(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[TAB_BLUR_KEY] = on }
     }
 
     fun isColourfulIcons(context: Context): Flow<Boolean> =
@@ -329,11 +341,28 @@ object SettingsRepository {
         store.current = store.current.copy(quickJsOnly = on)
     }
 
-    /** Every download option and preference back to how the app ships. */
-    /** Reset on the Processing screen: its options and Instant save as, nothing the download sheet saved. */
+    /** Reset on the Advanced screen. [current] keeps what the engine said it can do, a fact about the device. */
+    suspend fun resetAdvanced(context: Context, current: com.hazel.android.download.AdvancedSettings) {
+        setAdvancedSettings(context, com.hazel.android.download.AdvancedSettings(impersonateAvailable = current.impersonateAvailable))
+        context.dataStore.edit { prefs ->
+            listOf(SPEED_LIMIT_KEY, CONCURRENT_FRAGMENTS_KEY, THROTTLED_RATE_KEY).forEach { prefs.remove(it) }
+        }
+    }
+
+    /** Reset on the Processing screen: its options and Already downloaded, nothing the download sheet saved. */
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
-        setInstantAudioOnly(context, false)
+        context.dataStore.edit { prefs -> prefs.remove(REPEAT_KEY) }
+    }
+
+    private val REMEMBER_SHEET_CHANGES_KEY = booleanPreferencesKey("remember_sheet_changes")
+
+    /** Whether a change made in a download sheet is saved for the next one, or is for that download only. */
+    fun getRememberSheetChanges(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] ?: true }.distinctUntilChanged()
+
+    suspend fun setRememberSheetChanges(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[REMEMBER_SHEET_CHANGES_KEY] = on }
     }
 
     /** Applies [change] to the saved options in one step, so two quick changes cannot race. */
@@ -343,17 +372,17 @@ object SettingsRepository {
 
     // ── Hazel Instant ──
     //
-    // The one choice Instant cannot take from the sheet's settings: a sheet is told audio or
-    // video by the tab it is on, and Instant has no sheet to be told by.
+    // Instant Video could once be set to save audio. Instant Audio took that over, and
+    // InstantAudioMove carries the stored choice across and clears it.
 
     private val INSTANT_AUDIO_ONLY_KEY = booleanPreferencesKey("instant_audio_only")
 
-    /** Instant saves the sound alone rather than the video. Off unless chosen. */
+    /** The old choice, still followed until it has been carried over. */
     fun getInstantAudioOnly(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[INSTANT_AUDIO_ONLY_KEY] ?: false }
 
-    suspend fun setInstantAudioOnly(context: Context, audioOnly: Boolean) {
-        context.dataStore.edit { prefs -> prefs[INSTANT_AUDIO_ONLY_KEY] = audioOnly }
+    suspend fun clearInstantAudioOnly(context: Context) {
+        context.dataStore.edit { prefs -> prefs.remove(INSTANT_AUDIO_ONLY_KEY) }
     }
 
     // ── Link reading ──
@@ -801,6 +830,16 @@ object SettingsRepository {
 
     suspend fun setHideHintSeen(context: Context) {
         context.dataStore.edit { prefs -> prefs[HIDE_HINT_SEEN_KEY] = true }
+    }
+
+    private val PASTE_TIPS_SEEN_KEY = intPreferencesKey("paste_tips_seen")
+
+    /** How often the tip on holding a tab to paste was shown. */
+    fun getPasteTipsSeen(context: Context): Flow<Int> =
+        context.dataStore.data.map { prefs -> prefs[PASTE_TIPS_SEEN_KEY] ?: 0 }.distinctUntilChanged()
+
+    suspend fun addPasteTipSeen(context: Context, most: Int) {
+        context.dataStore.edit { prefs -> prefs[PASTE_TIPS_SEEN_KEY] = ((prefs[PASTE_TIPS_SEEN_KEY] ?: 0) + 1).coerceAtMost(most) }
     }
 
     private val DRAG_TIP_GRID_KEY = booleanPreferencesKey("history_drag_tip_grid_seen")

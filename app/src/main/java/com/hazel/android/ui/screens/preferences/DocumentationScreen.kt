@@ -59,7 +59,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,7 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.hazel.android.R
-import kotlinx.coroutines.launch
+import com.hazel.android.download.DownloadToasts
 
 /**
  * One page of the documentation: what the list calls it, and where it lives.
@@ -90,7 +89,7 @@ enum class DocPage(
     val url: String,
     /**
      * The file itself, for the pages that are a file in the repository. Read directly and
-     * drawn by [MarkdownLite], it opens in a moment rather than inside the whole GitHub page.
+     * drawn by [DocFile], it opens in a moment rather than inside the whole GitHub page.
      */
     val rawUrl: String? = null,
     /** True for a plain text file, kept as it is laid out rather than read as Markdown. */
@@ -145,9 +144,6 @@ internal suspend fun fetchText(url: String): String? = kotlinx.coroutines.withCo
         }
     }.getOrNull()?.also { fetched[url] = it }
 }
-
-private fun css(color: Color): String =
-    "rgba(${(color.red * 255).toInt()},${(color.green * 255).toInt()},${(color.blue * 255).toInt()},${color.alpha})"
 
 /** The list of documentation pages, under Preferences. */
 @Composable
@@ -234,38 +230,28 @@ fun DocumentationPageScreen(
     version: String? = null
 ) {
     val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    val background = scheme.background
+    val background = MaterialTheme.colorScheme.background
     val dark = LocalDarkTheme.current
-    val scope = rememberCoroutineScope()
 
     // A repository file is read directly and drawn here; a site page, or a file that could
     // not be read, is loaded as the page itself.
+    val raw = page.rawUrl
     val tag = version?.trim()?.removePrefix("v")?.removePrefix("V")?.takeIf { it.isNotBlank() }?.let { "v$it" }
-    fun load(view: WebView) {
-        val raw = page.rawUrl ?: return view.loadUrl(page.url)
-        scope.launch {
-            val notes = version?.takeIf { page == DocPage.RELEASES }?.let { HazelReleases.page(it) to "${page.url}#v$it" }
-            val tagged = notes ?: tag?.let { fetchText(page.atTag(raw, it))?.let { text -> text to page.atTag(page.url, it) } }
-            val (text, url) = tagged ?: (fetchText(raw) to page.url)
-            if (text == null) {
-                view.loadUrl(url)
-            } else {
-                val bg = css(background)
-                val ink = css(scheme.onBackground)
-                val muted = css(scheme.onSurfaceVariant)
-                // Long files (the changelog) take a moment to turn into HTML: off the main thread.
-                val html = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    MarkdownLite.page(text, bg, ink, muted, dark, plain = page.plain)
-                }
-                view.loadDataWithBaseURL(url, html, "text/html", "utf-8", null)
-            }
-        }
+    var web by remember { mutableStateOf(raw == null) }
+    suspend fun read(raw: String): List<DocBlock>? {
+        val notes = version?.takeIf { page == DocPage.RELEASES }?.let { HazelReleases.page(it) }
+        val text = notes ?: tag?.let { fetchText(page.atTag(raw, it)) } ?: fetchText(raw) ?: return null
+        return if (page.plain) MarkdownLite.plain(text) else MarkdownLite.blocks(text)
     }
 
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
-    var currentUrl by remember { mutableStateOf(page.url) }
+    val address = when {
+        version != null && page == DocPage.RELEASES -> "${page.url}#v$version"
+        tag != null -> page.atTag(page.url, tag)
+        else -> page.url
+    }
+    var currentUrl by remember { mutableStateOf(address) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     val scroll = remember { com.hazel.android.ui.components.WebScrollState() }
 
@@ -275,7 +261,7 @@ fun DocumentationPageScreen(
     }
     BackHandler { leave() }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(web) {
         onDispose {
             webView?.apply {
                 stopLoading()
@@ -304,7 +290,8 @@ fun DocumentationPageScreen(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        if (!web && raw != null) DocFile(read = { read(raw) }, onUnreadable = { web = true })
+        else Box(modifier = Modifier.fillMaxSize()) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { viewContext ->
@@ -325,7 +312,7 @@ fun DocumentationPageScreen(
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 val url = request.url.toString()
-                                if (isOurs(url) && page.rawUrl == null) return false
+                                if (isOurs(url) && raw == null) return false
                                 openOutside(view.context, url)
                                 return true
                             }
@@ -355,7 +342,7 @@ fun DocumentationPageScreen(
                                 }
                             }
                         }
-                        load(this)
+                        loadUrl(address)
                         webView = this
                     }
                 }
@@ -413,7 +400,7 @@ fun DocumentationPageScreen(
                             TextButton(onClick = {
                                 failed = false
                                 loading = true
-                                webView?.let { load(it) }
+                                if (raw != null) web = false else webView?.loadUrl(address)
                             }) { Text(stringResource(R.string.docs_retry)) }
                         }
                     }
@@ -462,11 +449,11 @@ internal fun DocsHeader(
 private fun isOurs(url: String): Boolean =
     url.startsWith(SITE) || url.startsWith("$REPO/") || url == REPO
 
-private fun openOutside(context: android.content.Context, url: String) {
+internal fun openOutside(context: android.content.Context, url: String) {
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.onFailure {
-        android.widget.Toast.makeText(context, R.string.sheet_link_open_failed, android.widget.Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, R.string.sheet_link_open_failed, ok = false)
     }
 }
 

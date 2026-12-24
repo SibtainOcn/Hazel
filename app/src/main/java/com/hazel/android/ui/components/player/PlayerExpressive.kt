@@ -81,7 +81,7 @@ internal fun rememberSeekWave(flowing: Boolean): Pair<State<Float>, State<Float>
  * otherwise, so nothing asks for frames while a video is paused or off screen.
  */
 @Composable
-private fun rememberLoop(running: Boolean, periodMs: Int, span: Float): State<Float> {
+internal fun rememberLoop(running: Boolean, periodMs: Int, span: Float): State<Float> {
     val value = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect

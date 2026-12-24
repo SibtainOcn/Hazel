@@ -11,6 +11,7 @@
 
 package com.hazel.android.ui.player
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -31,12 +32,16 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.hazel.android.R
 import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.ui.components.player.OfflineMedia
+import com.hazel.android.ui.components.player.OfflinePlayback
 import com.hazel.android.ui.components.player.OfflinePlayer
+import com.hazel.android.ui.screens.download.AppToastHost
 import com.hazel.android.ui.theme.GlassStyle
 import com.hazel.android.ui.theme.HazelTheme
 import kotlinx.coroutines.Dispatchers
@@ -58,10 +63,16 @@ class PlayerActivity : ComponentActivity() {
         private const val EXTRA_IMAGES = "hazel.player.images"
         private const val MAX_IMAGES = 4000
 
+        /** Set by the notification of the song playing here, only to bring this back to the front. */
+        private const val EXTRA_SHOW = "hazel.player.show"
+
+        fun show(context: android.content.Context): Intent =
+            Intent(context, PlayerActivity::class.java).putExtra(EXTRA_SHOW, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
         /** Shows a downloaded picture in Hazel's viewer; the caller has already offered it to a chosen app. */
         fun viewImage(context: android.content.Context, fileUri: String, mimeType: String, listed: LongArray? = null) {
             if (fileUri.isBlank()) {
-                Toast.makeText(context, R.string.media_open_unknown_location, Toast.LENGTH_SHORT).show()
+                DownloadToasts.say(context, R.string.media_open_unknown_location, ok = false)
                 return
             }
             val intent = Intent(Intent.ACTION_VIEW)
@@ -70,7 +81,7 @@ class PlayerActivity : ComponentActivity() {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             listed?.takeIf { it.size in 2..MAX_IMAGES }?.let { intent.putExtra(EXTRA_IMAGES, it) }
             runCatching { context.startActivity(intent) }
-                .onFailure { Toast.makeText(context, R.string.image_viewer_failed, Toast.LENGTH_SHORT).show() }
+                .onFailure { DownloadToasts.say(context, R.string.image_viewer_failed, ok = false) }
         }
     }
 
@@ -106,12 +117,33 @@ class PlayerActivity : ComponentActivity() {
                 } else if (current != null) {
                     key(current.uri) { OfflinePlayer(current, onClose = ::close, startFullscreen = true) }
                 }
+                AppToastHost(24.dp)
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        listInRecents(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The system drops a task kept out of recents once another opens, and the song playing on with it.
+        listInRecents(!isFinishing && com.hazel.android.download.playback.BackgroundPlayback.isOn(this))
+    }
+
+    private fun listInRecents(listed: Boolean) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            getSystemService(ActivityManager::class.java).appTasks
+                .firstOrNull { it.taskInfo?.id == taskId }?.setExcludeFromRecents(!listed)
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SHOW, false) && media != null) return
         setIntent(intent)
         open(intent)
     }
@@ -163,6 +195,8 @@ class PlayerActivity : ComponentActivity() {
                 }.getOrNull()
             }
             picture = null
+            // One plays at a time: a song minimized in the app gives way to this file.
+            OfflinePlayback.close()
             if (entry != null) media = OfflineMedia.of(entry) else show(file, uri)
         }
         return true

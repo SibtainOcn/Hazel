@@ -116,7 +116,7 @@ Hazel is a free, open-source downloader for Android built on **yt-dlp** and **ga
 
 | Content | In the app | Share menu |
 |---|---|---|
-| Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) |
+| Videos, reels and audio (most sites) | **Home** tab | **Hazel Video** (choose options) · **Instant Video** (saves at once) · **Instant Audio** (only the sound, turn it on in Share Menu) |
 | Images, posts, stories, highlights and profiles | **Gallery** tab | **Hazel Gallery** (choose what to save) · **Instant Gallery** (saves at once) |
 
 If a link fails in one place, try the other before opening an issue.

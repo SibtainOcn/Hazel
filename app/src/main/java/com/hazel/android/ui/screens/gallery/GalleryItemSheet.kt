@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.gallery
 
+import com.hazel.android.ui.components.sheetRow
+import com.hazel.android.ui.components.rememberSheetRows
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
@@ -21,10 +23,6 @@ import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.Image
 import com.hazel.android.ui.components.CaptionSheet
 import com.hazel.android.gallery.GallerySave
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +60,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +82,7 @@ import com.hazel.android.R
 import com.hazel.android.data.SaveDirs
 import com.hazel.android.data.SaveKind
 import com.hazel.android.data.SettingsRepository
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.gallery.GalleryImageSize
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.GalleryOptions
@@ -98,9 +96,6 @@ import com.hazel.android.ui.components.rememberSheetKeyboard
 import com.hazel.android.ui.screens.download.CookiesDialog
 import com.hazel.android.ui.screens.download.EditableField
 import com.hazel.android.ui.screens.download.FIELD_GROUP_GAP
-import com.hazel.android.ui.screens.download.Feedback
-import com.hazel.android.ui.screens.download.FeedbackToast
-import com.hazel.android.ui.screens.download.FEEDBACK_MS
 import com.hazel.android.ui.screens.download.FilenameTemplateSheet
 import com.hazel.android.ui.screens.download.FormatRowFrame
 import com.hazel.android.ui.screens.download.IncognitoButton
@@ -116,7 +111,6 @@ import com.hazel.android.ui.screens.download.rememberSaveKindPicker
 import com.hazel.android.ui.screens.download.rememberUseCookies
 import com.hazel.android.ui.screens.download.withSectionToggled
 import com.hazel.android.ui.theme.sheetButtonColor
-import kotlinx.coroutines.delay
 
 private enum class ItemDialog { NONE, FILENAME, COOKIES, SAVE_DIR, LINK, QUALITY }
 
@@ -142,12 +136,14 @@ internal fun GalleryItemSheet(
     onDismiss: () -> Unit,
     /** Opened from a set: the action reads OK and hands the choice back instead of downloading. */
     confirmAsApply: Boolean = false,
+    /** What a file of a set starts from: its own earlier choice, else the set's. The saved defaults when null. */
+    start: GalleryOptions? = null,
     /** Keeps the file in Saved with what the sheet shows, from the arrow beside Download; null hides it. */
     onSave: ((options: GalleryOptions, title: String, author: String) -> Unit)? = null
 ) {
     val haptics = rememberHaptics()
     val context = LocalContext.current
-    var options by rememberGalleryOptions()
+    var options by rememberGalleryOptions(start)
     val saveDirs by remember(context) { SettingsRepository.getSaveDirs(context) }
         .collectAsState(initial = SaveDirs())
     val pickSaveDir = rememberSaveKindPicker(saveDirs)
@@ -177,17 +173,12 @@ internal fun GalleryItemSheet(
         openSections = next.joinToString(",")
     }
 
-    var feedback by remember { mutableStateOf<Feedback?>(null) }
-    var shownFeedback by remember { mutableStateOf("") }
-    LaunchedEffect(feedback) {
-        val shown = feedback ?: return@LaunchedEffect
-        shownFeedback = shown.message
-        delay(FEEDBACK_MS)
-        feedback = null
-    }
 
     val keyboard = rememberSheetKeyboard()
     val fieldColor = sheetButtonColor
+
+    // In a share's sheet the rows came in with its skeleton.
+    val rows = rememberSheetRows(6, play = LocalHostSheet.current == null)
 
     GallerySheetFrame(onDismiss = onDismiss, modifier = Modifier.liftedOverKeyboard(keyboard)) {
       // Read here, in the window the fields are drawn in, which a share host's sheet may be.
@@ -200,7 +191,7 @@ internal fun GalleryItemSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            SheetHeaderLayout {
+            SheetHeaderLayout(modifier = Modifier.sheetRow(rows, 0)) {
                 Column {
                     Text(
                         stringResource(R.string.format_sheet_title),
@@ -257,7 +248,7 @@ internal fun GalleryItemSheet(
             Spacer(modifier = Modifier.height(12.dp))
 
             // layout-safe: one tab word and two icon buttons; nothing here holds a long label
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.sheetRow(rows, 1).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(modifier = Modifier.offset(x = -SHEET_TAB_PADDING)) {
                     SheetTab(
                         label = stringResource(if (item.isVideo) R.string.format_sheet_tab_video else R.string.gallery_image),
@@ -278,7 +269,7 @@ internal fun GalleryItemSheet(
                     Spacer(modifier = Modifier.width(3.dp))
                 }
                 IncognitoButton(
-                    onFeedback = { message -> feedback = Feedback(message) },
+                    onFeedback = { message -> DownloadToasts.say(context, message) },
                     shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
                 )
             }
@@ -291,7 +282,8 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_section_details),
                 summary = listOf(title.trim(), author.trim()).filter { it.isNotBlank() }.joinToString(" · "),
                 expanded = SECTION_DETAILS in openList,
-                onToggle = { toggle(SECTION_DETAILS, focusManager) }
+                onToggle = { toggle(SECTION_DETAILS, focusManager) },
+                modifier = Modifier.sheetRow(rows, 2)
             ) {
                 Column(
                     modifier = Modifier.keptAboveKeyboard(keyboard),
@@ -326,7 +318,8 @@ internal fun GalleryItemSheet(
                 title = stringResource(if (item.isVideo) R.string.format_sheet_video_quality else R.string.gallery_image_size),
                 summary = quality.headlineText,
                 expanded = SECTION_QUALITY in openList,
-                onToggle = { toggle(SECTION_QUALITY, focusManager) }
+                onToggle = { toggle(SECTION_QUALITY, focusManager) },
+                modifier = Modifier.sheetRow(rows, 3)
             ) {
                 FormatRowFrame(
                     badge = quality.choice.badge,
@@ -347,7 +340,8 @@ internal fun GalleryItemSheet(
                 title = stringResource(R.string.format_sheet_save_dir),
                 summary = saveDirs.labelOf(SaveKind.GALLERY),
                 expanded = SECTION_SAVE in openList,
-                onToggle = { toggle(SECTION_SAVE, focusManager) }
+                onToggle = { toggle(SECTION_SAVE, focusManager) },
+                modifier = Modifier.sheetRow(rows, 4)
             ) {
                 SaveDirField(
                     label = saveDirs.labelOf(SaveKind.GALLERY),
@@ -375,7 +369,8 @@ internal fun GalleryItemSheet(
                     com.hazel.android.ui.screens.download.pickSummary(picks)
                 ).joinToString(", "),
                 expanded = SECTION_ADJUST in openList,
-                onToggle = { toggle(SECTION_ADJUST, focusManager) }
+                onToggle = { toggle(SECTION_ADJUST, focusManager) },
+                modifier = Modifier.sheetRow(rows, 5)
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -434,7 +429,7 @@ internal fun GalleryItemSheet(
                             picks = picks,
                             onChange = { picks = it },
                             open = pickOpen,
-                            onNote = { feedback = Feedback(it) }
+                            onNote = { DownloadToasts.say(context, it) }
                         )
                     }
                 }
@@ -442,17 +437,6 @@ internal fun GalleryItemSheet(
             Spacer(modifier = Modifier.height(28.dp))
         }
 
-        // What the link and incognito buttons did, over the sheet, wherever it is scrolled.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = feedback != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 20.dp)
-        ) {
-            FeedbackToast(shownFeedback)
-        }
       }
     }
 
@@ -486,7 +470,7 @@ internal fun GalleryItemSheet(
         }
         ItemDialog.LINK -> LinkOptionsDialog(
             links = listOf(postUrl),
-            onFeedback = { message -> feedback = Feedback(message) },
+            onFeedback = { message -> DownloadToasts.say(context, message) },
             onDismiss = { dialog = ItemDialog.NONE }
         )
         ItemDialog.FILENAME -> FilenameTemplateSheet(

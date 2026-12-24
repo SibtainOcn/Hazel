@@ -18,7 +18,7 @@ body:
     attributes:
       label: Prerequisites
       options:
-        - label: I'm on the latest version from [GitHub Releases](https://github.com/SibtainOcn/Hazel/releases/latest). F-Droid can be days late, so I updated by hand
+        - label: I'm on the latest version from [GitHub Releases](https://github.com/SibtainOcn/Hazel/releases/latest) or [nightly release](https://github.com/SibtainOcn/Hazel/releases/tag/nightly). F-Droid can be days late, so I updated by hand
           required: true
         - label: I looked through the app, its settings, and open and closed issues, and this isn't there already
           required: true
@@ -37,6 +37,7 @@ body:
         - Search
         - "Share: Hazel Video"
         - "Share: Instant Video"
+        - "Share: Instant Audio"
         - "Share: Hazel Gallery"
         - "Share: Instant Gallery"
         - "Share: Hazel Adaptive"

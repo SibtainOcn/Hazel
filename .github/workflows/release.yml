@@ -65,6 +65,9 @@ jobs:
         with:
           cache-read-only: true
 
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
+
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
@@ -192,6 +195,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+
+      - name: Give the Kotlin compiler more memory
+        run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
 
       # Without a keystore the build still finishes, but it produces APKs Android will not
       # install over an existing copy, so the release is stopped here instead.

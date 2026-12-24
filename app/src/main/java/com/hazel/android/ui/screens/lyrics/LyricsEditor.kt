@@ -90,6 +90,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -119,6 +120,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -133,6 +136,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hazel.android.R
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.lyrics.LrcText
 import com.hazel.android.lyrics.Lyrics
@@ -173,6 +177,9 @@ import com.hazel.android.ui.screens.preferences.LyricsProviderList
 import com.hazel.android.ui.theme.accentInk
 import com.hazel.android.ui.theme.accentTint
 import com.hazel.android.ui.theme.glassScreen
+import com.hazel.android.ui.components.frosted
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.hazel.android.util.PickFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -417,6 +424,8 @@ internal fun LyricsEditor(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         DialogSystemBars()
+        val behindBar = dev.chrisbanes.haze.rememberHazeState()
+        val frosted by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
         Surface(modifier = Modifier.fillMaxSize().glassScreen(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 // On a tablet or a phone on its side the screen keeps a readable width, centred.
@@ -460,7 +469,7 @@ internal fun LyricsEditor(
                             (slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 8 * dir } + fadeIn(tween(TAB_FADE_MS))) togetherWith
                                 (slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -it / 8 * dir } + fadeOut(tween(TAB_FADE_MS)))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(if (frosted) Modifier.hazeSource(behindBar) else Modifier),
                         label = "lyricsTab"
                     ) { shownTab ->
                         when (shownTab) {
@@ -557,6 +566,7 @@ internal fun LyricsEditor(
                         tab = tab,
                         confirmEnabled = confirmEnabled,
                         busy = busy,
+                        blur = behindBar.takeIf { frosted },
                         onTab = {
                             if (it != tab) haptics.pick()
                             tab = it
@@ -573,7 +583,7 @@ internal fun LyricsEditor(
                         modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_WIDTH)
                     )
                 }
-                StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(top = 72.dp))
+                StatusToastHost(notes, Modifier.align(Alignment.TopCenter).padding(start = 20.dp, end = 20.dp, top = 72.dp))
                 toast()
             }
         }
@@ -1088,6 +1098,8 @@ private fun SearchTab(
             onText = { state.text = it },
             onSearch = ::ask,
             onMenu = onSources,
+            reading = results == Results.Loading,
+            hasResults = (results as? Results.Done)?.list?.isNotEmpty() == true,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)
         )
         if (noSources || provider == null) {
@@ -1145,9 +1157,14 @@ private fun LyricsSearchBar(
     onText: (String) -> Unit,
     onSearch: () -> Unit,
     onMenu: () -> Unit,
+    reading: Boolean,
+    hasResults: Boolean,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val redraw = com.hazel.android.ui.components.rememberSearchRedraw(reading, hasResults)
+    val pop = com.hazel.android.ui.components.rememberLandingPop(redraw)
+    val searchLabel = stringResource(R.string.lyrics_screen_search)
     val fieldShape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp)
     Row(modifier = modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Surface(modifier = Modifier.weight(1f).fillMaxHeight(), shape = fieldShape, color = scheme.surfaceContainerHighest) {
@@ -1155,17 +1172,14 @@ private fun LyricsSearchBar(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
+                        .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
                         .clip(MaterialShapes.Cookie7Sided.toShape())
                         .background(lerp(scheme.primary, scheme.surfaceContainerHighest, 0.25f))
-                        .clickable(role = Role.Button, onClick = onSearch),
+                        .clickable(role = Role.Button, onClick = onSearch)
+                        .semantics { contentDescription = searchLabel },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.lyrics_screen_search),
-                        modifier = Modifier.size(19.dp),
-                        tint = scheme.onPrimary
-                    )
+                    com.hazel.android.ui.components.SearchRedrawIcon({ redraw.value }, scheme.onPrimary, Modifier.size(19.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -1333,6 +1347,8 @@ private fun EditorBar(
     tab: Tab,
     confirmEnabled: Boolean,
     busy: Boolean,
+    /** What scrolls under the bar, given when it is to show it frosted. */
+    blur: HazeState?,
     onTab: (Tab) -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
@@ -1368,7 +1384,7 @@ private fun EditorBar(
                 .weight(1f)
                 .height(BAR_HEIGHT)
                 .clip(CircleShape)
-                .background(barColor)
+                .frosted(blur, barColor)
                 .onGloballyPositioned { host = it }
                 .drawBehind {
                     val (left, width) = bounds[tab] ?: return@drawBehind
@@ -1413,7 +1429,7 @@ private fun EditorBar(
         Spacer(Modifier.width(10.dp))
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(BAR_HEIGHT).clip(CircleShape).background(barColor)
+            modifier = Modifier.size(BAR_HEIGHT).clip(CircleShape).frosted(blur, barColor)
         ) {
             Surface(
                 onClick = onConfirm,

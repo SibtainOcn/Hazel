@@ -136,6 +136,7 @@ fun PreferencesScreen(
     val wifiOnly by com.hazel.android.ui.components.rememberWifiOnly()
     val statusToast = com.hazel.android.ui.screens.download.rememberStatusToastState()
     val toggleScope = rememberCoroutineScope()
+    val barRoom = com.hazel.android.ui.components.LocalBottomBarRoom.current
 
     Box(modifier = Modifier.fillMaxSize()) {
     Column(
@@ -175,7 +176,7 @@ fun PreferencesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp)
+                .padding(bottom = barRoom + 16.dp)
         ) {
 
         // Android suspends a long network job shortly after the app leaves the foreground,
@@ -266,7 +267,7 @@ fun PreferencesScreen(
         statusToast,
         Modifier
             .align(Alignment.BottomCenter)
-            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 24.dp)
     )
     }
 }

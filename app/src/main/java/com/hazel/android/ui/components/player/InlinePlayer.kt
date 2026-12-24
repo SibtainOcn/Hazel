@@ -121,6 +121,7 @@ import com.hazel.android.R
 import com.hazel.android.download.languageLabel
 import com.hazel.android.download.playback.AudioTrack
 import com.hazel.android.download.playback.BackgroundPlayback
+import com.hazel.android.download.playback.MusicNotification
 import com.hazel.android.download.playback.PlaybackController
 import com.hazel.android.ui.screens.preferences.PlayerCaptionsScreen
 import com.hazel.android.ui.screens.preferences.SingleChoiceDialog
@@ -140,6 +141,8 @@ fun rememberPlaybackController(
     /** Files to play through, [url] at [startIndex]; read once, when the player is made. */
     playlist: List<PlaybackController.Track> = emptyList(),
     startIndex: Int = 0,
+    /** Read once, when the player is made; null gives the plain notification of a video. */
+    music: MusicNotification? = null,
     metadata: () -> androidx.media3.common.MediaMetadata? = { null }
 ): PlaybackController {
     val context = LocalContext.current
@@ -152,7 +155,7 @@ fun rememberPlaybackController(
     }
     if (background) {
         DisposableEffect(controller) {
-            BackgroundPlayback.attach(context, controller.player)
+            BackgroundPlayback.attach(context, controller.player, music)
             onDispose { BackgroundPlayback.detach(context, controller.player) }
         }
     }

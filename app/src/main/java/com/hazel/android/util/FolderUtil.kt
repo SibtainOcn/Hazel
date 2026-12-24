@@ -17,8 +17,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
-import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.hazel.android.download.DownloadToasts
 import java.io.File
 
 /**
@@ -36,7 +36,7 @@ object FolderUtil {
 
     /** Opens a folder that lives on the filesystem, or puts its path on screen when nothing can. */
     fun open(context: Context, folder: File) {
-        if (!tryOpen(context, folder)) Toast.makeText(context, folder.absolutePath, Toast.LENGTH_LONG).show()
+        if (!tryOpen(context, folder)) DownloadToasts.say(context, folder.absolutePath)
     }
 
     /**
@@ -108,7 +108,7 @@ object FolderUtil {
      */
     fun openTree(context: Context, treeUri: Uri) {
         if (!tryOpenTree(context, treeUri)) {
-            Toast.makeText(context, MediaStoreHelper.describeTree(treeUri), Toast.LENGTH_LONG).show()
+            DownloadToasts.say(context, MediaStoreHelper.describeTree(treeUri))
         }
     }
 

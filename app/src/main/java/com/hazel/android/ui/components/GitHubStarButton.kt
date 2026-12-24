@@ -23,7 +23,6 @@ import androidx.compose.animation.AnimatedContent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hazel.android.R
+import com.hazel.android.download.DownloadToasts
 import com.hazel.android.download.NetworkProxy.throughProxy
 import com.hazel.android.ui.theme.sheetButtonColor
 import com.hazel.android.update.HazelUpdater
@@ -198,6 +198,6 @@ private fun openRepo(context: Context) {
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.onFailure {
-        Toast.makeText(context, R.string.sheet_link_open_failed, Toast.LENGTH_SHORT).show()
+        DownloadToasts.say(context, R.string.sheet_link_open_failed, ok = false)
     }
 }
