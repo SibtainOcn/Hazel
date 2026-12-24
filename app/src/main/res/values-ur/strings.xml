@@ -184,6 +184,7 @@
     <string name="search_edit_before">تلاش کرنے سے پہلے ترمیم کریں</string>
     <string name="search_paste_and_fetch">پیسٹ کریں اور حاصل کریں</string>
     <string name="search_paste">پیسٹ کریں</string>
+    <string name="search_hold_to_paste">پیسٹ کرنے کے لیے دبائے رکھیں</string>
     <string name="search_nothing_to_paste">پیسٹ کرنے کے لیے کچھ نہیں ہے</string>
     <string name="search_dismiss">بند کریں</string>
     <string name="search_filter_site">سائٹ کے لحاظ سے فلٹر کریں</string>

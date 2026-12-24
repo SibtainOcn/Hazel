@@ -15,6 +15,7 @@ import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
 import com.hazel.android.ui.components.collapsingHeader
 import android.app.Application
+import com.hazel.android.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import com.hazel.android.data.SearchHistoryKind
 import com.hazel.android.data.SearchHistoryRepository
@@ -22,7 +23,6 @@ import com.hazel.android.HazelApp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import com.hazel.android.ui.components.gridItems
 import com.hazel.android.ui.components.gridColumns
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,10 +33,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,14 +97,14 @@ import com.hazel.android.ui.components.ResultsSkeleton
 import com.hazel.android.ui.screens.download.DownloadAllButton
 import com.hazel.android.ui.screens.download.FailureKind
 import com.hazel.android.ui.screens.download.NoResultsDialog
-import com.hazel.android.ui.screens.download.PasteButton
+import com.hazel.android.ui.screens.download.OnTabHold
 import com.hazel.android.ui.screens.download.SearchOptionsSheet
 import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.download.SearchScreen
 import com.hazel.android.ui.screens.download.UrlSearchBar
-import com.hazel.android.ui.screens.download.rememberClipStamp
+import com.hazel.android.ui.screens.download.clipLinks
 import com.hazel.android.ui.screens.cookies.CookieWebViewActivity
 import com.hazel.android.gallery.KeySite
 import com.hazel.android.ui.screens.activity.FailureLogSheet
@@ -646,37 +642,23 @@ fun GalleryScreen(
             }
         }
 
-        val clipStamp = rememberClipStamp()
-        var usedClipStamp by rememberSaveable { mutableStateOf<Long?>(null) }
+        OnTabHold(Screen.Gallery.route, enabled = !viewModel.busy) {
+            scope.launch {
+                val links = clipLinks(clipboard, context).filter { it.startsWith("http", ignoreCase = true) }
+                if (links.isEmpty()) {
+                    DownloadToasts.say(context, R.string.search_nothing_to_paste, ok = false)
+                } else {
+                    viewModel.handle(GalleryRequest.Links(links))
+                }
+            }
+        }
+        val allOffered = viewModel.offersDownloadAll && !viewModel.busy
         Column(
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = barRoom).padding(20.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AnimatedVisibility(
-                visible = clipStamp != null && clipStamp != usedClipStamp && !viewModel.busy,
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut()
-            ) {
-                PasteButton(
-                    stamp = clipStamp,
-                    onClick = {
-                        usedClipStamp = clipStamp
-                        scope.launch {
-                            val links = clipboard.getClipEntry()?.clipData
-                                ?.takeIf { it.itemCount > 0 }
-                                ?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-                                .split(Regex("""\s+""")).filter { it.startsWith("http") }.distinct()
-                            if (links.isEmpty()) {
-                                DownloadToasts.say(context, R.string.search_nothing_to_paste, ok = false)
-                            } else {
-                                viewModel.handle(GalleryRequest.Links(links))
-                            }
-                        }
-                    }
-                )
-            }
-            if (viewModel.offersDownloadAll && !viewModel.busy) {
+            if (allOffered) {
                 DownloadAllButton(onClick = { openPost(currentPost.takeIf { it >= 0 }) })
             }
         }
@@ -684,7 +666,7 @@ fun GalleryScreen(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + if (allOffered) 104.dp else 20.dp)
         )
     }
 

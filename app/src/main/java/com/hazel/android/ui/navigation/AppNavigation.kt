@@ -17,6 +17,9 @@ import com.hazel.android.ui.components.rememberCollapsingHeader
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.hazel.android.ui.screens.download.HoldToPasteTip
+import com.hazel.android.ui.screens.download.LocalTabHolds
+import com.hazel.android.ui.screens.download.TabHolds
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -303,6 +306,9 @@ fun AppNavigation(
     LaunchedEffect(currentRoute) { if (currentRoute != null && currentRoute != toolsOn) toolsOn = null }
     val closeTools = remember { { toolsOn = null } }
 
+    // What holding the open tab does, given by its screen: Home and Gallery paste.
+    val tabHolds = remember { TabHolds() }
+
     // The header is part of the home and gallery screens and moves with them. The other screens carry
     // their own headings. Incognito goes with it: what it changes is what a download records, which is
     // decided there and nowhere else.
@@ -324,7 +330,9 @@ fun AppNavigation(
                 )
             }
             // On the content alone, so the tools' own scrolling moves nothing else.
-            Box(modifier = Modifier.weight(1f).nestedScroll(header).nestedScroll(rememberToolsCloser(closeTools))) { content(header) }
+            Box(modifier = Modifier.weight(1f).nestedScroll(header).nestedScroll(rememberToolsCloser(closeTools))) {
+                CompositionLocalProvider(LocalTabHolds provides tabHolds) { content(header) }
+            }
             // Below the content and only now, so Back closes this before anything else.
             if (toolsOn == route) BackHandler(onBack = closeTools)
         }
@@ -365,7 +373,9 @@ fun AppNavigation(
                                 Screen.DownloadActivity -> queueBusy
                                 Screen.History -> historyUnseen
                                 else -> false
-                            }
+                            },
+                            onHold = tabHolds[screen.route],
+                            holdLabel = R.string.search_paste
                         )
                     },
                     selectedRoute = bottomNavItems.firstOrNull { screen ->
@@ -753,6 +763,21 @@ fun AppNavigation(
             contentAlignment = Alignment.BottomCenter
         ) {
             com.hazel.android.ui.screens.download.AppToastHost()
+        }
+
+        if (currentRoute == Screen.Download.route || currentRoute == Screen.Gallery.route) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = navBarBottom + HazelBottomBarRoom + 12.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                HoldToPasteTip(
+                    index = bottomNavItems.indexOfFirst { it.route == currentRoute },
+                    count = bottomNavItems.size,
+                    ready = tabHolds[currentRoute] != null
+                )
+            }
         }
     }
 

@@ -186,6 +186,7 @@
     <string name="search_edit_before">Изменить перед поиском</string>
     <string name="search_paste_and_fetch">Вставить и загрузить</string>
     <string name="search_paste">Вставить</string>
+    <string name="search_hold_to_paste">Удерживайте, чтобы вставить</string>
     <string name="search_nothing_to_paste">Буфер обмена пуст</string>
     <string name="search_dismiss">Закрыть</string>
     <string name="search_filter_site">Фильтр по сайту</string>

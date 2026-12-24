@@ -185,6 +185,7 @@
     <string name="search_edit_before">Modifier avant de chercher</string>
     <string name="search_paste_and_fetch">Coller et chercher</string>
     <string name="search_paste">Coller</string>
+    <string name="search_hold_to_paste">Maintenir pour coller</string>
     <string name="search_nothing_to_paste">Rien à coller</string>
     <string name="search_dismiss">Ignorer</string>
     <string name="search_filter_site">Filtrer par site</string>

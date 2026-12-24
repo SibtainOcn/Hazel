@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.
 - The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
+- Paste on Home and Gallery is a hold on the open tab, so no button covers the cards; a short tip shows it twice. The search screen keeps its button.
 - The glass theme blurs what is behind the tabs on Android 12 and later, also in the Lyrics screen, with a switch in Appearance.
 - The download sheets move more softly: they settle as they land and glide away after Download, their rows, sections and chips spring, and the Audio and Video line stretches between its tabs.
 - Extra arguments has its own screen: what Hazel sets, one row for each of yours, suggestions such as a folder for each author, and mistakes named while you type.

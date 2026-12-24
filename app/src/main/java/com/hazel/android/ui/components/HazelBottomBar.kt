@@ -13,11 +13,21 @@ package com.hazel.android.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,13 +40,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -45,15 +57,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.hazel.android.ui.theme.GlassDarkBase
@@ -62,11 +86,14 @@ import com.hazel.android.ui.theme.LightSurface
 import com.hazel.android.ui.theme.LocalDarkTheme
 import com.hazel.android.ui.theme.LocalGlass
 import com.hazel.android.ui.theme.accentInk
+import com.hazel.android.ui.theme.glassBackdrop
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** One destination on the bottom bar. */
 data class BottomBarItem(
@@ -76,7 +103,10 @@ data class BottomBarItem(
     @param:DrawableRes val filledIcon: Int,
     @param:StringRes val label: Int,
     /** Draws the red dot that says something is happening there. */
-    val showDot: Boolean = false
+    val showDot: Boolean = false,
+    /** Runs when the tab is held while chosen, with [holdLabel] saying what it does. */
+    val onHold: (() -> Unit)? = null,
+    @param:StringRes val holdLabel: Int? = null
 )
 
 // Written for Hazel · github.com/SibtainOcn/Hazel · GPL-3.0-or-later, terms in NOTICE.
@@ -111,6 +141,23 @@ fun HazelBottomBar(
     SideEffect { last[0] = index }
     val start = animateFloatAsState(index.toFloat(), if (forward) TrailingEnd else LeadingEnd, STEP, label = "tabStart")
     val end = animateFloatAsState(index + 1f, if (forward) LeadingEnd else TrailingEnd, STEP, label = "tabEnd")
+
+    // How far the chosen tab's pill has filled while it is held, in step with the system's own hold time.
+    val touches = remember(items.size) { List(items.size) { MutableInteractionSource() } }
+    val pressed = key(index) { touches[index].collectIsPressedAsState() }
+    val holding = pressed.value && items.getOrNull(chosen)?.onHold != null
+    val hold = remember { Animatable(0f) }
+    val holdPath = remember { Path() }
+    val holdTime = LocalViewConfiguration.current.longPressTimeoutMillis
+    LaunchedEffect(holding) {
+        if (holding) {
+            // A tap is over before the pill starts to fill.
+            delay(HOLD_WAIT_MS)
+            hold.animateTo(1f, tween((holdTime - HOLD_WAIT_MS).coerceAtLeast(0L).toInt(), easing = LinearEasing))
+        }
+        hold.animateTo(0f, tween(HOLD_FADE_MS))
+    }
+
     val shown = animateFloatAsState(if (chosen >= 0) 1f else 0f, label = "tabShown")
 
     val pill = when {
@@ -145,41 +192,60 @@ fun HazelBottomBar(
                     val width = ((end.value - start.value) * tab).coerceAtLeast(0f)
                     val height = size.height - inset * 2 - ((width - tab) * SQUEEZE).coerceIn(0f, inset * 1.5f)
                     val left = inset + start.value * tab
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val corner = Offset(if (rtl) size.width - left - width else left, (size.height - height) / 2f)
                     drawRoundRect(
                         color = pill,
-                        topLeft = Offset(
-                            if (layoutDirection == LayoutDirection.Rtl) size.width - left - width else left,
-                            (size.height - height) / 2f
-                        ),
+                        topLeft = corner,
                         size = Size(width, height),
                         cornerRadius = CornerRadius(height / 2f),
                         alpha = shown.value
                     )
+                    val held = hold.value
+                    if (held > 0f) {
+                        holdPath.rewind()
+                        holdPath.addRoundRect(RoundRect(Rect(corner, Size(width, height)), CornerRadius(height / 2f)))
+                        clipPath(holdPath) {
+                            drawRect(
+                                color = scheme.primary,
+                                topLeft = if (rtl) corner.copy(x = corner.x + width * (1f - held)) else corner,
+                                size = Size(width * held, height)
+                            )
+                        }
+                    }
                 }
                 .padding(horizontal = BAR_INSET)
                 .selectableGroup()
         ) {
-            items.forEach { item ->
+            items.forEachIndexed { position, item ->
                 val selected = item.route == selectedRoute
                 val fill = animateFloatAsState(if (selected) 1f else 0f, IconFill, label = "tabFill")
-                val interaction = remember { MutableInteractionSource() }
+                val interaction = touches[position]
+                val onHold = item.onHold.takeIf { selected }
+                val name = stringResource(item.label)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .selectable(
-                            selected = selected,
-                            onClick = { onSelect(item) },
-                            role = Role.Tab,
+                        // Named here, as the outlined icon fades out on the chosen tab and takes its name with it.
+                        .semantics {
+                            this.selected = selected
+                            contentDescription = name
+                        }
+                        .combinedClickable(
                             interactionSource = interaction,
-                            indication = null
+                            indication = null,
+                            role = Role.Tab,
+                            onLongClickLabel = item.holdLabel?.takeIf { onHold != null }?.let { stringResource(it) },
+                            onLongClick = onHold,
+                            onClick = { onSelect(item) }
                         )
                 ) {
                     Box(Modifier.pressScale(interaction, pressed = TAB_PRESSED)) {
                         Icon(
                             painter = painterResource(item.icon),
-                            contentDescription = stringResource(item.label),
+                            contentDescription = null,
                             modifier = Modifier.size(ICON_SIZE).graphicsLayer { alpha = 1f - fill.value },
                             tint = restInk
                         )
@@ -189,6 +255,14 @@ fun HazelBottomBar(
                             modifier = Modifier.size(ICON_SIZE).graphicsLayer { alpha = fill.value },
                             tint = chosenInk
                         )
+                        if (selected) {
+                            Icon(
+                                painter = painterResource(item.filledIcon),
+                                contentDescription = null,
+                                modifier = Modifier.size(ICON_SIZE).graphicsLayer { alpha = hold.value },
+                                tint = scheme.onPrimary
+                            )
+                        }
                         if (item.showDot) {
                             Box(
                                 modifier = Modifier
@@ -201,6 +275,50 @@ fun HazelBottomBar(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** A few words in a small pill over tab [index] of [count], as wide apart as [HazelBottomBar] has them. */
+@Composable
+fun TabTip(visible: Boolean, text: String, index: Int, count: Int, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 30.dp)
+    ) {
+        Box(
+            Modifier
+                .widthIn(max = BAR_MAX_WIDTH)
+                .fillMaxWidth()
+                .layout { measurable, constraints ->
+                    val tip = measurable.measure(constraints.copy(minWidth = 0))
+                    val inset = BAR_INSET.roundToPx()
+                    val room = constraints.maxWidth
+                    val centre = inset + (room - inset * 2) * (index + 0.5f) / count.coerceAtLeast(1)
+                    layout(room, tip.height) {
+                        tip.placeRelative((centre - tip.width / 2f).roundToInt().coerceIn(0, (room - tip.width).coerceAtLeast(0)), 0)
+                    }
+                }
+        ) {
+            AnimatedVisibility(
+                visible = visible,
+                enter = fadeIn() + scaleIn(initialScale = 0.8f),
+                exit = fadeOut() + scaleOut(targetScale = 0.8f)
+            ) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .clip(CircleShape)
+                        .glassBackdrop(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .padding(horizontal = 18.dp, vertical = 10.dp)
+                )
             }
         }
     }
@@ -258,6 +376,9 @@ private const val STEP = 0.002f
 /** How much the pill thins for each pixel it stretches. */
 private const val SQUEEZE = 0.09f
 private const val TAB_PRESSED = 0.86f
+
+private const val HOLD_WAIT_MS = 120L
+private const val HOLD_FADE_MS = 200
 
 private val PillDarkBase = Color(0xFF2A2A2A)
 private val FrostDark = Color(0x70181614)

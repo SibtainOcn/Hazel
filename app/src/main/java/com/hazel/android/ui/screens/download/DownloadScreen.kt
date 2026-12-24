@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
+import com.hazel.android.ui.navigation.Screen
 import com.hazel.android.ui.theme.tonalFill
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,12 +42,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -576,8 +572,8 @@ fun DownloadScreen(
                             }
                         }
 
-                        // Nothing read yet: nothing to tap here, the search bar and the paste
-                        // button already offer every way to start.
+                        // Nothing read yet: nothing to tap here, the search bar and holding
+                        // the tab already offer every way to start.
                         if (!incognito && state.results.isEmpty() && !state.isFetching) {
                             item(key = "empty") {
                                 // Fills the space between the search bar and the bottom bar,
@@ -637,38 +633,19 @@ fun DownloadScreen(
             }
         }
 
-        // ── Paste ──
-        //
-        // A link is nearly always copied elsewhere first, so a paste is typically the first
-        // thing done on this screen. Having it one tap away without opening the full search
-        // screen saves a step.
-        val homePasteClipboard = LocalClipboard.current
-
-        // What a tap on the paste button does: the clip read as one link or several.
-        val pasteFromClipboard: () -> Unit = {
-                    scope.launch {
-                        val pasted = homePasteClipboard.getClipEntry()?.clipData
-                            ?.takeIf { it.itemCount > 0 }
-                            ?.getItemAt(0)?.coerceToText(context)?.toString()
-                            .orEmpty().trim()
-                        if (pasted.isBlank()) {
-                            DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
-                            return@launch
-                        }
-                        val links = pasted.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotBlank() }.distinct()
-                        if (links.isEmpty()) return@launch
-                        downloadViewModel.fetchAll(links)
-                    }
+        // A link is nearly always copied elsewhere first, so holding the tab reads it at once. It
+        // stands aside while a read is running.
+        val clipboard = LocalClipboard.current
+        OnTabHold(Screen.Download.route, enabled = !state.isFetching) {
+            scope.launch {
+                val links = clipLinks(clipboard, context)
+                if (links.isEmpty()) {
+                    DownloadToasts.say(context, resources.getString(R.string.search_nothing_to_paste), ok = false)
+                } else {
+                    downloadViewModel.fetchAll(links)
+                }
+            }
         }
-
-        // The paste button shows while the clipboard holds something to paste, the way a
-        // copied link is nearly always what brings someone here. Its label shows for a
-        // moment when a new clip arrives and then it folds to an icon. A clip that has
-        // been pasted is not offered again, and the button stands aside while a read is
-        // running. It sits above the set action when both are there.
-        val clipStamp = rememberClipStamp()
-        var usedClipStamp by rememberSaveable { mutableStateOf<Long?>(null) }
-        val showPaste = clipStamp != null && clipStamp != usedClipStamp && !state.isFetching
 
         val miniShown = playerSession.outOfCard
         // The actions stand above the mini player when the screen is too narrow for both.
@@ -693,20 +670,6 @@ fun DownloadScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showPaste,
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut()
-            ) {
-                PasteButton(
-                    stamp = clipStamp,
-                    onClick = {
-                        usedClipStamp = clipStamp
-                        pasteFromClipboard()
-                    }
-                )
-            }
-
             // One action for the whole set, which is the point of collecting links together.
             // Search results are left out: see [showDownloadAll].
             if (showDownloadAll) {
@@ -717,12 +680,12 @@ fun DownloadScreen(
                 )
             }
         }
-        // Above the paste button, so a long message never runs under it.
+        // Above the set action, so a long message never runs under it.
         StatusToastHost(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + if (showDownloadAll) 104.dp else 20.dp)
         )
     }
 

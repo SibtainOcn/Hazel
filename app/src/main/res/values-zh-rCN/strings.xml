@@ -183,6 +183,7 @@
     <string name="search_edit_before">搜索前先编辑</string>
     <string name="search_paste_and_fetch">粘贴并读取</string>
     <string name="search_paste">粘贴</string>
+    <string name="search_hold_to_paste">长按即可粘贴</string>
     <string name="search_nothing_to_paste">没有可粘贴的内容</string>
     <string name="search_dismiss">关闭</string>
     <string name="search_filter_site">按网站筛选</string>

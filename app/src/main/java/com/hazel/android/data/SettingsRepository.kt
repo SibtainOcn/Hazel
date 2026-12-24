@@ -833,6 +833,16 @@ object SettingsRepository {
         context.dataStore.edit { prefs -> prefs[HIDE_HINT_SEEN_KEY] = true }
     }
 
+    private val PASTE_TIPS_SEEN_KEY = intPreferencesKey("paste_tips_seen")
+
+    /** How often the tip on holding a tab to paste was shown. */
+    fun getPasteTipsSeen(context: Context): Flow<Int> =
+        context.dataStore.data.map { prefs -> prefs[PASTE_TIPS_SEEN_KEY] ?: 0 }.distinctUntilChanged()
+
+    suspend fun addPasteTipSeen(context: Context, most: Int) {
+        context.dataStore.edit { prefs -> prefs[PASTE_TIPS_SEEN_KEY] = ((prefs[PASTE_TIPS_SEEN_KEY] ?: 0) + 1).coerceAtMost(most) }
+    }
+
     private val DRAG_TIP_GRID_KEY = booleanPreferencesKey("history_drag_tip_grid_seen")
     private val DRAG_TIP_LIST_KEY = booleanPreferencesKey("history_drag_tip_list_seen")
 

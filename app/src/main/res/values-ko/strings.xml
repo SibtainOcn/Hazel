@@ -183,6 +183,7 @@
     <string name="search_edit_before">검색 전 편집</string>
     <string name="search_paste_and_fetch">붙여넣고 가져오기</string>
     <string name="search_paste">붙여넣기</string>
+    <string name="search_hold_to_paste">길게 눌러 붙여넣기</string>
     <string name="search_nothing_to_paste">붙여넣을 내용이 없어요</string>
     <string name="search_dismiss">닫기</string>
     <string name="search_filter_site">사이트별 필터</string>
