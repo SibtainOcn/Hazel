@@ -130,6 +130,21 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun extraArgumentsComeBackForEveryDownloadAndForAQueuedOne() {
+        val line = """-o "%(uploader)s/%(title)s" --retries 20"""
+        val queued = org.json.JSONObject().put("id", "q1").put("url", "u").put("options", org.json.JSONObject().put("extraArgs", line))
+        val backup = mutablePreferencesOf(
+            stringPreferencesKey("adv_download_extra_args") to line,
+            stringPreferencesKey("download_queue") to JSONArray().put(queued).toString()
+        )
+        val everything = BackupCategory.entries.toSet()
+        val target = mutablePreferencesOf()
+        BackupRepository.apply(target, BackupRepository.parse(BackupRepository.export(backup, everything).toString()), everything)
+        assertEquals(line, target[stringPreferencesKey("adv_download_extra_args")])
+        assertEquals(line, JSONArray(target[stringPreferencesKey("download_queue")]).getJSONObject(0).getJSONObject("options").getString("extraArgs"))
+    }
+
+    @Test
     fun newerFormatIsBlocked() {
         val json = BackupRepository.export(source, BackupCategory.entries.toSet())
             .put("formatVersion", BackupRepository.FORMAT_VERSION + 1)
