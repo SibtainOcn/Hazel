@@ -1002,9 +1002,9 @@ class DownloadViewModel : ViewModel() {
      * without finishing any sooner. Results are published as they arrive, so the first card
      * is on screen while the rest are still being read.
      *
-     * A link that cannot be read is skipped rather than failing the batch. Only when none
-     * of them resolved is the failure reported, since that is the case where the user has
-     * nothing to act on.
+     * A link that cannot be read is skipped rather than failing the batch. One of several is
+     * listed under Failed with its reason and Retry, and a message says how many there were;
+     * the failure screen shows only when none of them resolved.
      */
     fun fetchAll(urls: List<String>, notifyFailure: Boolean = false) {
         val targets = urls.map { it.trim() }
@@ -1072,6 +1072,7 @@ class DownloadViewModel : ViewModel() {
 
             val resolved: List<MediaInfo>
             var lastFailure = ""
+            val unread = java.util.concurrent.ConcurrentHashMap<String, String>()
 
             try {
                 // Each pasted link is asked what it holds, and a link holding a collection
@@ -1092,7 +1093,9 @@ class DownloadViewModel : ViewModel() {
                             }.onFailure { failure ->
                                 if (failure is CancellationException) throw failure
                                 lastFailure = failure.message?.trim().orEmpty()
+                                unread[link] = lastFailure
                             }.getOrDefault(emptyList()).also {
+                                if (it.isEmpty()) unread.putIfAbsent(link, "")
                                 if (valid.size > 1) _state.update { s -> s.copy(fetchDone = s.fetchDone + 1) }
                             }
                         }
@@ -1123,6 +1126,13 @@ class DownloadViewModel : ViewModel() {
                 return@launch
             }
 
+            if (valid.size > 1 && unread.isNotEmpty()) {
+                listUnread(app, valid.mapNotNull { link -> unread[link]?.let { link to it } })
+                if (resolved.isNotEmpty()) {
+                    DownloadToasts.say(app, app.getString(R.string.fetch_links_unread, unread.size, valid.size), ok = false)
+                }
+            }
+
             if (resolved.isEmpty() && notifyFailure) {
                 DownloadNotificationHelper.showError(
                     app,
@@ -1145,6 +1155,26 @@ class DownloadViewModel : ViewModel() {
                     savedAside = false
                 )
             } }
+        }
+    }
+
+    /** Puts [links], each with why it could not be read, under Failed in the order they were given. */
+    private fun listUnread(app: Context, links: List<Pair<String, String>>) {
+        downloadScope.launch {
+            val video = !SettingsRepository.getInstantAudioOnly(app).first()
+            links.asReversed().forEach { (link, reason) ->
+                com.hazel.android.data.FailedDownloadRepository.recordRead(
+                    app,
+                    com.hazel.android.data.FailedDownload(
+                        url = link,
+                        title = link,
+                        author = "",
+                        thumbnail = null,
+                        isVideo = video,
+                        errorLog = reason.ifBlank { app.getString(R.string.no_results_error_title) }
+                    )
+                )
+            }
         }
     }
 

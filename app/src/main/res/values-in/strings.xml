@@ -1136,6 +1136,7 @@
     <string name="history_menu_remove_deleted">Hapus yang terhapus</string>
     <string name="history_menu_remove_duplicates">Hapus duplikat</string>
     <string name="no_results_add_cookies">Tambahkan cookie</string>
+    <string name="fetch_links_unread">%1$d dari %2$d tautan tidak bisa dibaca</string>
     <string name="fetch_invalid_url">Tautan tidak valid: harus diawali http:// atau https://</string>
     <string name="history_empty_failed">Tidak ada unduhan yang gagal</string>
     <string name="history_failed_error_log">Catatan Kesalahan</string>
