@@ -152,6 +152,14 @@ internal class SongList(private val controller: PlaybackController, songs: List<
     val index: Int get() = controller.index.coerceIn(0, songs.lastIndex)
     val now: OfflineMedia get() = songs[index]
 
+    /** Names a file opened from another app once its name or tags are read; a download keeps its own. */
+    fun nameOpened(title: String, artist: String) {
+        val at = index
+        val song = songs[at]
+        if (song.entry != null || (song.title == title && song.artist == artist)) return
+        songs = songs.toMutableList().also { it[at] = song.copy(title = title, artist = artist) }
+    }
+
     /**
      * Follows [history]: a song removed or deleted leaves the list, one moved is played from its new
      * place. False when no song is left. The one playing stays while its file is there.
@@ -189,7 +197,14 @@ internal class SongList(private val controller: PlaybackController, songs: List<
  * middle, and a long press on a song, or the options button, for the same options as in All Downloads.
  */
 @Composable
-internal fun MusicPlayer(list: SongList, controller: PlaybackController, minimize: MusicMinimize?, onClose: () -> Unit) {
+internal fun MusicPlayer(
+    list: SongList,
+    controller: PlaybackController,
+    minimize: MusicMinimize?,
+    /** What the opened file is called, shown where it has no title of its own. */
+    fileName: String,
+    onClose: () -> Unit
+) {
     val context = LocalContext.current
     val history by remember(context) { DownloadHistoryRepository.getHistory(context) }.collectAsState(initial = null)
     LaunchedEffect(history) {
@@ -200,6 +215,7 @@ internal fun MusicPlayer(list: SongList, controller: PlaybackController, minimiz
     var heldLast by remember { mutableStateOf<Long?>(null) }
     val toast = rememberStatusToastState()
     val art = rememberSongArt(list.now)
+    LaunchedEffect(art, fileName) { list.nameOpened(art.tags.title.ifBlank { fileName }, art.tags.artist) }
     val view = remember { MusicView() }
     val leave = minimize?.onMinimize ?: onClose
 

@@ -276,7 +276,7 @@ internal fun OfflinePlayer(
             )
         }
     } else {
-        MusicPlayer(list, controller, minimize, onClose)
+        MusicPlayer(list, controller, minimize, fileName = media.title, onClose = onClose)
     }
 
     val entry = media.entry
