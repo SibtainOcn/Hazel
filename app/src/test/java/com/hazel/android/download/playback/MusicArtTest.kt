@@ -49,6 +49,15 @@ class MusicArtTest {
     }
 
     @Test
+    fun theCookieStaysWholeWhereTheCardShowsASquare() {
+        assertEquals(false, MusicArt.wideCard(33, "realme"))
+        assertEquals(false, MusicArt.wideCard(34, "samsung"))
+        assertEquals(true, MusicArt.wideCard(35, "samsung"))
+        assertEquals(true, MusicArt.wideCard(33, "Google"))
+        assertEquals(false, MusicArt.wideCard(32, "Google"))
+    }
+
+    @Test
     fun onlyMusicGetsItsOwnButtons() {
         val context: Context = ApplicationProvider.getApplicationContext()
         val player = ExoPlayer.Builder(context).build()

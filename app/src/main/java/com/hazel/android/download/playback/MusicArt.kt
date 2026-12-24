@@ -48,6 +48,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * Gives the media notification a song's cover in Hazel's cookie on a dark tone of the cover, from which
@@ -96,7 +97,7 @@ internal class MusicArtLoader(context: Context, private val playing: () -> Uri?)
     private suspend fun make(file: Uri?, thumbnail: Uri?): Bitmap {
         val cover = file?.let { embeddedCover(app, it) }
             ?: thumbnail?.let { runCatching { plain.loadBitmap(it).get() }.getOrNull() }
-        val wide = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        val wide = MusicArt.wideCard(Build.VERSION.SDK_INT, Build.MANUFACTURER)
         if (cover != null) return MusicArt.of(cover, wide)
         val name = SettingsRepository.getAccentColor(app).first()
         val accent = (AccentColors.firstOrNull { it.name == name } ?: AccentColors.first()).dark.toArgb()
@@ -104,11 +105,21 @@ internal class MusicArtLoader(context: Context, private val playing: () -> Uri?)
     }
 }
 
-/** Draws the notification's cover, square; [wide] is for the full-width card of Android 13 and up, which shows its middle band. */
+/** Draws the notification's cover, square; [wide] is for a card that lays it under the whole of itself, showing its middle band. */
 @kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal object MusicArt {
 
     // Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel
+
+    /**
+     * Whether the phone lays the cover under the whole media card, as Android does from 13 on. These makers
+     * draw a card of their own with the cover as a small square, where a cookie at the side would be cut.
+     */
+    fun wideCard(sdk: Int, maker: String): Boolean = when (maker.lowercase(Locale.ROOT)) {
+        "realme", "oppo", "oneplus", "vivo", "iqoo", "xiaomi", "redmi", "poco", "huawei", "honor" -> false
+        "samsung" -> sdk >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+        else -> sdk >= Build.VERSION_CODES.TIRAMISU
+    }
 
     fun of(cover: Bitmap, wide: Boolean): Bitmap = drawn(groundOf(cover)) { canvas ->
         val spot = Spot.of(wide)
