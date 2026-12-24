@@ -87,15 +87,14 @@ object BackgroundPlayback {
     private const val TAG = "HazelPlayback"
     private const val SESSION_ID = "home"
 
-    var session: MediaSession? = null
-        private set
-
     /** The activity the lent player is on. */
     var screen: String? = null
         private set
 
     fun isOn(activity: Activity) = session != null && screen == activity.javaClass.name
 
+    var session: MediaSession? = null
+        private set
 
     /** Lends [player] to the service and starts it. Called while the app is on screen. */
     @MainThread
