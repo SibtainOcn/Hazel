@@ -141,6 +141,8 @@ private val tabRoutes = bottomNavItems.map { it.route }.toSet()
 /** Studio, on the saved export a notice was about when there is one. */
 private const val STUDIO_ROUTE = "${StudioNotifications.ROUTE}?${StudioNotifications.SAVED}={${StudioNotifications.SAVED}}"
 
+private const val DOC_PAGE_ROUTE = "docs/{page}?version={version}"
+
 /** Studio's own row of tools at its foot. */
 private val STUDIO_TOOLS_ROOM = 84.dp
 
@@ -342,7 +344,14 @@ fun AppNavigation(
 
     // The frosted tabs. Nothing is captured for them while the blur is off.
     val screenBehind = rememberHazeState()
-    val frosted by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+    val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+    // A web view flickers when captured. Visible entries also cover the way in and out.
+    val webPageShown by remember(navController) {
+        navController.visibleEntries
+            .map { entries -> entries.any { it.destination.route == DOC_PAGE_ROUTE } }
+            .distinctUntilChanged()
+    }.collectAsState(initial = false)
+    val frosted = tabBlur && !webPageShown
 
     // Lit while anything is downloading, paused part way or waiting its turn, so the queue is found
     // without having to go and look. Only the answer is watched: progress never redraws the bar.
@@ -583,7 +592,7 @@ fun AppNavigation(
                 )
             }
             screen(
-                "docs/{page}?version={version}",
+                DOC_PAGE_ROUTE,
                 arguments = listOf(navArgument("version") { type = NavType.StringType; nullable = true; defaultValue = null })
             ) { entry ->
                 val page = com.hazel.android.ui.screens.preferences.DocPage.fromName(entry.arguments?.getString("page"))

@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - All Downloads no longer stutters when first opened: it opens in the saved layout, then the pictures come in, then missing files are checked.
 - The bottom tabs no longer redraw several times a second while something downloads.
+- GitHub, website and documentation pages no longer flicker when the tab blur is on.
 - Changelog, release notes, License and Notice open at once and scroll smoothly however long they are: only what is on screen is drawn.
 - In the glass theme a sheet's glow is no longer repainted on every frame while a section opens.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
