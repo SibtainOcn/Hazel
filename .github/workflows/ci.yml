@@ -224,15 +224,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    # Lifted to the job so the signing step can ask whether a keystore was configured at
-    # all: a step's condition can read env and cannot read secrets. On a fork's pull
-    # request these are empty, which is the case the condition is there to catch.
-    env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
     steps:
       - uses: actions/checkout@v7
 
@@ -270,11 +261,20 @@ jobs:
             echo "glob=app/build/outputs/apk/**/*.apk" >> "$GITHUB_OUTPUT"
           fi
 
-      # Only reachable on a push to main, so a pull request from a fork never sees these.
+      # The secrets are given to this step alone, and it runs only on a push to main.
       # With the secrets unset the build still succeeds and produces an unsigned APK.
       - name: Restore the signing keystore
-        if: steps.target.outputs.variant == 'release' && env.KEYSTORE_BASE64 != ''
+        if: steps.target.outputs.variant == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No signing keystore is configured; the APK will be unsigned."
+            exit 0
+          fi
           mkdir -p "$RUNNER_TEMP/signing"
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/hazel.jks"
           cat > "$RUNNER_TEMP/signing/signing.properties" <<PROPS
@@ -287,6 +287,10 @@ jobs:
 
       - name: Assemble
         run: ./gradlew :app:${{ steps.target.outputs.task }} -PSPLIT_ABI=${{ steps.target.outputs.split }} --stacktrace
+
+      - name: Delete the keystore
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
 
       - name: Check the JavaScript runtimes in every APK
         run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk
@@ -327,7 +331,3 @@ jobs:
           # in the job summary either way. Not having room to store a copy is not a reason
           # to call a build broken, which is what this step did for two days.
           if-no-files-found: warn
-
-      - name: Delete the keystore
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/signing"

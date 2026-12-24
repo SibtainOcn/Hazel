@@ -104,18 +104,13 @@ jobs:
     permissions:
       contents: write
 
-    env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
     steps:
       # Full history, so anything written about the release can look back past the tag.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       # Where the version comes from.
       #
@@ -213,6 +208,11 @@ jobs:
       # Without a keystore the build still finishes, but it produces APKs Android will not
       # install over an existing copy, so the release is stopped here instead.
       - name: Restore the signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::No signing keystore is configured. Set the KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD repository secrets."
@@ -236,6 +236,10 @@ jobs:
       # is what its server runs, so this is the same build.
       - name: Build every architecture
         run: ./gradlew ${{ steps.version.outputs.gradle_task }} --stacktrace ${{ steps.version.outputs.gradle_args }}
+
+      - name: Delete the keystore
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
 
       - name: Check the JavaScript runtimes in every APK
         run: python3 tools/release/check_apk_runtimes.py app/build/outputs/apk
@@ -311,7 +315,3 @@ jobs:
           make_latest: ${{ steps.version.outputs.prerelease != 'true' }}
           files: artifacts/*
           fail_on_unmatched_files: true
-
-      - name: Delete the keystore
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/signing"

@@ -91,10 +91,12 @@ was published.
 | `KEY_ALIAS` | The signing key alias |
 | `KEY_PASSWORD` | The signing key password |
 
-Only two jobs read them: **Build APK** on a push to `main`, and **Build and publish** in
-`release.yml`. Pull requests, forks included, never get them and build unsigned. The keystore
-is written to the runner's temp folder and deleted when the job ends, pass or fail. Never
-commit a keystore or `signing.properties`; `.gitignore` blocks both.
+Three jobs use them: **Build APK** on a push to `main`, **Build and publish** in `release.yml`,
+and **Build and publish nightly** in `nightly.yml`. Only the step that writes the keystore is
+given them; never set them for a whole job. Gradle reads the keystore from the runner's temp
+folder, which is deleted as soon as the build ends, pass or fail. Tests run in jobs without
+them. Pull requests build unsigned. Never commit a keystore or `signing.properties`;
+`.gitignore` blocks both.
 
 ## Permissions
 
