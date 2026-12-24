@@ -541,7 +541,6 @@
     <string name="preferences_temporary_files">Временные файлы</string>
     <string name="preferences_share_menu">Меню «Поделиться»</string>
     <string name="share_menu_description">Выберите, что показывать, когда вы делитесь ссылкой</string>
-    <string name="share_menu_saves_as">Сохранять как</string>
     <string name="share_menu_videos">Видео и аудио</string>
     <string name="share_menu_images">Изображения и публикации</string>
     <string name="share_menu_any">Любая ссылка</string>
@@ -1707,8 +1706,6 @@
     <string name="processing_video_format">Формат видео</string>
     <string name="processing_video_codec">Предпочитаемый видеокодек</string>
     <string name="processing_video_quality">Качество видео</string>
-    <string name="processing_instant_save_as">Instant Видео сохраняет как</string>
-    <string name="processing_instant_audio_only">Только аудио</string>
     <string name="processing_section_kind">Аудио или видео</string>
     <string name="processing_sheet_opens_on">Окно загрузки открывается на</string>
     <string name="media_remember_sheet">Запоминать мой последний выбор</string>
@@ -1993,6 +1990,7 @@
     <string name="home_empty_hint">Вставьте ссылку с YouTube, SoundCloud, Instagram Reels и ещё 1700 сайтов</string>
     <string name="preferences_getting_started">Начало работы</string>
     <string name="instant_label">Instant Видео</string>
+    <string name="instant_audio_label">Instant Аудио</string>
     <string name="instant_gallery_label">Instant Галерея</string>
     <string name="share_label_video">Hazel Видео</string>
     <string name="share_label_gallery">Hazel Галерея</string>
@@ -2255,6 +2253,7 @@
     <string name="guide_share_video">Сначала выбор качества</string>
     <string name="guide_share_gallery">Сначала выбор файлов</string>
     <string name="guide_share_instant">Скачивает сразу</string>
+    <string name="guide_share_instant_audio">Сразу сохраняет только звук</string>
     <string name="guide_share_adaptive">Находит видео или изображения. На некоторых сайтах может не сработать</string>
     <string name="guide_share_customize">Выберите, какие пункты Hazel видны при отправке, или попробуйте Hazel Адаптивный в меню «Поделиться».</string>
     <string name="guide_welcome_title">Добро пожаловать в Hazel</string>

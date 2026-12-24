@@ -7,7 +7,7 @@ An Instant share reads the link, picks a format with nobody there to choose, and
 it with the saved Synthesizing settings. This script does the same for every source:
 
   * reads the link as the app does (a JSON dump) and picks the format Instant would:
-    with "Instant saves as" set to Audio only, the source's best audio-only stream, in the
+    shared to Instant Audio, the source's best audio-only stream, in the
     preferred language where it has one, or the generic best audio when the source
     lists none; with Video, the video under the quality ceiling with sound,
   * downloads with the same flags DownloadViewModel.buildRequest passes for that format,
@@ -47,7 +47,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 KOTLIN = os.path.join(ROOT, "app/src/main/java/com/hazel/android")
 VIEW_MODEL = os.path.join(KOTLIN, "download/DownloadViewModel.kt")
 SETTINGS = os.path.join(KOTLIN, "data/SettingsRepository.kt")
-PROCESSING = os.path.join(KOTLIN, "ui/screens/preferences/ProcessingScreen.kt")
+SHARE = os.path.join(KOTLIN, "ui/share/ShareOverlayActivity.kt")
 
 # ── The app's flags, kept word for word with DownloadViewModel ──────────────────────────
 COVER_SAFE_VIDEO = "mp4>mp4/mov>mov/mkv>mkv/mkv"
@@ -297,16 +297,16 @@ def static_check() -> bool:
     def read(path):
         with open(path, encoding="utf-8") as f:
             return f.read()
-    vm, settings, screen = read(VIEW_MODEL), read(SETTINGS), read(PROCESSING)
+    vm, settings, share = read(VIEW_MODEL), read(SETTINGS), read(SHARE)
     instant = vm[vm.index("fun instantDownload"):]
     instant = instant[:instant.index("\n    }\n")]
     checks = {
-        "Instant reads its audio-only choice": "getInstantAudioOnly(app)" in instant,
+        "Instant takes the kind it is given": "audioOnlyOverride" in instant,
         "Audio only picks an audio format": "autoPick(false" in instant,
         "Audio only falls back to best audio": "BatchAudioFormats.BEST" in instant,
         "Audio only keeps the preferred language": "preferredAudioLanguage" in instant,
         "Audio only keeps the preferred codec": "audioCodecPreference" in instant,
-        "a failed Instant is filed under its kind": "isVideo = !audioOnly" in instant,
+        "a failed Instant is filed under its kind": "isVideo = video" in vm,
         "best audio is ba/b": f'selector = "{BEST_AUDIO_SELECTOR}"' in read(
             os.path.join(KOTLIN, "download/MediaProbe.kt")),
         "audio is extracted": 'addOption("-x")' in vm,
@@ -316,9 +316,8 @@ def static_check() -> bool:
         "language fallback matches": '"${format.selector}/$languageFilter/$NEAREST_AUDIO"' in vm
                                      and '"ba[language^=$it]"' in vm,
         "album tag matches": f'"{ALBUM_TAG}"' in vm,
-        "choice is stored": '"instant_audio_only"' in settings,
-        "Synthesizing offers the choice": "setInstantAudioOnly" in screen
-                                          and "processing_instant_audio_only" in screen,
+        "the old choice is still read": '"instant_audio_only"' in settings,
+        "Instant Audio saves audio": "audioOnlyOverride = true" in share,
     }
     ok = True
     for name, passed in checks.items():

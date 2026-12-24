@@ -712,7 +712,8 @@ class DownloadViewModel : ViewModel() {
      * second Instant share a moment later, neither drops this one nor is dropped by it. Sharing
      * the same link twice is two downloads, as asking twice is anywhere else.
      *
-     * [audioOnlyOverride] keeps a download taken again the kind it was, whatever Instant is set to.
+     * [audioOnlyOverride] is the kind to save; without one it is video, or the choice an older
+     * version stored for Instant Video until [com.hazel.android.data.InstantAudioMove] has run.
      */
     fun instantDownload(
         context: Context,
@@ -1161,7 +1162,7 @@ class DownloadViewModel : ViewModel() {
     /** Puts [links], each with why it could not be read, under Failed in the order they were given. */
     private fun listUnread(app: Context, links: List<Pair<String, String>>) {
         downloadScope.launch {
-            val video = !SettingsRepository.getInstantAudioOnly(app).first()
+            val video = !SettingsRepository.getDownloadOptions(app).first().sheetOpensOnAudio
             links.asReversed().forEach { (link, reason) ->
                 com.hazel.android.data.FailedDownloadRepository.recordRead(
                     app,
@@ -2837,7 +2838,7 @@ class DownloadViewModel : ViewModel() {
 
     /**
      * Retries a failed download the way it ran: a download that had started is started
-     * again from what it was given, and a link Instant could not read goes back to Instant.
+     * again from what it was given, and a link Instant could not read goes back to Instant, as the kind it was.
      *
      * The failure stays listed until the retry settles it: a download that finishes clears
      * it, and one that fails again replaces it. Cleared up front, a retry that failed the
@@ -2856,7 +2857,7 @@ class DownloadViewModel : ViewModel() {
         if (queued != null) {
             retryQueued(context, listOf(queued))
         } else {
-            instantDownload(context, failed.url, retry = true)
+            instantDownload(context, failed.url, audioOnlyOverride = !failed.isVideo, retry = true)
         }
     }
 
@@ -2913,7 +2914,7 @@ class DownloadViewModel : ViewModel() {
         val withChoice = queued.mapTo(HashSet()) { it.url }
         failed.filter { it.queuedPayload == null || it.url !in withChoice }
             .distinctBy { it.url }
-            .forEach { instantDownload(context, it.url, retry = true) }
+            .forEach { instantDownload(context, it.url, audioOnlyOverride = !it.isVideo, retry = true) }
     }
 
     // ── Internals ──

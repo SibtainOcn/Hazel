@@ -514,7 +514,6 @@
     <string name="preferences_temporary_files">一時ファイル</string>
     <string name="preferences_share_menu">共有メニュー</string>
     <string name="share_menu_description">リンクを共有するときに表示する項目を選びます</string>
-    <string name="share_menu_saves_as">保存形式</string>
     <string name="share_menu_videos">動画と音声</string>
     <string name="share_menu_images">画像と投稿</string>
     <string name="share_menu_any">すべてのリンク</string>
@@ -1573,8 +1572,6 @@
     <string name="processing_video_format">動画フォーマット</string>
     <string name="processing_video_codec">優先する動画コーデック</string>
     <string name="processing_video_quality">動画の画質</string>
-    <string name="processing_instant_save_as">Instant 動画の保存形式</string>
-    <string name="processing_instant_audio_only">音声のみ</string>
     <string name="processing_section_kind">音声か動画か</string>
     <string name="processing_sheet_opens_on">ダウンロードシートの初期タブ</string>
     <string name="media_remember_sheet">前回の選択を記憶</string>
@@ -1856,6 +1853,7 @@
     <string name="home_empty_hint">YouTube、SoundCloud、Instagram リールなど 1,700 以上のサイトのリンクを貼り付けてください</string>
     <string name="preferences_getting_started">はじめに</string>
     <string name="instant_label">Instant 動画</string>
+    <string name="instant_audio_label">Instant 音声</string>
     <string name="instant_gallery_label">Instant ギャラリー</string>
     <string name="share_label_video">Hazel 動画</string>
     <string name="share_label_gallery">Hazel ギャラリー</string>
@@ -2115,6 +2113,7 @@
     <string name="guide_share_video">先に画質を選ぶ</string>
     <string name="guide_share_gallery">先に保存するものを選ぶ</string>
     <string name="guide_share_instant">すぐにダウンロード</string>
+    <string name="guide_share_instant_audio">音声だけをすぐに保存</string>
     <string name="guide_share_adaptive">動画か画像を自動で判別。一部のサイトでは使えないことがあります</string>
     <string name="guide_share_customize">共有時に表示する Hazel の項目を選んだり、Hazel アダプティブを試したりできます（共有メニュー）。</string>
     <string name="guide_welcome_title">Hazel へようこそ</string>

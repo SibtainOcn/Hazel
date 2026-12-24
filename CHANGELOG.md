@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.
+- Instant Audio in the share menu saves only the sound of a link at once. Off by default; turn it on in Share Menu. (#532)
 - The music notification shows the cover in Hazel's cookie with colours from the cover, adds ten seconds back and stop, and opens the player on a tap.
 - Remember my last choices at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
 - Unfinished trims, lyrics edits and clean copies have their own symbol and colour in Temporary files.
 - The steps on a download card say what is happening now: Fetching, Merging, Tagging, Saving.
+- Instant Video always saves video. If it was set to save audio, Instant Audio is turned on in its place.
 - What's new opens from a pill at the top of App settings instead of a row.
 - The search icon shows a quick tick when results land, then redraws itself, in Home, Gallery and the Lyrics search.
 - The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
@@ -35,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changelog, release notes, License and Notice open at once and scroll smoothly however long they are: only what is on screen is drawn.
 - In the glass theme a sheet's glow is no longer repainted on every frame while a section opens.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
+- Retrying a link Instant could not read keeps it audio or video, as it was shared.
 - Links that can't be read among several are listed under Failed with the reason and Retry, and a message says how many; before, they vanished.
 - Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.
 - Hazel Studio's timeline no longer jumps back a little now and then while a song plays.

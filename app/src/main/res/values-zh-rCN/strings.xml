@@ -514,7 +514,6 @@
     <string name="preferences_temporary_files">临时文件</string>
     <string name="preferences_share_menu">分享菜单</string>
     <string name="share_menu_description">选择分享链接时显示的入口</string>
-    <string name="share_menu_saves_as">保存为</string>
     <string name="share_menu_videos">视频和音频</string>
     <string name="share_menu_images">图片和帖子</string>
     <string name="share_menu_any">任意链接</string>
@@ -1573,8 +1572,6 @@
     <string name="processing_video_format">视频格式</string>
     <string name="processing_video_codec">首选视频编码</string>
     <string name="processing_video_quality">视频画质</string>
-    <string name="processing_instant_save_as">Instant 视频保存为</string>
-    <string name="processing_instant_audio_only">仅音频</string>
     <string name="processing_section_kind">音频或视频</string>
     <string name="processing_sheet_opens_on">下载面板默认打开</string>
     <string name="media_remember_sheet">记住我上次的选择</string>
@@ -1856,6 +1853,7 @@
     <string name="home_empty_hint">粘贴来自 YouTube、SoundCloud、Instagram Reels 等 1,700 多个网站的链接</string>
     <string name="preferences_getting_started">入门指南</string>
     <string name="instant_label">Instant 视频</string>
+    <string name="instant_audio_label">Instant 音频</string>
     <string name="instant_gallery_label">Instant 图库</string>
     <string name="share_label_video">Hazel 视频</string>
     <string name="share_label_gallery">Hazel 图库</string>
@@ -2115,6 +2113,7 @@
     <string name="guide_share_video">先选择画质</string>
     <string name="guide_share_gallery">先选择要保存的内容</string>
     <string name="guide_share_instant">立即下载</string>
+    <string name="guide_share_instant_audio">立即下载，仅保存声音</string>
     <string name="guide_share_adaptive">自动识别视频或图片，部分网站可能不可用</string>
     <string name="guide_share_customize">在分享菜单中选择分享时显示哪些 Hazel 入口，或试试 Hazel 自适应。</string>
     <string name="guide_welcome_title">欢迎使用 Hazel</string>

@@ -349,10 +349,9 @@ object SettingsRepository {
         }
     }
 
-    /** Reset on the Processing screen: its options, Instant save as and Already downloaded, nothing the download sheet saved. */
+    /** Reset on the Processing screen: its options and Already downloaded, nothing the download sheet saved. */
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
-        setInstantAudioOnly(context, false)
         context.dataStore.edit { prefs -> prefs.remove(REPEAT_KEY) }
     }
 
@@ -373,17 +372,17 @@ object SettingsRepository {
 
     // ── Hazel Instant ──
     //
-    // The one choice Instant cannot take from the sheet's settings: a sheet is told audio or
-    // video by the tab it is on, and Instant has no sheet to be told by.
+    // Instant Video could once be set to save audio. Instant Audio took that over, and
+    // InstantAudioMove carries the stored choice across and clears it.
 
     private val INSTANT_AUDIO_ONLY_KEY = booleanPreferencesKey("instant_audio_only")
 
-    /** Instant saves the sound alone rather than the video. Off unless chosen. */
+    /** The old choice, still followed until it has been carried over. */
     fun getInstantAudioOnly(context: Context): Flow<Boolean> =
         context.dataStore.data.map { prefs -> prefs[INSTANT_AUDIO_ONLY_KEY] ?: false }
 
-    suspend fun setInstantAudioOnly(context: Context, audioOnly: Boolean) {
-        context.dataStore.edit { prefs -> prefs[INSTANT_AUDIO_ONLY_KEY] = audioOnly }
+    suspend fun clearInstantAudioOnly(context: Context) {
+        context.dataStore.edit { prefs -> prefs.remove(INSTANT_AUDIO_ONLY_KEY) }
     }
 
     // ── Link reading ──

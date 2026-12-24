@@ -514,7 +514,6 @@
     <string name="preferences_temporary_files">임시 파일</string>
     <string name="preferences_share_menu">공유 메뉴</string>
     <string name="share_menu_description">링크를 공유할 때 표시할 항목을 선택하세요</string>
-    <string name="share_menu_saves_as">저장 형식</string>
     <string name="share_menu_videos">동영상과 오디오</string>
     <string name="share_menu_images">이미지와 게시물</string>
     <string name="share_menu_any">모든 링크</string>
@@ -1595,8 +1594,6 @@
     <string name="processing_video_format">동영상 형식</string>
     <string name="processing_video_codec">선호하는 동영상 코덱</string>
     <string name="processing_video_quality">동영상 화질</string>
-    <string name="processing_instant_save_as">즉시 동영상 저장 형식</string>
-    <string name="processing_instant_audio_only">오디오만</string>
     <string name="processing_section_kind">오디오 또는 동영상</string>
     <string name="processing_sheet_opens_on">다운로드 시트 기본 탭</string>
     <string name="media_remember_sheet">마지막 선택 기억</string>
@@ -1878,6 +1875,7 @@
     <string name="home_empty_hint">YouTube, SoundCloud, Instagram 릴스 등 1,700개 이상 사이트의 링크를 붙여넣으세요</string>
     <string name="preferences_getting_started">시작 가이드</string>
     <string name="instant_label">즉시 동영상</string>
+    <string name="instant_audio_label">즉시 오디오</string>
     <string name="instant_gallery_label">즉시 갤러리</string>
     <string name="share_label_video">Hazel 동영상</string>
     <string name="share_label_gallery">Hazel 갤러리</string>
@@ -2113,6 +2111,7 @@
     <string name="guide_share_video">화질을 먼저 선택해요</string>
     <string name="guide_share_gallery">저장할 항목을 먼저 골라요</string>
     <string name="guide_share_instant">바로 다운로드해요</string>
+    <string name="guide_share_instant_audio">소리만 바로 저장해요</string>
     <string name="guide_share_adaptive">동영상인지 이미지인지 찾아요. 일부 사이트에서는 안 될 수 있어요</string>
     <string name="guide_share_customize">공유 메뉴에서 공유 시 표시할 Hazel 항목을 선택하거나 Hazel Adaptive를 사용해 보세요.</string>
     <string name="guide_welcome_title">Hazel에 오신 것을 환영해요</string>

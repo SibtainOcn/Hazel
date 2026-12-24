@@ -514,7 +514,6 @@
     <string name="preferences_temporary_files">File Sementara</string>
     <string name="preferences_share_menu">Menu bagikan</string>
     <string name="share_menu_description">Pilih yang muncul saat membagikan tautan</string>
-    <string name="share_menu_saves_as">Simpan sebagai</string>
     <string name="share_menu_videos">Video dan audio</string>
     <string name="share_menu_images">Gambar dan postingan</string>
     <string name="share_menu_any">Tautan apa pun</string>
@@ -1573,8 +1572,6 @@
     <string name="processing_video_format">Format video</string>
     <string name="processing_video_codec">Codec video pilihan</string>
     <string name="processing_video_quality">Kualitas video</string>
-    <string name="processing_instant_save_as">Instant Video menyimpan sebagai</string>
-    <string name="processing_instant_audio_only">Audio saja</string>
     <string name="processing_section_kind">Audio atau video</string>
     <string name="processing_sheet_opens_on">Lembar unduhan terbuka di</string>
     <string name="media_remember_sheet">Ingat pilihan terakhir saya</string>
@@ -1856,6 +1853,7 @@
     <string name="home_empty_hint">Tempel tautan dari YouTube, SoundCloud, Instagram Reels, dan 1.700 situs lainnya</string>
     <string name="preferences_getting_started">Memulai</string>
     <string name="instant_label">Instant Video</string>
+    <string name="instant_audio_label">Instant Audio</string>
     <string name="instant_gallery_label">Instant Galeri</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galeri</string>
@@ -2115,6 +2113,7 @@
     <string name="guide_share_video">Pilih kualitas dulu</string>
     <string name="guide_share_gallery">Pilih yang disimpan dulu</string>
     <string name="guide_share_instant">Langsung mengunduh</string>
+    <string name="guide_share_instant_audio">Langsung menyimpan suaranya saja</string>
     <string name="guide_share_adaptive">Menemukan video atau gambar. Beberapa situs mungkin gagal</string>
     <string name="guide_share_customize">Pilih entri Hazel yang muncul saat berbagi, atau coba Hazel Adaptif, di Menu bagikan.</string>
     <string name="guide_welcome_title">Selamat datang di Hazel</string>

@@ -523,7 +523,6 @@
     <string name="preferences_temporary_files">Temporäre Dateien</string>
     <string name="preferences_share_menu">Teilen-Menü</string>
     <string name="share_menu_description">Wähle, was beim Teilen eines Links erscheint</string>
-    <string name="share_menu_saves_as">Speichert als</string>
     <string name="share_menu_videos">Videos und Audio</string>
     <string name="share_menu_images">Bilder und Beiträge</string>
     <string name="share_menu_any">Jeder Link</string>
@@ -1618,8 +1617,6 @@
     <string name="processing_video_format">Videoformat</string>
     <string name="processing_video_codec">Bevorzugter Videocodec</string>
     <string name="processing_video_quality">Videoqualität</string>
-    <string name="processing_instant_save_as">Instant Video speichert als</string>
-    <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
     <string name="media_remember_sheet">Letzte Auswahl merken</string>
@@ -1902,6 +1899,7 @@
     <string name="home_empty_hint">Füge einen Link von YouTube, SoundCloud, Instagram Reels und 1.700 weiteren Seiten ein</string>
     <string name="preferences_getting_started">Erste Schritte</string>
     <string name="instant_label">Instant Video</string>
+    <string name="instant_audio_label">Instant Audio</string>
     <string name="instant_gallery_label">Instant Galerie</string>
     <string name="share_label_video">Hazel Video</string>
     <string name="share_label_gallery">Hazel Galerie</string>
@@ -2162,6 +2160,7 @@
     <string name="guide_share_video">Erst die Qualität wählen</string>
     <string name="guide_share_gallery">Erst auswählen, was gespeichert wird</string>
     <string name="guide_share_instant">Lädt sofort herunter</string>
+    <string name="guide_share_instant_audio">Speichert sofort nur den Ton</string>
     <string name="guide_share_adaptive">Findet Video oder Bilder. Klappt nicht auf jeder Seite</string>
     <string name="guide_share_customize">Wähle im Teilen-Menü, welche Hazel-Einträge beim Teilen erscheinen, oder probiere Hazel Adaptiv.</string>
     <string name="guide_welcome_title">Willkommen bei Hazel</string>
