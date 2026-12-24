@@ -1462,6 +1462,9 @@
     <string name="appearance_glass">Efecto cristal</string>
     <string name="appearance_colourful_icons">Iconos de colores</string>
     <string name="appearance_colourful_icons_summary">Colores por tipo; los botones mantienen el acento</string>
+    <string name="appearance_tab_blur">Desenfoque tras las pestañas</string>
+    <string name="appearance_tab_blur_summary">Desactívalo si el desplazamiento no va fluido</string>
+    <string name="appearance_tab_blur_unsupported">Requiere Android 12 o posterior</string>
     <string name="appearance_looks_title">Estilos sugeridos</string>
     <string name="appearance_look_indigo_glass">Cristal índigo</string>
     <string name="appearance_look_vivid_teal">Turquesa vivo</string>

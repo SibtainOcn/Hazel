@@ -20,6 +20,7 @@ import com.hazel.android.ui.components.GlassStyleSwatch
 import com.hazel.android.ui.components.GlassStylePickerDialog
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.theme.GlassStyle
+import androidx.compose.material.icons.outlined.BlurLinear
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,6 +99,9 @@ fun AppearanceScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val haptics = rememberHaptics()
     val setColourful = haptics.toggled { on -> scope.launch { SettingsRepository.setColourfulIcons(context, on) } }
+    val tabBlurAvailable = glassEnabled && SettingsRepository.tabBlurSupported
+    val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = SettingsRepository.tabBlurSupported)
+    val setTabBlur = haptics.toggled { on -> scope.launch { SettingsRepository.setTabBlur(context, on) } }
     val toggleTheme = { onToggleTheme(); haptics.toggle(!isDarkTheme) }
     val toggleGlass = { onToggleGlass(); haptics.toggle(!glassEnabled) }
 
@@ -178,6 +182,37 @@ fun AppearanceScreen(
                     modifier = Modifier
                         .clickable(enabled = glassEnabled) { glassPickerVisible = true }
                         .alpha(if (glassEnabled) 1f else 0.45f)
+                )
+            },
+            {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.appearance_tab_blur)) },
+                    supportingContent = {
+                        Text(
+                            stringResource(
+                                if (SettingsRepository.tabBlurSupported) R.string.appearance_tab_blur_summary
+                                else R.string.appearance_tab_blur_unsupported
+                            )
+                        )
+                    },
+                    leadingContent = {
+                        ShapedIcon(Icons.Outlined.BlurLinear, MaterialShapes.Pill.toShape(), 40.dp)
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = tabBlur,
+                            onCheckedChange = setTabBlur,
+                            enabled = tabBlurAvailable,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier
+                        .clickable(enabled = tabBlurAvailable) { setTabBlur(!tabBlur) }
+                        .alpha(if (tabBlurAvailable) 1f else 0.45f)
                 )
             },
             {

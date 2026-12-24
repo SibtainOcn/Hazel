@@ -49,6 +49,7 @@ object SettingsRepository {
     private val ACCENT_COLOR_KEY = stringPreferencesKey("accent_color")
     internal val GLASS_KEY = booleanPreferencesKey("glass_theme")
     private val COLOURFUL_ICONS_KEY = booleanPreferencesKey("colourful_icons")
+    private val TAB_BLUR_KEY = booleanPreferencesKey("tab_blur")
     private val GLASS_STYLE_KEY = stringPreferencesKey("glass_style")
     private val FILENAME_TEMPLATE_KEY = stringPreferencesKey("filename_template")
     private val EMBED_THUMBNAIL_KEY = booleanPreferencesKey("embed_thumbnail")
@@ -87,6 +88,7 @@ object SettingsRepository {
             prefs[GLASS_KEY] = false
             prefs[GLASS_STYLE_KEY] = com.hazel.android.ui.theme.GlassStyle.DEFAULT.key
             prefs[COLOURFUL_ICONS_KEY] = false
+            prefs.remove(TAB_BLUR_KEY)
         }
     }
 
@@ -99,6 +101,16 @@ object SettingsRepository {
             if (glassStyle != null) prefs[GLASS_STYLE_KEY] = glassStyle
             prefs[COLOURFUL_ICONS_KEY] = colourful
         }
+    }
+
+    /** Whether the glass theme frosts the screen behind the tabs, on phones that can (Android 12 and later). */
+    fun isTabBlur(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> tabBlurSupported && (prefs[TAB_BLUR_KEY] ?: true) }
+
+    val tabBlurSupported: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+
+    suspend fun setTabBlur(context: Context, on: Boolean) {
+        context.dataStore.edit { prefs -> prefs[TAB_BLUR_KEY] = on }
     }
 
     fun isColourfulIcons(context: Context): Flow<Boolean> =

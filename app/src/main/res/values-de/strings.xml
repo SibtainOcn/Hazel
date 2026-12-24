@@ -1421,6 +1421,9 @@
     <string name="appearance_glass">Glaseffekt</string>
     <string name="appearance_colourful_icons">Farbige Symbole</string>
     <string name="appearance_colourful_icons_summary">Farben nach Art; Schaltflächen behalten die Akzentfarbe</string>
+    <string name="appearance_tab_blur">Unschärfe hinter den Tabs</string>
+    <string name="appearance_tab_blur_summary">Ausschalten, wenn das Scrollen ruckelt</string>
+    <string name="appearance_tab_blur_unsupported">Benötigt Android 12 oder neuer</string>
     <string name="appearance_looks_title">Vorgeschlagene Looks</string>
     <string name="appearance_look_indigo_glass">Indigo-Glas</string>
     <string name="appearance_look_vivid_teal">Lebhaftes Petrol</string>

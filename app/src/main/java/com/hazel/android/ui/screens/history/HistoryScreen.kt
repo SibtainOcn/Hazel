@@ -147,6 +147,7 @@ import com.hazel.android.ui.components.formatDateTime
 import com.hazel.android.ui.components.rememberPresence
 import com.hazel.android.util.MediaPresence
 import kotlinx.coroutines.launch
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import androidx.activity.compose.BackHandler
@@ -677,12 +678,13 @@ fun HistoryScreen(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)
             )
         }
+        val barRoom = LocalBottomBarRoom.current
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (visible.isEmpty()) {
             com.hazel.android.ui.components.EmptyState(
                 icon = rememberVectorPainter(view.icon),
                 title = stringResource(if (history.isEmpty()) view.emptyRes else R.string.history_empty_filtered),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().padding(bottom = barRoom)
             )
         } else {
             val listState = rememberLazyListState()
@@ -778,7 +780,7 @@ fun HistoryScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink).dragSelect(dragSelect, sideways = photoGrid || columns > 1),
-                    contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 4.dp, bottom = barRoom + 24.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing)
                 ) {
                     if (photoGrid) {
@@ -816,7 +818,7 @@ fun HistoryScreen(
                         gridItems(visible, columns, spacing, key = { it.id }) { entry -> entryContent(entry) }
                     }
                 }
-                FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = 24.dp))
+                FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 8.dp, bottom = barRoom + 24.dp))
             }
         }
         com.hazel.android.ui.components.FeatureTip(
@@ -828,13 +830,13 @@ fun HistoryScreen(
             nudge = if (gridTip) androidx.compose.ui.unit.DpOffset(5.dp, 0.dp) else androidx.compose.ui.unit.DpOffset(0.dp, 5.dp),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = barRoom + 20.dp)
         )
         StatusToastHost(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 24.dp)
         )
         }
     }

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.
 
 ### Changed
+- The bottom tabs are a floating pill: the highlight stretches from tab to tab, the chosen icon fills in, and lists scroll on under it.
+- The glass theme blurs what is behind the tabs on Android 12 and later, with a switch in Appearance.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed

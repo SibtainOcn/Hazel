@@ -1421,6 +1421,9 @@
     <string name="appearance_glass">ग्लास इफ़ेक्ट</string>
     <string name="appearance_colourful_icons">रंगीन आइकन</string>
     <string name="appearance_colourful_icons_summary">प्रकार के अनुसार रंग; बटन एक्सेंट रंग में रहते हैं</string>
+    <string name="appearance_tab_blur">टैब के पीछे धुंधलापन</string>
+    <string name="appearance_tab_blur_summary">स्क्रॉल अटके तो बंद करें</string>
+    <string name="appearance_tab_blur_unsupported">Android 12 या नया चाहिए</string>
     <string name="appearance_looks_title">सुझाए गए लुक</string>
     <string name="appearance_look_indigo_glass">इंडिगो ग्लास</string>
     <string name="appearance_look_vivid_teal">चटक टील</string>

@@ -1503,6 +1503,9 @@
     <string name="appearance_glass">Эффект стекла</string>
     <string name="appearance_colourful_icons">Цветные значки</string>
     <string name="appearance_colourful_icons_summary">Цвета по типу; кнопки остаются в акцентном цвете</string>
+    <string name="appearance_tab_blur">Размытие за вкладками</string>
+    <string name="appearance_tab_blur_summary">Выключите, если прокрутка идёт рывками</string>
+    <string name="appearance_tab_blur_unsupported">Нужен Android 12 или новее</string>
     <string name="appearance_looks_title">Готовые стили</string>
     <string name="appearance_look_indigo_glass">Индиго-стекло</string>
     <string name="appearance_look_vivid_teal">Яркий бирюзовый</string>
