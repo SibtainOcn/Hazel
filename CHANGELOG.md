@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changing the audio language of several links keeps the quality each one had, and Source default is respected.
 - The speed limit and Force IPv4 cover gallery downloads, and a change to them holds for the rest of a running queue.
 - ALAC downloads are ALAC, no longer AAC.
+- ALAC from a lossless source keeps its full depth, 24-bit included.
+- Pause between requests covers gallery reads and downloads, and never shortens a pause a site needs.
+- A failed download names the option mistyped in Extra download arguments on its card.
 - Wide films download in the quality step set, and a stream without a reported size is no longer taken for the smallest.
 - A certificate problem is no longer shown as age-restricted content.
 - Waiting and saved downloads keep their quality step and preferred codec after a restart.

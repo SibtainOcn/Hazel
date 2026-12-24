@@ -67,4 +67,14 @@ class GalleryOptionsTest {
         assertEquals(listOf("--limit-rate", "500K"), GalleryDlEngine.speedArgs("500K"))
         assertEquals(emptyList<String>(), GalleryDlEngine.speedArgs(""))
     }
+
+    @Test
+    fun `a pause between requests never shortens the one a site needs`() {
+        assertEquals(emptyList<String>(), GalleryDlEngine.pauseArgs(0))
+        val short = GalleryDlEngine.pauseArgs(2)
+        assertTrue("extractor.sleep-request=2" in short)
+        assertTrue("extractor.instagram.sleep-request=6-12" in short)
+        assertFalse(GalleryDlEngine.pauseArgs(10).any { "instagram" in it })
+        assertFalse("--sleep-request" in short)
+    }
 }
