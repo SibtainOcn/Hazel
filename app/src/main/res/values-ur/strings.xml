@@ -1105,6 +1105,7 @@
     <string name="toast_download_standby">Hazel انتظار میں ہے۔</string>
     <string name="toast_saved_incognito">انکوگنیٹو آن ہو تو محفوظ نہیں ہوتا</string>
     <string name="toast_files_kept">کچھ فائلیں Hazel کے اندر رکھی گئیں۔ انہیں عارضی فائلیں سے منتقل کریں۔</string>
+    <string name="toast_subtitles_refused">سائٹ نے کچھ سب ٹائٹلز نہیں دیے، اس لیے ویڈیو ان کے بغیر محفوظ کی گئی۔</string>
     <string name="save_to_hazel">Hazel میں محفوظ کریں</string>
     <string name="guide_share_save">لنک کو بعد کے لیے رکھتا ہے</string>
     <string name="saved_download_now">ابھی ڈاؤن لوڈ کریں</string>

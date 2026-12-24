@@ -4,10 +4,12 @@ Live best / worst harness: runs the real yt-dlp with the expressions the format 
 Best quality and Worst quality rows hand to a download, and checks that what yt-dlp picks
 is genuinely the best or the worst the link offers.
 
-  * Video: Best (`bv*+ba/b`) gets the tallest picture the link has, Worst (`wv*+wa/w`) the
-    shortest, each with sound.
-  * Audio: Best (`ba/b`) gets the highest audio bitrate, Worst (`wa/w`) the lowest.
-  * With a preferred codec, the app adds a sort (`res,vcodec:h264`, `abr,acodec:opus`):
+  * Video: Best (`bv*+ba/b`) gets the tallest picture the link has, Worst (sorted `+res`)
+    the shortest, each with sound.
+  * Audio: Best (`ba/b`) gets the highest audio bitrate, Worst (sorted `+abr`) the lowest.
+    Worst never takes a dubbed soundtrack for being smaller, so it is not yt-dlp's own `w`.
+  * An audio row's sort leads with `lang`, since yt-dlp ranks `-S` ahead of the original track.
+  * With a preferred codec, the app adds a sort (`res,vcodec:h264`, `lang,abr,acodec:opus`):
     the codec only decides between streams of that quality and never costs resolution or
     bitrate, for Best and for Worst.
   * Both ways a download reads a link: replaying the read the sheet made (`--load-info-json`,
@@ -113,21 +115,27 @@ def app_expressions():
     }
 
 
+# The rows' own sorts, and as the app sends them.
+WORST_VIDEO_ROW, WORST_VIDEO_SORT = "+res,+br", "+res,lang,+br"
+WORST_AUDIO_ROW, WORST_AUDIO_SORT = "+abr,+br", "lang,+abr,+br"
+
+
 def test_static():
     print("\n--- Static: the expressions and flags the app passes ---")
     ex = app_expressions()
     check("Best video row asks for bv*+ba/b", ex["best video"] == "bv*+ba/b", repr(ex["best video"]))
-    check("Worst video row asks for wv*+wa/w", ex["worst video"] == "wv*+wa/w", repr(ex["worst video"]))
+    check("Worst video row asks for the smallest known size", ex["worst video"] == "bv*[height>0]+ba/b[height>0]/bv*+ba/b", repr(ex["worst video"]))
     check("Best audio row asks for ba/b", ex["best audio"] == "ba/b", repr(ex["best audio"]))
-    check("Worst audio row asks for wa/w", ex["worst audio"] == "wa/w", repr(ex["worst audio"]))
+    check("Worst audio row asks for ba/b", ex["worst audio"] == "ba/b", repr(ex["worst audio"]))
+    check("Worst rows sort smallest first", f'sort = "{WORST_VIDEO_ROW}"' in read("MediaInfo.kt") and f'sort = "{WORST_AUDIO_ROW}"' in read("BatchAudioFormats.kt"))
 
     vm = read("DownloadViewModel.kt")
     generic = vm[vm.find("format.isGeneric -> {"):][:1400]
-    check("A generic row's expression goes to -f as it is", 'addOption("-f", format.selector)' in generic)
+    check("A generic row's expression goes to -f, in the chosen language first", 'addOption("-f", LanguageSelector.prefer(format.selector, audioLanguage))' in generic)
     check("A video codec preference sorts after resolution",
-          '"${format.sort ?: "res"},$codecSort"' in generic and '"vcodec:${it.sortKey}"' in generic)
+          'GenericFormats.sortWith(format, codecSort)' in generic and '"vcodec:${it.sortKey}"' in generic)
     check("An audio codec preference sorts after bitrate",
-          '"${format.sort ?: "abr"},$codecSort"' in generic and '"acodec:${it.sortKey}"' in generic)
+          'GenericFormats.sortWith(format, codecSort)' in generic and '"acodec:${it.sortKey}"' in generic)
     check("A replayed read is handed back with --load-info-json",
           'addOption("--load-info-json", cached.absolutePath)' in vm)
     build = vm[vm.find("private fun buildRequest"):] if "private fun buildRequest" in vm else vm
@@ -269,15 +277,15 @@ def test_live(ex):
             ]
             sorts = {
                 "best video": [None, "res,vcodec:h264", "res,vcodec:vp9"],
-                "worst video": [None, "res,vcodec:h264"],
-                "best audio": [None, "abr,acodec:opus", "abr,acodec:aac"],
-                "worst audio": [None, "abr,acodec:aac"],
+                "worst video": [WORST_VIDEO_SORT, "+res,vcodec:h264,lang,+br"],
+                "best audio": [None, "lang,abr,acodec:opus", "lang,abr,acodec:aac"],
+                "worst audio": [WORST_AUDIO_SORT, "lang,+abr,acodec:aac,+br"],
             }
             for way, source_args, cookie in ways:
                 for kind, selector in ex.items():
                     # Every sort on the replayed read; the plain expression on the rest,
                     # which keeps the run to a few minutes.
-                    for sort in sorts[kind] if way == "replayed read" else [None]:
+                    for sort in sorts[kind] if way == "replayed read" else sorts[kind][:1]:
                         label = f"{way}, {kind}" + (f", -S {sort}" if sort else "")
                         chosen, why = choose(source_args, selector, sort, cookie)
                         if chosen is None:

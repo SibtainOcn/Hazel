@@ -26,7 +26,7 @@ class GalleryResultsStoreTest {
         val item = GalleryItem(
             index = 1, url = "https://cdn.example/1.jpg", extension = "jpg", title = "t", author = "a",
             site = "site", width = 10, height = 20, thumbnail = null, postKey = "k",
-            postUrl = "https://example/p/1", caption = "line one\nline two"
+            postUrl = "https://example/p/1", caption = "line one\nline two", view = GalleryView(GalleryShow.VIDEOS)
         )
         val saved = GalleryResultsStore.Saved("cats", true, listOf(GalleryPost("k", "https://example/p/1", listOf(item), direct = true)))
 
