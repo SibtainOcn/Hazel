@@ -40,6 +40,7 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
+                .setNotificationId(NOTIFICATION_ID)
                 .setChannelId(CHANNEL_ID)
                 .setChannelName(R.string.play_background_channel)
                 .build()
@@ -65,6 +66,8 @@ class PlaybackService : MediaSessionService() {
 
     private companion object {
         const val CHANNEL_ID = "playback"
+        // The library's own default is the id of the download notification.
+        const val NOTIFICATION_ID = 1201
         const val TAG = "HazelPlayback"
     }
 }

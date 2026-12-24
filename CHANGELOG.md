@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- A download no longer replaces or removes the music notification, and update and Studio notifications no longer replace each other.
 - Shorts and other vertical videos download in the quality and codec set in Preferences, instead of a lower step. (#524)
 - A queued download whose stream is no longer offered takes the nearest one in the same quality and codec, also after a restart.
 - Hazel Instant downloads the smallest video when the quality is set to Worst, instead of the best.
