@@ -168,6 +168,17 @@ jobs:
       - name: Give the Kotlin compiler more memory
         run: mkdir -p ~/.gradle && echo "kotlin.daemon.jvmargs=-Xmx4096m -XX:+UseParallelGC" >> ~/.gradle/gradle.properties
 
+      # Maven Central can answer 429 (Too Many Requests) to a runner. This step only downloads,
+      # so retrying it never reruns a failed test. If it still fails, the test step reports why.
+      - name: Fetch Robolectric's Android jar
+        continue-on-error: true
+        run: |
+          for wait in 30 60 120 0; do
+            ./gradlew :app:syncRobolectricJars && exit 0
+            [ "$wait" -eq 0 ] || sleep "$wait"
+          done
+          exit 1
+
       # A nightly that fails its tests is not published; the last good one stays up.
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace

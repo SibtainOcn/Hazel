@@ -38,7 +38,9 @@ still saves a cache with missing jars.
 
 - **String resources:** `tools/strings/check.py`. Translation coverage is reported in the job
   summary, not enforced.
-- **Unit tests:** `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`, run once on the GitHub build
+- **Unit tests:** Robolectric's Android jar is fetched first, with retries, because Maven Central
+  can rate limit a runner (the nightly and release runs do the same). Then
+  `:app:testDebugUnitTest`, the Kotlin tests in `app/src/test`, run once on the GitHub build
   (the APK job compiles the F-Droid one). They cover only
   what breaks without showing on screen: arguments for yt-dlp and gallery-dl, parsing their
   output, queue and resume, saved data, file locations and cleanup, proxy, updates, sheet routing.
