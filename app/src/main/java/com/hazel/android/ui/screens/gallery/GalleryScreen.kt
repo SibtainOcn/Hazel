@@ -545,6 +545,8 @@ fun GalleryScreen(
             UrlSearchBar(
                 url = if (links > 1) pluralStringResource(R.plurals.batch_links, links, links) else viewModel.query,
                 fetching = reading?.let { it.read to it.total },
+                reading = viewModel.busy,
+                hasResults = viewModel.posts.isNotEmpty(),
                 onOpenSearch = { searchOpen = true },
                 shineProgress = searchBarShine.value,
                 onMenuOpen = { menuOpen = true },
