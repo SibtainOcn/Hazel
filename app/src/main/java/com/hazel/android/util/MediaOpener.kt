@@ -123,6 +123,19 @@ object MediaOpener {
         start(context, Intent.createChooser(send, null))
     }
 
+    fun canOpenZip(context: Context, uri: Uri): Boolean = runCatching {
+        context.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/zip"), 0).isNotEmpty()
+    }.getOrDefault(false)
+
+    /** Opens a zip in an app that reads it, or its folder in a file manager when the phone has none. */
+    fun openZip(context: Context, entry: com.hazel.android.data.HistoryEntry) {
+        if (entry.fileUri.isNotBlank() && canOpenZip(context, Uri.parse(entry.fileUri))) openWith(context, entry.fileUri, entry.mimeType)
+        else showFile(context, entry)
+    }
+
+    fun showFile(context: Context, entry: com.hazel.android.data.HistoryEntry) =
+        showFile(context, entry.fileUri, entry.isVideo, entry.isImage || entry.isZip, entry.hidden)
+
     /**
      * Opens the folder holding the file: the folder inside a picked tree it was saved to, or
      * the app's own folder for its kind.

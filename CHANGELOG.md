@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remember sheet changes at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
+- A post packed into a zip shows as a ZIP with its number of files, opens in your file managers, and is no longer listed as audio.
 - Videos saved as WEBM, MOV, AVI or FLV no longer fail when that format can't hold the codecs: the sound is picked to fit, and the file is saved as MKV where the picture can't.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 

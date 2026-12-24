@@ -11,22 +11,40 @@
 
 package com.hazel.android.ui.screens.history
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.hazel.android.R
 import com.hazel.android.data.HistoryEntry
+import com.hazel.android.gallery.GalleryZip
 import com.hazel.android.util.HistoryThumbnails
-import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.launch
 
 private enum class Source { LOOKING, COPY, LINK, SYSTEM, NONE }
 
@@ -55,6 +73,7 @@ internal fun HistoryArtworkImage(
     alpha: Float,
     colorFilter: ColorFilter?
 ) {
+    if (entry.isZip) return ZipArtwork(modifier, alpha)
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
 
@@ -129,4 +148,41 @@ internal fun HistoryArtworkImage(
             modifier = modifier
         )
     }
+}
+
+internal const val ZIP_LABEL = "ZIP"
+
+/** A zip has no picture of its own, so it says what it is, sized to the row, card or tile it is on. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ZipArtwork(modifier: Modifier, alpha: Float) {
+    BoxWithConstraints(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        val side = (minOf(maxWidth, maxHeight) * 0.66f).coerceAtMost(92.dp)
+        Box(
+            modifier = Modifier
+                .size(side)
+                .alpha(alpha)
+                .background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toShape()),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                ZIP_LABEL,
+                fontSize = with(LocalDensity.current) { (side * 0.26f).toSp() },
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/** "10 files" for a zip that is still there, once read; null for anything else. */
+@Composable
+internal fun zipCount(entry: HistoryEntry, present: Boolean): String? {
+    if (!entry.isZip || !present || entry.fileUri.isBlank()) return null
+    val context = LocalContext.current.applicationContext
+    val count by produceState(GalleryZip.knownCount(entry.fileUri), entry.fileUri) {
+        value = GalleryZip.count(context, entry.fileUri)
+    }
+    return count?.let { pluralStringResource(R.plurals.saved_files, it, it) }
 }
