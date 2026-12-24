@@ -1494,6 +1494,9 @@
     <string name="appearance_glass">Efeito vidro</string>
     <string name="appearance_colourful_icons">Ícones coloridos</string>
     <string name="appearance_colourful_icons_summary">Cores por tipo; os botões mantêm o destaque</string>
+    <string name="appearance_tab_blur">Desfoque atrás das abas</string>
+    <string name="appearance_tab_blur_summary">Desative se a rolagem não ficar fluida</string>
+    <string name="appearance_tab_blur_unsupported">Requer Android 12 ou mais recente</string>
     <string name="appearance_looks_title">Visuais sugeridos</string>
     <string name="appearance_look_indigo_glass">Vidro índigo</string>
     <string name="appearance_look_vivid_teal">Verde-azulado vivo</string>

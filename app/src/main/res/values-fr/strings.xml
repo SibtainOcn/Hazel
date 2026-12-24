@@ -1494,6 +1494,9 @@
     <string name="appearance_glass">Effet verre</string>
     <string name="appearance_colourful_icons">Icônes colorées</string>
     <string name="appearance_colourful_icons_summary">Couleurs par type ; les boutons gardent l\'accent</string>
+    <string name="appearance_tab_blur">Flou derrière les onglets</string>
+    <string name="appearance_tab_blur_summary">À désactiver si le défilement saccade</string>
+    <string name="appearance_tab_blur_unsupported">Nécessite Android 12 ou version ultérieure</string>
     <string name="appearance_looks_title">Styles suggérés</string>
     <string name="appearance_look_indigo_glass">Verre indigo</string>
     <string name="appearance_look_vivid_teal">Sarcelle vive</string>

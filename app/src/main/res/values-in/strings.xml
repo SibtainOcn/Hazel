@@ -1412,6 +1412,9 @@
     <string name="appearance_glass">Efek kaca</string>
     <string name="appearance_colourful_icons">Ikon berwarna</string>
     <string name="appearance_colourful_icons_summary">Warna per jenis; tombol tetap memakai aksen</string>
+    <string name="appearance_tab_blur">Buram di balik tab</string>
+    <string name="appearance_tab_blur_summary">Matikan jika guliran tidak mulus</string>
+    <string name="appearance_tab_blur_unsupported">Perlu Android 12 atau lebih baru</string>
     <string name="appearance_looks_title">Tampilan yang disarankan</string>
     <string name="appearance_look_indigo_glass">Kaca indigo</string>
     <string name="appearance_look_vivid_teal">Teal cerah</string>

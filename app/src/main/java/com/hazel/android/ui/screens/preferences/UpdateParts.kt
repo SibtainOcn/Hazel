@@ -65,7 +65,7 @@ internal class UpdateAction(
 
 /**
  * A row of shaped actions, the first in the accent and the rest tonal. Each takes its own
- * shape, the way the bottom bar gives each tab one.
+ * shape.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

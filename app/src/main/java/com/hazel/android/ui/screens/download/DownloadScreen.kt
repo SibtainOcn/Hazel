@@ -199,6 +199,7 @@ fun DownloadScreen(
     // rather than animated into place: a card sliding around under a moving progress bar
     // is harder to read than one that is simply where it belongs.
     val listState = rememberLazyListState()
+    val barRoom = com.hazel.android.ui.components.LocalBottomBarRoom.current
     if (header != null) {
         androidx.compose.runtime.SideEffect {
             header.canCollapse = { state.results.isNotEmpty() && (listState.canScrollForward || listState.canScrollBackward) }
@@ -468,7 +469,7 @@ fun DownloadScreen(
                             // Kept only while there are cards: on an empty screen it made the
                             // list taller than its space, and the hint sat that much above the
                             // middle.
-                            bottom = if (state.results.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
+                            bottom = barRoom + if (state.results.isEmpty()) 0.dp else LIST_BOTTOM_ROOM
                         )
                     ) {
                         gridItems(state.results, columns, SkeletonSpacing, key = { it.url }) { info ->
@@ -625,7 +626,7 @@ fun DownloadScreen(
                         FastScrollbar(
                             listState,
                             Modifier.align(Alignment.TopEnd),
-                            trackPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = LIST_BOTTOM_ROOM)
+                            trackPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = barRoom + LIST_BOTTOM_ROOM)
                         )
                     }
                 }
@@ -684,7 +685,7 @@ fun DownloadScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .onSizeChanged { actionsWidth = it.width }
-                .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp + lift),
+                .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = barRoom + 20.dp + lift),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -717,7 +718,7 @@ fun DownloadScreen(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 104.dp)
         )
     }
 

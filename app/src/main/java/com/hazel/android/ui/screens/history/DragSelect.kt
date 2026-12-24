@@ -49,6 +49,7 @@ internal class DragSelect(
     private val list: LazyListState,
     private val scope: CoroutineScope,
     private val edgePx: Float,
+    private val footPx: Float,
     private val maxSpeedPx: Float
 ) {
     internal val targets = HashMap<Long, LayoutCoordinates>()
@@ -119,7 +120,7 @@ internal class DragSelect(
         if (anchor < 0) return
         val inside = Offset(
             point.x.coerceIn(1f, maxOf(1f, box.size.width - 1f)),
-            point.y.coerceIn(1f, maxOf(1f, box.size.height - 1f))
+            point.y.coerceIn(1f, maxOf(1f, box.size.height - footPx - 1f))
         )
         val index = entryAt(inside)?.let { order[it] } ?: return
         if (index == current) return
@@ -142,7 +143,8 @@ internal class DragSelect(
     }
 
     private fun steer() {
-        val height = container?.size?.height?.toFloat() ?: return
+        // The edge a finger reaches is above the floating bar, not the list's own under it.
+        val height = (container?.size?.height ?: return) - footPx
         val band = minOf(edgePx, height * EDGE_SHARE)
         speed = when {
             band <= 0f -> 0f
@@ -183,8 +185,9 @@ internal fun rememberDragSelect(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
-    val drag = remember(list, scope, density) {
-        with(density) { DragSelect(list, scope, 72.dp.toPx(), 1400.dp.toPx()) }
+    val foot = com.hazel.android.ui.components.LocalBottomBarRoom.current
+    val drag = remember(list, scope, density, foot) {
+        with(density) { DragSelect(list, scope, 72.dp.toPx(), foot.toPx(), 1400.dp.toPx()) }
     }
     SideEffect {
         drag.visible = visible

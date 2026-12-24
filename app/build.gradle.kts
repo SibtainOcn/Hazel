@@ -458,6 +458,8 @@ dependencies {
 
     // Thumbnail loading for fetched media
     implementation(libs.coil.compose)
+    // Real blur behind the floating tabs in the glass theme; Apache-2.0, Android 12 and later.
+    implementation(libs.haze.blur)
     implementation(libs.coil.network.okhttp)
 
 }

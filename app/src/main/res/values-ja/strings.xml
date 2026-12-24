@@ -1412,6 +1412,9 @@
     <string name="appearance_glass">ガラス効果</string>
     <string name="appearance_colourful_icons">カラーアイコン</string>
     <string name="appearance_colourful_icons_summary">種類ごとに色分け。ボタンはアクセントカラーのまま</string>
+    <string name="appearance_tab_blur">タブの背景をぼかす</string>
+    <string name="appearance_tab_blur_summary">スクロールが滑らかでない場合はオフ</string>
+    <string name="appearance_tab_blur_unsupported">Android 12 以降が必要</string>
     <string name="appearance_looks_title">おすすめの外観</string>
     <string name="appearance_look_indigo_glass">インディゴガラス</string>
     <string name="appearance_look_vivid_teal">ビビッドティール</string>

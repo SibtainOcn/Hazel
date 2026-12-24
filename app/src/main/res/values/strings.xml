@@ -1528,6 +1528,9 @@
     <string name="appearance_glass">Glass effect</string>
     <string name="appearance_colourful_icons">Colourful icons</string>
     <string name="appearance_colourful_icons_summary">Colours by kind; buttons keep the accent</string>
+    <string name="appearance_tab_blur">Blur behind the tabs</string>
+    <string name="appearance_tab_blur_summary">Turn off if scrolling is not smooth</string>
+    <string name="appearance_tab_blur_unsupported">Needs Android 12 or newer</string>
     <string name="appearance_looks_title">Suggested looks</string>
     <string name="appearance_look_indigo_glass">Indigo glass</string>
     <string name="appearance_look_vivid_teal">Vivid teal</string>

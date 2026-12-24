@@ -797,7 +797,7 @@ fun DownloadActivityScreen(
         statusToast,
         Modifier
             .align(Alignment.BottomCenter)
-            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = com.hazel.android.ui.components.LocalBottomBarRoom.current + 24.dp)
     )
     }
 
@@ -1076,11 +1076,12 @@ private fun ActivityList(
     emptyText: String,
     content: androidx.compose.foundation.lazy.LazyListScope.(shrink: ScrollShrink, columns: Int) -> Unit
 ) {
+    val barRoom = com.hazel.android.ui.components.LocalBottomBarRoom.current
     if (isEmpty) {
         EmptyState(
             icon = rememberVectorPainter(emptyIcon),
             title = emptyText,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().padding(bottom = barRoom)
         )
     } else {
         val listState = rememberLazyListState()
@@ -1091,10 +1092,10 @@ private fun ActivityList(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().nestedScroll(shrink),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = barRoom + 24.dp),
                 verticalArrangement = Arrangement.spacedBy(CARD_SPACING)
             ) { content(shrink, columns) }
-            FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 16.dp, bottom = 24.dp))
+            FastScrollbar(listState, Modifier.align(Alignment.TopEnd), PaddingValues(top = 16.dp, bottom = barRoom + 24.dp))
         }
     }
 }

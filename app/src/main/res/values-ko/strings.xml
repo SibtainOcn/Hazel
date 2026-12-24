@@ -1435,6 +1435,9 @@
     <string name="appearance_glass">글래스 효과</string>
     <string name="appearance_colourful_icons">컬러 아이콘</string>
     <string name="appearance_colourful_icons_summary">종류별 색상, 버튼은 강조 색상 유지</string>
+    <string name="appearance_tab_blur">탭 뒤 흐림 효과</string>
+    <string name="appearance_tab_blur_summary">스크롤이 부드럽지 않으면 끄세요</string>
+    <string name="appearance_tab_blur_unsupported">Android 12 이상 필요</string>
     <string name="appearance_looks_title">추천 스타일</string>
     <string name="appearance_look_indigo_glass">인디고 글래스</string>
     <string name="appearance_look_vivid_teal">비비드 틸</string>

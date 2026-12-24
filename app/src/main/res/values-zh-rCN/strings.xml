@@ -1412,6 +1412,9 @@
     <string name="appearance_glass">玻璃效果</string>
     <string name="appearance_colourful_icons">彩色图标</string>
     <string name="appearance_colourful_icons_summary">按类别着色；按钮保持强调色</string>
+    <string name="appearance_tab_blur">标签栏背景模糊</string>
+    <string name="appearance_tab_blur_summary">滚动不流畅时可关闭</string>
+    <string name="appearance_tab_blur_unsupported">需要 Android 12 或更高版本</string>
     <string name="appearance_looks_title">推荐外观</string>
     <string name="appearance_look_indigo_glass">靛蓝玻璃</string>
     <string name="appearance_look_vivid_teal">鲜亮青绿</string>

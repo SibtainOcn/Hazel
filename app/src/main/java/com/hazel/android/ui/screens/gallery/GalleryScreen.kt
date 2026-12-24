@@ -102,6 +102,7 @@ import com.hazel.android.ui.screens.download.FailureKind
 import com.hazel.android.ui.screens.download.NoResultsDialog
 import com.hazel.android.ui.screens.download.PasteButton
 import com.hazel.android.ui.screens.download.SearchOptionsSheet
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.screens.download.StatusToastHost
 import com.hazel.android.ui.screens.download.rememberStatusToastState
 import com.hazel.android.ui.screens.download.SearchScreen
@@ -524,6 +525,7 @@ fun GalleryScreen(
     }
     val links = viewModel.linkCount
     val reading by GalleryReading.progress.collectAsState()
+    val barRoom = LocalBottomBarRoom.current
     Box(modifier = Modifier.fillMaxSize()) {
         val galleryList = androidx.compose.foundation.lazy.rememberLazyListState()
         if (header != null) {
@@ -557,7 +559,7 @@ fun GalleryScreen(
                     ResultsSkeleton(modifier = Modifier.fillMaxWidth().weight(1f))
                 viewModel.restoring -> Spacer(modifier = Modifier.fillMaxWidth().weight(1f))
                 viewModel.posts.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 32.dp),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = 32.dp, end = 32.dp, bottom = barRoom),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -581,7 +583,7 @@ fun GalleryScreen(
                 LazyColumn(
                     state = galleryList,
                     modifier = Modifier.fillMaxSize().nestedScroll(shrink),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = barRoom + 96.dp),
                     verticalArrangement = Arrangement.spacedBy(SkeletonSpacing)
                 ) {
                     if (viewModel.showsList) {
@@ -644,7 +646,7 @@ fun GalleryScreen(
         val clipStamp = rememberClipStamp()
         var usedClipStamp by rememberSaveable { mutableStateOf<Long?>(null) }
         Column(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = barRoom).padding(20.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -679,7 +681,7 @@ fun GalleryScreen(
             statusToast,
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 104.dp)
+                .padding(start = 20.dp, end = 20.dp, bottom = barRoom + 104.dp)
         )
     }
 

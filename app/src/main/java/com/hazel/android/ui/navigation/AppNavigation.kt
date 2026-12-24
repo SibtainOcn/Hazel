@@ -17,7 +17,6 @@ import com.hazel.android.ui.components.rememberCollapsingHeader
 import com.hazel.android.ui.components.rememberHaptics
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.hazel.android.ui.theme.GlassLightBase
 import com.hazel.android.ui.theme.GlassStyle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -29,9 +28,9 @@ import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Download
@@ -52,7 +50,8 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.hazel.android.ui.components.HazelBottomBarHeight
+import com.hazel.android.ui.components.HazelBottomBarRoom
+import com.hazel.android.ui.components.LocalBottomBarRoom
 import com.hazel.android.ui.components.player.PlayerOverlay
 import com.hazel.android.ui.components.player.PlayerSession
 import com.hazel.android.ui.components.player.rememberPlaybackController
@@ -80,6 +79,8 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.DownloadQueueRepository
 import com.hazel.android.ui.screens.activity.DownloadActivityScreen
 import com.hazel.android.ui.components.HazelBottomBar
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.hazel.android.ui.components.BottomBarItem
 import com.hazel.android.update.HazelUpdater
 import com.hazel.android.data.SettingsRepository
@@ -111,14 +112,15 @@ import com.hazel.android.update.YtDlpUpdateScreen
 sealed class Screen(
     val route: String,
     @param:StringRes val titleRes: Int,
-    @param:DrawableRes val icon: Int
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val filledIcon: Int
 ) {
-    data object Download : Screen("download", R.string.nav_home, R.drawable.home)
-    data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab)
-    data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab)
+    data object Download : Screen("download", R.string.nav_home, R.drawable.home, R.drawable.home_filled)
+    data object History : Screen("history", R.string.nav_history, R.drawable.downloads_tab, R.drawable.downloads_tab_filled)
+    data object Gallery : Screen("gallery", R.string.nav_gallery, R.drawable.gallery_tab, R.drawable.gallery_tab_filled)
     // Route and icons keep the old "queue" names: shortcuts, widgets and notification routes open it by them.
-    data object DownloadActivity : Screen("queue", R.string.nav_activity, R.drawable.queue_tab)
-    data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab)
+    data object DownloadActivity : Screen("queue", R.string.nav_activity, R.drawable.queue_tab, R.drawable.queue_tab_filled)
+    data object Preferences : Screen("preferences", R.string.nav_preferences, R.drawable.preferences_tab, R.drawable.preferences_tab_filled)
 }
 
 private val bottomNavItems = listOf(
@@ -148,14 +150,22 @@ private val subScreenRoutes = setOf(
 /**
  * A destination that keeps the room for the bottom bar itself. The room moves with the
  * screen, so a screen leaving or arriving never changes size while the bar comes or goes.
+ * A tab runs on under the floating bar and keeps [LocalBottomBarRoom] clear inside instead.
  */
 private fun NavGraphBuilder.screen(
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
     content: @Composable (NavBackStackEntry) -> Unit
 ) = composable(route, arguments) { entry ->
-    val barRoom = if (route in subScreenRoutes) 0.dp else HazelBottomBarHeight
-    Box(modifier = Modifier.fillMaxSize().padding(bottom = barRoom)) { content(entry) }
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val room = navBarBottom + if (route in subScreenRoutes) 0.dp else HazelBottomBarRoom
+    if (route in tabRoutes) {
+        CompositionLocalProvider(LocalBottomBarRoom provides room) {
+            Box(modifier = Modifier.fillMaxSize()) { content(entry) }
+        }
+    } else {
+        Box(modifier = Modifier.fillMaxSize().padding(bottom = room)) { content(entry) }
+    }
 }
 
 /** True when both ends of the move are bottom bar tabs, which are peers rather than a step deeper. */
@@ -320,6 +330,11 @@ fun AppNavigation(
         }
     }
 
+    // The tabs' frosted glass. Nothing is captured for it while the bar is away or the blur is off.
+    val screenBehind = rememberHazeState()
+    val tabBlur by remember(context) { SettingsRepository.isTabBlur(context) }.collectAsState(initial = false)
+    val frosted = glassEnabled && tabBlur
+
     Scaffold(
         bottomBar = {
             AnimatedVisibility(
@@ -344,6 +359,7 @@ fun AppNavigation(
                         BottomBarItem(
                             route = screen.route,
                             icon = screen.icon,
+                            filledIcon = screen.filledIcon,
                             label = screen.titleRes,
                             showDot = currentDestination?.route != screen.route && when (screen) {
                                 Screen.DownloadActivity -> queueBusy
@@ -355,12 +371,7 @@ fun AppNavigation(
                     selectedRoute = bottomNavItems.firstOrNull { screen ->
                         currentDestination?.hierarchy?.any { it.route == screen.route } == true
                     }?.route,
-                    containerColor = when {
-                        glassEnabled && isDarkTheme -> Color.Black.copy(alpha = 0.3f)
-                        glassEnabled -> GlassLightBase.copy(alpha = 0.6f)
-                        isDarkTheme -> Color(0xFF000000)
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
+                    blur = screenBehind.takeIf { frosted },
                     onSelect = { item ->
                         navController.navigate(item.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
@@ -433,11 +444,10 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = Screen.Download.route,
-            modifier = Modifier.padding(
+            modifier = (if (frosted) Modifier.hazeSource(screenBehind) else Modifier).padding(
                 start = innerPadding.calculateStartPadding(layoutDirection),
                 top = innerPadding.calculateTopPadding(),
-                end = innerPadding.calculateEndPadding(layoutDirection),
-                bottom = navBarBottom
+                end = innerPadding.calculateEndPadding(layoutDirection)
             ),
             enterTransition = { if (isTabSwitch()) M3Motion.tabEnter() else M3Motion.forwardEnter() },
             exitTransition = { if (isTabSwitch()) M3Motion.tabExit() else M3Motion.forwardExit() },
@@ -731,7 +741,7 @@ fun AppNavigation(
                 },
                 modifier = Modifier.padding(
                     top = innerPadding.calculateTopPadding(),
-                    bottom = navBarBottom + if (isSubScreen) 0.dp else HazelBottomBarHeight
+                    bottom = navBarBottom + if (isSubScreen) 0.dp else HazelBottomBarRoom
                 )
             )
         }
@@ -739,7 +749,7 @@ fun AppNavigation(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarHeight) + 16.dp),
+                .padding(bottom = navBarBottom + (if (isSubScreen) 0.dp else HazelBottomBarRoom) + 16.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
             com.hazel.android.ui.screens.download.AppToastHost()
@@ -762,7 +772,7 @@ fun AppNavigation(
                     bottomRoom = when {
                         currentRoute == STUDIO_ROUTE -> STUDIO_TOOLS_ROOM
                         isSubScreen -> 0.dp
-                        else -> HazelBottomBarHeight
+                        else -> HazelBottomBarRoom
                     },
                     onMinimize = saved::minimize,
                     onExpand = saved::expand

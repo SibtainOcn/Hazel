@@ -1477,6 +1477,9 @@
     <string name="appearance_glass">گلاس ایفیکٹ</string>
     <string name="appearance_colourful_icons">رنگین آئیکن</string>
     <string name="appearance_colourful_icons_summary">قسم کے مطابق رنگ؛ بٹن ایکسنٹ رنگ میں رہتے ہیں</string>
+    <string name="appearance_tab_blur">ٹیبز کے پیچھے دھندلاہٹ</string>
+    <string name="appearance_tab_blur_summary">اسکرول ہموار نہ ہو تو بند کریں</string>
+    <string name="appearance_tab_blur_unsupported">Android 12 یا نیا درکار ہے</string>
     <string name="appearance_looks_title">تجویز کردہ انداز</string>
     <string name="appearance_look_indigo_glass">انڈیگو گلاس</string>
     <string name="appearance_look_vivid_teal">شوخ ٹیل</string>
