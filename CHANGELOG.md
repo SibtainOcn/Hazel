@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remember sheet changes at the top of Media settings: turned off, a change made in a download sheet is for that download only. On by default, as before.
 
 ### Changed
+- Extra arguments has its own screen: what Hazel sets, one row for each of yours, suggestions such as a folder for each author, and mistakes named while you type.
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ## [2.5.0] - 2026-12-23

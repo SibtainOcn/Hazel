@@ -377,8 +377,11 @@ fun AdvancedScreen(onBack: () -> Unit, onOpenProxy: () -> Unit = {}) {
             onDismiss = close
         )
 
-        AdvancedDialog.EXTRA_ARGS -> TextInputDialog(
-            title = stringResource(R.string.advanced_extra_args),
+        AdvancedDialog.EXTRA_ARGS -> com.hazel.android.ui.screens.download.ExtraArgumentsScreen(
+            hazel = remember(context) { SettingsRepository.getDownloadOptions(context) }
+                .collectAsState(initial = null).value
+                ?.let { com.hazel.android.ui.screens.download.rememberHazelArguments(it, !it.sheetOpensOnAudio, null, true) }.orEmpty(),
+            fields = emptyMap(),
             hint = stringResource(R.string.advanced_extra_args_hint),
             value = settings.downloadExtraArgs,
             onConfirm = { text ->
