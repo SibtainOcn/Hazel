@@ -34,29 +34,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** A quiet placeholder for a screen with nothing to show: a cookie badge, a title and one hint. */
+/**
+ * A quiet placeholder for a screen with nothing to show: a cookie badge, a title and one hint.
+ * With [drawn] the icon draws itself in place of [icon], see [EmptyMotion].
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EmptyState(
     icon: Painter,
     title: String,
     modifier: Modifier = Modifier,
-    hint: String? = null
+    hint: String? = null,
+    drawn: DrawnIcon? = null
 ) {
     val colors = MaterialTheme.colorScheme
+    val motion = drawn?.let { rememberEmptyMotion(it) }
     Column(
-        modifier = modifier.padding(horizontal = 32.dp),
+        modifier = modifier.padding(horizontal = 32.dp).then(if (motion != null) Modifier.emptyGlide(motion) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
+                .then(if (motion != null) Modifier.emptyBadge(motion) else Modifier)
                 .size(84.dp)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
                 .background(colors.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(34.dp))
+            if (motion != null) {
+                DrawnIconMark(motion, colors.onSurfaceVariant, Modifier.size(34.dp))
+            } else {
+                Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(34.dp))
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -64,7 +74,8 @@ fun EmptyState(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurface,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = if (motion != null) Modifier.emptyRise(motion, 0.35f) else Modifier
         )
         if (hint != null) {
             Spacer(modifier = Modifier.height(6.dp))
@@ -72,7 +83,8 @@ fun EmptyState(
                 hint,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = if (motion != null) Modifier.emptyRise(motion, 0.45f) else Modifier
             )
         }
     }

@@ -582,6 +582,7 @@ fun DownloadScreen(
                                     icon = painterResource(R.drawable.ic_video),
                                     title = stringResource(R.string.home_empty_title),
                                     hint = stringResource(R.string.home_empty_hint),
+                                    drawn = com.hazel.android.ui.components.DrawnIcon.VIDEO,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .fillParentMaxHeight()
