@@ -1,62 +1,45 @@
-Hazel is a downloader for video, audio and images, built on yt-dlp and gallery-dl. Paste a link and it works out what is behind it, whether that is one video, a playlist or an entire channel.
+<b>Hazel 🍂✨</b> A modern, versatile Android app to save videos, audio, stories, images and playlists from YouTube, Instagram and 1,700+ sites in their original quality, with synced lyrics, a built-in video and music editor, and more to explore.
 
-No account is needed, nothing is tracked, and nothing about what you download is sent anywhere.
+<b>Downloads and customization</b>
+• Save photos, videos, reels, stories and highlights from Instagram, YouTube, TikTok, X, Pinterest and more, with their captions
+• Download without opening Hazel: share a link to an Instant option, or paste a copied link from the home-screen widget
+• In the app, download a single link, many links or a whole playlist together.
+• See sizes up front and pick quality, container, soundtrack and bitrate
+• Edit the title, artist and filename before saving
+• Cut just the part you want, and record live streams and premieres
+• SponsorBlock, chapters and cover art
+• Subtitles in the video, beside it, or burned into the picture
+• Pause and resume background downloads, or Save to Hazel for later
+• Save to the phone, SD card or another folder, with a Wi-Fi only option
+• Sign in or add your own API key for sites that require it.
+• downloaded items group by tags - automatically by author or site.
+• Hide files from gallery apps, or archive entries without deleting files
+• Modern Design: Material 3 aesthetics featuring glassmorphism, light and dark themes, and customizable accent colors.
 
-Downloading
+<b>Lyrics</b>
+• Synced lyrics from seven sources, embedded in the file or saved as .lrc
+• Word-by-word highlighting, when the source provides word timing
+• Edit lyrics and embed them into your music
 
-* Works with YouTube, Instagram, TikTok, X, Reddit, SoundCloud and over 1,700 other sites
-* Paste one link, several at once, or a whole playlist or channel and queue them together
-* Hazel Instant: share a link from any other app and the download starts straight away, at a quality you set once
-* Downloads keep going in the background, and can be paused, resumed or cancelled from Download Activity or the notification
-* Save to Hazel: keep a link and your choices in the Saved tab to download later, from the Download button, a result card or the share menu
-* Wi-Fi only mode, checked when a download starts so a transfer already running is never cut off
+<b>Hazel Studio</b>
+• Cut, split, join and reorder videos, pictures and songs on a timeline
+• Add text, drawings, overlays, music, a cover and lyrics that light up as they are sung
+• Crop, rotate, change speed and adjust colors
+• Songs that share a format are joined without encoding
 
-Images
+<b>Search and play</b>
+• Search YouTube, YouTube Music, SoundCloud or Bandcamp and play before you save
+• Captions in your language, background play, and multiple qualities
 
-* The Gallery tab saves the photos and videos of a post, a profile or an image search, with their captions
-* Works with Instagram, X, Reddit, Pinterest, Tumblr and many more sites through gallery-dl
-* Add your own API key for sites that ask for one
-* Share a post to Hazel Gallery to choose what to save, or to Instant Gallery to save it at once
+<b>Offline tools</b>
+• Hazel Studio: cut, join and merge videos, pictures and songs, and add lyrics
+• Trimmer: cut any video or audio file to the part you want [Original quality]
+• Converter: turn a video into audio [Many formats]
+• Lyrics editor: write, time and fix lyrics [No re-encoding]
+• Clean metadata: remove location and other details from copies of your files [Privacy]
 
-Hazel Studio
+<b>Privacy</b>
+• No analytics or trackers, and no Hazel account or server
+• Incognito mode and HTTP or SOCKS5 proxy
 
-* Cut, split, join and order videos, pictures and songs on one timeline
-* Add text, drawings, overlays, background music, a cover and lyrics that follow the song
-* Crop, rotate, change the speed and adjust the colors of a clip or the whole video
-* Songs that share a format are joined without encoding; everything happens on your phone
-
-Your downloads
-
-* See them as cards, rows or a photo grid under month headings, and search by title, author, tag or site
-* Tag downloads by hand or automatically by author or site, filter by tag, or group each tag as a carousel
-* Archive clears the list without deleting files; Hide from gallery keeps files out of gallery apps
-* Saving the same media again asks to skip it or keep both
-
-Choosing what you get
-
-* Pick from the formats and containers the source actually offers
-* Choose a specific soundtrack where a source publishes more than one
-* Edit the title, author, file type and metadata before anything is saved
-* Save in any language the source provides
-
-Processing
-
-* SponsorBlock: cut out sponsors, intros and other segments
-* Chapters: embed them in the file, or split it into one file per chapter
-* Subtitles: embed them, save them alongside, or burn one track into the picture in the style you choose
-* Lyrics for audio downloads: synced where available, embedded in the file or saved as .lrc, or add your own
-* Captions in the player, in the language and look you pick
-* Offline tools: a trimmer, a video to audio converter, a lyrics editor and Clean metadata, which removes location and other details from copies of your files
-
-Privacy
-
-* Incognito mode: downloads are left out of your library and links are not remembered
-* No accounts, no analytics, and no data sent anywhere
-
-Settings
-
-* Dark and light themes with an accent colour of your choosing
-* Available in English, Spanish, Hindi, Simplified Chinese, Brazilian Portuguese, French, German, Russian, Japanese, Indonesian, Turkish, Urdu and Korean, or whichever of those your device is already set to
-* The yt-dlp engine updates on its own, from the Stable, Nightly or Master channel, and gallery-dl updates from PyPI
-
-Hazel is free software under the GNU GPL v3.0, and it always will be.
+Hazel is free software under the GNU GPL v3.0 or later.
