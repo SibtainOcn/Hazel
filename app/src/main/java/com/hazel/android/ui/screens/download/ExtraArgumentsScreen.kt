@@ -97,6 +97,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -566,7 +567,7 @@ private fun RowCard(index: Int, count: Int, modifier: Modifier = Modifier, lit: 
     val top by animateDpAsState(if (index == 0) Outer else Inner, spec, label = "top")
     val bottom by animateDpAsState(if (index == count - 1) Outer else Inner, spec, label = "bottom")
     val color by animateColorAsState(
-        if (lit) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "card"
+        MaterialTheme.colorScheme.surfaceContainerHigh.let { if (lit) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f).compositeOver(it) else it }, label = "card"
     )
     // A bouncing corner may pass zero, which a shape refuses.
     val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
@@ -654,8 +655,8 @@ private fun SuggestionChip(label: String, on: Boolean, modifier: Modifier, onCli
 @Composable
 private fun ChoiceButton(label: String, on: Boolean, shape: RoundedCornerShape, modifier: Modifier, strong: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val fill by animateColorAsState(if (!on) colors.surfaceContainerHigh else if (strong) colors.primary else colors.secondaryContainer, label = "fill")
-    val ink by animateColorAsState(if (!on) colors.onSurface else if (strong) colors.onPrimary else colors.onSecondaryContainer, label = "ink")
+    val fill by animateColorAsState(if (!on) colors.surfaceContainerHigh else if (strong) colors.primary else colors.primary.copy(alpha = 0.2f).compositeOver(colors.surfaceContainerHigh), label = "fill")
+    val ink by animateColorAsState(if (!on) colors.onSurface else if (strong) colors.onPrimary else colors.primary, label = "ink")
     Surface(selected = on, onClick = onClick, shape = shape, color = fill, contentColor = ink, modifier = modifier) {
         Box(modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)

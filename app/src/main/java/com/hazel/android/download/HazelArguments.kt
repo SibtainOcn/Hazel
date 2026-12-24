@@ -44,7 +44,7 @@ internal class HazelArguments(val kind: Kind, private val options: List<Pair<Str
                     }
                     !isVideo -> add("-f" to "${format.selector}/ba/b")
                     format.hasAudio -> add("-f" to "${format.selector}/bv*+ba/b")
-                    else -> add("-f" to "${format.selector}+bestaudio/${format.selector}/bv*+ba/b")
+                    else -> add("-f" to "${format.selector}+ba/${format.selector}/bv*+ba/b")
                 }
                 if (isVideo) {
                     if (format?.isGeneric == false && format.height > 0) add("-S" to "res:${format.height}")
