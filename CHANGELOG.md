@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- Changelog, release notes, License and Notice open at once and scroll smoothly however long they are: only what is on screen is drawn.
 - Resetting Advanced also resets the speed limit, minimum speed and parallel parts, and resetting Synthesizing the choice for links already downloaded.
 - Links that can't be read among several are listed under Failed with the reason and Retry, and a message says how many; before, they vanished.
 - Sharing a link to Hazel no longer pauses the music, and music, download, update and Studio notifications no longer replace each other.
