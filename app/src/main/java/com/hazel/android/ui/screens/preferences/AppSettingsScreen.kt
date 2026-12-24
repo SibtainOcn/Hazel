@@ -14,6 +14,7 @@ package com.hazel.android.ui.screens.preferences
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -21,10 +22,11 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.ui.screens.download.WhatsNewDialog
@@ -79,7 +82,15 @@ fun AppSettingsScreen(
     val hapticsOn by remember(context) { SettingsRepository.isHapticFeedbackOn(context) }.collectAsState(initial = HapticSwitch.on)
     val canVibrate = remember(context) { HapticSwitch.deviceCanVibrate(context) }
 
-    SettingsScreen(title = stringResource(R.string.preferences_app_settings), onBack = onBack) {
+    SettingsScreen(
+        title = stringResource(R.string.preferences_app_settings),
+        onBack = onBack,
+        actions = {
+            FilledTonalButton(onClick = { whatsNewOpen = true }, contentPadding = PaddingValues(horizontal = 16.dp)) {
+                Text(stringResource(R.string.docs_whats_new), fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    ) {
         ConnectedRows(listOf(
             { ActionSettingRow(Icons.Filled.Palette, stringResource(R.string.preferences_appearance), onNavigateToAppearance, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Language, stringResource(R.string.preferences_language), languageLabel, onClick = { languageOpen = true }, trailing = { PreferencesChevron() }) },
@@ -87,7 +98,6 @@ fun AppSettingsScreen(
             { ValueSettingRow(Icons.Filled.Movie, stringResource(R.string.default_player_video), players.getValue(DefaultPlayers.Kind.VIDEO).second, onClick = { picking = DefaultPlayers.Kind.VIDEO }, trailing = { PreferencesChevron() }) },
             { ValueSettingRow(Icons.Filled.Image, stringResource(R.string.default_player_image), players.getValue(DefaultPlayers.Kind.IMAGE).second, onClick = { picking = DefaultPlayers.Kind.IMAGE }, trailing = { PreferencesChevron() }) },
             { ActionSettingRow(Icons.Filled.Notifications, stringResource(R.string.preferences_notifications), onNavigateToNotifications, trailing = { PreferencesChevron() }) },
-            { ActionSettingRow(Icons.Filled.NewReleases, stringResource(R.string.docs_whats_new), { whatsNewOpen = true }, trailing = { PreferencesChevron() }) },
             {
                 SwitchSettingRow(
                     icon = Icons.Filled.Vibration,
