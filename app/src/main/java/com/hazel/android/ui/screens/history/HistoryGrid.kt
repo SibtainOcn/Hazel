@@ -74,13 +74,13 @@ internal fun monthReader(): (HistoryEntry) -> Int {
     }
 }
 
+/** Each picture's saved shape, null until read. While [enabled], the ones not known yet are measured. */
 @Composable
-internal fun rememberMediaRatios(entries: List<HistoryEntry>, enabled: Boolean): Map<Long, Float> {
+internal fun rememberMediaRatios(entries: List<HistoryEntry>, enabled: Boolean): Map<Long, Float>? {
     val context = LocalContext.current.applicationContext
     var known by remember { mutableStateOf<Map<Long, Float>?>(null) }
     val missed = remember { java.util.concurrent.ConcurrentHashMap.newKeySet<Long>() }
-    LaunchedEffect(enabled) {
-        if (!enabled || known != null) return@LaunchedEffect
+    LaunchedEffect(Unit) {
         known = try {
             DownloadHistoryRepository.mediaRatios(context)
         } catch (e: CancellationException) {
@@ -130,7 +130,7 @@ internal fun rememberMediaRatios(entries: List<HistoryEntry>, enabled: Boolean):
             publish()
         }
     }
-    return known.orEmpty()
+    return known
 }
 
 private const val MEASURE_BATCH = 24

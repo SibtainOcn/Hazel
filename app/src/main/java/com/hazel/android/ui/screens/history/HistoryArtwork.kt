@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -44,7 +45,20 @@ import com.hazel.android.data.HistoryEntry
 import com.hazel.android.gallery.GalleryZip
 import com.hazel.android.util.HistoryThumbnails
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** False while a list is still arriving: pictures not shown before wait, so they don't all land in its first frames. */
+internal val LocalPicturesReady = compositionLocalOf { true }
+
+/** Whether [entry]'s picture already showed since the app was opened. */
+internal fun hasShownPicture(entry: HistoryEntry): Boolean = shown[entry.id]?.let { it.thumbnail == entry.thumbnail } == true
+
+/** Pictures that waited for the list come in one after another, a step apart. */
+private val opening = Mutex()
+private const val PICTURE_STEP_MS = 35L
 
 private enum class Source { LOOKING, COPY, LINK, SYSTEM, NONE }
 
@@ -71,7 +85,8 @@ internal fun HistoryArtworkImage(
     present: Boolean,
     modifier: Modifier,
     alpha: Float,
-    colorFilter: ColorFilter?
+    colorFilter: ColorFilter?,
+    onPicture: (Boolean) -> Unit = {}
 ) {
     if (entry.isZip) return ZipArtwork(modifier, alpha)
     val context = LocalContext.current.applicationContext
@@ -102,9 +117,14 @@ internal fun HistoryArtworkImage(
         }
     }
 
+    val ready = LocalPicturesReady.current
+    val waited = remember(entry.id) { last == null && !ready }
+    if (waited && !ready) return
+
     LaunchedEffect(entry.id, entry.thumbnail, present, source) {
         when (source) {
             Source.LOOKING -> {
+                if (waited) opening.withLock { delay(PICTURE_STEP_MS) }
                 val kept = HistoryThumbnails.cached(context, entry.id)
                 if (kept != null) {
                     model = kept
@@ -128,6 +148,7 @@ internal fun HistoryArtworkImage(
             alpha = alpha,
             colorFilter = colorFilter,
             onSuccess = {
+                onPicture(true)
                 // What the file gave is the saved copy by now.
                 val kept = if (source == Source.SYSTEM) Source.COPY else source
                 model?.let { shown[entry.id] = Shown(entry.thumbnail, kept, it) }
@@ -137,6 +158,7 @@ internal fun HistoryArtworkImage(
                 }
             },
             onError = {
+                onPicture(false)
                 shown.remove(entry.id)
                 scope.launch {
                     if (source == Source.COPY || source == Source.SYSTEM) {
