@@ -11,10 +11,19 @@
 
 package com.hazel.android.gallery
 
+import android.content.Context
+import android.net.Uri
+import android.util.LruCache
 import java.io.File
+import java.io.FileInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.channels.FileChannel
 import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Packs a download into one zip inside its own folder. gallery-dl writes its zip beside the
@@ -49,6 +58,34 @@ internal object GalleryZip {
         }
         files.forEach { it.delete() }
         return true
+    }
+
+    private const val END_SIZE = 22
+    private const val END_SIGNATURE = 0x06054b50
+    private const val COUNT_AT = 10
+    private const val COUNT_IN_ZIP64 = 0xFFFF
+
+    /** How many files a zip lists, read from its last bytes alone. Null when they do not say. */
+    fun count(channel: FileChannel): Int? {
+        val from = channel.size() - END_SIZE
+        if (from < 0) return null
+        val end = ByteBuffer.allocate(END_SIZE).order(ByteOrder.LITTLE_ENDIAN)
+        channel.position(from)
+        while (end.hasRemaining()) if (channel.read(end) < 0) return null
+        if (end.getInt(0) != END_SIGNATURE) return null
+        return (end.getShort(COUNT_AT).toInt() and 0xFFFF).takeIf { it in 1 until COUNT_IN_ZIP64 }
+    }
+
+    private val counts = LruCache<String, Int>(200)
+
+    fun knownCount(fileUri: String): Int? = counts.get(fileUri)
+
+    suspend fun count(context: Context, fileUri: String): Int? = knownCount(fileUri) ?: withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.openFileDescriptor(Uri.parse(fileUri), "r")?.use { file ->
+                FileInputStream(file.fileDescriptor).use { count(it.channel) }
+            }
+        }.getOrNull()?.also { counts.put(fileUri, it) }
     }
 }
 

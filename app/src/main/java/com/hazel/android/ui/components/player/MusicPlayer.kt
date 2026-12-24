@@ -141,7 +141,7 @@ internal const val MAX_SONGS = 500
 
 /** The songs of [listed] in its order, to play on through from [entry]; only [entry] when it is not among them. */
 internal fun songsOf(listed: List<HistoryEntry>, entry: HistoryEntry): List<OfflineMedia> {
-    val songs = listed.filter { !it.isVideo && !it.isImage && it.fileUri.isNotBlank() }.distinctBy { it.fileUri }
+    val songs = listed.filter { it.isAudio && it.fileUri.isNotBlank() }.distinctBy { it.fileUri }
     val at = songs.indexOfFirst { it.fileUri == entry.fileUri }
     if (at < 0) return listOf(OfflineMedia.of(entry))
     val from = (at - MAX_SONGS / 2).coerceIn(0, (songs.size - MAX_SONGS).coerceAtLeast(0))

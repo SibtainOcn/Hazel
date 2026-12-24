@@ -123,6 +123,9 @@ object MediaOpener {
         start(context, Intent.createChooser(send, null))
     }
 
+    fun showFile(context: Context, entry: com.hazel.android.data.HistoryEntry) =
+        showFile(context, entry.fileUri, entry.isVideo, entry.isImage || entry.isZip, entry.hidden)
+
     /**
      * Opens the folder holding the file: the folder inside a picked tree it was saved to, or
      * the app's own folder for its kind.

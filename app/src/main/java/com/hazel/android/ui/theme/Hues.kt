@@ -84,7 +84,7 @@ fun menuHueColor(key: String): Color =
     hueColor(MenuHues[Math.floorMod(key.hashCode(), MenuHues.size)], skip = Hue.Crimson)
 
 /** Audio, video or picture, the same in every list and filter. */
-enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Crimson) }
+enum class MediaKind(val hue: Hue) { Audio(Hue.Green), Video(Hue.Blue), Image(Hue.Crimson), Zip(Hue.Amber) }
 
 /** Both saturated and under 20 degrees apart; greys and whites never clash. */
 internal fun tooClose(a: Color, b: Color): Boolean {
