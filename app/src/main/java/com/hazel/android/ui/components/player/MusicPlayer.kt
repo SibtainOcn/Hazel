@@ -12,8 +12,6 @@
 package com.hazel.android.ui.components.player
 
 import android.content.Context
-import android.graphics.BitmapFactory
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -112,6 +110,7 @@ import com.hazel.android.data.DownloadHistoryRepository
 import com.hazel.android.data.HistoryEntry
 import com.hazel.android.download.formatDuration
 import com.hazel.android.download.playback.PlaybackController
+import com.hazel.android.download.playback.embeddedCover
 import com.hazel.android.lyrics.LyricsTags
 import com.hazel.android.ui.components.ArtworkPlaceholder
 import com.hazel.android.ui.components.DialogSystemBars
@@ -130,10 +129,8 @@ import com.hazel.android.util.FileTagReader
 import com.hazel.android.util.FileTags
 import com.hazel.android.util.MediaOpener
 import com.hazel.android.util.MediaPresence
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** The most songs one list plays through, around the one it was opened on. */
 internal const val MAX_SONGS = 500
@@ -241,7 +238,7 @@ private fun rememberSongArt(now: OfflineMedia): SongArt {
     val context = LocalContext.current
     val art by produceState(SongArt(), now.uri) {
         value = SongArt()
-        value = SongArt(FileTagReader.read(context, now.uri), embeddedCover(context, now.uri))
+        value = SongArt(FileTagReader.read(context, now.uri), embeddedCover(context, Uri.parse(now.uri))?.asImageBitmap())
     }
     return art
 }
@@ -688,30 +685,10 @@ private fun SkipFeedback(seconds: Int) {
     }
 }
 
-/** The cover art inside the file, scaled down to what the player shows; null when there is none. */
-private suspend fun embeddedCover(context: Context, uri: String): ImageBitmap? = withContext(Dispatchers.IO) {
-    val retriever = MediaMetadataRetriever()
-    try {
-        retriever.setDataSource(context, Uri.parse(uri))
-        val bytes = retriever.embeddedPicture ?: return@withContext null
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= COVER_PX) sample *= 2
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            ?.asImageBitmap()
-    } catch (_: Exception) {
-        null
-    } finally {
-        runCatching { retriever.release() }
-    }
-}
-
 private const val SKIP_SECONDS = 10
 private const val SKIP_MS = SKIP_SECONDS * 1000L
 private const val SKIP_FEEDBACK_MS = 900L
 private const val SKIP_RUN_MS = 900
-private const val COVER_PX = 384
 private val COVER_SIZE: Dp = 92.dp
 private val PLAY_HEIGHT: Dp = 60.dp
 private val BUTTON_HEIGHT: Dp = 48.dp

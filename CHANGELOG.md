@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.
+- The music notification shows the cover in Hazel's cookie with colours from the cover, adds ten seconds back and stop, and opens the player on a tap.
 
 ### Changed
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
