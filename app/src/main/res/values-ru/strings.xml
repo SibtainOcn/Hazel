@@ -1562,15 +1562,22 @@
     <string name="guide_step_appearance_title">Настройте под себя</string>
     <string name="whats_new_tag">Что нового</string>
     <string name="whats_new_done">Понятно</string>
-    <string name="whats_new_thanks_title">Спасибо за 300+ звёзд</string>
-    <string name="whats_new_thanks_body">Я делаю Hazel один и никогда не думал, что он получит столько любви. Каждая звёздочка наверху — одна из ваших.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, разработчик Hazel</string>
-    <string name="whats_new_studio_title">Знакомьтесь: Hazel Studio</string>
-    <string name="whats_new_studio_desc">Лёгкий редактор видео, песен и картинок прямо в Hazel.</string>
-    <string name="whats_new_join_videos">Склейка видео</string>
-    <string name="whats_new_join_songs">Склейка песен</string>
-    <string name="whats_new_logo_title">Инструменты в одно касание</string>
-    <string name="whats_new_logo_desc">Нажмите Hazel на главной.</string>
+    <string name="whats_new_highlights_title">В этом обновлении</string>
+    <string name="whats_new_version">Версия %1$s</string>
+    <string name="whats_new_player_title">Плавающий плеер</string>
+    <string name="whats_new_player_desc">Сверните его в маленькую обложку.</string>
+    <string name="whats_new_notification_title">Новое уведомление плеера</string>
+    <string name="whats_new_notification_desc">Новый вид, назад на 10 с и стоп.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">Отдельный пункт в меню «Поделиться».</string>
+    <string name="whats_new_tabs_title">Новые нижние вкладки</string>
+    <string name="whats_new_tabs_desc">Удерживайте вкладку, чтобы вставить.</string>
+    <string name="whats_new_args_title">Доп. аргументы</string>
+    <string name="whats_new_args_desc">Новый экран с подсказками.</string>
+    <string name="whats_new_zip_title">Загрузки ZIP</string>
+    <string name="whats_new_zip_desc">Теперь видны в истории загрузок.</string>
+    <string name="whats_new_downloads_title">Лучше загрузки</string>
+    <string name="whats_new_downloads_desc">Важные исправления загрузок.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Цветовой акцент</string>

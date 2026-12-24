@@ -1439,15 +1439,22 @@
     <string name="guide_step_appearance_title">按你的喜好</string>
     <string name="whats_new_tag">新功能</string>
     <string name="whats_new_done">知道了</string>
-    <string name="whats_new_thanks_title">感谢 300 多颗星标</string>
-    <string name="whats_new_thanks_body">Hazel 由我独自开发，从没想过会得到这么多喜爱。上面的每一颗小星星，都是你们点亮的。</string>
-    <string name="whats_new_thanks_by">SibtainOcn，Hazel 开发者</string>
-    <string name="whats_new_studio_title">认识 Hazel Studio</string>
-    <string name="whats_new_studio_desc">轻量编辑器，可编辑视频、歌曲和图片，就在 Hazel 里。</string>
-    <string name="whats_new_join_videos">拼接视频</string>
-    <string name="whats_new_join_songs">拼接歌曲</string>
-    <string name="whats_new_logo_title">工具，一触即达</string>
-    <string name="whats_new_logo_desc">在首页点按 Hazel。</string>
+    <string name="whats_new_highlights_title">本次更新</string>
+    <string name="whats_new_version">版本 %1$s</string>
+    <string name="whats_new_player_title">悬浮音乐播放器</string>
+    <string name="whats_new_player_desc">可缩小成一个小封面。</string>
+    <string name="whats_new_notification_title">全新音乐通知</string>
+    <string name="whats_new_notification_desc">新外观，支持后退10秒和停止。</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">分享菜单中新增独立入口。</string>
+    <string name="whats_new_tabs_title">全新底部标签栏</string>
+    <string name="whats_new_tabs_desc">长按当前标签即可粘贴。</string>
+    <string name="whats_new_args_title">额外参数</string>
+    <string name="whats_new_args_desc">全新独立页面，提供实用建议。</string>
+    <string name="whats_new_zip_title">ZIP 下载</string>
+    <string name="whats_new_zip_desc">现在会显示在下载记录中。</string>
+    <string name="whats_new_downloads_title">下载更好用</string>
+    <string name="whats_new_downloads_desc">修复多项关键下载设置问题。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">强调色</string>

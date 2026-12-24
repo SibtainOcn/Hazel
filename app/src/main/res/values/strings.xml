@@ -1555,15 +1555,22 @@
     <string name="guide_step_appearance_title">Make it yours</string>
     <string name="whats_new_tag">What\'s new</string>
     <string name="whats_new_done">Got it</string>
-    <string name="whats_new_thanks_title">Thank you for 300+ stars</string>
-    <string name="whats_new_thanks_body">I build Hazel on my own and never thought people would give it this much love. Every little star up there is one of yours.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, developer of Hazel</string>
-    <string name="whats_new_studio_title">Meet Hazel Studio</string>
-    <string name="whats_new_studio_desc">A light editor for videos, songs and pictures, right inside Hazel.</string>
-    <string name="whats_new_join_videos">Join videos</string>
-    <string name="whats_new_join_songs">Join songs</string>
-    <string name="whats_new_logo_title">Tools, one tap away</string>
-    <string name="whats_new_logo_desc">Tap Hazel on Home.</string>
+    <string name="whats_new_highlights_title">In this update</string>
+    <string name="whats_new_version">Version %1$s</string>
+    <string name="whats_new_player_title">Floating music player</string>
+    <string name="whats_new_player_desc">Shrink it to a small cover.</string>
+    <string name="whats_new_notification_title">New music notification</string>
+    <string name="whats_new_notification_desc">New look, 10s back and stop.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">Now has its own entry in the share menu.</string>
+    <string name="whats_new_tabs_title">New bottom tabs</string>
+    <string name="whats_new_tabs_desc">Hold the open tab to paste.</string>
+    <string name="whats_new_args_title">Extra arguments</string>
+    <string name="whats_new_args_desc">A new dedicated screen with useful suggestions.</string>
+    <string name="whats_new_zip_title">ZIP downloads</string>
+    <string name="whats_new_zip_desc">Now shown in your download history.</string>
+    <string name="whats_new_downloads_title">Better downloads</string>
+    <string name="whats_new_downloads_desc">Many critical download setting fixes.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Accent Color</string>

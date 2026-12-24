@@ -11,6 +11,8 @@
 
 package com.hazel.android.ui.screens.download
 
+import kotlinx.coroutines.delay
+import com.hazel.android.ui.components.LocalAppShown
 import com.hazel.android.ui.components.heldWhileLeaving
 import com.hazel.android.ui.components.LeavingSheet
 import com.hazel.android.ui.components.CollapsingHeaderState
@@ -147,6 +149,8 @@ import com.hazel.android.download.playback.PlaybackController
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.PlayArrow
 import com.hazel.android.download.DownloadToasts
+
+private const val WHATS_NEW_WAIT_MS = 2_000L
 
 /**
  * Paste one link or several, read what the sources offer, pick formats, download.
@@ -369,9 +373,12 @@ fun DownloadScreen(
         .collectAsState(initial = null as String?)
     var whatsNewDecided by rememberSaveable { mutableStateOf(false) }
     var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(guideSeen, whatsNewSeen) {
-        if (whatsNewDecided) return@LaunchedEffect
+    val appShown = LocalAppShown.current
+    LaunchedEffect(guideSeen, whatsNewSeen, appShown) {
+        if (whatsNewDecided || !appShown) return@LaunchedEffect
         val show = WhatsNew.shouldShow(guideSeen, whatsNewSeen) ?: return@LaunchedEffect
+        // Home gets a moment to finish loading once the splash has gone.
+        if (show) delay(WHATS_NEW_WAIT_MS)
         whatsNewDecided = true
         if (show) {
             whatsNewOpen = true

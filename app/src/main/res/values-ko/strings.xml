@@ -1462,15 +1462,22 @@
     <string name="guide_step_appearance_title">나만의 스타일로 꾸미기</string>
     <string name="whats_new_tag">새로운 기능</string>
     <string name="whats_new_done">확인</string>
-    <string name="whats_new_thanks_title">별 300개 이상, 감사합니다</string>
-    <string name="whats_new_thanks_body">Hazel은 저 혼자 만들고 있고, 이렇게 많은 사랑을 받을 줄은 몰랐습니다. 위의 작은 별 하나하나가 여러분이 준 별입니다.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, Hazel 개발자</string>
-    <string name="whats_new_studio_title">Hazel Studio를 소개합니다</string>
-    <string name="whats_new_studio_desc">동영상, 노래, 사진을 위한 가벼운 편집기가 Hazel 안에 있습니다.</string>
-    <string name="whats_new_join_videos">동영상 합치기</string>
-    <string name="whats_new_join_songs">노래 합치기</string>
-    <string name="whats_new_logo_title">한 번의 탭으로 도구 열기</string>
-    <string name="whats_new_logo_desc">홈에서 Hazel을 탭하세요.</string>
+    <string name="whats_new_highlights_title">이번 업데이트</string>
+    <string name="whats_new_version">버전 %1$s</string>
+    <string name="whats_new_player_title">플로팅 음악 플레이어</string>
+    <string name="whats_new_player_desc">작은 커버로 줄일 수 있어요.</string>
+    <string name="whats_new_notification_title">새 음악 알림</string>
+    <string name="whats_new_notification_desc">새 디자인, 10초 뒤로와 정지.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">이제 공유 메뉴에 별도 항목으로.</string>
+    <string name="whats_new_tabs_title">새 하단 탭</string>
+    <string name="whats_new_tabs_desc">열린 탭을 길게 눌러 붙여넣기.</string>
+    <string name="whats_new_args_title">추가 인수</string>
+    <string name="whats_new_args_desc">추천이 있는 새 전용 화면.</string>
+    <string name="whats_new_zip_title">ZIP 다운로드</string>
+    <string name="whats_new_zip_desc">이제 다운로드 기록에 표시돼요.</string>
+    <string name="whats_new_downloads_title">다운로드 개선</string>
+    <string name="whats_new_downloads_desc">중요한 다운로드 설정 수정 다수.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">강조 색상</string>

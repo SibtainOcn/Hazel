@@ -1439,15 +1439,22 @@
     <string name="guide_step_appearance_title">Buat sesuai seleramu</string>
     <string name="whats_new_tag">Yang baru</string>
     <string name="whats_new_done">Mengerti</string>
-    <string name="whats_new_thanks_title">Terima kasih atas 300+ bintang</string>
-    <string name="whats_new_thanks_body">Saya membuat Hazel sendirian dan tidak pernah menyangka akan disayangi sebanyak ini. Setiap bintang kecil di atas adalah salah satu dari kalian.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, pengembang Hazel</string>
-    <string name="whats_new_studio_title">Kenalkan, Hazel Studio</string>
-    <string name="whats_new_studio_desc">Editor ringan untuk video, lagu, dan gambar, langsung di dalam Hazel.</string>
-    <string name="whats_new_join_videos">Gabung video</string>
-    <string name="whats_new_join_songs">Gabung lagu</string>
-    <string name="whats_new_logo_title">Alat, cukup satu ketukan</string>
-    <string name="whats_new_logo_desc">Ketuk Hazel di Beranda.</string>
+    <string name="whats_new_highlights_title">Di pembaruan ini</string>
+    <string name="whats_new_version">Versi %1$s</string>
+    <string name="whats_new_player_title">Pemutar musik mengambang</string>
+    <string name="whats_new_player_desc">Kecilkan menjadi sampul mungil.</string>
+    <string name="whats_new_notification_title">Notifikasi musik baru</string>
+    <string name="whats_new_notification_desc">Tampilan baru, mundur 10 dtk dan stop.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">Kini punya opsi sendiri di menu bagikan.</string>
+    <string name="whats_new_tabs_title">Tab bawah baru</string>
+    <string name="whats_new_tabs_desc">Tahan tab terbuka untuk menempel.</string>
+    <string name="whats_new_args_title">Argumen tambahan</string>
+    <string name="whats_new_args_desc">Layar khusus baru berisi saran.</string>
+    <string name="whats_new_zip_title">Unduhan ZIP</string>
+    <string name="whats_new_zip_desc">Kini tampil di riwayat unduhan.</string>
+    <string name="whats_new_downloads_title">Unduhan lebih baik</string>
+    <string name="whats_new_downloads_desc">Banyak perbaikan penting unduhan.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Warna Aksen</string>

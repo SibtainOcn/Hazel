@@ -1504,15 +1504,22 @@
     <string name="guide_step_appearance_title">اسے اپنے مطابق بنائیں</string>
     <string name="whats_new_tag">نیا کیا ہے</string>
     <string name="whats_new_done">سمجھ گیا</string>
-    <string name="whats_new_thanks_title">300+ ستاروں کا شکریہ</string>
-    <string name="whats_new_thanks_body">میں Hazel اکیلے بناتا ہوں اور کبھی نہیں سوچا تھا کہ اسے اتنا پیار ملے گا۔ اوپر کا ہر چھوٹا ستارہ آپ میں سے کسی کا ہے۔</string>
-    <string name="whats_new_thanks_by">SibtainOcn، Hazel کے ڈیولپر</string>
-    <string name="whats_new_studio_title">ملیے Hazel Studio سے</string>
-    <string name="whats_new_studio_desc">ویڈیوز، گانوں اور تصویروں کے لیے ہلکا ایڈیٹر، Hazel کے اندر ہی۔</string>
-    <string name="whats_new_join_videos">ویڈیوز جوڑیں</string>
-    <string name="whats_new_join_songs">گانے جوڑیں</string>
-    <string name="whats_new_logo_title">ٹولز ایک ٹیپ پر</string>
-    <string name="whats_new_logo_desc">ہوم پر Hazel پر ٹیپ کریں۔</string>
+    <string name="whats_new_highlights_title">اس اپڈیٹ میں</string>
+    <string name="whats_new_version">ورژن %1$s</string>
+    <string name="whats_new_player_title">فلوٹنگ میوزک پلیئر</string>
+    <string name="whats_new_player_desc">اسے چھوٹے کور میں بدلیں۔</string>
+    <string name="whats_new_notification_title">نئی میوزک اطلاع</string>
+    <string name="whats_new_notification_desc">نیا انداز، 10 سیکنڈ پیچھے اور اسٹاپ۔</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">اب شیئر مینو میں الگ آپشن۔</string>
+    <string name="whats_new_tabs_title">نئے نچلے ٹیبز</string>
+    <string name="whats_new_tabs_desc">پیسٹ کے لیے کھلا ٹیب دبائے رکھیں۔</string>
+    <string name="whats_new_args_title">اضافی آرگومنٹس</string>
+    <string name="whats_new_args_desc">تجاویز والی نئی الگ اسکرین۔</string>
+    <string name="whats_new_zip_title">ZIP ڈاؤن لوڈز</string>
+    <string name="whats_new_zip_desc">اب ڈاؤن لوڈ ہسٹری میں نظر آتی ہیں۔</string>
+    <string name="whats_new_downloads_title">بہتر ڈاؤن لوڈز</string>
+    <string name="whats_new_downloads_desc">ڈاؤن لوڈ کی کئی اہم اصلاحات۔</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">ایکسینٹ رنگ</string>

@@ -1439,15 +1439,22 @@
     <string name="guide_step_appearance_title">自分好みに</string>
     <string name="whats_new_tag">新機能</string>
     <string name="whats_new_done">OK</string>
-    <string name="whats_new_thanks_title">300以上のスターをありがとう</string>
-    <string name="whats_new_thanks_body">Hazelは私ひとりで作っています。こんなに愛してもらえるとは思っていませんでした。上の小さな星のひとつひとつが、皆さんのスターです。</string>
-    <string name="whats_new_thanks_by">SibtainOcn、Hazelの開発者</string>
-    <string name="whats_new_studio_title">Hazel Studioの登場</string>
-    <string name="whats_new_studio_desc">動画、曲、画像を編集できる軽いエディター。Hazelの中ですぐ使えます。</string>
-    <string name="whats_new_join_videos">動画をつなぐ</string>
-    <string name="whats_new_join_songs">曲をつなぐ</string>
-    <string name="whats_new_logo_title">ツールはワンタップで</string>
-    <string name="whats_new_logo_desc">ホームでHazelをタップします。</string>
+    <string name="whats_new_highlights_title">このアップデート</string>
+    <string name="whats_new_version">バージョン %1$s</string>
+    <string name="whats_new_player_title">フローティングプレーヤー</string>
+    <string name="whats_new_player_desc">小さなジャケットに縮小できます。</string>
+    <string name="whats_new_notification_title">新しい音楽通知</string>
+    <string name="whats_new_notification_desc">新デザイン、10秒戻しと停止。</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">共有メニューに専用の項目を追加。</string>
+    <string name="whats_new_tabs_title">新しい下部タブ</string>
+    <string name="whats_new_tabs_desc">開いているタブを長押しで貼り付け。</string>
+    <string name="whats_new_args_title">追加の引数</string>
+    <string name="whats_new_args_desc">候補が出る専用の新画面。</string>
+    <string name="whats_new_zip_title">ZIPダウンロード</string>
+    <string name="whats_new_zip_desc">ダウンロード履歴に表示されます。</string>
+    <string name="whats_new_downloads_title">ダウンロード改善</string>
+    <string name="whats_new_downloads_desc">ダウンロード設定の重要な修正多数。</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">アクセントカラー</string>

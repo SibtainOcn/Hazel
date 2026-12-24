@@ -1504,15 +1504,22 @@
     <string name="guide_step_appearance_title">Kendinize göre uyarlayın</string>
     <string name="whats_new_tag">Yenilikler</string>
     <string name="whats_new_done">Anladım</string>
-    <string name="whats_new_thanks_title">300\'den fazla yıldız için teşekkürler</string>
-    <string name="whats_new_thanks_body">Hazel\'ı tek başıma geliştiriyorum ve bu kadar sevileceğini hiç düşünmemiştim. Yukarıdaki her küçük yıldız sizden biri.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, Hazel geliştiricisi</string>
-    <string name="whats_new_studio_title">Karşınızda Hazel Studio</string>
-    <string name="whats_new_studio_desc">Videolar, şarkılar ve resimler için Hazel\'ın içinde hafif bir düzenleyici.</string>
-    <string name="whats_new_join_videos">Video birleştirme</string>
-    <string name="whats_new_join_songs">Şarkı birleştirme</string>
-    <string name="whats_new_logo_title">Araçlar bir dokunuş uzakta</string>
-    <string name="whats_new_logo_desc">Ana sayfada Hazel\'a dokunun.</string>
+    <string name="whats_new_highlights_title">Bu güncellemede</string>
+    <string name="whats_new_version">Sürüm %1$s</string>
+    <string name="whats_new_player_title">Yüzen müzik çalar</string>
+    <string name="whats_new_player_desc">Küçük bir kapağa küçültün.</string>
+    <string name="whats_new_notification_title">Yeni müzik bildirimi</string>
+    <string name="whats_new_notification_desc">Yeni görünüm, 10 sn geri ve durdur.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">Paylaşım menüsünde artık ayrı seçenek.</string>
+    <string name="whats_new_tabs_title">Yeni alt sekmeler</string>
+    <string name="whats_new_tabs_desc">Yapıştırmak için açık sekmeyi tutun.</string>
+    <string name="whats_new_args_title">Ek argümanlar</string>
+    <string name="whats_new_args_desc">Önerili, yepyeni ayrı bir ekran.</string>
+    <string name="whats_new_zip_title">ZIP indirmeleri</string>
+    <string name="whats_new_zip_desc">Artık indirme geçmişinde görünüyor.</string>
+    <string name="whats_new_downloads_title">Daha iyi indirmeler</string>
+    <string name="whats_new_downloads_desc">Birçok kritik indirme düzeltmesi.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Vurgu rengi</string>

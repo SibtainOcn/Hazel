@@ -1521,15 +1521,22 @@
     <string name="guide_step_appearance_title">À votre goût</string>
     <string name="whats_new_tag">Nouveautés</string>
     <string name="whats_new_done">Compris</string>
-    <string name="whats_new_thanks_title">Merci pour plus de 300 étoiles</string>
-    <string name="whats_new_thanks_body">Je développe Hazel tout seul et je n\'aurais jamais imaginé recevoir autant d\'amour. Chaque petite étoile là-haut est l\'une des vôtres.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, développeur de Hazel</string>
-    <string name="whats_new_studio_title">Voici Hazel Studio</string>
-    <string name="whats_new_studio_desc">Un éditeur léger pour vidéos, chansons et images, directement dans Hazel.</string>
-    <string name="whats_new_join_videos">Assembler des vidéos</string>
-    <string name="whats_new_join_songs">Assembler des chansons</string>
-    <string name="whats_new_logo_title">Les outils en un geste</string>
-    <string name="whats_new_logo_desc">Touchez Hazel sur l\'accueil.</string>
+    <string name="whats_new_highlights_title">Dans cette mise à jour</string>
+    <string name="whats_new_version">Version %1$s</string>
+    <string name="whats_new_player_title">Lecteur flottant</string>
+    <string name="whats_new_player_desc">Réduisez-le en petite pochette.</string>
+    <string name="whats_new_notification_title">Nouvelle notification musicale</string>
+    <string name="whats_new_notification_desc">Nouveau style, retour 10 s et arrêt.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">A sa propre entrée dans le partage.</string>
+    <string name="whats_new_tabs_title">Nouveaux onglets</string>
+    <string name="whats_new_tabs_desc">Maintenez l\'onglet ouvert pour coller.</string>
+    <string name="whats_new_args_title">Arguments supplémentaires</string>
+    <string name="whats_new_args_desc">Un écran dédié avec des suggestions.</string>
+    <string name="whats_new_zip_title">Téléchargements ZIP</string>
+    <string name="whats_new_zip_desc">Visibles dans l’historique.</string>
+    <string name="whats_new_downloads_title">Meilleurs téléchargements</string>
+    <string name="whats_new_downloads_desc">De nombreux correctifs importants.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Couleur d\'accent</string>

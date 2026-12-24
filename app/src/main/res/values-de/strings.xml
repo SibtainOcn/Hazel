@@ -1480,15 +1480,22 @@
     <string name="guide_step_appearance_title">Mach es zu deinem</string>
     <string name="whats_new_tag">Neu</string>
     <string name="whats_new_done">Verstanden</string>
-    <string name="whats_new_thanks_title">Danke für über 300 Sterne</string>
-    <string name="whats_new_thanks_body">Ich entwickle Hazel ganz allein und hätte nie gedacht, dass es so viel Liebe bekommt. Jeder kleine Stern da oben ist von euch.</string>
-    <string name="whats_new_thanks_by">SibtainOcn, Entwickler von Hazel</string>
-    <string name="whats_new_studio_title">Das ist Hazel Studio</string>
-    <string name="whats_new_studio_desc">Ein schlanker Editor für Videos, Songs und Bilder, direkt in Hazel.</string>
-    <string name="whats_new_join_videos">Videos verbinden</string>
-    <string name="whats_new_join_songs">Songs verbinden</string>
-    <string name="whats_new_logo_title">Werkzeuge mit einem Tipp</string>
-    <string name="whats_new_logo_desc">Tippe auf dem Start auf Hazel.</string>
+    <string name="whats_new_highlights_title">In diesem Update</string>
+    <string name="whats_new_version">Version %1$s</string>
+    <string name="whats_new_player_title">Schwebender Musikplayer</string>
+    <string name="whats_new_player_desc">Verkleinere ihn zum kleinen Cover.</string>
+    <string name="whats_new_notification_title">Neue Musikbenachrichtigung</string>
+    <string name="whats_new_notification_desc">Neuer Look, 10 s zurück und Stopp.</string>
+    <string name="whats_new_audio_title">Instant Audio</string>
+    <string name="whats_new_audio_desc">Jetzt ein eigener Eintrag beim Teilen.</string>
+    <string name="whats_new_tabs_title">Neue untere Tabs</string>
+    <string name="whats_new_tabs_desc">Offenen Tab halten zum Einfügen.</string>
+    <string name="whats_new_args_title">Zusätzliche Argumente</string>
+    <string name="whats_new_args_desc">Neuer eigener Bildschirm mit Vorschlägen.</string>
+    <string name="whats_new_zip_title">ZIP-Downloads</string>
+    <string name="whats_new_zip_desc">Jetzt im Download-Verlauf sichtbar.</string>
+    <string name="whats_new_downloads_title">Bessere Downloads</string>
+    <string name="whats_new_downloads_desc">Viele wichtige Download-Fixes.</string>
 
     <!-- AccentPickerDialog -->
     <string name="accent_picker_title">Akzentfarbe</string>
