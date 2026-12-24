@@ -1577,8 +1577,8 @@
     <string name="processing_instant_audio_only">仅音频</string>
     <string name="processing_section_kind">音频或视频</string>
     <string name="processing_sheet_opens_on">下载面板默认打开</string>
-    <string name="media_remember_sheet">记住面板中的更改</string>
-    <string name="media_remember_sheet_summary">关闭后，在下载面板中的更改仅对该次下载有效。保存文件夹始终会被记住。</string>
+    <string name="media_remember_sheet">记住我上次的选择</string>
+    <string name="media_remember_sheet_summary">关闭后，在下载面板中的选择仅生效一次。</string>
     <string name="processing_sub_original">原始语言（自动）</string>
     <string name="processing_reset">全部恢复默认</string>
     <string name="processing_reset_title">重置合成设置？</string>

@@ -1644,8 +1644,8 @@
     <string name="processing_instant_audio_only">Yalnızca ses</string>
     <string name="processing_section_kind">Ses veya video</string>
     <string name="processing_sheet_opens_on">İndirme sayfası açılış sekmesi</string>
-    <string name="media_remember_sheet">Sayfa değişikliklerini hatırla</string>
-    <string name="media_remember_sheet_summary">Kapalı: İndirme sayfasındaki bir değişiklik yalnızca o indirme için geçerlidir. Kayıt klasörü her zaman hatırlanır.</string>
+    <string name="media_remember_sheet">Son seçimlerimi hatırla</string>
+    <string name="media_remember_sheet_summary">Kapalı: İndirme sayfasındaki seçimler bir kez geçerlidir.</string>
     <string name="processing_sub_original">Orijinal dil (otomatik)</string>
     <string name="processing_reset">Tümünü varsayılanlara sıfırla</string>
     <string name="processing_reset_title">İşleme ayarları sıfırlansın mı?</string>
@@ -1693,7 +1693,7 @@
     <string name="processing_step_fetch">Getir</string>
     <string name="processing_step_merge">Birleştir</string>
     <string name="processing_step_extract">Çıkar</string>
-    <string name="processing_step_remux">Yeniden paketle</string>
+    <string name="processing_step_remux">Remux</string>
     <string name="processing_step_subtitles">Altyazılar</string>
     <string name="processing_step_cut">Kes</string>
     <string name="processing_step_tags">Etiketler</string>

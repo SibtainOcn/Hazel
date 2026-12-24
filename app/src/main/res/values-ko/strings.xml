@@ -1599,8 +1599,8 @@
     <string name="processing_instant_audio_only">오디오만</string>
     <string name="processing_section_kind">오디오 또는 동영상</string>
     <string name="processing_sheet_opens_on">다운로드 시트 기본 탭</string>
-    <string name="media_remember_sheet">시트 변경 사항 기억</string>
-    <string name="media_remember_sheet_summary">끄면 다운로드 시트에서 바꾼 내용이 그 다운로드에만 적용돼요. 저장 폴더는 항상 기억해요.</string>
+    <string name="media_remember_sheet">마지막 선택 기억</string>
+    <string name="media_remember_sheet_summary">끄면 다운로드 시트에서 고른 내용이 한 번만 적용돼요.</string>
     <string name="processing_sub_original">원본 언어 (자동)</string>
     <string name="processing_reset">모두 기본값으로 초기화</string>
     <string name="processing_reset_title">합성 및 처리 설정을 초기화할까요?</string>

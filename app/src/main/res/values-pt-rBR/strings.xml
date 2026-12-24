@@ -1667,8 +1667,8 @@
     <string name="processing_instant_audio_only">Somente áudio</string>
     <string name="processing_section_kind">Áudio ou vídeo</string>
     <string name="processing_sheet_opens_on">A folha de download abre em</string>
-    <string name="media_remember_sheet">Lembrar alterações da folha</string>
-    <string name="media_remember_sheet_summary">Desativado: uma alteração na folha de download vale só para aquele download. A pasta de salvamento é sempre mantida.</string>
+    <string name="media_remember_sheet">Lembrar minhas últimas escolhas</string>
+    <string name="media_remember_sheet_summary">Desativado: as escolhas na folha de download valem só uma vez.</string>
     <string name="processing_sub_original">Idioma original (automático)</string>
     <string name="processing_reset">Redefinir tudo</string>
     <string name="processing_reset_title">Redefinir as configurações de síntese?</string>

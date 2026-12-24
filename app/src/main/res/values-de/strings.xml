@@ -1622,8 +1622,8 @@
     <string name="processing_instant_audio_only">Nur Audio</string>
     <string name="processing_section_kind">Audio oder Video</string>
     <string name="processing_sheet_opens_on">Download-Blatt öffnet mit</string>
-    <string name="media_remember_sheet">Änderungen im Download-Blatt merken</string>
-    <string name="media_remember_sheet_summary">Aus: Eine Änderung im Download-Blatt gilt nur für diesen Download. Der Speicherordner wird immer gemerkt.</string>
+    <string name="media_remember_sheet">Letzte Auswahl merken</string>
+    <string name="media_remember_sheet_summary">Aus: Die Auswahl im Download-Blatt gilt nur einmal.</string>
     <string name="processing_sub_original">Originalsprache (automatisch)</string>
     <string name="processing_reset">Alles auf Standard zurücksetzen</string>
     <string name="processing_reset_title">Syntheseeinstellungen zurücksetzen?</string>
@@ -1669,7 +1669,7 @@
     <string name="app_icon_busy_title">Ein Download läuft</string>
     <string name="app_icon_busy_body">Ändere das Symbol, wenn er fertig ist, damit der Download nicht abbricht.</string>
     <string name="processing_step_fetch">Laden</string>
-    <string name="processing_step_merge">Zusammenführen</string>
+    <string name="processing_step_merge">Verbinden</string>
     <string name="processing_step_extract">Extrahieren</string>
     <string name="processing_step_remux">Umpacken</string>
     <string name="processing_step_subtitles">Untertitel</string>

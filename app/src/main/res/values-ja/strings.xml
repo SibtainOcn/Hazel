@@ -1577,8 +1577,8 @@
     <string name="processing_instant_audio_only">音声のみ</string>
     <string name="processing_section_kind">音声か動画か</string>
     <string name="processing_sheet_opens_on">ダウンロードシートの初期タブ</string>
-    <string name="media_remember_sheet">シートでの変更を記憶</string>
-    <string name="media_remember_sheet_summary">オフ：ダウンロードシートでの変更はそのダウンロードだけに適用されます。保存先フォルダは常に記憶されます。</string>
+    <string name="media_remember_sheet">前回の選択を記憶</string>
+    <string name="media_remember_sheet_summary">オフ：ダウンロードシートでの選択は1回だけ有効です。</string>
     <string name="processing_sub_original">元の言語（自動）</string>
     <string name="processing_reset">すべてデフォルトに戻す</string>
     <string name="processing_reset_title">合成の設定をリセットしますか？</string>
