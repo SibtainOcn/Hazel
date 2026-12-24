@@ -421,6 +421,7 @@
     <string name="format_sheet_change_audio_language">Mudar o idioma do áudio</string>
     <string name="format_sheet_filename_template">Modelo do nome do arquivo</string>
     <string name="format_sheet_extra_args">Argumentos extras</string>
+    <string name="format_sheet_extra_args_hint">Argumentos do yt-dlp só para este download. Opções que o Hazel define são ignoradas.</string>
     <string name="format_sheet_change_field">Mudar</string>
     <string name="format_sheet_save_dir">Pasta</string>
     <string name="format_sheet_save_location">Onde salvar</string>

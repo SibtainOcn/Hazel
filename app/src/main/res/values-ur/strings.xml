@@ -412,6 +412,7 @@
     <string name="format_sheet_change_audio_language">آڈیو کی زبان تبدیل کریں</string>
     <string name="format_sheet_filename_template">فائل نام کا ٹیمپلیٹ</string>
     <string name="format_sheet_extra_args">اضافی آرگومنٹس</string>
+    <string name="format_sheet_extra_args_hint">صرف اس ڈاؤن لوڈ کے لیے yt-dlp آرگومنٹس۔ جو اختیارات Hazel خود سیٹ کرتا ہے وہ چھوڑ دیے جاتے ہیں۔</string>
     <string name="format_sheet_change_field">تبدیل کریں</string>
     <string name="format_sheet_save_dir">محفوظ کرنے کی ڈائریکٹری</string>
     <string name="format_sheet_save_location">محفوظ کرنے کا مقام</string>

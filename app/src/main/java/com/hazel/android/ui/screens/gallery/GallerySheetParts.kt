@@ -68,13 +68,17 @@ internal val GalleryTemplates = TemplateKind(
     normalize = { it.trim().replace('/', '_').replace('\\', '_').replace("..", ".") }
 )
 
-/** The saved gallery defaults, read once; null until they land. Changes stay with this sheet. */
+/**
+ * The saved gallery defaults, read once; null until they land. Changes stay with this sheet.
+ * [start] stands in for them in a sheet opened from another one, which may hold changes of its own.
+ */
 @Composable
-internal fun rememberGalleryOptions(): MutableState<GalleryOptions?> {
+internal fun rememberGalleryOptions(start: GalleryOptions? = null): MutableState<GalleryOptions?> {
     val context = LocalContext.current
-    val cached = SavedGalleryOptions.value
+    val cached = start ?: SavedGalleryOptions.value
     val state = remember { mutableStateOf(cached) }
     LaunchedEffect(Unit) {
+        if (start != null) return@LaunchedEffect
         val saved = SettingsRepository.getGalleryOptions(context).first()
         SavedGalleryOptions.value = saved
         // Settings may have changed since the copy was kept; an edit made in the sheet stays.

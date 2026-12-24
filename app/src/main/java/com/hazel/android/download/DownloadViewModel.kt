@@ -2932,7 +2932,7 @@ class DownloadViewModel : ViewModel() {
         val isVideo = format.hasVideo
         val container = (if (isVideo) options.videoContainer else options.audioContainer).trim()
 
-        val settings = AdvancedSettingsStore.ready()
+        val settings = AdvancedSettingsStore.ready().let { saved -> options.extraArgs?.let { saved.copy(downloadExtraArgs = it) } ?: saved }
         val outputPath = resolveOutputPath(options, title, author, settings)
         addOption("-o", "${downloadDir.absolutePath}/${outputPath.template}")
         // Keeps a dots-only field (uploader "..") from writing above the work folder; names get the older ASCII look.

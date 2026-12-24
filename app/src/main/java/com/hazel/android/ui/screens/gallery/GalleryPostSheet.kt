@@ -719,6 +719,7 @@ internal fun GalleryPostSheet(
             item = item,
             postUrl = postUrl,
             confirmAsApply = true,
+            start = choices[item.index]?.options ?: options,
             onDownload = { chosenOptions, title, author, _ ->
                 choices = choices + (item.index to FileChoice(chosenOptions, title, author))
                 opened = null
