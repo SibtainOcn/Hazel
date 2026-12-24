@@ -237,6 +237,9 @@ data class AdvancedSettings(
         /** Options the app sets itself and reads the output of; dropped with their values. */
         private val RESERVED = RESERVED_FLAGS + RESERVED_ONE_VALUE + RESERVED_TWO_VALUES
 
+        /** Whether [name] is left out because the app sets it; `-o` and `--compat-options` are taken in another way. */
+        internal fun isSetByApp(name: String): Boolean = name in RESERVED && name !in setOf("-o", "--output", "--compat-options")
+
         /** yt-dlp takes the next word as the value even if it starts with `-`; a word starting with `--` is read as the next option instead. */
         private fun isValueWord(word: String): Boolean = !word.startsWith("--")
 
@@ -376,18 +379,16 @@ fun YtDlpRequest.applyAdvanced(
  * downloads only, and go last, so that one of them can change what the app set before it.
  */
 fun YtDlpRequest.applyExtraDownloadArguments(settings: AdvancedSettings = AdvancedSettingsStore.ready()) {
-    val args = settings.downloadArguments()
-    typed = args
-    var i = 0
-    while (i < args.size) {
-        val arg = args[i]
-        val next = args.getOrNull(i + 1)
-        if (arg.startsWith("-") && next != null && !next.startsWith("-")) {
-            addOption(arg, next)
-            i += 2
-        } else {
-            addOption(arg)
-            i += 1
+    typed = settings.downloadArguments()
+    ExtraArguments.group(typed).forEach { words ->
+        val option = words.first()
+        val joined = option.startsWith("--") && '=' in option
+        when {
+            joined && words.size == 1 && !option.endsWith("=") -> addOption(option.substringBefore('='), option.substringAfter('='))
+            words.size == 1 -> addOption(option)
+            words.size == 2 && words[1].isNotEmpty() -> addOption(option, words[1])
+            // Several values belong together, which an option's list of values would pull apart.
+            else -> addCommands(words)
         }
     }
 }

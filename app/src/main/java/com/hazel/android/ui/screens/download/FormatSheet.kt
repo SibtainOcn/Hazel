@@ -1002,8 +1002,9 @@ fun FormatSheet(
             val settings = AdvancedSettingsStore.current
             val keeps by remember(context) { com.hazel.android.data.SettingsRepository.getRememberSheetChanges(context) }
                 .collectAsState(initial = true)
-            TextInputDialog(
-                title = stringResource(R.string.advanced_extra_args),
+            ExtraArgumentsScreen(
+                hazel = rememberHazelArguments(options.with(oneOff), videoTab, selected, title.isNotBlank() || author.isNotBlank()),
+                fields = sampleFields(title, author, options, videoTab, selected),
                 hint = stringResource(if (keeps) R.string.advanced_extra_args_hint else R.string.format_sheet_extra_args_hint),
                 value = options.extraArgs ?: settings.downloadExtraArgs,
                 onConfirm = { text ->
