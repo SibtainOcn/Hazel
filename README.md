@@ -174,7 +174,7 @@ MD5:        3bcce9e14c616a9087766563875978e6
 [![Star History Chart](https://raw.githubusercontent.com/SibtainOcn/Hazel/star-history/star-history.svg)](https://github.com/SibtainOcn/Hazel)
 ## 🤝 Contributing
 
-We welcome contributions! See our [CONTRIBUTING.md](https://github.com/SibtainOcn/Hazel/blob/main/CONTRIBUTING.md) for guidelines.
+Bug reports and ideas are welcome. Pull requests are not accepted; see [CONTRIBUTING.md](https://github.com/SibtainOcn/Hazel/blob/main/CONTRIBUTING.md).
 
 - 📖 **Need help?** [Read the Wiki](https://github.com/SibtainOcn/Hazel/wiki)
 - 🐞 **Found a bug?** [Open an issue](https://github.com/SibtainOcn/Hazel/issues/new/choose)

@@ -119,7 +119,7 @@ mark { background: var(--accent-soft); color: var(--fg); border-radius: 4px; pad
 .give a:hover .go svg { transform: translateX(3px); }
 .ways-help { margin-top: 96px; }
 .ways-help > h2 { margin: 0 0 28px; font: 600 clamp(28px, 3vw, 40px)/1.15 var(--display); letter-spacing: -.03em; }
-.help-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.help-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .help-grid > * { background: var(--bg); padding: 32px; display: flex; flex-direction: column; gap: 10px; text-align: left; border: 0; cursor: pointer; transition: background .15s; }
 .help-grid > *:hover { background: var(--surface); }
 .help-grid svg { width: 24px; height: 24px; color: var(--accent); margin-bottom: 8px; }
