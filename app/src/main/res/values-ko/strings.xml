@@ -1476,6 +1476,8 @@
     <string name="whats_new_args_desc">추천이 있는 새 전용 화면.</string>
     <string name="whats_new_zip_title">ZIP 다운로드</string>
     <string name="whats_new_zip_desc">이제 다운로드 기록에 표시돼요.</string>
+    <string name="whats_new_remember_title">미디어 설정의 새 기능: 선택 기억</string>
+    <string name="whats_new_remember_desc">끄면 다운로드 시트에서 고른 내용이 한 번만 적용돼요. 설정은 그대로예요.</string>
     <string name="whats_new_downloads_title">다운로드 개선</string>
     <string name="whats_new_downloads_desc">중요한 다운로드 설정 수정 다수.</string>
 

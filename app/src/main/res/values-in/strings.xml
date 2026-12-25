@@ -1453,6 +1453,8 @@
     <string name="whats_new_args_desc">Layar khusus baru berisi saran.</string>
     <string name="whats_new_zip_title">Unduhan ZIP</string>
     <string name="whats_new_zip_desc">Kini tampil di riwayat unduhan.</string>
+    <string name="whats_new_remember_title">Baru di Setelan media: Ingat pilihan</string>
+    <string name="whats_new_remember_desc">Saat nonaktif, pilihan di lembar unduhan hanya berlaku sekali. Setelan Anda tidak berubah.</string>
     <string name="whats_new_downloads_title">Unduhan lebih baik</string>
     <string name="whats_new_downloads_desc">Banyak perbaikan penting unduhan.</string>
 

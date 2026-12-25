@@ -1518,6 +1518,8 @@
     <string name="whats_new_args_desc">Önerili, yepyeni ayrı bir ekran.</string>
     <string name="whats_new_zip_title">ZIP indirmeleri</string>
     <string name="whats_new_zip_desc">Artık indirme geçmişinde görünüyor.</string>
+    <string name="whats_new_remember_title">Medya ayarlarında yeni: Seçimleri hatırla</string>
+    <string name="whats_new_remember_desc">Kapalıyken indirme sayfasındaki seçimler bir kez geçerlidir. Ayarlarınız aynı kalır.</string>
     <string name="whats_new_downloads_title">Daha iyi indirmeler</string>
     <string name="whats_new_downloads_desc">Birçok kritik indirme düzeltmesi.</string>
 

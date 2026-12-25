@@ -1494,6 +1494,8 @@
     <string name="whats_new_args_desc">Neuer eigener Bildschirm mit Vorschlägen.</string>
     <string name="whats_new_zip_title">ZIP-Downloads</string>
     <string name="whats_new_zip_desc">Jetzt im Download-Verlauf sichtbar.</string>
+    <string name="whats_new_remember_title">Neu in den Medien-Einstellungen: Auswahl merken</string>
+    <string name="whats_new_remember_desc">Wenn aus, gilt die Auswahl im Download-Blatt nur einmal. Deine Einstellungen bleiben gleich.</string>
     <string name="whats_new_downloads_title">Bessere Downloads</string>
     <string name="whats_new_downloads_desc">Viele wichtige Download-Fixes.</string>
 

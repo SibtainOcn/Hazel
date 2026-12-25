@@ -1453,6 +1453,8 @@
     <string name="whats_new_args_desc">全新独立页面，提供实用建议。</string>
     <string name="whats_new_zip_title">ZIP 下载</string>
     <string name="whats_new_zip_desc">现在会显示在下载记录中。</string>
+    <string name="whats_new_remember_title">媒体设置新增：记住选择</string>
+    <string name="whats_new_remember_desc">关闭后，下载面板中的选择仅生效一次，你的设置保持不变。</string>
     <string name="whats_new_downloads_title">下载更好用</string>
     <string name="whats_new_downloads_desc">修复多项关键下载设置问题。</string>
 

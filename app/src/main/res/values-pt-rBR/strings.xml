@@ -1535,6 +1535,8 @@
     <string name="whats_new_args_desc">Nova tela própria com sugestões.</string>
     <string name="whats_new_zip_title">Downloads em ZIP</string>
     <string name="whats_new_zip_desc">Agora aparecem no histórico.</string>
+    <string name="whats_new_remember_title">Novo em Configurações de mídia: lembrar escolhas</string>
+    <string name="whats_new_remember_desc">Quando desativado, as escolhas na folha de download valem só uma vez. Suas configurações não mudam.</string>
     <string name="whats_new_downloads_title">Downloads melhores</string>
     <string name="whats_new_downloads_desc">Várias correções críticas de download.</string>
 

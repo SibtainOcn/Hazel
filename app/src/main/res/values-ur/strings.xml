@@ -1518,6 +1518,8 @@
     <string name="whats_new_args_desc">تجاویز والی نئی الگ اسکرین۔</string>
     <string name="whats_new_zip_title">ZIP ڈاؤن لوڈز</string>
     <string name="whats_new_zip_desc">اب ڈاؤن لوڈ ہسٹری میں نظر آتی ہیں۔</string>
+    <string name="whats_new_remember_title">میڈیا کی ترتیبات میں نیا: انتخاب یاد رکھیں</string>
+    <string name="whats_new_remember_desc">بند ہونے پر ڈاؤن لوڈ شیٹ کے انتخاب صرف ایک بار لاگو ہوتے ہیں۔ آپ کی ترتیبات ویسی ہی رہتی ہیں۔</string>
     <string name="whats_new_downloads_title">بہتر ڈاؤن لوڈز</string>
     <string name="whats_new_downloads_desc">ڈاؤن لوڈ کی کئی اہم اصلاحات۔</string>
 

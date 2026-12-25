@@ -1494,6 +1494,8 @@
     <string name="whats_new_args_desc">सुझावों वाली नई अलग स्क्रीन।</string>
     <string name="whats_new_zip_title">ZIP डाउनलोड</string>
     <string name="whats_new_zip_desc">अब डाउनलोड इतिहास में दिखते हैं।</string>
+    <string name="whats_new_remember_title">मीडिया सेटिंग्स में नया: पसंद याद रखें</string>
+    <string name="whats_new_remember_desc">बंद होने पर, डाउनलोड शीट की पसंद सिर्फ़ एक बार लागू होती है। आपकी सेटिंग्स वैसी ही रहती हैं।</string>
     <string name="whats_new_downloads_title">बेहतर डाउनलोड</string>
     <string name="whats_new_downloads_desc">डाउनलोड सेटिंग के कई ज़रूरी सुधार।</string>
 

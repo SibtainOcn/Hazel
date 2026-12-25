@@ -1535,6 +1535,8 @@
     <string name="whats_new_args_desc">Nueva pantalla propia con sugerencias.</string>
     <string name="whats_new_zip_title">Descargas ZIP</string>
     <string name="whats_new_zip_desc">Ya aparecen en el historial.</string>
+    <string name="whats_new_remember_title">Nuevo en Ajustes de medios: Recordar opciones</string>
+    <string name="whats_new_remember_desc">Si está desactivado, lo elegido en la hoja de descarga vale una sola vez. Tus ajustes no cambian.</string>
     <string name="whats_new_downloads_title">Mejores descargas</string>
     <string name="whats_new_downloads_desc">Muchos arreglos clave de descargas.</string>
 

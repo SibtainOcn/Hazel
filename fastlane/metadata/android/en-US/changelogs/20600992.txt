@@ -1,0 +1,9 @@
+* New floating bottom tabs, hold the open tab to paste
+* Extra arguments on its own screen
+* Zipped gallery posts now show in history
+* New in Media settings: turn off remembering download choices
+* Floating music player: shrink it to a small cover
+* New music notification with 10s back and stop
+* Instant Audio in the share menu saves only the sound
+* Fixed: critical bugs in quality, audio language, gallery, ALAC, restarts and more
+See all changes in the release notes and changelog

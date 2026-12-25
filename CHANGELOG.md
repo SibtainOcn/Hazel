@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.6.0] - 2026-12-26
 ### Added
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.
 - Instant Audio in the share menu saves only the sound of a link at once. Off by default; turn it on in Share Menu. (#532)

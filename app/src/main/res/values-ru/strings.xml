@@ -1576,6 +1576,8 @@
     <string name="whats_new_args_desc">Новый экран с подсказками.</string>
     <string name="whats_new_zip_title">Загрузки ZIP</string>
     <string name="whats_new_zip_desc">Теперь видны в истории загрузок.</string>
+    <string name="whats_new_remember_title">Новое в настройках медиа: запоминать выбор</string>
+    <string name="whats_new_remember_desc">Если выключено, выбор в окне загрузки действует один раз. Ваши настройки не меняются.</string>
     <string name="whats_new_downloads_title">Лучше загрузки</string>
     <string name="whats_new_downloads_desc">Важные исправления загрузок.</string>
 

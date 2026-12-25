@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
@@ -65,6 +66,7 @@ private val HIGHLIGHTS = listOf(
     Highlight(Icons.Outlined.CallToAction, MaterialShapes.Cookie4Sided, R.string.whats_new_tabs_title, R.string.whats_new_tabs_desc),
     Highlight(Icons.Outlined.Terminal, MaterialShapes.Cookie12Sided, R.string.whats_new_args_title, R.string.whats_new_args_desc),
     Highlight(Icons.Outlined.FolderZip, MaterialShapes.Square, R.string.whats_new_zip_title, R.string.whats_new_zip_desc),
+    Highlight(Icons.Outlined.Save, MaterialShapes.Clover4Leaf, R.string.whats_new_remember_title, R.string.whats_new_remember_desc),
     Highlight(Icons.Outlined.Download, MaterialShapes.SoftBurst, R.string.whats_new_downloads_title, R.string.whats_new_downloads_desc)
 )
 

@@ -1453,6 +1453,8 @@
     <string name="whats_new_args_desc">候補が出る専用の新画面。</string>
     <string name="whats_new_zip_title">ZIPダウンロード</string>
     <string name="whats_new_zip_desc">ダウンロード履歴に表示されます。</string>
+    <string name="whats_new_remember_title">メディアの設定に追加：選択を記憶</string>
+    <string name="whats_new_remember_desc">オフの場合、ダウンロードシートでの選択は1回だけ有効です。設定は変わりません。</string>
     <string name="whats_new_downloads_title">ダウンロード改善</string>
     <string name="whats_new_downloads_desc">ダウンロード設定の重要な修正多数。</string>
 

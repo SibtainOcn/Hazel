@@ -1535,6 +1535,8 @@
     <string name="whats_new_args_desc">Un écran dédié avec des suggestions.</string>
     <string name="whats_new_zip_title">Téléchargements ZIP</string>
     <string name="whats_new_zip_desc">Visibles dans l’historique.</string>
+    <string name="whats_new_remember_title">Nouveau dans Paramètres des médias : mémoriser les choix</string>
+    <string name="whats_new_remember_desc">Désactivé, les choix de la feuille de téléchargement ne valent qu’une fois. Vos paramètres ne changent pas.</string>
     <string name="whats_new_downloads_title">Meilleurs téléchargements</string>
     <string name="whats_new_downloads_desc">De nombreux correctifs importants.</string>
 

@@ -1569,6 +1569,8 @@
     <string name="whats_new_args_desc">A new dedicated screen with useful suggestions.</string>
     <string name="whats_new_zip_title">ZIP downloads</string>
     <string name="whats_new_zip_desc">Now shown in your download history.</string>
+    <string name="whats_new_remember_title">New in Media settings: Remember choices</string>
+    <string name="whats_new_remember_desc">When off, download sheet choices count once. Your settings stay the same.</string>
     <string name="whats_new_downloads_title">Better downloads</string>
     <string name="whats_new_downloads_desc">Many critical download setting fixes.</string>
 
