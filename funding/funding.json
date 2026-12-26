@@ -1,0 +1,45 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "SibtainOcn",
+    "email": "sibtainocn@proton.me",
+    "description": "Independent developer from India. Creator and maintainer of Hazel. I work on it about 35 hours a week.",
+    "webpageUrl": { "url": "https://github.com/SibtainOcn" }
+  },
+  "projects": [
+    {
+      "guid": "hazel",
+      "name": "Hazel",
+      "description": "Hazel is a free and open source Android app to save, play and edit media, available on F-Droid. It saves videos, audio, stories, images and playlists from 1,700+ sites using yt-dlp and gallery-dl, and uses NewPipe Extractor for fast search and playback. Hazel Studio is a built-in video and music editor: cut, split and join on a timeline, crop, change speed, adjust colours, and add text or music. Other tools include a trimmer, a video-to-audio converter, a metadata cleaner and synced lyrics. It ships its own Python, FFmpeg, QuickJS and Deno runtimes for Android, and has no ads or tracking. The project has 335 GitHub stars and about 9,400 downloads.",
+      "webpageUrl": { "url": "https://github.com/SibtainOcn/Hazel" },
+      "repositoryUrl": { "url": "https://github.com/SibtainOcn/Hazel" },
+      "licenses": ["spdx:GPL-3.0-or-later"],
+      "tags": ["android", "kotlin", "jetpack-compose", "yt-dlp", "gallery-dl", "media-downloader", "video-editor", "audio-converter"]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "address": "",
+        "description": "Bank details shared privately after approval."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "hazel-3-month",
+        "status": "active",
+        "name": "Hazel reliability and maintenance, 3 months",
+        "description": "Over 3 months I will fix issues reported by users, ship requested features, keep the editing tools, yt-dlp, gallery-dl and the bundled runtimes working, and publish regular releases. Progress can be checked in closed issues and release notes. Budget: INR 75,000 developer stipend and INR 15,000 for test devices and infrastructure.",
+        "amount": 90000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": ["bank"]
+      }
+    ]
+  }
+}
