@@ -44,6 +44,8 @@ enum class KeySite(
     val readsPage: Boolean = false,
     /** The key comes from signing in on [keyPage], see [PixivSignIn]. */
     val oauth: Boolean = false,
+    /** Some restricted works still need the site's web cookies alongside the key. */
+    val usesWebCookies: Boolean = false,
     private val excluded: List<String> = emptyList()
 ) {
     RULE34(
@@ -83,7 +85,7 @@ enum class KeySite(
     PIXIV(
         "Pixiv", listOf("pixiv.net", "pixiv.me", "pximg.net", "phixiv.net", "pixivision.net"),
         listOf("pixiv", "pixiv-novel"), listOf(KeyField.REFRESH_TOKEN),
-        PixivSignIn.LOGIN_PAGE, oauth = true, excluded = listOf("sketch.pixiv.net")
+        PixivSignIn.LOGIN_PAGE, oauth = true, usesWebCookies = true, excluded = listOf("sketch.pixiv.net")
     );
 
     val host: String get() = hosts.first()
@@ -92,7 +94,7 @@ enum class KeySite(
 
     private fun covers(host: String): Boolean {
         val name = host.lowercase()
-        return name !in excluded && hosts.any { name == it || name.endsWith(".$it") }
+        return excluded.none { name == it || name.endsWith(".$it") } && hosts.any { name == it || name.endsWith(".$it") }
     }
 
     fun isComplete(values: Map<KeyField, String>): Boolean = fields.all { !values[it].isNullOrBlank() }

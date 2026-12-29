@@ -74,6 +74,22 @@ class GalleryListingTest {
 
 
 
+    @Test
+    fun `zip animations read thumbnail metadata and never use the zip address`() {
+        val output = """
+            [
+              [3, "https://i.pximg.net/img-zip-ugoira/1_ugoira1920x1080.zip",
+               {"extension": "zip", "thumbnail": "https://i.pximg.net/img-master/1_p0_master1200.jpg"}],
+              [3, "https://i.pximg.net/img-zip-ugoira/2_ugoira1920x1080.zip",
+               {"extension": "zip"}]
+            ]
+        """
+        val items = GalleryListing.parse(output).items
+        assertEquals(true, items[0].isZip)
+        assertEquals("https://i.pximg.net/img-master/1_p0_master1200.jpg", items[0].thumbnail)
+        assertEquals(null, items[1].thumbnail)
+    }
+
     @Test(expected = GalleryDlException::class)
     fun `unreadable output fails as a gallery error`() {
         GalleryListing.parse("not json")

@@ -41,6 +41,10 @@
     <string name="site_key_use">Schlüssel nutzen</string>
     <string name="site_key_not_on_page">Kein Schlüssel auf dieser Seite. Melde dich an und öffne die Seite, die ihn zeigt</string>
     <string name="site_key_sign_in_failed">Anmeldung fehlgeschlagen. Versuche es erneut</string>
+    <string name="site_key_web_cookies">Web-Cookies</string>
+    <string name="site_key_web_cookies_summary">Optional, für R-18- und eingeschränkte Werke</string>
+    <string name="site_key_web_cookies_saved">Gespeichert für R-18- und eingeschränkte Werke</string>
+    <string name="site_key_web_cookies_expired">Abgelaufen. Für eingeschränkte Werke erneut anmelden</string>
     <string name="gallery_error_unsupported">Galerie kann diesen Link nicht lesen</string>
     <string name="gallery_links_skipped">Einige Links konnten nicht gelesen werden</string>
     <string name="gallery_video_unavailable">Dieses Video konnte nicht geladen werden</string>

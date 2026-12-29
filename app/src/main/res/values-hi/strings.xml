@@ -41,6 +41,10 @@
     <string name="site_key_use">की इस्तेमाल करें</string>
     <string name="site_key_not_on_page">इस पेज पर कोई की नहीं है। साइन इन करें और की दिखाने वाला पेज खोलें</string>
     <string name="site_key_sign_in_failed">साइन इन नहीं हो सका। फिर से कोशिश करें</string>
+    <string name="site_key_web_cookies">वेब कुकीज़</string>
+    <string name="site_key_web_cookies_summary">वैकल्पिक, R-18 और प्रतिबंधित कृतियों के लिए</string>
+    <string name="site_key_web_cookies_saved">R-18 और प्रतिबंधित कृतियों के लिए सहेजी गईं</string>
+    <string name="site_key_web_cookies_expired">समय समाप्त। प्रतिबंधित कृतियों के लिए फिर से साइन इन करें</string>
     <string name="gallery_error_unsupported">गैलरी यह लिंक नहीं पढ़ सकती</string>
     <string name="gallery_links_skipped">कुछ लिंक पढ़े नहीं जा सके</string>
     <string name="gallery_video_unavailable">यह वीडियो नहीं मिल सका</string>

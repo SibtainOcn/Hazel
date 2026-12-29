@@ -156,6 +156,7 @@ class CookieWebViewActivity : ComponentActivity() {
     private var zoomPercent by mutableIntStateOf(100)
 
     private var verifier: String? = null
+    private var cookieSite: KeySite? = null
     private var exchanging by mutableStateOf(false)
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -193,7 +194,10 @@ class CookieWebViewActivity : ComponentActivity() {
         // An account opened from the Cookies screen starts on its site with its saved cookies.
         val oauth = keySite?.oauth == true
         val pkce = rememberSaveable { PixivSignIn.newVerifier() }
-        if (oauth) verifier = pkce
+        if (oauth) {
+            verifier = pkce
+            cookieSite = keySite?.takeIf { it.usesWebCookies }
+        }
         val signInPage = when {
             oauth -> PixivSignIn.loginUrl(pkce)
             keySite != null -> url
@@ -706,11 +710,41 @@ class CookieWebViewActivity : ComponentActivity() {
                 DownloadToasts.say(this@CookieWebViewActivity, R.string.site_key_sign_in_failed, ok = false)
                 exchanging = false
             } else {
+                cookieSite?.let { saveSiteWebCookies(it) }
                 setResult(Activity.RESULT_OK, Intent().putExtra(KEY_VALUE + KeyField.REFRESH_TOKEN.name, token))
                 finish()
             }
         }
         return true
+    }
+
+    private suspend fun saveSiteWebCookies(site: KeySite) {
+        try {
+            val home = "https://www.${site.host}/"
+            val userAgent = webView?.settings?.userAgentString.orEmpty()
+            val content = CookieExtractor.extract(this, home).getOrNull() ?: return
+            val filtered = CookieRepository.filterForSite(content, site.host)
+            if (!CookieRepository.hasLoginCookie(filtered, site.host)) return
+            val existing = CookieRepository.getEntries(this).first()
+                .firstOrNull { CookieRepository.siteOf(it) == site.host }
+            CookieRepository.upsert(
+                this,
+                CookieEntry(
+                    id = existing?.id ?: System.currentTimeMillis(),
+                    url = existing?.url?.ifBlank { home } ?: home,
+                    title = existing?.title?.ifBlank { site.label } ?: site.label,
+                    content = filtered,
+                    enabled = true
+                )
+            )
+            if (userAgent.isNotBlank() && CookieRepository.getUserAgent(this).first().isBlank()) {
+                CookieRepository.setUserAgent(this, userAgent)
+            }
+            CookieRepository.forgetEngineSessions(this)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 
     /** Lets the page be pinched where it turns zoom off, like Chrome's Force enable zoom. */
@@ -812,9 +846,16 @@ class CookieWebViewActivity : ComponentActivity() {
     }
 
     private fun saveCookies(url: String, title: String, fallbackName: String, onFailed: () -> Unit) {
+        val userAgent = webView?.settings?.userAgentString.orEmpty()
         lifecycleScope.launch {
             val result = CookieExtractor.extract(this@CookieWebViewActivity, url)
-            val content = result.getOrNull()
+            val raw = result.getOrNull()
+            val scopeSite = KeySite.of(url)?.takeIf { it.usesWebCookies }?.host
+            val content = if (raw != null && scopeSite != null) {
+                CookieRepository.filterForSite(raw, scopeSite).takeIf(CookieRepository::hasAnyCookie)
+            } else {
+                raw
+            }
 
             if (content.isNullOrBlank()) {
                 DownloadToasts.say(this@CookieWebViewActivity, result.exceptionOrNull()?.message ?: getString(R.string.cookie_webview_no_cookies), ok = false)
@@ -822,16 +863,24 @@ class CookieWebViewActivity : ComponentActivity() {
                 return@launch
             }
 
-            val existing = CookieRepository.getEntries(this@CookieWebViewActivity).first()
-                .firstOrNull { it.url == url && it.title == title }
-            // A new sign-in with no name is named after its site, so no account reads as a bare address.
-            val name = if (existing == null && title.isBlank()) fallbackName else title
+            val entries = CookieRepository.getEntries(this@CookieWebViewActivity).first()
+            val existing = if (scopeSite != null) {
+                entries.firstOrNull { CookieRepository.siteOf(it) == scopeSite }
+            } else {
+                entries.firstOrNull { it.url == url && it.title == title }
+            }
+            val saveUrl = if (scopeSite != null) existing?.url?.ifBlank { url } ?: url else url
+            val name = when {
+                scopeSite != null -> existing?.title?.ifBlank { title.ifBlank { fallbackName } } ?: title.ifBlank { fallbackName }
+                existing == null && title.isBlank() -> fallbackName
+                else -> title
+            }
 
             CookieRepository.upsert(
                 this@CookieWebViewActivity,
                 CookieEntry(
                     id = existing?.id ?: System.currentTimeMillis(),
-                    url = url,
+                    url = saveUrl,
                     title = name,
                     content = content,
                     enabled = true
@@ -839,14 +888,14 @@ class CookieWebViewActivity : ComponentActivity() {
             )
             // Kept with the cookies, because they were issued to this identity and are
             // only honoured when they come back under it.
-            CookieRepository.setUserAgent(
-                this@CookieWebViewActivity,
-                webView?.settings?.userAgentString.orEmpty()
-            )
+            if (scopeSite == null || (userAgent.isNotBlank() && CookieRepository.getUserAgent(this@CookieWebViewActivity).first().isBlank())) {
+                CookieRepository.setUserAgent(this@CookieWebViewActivity, userAgent)
+            }
 
             // Saving cookies is meaningless while the master switch is off, so confirming
             // here turns it on.
             CookieRepository.setUseCookies(this@CookieWebViewActivity, true)
+            if (scopeSite != null) CookieRepository.forgetEngineSessions(this@CookieWebViewActivity)
 
             setResult(Activity.RESULT_OK)
             finish()
@@ -890,7 +939,8 @@ class CookieWebViewActivity : ComponentActivity() {
             "instagram.com" to listOf("www.instagram.com"),
             "facebook.com" to listOf("www.facebook.com"),
             "tiktok.com" to listOf("www.tiktok.com"),
-            "reddit.com" to listOf("www.reddit.com")
+            "reddit.com" to listOf("www.reddit.com"),
+            "pixiv.net" to listOf("www.pixiv.net", "accounts.pixiv.net", "app-api.pixiv.net")
         )
 
         /** Intent that opens the sign-in page for [url]. */

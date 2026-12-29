@@ -41,6 +41,10 @@
     <string name="site_key_use">Usar chave</string>
     <string name="site_key_not_on_page">Nenhuma chave nesta página. Entre e abra a página que mostra a chave</string>
     <string name="site_key_sign_in_failed">Não foi possível entrar. Tente de novo</string>
+    <string name="site_key_web_cookies">Cookies da web</string>
+    <string name="site_key_web_cookies_summary">Opcional, para obras R-18 e restritas</string>
+    <string name="site_key_web_cookies_saved">Salvos para obras R-18 e restritas</string>
+    <string name="site_key_web_cookies_expired">Expirados. Entre de novo para obras restritas</string>
     <string name="gallery_error_unsupported">A Galeria não consegue ler este link</string>
     <string name="gallery_links_skipped">Alguns links não puderam ser lidos</string>
     <string name="gallery_video_unavailable">Não foi possível obter este vídeo</string>

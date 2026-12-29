@@ -88,6 +88,72 @@ internal class GalleryLinkOutput(private val urls: List<String>, private val max
             "        _hazel_init(self, url, parent, *a, **k)\n" +
             "    gallery_dl.job.DataJob.__init__ = _hazel_mark\n" +
             "except Exception:\n" +
+            "    pass\n" +
+            "try:\n" +
+            "    _hazel_find = gallery_dl.extractor.find\n" +
+            "    _hazel_pixiv_done = False\n" +
+            "    def _hazel_patch_pixiv():\n" +
+            "        global _hazel_pixiv_done\n" +
+            "        if _hazel_pixiv_done:\n" +
+            "            return\n" +
+            "        _hazel_pixiv_done = True\n" +
+            "        try:\n" +
+            "            import gallery_dl.extractor.pixiv as _hp\n" +
+            "            _hp_files = _hp.PixivExtractor._extract_files\n" +
+            "            def _hazel_files(self, work):\n" +
+            "                _u = work.get('image_urls')\n" +
+            "                _f = _hp_files(self, work)\n" +
+            "                if work.get('type') == 'ugoira' and not work.get('thumbnail'):\n" +
+            "                    _u = _u or work.get('image_urls')\n" +
+            "                    if isinstance(_u, dict):\n" +
+            "                        for _k in ('large', 'regular', 'medium', 'small', 'square_medium', 'thumb', 'mini'):\n" +
+            "                            _v = _u.get(_k)\n" +
+            "                            if isinstance(_v, str) and _v.startswith('http'):\n" +
+            "                                work['thumbnail'] = _v\n" +
+            "                                break\n" +
+            "                return _f\n" +
+            "            _hp.PixivExtractor._extract_files = _hazel_files\n" +
+            "            _hp_login = _hp.PixivAppAPI._login_impl\n" +
+            "            def _hazel_login(self, username):\n" +
+            "                _had = 'request' in getattr(self.extractor, '__dict__', {})\n" +
+            "                _req = self.extractor.request\n" +
+            "                _seen = []\n" +
+            "                def _cap(url, *a, **k):\n" +
+            "                    _r = _req(url, *a, **k)\n" +
+            "                    _seen.append(_r)\n" +
+            "                    return _r\n" +
+            "                self.extractor.request = _cap\n" +
+            "                try:\n" +
+            "                    return _hp_login(self, username)\n" +
+            "                except self.exc.AuthenticationError:\n" +
+            "                    if _seen:\n" +
+            "                        _r = _seen[-1]\n" +
+            "                        _c = getattr(_r, 'status_code', 0)\n" +
+            "                        try:\n" +
+            "                            _t = (_r.text or '')[:1024].lower()\n" +
+            "                        except Exception:\n" +
+            "                            _t = ''\n" +
+            "                        if _c == 429 or _c >= 500 or 'rate limit' in _t or 'too many requests' in _t:\n" +
+            "                            raise self.exc.HttpError(f'Pixiv sign-in server busy (HTTP {_c})', _r) from None\n" +
+            "                        _is_json = _t.lstrip().startswith('{')\n" +
+            "                        if _c in (400, 401, 403) and (not _is_json or not any(_m in _t for _m in ('invalid_grant', '1508', 'oauth', 'invalid refresh', 'invalid_token', 'invalid token', 'authorization'))):\n" +
+            "                            raise self.exc.HttpError(f'Pixiv sign-in failed (HTTP {_c})', _r) from None\n" +
+            "                    raise\n" +
+            "                finally:\n" +
+            "                    if _had:\n" +
+            "                        self.extractor.request = _req\n" +
+            "                    else:\n" +
+            "                        self.extractor.__dict__.pop('request', None)\n" +
+            "            _hp.PixivAppAPI._login_impl = _hazel_login\n" +
+            "        except Exception:\n" +
+            "            pass\n" +
+            "    def _hazel_find_wrapped(url):\n" +
+            "        _e = _hazel_find(url)\n" +
+            "        if _e is not None and not _hazel_pixiv_done and getattr(_e, 'category', '') in ('pixiv', 'pixiv-novel'):\n" +
+            "            _hazel_patch_pixiv()\n" +
+            "        return _e\n" +
+            "    gallery_dl.extractor.find = _hazel_find_wrapped\n" +
+            "except Exception:\n" +
             "    pass\n"
     }
 }

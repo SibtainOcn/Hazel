@@ -86,6 +86,28 @@ class CookieSignInTest {
         )
         assertTrue(CookieImport.toNetscapeLines("hello world\nnot a cookie").isEmpty())
     }
+
+    @Test
+    fun pixivUsesPhpSessIdAcrossCompanionDomainsAndDropsOtherSites() {
+        val raw = listOf(
+            "# https://www.pixiv.net/",
+            ".google.com\tTRUE\t/\tTRUE\t1900000000\tSID\tsecret",
+            "#HttpOnly_.pixiv.net\tTRUE\t/\tTRUE\t1900000000\tPHPSESSID\t12345_abc",
+            ".pixiv.net\tTRUE\t/\tFALSE\t1900000000\tp_ab_id\t2"
+        ).joinToString("\n")
+        val filtered = CookieRepository.filterForSite(raw, "pixiv.net")
+        assertFalse("google.com" in filtered)
+        assertTrue(CookieRepository.hasAnyCookie(filtered))
+        assertFalse(CookieRepository.hasAnyCookie(CookieRepository.filterForSite("# https://www.pixiv.net/\n.google.com\tTRUE\t/\tTRUE\t1900000000\tSID\tsecret", "pixiv.net")))
+        assertTrue(CookieRepository.hasLoginCookie(filtered, "pixiv.net"))
+        assertFalse(CookieRepository.hasLoginCookie(".pixiv.net\tTRUE\t/\tFALSE\t1900000000\tp_ab_id\t2", "pixiv.net"))
+
+        val pixiv = CookieEntry(1, "https://www.pixiv.net/", "Pixiv", filtered)
+        assertEquals(AccountState.ACTIVE, CookieRepository.statusOf(pixiv, 1_800_000_000L).state)
+        assertEquals(AccountState.SIGNED_OUT, CookieRepository.statusOf(pixiv.copy(content = ".pixiv.net\tTRUE\t/\tFALSE\t1900000000\tp_ab_id\t2"), 1_800_000_000L).state)
+        listOf("https://phixiv.net/artworks/1", "https://pixiv.me/u", "https://www.pixivision.net/en/a/1", "https://i.pximg.net/a.jpg")
+            .forEach { assertTrue(CookieRepository.signsIn(true, listOf(pixiv), listOf(it))) }
+    }
 }
 
 // Hazel by SibtainOcn · https://github.com/SibtainOcn/Hazel

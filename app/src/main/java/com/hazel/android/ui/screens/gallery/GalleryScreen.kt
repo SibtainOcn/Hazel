@@ -760,6 +760,7 @@ fun GalleryScreen(
 
     viewModel.failure?.takeIf { viewModel.failureDialog && !keyWanted }?.let { item ->
         val nothing = nothingFoundText(viewModel.failureKind, item.url)
+        val webCookieRefused = keySite?.usesWebCookies == true && viewModel.failureKind == GalleryDlException.Kind.SIGN_IN_REFUSED
         NoResultsDialog(
             message = item.errorLog,
             canFetchCookies = true,
@@ -769,15 +770,18 @@ fun GalleryScreen(
             knownKind = nothing?.kind ?: viewModel.failureKind?.let(::dialogKind),
             title = nothing?.title,
             body = nothing?.body,
-            signInLabel = keySite?.let { keyActionLabel(it) },
+            signInLabel = if (webCookieRefused) null else keySite?.let { keyActionLabel(it) },
             onCopyLog = {
                 copyToClipboard(context, item.errorLog)
                 viewModel.dismissFailureDialog()
             },
             onGetCookies = {
                 viewModel.dismissFailureDialog()
-                if (keySite != null) keySheet = true
-                else signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
+                when {
+                    webCookieRefused && keySite != null -> signInLauncher.launch(CookieWebViewActivity.intent(context, "https://www.${keySite.host}/", keySite.label))
+                    keySite != null -> keySheet = true
+                    else -> signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(item.url)))
+                }
             },
             onContinueAnyway = {},
             onDismiss = viewModel::dismissFailureDialog,

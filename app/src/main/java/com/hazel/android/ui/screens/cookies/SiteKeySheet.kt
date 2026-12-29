@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Cookie
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Visibility
@@ -59,6 +60,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
+import com.hazel.android.data.AccountState
+import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SiteKey
 import com.hazel.android.data.SiteKeyRepository
 import com.hazel.android.download.DownloadToasts
@@ -122,6 +125,15 @@ internal fun SiteKeySheet(
     val keyboard = rememberSheetKeyboard()
     val keys by remember(context) { SiteKeyRepository.all(context) }.collectAsState(initial = null)
     val saved = keys?.firstOrNull { it.site == site }
+    val cookieEntries by remember(context, site.usesWebCookies) {
+        if (site.usesWebCookies) CookieRepository.getEntries(context) else kotlinx.coroutines.flow.emptyFlow()
+    }.collectAsState(initial = emptyList())
+    val webCookieState = remember(cookieEntries, site) {
+        if (!site.usesWebCookies) null
+        else CookieRepository.entryFor(cookieEntries, "https://www.${site.host}/")
+            ?.takeIf { it.enabled }
+            ?.let { CookieRepository.statusOf(it).state }
+    }
     // Kept out of saved state: that is written outside the app's own storage.
     var edits by remember(site) { mutableStateOf(emptyMap<KeyField, String>()) }
     var showSecret by remember { mutableStateOf(false) }
@@ -143,6 +155,7 @@ internal fun SiteKeySheet(
     val pageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) edits = edits + CookieWebViewActivity.keyFrom(result.data)
     }
+    val cookieLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
 
     fun submit() {
         if (!ready) return
@@ -219,12 +232,18 @@ internal fun SiteKeySheet(
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 24.dp)
             ) {
-                if (!manage && site.keyPage != null) {
-                    ConnectedRows(
-                        listOf { KeyPageRow(site, manage = false) { pageLauncher.launch(CookieWebViewActivity.keyIntent(context, site)) } },
-                        color = sheetButtonColor
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
+                if (!manage) {
+                    val page: (@Composable () -> Unit)? = if (site.keyPage == null) null else {
+                        { KeyPageRow(site, manage = false) { pageLauncher.launch(CookieWebViewActivity.keyIntent(context, site)) } }
+                    }
+                    val cookies: (@Composable () -> Unit)? = if (!site.usesWebCookies) null else {
+                        { WebCookiesRow(webCookieState) { cookieLauncher.launch(CookieWebViewActivity.intent(context, "https://www.${site.host}/", site.label)) } }
+                    }
+                    val rows = listOfNotNull(page, cookies)
+                    if (rows.isNotEmpty()) {
+                        ConnectedRows(rows, color = sheetButtonColor)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -282,10 +301,13 @@ internal fun SiteKeySheet(
                             onCheckedChange = { on -> scope.launch { SiteKeyRepository.setEnabled(context, site, on) } }
                         )
                     }
-                    val page: @Composable () -> Unit = {
-                        KeyPageRow(site, manage = true) { pageLauncher.launch(CookieWebViewActivity.keyIntent(context, site)) }
+                    val page: (@Composable () -> Unit)? = if (site.keyPage == null) null else {
+                        { KeyPageRow(site, manage = true) { pageLauncher.launch(CookieWebViewActivity.keyIntent(context, site)) } }
                     }
-                    ConnectedRows(if (site.keyPage != null) listOf(page, use) else listOf(use), color = sheetButtonColor)
+                    val cookies: (@Composable () -> Unit)? = if (!site.usesWebCookies) null else {
+                        { WebCookiesRow(webCookieState) { cookieLauncher.launch(CookieWebViewActivity.intent(context, "https://www.${site.host}/", site.label)) } }
+                    }
+                    ConnectedRows(listOfNotNull(page, cookies, use), color = sheetButtonColor)
                 }
             }
         }
@@ -329,6 +351,23 @@ private fun KeyPageRow(site: KeySite, manage: Boolean, onClick: () -> Unit) {
                 manage -> R.string.site_key_get_new_summary
                 site.readsPage -> R.string.site_key_get_fills
                 else -> R.string.site_key_get_copy
+            }
+        ),
+        onClick = onClick,
+        trailing = { PreferencesChevron() }
+    )
+}
+
+@Composable
+private fun WebCookiesRow(state: AccountState?, onClick: () -> Unit) {
+    ActionSettingRow(
+        icon = Icons.Filled.Cookie,
+        title = stringResource(R.string.site_key_web_cookies),
+        summary = stringResource(
+            when (state) {
+                AccountState.ACTIVE -> R.string.site_key_web_cookies_saved
+                AccountState.EXPIRED -> R.string.site_key_web_cookies_expired
+                else -> R.string.site_key_web_cookies_summary
             }
         ),
         onClick = onClick,

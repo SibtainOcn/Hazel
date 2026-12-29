@@ -167,7 +167,7 @@ fun GalleryPost.request(
         options = options,
         title = title ?: first?.title.orEmpty(),
         author = author ?: this.author,
-        thumbnail = first?.thumbnail ?: first?.url?.takeUnless { first.isVideo || it.startsWith("text:") },
+        thumbnail = first?.thumbnail ?: first?.url?.takeUnless { first.isVideo || first.isZip || it.startsWith("text:") },
         files = chosen.map { it.url }.takeIf { direct },
         caption = first?.caption.orEmpty(),
         save = save,

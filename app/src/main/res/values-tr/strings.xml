@@ -41,6 +41,10 @@
     <string name="site_key_use">Anahtarı kullan</string>
     <string name="site_key_not_on_page">Bu sayfada anahtar yok. Oturum açıp anahtarı gösteren sayfayı açın</string>
     <string name="site_key_sign_in_failed">Oturum açılamadı. Tekrar deneyin</string>
+    <string name="site_key_web_cookies">Web çerezleri</string>
+    <string name="site_key_web_cookies_summary">İsteğe bağlı, R-18 ve kısıtlı içerikler için</string>
+    <string name="site_key_web_cookies_saved">R-18 ve kısıtlı içerikler için kaydedildi</string>
+    <string name="site_key_web_cookies_expired">Süresi doldu. Kısıtlı içerikler için tekrar oturum açın</string>
     <string name="gallery_error_unsupported">Galeri bu bağlantıyı okuyamıyor</string>
     <string name="gallery_links_skipped">Bazı bağlantılar okunamadı</string>
     <string name="gallery_video_unavailable">Bu video alınamadı</string>

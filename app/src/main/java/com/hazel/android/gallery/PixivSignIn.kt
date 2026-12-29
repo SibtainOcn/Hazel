@@ -53,9 +53,10 @@ object PixivSignIn {
     /** The one-time code in the address that ends a sign-in, or null for any other page. */
     fun codeFrom(url: String?): String? {
         val uri = runCatching { URI(url ?: return null) }.getOrNull() ?: return null
-        val page = "${uri.scheme}://${uri.rawAuthority}${uri.rawPath}"
+        val page = "${uri.scheme?.lowercase()}://${uri.rawAuthority?.lowercase()}${uri.rawPath}"
         if (page != CALLBACK && page != "pixiv://account/login") return null
-        return uri.rawQuery?.split('&')?.firstOrNull { it.startsWith("code=") }?.removePrefix("code=")?.ifBlank { null }
+        val raw = uri.rawQuery?.split('&')?.firstOrNull { it.startsWith("code=") }?.removePrefix("code=")?.ifBlank { null } ?: return null
+        return runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrNull()?.ifBlank { null }
     }
 
     internal fun tokenFrom(body: String): String? = runCatching {

@@ -41,6 +41,10 @@
     <string name="site_key_use">使用密钥</string>
     <string name="site_key_not_on_page">此页面没有密钥。请登录并打开显示密钥的页面</string>
     <string name="site_key_sign_in_failed">无法登录，请重试</string>
+    <string name="site_key_web_cookies">网页 Cookie</string>
+    <string name="site_key_web_cookies_summary">可选，用于 R-18 和受限作品</string>
+    <string name="site_key_web_cookies_saved">已保存，用于 R-18 和受限作品</string>
+    <string name="site_key_web_cookies_expired">已过期，访问受限作品请重新登录</string>
     <string name="gallery_error_unsupported">图库无法读取此链接</string>
     <string name="gallery_links_skipped">部分链接无法读取</string>
     <string name="gallery_video_unavailable">无法获取此视频</string>

@@ -59,6 +59,7 @@ class GalleryDlException(
         fun classify(line: String): Kind {
             val text = line.lowercase()
             return when {
+                "invalid 'phpsessid' cookie" in text -> Kind.SIGN_IN_REFUSED
                 LOGIN_SIGNS.any { it in text } -> Kind.LOGIN_REQUIRED
                 "unsupported url" in text || "no suitable extractor" in text -> Kind.UNSUPPORTED
                 NOT_FOUND_SIGNS.any { it in text } -> Kind.NOT_FOUND

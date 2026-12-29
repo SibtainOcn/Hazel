@@ -41,6 +41,10 @@
     <string name="site_key_use">کلید استعمال کریں</string>
     <string name="site_key_not_on_page">اس صفحے پر کوئی کلید نہیں۔ سائن ان کریں اور وہ صفحہ کھولیں جہاں یہ نظر آتی ہے</string>
     <string name="site_key_sign_in_failed">سائن ان نہیں ہو سکا۔ دوبارہ کوشش کریں</string>
+    <string name="site_key_web_cookies">ویب کوکیز</string>
+    <string name="site_key_web_cookies_summary">اختیاری، R-18 اور محدود کاموں کے لیے</string>
+    <string name="site_key_web_cookies_saved">R-18 اور محدود کاموں کے لیے محفوظ ہیں</string>
+    <string name="site_key_web_cookies_expired">میعاد ختم ہو گئی۔ محدود کاموں کے لیے دوبارہ سائن ان کریں</string>
     <string name="gallery_error_unsupported">گیلری یہ لنک نہیں پڑھ سکتی</string>
     <string name="gallery_links_skipped">کچھ لنکس پڑھے نہیں جا سکے</string>
     <string name="gallery_video_unavailable">یہ ویڈیو حاصل نہیں کی جا سکی</string>

@@ -41,6 +41,10 @@
     <string name="site_key_use">Взять ключ</string>
     <string name="site_key_not_on_page">На этой странице нет ключа. Войдите и откройте страницу, где он показан</string>
     <string name="site_key_sign_in_failed">Не удалось войти. Повторите попытку</string>
+    <string name="site_key_web_cookies">Веб-куки</string>
+    <string name="site_key_web_cookies_summary">Необязательно, для работ R-18 и с ограничениями</string>
+    <string name="site_key_web_cookies_saved">Сохранены для работ R-18 и с ограничениями</string>
+    <string name="site_key_web_cookies_expired">Истекли. Войдите снова для ограниченных работ</string>
     <string name="gallery_error_unsupported">Галерея не может прочитать эту ссылку</string>
     <string name="gallery_links_skipped">Некоторые ссылки не удалось прочитать</string>
     <string name="gallery_video_unavailable">Не удалось получить это видео</string>

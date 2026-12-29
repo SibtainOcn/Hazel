@@ -41,6 +41,10 @@
     <string name="site_key_use">キーを使用</string>
     <string name="site_key_not_on_page">このページにキーがありません。サインインして、キーが表示されるページを開いてください</string>
     <string name="site_key_sign_in_failed">ログインできませんでした。もう一度お試しください</string>
+    <string name="site_key_web_cookies">Web Cookie</string>
+    <string name="site_key_web_cookies_summary">任意。R-18・制限付き作品向け</string>
+    <string name="site_key_web_cookies_saved">R-18・制限付き作品向けに保存済み</string>
+    <string name="site_key_web_cookies_expired">期限切れです。制限付き作品には再ログインしてください</string>
     <string name="gallery_error_unsupported">ギャラリーはこのリンクを読み込めません</string>
     <string name="gallery_links_skipped">読み込めなかったリンクがあります</string>
     <string name="gallery_video_unavailable">この動画を取得できませんでした</string>

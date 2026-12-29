@@ -53,6 +53,10 @@
     <string name="site_key_use">Use key</string>
     <string name="site_key_not_on_page">No key on this page. Sign in and open the page that shows it</string>
     <string name="site_key_sign_in_failed">Couldn\'t sign in. Try again</string>
+    <string name="site_key_web_cookies">Web cookies</string>
+    <string name="site_key_web_cookies_summary">Optional, for R-18 and restricted works</string>
+    <string name="site_key_web_cookies_saved">Saved for R-18 and restricted works</string>
+    <string name="site_key_web_cookies_expired">Expired. Sign in again for restricted works</string>
     <string name="gallery_error_unsupported">Gallery can\'t read this link</string>
     <string name="gallery_links_skipped">Some links couldn\'t be read</string>
     <string name="gallery_video_unavailable">Couldn\'t get this video</string>

@@ -38,13 +38,19 @@ class KeySiteTest {
     @Test
     fun pixivReadsWithATokenAndSketchDoesNot() {
         assertEquals(KeySite.PIXIV, KeySite.of("https://www.pixiv.net/artworks/153657461"))
+        assertTrue(KeySite.PIXIV.usesWebCookies)
         assertNull(KeySite.of("https://sketch.pixiv.net/@name"))
+        assertNull(KeySite.of("https://sub.sketch.pixiv.net/@name"))
         listOf("https://i.pximg.net/img-original/a_p0.jpg", "https://phixiv.net/artworks/1", "https://www.pixivision.net/en/a/1")
             .forEach { assertEquals(KeySite.PIXIV, KeySite.of(it)) }
         val missing = "AuthenticationError: 'refresh-token' required."
         assertEquals(KeySite.PIXIV, KeySite.askedBy("https://www.pixiv.net/artworks/1", "[pixiv][error] $missing"))
         val refused = "AuthenticationError: Invalid refresh token"
         assertEquals(Kind.KEY_REFUSED, GalleryDlException.withKey(GalleryDlException.classify(refused), refused, sent = true))
+        val badCookie = "Invalid 'PHPSESSID' cookie"
+        assertEquals(Kind.SIGN_IN_REFUSED, GalleryDlException.withKey(GalleryDlException.classify(badCookie), badCookie, sent = true))
+        val busy = "HttpError: Pixiv sign-in server busy (HTTP 429)"
+        assertEquals(Kind.OTHER, GalleryDlException.withKey(GalleryDlException.classifyError("HttpError", busy), busy, sent = true))
         assertEquals(
             listOf("--option", "extractor.pixiv.refresh-token=\"t\"", "--option", "extractor.pixiv-novel.refresh-token=\"t\""),
             KeySite.PIXIV.options(mapOf(KeyField.REFRESH_TOKEN to "t"))

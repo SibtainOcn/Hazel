@@ -27,6 +27,7 @@ class PixivSignInTest {
     fun onlyPixivsOwnEndingsGiveACode() {
         assertEquals("abc", PixivSignIn.codeFrom("pixiv://account/login?code=abc&via=login"))
         assertEquals("abc", PixivSignIn.codeFrom("https://app-api.pixiv.net/web/v1/users/auth/pixiv/callback?state=s&code=abc"))
+        assertEquals("a/b+c", PixivSignIn.codeFrom("HTTPS://APP-API.PIXIV.NET/web/v1/users/auth/pixiv/callback?code=a%2Fb%2Bc"))
         assertNull(PixivSignIn.codeFrom("https://evil.com/web/v1/users/auth/pixiv/callback?code=abc"))
         assertNull(PixivSignIn.codeFrom("https://app-api.pixiv.net@evil.com/web/v1/users/auth/pixiv/callback?code=abc"))
         assertNull(PixivSignIn.codeFrom("pixiv://account/login?code="))

@@ -47,7 +47,8 @@ object SignInCheck {
                 .build()
             client.newCall(request).execute().use { response ->
                 val landed = response.request.url
-                val onLoginPage = LOGIN_MARKS.any { it in (landed.host + landed.encodedPath).lowercase() }
+                val onLoginPage = LOGIN_MARKS.any { it in (landed.host + landed.encodedPath).lowercase() } ||
+                    (site == "pixiv.net" && landed.queryParameter("return_to") != null)
                 onLoginPage || response.code == 401 || response.code == 403 || jar.loginCleared
             }
         }
@@ -99,7 +100,8 @@ object SignInCheck {
         "reddit.com" to "https://old.reddit.com/prefs/",
         "facebook.com" to "https://www.facebook.com/settings/",
         "twitter.com" to "https://x.com/settings/account",
-        "tiktok.com" to "https://www.tiktok.com/setting"
+        "tiktok.com" to "https://www.tiktok.com/setting",
+        "pixiv.net" to "https://www.pixiv.net/setting_user.php"
     )
 
     private val LOGIN_MARKS = listOf("/login", "servicelogin", "/signin", "/i/flow/login", "login.php", "/accounts/login")

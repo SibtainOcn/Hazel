@@ -37,6 +37,7 @@ data class GalleryItem(
     val view: GalleryView? = null
 ) {
     val isVideo: Boolean get() = extension.lowercase() in VIDEO_EXTENSIONS
+    val isZip: Boolean get() = extension.equals("zip", ignoreCase = true)
 
     /**
      * The page gallery-dl hands to yt-dlp for this file (`ytdl:<page>`); null for a plain file
@@ -185,7 +186,7 @@ data class GalleryListing(
         }
 
         private fun thumbnailOf(url: String, extension: String, info: JSONObject): String? {
-            if (extension !in GalleryItem.VIDEO_EXTENSIONS) return url.takeIf { it.startsWith("http") }
+            if (extension !in GalleryItem.VIDEO_EXTENSIONS && extension != "zip") return url.takeIf { it.startsWith("http") }
             return listOf("display_url", "thumbnail", "preview_url", "poster").firstNotNullOfOrNull { key ->
                 info.optString(key).takeIf { it.startsWith("http") }
             }
