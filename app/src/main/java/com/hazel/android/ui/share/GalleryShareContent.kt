@@ -176,7 +176,7 @@ internal fun GalleryShareContent(
             // A profile the site turns away with a saved sign-in is most often too many requests.
             val turnedAway = state.profile && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED
             val needsKey = keySite != null && state.error.kind in KEY_KINDS
-            val webCookieRefused = keySite?.usesWebCookies == true && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED
+            val webCookieSite = keySite?.takeIf { it.usesWebCookies && state.error.kind == GalleryDlException.Kind.SIGN_IN_REFUSED }
             val nothing = com.hazel.android.ui.screens.gallery.nothingFoundText(state.error.kind, url)
             NoResultsDialog(
                 message = log,
@@ -192,7 +192,7 @@ internal fun GalleryShareContent(
                     turnedAway -> stringResource(R.string.profile_turned_away_body)
                     else -> null
                 },
-                signInLabel = if (webCookieRefused) null else keySite?.let { keyActionLabel(it) },
+                signInLabel = if (webCookieSite != null) null else keySite?.let { keyActionLabel(it) },
                 canFetchCookies = true,
                 canAddCookies = true,
                 canContinue = false,
@@ -202,7 +202,7 @@ internal fun GalleryShareContent(
                 },
                 onGetCookies = {
                     when {
-                        webCookieRefused && keySite != null -> signInLauncher.launch(CookieWebViewActivity.intent(context, "https://www.${keySite.host}/", keySite.label))
+                        webCookieSite != null -> signInLauncher.launch(CookieWebViewActivity.intent(context, "https://www.${webCookieSite.host}/", webCookieSite.label))
                         keySite != null -> keySheet = true
                         else -> signInLauncher.launch(CookieWebViewActivity.intent(context, siteRootOf(url)))
                     }

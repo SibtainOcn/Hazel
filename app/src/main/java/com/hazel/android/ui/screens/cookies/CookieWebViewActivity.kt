@@ -197,7 +197,7 @@ class CookieWebViewActivity : ComponentActivity() {
         val pkce = if (oauth) rememberSaveable { PixivSignIn.newVerifier() } else ""
         if (oauth) {
             verifier = pkce
-            cookieSite = keySite?.takeIf { it.usesWebCookies }
+            cookieSite = keySite.takeIf { it.usesWebCookies }
         }
         val signInPage = when {
             oauth -> PixivSignIn.loginUrl(pkce)
