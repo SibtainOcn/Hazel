@@ -39,6 +39,8 @@ class KeySiteTest {
     fun pixivReadsWithATokenAndSketchDoesNot() {
         assertEquals(KeySite.PIXIV, KeySite.of("https://www.pixiv.net/artworks/153657461"))
         assertNull(KeySite.of("https://sketch.pixiv.net/@name"))
+        listOf("https://i.pximg.net/img-original/a_p0.jpg", "https://phixiv.net/artworks/1", "https://www.pixivision.net/en/a/1")
+            .forEach { assertEquals(KeySite.PIXIV, KeySite.of(it)) }
         val missing = "AuthenticationError: 'refresh-token' required."
         assertEquals(KeySite.PIXIV, KeySite.askedBy("https://www.pixiv.net/artworks/1", "[pixiv][error] $missing"))
         val refused = "AuthenticationError: Invalid refresh token"

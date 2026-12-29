@@ -81,7 +81,8 @@ enum class KeySite(
     IWARA("Iwara", listOf("iwara.tv"), listOf("iwara"), listOf(KeyField.USERNAME, KeyField.PASSWORD)),
     INKBUNNY("Inkbunny", listOf("inkbunny.net"), listOf("inkbunny"), listOf(KeyField.USERNAME, KeyField.PASSWORD)),
     PIXIV(
-        "Pixiv", listOf("pixiv.net", "pixiv.me"), listOf("pixiv", "pixiv-novel"), listOf(KeyField.REFRESH_TOKEN),
+        "Pixiv", listOf("pixiv.net", "pixiv.me", "pximg.net", "phixiv.net", "pixivision.net"),
+        listOf("pixiv", "pixiv-novel"), listOf(KeyField.REFRESH_TOKEN),
         PixivSignIn.LOGIN_PAGE, oauth = true, excluded = listOf("sketch.pixiv.net")
     );
 

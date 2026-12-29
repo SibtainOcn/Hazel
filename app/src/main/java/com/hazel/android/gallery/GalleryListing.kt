@@ -141,6 +141,7 @@ data class GalleryListing(
             return when (info.optString("category")) {
                 "twitter" -> field("tweet_id")?.let { "https://x.com/i/status/$it" }
                 "pixiv" -> field("id")?.let { "https://www.pixiv.net/artworks/$it" }
+                "pixiv-novel" -> field("id")?.let { "https://www.pixiv.net/novel/show.php?id=$it" }
                 "reddit" -> field("permalink")?.takeIf { it.startsWith("/") }?.let { "https://www.reddit.com$it" }
                 "deviantart" -> field("url")?.takeIf { it.startsWith("https://www.deviantart.com/") }
                 "bluesky" -> {
@@ -216,13 +217,15 @@ data class GalleryPost(
          * different posts, so they are fetched by their own addresses.
          */
         fun byAuthor(posts: List<GalleryPost>): List<GalleryPost> {
-            val shared = posts.filter { it.items.size == 1 && it.author.isNotBlank() }
+            // A text file has no address of its own to be fetched by.
+            fun gathers(post: GalleryPost) = post.items.size == 1 && !post.items[0].url.startsWith("text:")
+            val shared = posts.filter { gathers(it) && it.author.isNotBlank() }
                 .groupBy { it.site to it.author }
                 .filterValues { it.size > 1 }
             if (shared.isEmpty()) return posts
             val placed = HashSet<Pair<String, String>>()
             return posts.mapNotNull { post ->
-                if (post.items.size != 1) return@mapNotNull post
+                if (!gathers(post)) return@mapNotNull post
                 val key = post.site to post.author
                 val group = shared[key] ?: return@mapNotNull post
                 if (!placed.add(key)) return@mapNotNull null
