@@ -136,6 +136,7 @@ internal fun SiteKeySheet(
     }
     // Kept out of saved state: that is written outside the app's own storage.
     var edits by remember(site) { mutableStateOf(emptyMap<KeyField, String>()) }
+    var pendingCookies by remember(site) { mutableStateOf<Pair<String, String>?>(null) }
     var showSecret by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -153,20 +154,27 @@ internal fun SiteKeySheet(
     }
 
     val pageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) edits = edits + CookieWebViewActivity.keyFrom(result.data)
+        if (result.resultCode == Activity.RESULT_OK) {
+            edits = edits + CookieWebViewActivity.keyFrom(result.data)
+            CookieWebViewActivity.webCookiesFrom(result.data)?.let { pendingCookies = it }
+        }
     }
     val cookieLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
 
     fun submit() {
         if (!ready) return
         val cleaned = values.mapValues { (field, value) -> site.clean(field, value) }
-        if (manage && cleaned == saved?.values) {
+        val cookiesToSave = pendingCookies
+        if (manage && cleaned == saved?.values && cookiesToSave == null) {
             onDismiss()
             return
         }
         saving = true
         scope.launch {
             SiteKeyRepository.save(context, SiteKey(site, cleaned, enabled = !manage || saved?.enabled != false))
+            cookiesToSave?.let { (content, userAgent) ->
+                CookieWebViewActivity.saveScopedWebCookies(context, site, content, userAgent)
+            }
             onSaved()
         }
     }

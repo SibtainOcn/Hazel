@@ -78,7 +78,7 @@ internal fun GalleryHoldDialog(
     HoldDialog(
         title = title,
         subtitle = item.author.ifBlank { post.author },
-        thumbnail = item.thumbnail ?: item.url.takeUnless { item.isVideo },
+        thumbnail = item.thumbnail ?: item.url.takeUnless { item.isVideo || item.isZip || it.startsWith("text:") },
         fullScreen = !item.isVideo,
         onDismiss = onDismiss,
         onPlay = { onDismiss(); onView() },

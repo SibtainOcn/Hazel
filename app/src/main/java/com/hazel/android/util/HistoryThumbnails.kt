@@ -254,7 +254,10 @@ object HistoryThumbnails {
         open()?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight) }
-        return open()?.use { BitmapFactory.decodeStream(it, null, options) }?.let(::scaleDown)
+        val decoded = open()?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val scaled = scaleDown(decoded)
+        if (scaled !== decoded) decoded.recycle()
+        return scaled
     }
 
     /** Scaled while decoding where possible: a full 4K frame alone is over 30 MB. */

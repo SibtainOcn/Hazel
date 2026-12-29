@@ -158,6 +158,7 @@ class CookieWebViewActivity : ComponentActivity() {
     private var verifier: String? = null
     private var cookieSite: KeySite? = null
     private var exchanging by mutableStateOf(false)
+    private var exchangeFailed by mutableStateOf(false)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -193,7 +194,7 @@ class CookieWebViewActivity : ComponentActivity() {
     private fun CookieWebViewScreen(url: String, title: String, keySite: KeySite?, clearFirst: Boolean, openEntry: Long) {
         // An account opened from the Cookies screen starts on its site with its saved cookies.
         val oauth = keySite?.oauth == true
-        val pkce = rememberSaveable { PixivSignIn.newVerifier() }
+        val pkce = if (oauth) rememberSaveable { PixivSignIn.newVerifier() } else ""
         if (oauth) {
             verifier = pkce
             cookieSite = keySite?.takeIf { it.usesWebCookies }
@@ -299,7 +300,31 @@ class CookieWebViewActivity : ComponentActivity() {
                     }
                     // Saves the sign-in; dim until the site has set its login cookie, still tappable.
                     if (oauth) {
-                        if (exchanging) HazelWavyIndicator(size = 20.dp, color = scheme.primary)
+                        when {
+                            exchanging -> HazelWavyIndicator(size = 20.dp, color = scheme.primary)
+                            exchangeFailed -> Surface(
+                                onClick = {
+                                    exchangeFailed = false
+                                    loadFailed = false
+                                    webView?.loadUrl(signInPage)
+                                },
+                                shape = RoundedCornerShape(23.dp),
+                                color = scheme.primary,
+                                contentColor = scheme.onPrimary,
+                                modifier = Modifier.heightIn(min = 46.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.widthIn(max = 112.dp).padding(horizontal = 16.dp)) {
+                                    Text(
+                                        stringResource(R.string.history_failed_retry),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
                     } else Surface(
                         onClick = {
                             if (!saving) {
@@ -326,7 +351,19 @@ class CookieWebViewActivity : ComponentActivity() {
                             )
                         }
                     }
-                    ShapeIconButton(onClick = { loadFailed = false; (popup ?: webView)?.reload() }, size = 46.dp, shape = MaterialShapes.Cookie6Sided.toShape()) {
+                    ShapeIconButton(
+                        onClick = {
+                            loadFailed = false
+                            if (exchangeFailed) {
+                                exchangeFailed = false
+                                webView?.loadUrl(signInPage)
+                            } else {
+                                (popup ?: webView)?.reload()
+                            }
+                        },
+                        size = 46.dp,
+                        shape = MaterialShapes.Cookie6Sided.toShape()
+                    ) {
                         Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.cookie_webview_reload))
                     }
                     Box {
@@ -369,7 +406,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                 text = { Text(stringResource(R.string.cookie_webview_go_sign_in)) },
                                 icon = Icons.AutoMirrored.Filled.Login,
                                 tone = MenuTone.Neutral,
-                                onClick = { menuOpen = false; loadFailed = false; webView?.loadUrl(signInPage) }
+                                onClick = { menuOpen = false; exchangeFailed = false; loadFailed = false; webView?.loadUrl(signInPage) }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.cookie_webview_clear_site)) },
@@ -378,6 +415,7 @@ class CookieWebViewActivity : ComponentActivity() {
                                 onClick = {
                                     menuOpen = false
                                     CookieExtractor.clearSite(currentUrl)
+                                    exchangeFailed = false
                                     signedIn = false
                                     DownloadToasts.say(this@CookieWebViewActivity, R.string.cookie_webview_cleared)
                                     webView?.loadUrl(signInPage)
@@ -703,47 +741,41 @@ class CookieWebViewActivity : ComponentActivity() {
         val code = PixivSignIn.codeFrom(url) ?: return false
         if (exchanging) return true
         exchanging = true
+        exchangeFailed = false
         lifecycleScope.launch {
             val token = PixivSignIn.exchange(code, pkce)
             if (token == null) {
                 // No reload: a signed-in page would answer with a new code and fail again, endlessly.
                 DownloadToasts.say(this@CookieWebViewActivity, R.string.site_key_sign_in_failed, ok = false)
                 exchanging = false
+                exchangeFailed = true
             } else {
-                cookieSite?.let { saveSiteWebCookies(it) }
-                setResult(Activity.RESULT_OK, Intent().putExtra(KEY_VALUE + KeyField.REFRESH_TOKEN.name, token))
+                val webCookies = cookieSite?.let { extractSiteWebCookies(it) }
+                setResult(Activity.RESULT_OK, Intent().apply {
+                    putExtra(KEY_VALUE + KeyField.REFRESH_TOKEN.name, token)
+                    webCookies?.let { (content, userAgent) ->
+                        putExtra(EXTRA_WEB_COOKIES, content)
+                        putExtra(EXTRA_WEB_USER_AGENT, userAgent)
+                    }
+                })
                 finish()
             }
         }
         return true
     }
 
-    private suspend fun saveSiteWebCookies(site: KeySite) {
-        try {
+    private suspend fun extractSiteWebCookies(site: KeySite): Pair<String, String>? {
+        return try {
             val home = "https://www.${site.host}/"
             val userAgent = webView?.settings?.userAgentString.orEmpty()
-            val content = CookieExtractor.extract(this, home).getOrNull() ?: return
+            val content = CookieExtractor.extract(this, home).getOrNull() ?: return null
             val filtered = CookieRepository.filterForSite(content, site.host)
-            if (!CookieRepository.hasLoginCookie(filtered, site.host)) return
-            val existing = CookieRepository.getEntries(this).first()
-                .firstOrNull { CookieRepository.siteOf(it) == site.host }
-            CookieRepository.upsert(
-                this,
-                CookieEntry(
-                    id = existing?.id ?: System.currentTimeMillis(),
-                    url = existing?.url?.ifBlank { home } ?: home,
-                    title = existing?.title?.ifBlank { site.label } ?: site.label,
-                    content = filtered,
-                    enabled = true
-                )
-            )
-            if (userAgent.isNotBlank() && CookieRepository.getUserAgent(this).first().isBlank()) {
-                CookieRepository.setUserAgent(this, userAgent)
-            }
-            CookieRepository.forgetEngineSessions(this)
+            if (filtered.length > MAX_RESULT_COOKIES || !CookieRepository.hasLoginCookie(filtered, site.host)) return null
+            filtered to userAgent
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
+            null
         }
     }
 
@@ -915,6 +947,9 @@ class CookieWebViewActivity : ComponentActivity() {
 
         private const val EXTRA_KEY_SITE = "key_site"
         private const val KEY_VALUE = "key_value_"
+        private const val EXTRA_WEB_COOKIES = "web_cookies"
+        private const val EXTRA_WEB_USER_AGENT = "web_user_agent"
+        private const val MAX_RESULT_COOKIES = 64_000
 
         const val EXTRA_URL = "url"
         const val EXTRA_TITLE = "title"
@@ -955,6 +990,38 @@ class CookieWebViewActivity : ComponentActivity() {
         fun keyFrom(data: Intent?): Map<KeyField, String> = KeyField.entries.mapNotNull { field ->
             data?.getStringExtra(KEY_VALUE + field.name)?.let { field to it }
         }.toMap()
+
+        fun webCookiesFrom(data: Intent?): Pair<String, String>? {
+            val content = data?.getStringExtra(EXTRA_WEB_COOKIES)?.takeIf { it.isNotBlank() } ?: return null
+            return content to data.getStringExtra(EXTRA_WEB_USER_AGENT).orEmpty()
+        }
+
+        internal suspend fun saveScopedWebCookies(context: Context, site: KeySite, content: String, userAgent: String) {
+            try {
+                val home = "https://www.${site.host}/"
+                val filtered = CookieRepository.filterForSite(content, site.host)
+                if (!CookieRepository.hasLoginCookie(filtered, site.host)) return
+                val existing = CookieRepository.getEntries(context).first()
+                    .firstOrNull { CookieRepository.siteOf(it) == site.host }
+                CookieRepository.upsert(
+                    context,
+                    CookieEntry(
+                        id = existing?.id ?: System.currentTimeMillis(),
+                        url = existing?.url?.ifBlank { home } ?: home,
+                        title = existing?.title?.ifBlank { site.label } ?: site.label,
+                        content = filtered,
+                        enabled = true
+                    )
+                )
+                if (userAgent.isNotBlank() && CookieRepository.getUserAgent(context).first().isBlank()) {
+                    CookieRepository.setUserAgent(context, userAgent)
+                }
+                CookieRepository.forgetEngineSessions(context)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
 
         fun intent(context: Context, url: String, title: String = ""): Intent =
             Intent(context, CookieWebViewActivity::class.java)
