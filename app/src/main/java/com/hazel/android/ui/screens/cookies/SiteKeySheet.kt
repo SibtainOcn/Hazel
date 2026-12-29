@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.hazel.android.R
 import com.hazel.android.data.AccountState
+import com.hazel.android.data.CookieEntry
 import com.hazel.android.data.CookieRepository
 import com.hazel.android.data.SiteKey
 import com.hazel.android.data.SiteKeyRepository
@@ -128,15 +129,17 @@ internal fun SiteKeySheet(
     val cookieEntries by remember(context, site.usesWebCookies) {
         if (site.usesWebCookies) CookieRepository.getEntries(context) else kotlinx.coroutines.flow.emptyFlow()
     }.collectAsState(initial = emptyList())
-    val webCookieState = remember(cookieEntries, site) {
-        if (!site.usesWebCookies) null
-        else CookieRepository.entryFor(cookieEntries, "https://www.${site.host}/")
-            ?.takeIf { it.enabled }
-            ?.let { CookieRepository.statusOf(it).state }
-    }
     // Kept out of saved state: that is written outside the app's own storage.
     var edits by remember(site) { mutableStateOf(emptyMap<KeyField, String>()) }
     var pendingCookies by remember(site) { mutableStateOf<Pair<String, String>?>(null) }
+    val webCookieState = remember(cookieEntries, pendingCookies, site) {
+        if (!site.usesWebCookies) null
+        else pendingCookies?.let { (content, _) ->
+            CookieRepository.statusOf(CookieEntry(0, "https://www.${site.host}/", site.label, content)).state
+        } ?: CookieRepository.entryFor(cookieEntries, "https://www.${site.host}/")
+            ?.takeIf { it.enabled }
+            ?.let { CookieRepository.statusOf(it).state }
+    }
     var showSecret by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }

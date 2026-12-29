@@ -108,35 +108,40 @@ internal class GalleryLinkOutput(private val urls: List<String>, private val max
             "                        return _v\n" +
             "                return None\n" +
             "            _hp_files = _hp.PixivExtractor._extract_files\n" +
+            "            class _HazelLogProxy:\n" +
+            "                def __init__(self, inner):\n" +
+            "                    self._inner = inner\n" +
+            "                    self.bad_cookie = False\n" +
+            "                def error(self, msg, *a, **k):\n" +
+            "                    try:\n" +
+            "                        _rendered = msg % a if a else str(msg)\n" +
+            "                    except Exception:\n" +
+            "                        _rendered = str(msg)\n" +
+            "                    if \"invalid 'phpsessid' cookie\" in _rendered.lower():\n" +
+            "                        self.bad_cookie = True\n" +
+            "                    return self._inner.error(msg, *a, **k)\n" +
+            "                def __getattr__(self, name):\n" +
+            "                    return getattr(self._inner, name)\n" +
             "            def _hazel_files(self, work):\n" +
             "                _u = work.get('image_urls')\n" +
             "                _mp = work.get('meta_pages')\n" +
-            "                _bad_cookie = False\n" +
+            "                _proxy = None\n" +
             "                _is_work = isinstance(self, _hp.PixivWorkExtractor)\n" +
             "                if _is_work:\n" +
-            "                    _log_obj = self.log\n" +
-            "                    _had_err = 'error' in getattr(_log_obj, '__dict__', {})\n" +
-            "                    _orig_err = _log_obj.error\n" +
-            "                    def _cap_err(msg, *a, **k):\n" +
-            "                        nonlocal _bad_cookie\n" +
-            "                        try:\n" +
-            "                            _rendered = msg % a if a else str(msg)\n" +
-            "                        except Exception:\n" +
-            "                            _rendered = str(msg)\n" +
-            "                        if \"invalid 'phpsessid' cookie\" in _rendered.lower():\n" +
-            "                            _bad_cookie = True\n" +
-            "                        return _orig_err(msg, *a, **k)\n" +
-            "                    _log_obj.error = _cap_err\n" +
+            "                    _had_log = 'log' in getattr(self, '__dict__', {})\n" +
+            "                    _orig_log = self.log\n" +
+            "                    _proxy = _HazelLogProxy(_orig_log)\n" +
+            "                    self.log = _proxy\n" +
             "                try:\n" +
             "                    _f = _hp_files(self, work)\n" +
             "                finally:\n" +
             "                    if _is_work:\n" +
-            "                        if _had_err:\n" +
-            "                            _log_obj.error = _orig_err\n" +
+            "                        if _had_log:\n" +
+            "                            self.log = _orig_log\n" +
             "                        else:\n" +
-            "                            _log_obj.__dict__.pop('error', None)\n" +
+            "                            self.__dict__.pop('log', None)\n" +
             "                if not _f:\n" +
-            "                    if _bad_cookie:\n" +
+            "                    if _proxy is not None and _proxy.bad_cookie:\n" +
             "                        raise self.exc.ExtractionError(\"Invalid 'PHPSESSID' cookie\")\n" +
             "                    return _f\n" +
             "                _u = work.get('image_urls') or _u\n" +
