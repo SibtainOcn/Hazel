@@ -37,6 +37,7 @@ data class GalleryItem(
     val view: GalleryView? = null
 ) {
     val isVideo: Boolean get() = extension.lowercase() in VIDEO_EXTENSIONS
+    val isZip: Boolean get() = extension.equals("zip", ignoreCase = true)
 
     /**
      * The page gallery-dl hands to yt-dlp for this file (`ytdl:<page>`); null for a plain file
@@ -141,6 +142,7 @@ data class GalleryListing(
             return when (info.optString("category")) {
                 "twitter" -> field("tweet_id")?.let { "https://x.com/i/status/$it" }
                 "pixiv" -> field("id")?.let { "https://www.pixiv.net/artworks/$it" }
+                "pixiv-novel" -> field("id")?.let { "https://www.pixiv.net/novel/show.php?id=$it" }
                 "reddit" -> field("permalink")?.takeIf { it.startsWith("/") }?.let { "https://www.reddit.com$it" }
                 "deviantart" -> field("url")?.takeIf { it.startsWith("https://www.deviantart.com/") }
                 "bluesky" -> {
@@ -183,11 +185,15 @@ data class GalleryListing(
             return ""
         }
 
-        private fun thumbnailOf(url: String, extension: String, info: JSONObject): String? {
-            if (extension !in GalleryItem.VIDEO_EXTENSIONS) return url.takeIf { it.startsWith("http") }
-            return listOf("display_url", "thumbnail", "preview_url", "poster").firstNotNullOfOrNull { key ->
+        private fun previewOf(info: JSONObject): String? =
+            listOf("display_url", "thumbnail", "preview_url", "poster").firstNotNullOfOrNull { key ->
                 info.optString(key).takeIf { it.startsWith("http") }
             }
+
+        private fun thumbnailOf(url: String, extension: String, info: JSONObject): String? {
+            if (extension in GalleryItem.VIDEO_EXTENSIONS || extension == "zip") return previewOf(info)
+            if (info.optString("category") == "pixiv") previewOf(info)?.let { return it }
+            return url.takeIf { it.startsWith("http") }
         }
     }
 }
@@ -216,13 +222,15 @@ data class GalleryPost(
          * different posts, so they are fetched by their own addresses.
          */
         fun byAuthor(posts: List<GalleryPost>): List<GalleryPost> {
-            val shared = posts.filter { it.items.size == 1 && it.author.isNotBlank() }
+            // A text file has no address of its own to be fetched by.
+            fun gathers(post: GalleryPost) = post.items.size == 1 && !post.items[0].url.startsWith("text:")
+            val shared = posts.filter { gathers(it) && it.author.isNotBlank() }
                 .groupBy { it.site to it.author }
                 .filterValues { it.size > 1 }
             if (shared.isEmpty()) return posts
             val placed = HashSet<Pair<String, String>>()
             return posts.mapNotNull { post ->
-                if (post.items.size != 1) return@mapNotNull post
+                if (!gathers(post)) return@mapNotNull post
                 val key = post.site to post.author
                 val group = shared[key] ?: return@mapNotNull post
                 if (!placed.add(key)) return@mapNotNull null

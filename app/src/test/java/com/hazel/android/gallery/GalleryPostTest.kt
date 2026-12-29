@@ -45,6 +45,20 @@ class GalleryPostTest {
 
 
     @Test
+    fun `novels keep their own link and are never gathered by author`() {
+        val output = """
+            [
+              [3, "text:one", {"category": "pixiv-novel", "extension": "txt", "id": 1, "user": {"name": "a"}}],
+              [3, "text:two", {"category": "pixiv-novel", "extension": "txt", "id": 2, "user": {"name": "a"}}]
+            ]
+        """.trimIndent()
+
+        val posts = GalleryPost.byAuthor(GalleryPost.group("https://site/novels", GalleryListing.parse(output).items))
+
+        assertEquals(listOf(1, 2).map { "https://www.pixiv.net/novel/show.php?id=$it" }, posts.map { it.source })
+    }
+
+    @Test
     fun `one post keeps the source link and its indexes`() {
         val items = listOf(file(1, "p1"), file(2, "p1"))
         val posts = GalleryPost.group("https://site/p1", items)

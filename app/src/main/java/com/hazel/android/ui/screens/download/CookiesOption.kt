@@ -122,9 +122,10 @@ fun CookiesDialog(
             onDismiss()
         },
         onSignIn = {
-            val target = entry?.url?.takeIf { it.isNotBlank() } ?: siteRoot
+            val webKey = siteRoot?.let { com.hazel.android.gallery.KeySite.of(it) }?.takeIf { it.usesWebCookies }
+            val target = entry?.url?.takeIf { it.isNotBlank() } ?: webKey?.let { "https://www.${it.host}/" } ?: siteRoot
             if (target != null) {
-                context.startActivity(CookieWebViewActivity.intent(context, target, entry?.title ?: SignInBrowser.nameOf(site).orEmpty()))
+                context.startActivity(CookieWebViewActivity.intent(context, target, entry?.title ?: webKey?.label ?: SignInBrowser.nameOf(site).orEmpty()))
             }
             onDismiss()
         },

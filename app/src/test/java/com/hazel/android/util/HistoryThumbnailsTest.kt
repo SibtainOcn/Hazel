@@ -80,4 +80,14 @@ class HistoryThumbnailsTest {
 
 
 
+    @Test
+    fun `thumbnails fit within max side without squashing portrait art`() {
+        assertEquals(480 to 720, HistoryThumbnails.fitLongSide(1000, 1500))
+        assertEquals(720 to 405, HistoryThumbnails.fitLongSide(1920, 1080))
+        assertEquals(500 to 600, HistoryThumbnails.fitLongSide(500, 600))
+        assertEquals(4, HistoryThumbnails.sampleSize(1000, 3000))
+        assertEquals(2, HistoryThumbnails.sampleSize(1000, 2000))
+        assertEquals(1, HistoryThumbnails.sampleSize(1000, 1400))
+    }
+
 }

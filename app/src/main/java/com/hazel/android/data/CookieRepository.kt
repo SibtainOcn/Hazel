@@ -459,8 +459,36 @@ object CookieRepository {
         "fb.watch" to "facebook.com",
         "fb.com" to "facebook.com",
         "vm.tiktok.com" to "tiktok.com",
-        "vt.tiktok.com" to "tiktok.com"
+        "vt.tiktok.com" to "tiktok.com",
+        "pixiv.me" to "pixiv.net",
+        "phixiv.net" to "pixiv.net",
+        "pixivision.net" to "pixiv.net",
+        "pximg.net" to "pixiv.net"
     )
+
+    /** Keeps only cookie lines belonging to [site], dropping unrelated domains. */
+    internal fun filterForSite(content: String, site: String): String = buildString {
+        content.lineSequence().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("#") && !trimmed.startsWith(HTTP_ONLY_PREFIX)) {
+                append(line).append('\n')
+            } else if (isCookieLine(line) && siteKeyOf(domainOf(line)) == site) {
+                append(line).append('\n')
+            }
+        }
+    }
+
+    /** Whether [content] holds at least one Netscape cookie line. */
+    internal fun hasAnyCookie(content: String): Boolean = content.lineSequence().any { isCookieLine(it) }
+
+    /** Whether [content] holds a non-empty login cookie for [site]. */
+    internal fun hasLoginCookie(content: String, site: String): Boolean {
+        val names = LOGIN_COOKIES[site] ?: return false
+        return content.lineSequence().filter { isCookieLine(it) }.any { line ->
+            val fields = line.split('\t').takeIf { it.size >= 7 } ?: return@any false
+            siteKeyOf(domainOf(line)) == site && fields[5] in names && fields[6].isNotBlank()
+        }
+    }
 
     /**
      * The account state of a saved set, read from the site's own login cookie where the site
@@ -491,7 +519,8 @@ object CookieRepository {
         "reddit.com" to setOf("reddit_session"),
         "youtube.com" to setOf("__Secure-3PSID", "SID"),
         "tiktok.com" to setOf("sessionid"),
-        "facebook.com" to setOf("c_user")
+        "facebook.com" to setOf("c_user"),
+        "pixiv.net" to setOf("PHPSESSID")
     )
 
     /** The site a saved set is for, its cookie count and when its longest-lived cookie ends. */

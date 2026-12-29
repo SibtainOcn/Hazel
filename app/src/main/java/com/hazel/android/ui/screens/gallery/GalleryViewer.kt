@@ -292,7 +292,7 @@ private fun ViewerPage(
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
-            model = if (item.isVideo) item.thumbnail else item.url,
+            model = if (item.isVideo || item.isZip || item.url.startsWith("text:")) item.thumbnail else item.url,
             contentDescription = item.title.ifBlank { null },
             contentScale = ContentScale.Fit,
             modifier = Modifier

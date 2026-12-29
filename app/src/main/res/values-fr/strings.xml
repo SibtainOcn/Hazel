@@ -18,6 +18,7 @@
     <string name="site_key_handle">Identifiant</string>
     <string name="site_key_api_key">Clé API</string>
     <string name="site_key_app_password">Mot de passe d\'application</string>
+    <string name="site_key_refresh_token">Jeton d’actualisation</string>
     <string name="site_key_add">Ajouter une clé</string>
     <string name="site_key_needs_key">%1$s en demande une</string>
     <string name="site_key_needs_account">%1$s demande un compte</string>
@@ -39,6 +40,11 @@
     <string name="site_key_get_new_summary">Ouvre la page de la clé sur le site</string>
     <string name="site_key_use">Utiliser la clé</string>
     <string name="site_key_not_on_page">Aucune clé sur cette page. Connectez-vous et ouvrez la page qui l\'affiche</string>
+    <string name="site_key_sign_in_failed">Connexion impossible. Réessayez</string>
+    <string name="site_key_web_cookies">Cookies web</string>
+    <string name="site_key_web_cookies_summary">Facultatif, pour les œuvres R-18 et restreintes</string>
+    <string name="site_key_web_cookies_saved">Enregistrés pour les œuvres R-18 et restreintes</string>
+    <string name="site_key_web_cookies_expired">Expirés. Reconnectez-vous pour les œuvres restreintes</string>
     <string name="gallery_error_unsupported">Galerie ne peut pas lire ce lien</string>
     <string name="gallery_links_skipped">Certains liens n\'ont pas pu être lus</string>
     <string name="gallery_video_unavailable">Impossible de récupérer cette vidéo</string>

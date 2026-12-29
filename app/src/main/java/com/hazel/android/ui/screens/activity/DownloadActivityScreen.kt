@@ -860,8 +860,10 @@ fun DownloadActivityScreen(
             {
                 viewLog = null
                 signingIn = item
+                val webKey = KeySite.of(item.url)?.takeIf { it.usesWebCookies }
+                val target = webKey?.let { "https://www.${it.host}/" } ?: com.hazel.android.util.siteRootOf(item.url)
                 signInLauncher.launch(
-                    com.hazel.android.ui.screens.cookies.CookieWebViewActivity.intent(context, com.hazel.android.util.siteRootOf(item.url))
+                    com.hazel.android.ui.screens.cookies.CookieWebViewActivity.intent(context, target, webKey?.label.orEmpty())
                 )
             }
         } else null

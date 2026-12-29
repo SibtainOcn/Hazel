@@ -24,7 +24,8 @@ enum class KeyField(val option: String, @param:StringRes val label: Int, val sec
     /** An API key gallery-dl takes in place of the account's password. */
     ACCOUNT_KEY("password", R.string.site_key_api_key, true),
     APP_PASSWORD("password", R.string.site_key_app_password, true),
-    PASSWORD("password", R.string.proxy_password, true)
+    PASSWORD("password", R.string.proxy_password, true),
+    REFRESH_TOKEN("refresh-token", R.string.site_key_refresh_token, true)
 }
 
 /**
@@ -40,7 +41,12 @@ enum class KeySite(
     /** Where the account shows its key; null where there is none to fetch. */
     val keyPage: String? = null,
     /** The key page prints the values as `api_key=…&user_id=…`, so they can be read off it. */
-    val readsPage: Boolean = false
+    val readsPage: Boolean = false,
+    /** The key comes from signing in on [keyPage], see [PixivSignIn]. */
+    val oauth: Boolean = false,
+    /** Some restricted works still need the site's web cookies alongside the key. */
+    val usesWebCookies: Boolean = false,
+    private val excluded: List<String> = emptyList()
 ) {
     RULE34(
         "Rule34", listOf("rule34.xxx"), listOf("rule34"), listOf(KeyField.USER_ID, KeyField.API_KEY),
@@ -75,7 +81,12 @@ enum class KeySite(
         "https://bsky.app/settings/app-passwords"
     ),
     IWARA("Iwara", listOf("iwara.tv"), listOf("iwara"), listOf(KeyField.USERNAME, KeyField.PASSWORD)),
-    INKBUNNY("Inkbunny", listOf("inkbunny.net"), listOf("inkbunny"), listOf(KeyField.USERNAME, KeyField.PASSWORD));
+    INKBUNNY("Inkbunny", listOf("inkbunny.net"), listOf("inkbunny"), listOf(KeyField.USERNAME, KeyField.PASSWORD)),
+    PIXIV(
+        "Pixiv", listOf("pixiv.net", "pixiv.me", "pximg.net", "phixiv.net", "pixivision.net"),
+        listOf("pixiv", "pixiv-novel"), listOf(KeyField.REFRESH_TOKEN),
+        PixivSignIn.LOGIN_PAGE, oauth = true, usesWebCookies = true, excluded = listOf("sketch.pixiv.net")
+    );
 
     val host: String get() = hosts.first()
     val secret: KeyField get() = fields.last()
@@ -83,7 +94,7 @@ enum class KeySite(
 
     private fun covers(host: String): Boolean {
         val name = host.lowercase()
-        return hosts.any { name == it || name.endsWith(".$it") }
+        return excluded.none { name == it || name.endsWith(".$it") } && hosts.any { name == it || name.endsWith(".$it") }
     }
 
     fun isComplete(values: Map<KeyField, String>): Boolean = fields.all { !values[it].isNullOrBlank() }

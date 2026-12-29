@@ -18,6 +18,7 @@
     <string name="site_key_handle">账号标识</string>
     <string name="site_key_api_key">API 密钥</string>
     <string name="site_key_app_password">应用密码</string>
+    <string name="site_key_refresh_token">刷新令牌</string>
     <string name="site_key_add">添加密钥</string>
     <string name="site_key_needs_key">%1$s 需要密钥</string>
     <string name="site_key_needs_account">%1$s 需要账号</string>
@@ -39,6 +40,11 @@
     <string name="site_key_get_new_summary">打开网站上的密钥页面</string>
     <string name="site_key_use">使用密钥</string>
     <string name="site_key_not_on_page">此页面没有密钥。请登录并打开显示密钥的页面</string>
+    <string name="site_key_sign_in_failed">无法登录，请重试</string>
+    <string name="site_key_web_cookies">网页 Cookie</string>
+    <string name="site_key_web_cookies_summary">可选，用于 R-18 和受限作品</string>
+    <string name="site_key_web_cookies_saved">已保存，用于 R-18 和受限作品</string>
+    <string name="site_key_web_cookies_expired">已过期，访问受限作品请重新登录</string>
     <string name="gallery_error_unsupported">图库无法读取此链接</string>
     <string name="gallery_links_skipped">部分链接无法读取</string>
     <string name="gallery_video_unavailable">无法获取此视频</string>
