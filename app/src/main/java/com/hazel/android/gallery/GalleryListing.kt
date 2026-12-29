@@ -185,11 +185,15 @@ data class GalleryListing(
             return ""
         }
 
-        private fun thumbnailOf(url: String, extension: String, info: JSONObject): String? {
-            if (extension !in GalleryItem.VIDEO_EXTENSIONS && extension != "zip") return url.takeIf { it.startsWith("http") }
-            return listOf("display_url", "thumbnail", "preview_url", "poster").firstNotNullOfOrNull { key ->
+        private fun previewOf(info: JSONObject): String? =
+            listOf("display_url", "thumbnail", "preview_url", "poster").firstNotNullOfOrNull { key ->
                 info.optString(key).takeIf { it.startsWith("http") }
             }
+
+        private fun thumbnailOf(url: String, extension: String, info: JSONObject): String? {
+            if (extension in GalleryItem.VIDEO_EXTENSIONS || extension == "zip") return previewOf(info)
+            if (info.optString("category") == "pixiv") previewOf(info)?.let { return it }
+            return url.takeIf { it.startsWith("http") }
         }
     }
 }

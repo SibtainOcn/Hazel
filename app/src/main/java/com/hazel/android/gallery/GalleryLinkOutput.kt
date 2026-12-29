@@ -99,18 +99,37 @@ internal class GalleryLinkOutput(private val urls: List<String>, private val max
             "        _hazel_pixiv_done = True\n" +
             "        try:\n" +
             "            import gallery_dl.extractor.pixiv as _hp\n" +
+            "            def _hazel_thumb(_d):\n" +
+            "                if not isinstance(_d, dict):\n" +
+            "                    return None\n" +
+            "                for _k in ('large', 'medium', 'regular', 'small', 'square_medium', 'thumb', 'mini'):\n" +
+            "                    _v = _d.get(_k)\n" +
+            "                    if isinstance(_v, str) and _v.startswith('http'):\n" +
+            "                        return _v\n" +
+            "                return None\n" +
             "            _hp_files = _hp.PixivExtractor._extract_files\n" +
             "            def _hazel_files(self, work):\n" +
             "                _u = work.get('image_urls')\n" +
+            "                _mp = work.get('meta_pages')\n" +
             "                _f = _hp_files(self, work)\n" +
-            "                if work.get('type') == 'ugoira' and not work.get('thumbnail'):\n" +
-            "                    _u = _u or work.get('image_urls')\n" +
-            "                    if isinstance(_u, dict):\n" +
-            "                        for _k in ('large', 'regular', 'medium', 'small', 'square_medium', 'thumb', 'mini'):\n" +
-            "                            _v = _u.get(_k)\n" +
-            "                            if isinstance(_v, str) and _v.startswith('http'):\n" +
-            "                                work['thumbnail'] = _v\n" +
-            "                                break\n" +
+            "                if not _f:\n" +
+            "                    return _f\n" +
+            "                _u = _u or work.get('image_urls')\n" +
+            "                _single = _hazel_thumb(_u)\n" +
+            "                for _i, _item in enumerate(_f):\n" +
+            "                    if not isinstance(_item, dict) or _item.get('thumbnail'):\n" +
+            "                        continue\n" +
+            "                    _th = None\n" +
+            "                    if _mp and _i < len(_mp) and isinstance(_mp[_i], dict):\n" +
+            "                        _th = _hazel_thumb(_mp[_i].get('image_urls'))\n" +
+            "                    elif len(_f) == 1 or work.get('type') == 'ugoira':\n" +
+            "                        _th = _single\n" +
+            "                    elif _single and '_p0' in _single:\n" +
+            "                        _h, _, _t = _single.rpartition('_p0')\n" +
+            "                        if _t.startswith(('.', '_')):\n" +
+            "                            _th = f'{_h}_p{_i}{_t}'\n" +
+            "                    if _th:\n" +
+            "                        _item['thumbnail'] = _th\n" +
             "                return _f\n" +
             "            _hp.PixivExtractor._extract_files = _hazel_files\n" +
             "            _hp_login = _hp.PixivAppAPI._login_impl\n" +

@@ -90,6 +90,22 @@ class GalleryListingTest {
         assertEquals(null, items[1].thumbnail)
     }
 
+    @Test
+    fun `pixiv images use preview thumbnails while keeping full originals`() {
+        val output = """
+            [
+              [3, "https://i.pximg.net/img-original/1_p0.png",
+               {"category": "pixiv", "extension": "png", "thumbnail": "https://i.pximg.net/c/600x1200/img-master/1_p0_master1200.jpg"}],
+              [3, "https://cdn.example/full.png",
+               {"category": "instagram", "extension": "png", "display_url": "https://cdn.example/thumb.jpg"}]
+            ]
+        """
+        val items = GalleryListing.parse(output).items
+        assertEquals("https://i.pximg.net/c/600x1200/img-master/1_p0_master1200.jpg", items[0].thumbnail)
+        assertEquals("https://i.pximg.net/img-original/1_p0.png", items[0].url)
+        assertEquals("https://cdn.example/full.png", items[1].thumbnail)
+    }
+
     @Test(expected = GalleryDlException::class)
     fun `unreadable output fails as a gallery error`() {
         GalleryListing.parse("not json")
