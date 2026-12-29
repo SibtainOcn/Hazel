@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Cut and Trimmer preview options to disable autoplay and mute by default, in the Cut screen menu and Processing settings. (#557)
 
+### Fixed
+- One backspace clears a filled-in Cut start or end time; a time being typed still loses one digit at a time. (#557)
+
 ## [2.6.0] - 2026-12-26
 ### Added
 - The music player minimizes to a small cover that floats over every screen: tap to open, hold to play or pause, drag it anywhere or onto the cross to stop.

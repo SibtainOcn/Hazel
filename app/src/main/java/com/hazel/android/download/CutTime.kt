@@ -20,9 +20,13 @@ object CutTime {
     fun digitsOf(text: String): String =
         text.substringBefore('.').filter { it.isDigit() }.trimStart('0').take(MAX_DIGITS)
 
-    /** The digits after [old] became [new] in the field: typed digits are added at the end, a backspace drops a fraction, else the last digit. */
-    fun edit(old: String, new: String): String {
+    /**
+     * The digits after [old] became [new] in the field: typed digits are added at the end, a backspace drops a fraction,
+     * else the last digit. A backspace on a time that was not [typed] there clears it.
+     */
+    fun edit(old: String, new: String, typed: Boolean = true): String {
         val digits = when {
+            !typed && new == old.dropLast(1) -> ""
             new.startsWith(old) -> digitsOf(old) + new.removePrefix(old).filter { it.isDigit() }
             new == old.dropLast(1) -> if ('.' in old) digitsOf(old) else digitsOf(old).dropLast(1)
             else -> digitsOf(new)

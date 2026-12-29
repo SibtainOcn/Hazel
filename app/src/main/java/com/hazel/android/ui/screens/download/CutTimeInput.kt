@@ -105,6 +105,7 @@ internal fun CutTimeField(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
+    var typedText by remember { mutableStateOf<String?>(null) }
     val commit by rememberUpdatedState(onCommit)
     val colors = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (focused) colors.primaryContainer else defaultFieldColor(), label = "timeFill")
@@ -128,7 +129,9 @@ internal fun CutTimeField(
                 onValueChange = { typed ->
                     if (typed.text != text) {
                         if (CutTime.isFull(text, typed.text)) onFull()
-                        onTextChange(CutTime.display(CutTime.edit(text, typed.text), length))
+                        val next = CutTime.display(CutTime.edit(text, typed.text, typed = text == typedText), length)
+                        typedText = next
+                        onTextChange(next)
                     }
                 },
                 singleLine = true,
@@ -144,7 +147,10 @@ internal fun CutTimeField(
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { state ->
-                        if (focused && !state.isFocused) commit()
+                        if (focused && !state.isFocused) {
+                            typedText = null
+                            commit()
+                        }
                         focused = state.isFocused
                     }
             )

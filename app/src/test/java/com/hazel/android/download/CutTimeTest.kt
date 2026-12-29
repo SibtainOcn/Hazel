@@ -19,6 +19,14 @@ class CutTimeTest {
     // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.
 
     @Test
+    fun `backspace clears a time that was not typed, and one digit of one that was`() {
+        assertEquals("", CutTime.edit("12:34", "12:3", typed = false))
+        assertEquals("", CutTime.edit("3:20.450", "3:20.45", typed = false))
+        assertEquals("123", CutTime.edit("12:34", "12:3"))
+        assertEquals("12345", CutTime.edit("12:34", "12:345", typed = false))
+    }
+
+    @Test
     fun `leaving the field settles overflow, the length and an empty field`() {
         assertEquals("13:34", CutTime.commit("12:94", 0.0))
         assertEquals("100:40:39", CutTime.commit("99:99:99", 0.0))
