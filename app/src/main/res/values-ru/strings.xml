@@ -1816,6 +1816,9 @@
     <string name="options_cut_local_summary">Скачивает весь файл на полной скорости, затем вырезает фрагмент. Нужно место для всего файла.</string>
     <string name="options_cut_local_unavailable">Недоступно, пока SponsorBlock удаляет фрагменты, главы разделяются или трансляция берётся с начала.</string>
     <string name="options_cut_preview_quality">Качество предпросмотра</string>
+    <string name="options_cut_preview">Предпросмотр</string>
+    <string name="options_cut_preview_autoplay">Автовоспроизведение предпросмотра</string>
+    <string name="options_cut_preview_muted">Выключать звук предпросмотра по умолчанию</string>
     <string name="options_cut_invalid">Конец должен быть после начала и в пределах длительности</string>
     <string name="options_cut_apply">Обрезать</string>
     <string name="options_cut_clear">Очистить</string>

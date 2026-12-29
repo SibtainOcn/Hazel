@@ -352,7 +352,11 @@ object SettingsRepository {
     /** Reset on the Processing screen: its options and Already downloaded, nothing the download sheet saved. */
     suspend fun resetProcessing(context: Context) {
         setDownloadOptions(context, getDownloadOptions(context).first().processingReset())
-        context.dataStore.edit { prefs -> prefs.remove(REPEAT_KEY) }
+        context.dataStore.edit { prefs ->
+            prefs.remove(REPEAT_KEY)
+            prefs.remove(CUT_PREVIEW_AUTOPLAY_KEY)
+            prefs.remove(CUT_PREVIEW_MUTED_KEY)
+        }
     }
 
     private val REMEMBER_SHEET_CHANGES_KEY = booleanPreferencesKey("remember_sheet_changes")
@@ -435,6 +439,8 @@ object SettingsRepository {
     private val PLAY_QUALITY_KEY = intPreferencesKey("play_quality")
     private val PLAY_AUDIO_KEY = stringPreferencesKey("play_audio_language")
     private val PLAY_BACKGROUND_KEY = booleanPreferencesKey("play_in_background")
+    private val CUT_PREVIEW_AUTOPLAY_KEY = booleanPreferencesKey("cut_preview_autoplay")
+    private val CUT_PREVIEW_MUTED_KEY = booleanPreferencesKey("cut_preview_muted")
     private val REPEAT_KEY = stringPreferencesKey("repeat_downloads")
     private val AUDIO_PLAYER_KEY = stringPreferencesKey("default_audio_player")
     private val VIDEO_PLAYER_KEY = stringPreferencesKey("default_video_player")
@@ -635,6 +641,20 @@ object SettingsRepository {
 
     suspend fun setPlayInBackground(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[PLAY_BACKGROUND_KEY] = enabled }
+    }
+
+    fun getCutPreviewAutoplay(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[CUT_PREVIEW_AUTOPLAY_KEY] ?: true }
+
+    suspend fun setCutPreviewAutoplay(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[CUT_PREVIEW_AUTOPLAY_KEY] = enabled }
+    }
+
+    fun getCutPreviewMuted(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs -> prefs[CUT_PREVIEW_MUTED_KEY] ?: false }
+
+    suspend fun setCutPreviewMuted(context: Context, enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[CUT_PREVIEW_MUTED_KEY] = enabled }
     }
 
     /** The app a downloaded file of this kind opens in: a package name, or empty for Hazel's own. */

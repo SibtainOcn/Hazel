@@ -1772,6 +1772,9 @@
     <string name="options_cut_local_summary">Baixa o arquivo inteiro em velocidade máxima e depois corta. Precisa de espaço para o arquivo inteiro.</string>
     <string name="options_cut_local_unavailable">Desligado enquanto o SponsorBlock remove partes, capítulos são divididos ou uma live é baixada desde o início.</string>
     <string name="options_cut_preview_quality">Qualidade da prévia</string>
+    <string name="options_cut_preview">Prévia</string>
+    <string name="options_cut_preview_autoplay">Reproduzir prévia automaticamente</string>
+    <string name="options_cut_preview_muted">Silenciar prévia por padrão</string>
     <string name="options_cut_invalid">O fim deve vir depois do início, dentro da duração</string>
     <string name="options_cut_apply">Cortar</string>
     <string name="options_cut_clear">Limpar</string>

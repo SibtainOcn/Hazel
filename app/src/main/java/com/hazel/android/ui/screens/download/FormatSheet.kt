@@ -332,6 +332,8 @@ fun FormatSheet(
 
     var openDialog by remember { mutableStateOf(SheetDialog.NONE) }
     val context = LocalContext.current
+    val previewAutoplay by remember(context) { SettingsRepository.getCutPreviewAutoplay(context) }.collectAsState(initial = true)
+    val previewMuted by remember(context) { SettingsRepository.getCutPreviewMuted(context) }.collectAsState(initial = false)
     val advancedScope = rememberCoroutineScope()
     // A cut and the live options belong to this download, so they start empty for every
     // link and are never written to the saved settings.
@@ -990,6 +992,8 @@ fun FormatSheet(
             mode = options.cutMode,
             onModeChange = { onOptionsChange(options.copy(cutMode = it)) },
             canTrimAfterDownload = options.copy(liveFromStart = oneOff.liveFromStart).canTrimAfterDownload,
+            previewAutoplay = previewAutoplay,
+            previewMuted = previewMuted,
             onApply = { start, end ->
                 oneOff = oneOff.copy(sectionStart = start, sectionEnd = end)
                 openDialog = SheetDialog.NONE

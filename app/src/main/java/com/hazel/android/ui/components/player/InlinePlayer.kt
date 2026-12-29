@@ -138,6 +138,7 @@ fun rememberPlaybackController(
     startAtMs: Long = 0L,
     background: Boolean = false,
     playWhenReady: Boolean = true,
+    startMuted: Boolean = false,
     /** Files to play through, [url] at [startIndex]; read once, when the player is made. */
     playlist: List<PlaybackController.Track> = emptyList(),
     startIndex: Int = 0,
@@ -148,7 +149,10 @@ fun rememberPlaybackController(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = remember(url) {
-        PlaybackController(context, scope, url, metadata(), playlist, startIndex).also { it.start(startAtMs, playWhenReady) }
+        PlaybackController(context, scope, url, metadata(), playlist, startIndex).also {
+            it.mute(startMuted)
+            it.start(startAtMs, playWhenReady)
+        }
     }
     DisposableEffect(controller) {
         onDispose { controller.release() }

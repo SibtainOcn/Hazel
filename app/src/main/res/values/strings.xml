@@ -1809,6 +1809,9 @@
     <string name="options_cut_local_summary">Downloads the whole file at full speed, then cuts it. Needs room for the whole file.</string>
     <string name="options_cut_local_unavailable">Off while SponsorBlock removes parts, chapters are split or a live stream is taken from the start.</string>
     <string name="options_cut_preview_quality">Preview quality</string>
+    <string name="options_cut_preview">Preview</string>
+    <string name="options_cut_preview_autoplay">Autoplay preview</string>
+    <string name="options_cut_preview_muted">Mute preview by default</string>
     <string name="options_cut_invalid">The end must come after the start, within the length</string>
     <string name="options_cut_apply">Cut</string>
     <string name="options_cut_clear">Clear</string>

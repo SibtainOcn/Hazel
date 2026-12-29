@@ -40,6 +40,7 @@ import com.hazel.android.util.PickFile
 import com.hazel.android.download.CutMode
 import com.hazel.android.download.OneOffOptions
 import com.hazel.android.trimmer.CoverArt
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.data.ToolDir
 import com.hazel.android.download.DownloadToasts
 import com.hazel.android.trimmer.TrimmerViewModel
@@ -66,6 +67,8 @@ fun TrimmerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val vm: TrimmerViewModel = viewModel()
     val state by vm.state.collectAsState()
+    val previewAutoplay by remember(context) { SettingsRepository.getCutPreviewAutoplay(context) }.collectAsState(initial = null)
+    val previewMuted by remember(context) { SettingsRepository.getCutPreviewMuted(context) }.collectAsState(initial = null)
     var editing by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(PickFile()) { uri ->
@@ -121,7 +124,9 @@ fun TrimmerScreen(onBack: () -> Unit) {
 
     val prepared = state.prepared
     val uri = state.uri
-    if (prepared != null && uri != null) {
+    val autoplay = previewAutoplay
+    val muted = previewMuted
+    if (prepared != null && uri != null && autoplay != null && muted != null) {
         CutSheet(
             url = uri.toString(),
             thumbnail = coverShown(state.cover, state.artwork),
@@ -129,6 +134,8 @@ fun TrimmerScreen(onBack: () -> Unit) {
             current = range?.let { OneOffOptions(sectionStart = it[0], sectionEnd = it[1]) } ?: OneOffOptions(),
             mode = CutMode.QUICK,
             onModeChange = {},
+            previewAutoplay = autoplay,
+            previewMuted = muted,
             export = CutExport(
                 busy = state.progress != null,
                 title = state.details.title.ifBlank { prepared.name },
