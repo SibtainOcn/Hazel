@@ -27,6 +27,12 @@ class CutTimeTest {
     }
 
     @Test
+    fun `a selected time is replaced by a digit and cleared by backspace`() {
+        assertEquals("4", CutTime.edit("1:00", "4", typed = false))
+        assertEquals("", CutTime.edit("1:00", "", typed = false))
+    }
+
+    @Test
     fun `leaving the field settles overflow, the length and an empty field`() {
         assertEquals("13:34", CutTime.commit("12:94", 0.0))
         assertEquals("100:40:39", CutTime.commit("99:99:99", 0.0))
