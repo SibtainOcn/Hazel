@@ -18,6 +18,7 @@
     <string name="site_key_handle">Identificador</string>
     <string name="site_key_api_key">Chave de API</string>
     <string name="site_key_app_password">Senha de app</string>
+    <string name="site_key_refresh_token">Token de atualização</string>
     <string name="site_key_add">Adicionar chave</string>
     <string name="site_key_needs_key">%1$s precisa de uma</string>
     <string name="site_key_needs_account">%1$s precisa de uma conta</string>
@@ -39,6 +40,11 @@
     <string name="site_key_get_new_summary">Abre a página da chave no site</string>
     <string name="site_key_use">Usar chave</string>
     <string name="site_key_not_on_page">Nenhuma chave nesta página. Entre e abra a página que mostra a chave</string>
+    <string name="site_key_sign_in_failed">Não foi possível entrar. Tente de novo</string>
+    <string name="site_key_web_cookies">Cookies da web</string>
+    <string name="site_key_web_cookies_summary">Opcional, para obras R-18 e restritas</string>
+    <string name="site_key_web_cookies_saved">Salvos para obras R-18 e restritas</string>
+    <string name="site_key_web_cookies_expired">Expirados. Entre de novo para obras restritas</string>
     <string name="gallery_error_unsupported">A Galeria não consegue ler este link</string>
     <string name="gallery_links_skipped">Alguns links não puderam ser lidos</string>
     <string name="gallery_video_unavailable">Não foi possível obter este vídeo</string>

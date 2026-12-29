@@ -18,6 +18,7 @@
     <string name="site_key_handle">핸들</string>
     <string name="site_key_api_key">API 키</string>
     <string name="site_key_app_password">앱 비밀번호</string>
+    <string name="site_key_refresh_token">새로고침 토큰</string>
     <string name="site_key_add">키 추가</string>
     <string name="site_key_needs_key">%1$s에 필요해요</string>
     <string name="site_key_needs_account">%1$s에는 계정이 필요해요</string>
@@ -39,6 +40,11 @@
     <string name="site_key_get_new_summary">사이트의 키 페이지를 열어요</string>
     <string name="site_key_use">키 사용</string>
     <string name="site_key_not_on_page">이 페이지에 키가 없어요. 로그인한 뒤 키가 표시되는 페이지를 여세요</string>
+    <string name="site_key_sign_in_failed">로그인하지 못했습니다. 다시 시도하세요</string>
+    <string name="site_key_web_cookies">웹 쿠키</string>
+    <string name="site_key_web_cookies_summary">선택 사항, R-18 및 제한된 작품용</string>
+    <string name="site_key_web_cookies_saved">R-18 및 제한된 작품용으로 저장됨</string>
+    <string name="site_key_web_cookies_expired">만료되었습니다. 제한된 작품은 다시 로그인하세요</string>
     <string name="gallery_error_unsupported">갤러리에서 이 링크를 읽을 수 없어요</string>
     <string name="gallery_links_skipped">일부 링크를 읽을 수 없었어요</string>
     <string name="gallery_video_unavailable">이 동영상을 가져올 수 없어요</string>

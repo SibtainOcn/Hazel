@@ -507,7 +507,10 @@ object BackupRepository {
                 DownloadHistoryRepository.restoreBackup(context, it.optString("v"))
             }
         }
-        if (BackupCategory.COOKIES in categories) CookieRepository.writeCookieFile(context)
+        if (BackupCategory.COOKIES in categories) {
+            CookieRepository.forgetEngineSessions(context)
+            CookieRepository.writeCookieFile(context)
+        }
         if (BackupCategory.SETTINGS in categories) {
             ShareMenuBackup.restore(context)
             // A backup from an older version can bring the old choice back.

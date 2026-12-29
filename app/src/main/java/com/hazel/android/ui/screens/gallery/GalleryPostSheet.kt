@@ -465,7 +465,7 @@ internal fun GalleryPostSheet(
                 items(shown, key = { it.index }) { item ->
                     Box(modifier = Modifier.scrollShrink(shrink)) {
                         BatchRowCard(
-                            thumbnail = item.thumbnail ?: item.url.takeUnless { item.isVideo },
+                            thumbnail = item.thumbnail ?: item.url.takeUnless { item.isVideo || item.isZip || it.startsWith("text:") },
                             corner = "#${item.index}",
                             title = (choices[item.index]?.title ?: videoPicks[item.index]?.plan?.title)
                                 ?.takeIf { it.isNotBlank() } ?: defaultTitle(item),

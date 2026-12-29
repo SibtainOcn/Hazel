@@ -33,6 +33,7 @@ import com.hazel.android.gallery.GalleryDlEngine
 import com.hazel.android.gallery.GalleryDlException
 import com.hazel.android.gallery.GalleryItem
 import com.hazel.android.gallery.GalleryPost
+import com.hazel.android.gallery.KeySite
 import com.hazel.android.util.siteRootOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -300,7 +301,8 @@ object GalleryQueue {
                     )
                 )
                 val signIn = when (failure?.kind) {
-                    GalleryDlException.Kind.LOGIN_REQUIRED, GalleryDlException.Kind.SIGN_IN_REFUSED -> siteRootOf(request.url)
+                    GalleryDlException.Kind.LOGIN_REQUIRED, GalleryDlException.Kind.SIGN_IN_REFUSED ->
+                        KeySite.of(request.url)?.takeIf { it.usesWebCookies }?.let { "https://www.${it.host}/" } ?: siteRootOf(request.url)
                     else -> null
                 }
                 DownloadNotificationHelper.showError(app, reason, title, signInUrl = signIn, recorded = true)

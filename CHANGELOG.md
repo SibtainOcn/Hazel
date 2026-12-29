@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Pixiv links work: sign in to Pixiv inside Hazel, or paste a refresh token. (#558)
+- Pixiv web cookies can be saved for R-18 and restricted works, and Check sign-in detects expired sessions.
+- Pixiv animations show a still preview image, and rate limits or server errors no longer mark a good token refused.
+- Pixiv cards, sheets and the queue load lightweight previews; viewing and downloading still use the original.
+- Saved portrait thumbnails stay sharp across All Downloads layouts.
 
 ## [2.6.0] - 2026-12-26
 ### Added

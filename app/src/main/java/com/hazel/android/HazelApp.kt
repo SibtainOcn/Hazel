@@ -57,10 +57,19 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { OkHttpClient.Builder().throughProxy().build() })) }
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageClient() })) }
             .crossfade(true)
             .build()
 
+
+    private fun imageClient(): OkHttpClient = OkHttpClient.Builder().throughProxy().addInterceptor { chain ->
+        val request = chain.request()
+        // Pixiv's image host answers 403 without its Referer.
+        chain.proceed(
+            if (!request.url.host.endsWith(".pximg.net")) request
+            else request.newBuilder().header("Referer", "https://app-api.pixiv.net/").build()
+        )
+    }.build()
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
