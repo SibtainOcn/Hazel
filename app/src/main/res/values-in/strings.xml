@@ -18,6 +18,7 @@
     <string name="site_key_handle">Handle</string>
     <string name="site_key_api_key">Kunci API</string>
     <string name="site_key_app_password">Sandi aplikasi</string>
+    <string name="site_key_refresh_token">Token penyegaran</string>
     <string name="site_key_add">Tambah kunci</string>
     <string name="site_key_needs_key">%1$s membutuhkannya</string>
     <string name="site_key_needs_account">%1$s butuh akun</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">Membuka halaman kunci di situs</string>
     <string name="site_key_use">Pakai kunci</string>
     <string name="site_key_not_on_page">Tidak ada kunci di halaman ini. Masuk lalu buka halaman yang menampilkannya</string>
+    <string name="site_key_sign_in_failed">Tidak bisa masuk. Coba lagi</string>
     <string name="gallery_error_unsupported">Galeri tidak dapat membaca tautan ini</string>
     <string name="gallery_links_skipped">Beberapa tautan tidak bisa dibaca</string>
     <string name="gallery_video_unavailable">Video ini tidak bisa diambil</string>

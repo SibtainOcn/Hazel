@@ -18,6 +18,7 @@
     <string name="site_key_handle">Identificador</string>
     <string name="site_key_api_key">Clave de API</string>
     <string name="site_key_app_password">Contraseña de aplicación</string>
+    <string name="site_key_refresh_token">Token de actualización</string>
     <string name="site_key_add">Añadir clave</string>
     <string name="site_key_needs_key">%1$s necesita una</string>
     <string name="site_key_needs_account">%1$s necesita una cuenta</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">Abre la página de la clave en el sitio</string>
     <string name="site_key_use">Usar clave</string>
     <string name="site_key_not_on_page">No hay ninguna clave en esta página. Inicia sesión y abre la página que la muestra</string>
+    <string name="site_key_sign_in_failed">No se pudo iniciar sesión. Inténtalo de nuevo</string>
     <string name="gallery_error_unsupported">Galería no puede leer este enlace</string>
     <string name="gallery_links_skipped">No se pudieron leer algunos enlaces</string>
     <string name="gallery_video_unavailable">No se pudo obtener este video</string>

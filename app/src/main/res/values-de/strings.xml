@@ -18,6 +18,7 @@
     <string name="site_key_handle">Handle</string>
     <string name="site_key_api_key">API-Schlüssel</string>
     <string name="site_key_app_password">App-Passwort</string>
+    <string name="site_key_refresh_token">Aktualisierungstoken</string>
     <string name="site_key_add">Schlüssel hinzufügen</string>
     <string name="site_key_needs_key">%1$s braucht einen</string>
     <string name="site_key_needs_account">%1$s braucht ein Konto</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">Öffnet die Schlüsselseite der Website</string>
     <string name="site_key_use">Schlüssel nutzen</string>
     <string name="site_key_not_on_page">Kein Schlüssel auf dieser Seite. Melde dich an und öffne die Seite, die ihn zeigt</string>
+    <string name="site_key_sign_in_failed">Anmeldung fehlgeschlagen. Versuche es erneut</string>
     <string name="gallery_error_unsupported">Galerie kann diesen Link nicht lesen</string>
     <string name="gallery_links_skipped">Einige Links konnten nicht gelesen werden</string>
     <string name="gallery_video_unavailable">Dieses Video konnte nicht geladen werden</string>

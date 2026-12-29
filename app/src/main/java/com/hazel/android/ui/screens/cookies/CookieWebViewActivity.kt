@@ -111,6 +111,7 @@ import com.hazel.android.download.NetworkProxy
 import com.hazel.android.download.WebViewProxy
 import com.hazel.android.gallery.KeyField
 import com.hazel.android.gallery.KeySite
+import com.hazel.android.gallery.PixivSignIn
 import com.hazel.android.ui.components.DropdownMenu
 import com.hazel.android.ui.components.rememberHaptics
 import com.hazel.android.ui.components.DropdownMenuItem
@@ -124,6 +125,7 @@ import com.hazel.android.ui.theme.tonalFill
 import com.hazel.android.util.CookieExtractor
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * Signs in to a site so its cookies can be handed to yt-dlp, or, opened with [keyIntent], so
@@ -152,6 +154,9 @@ class CookieWebViewActivity : ComponentActivity() {
 
     /** The menu's zoom value, for the window in view. */
     private var zoomPercent by mutableIntStateOf(100)
+
+    private var verifier: String? = null
+    private var exchanging by mutableStateOf(false)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -186,7 +191,14 @@ class CookieWebViewActivity : ComponentActivity() {
     @Composable
     private fun CookieWebViewScreen(url: String, title: String, keySite: KeySite?, clearFirst: Boolean, openEntry: Long) {
         // An account opened from the Cookies screen starts on its site with its saved cookies.
-        val signInPage = if (keySite != null) url else SignInBrowser.startUrl(url)
+        val oauth = keySite?.oauth == true
+        val pkce = rememberSaveable { PixivSignIn.newVerifier() }
+        if (oauth) verifier = pkce
+        val signInPage = when {
+            oauth -> PixivSignIn.loginUrl(pkce)
+            keySite != null -> url
+            else -> SignInBrowser.startUrl(url)
+        }
         val firstPage = if (openEntry != 0L) url else signInPage
         val siteKey = remember(url) { CookieRepository.siteOfUrl(url) }
         val siteName = title.ifBlank { SignInBrowser.nameOf(siteKey) ?: url }
@@ -282,7 +294,9 @@ class CookieWebViewActivity : ComponentActivity() {
                         }
                     }
                     // Saves the sign-in; dim until the site has set its login cookie, still tappable.
-                    Surface(
+                    if (oauth) {
+                        if (exchanging) HazelWavyIndicator(size = 20.dp, color = scheme.primary)
+                    } else Surface(
                         onClick = {
                             if (!saving) {
                                 saving = true
@@ -417,6 +431,10 @@ class CookieWebViewActivity : ComponentActivity() {
 
                                 override fun onPageStarted(view: WebView?, startedUrl: String?, favicon: android.graphics.Bitmap?) {
                                     super.onPageStarted(view, startedUrl, favicon)
+                                    if (takeSignIn(startedUrl)) {
+                                        view?.stopLoading()
+                                        return
+                                    }
                                     loadFailed = false
                                     startedUrl?.let { currentUrl = it }
                                 }
@@ -670,9 +688,29 @@ class CookieWebViewActivity : ComponentActivity() {
     /** Whether [request] stays in the browser; an "open the app" link shows the web page it stands for. */
     private fun keepsInPage(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
         val target = request?.url?.toString()
+        if (takeSignIn(target)) return false
         if (SignInBrowser.opensInPage(target)) return true
         SignInBrowser.webFallback(target)?.let { view?.loadUrl(it) }
         return false
+    }
+
+    private fun takeSignIn(url: String?): Boolean {
+        val pkce = verifier ?: return false
+        val code = PixivSignIn.codeFrom(url) ?: return false
+        if (exchanging) return true
+        exchanging = true
+        lifecycleScope.launch {
+            val token = PixivSignIn.exchange(code, pkce)
+            if (token == null) {
+                // No reload: a signed-in page would answer with a new code and fail again, endlessly.
+                DownloadToasts.say(this@CookieWebViewActivity, R.string.site_key_sign_in_failed, ok = false)
+                exchanging = false
+            } else {
+                setResult(Activity.RESULT_OK, Intent().putExtra(KEY_VALUE + KeyField.REFRESH_TOKEN.name, token))
+                finish()
+            }
+        }
+        return true
     }
 
     /** Lets the page be pinched where it turns zoom off, like Chrome's Force enable zoom. */

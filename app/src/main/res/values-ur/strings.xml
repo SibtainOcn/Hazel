@@ -18,6 +18,7 @@
     <string name="site_key_handle">ہینڈل</string>
     <string name="site_key_api_key">API کلید</string>
     <string name="site_key_app_password">ایپ پاس ورڈ</string>
+    <string name="site_key_refresh_token">ریفریش ٹوکن</string>
     <string name="site_key_add">کلید شامل کریں</string>
     <string name="site_key_needs_key">%1$s کو یہ درکار ہے</string>
     <string name="site_key_needs_account">%1$s کو اکاؤنٹ درکار ہے</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">سائٹ پر کلید کا صفحہ کھولتا ہے</string>
     <string name="site_key_use">کلید استعمال کریں</string>
     <string name="site_key_not_on_page">اس صفحے پر کوئی کلید نہیں۔ سائن ان کریں اور وہ صفحہ کھولیں جہاں یہ نظر آتی ہے</string>
+    <string name="site_key_sign_in_failed">سائن ان نہیں ہو سکا۔ دوبارہ کوشش کریں</string>
     <string name="gallery_error_unsupported">گیلری یہ لنک نہیں پڑھ سکتی</string>
     <string name="gallery_links_skipped">کچھ لنکس پڑھے نہیں جا سکے</string>
     <string name="gallery_video_unavailable">یہ ویڈیو حاصل نہیں کی جا سکی</string>

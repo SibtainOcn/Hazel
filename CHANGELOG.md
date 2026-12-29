@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, release and nightly builds give the Kotlin compiler 4 GB, so they no longer run short of memory.
 
 ### Fixed
+- Pixiv links work: sign in to Pixiv inside Hazel, or paste a refresh token. (#558)
 - All Downloads no longer stutters when first opened: it opens in the saved layout, then the pictures come in, then missing files are checked.
 - The bottom tabs no longer redraw several times a second while something downloads.
 - GitHub, website and documentation pages no longer flicker when the tab blur is on.

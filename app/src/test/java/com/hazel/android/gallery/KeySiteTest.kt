@@ -36,6 +36,20 @@ class KeySiteTest {
     }
 
     @Test
+    fun pixivReadsWithATokenAndSketchDoesNot() {
+        assertEquals(KeySite.PIXIV, KeySite.of("https://www.pixiv.net/artworks/153657461"))
+        assertNull(KeySite.of("https://sketch.pixiv.net/@name"))
+        val missing = "AuthenticationError: 'refresh-token' required."
+        assertEquals(KeySite.PIXIV, KeySite.askedBy("https://www.pixiv.net/artworks/1", "[pixiv][error] $missing"))
+        val refused = "AuthenticationError: Invalid refresh token"
+        assertEquals(Kind.KEY_REFUSED, GalleryDlException.withKey(GalleryDlException.classify(refused), refused, sent = true))
+        assertEquals(
+            listOf("--option", "extractor.pixiv.refresh-token=\"t\"", "--option", "extractor.pixiv-novel.refresh-token=\"t\""),
+            KeySite.PIXIV.options(mapOf(KeyField.REFRESH_TOKEN to "t"))
+        )
+    }
+
+    @Test
     fun readsTheSitesOwnLineOrABareKey() {
         assertEquals(both, KeySite.RULE34.read("API Access Credentials\n&api_key=0a1b2c3d&user_id=123456\n"))
         assertEquals(mapOf(KeyField.API_KEY to "0a1b2c3d"), KeySite.RULE34.read(" 0a1b2c3d\n"))

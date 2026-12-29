@@ -96,7 +96,7 @@ internal fun keyActionLabel(site: KeySite): String =
 internal fun keyKindLabel(site: KeySite): String = stringResource(
     when (site.secret) {
         KeyField.APP_PASSWORD -> R.string.site_key_app_password
-        KeyField.PASSWORD -> R.string.no_results_sign_in
+        KeyField.PASSWORD, KeyField.REFRESH_TOKEN -> R.string.no_results_sign_in
         else -> R.string.site_key_api_key
     }
 )
@@ -317,6 +317,7 @@ private fun KeyPageRow(site: KeySite, manage: Boolean, onClick: () -> Unit) {
         title = stringResource(
             when {
                 appPassword -> R.string.site_key_create_app_password
+                site.oauth -> R.string.no_results_sign_in
                 manage -> R.string.site_key_get_new
                 else -> R.string.site_key_get
             }
@@ -324,6 +325,7 @@ private fun KeyPageRow(site: KeySite, manage: Boolean, onClick: () -> Unit) {
         summary = stringResource(
             when {
                 appPassword -> R.string.site_key_app_password_summary
+                site.oauth -> R.string.site_key_get_fills
                 manage -> R.string.site_key_get_new_summary
                 site.readsPage -> R.string.site_key_get_fills
                 else -> R.string.site_key_get_copy

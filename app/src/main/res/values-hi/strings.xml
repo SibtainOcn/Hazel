@@ -18,6 +18,7 @@
     <string name="site_key_handle">हैंडल</string>
     <string name="site_key_api_key">API की</string>
     <string name="site_key_app_password">ऐप पासवर्ड</string>
+    <string name="site_key_refresh_token">रिफ़्रेश टोकन</string>
     <string name="site_key_add">की जोड़ें</string>
     <string name="site_key_needs_key">%1$s को इसकी ज़रूरत है</string>
     <string name="site_key_needs_account">%1$s को अकाउंट चाहिए</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">साइट पर की वाला पेज खोलता है</string>
     <string name="site_key_use">की इस्तेमाल करें</string>
     <string name="site_key_not_on_page">इस पेज पर कोई की नहीं है। साइन इन करें और की दिखाने वाला पेज खोलें</string>
+    <string name="site_key_sign_in_failed">साइन इन नहीं हो सका। फिर से कोशिश करें</string>
     <string name="gallery_error_unsupported">गैलरी यह लिंक नहीं पढ़ सकती</string>
     <string name="gallery_links_skipped">कुछ लिंक पढ़े नहीं जा सके</string>
     <string name="gallery_video_unavailable">यह वीडियो नहीं मिल सका</string>

@@ -55,8 +55,10 @@ object SiteKeyRepository {
         CookieRepository.forgetEngineSessions(context)
     }
 
-    suspend fun setEnabled(context: Context, site: KeySite, enabled: Boolean) =
+    suspend fun setEnabled(context: Context, site: KeySite, enabled: Boolean) {
         edit(context) { keys -> keys.map { if (it.site == site) it.copy(enabled = enabled) else it } }
+        CookieRepository.forgetEngineSessions(context)
+    }
 
     /** Notes whether the site took [key]; nothing is written when that was already known. */
     suspend fun mark(context: Context, key: SiteKey, refused: Boolean) {

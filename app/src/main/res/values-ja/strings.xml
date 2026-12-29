@@ -18,6 +18,7 @@
     <string name="site_key_handle">ハンドル</string>
     <string name="site_key_api_key">APIキー</string>
     <string name="site_key_app_password">アプリパスワード</string>
+    <string name="site_key_refresh_token">リフレッシュトークン</string>
     <string name="site_key_add">キーを追加</string>
     <string name="site_key_needs_key">%1$s に必要です</string>
     <string name="site_key_needs_account">%1$s にはアカウントが必要です</string>
@@ -39,6 +40,7 @@
     <string name="site_key_get_new_summary">サイトのキーのページを開きます</string>
     <string name="site_key_use">キーを使用</string>
     <string name="site_key_not_on_page">このページにキーがありません。サインインして、キーが表示されるページを開いてください</string>
+    <string name="site_key_sign_in_failed">ログインできませんでした。もう一度お試しください</string>
     <string name="gallery_error_unsupported">ギャラリーはこのリンクを読み込めません</string>
     <string name="gallery_links_skipped">読み込めなかったリンクがあります</string>
     <string name="gallery_video_unavailable">この動画を取得できませんでした</string>
