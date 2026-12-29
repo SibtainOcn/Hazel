@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Pixiv links work: sign in to Pixiv inside Hazel, or paste a refresh token. (#558)
+- Pixiv web cookies can be saved for R-18 and restricted works, and Check sign-in detects expired sessions.
+- Pixiv animations show a still preview image, and rate limits or server errors no longer mark a good token refused.
+- Pixiv cards, sheets and the queue load lightweight previews; viewing and downloading still use the original.
+- Saved portrait thumbnails stay sharp across All Downloads layouts.
 - All Downloads no longer stutters when first opened: it opens in the saved layout, then the pictures come in, then missing files are checked.
 - The bottom tabs no longer redraw several times a second while something downloads.
 - GitHub, website and documentation pages no longer flicker when the tab blur is on.
