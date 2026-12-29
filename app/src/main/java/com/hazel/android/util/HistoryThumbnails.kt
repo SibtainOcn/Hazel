@@ -45,8 +45,7 @@ object HistoryThumbnails {
     const val DIRECTORY_NAME = "history-thumbs"
 
     private const val MAX_REMOTE_BYTES = 6L * 1024 * 1024
-    private const val TARGET_WIDTH = 640
-    private const val TARGET_HEIGHT = 360
+    private const val MAX_SIDE = 720
 
     internal const val NOTHING_FOUND_TTL_MS = 3L * 24 * 60 * 60 * 1000
 
@@ -200,7 +199,7 @@ object HistoryThumbnails {
 
     private fun platformThumbnail(context: Context, uri: Uri, isVideo: Boolean): Bitmap? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        val size = Size(TARGET_WIDTH, TARGET_HEIGHT)
+        val size = Size(MAX_SIDE, MAX_SIDE)
         return when (uri.scheme) {
             ContentResolver.SCHEME_CONTENT -> context.contentResolver.loadThumbnail(uri, size, null)
             ContentResolver.SCHEME_FILE -> uri.path?.let { path ->
@@ -254,9 +253,7 @@ object HistoryThumbnails {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         open()?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= TARGET_WIDTH) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight) }
         return open()?.use { BitmapFactory.decodeStream(it, null, options) }?.let(::scaleDown)
     }
 
@@ -264,7 +261,7 @@ object HistoryThumbnails {
     private fun frameAt(retriever: MediaMetadataRetriever, atUs: Long): Bitmap? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             attempt {
-                retriever.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, TARGET_WIDTH, TARGET_HEIGHT)
+                retriever.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, MAX_SIDE, MAX_SIDE)
             }?.let { return it }
         }
         // Some vendor decoders give nothing scaled but do give the full frame.
@@ -275,16 +272,28 @@ object HistoryThumbnails {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= TARGET_WIDTH) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight) }
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
+    internal fun sampleSize(width: Int, height: Int, maxSide: Int = MAX_SIDE): Int {
+        val longest = maxOf(width, height)
+        var sample = 1
+        while (longest / (sample * 2) >= maxSide) sample *= 2
+        return sample
+    }
+
+    internal fun fitLongSide(width: Int, height: Int, maxSide: Int = MAX_SIDE): Pair<Int, Int> {
+        val longest = maxOf(width, height)
+        if (longest <= maxSide || width <= 0 || height <= 0) return width to height
+        return (width.toLong() * maxSide / longest).toInt().coerceAtLeast(1) to
+            (height.toLong() * maxSide / longest).toInt().coerceAtLeast(1)
+    }
+
     private fun scaleDown(source: Bitmap): Bitmap {
-        if (source.width <= TARGET_WIDTH) return source
-        val height = (source.height * TARGET_WIDTH.toFloat() / source.width).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(source, TARGET_WIDTH, height, true)
+        val (w, h) = fitLongSide(source.width, source.height)
+        if (w == source.width && h == source.height) return source
+        return Bitmap.createScaledBitmap(source, w, h, true)
     }
 
     /** JPEG has no alpha, so a transparent cover would be saved as black. */
