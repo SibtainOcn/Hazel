@@ -11,18 +11,29 @@
 
 package com.hazel.android.download
 
+import kotlin.math.abs
+
 /** Cut times typed as digits that fill from the right, like a timer: 1 → 0:01, 130 → 1:30, 12945 → 1:29:45; past six digits more are ignored. */
 object CutTime {
 
     private const val MAX_DIGITS = 6
+    private const val REST_SLACK_MS = 50L
+
+    /** Whether [positionMs] is where the preview rests, [lead] seconds before [end], so an end set there only creeps back. */
+    fun restsBeforeEnd(positionMs: Long, start: Double, end: Double, lead: Double): Boolean =
+        abs(positionMs - (maxOf(start, end - lead) * 1000).toLong()) <= REST_SLACK_MS
 
     /** The whole-second digits of [text], without leading zeros; a fraction is dropped. */
     fun digitsOf(text: String): String =
         text.substringBefore('.').filter { it.isDigit() }.trimStart('0').take(MAX_DIGITS)
 
-    /** The digits after [old] became [new] in the field: typed digits are added at the end, a backspace drops a fraction, else the last digit. */
-    fun edit(old: String, new: String): String {
+    /**
+     * The digits after [old] became [new] in the field: typed digits are added at the end, a backspace drops a fraction,
+     * else the last digit. A backspace on a time that was not [typed] there clears it.
+     */
+    fun edit(old: String, new: String, typed: Boolean = true): String {
         val digits = when {
+            !typed && new == old.dropLast(1) -> ""
             new.startsWith(old) -> digitsOf(old) + new.removePrefix(old).filter { it.isDigit() }
             new == old.dropLast(1) -> if ('.' in old) digitsOf(old) else digitsOf(old).dropLast(1)
             else -> digitsOf(new)

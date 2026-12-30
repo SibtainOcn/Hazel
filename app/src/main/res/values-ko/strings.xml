@@ -1710,6 +1710,9 @@
     <string name="options_cut_local_summary">전체 파일을 최대 속도로 다운로드한 뒤 잘라요. 전체 파일만큼의 공간이 필요해요.</string>
     <string name="options_cut_local_unavailable">SponsorBlock 구간 제거, 챕터 분할, 또는 라이브 스트림 처음부터 녹화 시에는 꺼져요.</string>
     <string name="options_cut_preview_quality">미리보기 화질</string>
+    <string name="options_cut_preview">미리보기</string>
+    <string name="options_cut_preview_autoplay">미리보기 자동 재생</string>
+    <string name="options_cut_preview_muted">미리보기 기본 음소거</string>
     <string name="options_cut_invalid">종료 시간은 시작 시간 이후이며 전체 길이 이내여야 해요</string>
     <string name="options_cut_apply">자르기</string>
     <string name="options_cut_clear">지우기</string>

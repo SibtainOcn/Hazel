@@ -1733,6 +1733,9 @@
     <string name="options_cut_local_summary">पूरी फ़ाइल पूरी रफ़्तार से डाउनलोड करता है, फिर काटता है। पूरी फ़ाइल जितनी जगह चाहिए।</string>
     <string name="options_cut_local_unavailable">जब SponsorBlock हिस्से हटाता है, चैप्टर अलग होते हैं या लाइव स्ट्रीम शुरू से ली जाती है, तब बंद रहता है।</string>
     <string name="options_cut_preview_quality">प्रीव्यू गुणवत्ता</string>
+    <string name="options_cut_preview">पूर्वावलोकन</string>
+    <string name="options_cut_preview_autoplay">पूर्वावलोकन अपने आप चलाएं</string>
+    <string name="options_cut_preview_muted">पूर्वावलोकन डिफ़ॉल्ट रूप से म्यूट रखें</string>
     <string name="options_cut_invalid">अंत शुरुआत के बाद और लंबाई के भीतर होना चाहिए</string>
     <string name="options_cut_apply">काटें</string>
     <string name="options_cut_clear">साफ़ करें</string>

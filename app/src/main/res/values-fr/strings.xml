@@ -1778,6 +1778,9 @@
     <string name="options_cut_local_summary">Télécharge le fichier entier à pleine vitesse, puis le coupe. Demande la place du fichier entier.</string>
     <string name="options_cut_local_unavailable">Désactivé tant que SponsorBlock retire des parties, que les chapitres sont séparés ou qu\'un direct est pris depuis le début.</string>
     <string name="options_cut_preview_quality">Qualité de l\'aperçu</string>
+    <string name="options_cut_preview">Aperçu</string>
+    <string name="options_cut_preview_autoplay">Lire l\'aperçu automatiquement</string>
+    <string name="options_cut_preview_muted">Couper le son de l\'aperçu par défaut</string>
     <string name="options_cut_invalid">La fin doit venir après le début, dans la durée</string>
     <string name="options_cut_apply">Découper</string>
     <string name="options_cut_clear">Effacer</string>

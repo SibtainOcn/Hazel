@@ -156,6 +156,8 @@ internal val SETTINGS_INDEX: List<SettingEntry> = buildList {
         R.string.processing_sponsorblock_categories to null,
         R.string.processing_sponsorblock_server to R.string.processing_sponsorblock_server_hint,
         R.string.options_cut_mode to null,
+        R.string.options_cut_preview_autoplay to null,
+        R.string.options_cut_preview_muted to null,
         R.string.properties_bitrate to null,
         R.string.options_thumbnail_embed to null,
         R.string.options_thumbnail_crop to null,

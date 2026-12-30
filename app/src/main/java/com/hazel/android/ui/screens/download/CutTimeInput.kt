@@ -14,7 +14,10 @@ package com.hazel.android.ui.screens.download
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +64,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -89,7 +94,7 @@ private val WHEEL_WIDTH = 76.dp
 @Composable
 private fun wheelScale(): Float = LocalDensity.current.fontScale.coerceIn(1f, 2f)
 
-/** A cut time typed on the number pad: digits fill from the right, the cursor stays at the end, and leaving the field settles it. */
+/** A cut time typed on the number pad: digits fill from the right, a time not typed here starts selected until tapped again, and leaving the field settles it. */
 @Composable
 internal fun CutTimeField(
     label: String,
@@ -105,12 +110,21 @@ internal fun CutTimeField(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
+    var typedText by remember { mutableStateOf<String?>(null) }
     val commit by rememberUpdatedState(onCommit)
+    val latestText by rememberUpdatedState(text)
     val colors = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (focused) colors.primaryContainer else defaultFieldColor(), label = "timeFill")
     Surface(modifier = modifier, shape = shape, color = fill) {
         Column(
             modifier = Modifier
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        val wasFocused = focused
+                        if (waitForUpOrCancellation(PointerEventPass.Initial) != null && wasFocused) typedText = latestText
+                    }
+                }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                     focusRequester.requestFocus()
                     keyboard?.show()
@@ -124,11 +138,13 @@ internal fun CutTimeField(
             )
             Spacer(modifier = Modifier.height(2.dp))
             BasicTextField(
-                value = TextFieldValue(text, TextRange(text.length)),
+                value = TextFieldValue(text, TextRange(if (focused && text != typedText) 0 else text.length, text.length)),
                 onValueChange = { typed ->
                     if (typed.text != text) {
                         if (CutTime.isFull(text, typed.text)) onFull()
-                        onTextChange(CutTime.display(CutTime.edit(text, typed.text), length))
+                        val next = CutTime.display(CutTime.edit(text, typed.text, typed = text == typedText), length)
+                        typedText = next
+                        onTextChange(next)
                     }
                 },
                 singleLine = true,
@@ -144,7 +160,10 @@ internal fun CutTimeField(
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { state ->
-                        if (focused && !state.isFocused) commit()
+                        if (focused && !state.isFocused) {
+                            typedText = null
+                            commit()
+                        }
                         focused = state.isFocused
                     }
             )

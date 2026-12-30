@@ -1733,6 +1733,9 @@
     <string name="options_cut_local_summary">Lädt die ganze Datei mit voller Geschwindigkeit und schneidet danach. Braucht Platz für die ganze Datei.</string>
     <string name="options_cut_local_unavailable">Aus, solange SponsorBlock Teile entfernt, Kapitel geteilt werden oder ein Livestream von Anfang an geladen wird.</string>
     <string name="options_cut_preview_quality">Vorschauqualität</string>
+    <string name="options_cut_preview">Vorschau</string>
+    <string name="options_cut_preview_autoplay">Vorschau automatisch abspielen</string>
+    <string name="options_cut_preview_muted">Vorschau standardmäßig stummschalten</string>
     <string name="options_cut_invalid">Das Ende muss nach dem Start liegen, innerhalb der Länge</string>
     <string name="options_cut_apply">Schneiden</string>
     <string name="options_cut_clear">Löschen</string>

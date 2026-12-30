@@ -72,6 +72,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -79,13 +80,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.hazel.android.ui.components.AlertDialog
 import com.hazel.android.ui.components.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.hazel.android.R
+import com.hazel.android.data.SettingsRepository
 import com.hazel.android.ui.components.LeftToRight
 import com.hazel.android.ui.components.NoArtBackdrop
 import com.hazel.android.download.CutMode
@@ -104,7 +108,9 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import com.hazel.android.download.CutTime
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 
 /**
@@ -129,13 +135,23 @@ fun CutSheet(
     mode: CutMode,
     onModeChange: (CutMode) -> Unit,
     canTrimAfterDownload: Boolean = true,
+    previewAutoplay: Boolean = true,
+    previewMuted: Boolean = false,
     export: CutExport? = null,
     onApply: (start: Double, end: Double) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var previewOptionsOpen by remember { mutableStateOf(false) }
     val initialStart = if (current.hasSection) current.sectionStart else 0.0
-    val controller = rememberPlaybackController(url, startAtMs = (initialStart * 1000).toLong())
+    val controller = rememberPlaybackController(
+        url,
+        startAtMs = (initialStart * 1000).toLong(),
+        playWhenReady = previewAutoplay,
+        startMuted = previewMuted
+    )
     val duration = durationSeconds.toDouble().takeIf { it > 0 }
         ?: (controller.durationMs / 1000.0).takeIf { it > 0 }
         ?: 0.0
@@ -228,8 +244,17 @@ fun CutSheet(
                     Text(
                         stringResource(if (export != null) R.string.trimmer_title else R.string.options_cut_title),
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    SoftIconButton(onClick = { previewOptionsOpen = true }, modifier = Modifier.padding(end = 8.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_more_vert),
+                            contentDescription = stringResource(R.string.cookies_menu)
+                        )
+                    }
                 }
                 Column(
                     modifier = Modifier
@@ -294,7 +319,10 @@ fun CutSheet(
                         controller = controller,
                         length = duration,
                         onSetStart = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) },
-                        onSetEnd = {
+                        onSetEnd = onSetEnd@{
+                            if (!controller.wantsToPlay && end != null &&
+                                CutTime.restsBeforeEnd(controller.positionMs, start ?: 0.0, end, END_PREVIEW_SECONDS)
+                            ) return@onSetEnd
                             val text = formatTimestamp(controller.positionMs / 1000.0, duration)
                             val to = parseTimestamp(text) ?: 0.0
                             if (to != end) presetEnd = to
@@ -418,7 +446,50 @@ fun CutSheet(
             )
             }
         }
+        if (previewOptionsOpen) {
+            CutPreviewOptionsDialog(
+                autoplay = previewAutoplay,
+                muted = previewMuted,
+                onAutoplayChange = { on -> scope.launch { SettingsRepository.setCutPreviewAutoplay(context, on) } },
+                onMutedChange = { on ->
+                    controller.mute(on)
+                    scope.launch { SettingsRepository.setCutPreviewMuted(context, on) }
+                },
+                onDismiss = { previewOptionsOpen = false }
+            )
+        }
     }
+}
+
+@Composable
+private fun CutPreviewOptionsDialog(
+    autoplay: Boolean,
+    muted: Boolean,
+    onAutoplayChange: (Boolean) -> Unit,
+    onMutedChange: (Boolean) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.options_cut_preview), fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                ToggleRow(
+                    label = stringResource(R.string.options_cut_preview_autoplay),
+                    checked = autoplay,
+                    onCheckedChange = onAutoplayChange
+                )
+                ToggleRow(
+                    label = stringResource(R.string.options_cut_preview_muted),
+                    checked = muted,
+                    onCheckedChange = onMutedChange
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.batch_menu_done)) }
+        }
+    )
 }
 
 /** Export mode for a file already on the phone; [busy] while it is exported. */

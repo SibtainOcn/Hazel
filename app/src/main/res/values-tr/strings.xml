@@ -1755,6 +1755,9 @@
     <string name="options_cut_local_summary">Tüm dosyayı tam hızda indirir, ardından keser. Tüm dosya için yer gerekir.</string>
     <string name="options_cut_local_unavailable">SponsorBlock bölümleri kaldırırken, bölümler ayrılırken veya bir canlı yayın başından alınırken kapalıdır.</string>
     <string name="options_cut_preview_quality">Önizleme kalitesi</string>
+    <string name="options_cut_preview">Önizleme</string>
+    <string name="options_cut_preview_autoplay">Önizlemeyi otomatik oynat</string>
+    <string name="options_cut_preview_muted">Önizlemeyi varsayılan olarak sessize al</string>
     <string name="options_cut_invalid">Bitiş, süre sınırı içinde ve başlangıçtan sonra olmalıdır</string>
     <string name="options_cut_apply">Kes</string>
     <string name="options_cut_clear">Temizle</string>

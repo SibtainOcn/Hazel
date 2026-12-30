@@ -12,6 +12,7 @@
 package com.hazel.android.ui.screens.preferences
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ClosedCaption
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Paid
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Translate
@@ -71,6 +73,10 @@ fun ProcessingScreen(onBack: () -> Unit) {
         .collectAsState(initial = DownloadOptions())
     val repeatChoice by remember(context) { SettingsRepository.getRepeatChoice(context) }
         .collectAsState(initial = RepeatChoice.ASK)
+    val cutPreviewAutoplay by remember(context) { SettingsRepository.getCutPreviewAutoplay(context) }
+        .collectAsState(initial = true)
+    val cutPreviewMuted by remember(context) { SettingsRepository.getCutPreviewMuted(context) }
+        .collectAsState(initial = false)
 
     var dialog by remember { mutableStateOf(ProcessingDialog.NONE) }
     val close = { dialog = ProcessingDialog.NONE }
@@ -161,6 +167,22 @@ fun ProcessingScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.options_cut_mode),
                         value = stringResource(cutModeLabel(options.cutMode)),
                         onClick = { dialog = ProcessingDialog.CUT_MODE }
+                    )
+                },
+                {
+                    SwitchSettingRow(
+                        icon = Icons.Filled.PlayCircle,
+                        title = stringResource(R.string.options_cut_preview_autoplay),
+                        checked = cutPreviewAutoplay,
+                        onCheckedChange = { on -> scope.launch { SettingsRepository.setCutPreviewAutoplay(context, on) } }
+                    )
+                },
+                {
+                    SwitchSettingRow(
+                        icon = Icons.AutoMirrored.Filled.VolumeOff,
+                        title = stringResource(R.string.options_cut_preview_muted),
+                        checked = cutPreviewMuted,
+                        onCheckedChange = { on -> scope.launch { SettingsRepository.setCutPreviewMuted(context, on) } }
                     )
                 }
             )

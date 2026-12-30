@@ -12,11 +12,35 @@
 package com.hazel.android.download
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CutTimeTest {
 
     // Part of Hazel, free software by SibtainOcn, licensed GPL-3.0-or-later.
+
+    @Test
+    fun `backspace clears a time that was not typed, and one digit of one that was`() {
+        assertEquals("", CutTime.edit("12:34", "12:3", typed = false))
+        assertEquals("", CutTime.edit("3:20.450", "3:20.45", typed = false))
+        assertEquals("123", CutTime.edit("12:34", "12:3"))
+        assertEquals("12345", CutTime.edit("12:34", "12:345", typed = false))
+    }
+
+    @Test
+    fun `a selected time is replaced by a digit and cleared by backspace`() {
+        assertEquals("4", CutTime.edit("1:00", "4", typed = false))
+        assertEquals("", CutTime.edit("1:00", "", typed = false))
+    }
+
+    @Test
+    fun `the preview resting before the end is told apart from a chosen point`() {
+        assertTrue(CutTime.restsBeforeEnd(86_500, 0.0, 88.0, 1.5))
+        assertTrue(CutTime.restsBeforeEnd(10_000, 10.0, 11.0, 1.5))
+        assertFalse(CutTime.restsBeforeEnd(85_000, 0.0, 88.0, 1.5))
+        assertFalse(CutTime.restsBeforeEnd(88_000, 0.0, 88.0, 1.5))
+    }
 
     @Test
     fun `leaving the field settles overflow, the length and an empty field`() {
