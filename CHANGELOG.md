@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tapping a filled-in Cut start or end time selects it, so a digit replaces it and one backspace clears it; tap again to edit it. (#557)
-### Fixed
+- Set end on a paused Cut preview no longer moves the end earlier with each tap. (#557)
 - Pixiv links work: sign in to Pixiv inside Hazel, or paste a refresh token. (#558)
 - Pixiv web cookies can be saved for R-18 and restricted works, and Check sign-in detects expired sessions.
 - Pixiv animations show a still preview image, and rate limits or server errors no longer mark a good token refused.

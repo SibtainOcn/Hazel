@@ -319,7 +319,10 @@ fun CutSheet(
                         controller = controller,
                         length = duration,
                         onSetStart = { startText = formatTimestamp(controller.positionMs / 1000.0, duration) },
-                        onSetEnd = {
+                        onSetEnd = onSetEnd@{
+                            if (!controller.wantsToPlay && end != null &&
+                                CutTime.restsBeforeEnd(controller.positionMs, start ?: 0.0, end, END_PREVIEW_SECONDS)
+                            ) return@onSetEnd
                             val text = formatTimestamp(controller.positionMs / 1000.0, duration)
                             val to = parseTimestamp(text) ?: 0.0
                             if (to != end) presetEnd = to

@@ -11,10 +11,17 @@
 
 package com.hazel.android.download
 
+import kotlin.math.abs
+
 /** Cut times typed as digits that fill from the right, like a timer: 1 → 0:01, 130 → 1:30, 12945 → 1:29:45; past six digits more are ignored. */
 object CutTime {
 
     private const val MAX_DIGITS = 6
+    private const val REST_SLACK_MS = 50L
+
+    /** Whether [positionMs] is where the preview rests, [lead] seconds before [end], so an end set there only creeps back. */
+    fun restsBeforeEnd(positionMs: Long, start: Double, end: Double, lead: Double): Boolean =
+        abs(positionMs - (maxOf(start, end - lead) * 1000).toLong()) <= REST_SLACK_MS
 
     /** The whole-second digits of [text], without leading zeros; a fraction is dropped. */
     fun digitsOf(text: String): String =
